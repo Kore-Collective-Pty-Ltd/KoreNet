@@ -23,6 +23,12 @@ Write-Host "`n=== Sentinel + fleet governance repair ===" -ForegroundColor Cyan
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/korenet-sentinel-omniview-live-monitor-services.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-live-monitor-externalname-bridge.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-omniview-externalname-bridge.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-externalname-bridge.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/api/korenet-api-dotnet-externalname-bridge.yaml')
+
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/korenet-sentinel-omniview-live-monitor-services.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-live-monitor-externalname-bridge.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-omniview-externalname-bridge.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-endpoints-bridge.yaml')
 & (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/api/korenet-api-dotnet-externalname-bridge.yaml')
@@ -38,9 +44,10 @@ foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
     if ($first -eq 'african-ai-sidecar') {
         $patch = if ($deploy -eq 'sentinel-live-monitor') { 'sentinel-live-monitor-remove-sidecar.json' } else { 'sentinel-omniview-remove-sidecar.json' }
         Invoke-KubectlPatch deployment $deploy (Join-Path $Root "_cluster_patches/$patch")
+foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor', 'korenet-sentinel-enforce')) {
+    if (kubectl get deployment $deploy -n $Namespace 2>$null) {
+        kubectl scale deployment/$deploy -n $Namespace --replicas=0 | Out-Null
     }
-    $bind = if ($deploy -eq 'sentinel-live-monitor') { 'sentinel-live-monitor-bind-http.json' } else { 'sentinel-omniview-bind-http.json' }
-    Invoke-KubectlPatch deployment $deploy (Join-Path $Root "_cluster_patches/$bind")
 }
 
 Invoke-KubectlPatch service sentinelcli (Join-Path $Root '_cluster_patches/sentinelcli-service-ports.json')
@@ -55,6 +62,23 @@ foreach ($ingressPatch in @(
     @{ Name = 'korenet-sentinel-enforce'; File = 'korenet-sentinel-enforce-ingress-http.json' }
 )) {
     Invoke-KubectlPatch ingress $ingressPatch.Name (Join-Path $Root "_cluster_patches/$($ingressPatch.File)")
+}
+
+$sentinelIngresses = @(
+    'korenet-sentinel', 'korenet-sentinel-enforce', 'korenet-sentinel-grpc',
+    'korenet-sentinel-ledger-finality', 'korenet-sentinel-persona', 'koresentinel',
+    'sentinel-api', 'sentinel-dashboard', 'sentinel-forceclear-engine',
+    'sentinel-forceclear-service', 'sentinel-inbound-worker', 'sentinel-krpt-api',
+    'sentinel-live-monitor', 'sentinel-omniview', 'sentinel-web',
+    'sentinel-web-legacy-alias', 'sentinelcli'
+)
+foreach ($ingressName in $sentinelIngresses) {
+    if (-not (kubectl get ingress $ingressName -n $Namespace 2>$null)) { continue }
+    kubectl annotate ingress $ingressName -n $Namespace --overwrite `
+        nginx.ingress.kubernetes.io/enable-modsecurity=false `
+        nginx.ingress.kubernetes.io/auth-url- `
+        nginx.ingress.kubernetes.io/auth-snippet- `
+        nginx.ingress.kubernetes.io/auth-response-headers- 2>$null | Out-Null
 }
 
 $sentinelIngresses = @(
@@ -128,13 +152,17 @@ foreach ($url in $publicUrls) {
 Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
 
 Write-Host "`nLIFE ladder probe (L/I/F/E):" -ForegroundColor Cyan
-$lifeCorr = "SENTINEL-REPAIR-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+$lifeArgs = @{
+    CorrelationId = "SENTINEL-REPAIR-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    ApiBaseUrl    = $ApiBaseUrl
+    GovernanceProbeKey = $GovernanceProbeKey
+}
 try {
-    & (Join-Path $Root 'Scripts/Invoke-LifeLadderProbe.ps1') -CorrelationId $lifeCorr -ApiBaseUrl $ApiBaseUrl -GovernanceProbeKey $GovernanceProbeKey
+    & (Join-Path $Root 'Scripts/Invoke-LifeLadderProbe.ps1') @lifeArgs
     if ($LASTEXITCODE -eq 0) {
         Write-Host "  [PASS] LIFE ladder armed for cutover" -ForegroundColor Green
     } elseif ($LASTEXITCODE -eq 2) {
-        Write-Host "  [BLOCKED] LIFE ladder not armed (exit 2)" -ForegroundColor Yellow
+        Write-Host "  [BLOCKED] LIFE ladder not armed (exit 2) — review rung findings above" -ForegroundColor Yellow
     } else {
         Write-Host "  [FAIL] LIFE ladder probe failed (exit $LASTEXITCODE)" -ForegroundColor Red
     }

@@ -62,6 +62,21 @@ try:
 except ImportError:
     python_barcode = None  # type: ignore[assignment]
 
+try:
+    from PIL import Image as PILImage
+    from PIL import ImageDraw, ImageFont
+except ImportError:
+    PILImage = None  # type: ignore[assignment]
+
+try:
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.hazmat.primitives.serialization import pkcs12
+    from cryptography.x509.oid import NameOID
+except ImportError:
+    x509 = None  # type: ignore[assignment]
+
 import importlib.util as _ilu
 import os as _os
 _reg_spec = _ilu.spec_from_file_location(
@@ -87,6 +102,11 @@ SWAGGER_URL = f"https://{KORENET_DOMAIN}/api/docs"
 TENANT_PORTAL = f"https://{KORENET_DOMAIN}/tenant"
 USER_PORTAL = f"https://{KORENET_DOMAIN}/portal"
 VAULT_URL = f"https://{KORENET_DOMAIN}/vault"
+
+# Sovereign-class branding line applied to the binder and welcome pack covers.
+OMEGA_CLASS = (
+    "OMEGA-777 \u2022 GENESIS \u2022 ETERNAL \u2022 SUPREME SATOSHI SOVEREIGN CLASS"
+)
 
 
 def _utcnow() -> str:
@@ -417,8 +437,15 @@ def _add_seal(elements: list, seal_hash: str, styles: dict) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _build_cover_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
-    """Generate branded cover letter PDF (outside ZIP)."""
+def _build_cover_letter_pdf(
+    nation: Dict[str, Any], filepath: str, *, health_offer: bool = False
+) -> str:
+    """Generate branded cover letter PDF (outside ZIP).
+
+    When ``health_offer`` is set (country grants), the letter is additionally
+    cc'd to the Minister of Health and includes the AFRA-Aid offer to replace
+    PEPFAR/USAID funding perpetually with equivalent value.
+    """
     styles = _get_styles()
     doc = SimpleDocTemplate(
         filepath,
@@ -456,6 +483,10 @@ def _build_cover_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
     elements.append(
         Paragraph(f"<b>Cc: The Governor, {central_bank}</b>", styles["body"])
     )
+    if health_offer:
+        elements.append(
+            Paragraph(f"<b>Cc: The Minister of Health, {country}</b>", styles["body"])
+        )
     if capital:
         elements.append(Paragraph(f"{capital}, {country}", styles["body"]))
     elements.append(Spacer(1, 14))
@@ -538,13 +569,47 @@ def _build_cover_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
         )
     )
     models = [
-        "1. <b>Grant Model</b> \u2014 Full grant with 5% recirculation + 5% treasury + 5% intermediaries",
+        "1. <b>Grant Model</b> \u2014 Full grant, less a 15% management fee "
+        "(5% recirculation + 5% treasury + 5% intermediaries)",
         "2. <b>Investment Model</b> \u2014 IRR of 10+5 basis",
-        "3. <b>130% Grant Model</b> \u2014 130% upfront, 15% to banks/commissions, 15% to treasury",
+        "3. <b>130% Grant Model</b> \u2014 130% upfront, less a 30% management fee "
+        "(15% to banks/commissions + 15% to treasury)",
     ]
     for m in models:
         elements.append(Paragraph(m, styles["body"]))
     elements.append(Spacer(1, 8))
+
+    if health_offer:
+        elements.append(
+            Paragraph("<b>AFRA-Aid \u2014 Perpetual Health Funding Continuity</b>",
+                      styles["heading2"])
+        )
+        elements.append(Spacer(1, 4))
+        elements.append(
+            Paragraph(
+                f"For the attention of the <b>Minister of Health of {country}</b>: "
+                f"KoreNation, through AFRA and the ACB, formally offers to replace "
+                f"<b>PEPFAR</b> and <b>USAID</b> health funding \u2014 in full and in "
+                f"perpetuity \u2014 with an <b>AFRA-Aid</b> programme of equivalent or "
+                f"greater value. AFRA-Aid would assume the funding of national HIV/AIDS, "
+                f"TB, malaria, maternal-health and primary-care programmes currently "
+                f"dependent on PEPFAR/USAID, settled directly into the sovereign "
+                f"treasury vault and disbursed under {country}'s own health ministry "
+                f"with no external policy conditionality.",
+                styles["body"],
+            )
+        )
+        elements.append(Spacer(1, 4))
+        elements.append(
+            Paragraph(
+                "This continuity facility is offered as a permanent, sovereign-owned "
+                "alternative so that no life-saving health programme lapses. Terms are "
+                "set out in the enclosed Term Sheet and may be activated alongside the "
+                "Sovereign Development Grant.",
+                styles["body"],
+            )
+        )
+        elements.append(Spacer(1, 8))
 
     elements.append(
         Paragraph(
@@ -582,6 +647,946 @@ def _build_cover_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
     _add_seal(elements, seal, styles)
 
     doc.build(elements)
+    return filepath
+
+
+def _build_welcome_pack_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Generate a branded Welcome Pack letter PDF (included inside the ZIP)."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+
+    _add_branded_header(
+        elements,
+        "KORENATION",
+        "Sovereign Institutional Welcome Pack",
+        styles,
+    )
+    elements.append(Paragraph(OMEGA_CLASS, styles["subtitle"]))
+
+    grant_usd = nation["grant_usd"]
+    currency = nation["currency"]
+    grant_local = nation["grant_local"]
+    name = nation["name"]
+
+    elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
+    elements.append(Spacer(1, 10))
+    elements.append(
+        Paragraph(f"<b>Welcome to KoreNation \u2014 {name}</b>", styles["heading2"])
+    )
+    elements.append(Spacer(1, 6))
+    elements.append(
+        Paragraph(
+            f"It is our privilege to welcome <b>{name}</b> to the KoreNation sovereign "
+            f"financial network. This Welcome Pack accompanies your <b>Sovereign "
+            f"Development Grant</b> of <b>${grant_usd:,.0f} USD "
+            f"({currency} {grant_local:,.0f})</b> and contains everything required to "
+            f"activate and operate your sovereign treasury vault.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("<b>What is in this pack</b>", styles["heading2"]))
+    contents = [
+        "Grant Cover Letter \u2014 formal grant offer and terms summary",
+        "Sovereign / Institutional Binder \u2014 full onboarding binder",
+        "PACS.008 Funds Confirmation, Vault Certificate and Surety Bond",
+        "mTLS Certificate, Credentials & Portal Access, and credentials.json",
+        "Swagger / API Guide, Portal Guide and Vault Deposit Process",
+        "Nostro Reconciliation, Operations Runbooks and Term Sheet",
+        "Charter, Manifesto, Founding Statement and Introduction Pack",
+        "Vault QR code for immediate vault access",
+    ]
+    for c in contents:
+        elements.append(Paragraph(f"\u2022 {c}", styles["body"]))
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("<b>Quick Start</b>", styles["heading2"]))
+    steps = [
+        f"1. Visit https://{KORENET_CLOUD} to complete onboarding.",
+        "2. Install your mTLS certificate (see credentials.json).",
+        f"3. Log in at https://{KORENET_DOMAIN}/login/{tenant}.",
+        f"4. Access your vault at {VAULT_URL}/{vault_id}.",
+    ]
+    for s in steps:
+        elements.append(Paragraph(s, styles["body"]))
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("<b>Your Portals & Identifiers</b>", styles["heading2"]))
+    elements.append(
+        Paragraph(
+            f"Vault Portal: {VAULT_URL}/{vault_id}<br/>"
+            f"Tenant Portal: {TENANT_PORTAL}/{tenant}<br/>"
+            f"API Documentation: {SWAGGER_URL}<br/>"
+            f"Tenant ID: {tenant}<br/>"
+            f"Vault ID: {vault_id}",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("<b>Support</b>", styles["heading2"]))
+    elements.append(
+        Paragraph(
+            "Phone: +27 73 855 5959 | +27 71 233 7311<br/>"
+            "Email: bryan@korecollective.co.za<br/>"
+            "Web: www.korecollective.co.za<br/>"
+            "Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa",
+            styles["small"],
+        )
+    )
+
+    seal = _seal_hash(f"WELCOME-{nation['iso2']}-{grant_usd}-{_utcnow()}")
+    _add_seal(elements, seal, styles)
+
+    doc.build(elements)
+    return filepath
+
+
+def _build_introductory_letter_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Generate a short branded introductory letter PDF (front of the pack)."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    _add_branded_header(elements, "KORENATION", "Introductory Letter", styles)
+
+    name = nation["name"]
+    grant_usd = nation["grant_usd"]
+    currency = nation["currency"]
+    grant_local = nation["grant_local"]
+
+    elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
+    elements.append(Spacer(1, 10))
+    elements.append(
+        Paragraph(
+            f"<b>Introducing the KoreNation Sovereign Partnership \u2014 {name}</b>",
+            styles["heading2"],
+        )
+    )
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph("Dear Partner,", styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"It is our honour to introduce KoreNation and to present this "
+            f"partnership pack to <b>{name}</b>. KoreNation, the Sovereign Treasury "
+            f"operating through Kore Collective Pty Ltd, extends a Sovereign "
+            f"Development Grant of <b>${grant_usd:,.0f} USD "
+            f"({currency} {grant_local:,.0f})</b> together with the full "
+            f"institutional infrastructure required to receive, hold and deploy it.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            "This pack is organised into four parts: (1) this introductory letter "
+            "with the welcome and grant cover letters; (2) the Technical Documents, "
+            "supplied as a single consolidated PDF; (3) the Credentials pack, "
+            "supplied separately and including your mTLS certificate, tenant and "
+            "portal access; and (4) your jurisdiction's bank integration manuals.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"A management fee applies to the grant as described in the enclosed "
+            f"cover letter and Term Sheet. To begin, visit https://{KORENET_CLOUD} "
+            f"and complete onboarding; your vault is provisioned at "
+            f"{VAULT_URL}/{vault_id} under tenant {tenant}.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 16))
+    elements.append(Paragraph("Yours Sincerely,", styles["body"]))
+    elements.append(Spacer(1, 20))
+    elements.append(
+        Paragraph(
+            "<b>Bryan Wayne Maiden</b><br/>"
+            "CEO, Kore Collective Pty Ltd<br/>"
+            "Sovereign Principal and Governor of the Treasury, KoreNation",
+            styles["body"],
+        )
+    )
+    seal = _seal_hash(f"INTRO-{nation['iso2']}-{grant_usd}-{_utcnow()}")
+    _add_seal(elements, seal, styles)
+
+    doc.build(elements)
+    return filepath
+
+
+def _build_architecture_infographic_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Render an infographic-style architecture PNG and embed it in a PDF page."""
+    name = nation.get("name", "Sovereign Partner")
+    png_path = os.path.splitext(filepath)[0] + ".png"
+
+    navy = (0, 21, 63)
+    gold = (196, 164, 105)
+    accent = (0, 82, 136)
+    light = (245, 245, 250)
+    white = (255, 255, 255)
+
+    if PILImage is not None:
+        W, H = 1654, 1169  # A4 landscape @ ~140 dpi
+        img = PILImage.new("RGB", (W, H), white)
+        d = ImageDraw.Draw(img)
+
+        def _font(sz, bold=False):
+            try:
+                fname = "arialbd.ttf" if bold else "arial.ttf"
+                return ImageFont.truetype(fname, sz)
+            except Exception:
+                return ImageFont.load_default()
+
+        def _centered(draw, box, text, font, fill):
+            x0, y0, x1, y1 = box
+            tb = draw.textbbox((0, 0), text, font=font)
+            tw, th = tb[2] - tb[0], tb[3] - tb[1]
+            draw.text((x0 + (x1 - x0 - tw) / 2, y0 + (y1 - y0 - th) / 2 - tb[1]),
+                      text, font=font, fill=fill)
+
+        # Header band
+        d.rectangle([0, 0, W, 120], fill=navy)
+        _centered(d, (0, 18, W, 70), "KORENATION SOVEREIGN ARCHITECTURE",
+                  _font(46, True), gold)
+        _centered(d, (0, 74, W, 110), f"{name}  \u2022  {OMEGA_CLASS}",
+                  _font(22, False), white)
+
+        # Layered stack (top -> bottom) with connecting flow.
+        layers = [
+            ("Sovereign Partner / Minister & Treasury", accent),
+            ("KoreNet.vip Tenant + Portal  (mTLS / JWT / LICK)", navy),
+            ("KoreNet Rails  \u2014  T+0 Flash Settlement Fabric", accent),
+            ("Sovereign Treasury Vault  +  Escrow", navy),
+            ("ULL Universal Ledger  \u2192  CoreLedger / KoreLedger", accent),
+            ("S.A.T.O.S.H.I Settlement  \u2192  SWIFT / Euroclear / Clearstream", navy),
+            ("Domestic Bank Rails  (RTGS / ACH / Correspondent)", accent),
+        ]
+        box_w, box_h = 1180, 92
+        gap = 22
+        x0 = (W - box_w) // 2
+        y = 170
+        for i, (label, col) in enumerate(layers):
+            d.rectangle([x0, y, x0 + box_w, y + box_h], fill=col, outline=gold, width=3)
+            _centered(d, (x0, y, x0 + box_w, y + box_h), label, _font(28, True), white)
+            if i < len(layers) - 1:
+                cx = W // 2
+                d.line([cx, y + box_h, cx, y + box_h + gap], fill=gold, width=5)
+                d.polygon([(cx - 11, y + box_h + gap - 11),
+                           (cx + 11, y + box_h + gap - 11),
+                           (cx, y + box_h + gap)], fill=gold)
+            y += box_h + gap
+
+        # Identifier side panel
+        panel = [x0 + box_w + 24, 170, W - 30, y - gap]
+        if panel[0] < panel[2]:
+            d.rectangle(panel, fill=light, outline=accent, width=2)
+            ty = panel[1] + 18
+            for line in [("VAULT", vault_id), ("TENANT", tenant),
+                         ("NETWORK", "KoreNet Sovereign"),
+                         ("CLASS", "OMEGA-777"), ("STATUS", "LIVE")]:
+                d.text((panel[0] + 16, ty), line[0], font=_font(16, True), fill=accent)
+                d.text((panel[0] + 16, ty + 22), line[1][:22], font=_font(16),
+                       fill=navy)
+                ty += 58
+
+        d.rectangle([0, H - 46, W, H], fill=navy)
+        _centered(d, (0, H - 44, W, H), "AFRA \u2022 ACB \u2022 KoreNation Sovereign "
+                  "Treasury  \u2014  Generated " + _utcnow_fmt(), _font(18), gold)
+        img.save(png_path, "PNG")
+
+    # Embed the PNG into a landscape PDF page.
+    from reportlab.lib.pagesizes import landscape
+
+    page_w, page_h = landscape(A4)
+    margin = 1 * cm
+    doc = SimpleDocTemplate(
+        filepath, pagesize=landscape(A4),
+        leftMargin=margin, rightMargin=margin,
+        topMargin=margin, bottomMargin=margin,
+    )
+    elements: list = []
+    styles = _get_styles()
+    if os.path.exists(png_path):
+        avail_w = page_w - 2 * margin
+        avail_h = page_h - 2 * margin
+        ir = Image(png_path)
+        # Fit within BOTH width and height of the printable frame.
+        scale = min(avail_w / float(ir.imageWidth),
+                    avail_h / float(ir.imageHeight)) * 0.96
+        ir.drawWidth = ir.imageWidth * scale
+        ir.drawHeight = ir.imageHeight * scale
+        elements.append(ir)
+    else:
+        elements.append(Paragraph("KoreNation Sovereign Architecture", styles["heading2"]))
+        elements.append(Paragraph(
+            "Tenant/Portal \u2192 mTLS Gateway \u2192 KoreNet Rails \u2192 Vault \u2192 "
+            "ULL Ledger \u2192 S.A.T.O.S.H.I Settlement \u2192 Bank Rails.",
+            styles["body"]))
+    doc.build(elements)
+    return filepath
+
+
+def _build_mtls_pfx(
+    nation: Dict[str, Any],
+    tenant: str,
+    vault_id: str,
+    filepath: str,
+) -> Optional[str]:
+    """Generate a real mTLS client certificate bundle as a PKCS#12 (.pfx).
+
+    Returns the passphrase used to protect the bundle, or ``None`` if the
+    cryptography library is unavailable.
+    """
+    if x509 is None:
+        return None
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    iso2 = nation.get("iso2", "ZZ")
+    subject = issuer = x509.Name([
+        x509.NameAttribute(NameOID.COUNTRY_NAME, (iso2 or "ZA")[:2]),
+        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "KoreNation Sovereign Treasury"),
+        x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "AFRA / ACB"),
+        x509.NameAttribute(NameOID.COMMON_NAME, f"{tenant}.{KORENET_DOMAIN}"),
+    ])
+    now = datetime.now(timezone.utc)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(issuer)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now)
+        .not_valid_after(now.replace(year=now.year + 5))
+        .add_extension(
+            x509.SubjectAlternativeName([
+                x509.DNSName(f"{tenant}.{KORENET_DOMAIN}"),
+                x509.DNSName(KORENET_DOMAIN),
+            ]),
+            critical=False,
+        )
+        .add_extension(
+            x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.CLIENT_AUTH]),
+            critical=False,
+        )
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .sign(key, hashes.SHA256())
+    )
+    passphrase = _seal_hash(f"PFX-{tenant}-{vault_id}")[:24]
+    bundle = pkcs12.serialize_key_and_certificates(
+        name=f"{tenant}-mtls".encode(),
+        key=key,
+        cert=cert,
+        cas=None,
+        encryption_algorithm=serialization.BestAvailableEncryption(
+            passphrase.encode()
+        ),
+    )
+    with open(filepath, "wb") as f:
+        f.write(bundle)
+    # Write the passphrase sidecar so the holder can import the bundle.
+    try:
+        with open(filepath + ".txt", "w", encoding="utf-8") as pf:
+            pf.write(
+                "KoreNation mTLS client certificate (PKCS#12 / .pfx)\n"
+                f"Common Name : {tenant}.{KORENET_DOMAIN}\n"
+                f"Passphrase  : {passphrase}\n\n"
+                "Import this bundle into your browser/OS keystore (or client "
+                "TLS config) to authenticate to the KoreNet sovereign rails.\n"
+            )
+    except OSError:
+        pass
+    return passphrase
+
+
+def _build_bank_overview_pdf(bank: Dict[str, Any], filepath: str) -> str:
+    """Branded KoreNet integration overview for a specific bank (data-driven)."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=1.8 * cm, leftMargin=1.8 * cm,
+        topMargin=1.6 * cm, bottomMargin=1.6 * cm,
+    )
+    elements: list = []
+    name = bank.get("name", "Partner Bank")
+    _add_branded_header(elements, "KORENET BANK OVERVIEW", name, styles)
+    elements.append(Paragraph(OMEGA_CLASS, styles["subtitle"]))
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph(
+        f"This overview summarises the KoreNet sovereign-rail integration posture for "
+        f"<b>{name}</b>. It accompanies the bank's technical integration manual, "
+        f"welcome pack and credentials, and the host country's sovereign grant pack.",
+        styles["body"]))
+    elements.append(Spacer(1, 10))
+
+    ccy = bank.get("currencies") or []
+    fw = bank.get("frameworks") or []
+    _add_table(elements, [
+        ["Field", "Value"],
+        ["Bank", name],
+        ["SWIFT / BIC", bank.get("swift", "\u2014")],
+        ["Jurisdiction", bank.get("country", "\u2014")],
+        ["Regulator", bank.get("regulator", "\u2014")],
+        ["Region", bank.get("region", "\u2014")],
+        ["Base Currency", bank.get("base_currency", "\u2014")],
+        ["Supported Currencies",
+         ", ".join(ccy[:12]) + ("\u2026" if len(ccy) > 12 else "") or "\u2014"],
+        ["Ledger Model", bank.get("ledger_model", "NOSTRO/VOSTRO")],
+        ["Reconciliation", bank.get("reconciliation", "T+1")],
+        ["Compliance",
+         ", ".join(fw[:8]) + ("\u2026" if len(fw) > 8 else "") or "\u2014"],
+        ["KoreNet Rails", "T+0 Flash Settlement \u2022 ULL Anchored"],
+        ["Status", "INTEGRATION-READY"],
+    ], col_widths=[150, 350])
+    elements.append(Spacer(1, 10))
+
+    elements.append(Paragraph("<b>Integration Surface</b>", styles["heading2"]))
+    for line in [
+        "mTLS-secured API access to the KoreNet sovereign rails (see Credentials).",
+        "Real-time settlement via ULL with CoreLedger / KoreLedger sync targets.",
+        "ISO 20022 (PACS.008 / PACS.009 / CAMT) messaging and nostro reconciliation.",
+        "Tenant + vault provisioning with LICK-signed audit trail.",
+    ]:
+        elements.append(Paragraph(f"\u2022 {line}", styles["body"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph(
+        "Refer to the bank's Integration, Operations &amp; Technicians Manual for the "
+        "full endpoint catalogue, GL posting guidance and operational runbooks.",
+        styles["small"]))
+    _add_seal(elements, _seal_hash(f"BANKOV-{name}-{_utcnow()}"), styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_bank_welcome_pdf(
+    bank: Dict[str, Any], tenant: str, vault_id: str, filepath: str
+) -> str:
+    """Branded welcome pack letter for a specific bank onboarding to KoreNet."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2 * cm, leftMargin=2 * cm,
+        topMargin=2 * cm, bottomMargin=2 * cm,
+    )
+    elements: list = []
+    name = bank.get("name", "Partner Bank")
+    _add_branded_header(elements, "KORENET", "Bank Partner Welcome Pack", styles)
+    elements.append(Paragraph(OMEGA_CLASS, styles["subtitle"]))
+    elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph(f"<b>Welcome to KoreNet \u2014 {name}</b>",
+                              styles["heading2"]))
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph("Dear Partner,", styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(Paragraph(
+        f"It is our privilege to welcome <b>{name}</b> as an integrated settlement "
+        f"partner on the KoreNet sovereign rails. This welcome pack accompanies your "
+        f"integration manual, bank overview and credentials, and enables {name} to "
+        f"honour KoreNation sovereign payments, bonds and drawdowns in-country.",
+        styles["body"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph("<b>Your KoreNet Identifiers</b>", styles["heading2"]))
+    elements.append(Paragraph(
+        f"Tenant ID: {tenant}<br/>Vault ID: {vault_id}<br/>"
+        f"Vault Portal: {VAULT_URL}/{vault_id}<br/>"
+        f"Tenant Portal: {TENANT_PORTAL}/{tenant}<br/>"
+        f"API Documentation: {SWAGGER_URL}", styles["body"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph("<b>Quick Start</b>", styles["heading2"]))
+    for s in [
+        f"1. Visit https://{KORENET_CLOUD} to begin onboarding.",
+        "2. Install your mTLS client certificate (see the Credentials pack / .pfx).",
+        f"3. Log in at https://{KORENET_DOMAIN}/login/{tenant}.",
+        "4. Review the Bank Overview and Integration Manual for endpoints and runbooks.",
+    ]:
+        elements.append(Paragraph(s, styles["body"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph("<b>Support</b>", styles["heading2"]))
+    elements.append(Paragraph(
+        "Phone: +27 73 855 5959 | +27 71 233 7311<br/>"
+        "Email: bryan@korecollective.co.za<br/>"
+        "Web: www.korecollective.co.za", styles["small"]))
+    _add_seal(elements, _seal_hash(f"BANKWEL-{name}-{vault_id}-{_utcnow()}"), styles)
+    doc.build(elements)
+    return filepath
+
+
+def _grant_amount_desc(nation: Dict[str, Any]) -> str:
+    grant_usd = nation["grant_usd"]
+    currency = nation["currency"]
+    grant_local = nation["grant_local"]
+    if nation["iso2"] in GRANT_OVERRIDES_EUR:
+        return (
+            f"\u20ac{nation.get('grant_eur', 100_000_000_000):,.0f} EUR "
+            f"(\u2248 ${grant_usd:,.0f} USD / {currency} {grant_local:,.0f})"
+        )
+    return f"${grant_usd:,.0f} USD ({currency} {grant_local:,.0f})"
+
+
+# ---------------------------------------------------------------------------
+# Letter infographics (AFRA-Aid, NOMFC Infinity Foundation)
+# ---------------------------------------------------------------------------
+_IG_NAVY = (0, 21, 63)
+_IG_NAVY2 = (15, 37, 98)
+_IG_GOLD = (196, 164, 105)
+_IG_GOLD_L = (245, 215, 110)
+_IG_ACCENT = (0, 82, 136)
+_IG_GREEN = (16, 94, 56)
+_IG_RED = (150, 50, 45)
+_IG_LIGHT = (245, 245, 250)
+_IG_WHITE = (255, 255, 255)
+
+
+def _ig_font(sz, bold=False):
+    if ImageFont is None:
+        return None
+    try:
+        return ImageFont.truetype("arialbd.ttf" if bold else "arial.ttf", sz)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def _ig_ctext(d, box, text, font, fill):
+    x0, y0, x1, y1 = box
+    tb = d.textbbox((0, 0), text, font=font)
+    d.text((x0 + (x1 - x0 - (tb[2] - tb[0])) / 2,
+            y0 + (y1 - y0 - (tb[3] - tb[1])) / 2 - tb[1]),
+           text, font=font, fill=fill)
+
+
+def _ig_box(d, xy, fill, text, font, tcol=_IG_WHITE, outline=_IG_GOLD, ow=3):
+    d.rectangle(xy, fill=fill, outline=outline, width=ow)
+    _ig_ctext(d, xy, text, font, tcol)
+
+
+def _ig_arrow(d, x, y0, y1, col=_IG_GOLD, w=6):
+    d.line([x, y0, x, y1], fill=col, width=w)
+    d.polygon([(x - 12, y1 - 12), (x + 12, y1 - 12), (x, y1)], fill=col)
+
+
+def _afra_aid_infographic_png(country: str, path: str) -> bool:
+    if PILImage is None:
+        return False
+    W, H = 1500, 820
+    img = PILImage.new("RGB", (W, H), _IG_WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 90], fill=_IG_NAVY)
+    _ig_ctext(d, (0, 10, W, 54), "AFRA-AID \u2014 PERPETUAL HEALTH FUNDING "
+              "CONTINUITY", _ig_font(32, True), _IG_GOLD)
+    _ig_ctext(d, (0, 54, W, 86), f"Replacing PEPFAR & USAID \u2014 {country}",
+              _ig_font(20), _IG_WHITE)
+    _ig_box(d, [80, 140, 560, 270], _IG_RED, "PEPFAR + USAID",
+            _ig_font(30, True), outline=(90, 30, 28))
+    _ig_ctext(d, (80, 228, 560, 264), "Withdrawing / conditional",
+              _ig_font(18), _IG_GOLD_L)
+    d.line([560, 205, 700, 205], fill=_IG_GOLD, width=8)
+    d.polygon([(700, 190), (700, 220), (732, 205)], fill=_IG_GOLD)
+    _ig_box(d, [740, 140, 1420, 270], _IG_GREEN, "AFRA-AID",
+            _ig_font(34, True), outline=_IG_GOLD, ow=5)
+    _ig_ctext(d, (740, 228, 1420, 264),
+              "Equivalent or greater \u2022 PERPETUAL \u2022 sovereign-owned",
+              _ig_font(18), _IG_GOLD_L)
+    _ig_ctext(d, (0, 300, W, 340), "PROGRAMMES ASSUMED IN FULL",
+              _ig_font(26, True), _IG_NAVY)
+    progs = ["HIV / AIDS", "TUBERCULOSIS", "MALARIA", "MATERNAL\nHEALTH",
+             "PRIMARY CARE", "NHI / UNIVERSAL"]
+    tw, gx = 222, 14
+    sx = (W - (len(progs) * tw + (len(progs) - 1) * gx)) // 2
+    ty = 360
+    for i, p in enumerate(progs):
+        x = sx + i * (tw + gx)
+        d.rectangle([x, ty, x + tw, ty + 110], fill=_IG_LIGHT,
+                    outline=_IG_ACCENT, width=3)
+        d.rectangle([x, ty, x + tw, ty + 12], fill=_IG_GOLD)
+        _ig_ctext(d, (x, ty + 12, x + tw, ty + 110), p.replace("\n", " "),
+                  _ig_font(22, True), _IG_NAVY)
+    fy = 510
+    _ig_box(d, [120, fy, 560, fy + 100], _IG_NAVY,
+            "SOVEREIGN TREASURY VAULT", _ig_font(20, True))
+    d.line([560, fy + 50, 640, fy + 50], fill=_IG_GOLD, width=6)
+    d.polygon([(640, fy + 38), (640, fy + 62), (672, fy + 50)], fill=_IG_GOLD)
+    _ig_box(d, [680, fy, 1120, fy + 100], _IG_ACCENT, "MINISTRY OF HEALTH",
+            _ig_font(22, True))
+    _ig_ctext(d, (680, fy + 60, 1120, fy + 94),
+              "No external policy conditionality", _ig_font(16), _IG_GOLD_L)
+    d.line([1120, fy + 50, 1160, fy + 50], fill=_IG_GOLD, width=6)
+    d.polygon([(1160, fy + 38), (1160, fy + 62), (1192, fy + 50)], fill=_IG_GOLD)
+    _ig_box(d, [1200, fy, 1420, fy + 100], _IG_GREEN, "CARE\nCONTINUES",
+            _ig_font(20, True))
+    _ig_ctext(d, (0, 650, W, 700), "NO LIFE-SAVING PROGRAMME LAPSES \u2014 "
+              "PERMANENT, SOVEREIGN-OWNED FUNDING", _ig_font(22, True), _IG_GREEN)
+    d.rectangle([0, H - 50, W, H], fill=_IG_NAVY)
+    _ig_ctext(d, (0, H - 48, W, H), "AFRA \u2022 ACB \u2022 KoreNation Sovereign "
+              "Treasury \u2014 " + OMEGA_CLASS, _ig_font(15), _IG_GOLD)
+    img.save(path, "PNG")
+    return True
+
+
+def _infinity_infographic_png(country: str, path: str) -> bool:
+    if PILImage is None:
+        return False
+    W, H = 1500, 900
+    img = PILImage.new("RGB", (W, H), _IG_WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 90], fill=_IG_NAVY)
+    _ig_ctext(d, (0, 10, W, 54), "NOMFC INFINITY FOUNDATION \u2014 GUARANTEE & "
+              "DRAWDOWN", _ig_font(30, True), _IG_GOLD)
+    _ig_ctext(d, (0, 54, W, 86), f"USD 2 Trillion Facility \u2014 {country}",
+              _ig_font(20), _IG_WHITE)
+    cx = W // 2
+    _ig_box(d, [cx - 430, 130, cx + 430, 250], (120, 92, 30),
+            "USD 2 000 000 000 000  \u2014  INFINITY FOUNDATION ACCOUNT",
+            _ig_font(26, True), _IG_GOLD_L, outline=_IG_GOLD, ow=5)
+    _ig_arrow(d, cx, 250, 310)
+    _ig_box(d, [cx - 460, 330, cx + 460, 430], _IG_NAVY,
+            "SOVEREIGN GUARANTEE \u2022 BANK-DEFAULT BACKSTOP",
+            _ig_font(24, True))
+    _ig_ctext(d, (cx - 460, 392, cx + 460, 426),
+              "Banks honour & call our payments and bonds with certainty",
+              _ig_font(16), _IG_GOLD_L)
+    _ig_arrow(d, cx, 430, 490)
+    _ig_ctext(d, (0, 500, W, 540),
+              "DRAWDOWN AHEAD OF EACH PAYMENT", _ig_font(24, True), _IG_NAVY)
+    draws = [("CENTRAL BANK", "7.5%"), ("SETTLING BANK", "7.5%"),
+             ("LOCAL PARTNER &\nINTERMEDIARIES", "5%"),
+             ("KORE COLLECTIVE", "10%")]
+    bw, gx = 320, 24
+    sx = (W - (len(draws) * bw + (len(draws) - 1) * gx)) // 2
+    by = 555
+    for i, (lab, pct) in enumerate(draws):
+        x = sx + i * (bw + gx)
+        d.rectangle([x, by, x + bw, by + 150], fill=_IG_LIGHT,
+                    outline=_IG_ACCENT, width=3)
+        d.rectangle([x, by, x + bw, by + 12], fill=_IG_GOLD)
+        _ig_ctext(d, (x, by + 18, x + bw, by + 90), pct, _ig_font(46, True),
+                  _IG_NAVY)
+        _ig_ctext(d, (x, by + 96, x + bw, by + 144), lab.replace("\n", " "),
+                  _ig_font(18, True), _IG_ACCENT)
+    _ig_box(d, [220, 740, 760, 830], _IG_GREEN,
+            "PAYMENT HONOURED \u2014 100% GUARANTEED", _ig_font(22, True))
+    _ig_box(d, [780, 740, 1280, 830], _IG_NAVY2,
+            "FACILITY CONTINUOUSLY TOPPED UP (USD 2T)", _ig_font(20, True))
+    d.rectangle([0, H - 50, W, H], fill=_IG_NAVY)
+    _ig_ctext(d, (0, H - 48, W, H), "Courtesy: Kingdom of the Philippine Islands "
+              "\u2014 Julius Divinagracia \u2022 #NOMFC the 4one7 Movement NPO",
+              _ig_font(15), _IG_GOLD)
+    img.save(path, "PNG")
+    return True
+
+
+def _ig_embed(elements: list, png_fn, country: str):
+    """Build an infographic PNG and embed it; returns the temp dir to clean."""
+    import tempfile
+    if PILImage is None:
+        return None
+    tmpd = tempfile.mkdtemp()
+    png = os.path.join(tmpd, "ig.png")
+    try:
+        if png_fn(country, png) and os.path.exists(png):
+            ir = Image(png)
+            w = A4[0] - 4 * cm
+            ir.drawWidth = w
+            ir.drawHeight = w * (ir.imageHeight / float(ir.imageWidth))
+            elements.append(ir)
+            elements.append(Spacer(1, 10))
+    except Exception:
+        pass
+    return tmpd
+
+
+def _ig_cleanup(tmpd):
+    if not tmpd:
+        return
+    import shutil
+    shutil.rmtree(tmpd, ignore_errors=True)
+
+
+def _build_afra_aid_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
+    """Standalone AFRA-Aid letter to the Minister of Health offering to replace
+    PEPFAR/USAID funding in perpetuity with equivalent AFRA-Aid value."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2 * cm, leftMargin=2 * cm,
+        topMargin=2 * cm, bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+
+    _add_branded_header(
+        elements, "AFRA-AID",
+        "African Finance Regulatory Authority \u2022 African Central Bank",
+        styles)
+    _ig_tmp = _ig_embed(elements, _afra_aid_infographic_png, country)
+    elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
+    elements.append(Spacer(1, 8))
+    elements.append(
+        Paragraph(f"<b>To: The Minister of Health of {country}</b>", styles["body"]))
+    elements.append(
+        Paragraph(f"<b>Cc: The Head of State and Government of {country}</b>",
+                  styles["body"]))
+    elements.append(Spacer(1, 12))
+    elements.append(
+        Paragraph("<b>RE: AFRA-Aid \u2014 Perpetual Replacement of PEPFAR &amp; "
+                  "USAID Health Funding &amp; National Health Insurance (NHI) "
+                  "Support</b>", styles["heading2"]))
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph("Honourable Minister,", styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"On behalf of KoreNation, the Sovereign Treasury of the African Finance "
+            f"Regulatory Authority (AFRA) and the African Central Bank (ACB), "
+            f"operating through Kore Collective Pty Ltd, we formally offer to replace "
+            f"<b>PEPFAR</b> and <b>USAID</b> health funding \u2014 in full and in "
+            f"perpetuity \u2014 with an <b>AFRA-Aid</b> programme of equivalent or "
+            f"greater value for the benefit of the people of <b>{country}</b>.",
+            styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"AFRA-Aid would assume the funding of national HIV/AIDS, tuberculosis, "
+            f"malaria, maternal-health and primary-care programmes currently dependent "
+            f"on PEPFAR/USAID, settled directly into {country}'s sovereign treasury "
+            f"vault and disbursed under your Ministry's own authority with no external "
+            f"policy conditionality. The facility is permanent and sovereign-owned, so "
+            f"that no life-saving health programme lapses.",
+            styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"AFRA-Aid will further underwrite {country}'s <b>National Health "
+            f"Insurance (NHI)</b> and universal health coverage, providing "
+            f"sustainable, sovereign financing for comprehensive care for all "
+            f"citizens — alongside the replacement of PEPFAR/USAID funding.",
+            styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            "This continuity facility may be activated alongside the Sovereign "
+            "Development Grant on the terms set out in the enclosed Term Sheet and "
+            "cover letter. We welcome the opportunity to brief your Ministry and to "
+            "begin an orderly transition that protects continuity of care.",
+            styles["body"]))
+    elements.append(Spacer(1, 16))
+    elements.append(Paragraph("Yours in service of health and sovereignty,",
+                              styles["body"]))
+    elements.append(Spacer(1, 18))
+    elements.append(
+        Paragraph(
+            "<b>Bryan Wayne Maiden</b><br/>CEO, Kore Collective Pty Ltd<br/>"
+            "Sovereign Principal &amp; Governor of the Treasury, KoreNation<br/>"
+            "African Finance Regulatory Authority (AFRA) \u2022 African Central Bank (ACB)",
+            styles["body"]))
+    seal = _seal_hash(f"AFRAAID-{nation['iso2']}-{_utcnow()}")
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    _ig_cleanup(_ig_tmp)
+    return filepath
+
+
+def _build_grant_certificate_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    tenant: str,
+    lick_vault: str,
+    filepath: str,
+    *,
+    cert_kind: str = "Sovereign",
+) -> str:
+    """Coffee-table, sovereign-grade Certificate of Sovereign Grant of Funds."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=1.6 * cm, leftMargin=1.6 * cm,
+        topMargin=1.6 * cm, bottomMargin=1.6 * cm,
+    )
+    elements: list = []
+    name = nation["name"]
+    central_bank = nation.get("central_bank", "the Central Bank")
+    cert_no = f"KN-{cert_kind[:3].upper()}-CERT-{_seal_hash(vault_id + name)[:14].upper()}"
+    seal = _seal_hash(f"GRANTCERT-{nation['iso2']}-{vault_id}-{_utcnow()}")
+
+    elements.append(Spacer(1, 6))
+    elements.append(HRFlowable(width="100%", thickness=3,
+                               color=colors.HexColor(GOLD)))
+    elements.append(Spacer(1, 10))
+    elements.append(Paragraph("KORENATION SOVEREIGN TREASURY", styles["subtitle"]))
+    elements.append(Paragraph(
+        f"CERTIFICATE OF {cert_kind.upper()} GRANT", styles["title_gold"]))
+    elements.append(Paragraph("AFRA \u2022 ACB \u2022 " + OMEGA_CLASS,
+                              styles["subtitle"]))
+    elements.append(Spacer(1, 6))
+    elements.append(HRFlowable(width="100%", thickness=1.5,
+                               color=colors.HexColor(NAVY)))
+    elements.append(Spacer(1, 14))
+
+    elements.append(Paragraph(
+        f"This is to certify that <b>KoreNation</b>, the Sovereign Treasury of the "
+        f"African Finance Regulatory Authority (AFRA) and the African Central Bank "
+        f"(ACB), operating through <b>Kore Collective Pty Ltd</b>, has irrevocably "
+        f"granted and reserved to <b>{name}</b> a {cert_kind} Development Grant in the "
+        f"amount of:", styles["body"]))
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph(_grant_amount_desc(nation), styles["title"]))
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph(
+        f"held in a dedicated sovereign treasury vault within {central_bank}, fully "
+        f"integrated, registered and profile-activated for immediate deployment by "
+        f"{name} upon completion of digital onboarding.", styles["body"]))
+    elements.append(Spacer(1, 10))
+
+    _add_table(elements, [
+        ["Field", "Value"],
+        ["Beneficiary", name],
+        ["Grant Class", f"{cert_kind} Development Grant"],
+        ["Certificate No.", cert_no],
+        ["Vault ID", vault_id],
+        ["Treasury Account", treasury_acct],
+        ["Tenant ID", tenant],
+        ["Custody", f"{central_bank} \u2014 Sovereign Treasury Vault"],
+        ["LICK Signature", lick_vault[:48] + "..."],
+        ["Issued", _utcnow_fmt()],
+        ["Status", "GRANTED \u2014 IRREVOCABLE \u2022 RESERVED"],
+    ], col_widths=[150, 350])
+
+    elements.append(Spacer(1, 10))
+    elements.append(Paragraph(
+        "Issued under the authority of KoreNation, AFRA and the ACB. This certificate "
+        "is an immutable, cryptographically sealed instrument of the KoreNation "
+        "Sovereign Treasury.", styles["small"]))
+    elements.append(Spacer(1, 14))
+    elements.append(Paragraph(
+        "<b>Bryan Wayne Maiden</b><br/>CEO, Kore Collective Pty Ltd<br/>"
+        "Sovereign Principal &amp; Governor of the Treasury, KoreNation",
+        styles["body"]))
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+# NOMFC Infinity Foundation guarantee facility (courtesy of the Kingdom of the
+# Philippine Islands / #NOMFC — the 4one7 Movement NPO).
+NOMFC_FUND_USD = 2_000_000_000_000  # USD 2 trillion per-country facility
+
+
+def _nomfc_account(nation: Dict[str, Any]) -> str:
+    return f"NOMFC-INF-{nation['iso2']}-{_seal_hash('NOMFC' + nation['iso2'])[:12].upper()}"
+
+
+def _build_infinity_foundation_letter_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    filepath: str,
+) -> str:
+    """NOMFC Infinity Foundation letter — guarantee + drawdown facility."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2 * cm, leftMargin=2 * cm,
+        topMargin=2 * cm, bottomMargin=2 * cm,
+    )
+    elements: list = []
+    name = nation["name"]
+    acct = _nomfc_account(nation)
+    lick = _lick_sig(f"NOMFC-{nation['iso2']}-{vault_id}-{NOMFC_FUND_USD}")
+    seal = _seal_hash(f"NOMFC-{nation['iso2']}-{vault_id}-{_utcnow()}")
+
+    _add_branded_header(
+        elements, "NOMFC INFINITY FOUNDATION",
+        "Kingdom of the Philippine Islands \u2022 #NOMFC \u2022 the 4one7 Movement NPO",
+        styles)
+    _ig_tmp = _ig_embed(elements, _infinity_infographic_png, name)
+    elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph(
+        f"<b>RE: NOMFC Infinity Foundation Guarantee Facility \u2014 {name}</b>",
+        styles["heading2"]))
+    elements.append(Spacer(1, 4))
+    elements.append(Paragraph(
+        f"The NOMFC Infinity Foundation maintains a dedicated Infinity Foundation "
+        f"account in {name} holding <b>${NOMFC_FUND_USD:,.0f} USD "
+        f"(USD 2 trillion)</b>. This facility is made available for humanitarian "
+        f"support and as the standing guarantee for KoreNation's Sovereign "
+        f"Development Grant funds and payments within {name}.", styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(Paragraph(
+        f"<b>Account:</b> {acct}<br/>"
+        f"<b>Facility value:</b> ${NOMFC_FUND_USD:,.0f} USD (continuously topped up)<br/>"
+        f"<b>Purpose:</b> humanitarian support \u2022 sovereign guarantee \u2022 "
+        f"bank-default backstop \u2022 drawdown facility", styles["body"]))
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph("<b>Guarantee &amp; Backstop</b>", styles["heading2"]))
+    elements.append(Paragraph(
+        f"The Infinity Foundation account stands as guarantor for all KoreNation "
+        f"funds, payments and bonds in {name}. It will catch and cover any bank "
+        f"default in {name}, ensuring that banks can honour any payment or bond "
+        f"obligation of KoreNation without interruption. The facility is available "
+        f"for drawdown to enable settlement, and is continuously replenished so it "
+        f"never depletes.", styles["body"]))
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph("<b>Drawdown Mechanics</b>", styles["heading2"]))
+    elements.append(Paragraph(
+        "On each drawdown to honour a payment or bond, and <b>ahead of the payment</b>, "
+        "the following parties draw down their share of the payment amount from the "
+        "Infinity Foundation facility:", styles["body"]))
+    _add_table(elements, [
+        ["Party", "Drawdown (ahead of payment)"],
+        ["Central Bank", "7.5%"],
+        ["Settling Bank", "7.5%"],
+        ["Local Partner & Intermediaries", "5%"],
+        ["Kore Collective Pty Ltd", "10%"],
+        ["Payment honoured to beneficiary", "100% (guaranteed)"],
+        ["Facility replenishment", "Continuous top-up to maintain USD 2T"],
+    ], col_widths=[260, 240])
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph(
+        "This arrangement lets the banks honour and call our payments and bonds with "
+        "certainty: the guarantee draws are taken ahead of settlement and the fund is "
+        "kept whole by continuous replenishment.", styles["body"]))
+    elements.append(Spacer(1, 10))
+    elements.append(Paragraph(
+        "<b>Funds courtesy of:</b> The Kingdom of the Philippine Islands \u2014 "
+        "Julius Divinagracia; and #NOMFC \u2014 the 4one7 Movement NPO.", styles["body"]))
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph(
+        f'<font size="7" color="#424242">LICK: {lick}</font>', styles["small"]))
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    _ig_cleanup(_ig_tmp)
     return filepath
 
 
@@ -629,6 +1634,8 @@ def _build_sovereign_binder_pdf(
         f"KoreNation Sovereign Grant \u2014 ${grant_usd:,.0f} USD",
         styles,
     )
+    elements.append(Paragraph(OMEGA_CLASS, styles["subtitle"]))
+    elements.append(Spacer(1, 4))
 
     cover_data = [
         ["Field", "Value"],
@@ -724,9 +1731,9 @@ def _build_sovereign_binder_pdf(
     models = [
         (
             "Model 1: Grant",
-            f"We provide the full grant. 5% is returned for perpetual trade "
-            f"recirculation, 5% to our repository/treasury account in-country, "
-            f"5% available for intermediaries and local partners.",
+            f"We provide the full grant, less a 15% management fee: 5% returned for "
+            f"perpetual trade recirculation, 5% to our repository/treasury account "
+            f"in-country, 5% available for intermediaries and local partners.",
         ),
         (
             "Model 2: Investment",
@@ -734,9 +1741,9 @@ def _build_sovereign_binder_pdf(
         ),
         (
             "Model 3: 130% Grant",
-            f"We provide 130% upfront. The extra 30% is deducted: 15% to banks "
-            f"and commissions, 15% to our repository/treasury account. "
-            f"The original grant is left intact.",
+            f"We provide 130% upfront. A 30% management fee is deducted from the "
+            f"uplift: 15% to banks and commissions, 15% to our repository/treasury "
+            f"account. The original grant is left intact.",
         ),
     ]
     for title, body in models:
@@ -4861,7 +5868,7 @@ class GlobalSovereignBinderGenerator:
             country_dir,
             f"COVER_LETTER_{safe.upper()}.pdf",
         )
-        _build_cover_letter_pdf(nation, cover_path)
+        _build_cover_letter_pdf(nation, cover_path, health_offer=True)
 
         # 2. Build all documents for ZIP
         zip_staging = os.path.join(country_dir, "_staging")
@@ -5052,6 +6059,43 @@ Generated: {_utcnow()}
 """
         with open(os.path.join(zip_staging, "README.md"), "w") as f:
             f.write(readme)
+
+        # Welcome Pack letter + grant cover letter (included inside the ZIP)
+        _build_introductory_letter_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Introductory_Letter_{safe}.pdf"),
+        )
+        _build_welcome_pack_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Welcome_Pack_{safe}.pdf"),
+        )
+        _build_architecture_infographic_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Architecture_Infographic_{safe}.pdf"),
+        )
+        _build_mtls_pfx(
+            nation, tenant, vault_id,
+            os.path.join(zip_staging, f"mtls_client_{safe}.pfx"),
+        )
+        _build_grant_certificate_pdf(
+            nation, vault_id, treasury_acct, tenant, lick_vault,
+            os.path.join(zip_staging, f"00_Certificate_{safe}.pdf"),
+            cert_kind="Sovereign",
+        )
+        _build_infinity_foundation_letter_pdf(
+            nation, vault_id,
+            os.path.join(zip_staging, f"00_Infinity_Foundation_Letter_{safe}.pdf"),
+        )
+        _build_afra_aid_letter_pdf(
+            nation,
+            os.path.join(zip_staging, f"00_Afra_Aid_Letter_{safe}.pdf"),
+        )
+        import shutil as _shz
+        if os.path.exists(cover_path):
+            _shz.copy2(
+                cover_path,
+                os.path.join(zip_staging, f"00_Grant_Cover_Letter_{safe}.pdf"),
+            )
 
         # Copy binder to country_dir so it's accessible outside the ZIP
         binder_copy_path = os.path.join(
@@ -5264,6 +6308,39 @@ Generated: {_utcnow()}
 """
         with open(os.path.join(zip_staging, "README.md"), "w") as f:
             f.write(readme)
+
+        # Welcome Pack letter + grant cover letter (included inside the ZIP)
+        _build_introductory_letter_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Introductory_Letter_{safe}.pdf"),
+        )
+        _build_welcome_pack_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Welcome_Pack_{safe}.pdf"),
+        )
+        _build_architecture_infographic_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Architecture_Infographic_{safe}.pdf"),
+        )
+        _build_mtls_pfx(
+            nation, tenant, vault_id,
+            os.path.join(zip_staging, f"mtls_client_{safe}.pfx"),
+        )
+        _build_grant_certificate_pdf(
+            nation, vault_id, treasury_acct, tenant, lick_vault,
+            os.path.join(zip_staging, f"00_Certificate_{safe}.pdf"),
+            cert_kind="Institutional",
+        )
+        _build_infinity_foundation_letter_pdf(
+            nation, vault_id,
+            os.path.join(zip_staging, f"00_Infinity_Foundation_Letter_{safe}.pdf"),
+        )
+        import shutil as _shz
+        if os.path.exists(cover_path):
+            _shz.copy2(
+                cover_path,
+                os.path.join(zip_staging, f"00_Grant_Cover_Letter_{safe}.pdf"),
+            )
 
         # Create ZIP
         zip_name = f"KoreNation_Institutional_Pack_{safe}.zip"

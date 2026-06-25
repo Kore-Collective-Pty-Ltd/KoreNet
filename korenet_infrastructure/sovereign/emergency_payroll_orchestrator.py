@@ -1624,27 +1624,71 @@ class EmergencyPayrollOrchestrator:
                 encoding="utf-8",
             )
 
-        try:
-            payments_index = generate_per_payment_paypacks(
-                pack,
-                roster,
-                result,
-                pay_by_id,
-                primary_entity=self._primary.entity or "Kore Collective (Pty) Ltd",
-                primary_account=self._primary.account_ref,
-                primary_vault=self._primary.vault_id,
-                corridor_vault=self._corridor.vault_id,
-                env=self._env,
-            )
-            (pack / "payments_index.json").write_text(
-                json.dumps(payments_index, indent=2), encoding="utf-8"
-            )
-        except Exception as exc:
-            logger.warning("Per-payment PayPack generation failed: %s", exc)
+        # When PAYROLL_DEFER_DOCUMENTS is set, the payment dispatch run does NOT
+        # generate the heavy per-payment PayPacks (ReportLab PDFs, black-screen
+        # PNGs, live BankBridge MT910/MT950 fetches, KoreOne card provisioning).
+        # Instead it persists a deferred-documents manifest so the documents can
+        # be generated afterwards in a separate, controlled pass. This keeps the
+        # paying run lightweight and avoids the container cgroup OOM that the
+        # concurrent document rendering causes.
+        if self._env_bool("PAYROLL_DEFER_DOCUMENTS", False):
+            self._write_deferred_documents_manifest(pack, roster, result)
+        else:
+            try:
+                payments_index = generate_per_payment_paypacks(
+                    pack,
+                    roster,
+                    result,
+                    pay_by_id,
+                    primary_entity=self._primary.entity or "Kore Collective (Pty) Ltd",
+                    primary_account=self._primary.account_ref,
+                    primary_vault=self._primary.vault_id,
+                    corridor_vault=self._corridor.vault_id,
+                    env=self._env,
+                )
+                (pack / "payments_index.json").write_text(
+                    json.dumps(payments_index, indent=2), encoding="utf-8"
+                )
+            except Exception as exc:
+                logger.warning("Per-payment PayPack generation failed: %s", exc)
 
         (pack / "payment_proof_pack.txt").write_text(
             self._payment_proof_text(result, roster),
             encoding="utf-8",
+        )
+
+    def _write_deferred_documents_manifest(
+        self,
+        pack: Path,
+        roster: Dict[str, Any],
+        result: EmergencyPayrollOrchestrationResult,
+    ) -> None:
+        """Persist everything required to generate PayPacks in a later pass.
+
+        Consumed by Scripts/generate_payroll_documents_after.py to render the
+        per-payment document folders without re-running the live disbursement.
+        """
+        manifest = {
+            "schema": "payroll-deferred-documents/v1",
+            "runbook_id": result.runbook_id,
+            "evidence_pack_dir": str(pack),
+            "generated_at": utcnow(),
+            "paypack_kwargs": {
+                "primary_entity": self._primary.entity or "Kore Collective (Pty) Ltd",
+                "primary_account": self._primary.account_ref,
+                "primary_vault": self._primary.vault_id,
+                "corridor_vault": self._corridor.vault_id,
+            },
+            "result": asdict(result),
+            "roster": roster,
+        }
+        (pack / "deferred_documents.json").write_text(
+            json.dumps(manifest, indent=2), encoding="utf-8"
+        )
+        logger.info(
+            "Deferred PayPack generation: manifest written to %s (run "
+            "generate_payroll_documents_after.py to render documents)",
+            pack / "deferred_documents.json",
         )
 
     def _payslip_text(

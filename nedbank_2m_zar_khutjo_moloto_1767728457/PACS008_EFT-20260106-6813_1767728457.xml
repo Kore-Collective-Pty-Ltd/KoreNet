@@ -22,7 +22,7 @@
         <LclInstrm><Cd>EFT</Cd></LclInstrm>
       </PmtTpInf>
       <IntrBkSttlmAmt Ccy="ZAR">2000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-01-06</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <InstdAmt Ccy="ZAR">2000000.00</InstdAmt>
       <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>

@@ -99,10 +99,8 @@ _DEFAULT_CRM_ADMIN_EMAILS = {
     "buddy@korenet.cloud",
     "buddyf@korenet.cloud",
     "brett@korenet.cloud",
-    "brett.riley@korenet.cloud",
     "francis@korenet.cloud",
     "sarah@korenet.cloud",
-    "sarah.thompson@korenet.cloud",
     "lara@korenet.cloud",
     "benjii@korenet.cloud",
     "luke@korenet.cloud",
@@ -589,6 +587,13 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
     app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
     app.config.setdefault("SESSION_COOKIE_SECURE", True)  # requires HTTPS
+    # Domain-scoped session cookie enables single-sign-on across all
+    # *.korenet.cloud portals (the same signed session is presented to every
+    # subdomain). Requires a shared AUTH_SESSION_SECRET across portals. Unset =
+    # host-only cookie (unchanged).
+    _cookie_domain = (os.environ.get("AUTH_SESSION_COOKIE_DOMAIN", "") or "").strip()
+    if _cookie_domain:
+        app.config["SESSION_COOKIE_DOMAIN"] = _cookie_domain
 
     # ── Helper: is path public? ───────────────────────────────────────────────
     def _is_public_path(path: str) -> bool:
@@ -679,6 +684,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
+        # Remember the portal the user started on so the centralized callback
+        # host can bounce them back after login (no-op when not centralized).
+        session["auth_origin"] = _safe_origin(_base_url(request))
 
         callback_url = _get_callback_url(request)
         flow = msal_app.initiate_auth_code_flow(
@@ -740,12 +748,16 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         session["user"] = identity
 
         next_url = _safe_ui_next_url(session.pop("auth_next", "/"))
+        # Under centralized SSO the callback runs on the shared hub host; bounce
+        # the user back to the portal they started on (guarded to korenet.cloud).
+        origin = _safe_origin(session.pop("auth_origin", ""))
+        target = (origin + next_url) if origin else next_url
         log.info(
             "M365 login OK — %s [%s]",
             identity["email"],
             identity["sub"],
         )
-        return redirect(next_url)
+        return redirect(target)
 
     @auth_bp.route("/jwt", methods=["POST"])
     def auth_via_jwt():
@@ -950,16 +962,63 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
 
 def _base_url(req) -> str:
-    """Return scheme://host without trailing slash."""
-    scheme = req.headers.get("X-Forwarded-Proto", req.scheme)
-    host = req.headers.get("X-Forwarded-Host", req.host)
+    """Return scheme://host without trailing slash.
+
+    The host is normalized to defend against the AADSTS50011 redirect-URI
+    mismatch: a trailing-dot FQDN (e.g. ``crm.korenet.cloud.``) or a
+    comma-separated ``X-Forwarded-Host`` chain would otherwise flow verbatim
+    into the OAuth redirect_uri and fail Entra's exact-match against the app
+    registration.
+    """
+    scheme = req.headers.get("X-Forwarded-Proto", req.scheme) or req.scheme or "https"
+    scheme = scheme.split(",")[0].strip().lower()
+    host = req.headers.get("X-Forwarded-Host", req.host) or req.host or ""
+    # X-Forwarded-Host may carry the full proxy chain — keep only the first hop.
+    host = host.split(",")[0].strip()
+    # Strip the FQDN trailing dot which breaks the Entra redirect-URI match.
+    host = host.rstrip(".").strip()
+    # Optional canonical-host pin (defence-in-depth against unexpected Host headers).
+    canonical = (os.environ.get("CRM_OAUTH_CANONICAL_HOST", "") or "").strip().rstrip(".")
+    if canonical:
+        host = canonical
     return f"{scheme}://{host}"
 
 
 def _get_callback_url(req) -> str:
-    """Build the absolute OAuth2 callback URL for this request."""
-    base = _base_url(req)
-    return f"{base}/auth/callback"
+    """Build the absolute OAuth2 callback URL for this request.
+
+    When ``OAUTH_CALLBACK_BASE`` is set (e.g. ``https://authenticate.korenet.cloud``)
+    every portal funnels the OAuth round-trip through that single registered
+    callback host (centralized SSO), so individual portal hosts do not each
+    need their own redirect URI registered on the Entra app. Unset =
+    per-host behaviour (unchanged).
+    """
+    base = (os.environ.get("OAUTH_CALLBACK_BASE", "") or "").strip().rstrip("/")
+    if base:
+        return f"{base}/auth/callback"
+    return f"{_base_url(req)}/auth/callback"
+
+
+def _safe_origin(origin: str) -> str:
+    """Return ``origin`` only if it is an allowed ``*.korenet.cloud`` host.
+
+    Open-redirect guard for the post-login bounce back to the originating
+    portal under centralized SSO. Returns ``""`` for anything not matching the
+    allowed suffix (``AUTH_ALLOWED_ORIGIN_SUFFIX``, default ``.korenet.cloud``).
+    """
+    if not origin:
+        return ""
+    try:
+        parsed = urlparse(origin)
+    except Exception:
+        return ""
+    if parsed.scheme not in ("https", "http") or not parsed.netloc:
+        return ""
+    host = parsed.hostname or ""
+    suffix = (os.environ.get("AUTH_ALLOWED_ORIGIN_SUFFIX", ".korenet.cloud") or "").strip()
+    if suffix and (host == suffix.lstrip(".") or host.endswith(suffix)):
+        return f"{parsed.scheme}://{parsed.netloc}"
+    return ""
 
 
 # ──────────────────────────── Decorator Helper ───────────────────────────────

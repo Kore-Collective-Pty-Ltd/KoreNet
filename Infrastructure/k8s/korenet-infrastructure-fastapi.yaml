@@ -1,14 +1,8 @@
 # korenet-infrastructure-fastapi (legacy upstream — scaled to 0 in unified API mode)
 #
-# Public traffic routes through KoreNet.API (.NET unified gateway) only.
+# Previously deployed the FastAPI service backing korenet_infrastructure/api/app.py.
+# Public traffic now routes through KoreNet.API (.NET unified gateway) only.
 # See config/api/unified-api-rollout.yaml (gateway.fastapi_upstream_enabled: false).
-#
-# The YARP cluster destination in KoreNet.API/Program.cs resolves the upstream in:
-#   1. appsettings ReverseProxy cluster Address
-#   2. env KORENET_FASTAPI_UPSTREAM
-#   3. http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
-# The default-namespace Endpoints bridge (korenet-infrastructure-fastapi-default-bridge.yaml)
-# resolves pod IPs from the korenet namespace deployment when FastAPI upstream is re-enabled.
 
 apiVersion: v1
 kind: Service
