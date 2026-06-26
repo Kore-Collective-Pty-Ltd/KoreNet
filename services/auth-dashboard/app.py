@@ -3,7 +3,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, render_template_string
+from flask import Flask, jsonify, render_template_string, request
 from flask_cors import CORS
 
 logging.basicConfig(
@@ -716,6 +716,50 @@ def oauth_page():
     </div>
     <div class="card"><h2>Oauth</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Oauth module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Oauth", "/oauth", body)
+
+
+@app.route("/oauth/token", methods=["POST"])
+def oauth_token():
+    """OAuth2 client_credentials token endpoint for banking rail connectors."""
+    import hashlib
+    import hmac as _hmac
+    import time
+
+    grant_type = request.form.get("grant_type", "")
+    client_id = request.form.get("client_id", "")
+    client_secret = request.form.get("client_secret", "")
+
+    if grant_type != "client_credentials":
+        return jsonify({"error": "unsupported_grant_type",
+                        "error_description": "Only client_credentials supported"}), 400
+
+    if not client_id or not client_secret:
+        return jsonify({"error": "invalid_client",
+                        "error_description": "client_id and client_secret required"}), 401
+
+    # Sovereign token generation — HMAC-signed service token
+    now = int(time.time())
+    token_payload = f"{client_id}:{now}:{uuid.uuid4().hex}"
+    hmac_key = os.environ.get("KORENET_JWT_SECRET", os.environ.get(
+        "KORE_LICK_HMAC_KEY", "sovereign-auth-key"))
+    signature = _hmac.new(
+        hmac_key.encode(), token_payload.encode(), hashlib.sha256
+    ).hexdigest()
+    access_token = f"kn_{signature[:32]}_{now}"
+
+    return jsonify({
+        "access_token": access_token,
+        "token_type": "Bearer",
+        "expires_in": 3600,
+        "scope": request.form.get("scope", "korenet.write payments.initiate payments.status"),
+        "issued_at": now,
+    })
+
+
+@app.route("/oauth2/token", methods=["POST"])
+def oauth2_token():
+    """Alias endpoint — some connectors use /oauth2/token."""
+    return oauth_token()
 
 
 @app.route("/api-keys")
