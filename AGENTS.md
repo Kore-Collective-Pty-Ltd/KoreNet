@@ -89,6 +89,7 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
 | The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
 | Tokoloshe | `.github/agents/tokoloshe.agent.md` | African folklore and trickster-intelligence — Hosh Tokoloshe intro, voice and file upload support, per-agent LICK signature |
+| Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | Continuous operations — real-time monitoring, self-healing, runbook execution, orchestrator control, EventBus routing, patch deployment across Trade Platform, CRM, NCD, and all connected automations |
 
 ---
 
@@ -280,6 +281,7 @@ Today granted to:
 - The Commander — sovereign ops orchestration.
 - Sentinel — security event monitoring (subscribes to high-risk channels).
 - KoreMesh — service discovery (subscribes to operational channels).
+- Autonomous Operator — operational event subscriptions for self-healing.
 
 Any agent can call `msgraph.postTeamsMessage` (preexisting); only the listed
 agents can manage channel or ops mailbox subscriptions.
@@ -298,6 +300,7 @@ events to do their job. Today these are:
 - MASS — multi-agent surveillance correlation.
 - Inspector Gadget — audit and compliance evidence packs.
 - KoreNet Fleet Intel — operational SITREP.
+- Autonomous Operator — continuous operations, self-healing, error detection.
 
 Any other agent that needs the read side must add the relevant `eventbus.*`
 tools to its own `.agent.md` in a separate PR, with reviewer sign-off on the
@@ -392,6 +395,7 @@ Authorized agents:
 - MASS
 - Inspector Gadget
 - KoreNet Fleet Intel
+- Autonomous Operator
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
@@ -439,6 +443,7 @@ treasury-routing agents that consume rate / market / provenance data:
 - The Tart             (real-time analytics)
 - LiVinci Codex        (ML feature pipelines)
 - Benjii               (quantum financial architecture)
+- Autonomous Operator  (operational health + rate monitoring for self-healing)
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
@@ -465,6 +470,7 @@ schema or data context for SITREP reports, audit evidence, or code generation:
 - LiVinci Codex        (ML feature pipeline queries)
 - The Tart             (real-time analytics)
 - KoreNet Fleet Intel  (operational reporting)
+- Autonomous Operator  (operational diagnostics and self-healing context)
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
