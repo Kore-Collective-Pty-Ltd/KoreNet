@@ -168,6 +168,8 @@ _DEFAULT_BYPASS = {
     "/favicon.ico",
     "/static",
     "/auth",
+    "/oauth/token",
+    "/oauth2/token",
     "/ai-chat/widget.css",
     "/ai-chat/widget.js",
     "/ai-chat/api/personas",
