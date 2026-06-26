@@ -70701,6 +70701,81 @@ async def sa_topology_ull_broadcasts():
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# GLOBAL CHANGE GOVERNANCE ENGINE
+# ═══════════════════════════════════════════════════════════════════════════════
+_global_change_governance = None
+
+
+def _get_global_change_governance():
+    global _global_change_governance
+    if _global_change_governance is None:
+        from korenet_infrastructure.governance.global_change_governance import (
+            GlobalChangeGovernanceEngine,
+        )
+
+        _global_change_governance = GlobalChangeGovernanceEngine()
+    return _global_change_governance
+
+
+@app.get("/api/v1/governance/global-change/status")
+async def global_change_governance_status():
+    """Global Change Governance Engine status — authority, safeguards, counters."""
+    return _get_global_change_governance().get_status()
+
+
+@app.get("/api/v1/governance/global-change/dashboard")
+async def global_change_governance_dashboard():
+    """Global Change Governance dashboard — orchestrator, eventbus, statistics."""
+    return _get_global_change_governance().get_dashboard()
+
+
+@app.get("/api/v1/governance/global-change/pending")
+async def global_change_governance_pending():
+    """List all pending change requests awaiting approval."""
+    return _get_global_change_governance().get_pending()
+
+
+@app.get("/api/v1/governance/global-change/audit-trail")
+async def global_change_governance_audit_trail():
+    """Full audit trail — pending, approved, and rejected change requests."""
+    return _get_global_change_governance().get_audit_trail()
+
+
+@app.post("/api/v1/governance/global-change/evaluate")
+async def global_change_governance_evaluate(payload: dict = Body(...)):
+    """Evaluate a proposed change against the global policy.
+
+    Required fields: action_type, request_user.
+    Optional: description, permission_scope, requires_permission_not_granted.
+    """
+    return _get_global_change_governance().evaluate(payload)
+
+
+@app.post("/api/v1/governance/global-change/route-event")
+async def global_change_governance_route_event(payload: dict = Body(...)):
+    """Route an event through the global governance orchestrator.
+
+    Required: event_name (str), plus any event payload fields.
+    """
+    event_name = payload.pop("event_name", "system.change.request")
+    return _get_global_change_governance().route_event(event_name, payload)
+
+
+@app.post("/api/v1/governance/global-change/decision")
+async def global_change_governance_decision(payload: dict = Body(...)):
+    """Record a YES/NO decision for a pending change request.
+
+    Required: request_id, decision (YES or NO).
+    Optional: decided_by.
+    """
+    return _get_global_change_governance().record_decision(
+        request_id=payload.get("request_id", ""),
+        decision=payload.get("decision", ""),
+        decided_by=payload.get("decided_by", ""),
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # FTP PROVISIONING & GLOBAL TOPOLOGY VALIDATION ENDPOINTS
 # ═══════════════════════════════════════════════════════════════════════════════
 
