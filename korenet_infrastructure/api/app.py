@@ -2427,10 +2427,7 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
-<<<<<<< HEAD
-=======
     app.state.rail_dispatcher = rail_dispatcher
->>>>>>> origin/main
     app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
@@ -2552,11 +2549,7 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
-<<<<<<< HEAD
     app.include_router(bofa_treasury_journal_router)
-=======
-    app.include_router(bofa_journal_router)
->>>>>>> origin/main
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
