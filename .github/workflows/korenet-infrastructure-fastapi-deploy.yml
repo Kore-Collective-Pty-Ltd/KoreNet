@@ -1,8 +1,14 @@
-name: KoreNet Infrastructure FastAPI Deploy (disabled)
+name: KoreNet Infrastructure FastAPI Deploy
 
-# Deployment is NOT run via GitHub Actions.
-# Use ADO: .azure/pipelines/korenet-infrastructure-fastapi-deploy.yml
-# Local: ./Scripts/deploy/deploy-go-live-full-stack.sh --ingress-only
+# Self-hosted runner deployment via GitHub Actions.
+# Fallback: ./Scripts/deploy/deploy-go-live-full-stack.sh --ingress-only
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_REPO: korenet/korenet-infrastructure-fastapi
+  RESOURCE_GROUP: korenetprod
+  DEPLOYMENT_NAME: korenet-infrastructure-fastapi
+  CONTAINER_NAME: korenet-infrastructure-fastapi
 
 on:
   push:
@@ -15,10 +21,7 @@ on:
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi.yaml'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml'
-<<<<<<< HEAD
-=======
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default-service.yaml'
->>>>>>> origin/main
       - 'Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml'
       - 'Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml'
       - 'Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml'
@@ -26,10 +29,6 @@ on:
       - 'config/api/unified-api-rollout.yaml'
       - 'Infrastructure/k8s/ingress/api-visibility-routes.yaml'
       - 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml'
-<<<<<<< HEAD
-      - 'config/api/unified-api-rollout.yaml'
-=======
->>>>>>> origin/main
       - 'tests/test_bank_onboarding_compat_routes.py'
       - 'tests/test_bank_documentation_api.py'
       - 'tests/test_bank_connector_api.py'
@@ -41,11 +40,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  disabled:
-    name: Use local deploy script
+  test:
+    name: Run pre-deploy tests
     runs-on: self-hosted
     steps:
-      - name: Deployment disabled
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r korenet_infrastructure/api/requirements.txt
@@ -57,7 +58,7 @@ jobs:
   build-push:
     name: Build & push image
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       image_tag: ${{ steps.tags.outputs.image_tag }}
       image_ref: ${{ steps.tags.outputs.image_ref }}
@@ -122,7 +123,7 @@ jobs:
   deploy:
     name: Roll out to AKS
     needs: build-push
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: production
     steps:
       - uses: actions/checkout@v4
