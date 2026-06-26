@@ -8,7 +8,7 @@ module.exports = async function startSystem() {
       await runbooks[key]();
     }
 
-    console.log("\n\uD83D\uDE80 KCM1 IS NOW LIVE \u2705");
+    console.log("\n🚀 KCM1 FULLY LIVE ✅");
 
   } catch (err) {
 
@@ -16,6 +16,6 @@ module.exports = async function startSystem() {
       error: err.message
     });
 
-    console.error("\u274C FAILED:", err.message);
+    console.error("❌ FAILURE:", err.message);
   }
 };
