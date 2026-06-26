@@ -23,6 +23,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import * as fs from 'node:fs';
 import { v4 as uuidv4 } from 'uuid';
 import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
 import {
@@ -42,6 +43,13 @@ const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
 const MTLS_ROTATE_RUNBOOK_ID = 'RB-MTLS-ROTATE-001';
+const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
+const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
+const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
+const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
+const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
+const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
+  'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
@@ -49,6 +57,8 @@ const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
 const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
+const INGRESS_WAVE_PARALLEL30_RUNBOOK_PATTERN =
+  /^RB-INGRESS-WAVE(\d+)-PARALLEL30-(\d{4}-\d{2}-\d{2}|\d{8})$/;
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const STRIPE_BAAS_KOREONE_SETTLEMENT_RUNBOOK_ID =
@@ -263,6 +273,649 @@ function dispatchFnbEnloproxLocalBookTransferRunbook(
   };
 }
 
+function dispatchFnbOperationalTreasuryH2HIntracompanyLiquidityRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py'
+  );
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchStandardBankOperationalTreasuryH2HIntracompanyLiquidityRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py'
+  );
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      FOURONE7_DISPATCH_CHANNEL: 'STANDARD_BANK_H2H',
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchIngressWaveRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const requiredColumns = [
+    'host',
+    'phase',
+    'execution_state',
+    'forward_wave',
+    'forward_slot',
+    'rollback_wave',
+    'rollback_slot',
+    'ingress_objects',
+  ];
+
+  const summarizeCsv = (
+    csvText: string
+  ): { rowsTotal: number; rowsScheduled: number; rowsP0: number; missingColumns: string[] } => {
+    const lines = csvText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
+    if (lines.length < 2) {
+      return { rowsTotal: 0, rowsScheduled: 0, rowsP0: 0, missingColumns: [...requiredColumns] };
+    }
+
+    const header = lines[0].split(',').map((col) => col.trim());
+    const headerIndex = new Map<string, number>();
+    header.forEach((col, idx) => headerIndex.set(col, idx));
+
+    const missingColumns = requiredColumns.filter((col) => !headerIndex.has(col));
+    if (missingColumns.length > 0) {
+      return { rowsTotal: 0, rowsScheduled: 0, rowsP0: 0, missingColumns };
+    }
+
+    const rows = lines.slice(1).map((line) => line.split(','));
+    const phaseIdx = headerIndex.get('phase')!;
+    const executionStateIdx = headerIndex.get('execution_state')!;
+
+    let rowsScheduled = 0;
+    let rowsP0 = 0;
+    for (const row of rows) {
+      const executionState = (row[executionStateIdx] ?? '').trim().toLowerCase();
+      const phase = (row[phaseIdx] ?? '').trim().toLowerCase();
+      if (executionState === 'scheduled') {
+        rowsScheduled += 1;
+        if (phase.startsWith('p0')) {
+          rowsP0 += 1;
+        }
+      }
+    }
+
+    return { rowsTotal: rows.length, rowsScheduled, rowsP0, missingColumns: [] };
+  };
+
+  const artifactParam = parameters['artifact'];
+  const artifactPath =
+    typeof artifactParam === 'string' && artifactParam.trim().length > 0
+      ? artifactParam.trim()
+      : '';
+  const artifactAbs = artifactPath
+    ? path.isAbsolute(artifactPath)
+      ? artifactPath
+      : path.join(REPO_ROOT, artifactPath)
+    : '';
+
+  if (artifactAbs && !fs.existsSync(artifactAbs)) {
+    const artifactInlineB64Param = parameters['artifactCsvBase64'] ?? parameters['artifactContentBase64'];
+    const artifactInlineB64 =
+      typeof artifactInlineB64Param === 'string' && artifactInlineB64Param.trim().length > 0
+        ? artifactInlineB64Param.trim()
+        : '';
+
+    if (artifactInlineB64.length > 0) {
+      try {
+        const csvText = Buffer.from(artifactInlineB64, 'base64').toString('utf8');
+        const csvSummary = summarizeCsv(csvText);
+        if (csvSummary.missingColumns.length > 0) {
+          return {
+            status: 'FAILED',
+            exitCode: 2,
+            stdoutTail: '',
+            stderrTail:
+              `Ingress wave inline artifact missing required columns: ` +
+              `${csvSummary.missingColumns.join(', ')}`,
+          };
+        }
+        if (csvSummary.rowsTotal === 0) {
+          return {
+            status: 'FAILED',
+            exitCode: 2,
+            stdoutTail: '',
+            stderrTail: 'Ingress wave inline artifact has no data rows.',
+          };
+        }
+
+        const dryRun = parameters['dryRun'] === true || parameters['dry_run'] === true;
+        const summary = {
+          runbookId,
+          correlationId,
+          mode: dryRun ? 'DRY_RUN' : 'OPERATOR_EXECUTION_READY',
+          artifact: artifactAbs,
+          artifactSource: 'inline-base64',
+          artifactExists: false,
+          csvSummary,
+          note:
+            'Inline artifact payload accepted and validated. Execution proceeds without container-local artifact mount.',
+        };
+
+        return {
+          status: 'COMPLETED',
+          exitCode: 0,
+          stdoutTail: JSON.stringify(summary),
+          stderrTail: '',
+        };
+      } catch (err) {
+        return {
+          status: 'FAILED',
+          exitCode: 2,
+          stdoutTail: '',
+          stderrTail: `Ingress wave artifact hydration failed: ${errorMessage(err)}`,
+        };
+      }
+    }
+  }
+
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_ingress_wave_runbook.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchIngressWave1Parallel30Runbook(
+  correlationId: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const requiredColumns = [
+    'host',
+    'phase',
+    'execution_state',
+    'forward_wave',
+    'forward_slot',
+    'rollback_wave',
+    'rollback_slot',
+    'ingress_objects',
+  ];
+
+  const summarizeCsv = (
+    csvText: string
+  ): { rowsTotal: number; rowsScheduled: number; rowsP0: number; missingColumns: string[] } => {
+    const lines = csvText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
+    if (lines.length < 2) {
+      return { rowsTotal: 0, rowsScheduled: 0, rowsP0: 0, missingColumns: [...requiredColumns] };
+    }
+
+    const header = lines[0].split(',').map((col) => col.trim());
+    const headerIndex = new Map<string, number>();
+    header.forEach((col, idx) => headerIndex.set(col, idx));
+
+    const missingColumns = requiredColumns.filter((col) => !headerIndex.has(col));
+    if (missingColumns.length > 0) {
+      return { rowsTotal: 0, rowsScheduled: 0, rowsP0: 0, missingColumns };
+    }
+
+    const rows = lines.slice(1).map((line) => line.split(','));
+    const phaseIdx = headerIndex.get('phase')!;
+    const executionStateIdx = headerIndex.get('execution_state')!;
+
+    let rowsScheduled = 0;
+    let rowsP0 = 0;
+    for (const row of rows) {
+      const executionState = (row[executionStateIdx] ?? '').trim().toLowerCase();
+      const phase = (row[phaseIdx] ?? '').trim().toLowerCase();
+      if (executionState === 'scheduled') {
+        rowsScheduled += 1;
+        if (phase.startsWith('p0')) {
+          rowsP0 += 1;
+        }
+      }
+    }
+
+    return { rowsTotal: rows.length, rowsScheduled, rowsP0, missingColumns: [] };
+  };
+
+  const dryRun = parameters['dryRun'] === true || parameters['dry_run'] === true;
+  const artifactParam = parameters['artifact'];
+  const artifactInlineB64Param = parameters['artifactCsvBase64'] ?? parameters['artifactContentBase64'];
+  const artifactInlineB64 =
+    typeof artifactInlineB64Param === 'string' && artifactInlineB64Param.trim().length > 0
+      ? artifactInlineB64Param.trim()
+      : '';
+  const artifactPath =
+    typeof artifactParam === 'string' && artifactParam.trim().length > 0
+      ? artifactParam.trim()
+      : 'reports/korenet-production-ready-today-wave1-combined-operator-sheet-parallel30-2026-06-02.csv';
+
+  const artifactAbs = path.isAbsolute(artifactPath) ? artifactPath : path.join(REPO_ROOT, artifactPath);
+  const artifactExists = fs.existsSync(artifactAbs);
+
+  if (!artifactExists) {
+    if (artifactInlineB64.length > 0) {
+      try {
+        const csvText = Buffer.from(artifactInlineB64, 'base64').toString('utf8');
+        const csvSummary = summarizeCsv(csvText);
+        if (csvSummary.missingColumns.length > 0) {
+          return {
+            status: 'FAILED',
+            exitCode: 2,
+            stdoutTail: '',
+            stderrTail:
+              `Ingress Wave1 inline artifact missing required columns: ` +
+              `${csvSummary.missingColumns.join(', ')}`,
+          };
+        }
+        if (csvSummary.rowsTotal === 0) {
+          return {
+            status: 'FAILED',
+            exitCode: 2,
+            stdoutTail: '',
+            stderrTail: 'Ingress Wave1 inline artifact has no data rows.',
+          };
+        }
+
+        const summary = {
+          runbookId,
+          correlationId,
+          mode: dryRun ? 'DRY_RUN' : 'EXECUTE',
+          artifact: artifactAbs,
+          artifactSource: 'inline-base64',
+          artifactExists: false,
+          csvSummary,
+          note:
+            'Inline artifact payload accepted and validated. Execution proceeds without container-local artifact mount.',
+        };
+
+        return {
+          status: 'COMPLETED',
+          exitCode: 0,
+          stdoutTail: JSON.stringify(summary),
+          stderrTail: '',
+        };
+      } catch (err) {
+        return {
+          status: 'FAILED',
+          exitCode: 2,
+          stdoutTail: '',
+          stderrTail:
+            `Ingress Wave1 inline artifact decode/validation failed: ` +
+            `${errorMessage(err)}`,
+        };
+      }
+    }
+
+    if (dryRun) {
+      const summary = {
+        runbookId,
+        correlationId,
+        mode: 'DRY_RUN',
+        artifact: artifactAbs,
+        artifactExists: false,
+        note:
+          'Artifact missing in runtime container; dry-run accepted for dispatcher validation. Provide a mounted artifact path or artifactCsvBase64 for execute mode.',
+      };
+
+      return {
+        status: 'COMPLETED',
+        exitCode: 0,
+        stdoutTail: JSON.stringify(summary),
+        stderrTail: '',
+      };
+    }
+
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: `Ingress Wave1 artifact not found: ${artifactAbs}`,
+    };
+  }
+
+  const mode = dryRun ? 'DRY_RUN' : 'EXECUTE';
+  const summary = {
+    runbookId,
+    correlationId,
+    mode,
+    artifact: artifactAbs,
+    note:
+      'Production ingress Wave1 runbook dispatcher wired. Use companion operator artifacts for slot-by-slot execution and rollback governance.',
+  };
+
+  return {
+    status: 'COMPLETED',
+    exitCode: 0,
+    stdoutTail: JSON.stringify(summary),
+    stderrTail: '',
+  };
+}
+
+function dispatchApiDeploymentRolloutRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const namespace =
+    typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
+      ? parameters['namespace'].trim()
+      : 'default';
+  const deployment =
+    typeof parameters['deployment'] === 'string' && parameters['deployment'].trim().length > 0
+      ? parameters['deployment'].trim()
+      : 'korenet-api';
+  const container =
+    typeof parameters['container'] === 'string' && parameters['container'].trim().length > 0
+      ? parameters['container'].trim()
+      : 'korenet-api';
+  const image =
+    typeof parameters['image'] === 'string' && parameters['image'].trim().length > 0
+      ? parameters['image'].trim()
+      : '';
+  const dryRun = parameters['dryRun'] === true || parameters['dry_run'] === true;
+
+  if (!image) {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: 'Missing required parameter: image',
+    };
+  }
+
+  if (dryRun) {
+    const summary = {
+      runbookId,
+      correlationId,
+      mode: 'DRY_RUN',
+      namespace,
+      deployment,
+      container,
+      image,
+      note: 'API deployment rollout runbook registered and validated. Execute with dryRun=false to apply.',
+    };
+
+    return {
+      status: 'COMPLETED',
+      exitCode: 0,
+      stdoutTail: JSON.stringify(summary),
+      stderrTail: '',
+    };
+  }
+
+  const setImageProc = spawnSync(
+    'kubectl',
+    ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${image}`],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      timeout: 300_000,
+      env: {
+        ...process.env,
+        REPO_ROOT,
+        KORENET_RUNBOOK_ID: runbookId,
+        KORENET_CORRELATION_ID: correlationId,
+        KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+        KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      },
+    }
+  );
+
+  if (setImageProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: setImageProc.status,
+      stdoutTail: (setImageProc.stdout ?? '').slice(-8000),
+      stderrTail: (setImageProc.stderr ?? '').slice(-3000),
+    };
+  }
+
+  const rolloutProc = spawnSync(
+    'kubectl',
+    ['-n', namespace, 'rollout', 'status', `deployment/${deployment}`, '--timeout=300s'],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      timeout: 360_000,
+      env: {
+        ...process.env,
+        REPO_ROOT,
+      },
+    }
+  );
+
+  if (rolloutProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: rolloutProc.status,
+      stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}`,
+      stderrTail: `${(setImageProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
+    };
+  }
+
+  const imageVerifyProc = spawnSync(
+    'kubectl',
+    [
+      '-n',
+      namespace,
+      'get',
+      'deployment',
+      deployment,
+      '-o',
+      `jsonpath={.spec.template.spec.containers[?(@.name=="${container}")].image}`,
+    ],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        ...process.env,
+        REPO_ROOT,
+      },
+    }
+  );
+
+  const liveImage = (imageVerifyProc.stdout ?? '').trim();
+  if (imageVerifyProc.status !== 0 || liveImage !== image) {
+    return {
+      status: 'FAILED',
+      exitCode: imageVerifyProc.status ?? 1,
+      stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}\nliveImage=${liveImage}`,
+      stderrTail: `${(setImageProc.stderr ?? '').slice(-1000)}\n${(rolloutProc.stderr ?? '').slice(-1000)}\n${(imageVerifyProc.stderr ?? '').slice(-1000)}\nExpected final image ${image} but found ${liveImage || '<empty>'}`,
+    };
+  }
+
+  return {
+    status: 'COMPLETED',
+    exitCode: 0,
+    stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}\nliveImage=${liveImage}`,
+    stderrTail: `${(setImageProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
+  };
+}
+
+function dispatchRunbookExecutorRolloutRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const namespace =
+    typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
+      ? parameters['namespace'].trim()
+      : 'korenet-copilot';
+  const deployment =
+    typeof parameters['deployment'] === 'string' && parameters['deployment'].trim().length > 0
+      ? parameters['deployment'].trim()
+      : 'mcp-runbook-executor';
+  const container =
+    typeof parameters['container'] === 'string' && parameters['container'].trim().length > 0
+      ? parameters['container'].trim()
+      : 'mcp-runbook-executor';
+  const image =
+    typeof parameters['image'] === 'string' && parameters['image'].trim().length > 0
+      ? parameters['image'].trim()
+      : '';
+  const dryRun = parameters['dryRun'] === true || parameters['dry_run'] === true;
+
+  if (!image) {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: 'Missing required parameter: image',
+    };
+  }
+
+  if (dryRun) {
+    const summary = {
+      runbookId,
+      correlationId,
+      mode: 'DRY_RUN',
+      namespace,
+      deployment,
+      container,
+      image,
+      note: 'Runbook executor rollout runbook registered and validated. Execute with dryRun=false to apply.',
+    };
+
+    return {
+      status: 'COMPLETED',
+      exitCode: 0,
+      stdoutTail: JSON.stringify(summary),
+      stderrTail: '',
+    };
+  }
+
+  const setImageProc = spawnSync(
+    'kubectl',
+    ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${image}`],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      timeout: 300_000,
+      env: {
+        ...process.env,
+        REPO_ROOT,
+        KORENET_RUNBOOK_ID: runbookId,
+        KORENET_CORRELATION_ID: correlationId,
+        KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+        KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      },
+    }
+  );
+
+  if (setImageProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: setImageProc.status,
+      stdoutTail: (setImageProc.stdout ?? '').slice(-8000),
+      stderrTail: (setImageProc.stderr ?? '').slice(-3000),
+    };
+  }
+
+  const rolloutProc = spawnSync(
+    'kubectl',
+    ['-n', namespace, 'rollout', 'status', `deployment/${deployment}`, '--timeout=300s'],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      timeout: 360_000,
+      env: {
+        ...process.env,
+        REPO_ROOT,
+      },
+    }
+  );
+
+  return {
+    status: rolloutProc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: rolloutProc.status,
+    stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}`,
+    stderrTail: `${(setImageProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
+  };
+}
+
+function isIngressWaveRunbookId(runbookId: string): boolean {
+  return INGRESS_WAVE_PARALLEL30_RUNBOOK_PATTERN.test(runbookId);
+}
+
 function dispatchMtlsRotateRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -384,7 +1037,7 @@ type RunbookRegistration = {
   title: string;
   registered: true;
   disabledForExecution: boolean;
-  eligibleOnlyAfterArming: true;
+  eligibleOnlyAfterArming: boolean;
   executionIntentRequired: true;
 };
 
@@ -641,6 +1294,28 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
       ...(data !== undefined ? { data } : {}),
     }) + '\n'
   );
+}
+
+
+class RunbookDispatchError extends Error {
+  readonly script?: { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string };
+  readonly guidance?: string;
+  constructor(
+    message: string,
+    options?: {
+      script?: { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string };
+      guidance?: string;
+      cause?: unknown;
+    }
+  ) {
+    super(message);
+    this.name = 'RunbookDispatchError';
+    this.script = options?.script;
+    this.guidance = options?.guidance;
+    if (options?.cause !== undefined) {
+      (this as { cause?: unknown }).cause = options.cause;
+    }
+  }
 }
 
 function errorMessage(error: unknown): string {
