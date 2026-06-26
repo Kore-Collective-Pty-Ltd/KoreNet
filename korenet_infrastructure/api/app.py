@@ -70776,6 +70776,73 @@ async def global_change_governance_decision(payload: dict = Body(...)):
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# TEAMS APPROVAL FULL INTEGRATION ENDPOINTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+_teams_approval_integration = None
+
+
+def _get_teams_approval_integration():
+    global _teams_approval_integration
+    if _teams_approval_integration is None:
+        from korenet_infrastructure.governance.teams_approval_integration import (
+            TeamsApprovalFullIntegration,
+        )
+
+        _teams_approval_integration = TeamsApprovalFullIntegration()
+    return _teams_approval_integration
+
+
+@app.get("/api/v1/governance/teams-approval/status")
+async def teams_approval_integration_status():
+    """Teams Approval Full Integration status — all 7 layers."""
+    return _get_teams_approval_integration().get_status()
+
+
+@app.get("/api/v1/governance/teams-approval/dashboard")
+async def teams_approval_integration_dashboard():
+    """Teams Approval Integration dashboard — statistics, orchestrator, eventbus."""
+    return _get_teams_approval_integration().get_dashboard()
+
+
+@app.get("/api/v1/governance/teams-approval/audit-trail")
+async def teams_approval_integration_audit_trail():
+    """Full audit trail — approvals, bridge log, escalations."""
+    return _get_teams_approval_integration().get_audit_trail()
+
+
+@app.get("/api/v1/governance/teams-approval/pending")
+async def teams_approval_integration_pending():
+    """List pending approval requests awaiting Bryan's decision."""
+    return _get_teams_approval_integration().approval_system.get_pending()
+
+
+@app.post("/api/v1/governance/teams-approval/request")
+async def teams_approval_integration_request(payload: dict = Body(...)):
+    """Submit an event for governance evaluation and Teams approval.
+
+    Required: event_name (str).
+    Optional: action_type, description, retry_count, metadata fields.
+    """
+    event_name = payload.pop("event_name", "system.change.request")
+    return _get_teams_approval_integration().handle_event(event_name, payload)
+
+
+@app.post("/api/v1/governance/teams-approval/response")
+async def teams_approval_integration_response(payload: dict = Body(...)):
+    """Process a Teams approval response (YES/NO).
+
+    Required: action_id, decision (YES or NO).
+    Optional: decided_by.
+    """
+    return _get_teams_approval_integration().receive_teams_response(
+        action_id=payload.get("action_id", ""),
+        decision=payload.get("decision", ""),
+        decided_by=payload.get("decided_by", ""),
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # FTP PROVISIONING & GLOBAL TOPOLOGY VALIDATION ENDPOINTS
 # ═══════════════════════════════════════════════════════════════════════════════
 
