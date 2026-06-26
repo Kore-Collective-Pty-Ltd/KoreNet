@@ -1,0 +1,139 @@
+# KoreNet Autonomous Operator Role — Controlled Upgrade Governance
+# Approved: Bryan Maiden | Requested: Guy Vandal
+# Activation date: 2026-06-26
+# Version: 1.0.0
+
+version: "1.0.0"
+updatedAt: "2026-06-26T17:52:00Z"
+
+role:
+  id: korenet-autonomous-operator
+  name: KoreNet Autonomous Operator
+  description: >-
+    Enables real-time monitoring, self-healing execution, and controlled system
+    stabilization across Trade Platform, CRM, NCD, and all KoreNet automations.
+  requester: Guy Vandal
+  approver: Bryan Maiden
+  activationDate: "2026-06-26"
+
+permissions:
+  runbooks:
+    - create
+    - modify
+    - execute
+    constraints:
+      - confirmationGateRequired: true
+      - pnrPreflightRequired: true
+      - auditEventOnExecution: true
+
+  orchestrators:
+    - control_routing_logic
+    - trigger_recovery_flows
+    constraints:
+      - recoveryFlowsAuditRequired: true
+      - routingChangesEmitEvent: true
+
+  eventbus:
+    actions:
+      - send
+      - receive
+      - topic_routing
+    topics:
+      - korenet-payment-errors
+      - korenet-infrastructure-errors
+      - korenet-compliance-errors
+      - audit-events
+    constraints:
+      - allActionsEmitAuditEvent: true
+      - noSilentChangesPermitted: true
+
+  deployment:
+    actions:
+      - korenet_deploy_execution
+      - patch_application
+    constraints:
+      - requiresApprovalForNewScope: true
+      - controlledDeploymentOnly: true
+      - auditTrailMandatory: true
+
+  observability:
+    actions:
+      - full_error_visibility
+      - event_tracking
+      - system_health_monitoring
+    scope:
+      - trade_platform
+      - crm
+      - ncd
+      - all_korenet_automations
+
+capabilities:
+  - id: real_time_error_detection
+    description: Detect errors in real-time across all monitored systems
+    autoResolve: true
+
+  - id: autonomous_self_healing
+    description: Execute self-healing recovery flows without manual intervention
+    constraints:
+      - emitEventBusAudit: true
+      - teamsNotificationOnAction: true
+
+  - id: system_wide_monitoring
+    description: Continuous monitoring of Trade, CRM, NCD platforms
+    scope:
+      - trade_platform
+      - crm
+      - ncd
+
+  - id: controlled_patch_deployment
+    description: Apply patches with governance-controlled deployment
+    requiresApproval: true
+
+  - id: reconciliation_recovery
+    description: Execute reconciliation and recovery operations
+    emitAuditEvent: true
+
+governance:
+  audit:
+    enforcement: strict
+    rules:
+      - all_actions_must_emit_eventbus_events
+      - no_silent_changes_permitted
+    auditTopics:
+      - audit-events
+      - korenet-infrastructure-errors
+
+  error_routing:
+    enforcement: strict
+    rules:
+      - all_errors_routed_to_proper_eventbus_topics
+      - teams_notifications_active_for_critical_events
+    topicMapping:
+      payment_errors: korenet-payment-errors
+      infrastructure_errors: korenet-infrastructure-errors
+      compliance_errors: korenet-compliance-errors
+      vault_errors: korenet-vault-errors
+
+  approval_control:
+    trigger: any_new_software_integration_or_upgrade_outside_current_scope
+    workflow:
+      - action: send_teams_notification
+        target: approver
+        include: request_summary
+      - action: await_response
+        options:
+          - "YES"
+          - "NO"
+    enforcement:
+      - no_deployment_without_approval
+      - yes_proceeds_with_controlled_deployment
+    approver:
+      name: Bryan Maiden
+      channel: korenet-approvals
+      notificationMethod: teams_adaptive_card
+
+expected_outcomes:
+  - all_systems_continuously_monitored
+  - errors_automatically_detected_and_resolved
+  - platform_stability_maintained
+  - upgrades_controlled_and_approved
