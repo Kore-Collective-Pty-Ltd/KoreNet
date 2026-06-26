@@ -9,18 +9,39 @@ How to test sovereign stack payment execution scripts (nostro transfers, treasur
 ## Environment Setup
 
 1. Activate the Python venv: `source .venv/bin/activate`
-2. Verify ReportLab is installed: `python -c "import reportlab; print(reportlab.Version)"`
-   - Required for Pay Pack PDF generation; without it, scripts fall back to text-based output
-3. Verify Azure CLI auth before Key Vault-backed tests:
+2. Install required Python packages if missing:
+   ```bash
+   pip install PyJWT reportlab azure-identity azure-keyvault-secrets pyyaml
+   ```
+   - `reportlab` is required for PDF generation; without it, scripts fall back to `.txt` output
+   - `PyYAML` is needed for YAML config validation tests
+   - `PyJWT` is needed for JWT generation in scripts
+3. Verify ReportLab is installed: `python -c "import reportlab; print(reportlab.Version)"`
+4. Verify Azure CLI auth before Key Vault-backed tests:
    ```bash
    az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" -t "$AZURE_TENANT_ID" --allow-no-subscriptions
    az account set --subscription "$AZURE_SUBSCRIPTION_ID"
    ```
-4. If a script import warns that `azure-servicebus` is missing, restore it from the repo requirements file before retesting:
+5. If a script import warns that `azure-servicebus` is missing, restore it from the repo requirements file before retesting:
    ```bash
    python -m pip install -r deploy/korenet-prod/requirements.txt
    ```
-5. Pull latest main only when starting a new testing branch. Do not switch away from the PR branch under active test.
+6. Pull latest main only when starting a new testing branch. Do not switch away from the PR branch under active test.
+
+### Bypassing Key Vault When Azure Credentials Are Unavailable
+
+Many payment scripts call `_fetch_credentials_from_keyvault()` at module load time. This call is typically guarded:
+```python
+if not KORENET_PROD_TOKEN or not LICK_HMAC_SECRET:
+    _fetch_credentials_from_keyvault()
+```
+Set both env vars to bypass the Key Vault call entirely:
+```bash
+export KORENET_PROD_TOKEN="test-token-for-testing"
+export KORE_LICK_HMAC_KEY="test-hmac-key-32bytes-padding!!"
+export LICK__HmacKey="test-hmac-key-32bytes-padding!!"
+```
+This allows the script to load and run until it hits infrastructure calls (constructors, API dispatches). Without these env vars, the script crashes at `DefaultAzureCredential` before reaching any pipeline logic.
 
 ## Running Payment Scripts
 
@@ -150,6 +171,55 @@ black --check $CHANGED_FILES
 isort --check-only --profile black $CHANGED_FILES
 ```
 
+## API Signature Verification
+
+Before trusting a new payment script, verify its constructor and method calls match the actual `korenet_infrastructure` module signatures. Scripts may be generated with hallucinated API signatures. Use `inspect.signature()` to check:
+
+```python
+import inspect
+from korenet_infrastructure.banking_rails.standard_bank_connector import StandardBankConnector
+from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+from korenet_infrastructure.engines.escrow_manager import EscrowManager
+from korenet_infrastructure.engines.atomic_settlement import AtomicSettlementEngine
+from korenet_infrastructure.banking_rails.base import PaymentRequest
+
+# Check each class constructor
+for cls in [StandardBankConnector, RailDispatcher, EscrowManager, AtomicSettlementEngine]:
+    print(f"{cls.__name__}: {list(inspect.signature(cls.__init__).parameters.keys())}")
+
+# Check PaymentRequest dataclass fields
+import dataclasses
+print(f"PaymentRequest fields: {[f.name for f in dataclasses.fields(PaymentRequest)]}")
+```
+
+Known correct patterns (reference: `scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py`):
+- `StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS)` — NOT `(api_base_url=..., auth_token=..., hmac_key=...)`
+- `RailDispatcher()` — no constructor args
+- `dispatcher.dispatch_payment(request)` — NOT `.dispatch(request)`
+- `EscrowManager()` — no constructor args
+- `escrow_mgr.open_escrow(kore_id, uetr, amount, currency, sender_account, receiver_account)` — NOT `(escrow_id=..., kore_id=...)`
+- `engine.execute_settlement(...)` — NOT `.settle(...)`
+- `escrow_mgr.release_escrow(escrow_id)` — NOT `(escrow_id=..., kore_id=...)`
+- `PaymentRequest` dataclass uses: `kore_id, uetr, sender_name, sender_account, sender_bic, sender_branch, sender_bank, beneficiary_name, beneficiary_account, beneficiary_bic, ...` — NOT `trn, source_account, purpose_code, value_date, settlement_type, authorized_signers`
+- `korenet_infrastructure.fabric_client` module may not exist; verify before testing
+
+Module paths:
+- Connectors: `korenet_infrastructure.banking_rails.<bank>_connector`
+- Engines: `korenet_infrastructure.engines.escrow_manager`, `korenet_infrastructure.engines.atomic_settlement`
+- Base types: `korenet_infrastructure.banking_rails.base`
+
+## Isolated Step Testing
+
+When the full pipeline cannot execute (e.g. due to API signature mismatches or missing credentials), test artifact generation steps in isolation:
+
+1. Load the script with Key Vault call patched out (set env vars as above)
+2. Instantiate the pipeline class
+3. Pre-populate `pipeline.steps` list with dummy entries (it's a `List[Dict]`, not a `Dict`)
+4. Override `pipeline.evidence_dir` to a temp directory
+5. Call individual step methods: `step_11_generate_pacs008()`, `step_12_generate_pacs002()`, `step_13_generate_pop_pdf()`, `step_14_generate_deposit_slip_pdf()`, `step_17_save_execution_summary()`
+
+Note: `step_12_generate_pacs002()` references `self.steps[10]` (0-indexed), so at least 11 entries must be pre-populated in the steps list.
+
 ## Notes
 
 - All testing is shell-based unless the script has a real GUI; do NOT record screen for shell-only tests. Collect command outputs as text evidence instead.
@@ -158,6 +228,9 @@ isort --check-only --profile black $CHANGED_FILES
 - GFO operations that don't require API calls (local computation) complete in <5ms each.
 - The `korenet_protocol` module provides `GFO_777_OPERATIONS` — GFO 36 uses `[:36]`, GFO 16 uses `[:16]`.
 - Never paste or attach unredacted HMAC signatures or secret values in user-facing reports.
+- LICK/UV variant counts should be verified against the actual list definitions, not just the script's claimed counts. The actual lists may have fewer entries than documented.
+- The `FAIL-GATE` warnings about `event_bus_singleton` and `fastapi` during import are non-blocking; they indicate event publishing is disabled but do not prevent script execution.
+- When running no-stubs checks via grep, exclude docstrings and comments to avoid false positives (e.g. "NO STUBS" in a docstring header is not a stub pattern).
 
 ## Devin Secrets Needed
 
