@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20260626200702-8B8B66A2</MsgId>
+      <CreDtTm>2026-06-26T20:07:02.839539+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INGA</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-SALA-20260626-CBE3</InstrId>
+        <EndToEndId>26062620/584DFE94-7067-4485-5A1E</EndToEndId>
+        <UETR>8F57277B-1C73-4494-834B-4AB23605CEBA</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">9530500.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-26</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr><Nm>Kore Collective Pty Ltd</Nm></Dbtr>
+      <DbtrAcct><Id><Othr><Id>STANDARD-BANK-TREASURY-ZAR-001</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>Bryan Wayne Maiden</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>10277185279</Id></Othr></Id></CdtrAcct>
+      <Purp><Cd>SALA</Cd></Purp>
+      <RmtInf><Ustrd>Directors Salary — ZAR 9,530,500 — Sovereign Treasury Transfer T+0</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
