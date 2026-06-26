@@ -2569,6 +2569,14 @@ def create_app(
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
     app.include_router(ops_evidence_router)
+
+    # Autonomous Operator — continuous monitoring, self-healing, governance
+    from korenet_infrastructure.api.autonomous_operator_router import (
+        autonomous_operator_router,
+    )
+
+    app.include_router(autonomous_operator_router)
+
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
     app.include_router(sovereign_ecosystem_router)
