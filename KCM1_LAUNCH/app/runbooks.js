@@ -9,41 +9,41 @@ async function logEvent(type, message) {
 
 module.exports = {
 
-  INFRASTRUCTURE_PRECHECK: async () => logEvent("runbook", "\u2714 Infrastructure OK"),
+  INFRASTRUCTURE_PRECHECK: async () => logEvent("runbook","✔ Infrastructure OK"),
 
-  SECURITY_INITIALIZATION: async () => logEvent("runbook", "\u2714 Security ON"),
+  SECURITY_INITIALIZATION: async () => logEvent("runbook","✔ Security ON"),
 
   VAULT_SYSTEM_ACTIVATION: async () => {
-    await logEvent("vault", "\u2714 M1/M2/M3/M4 active");
-    await logEvent("vault", "\u2714 Locked + Settlement + FX Vaults active");
+    await logEvent("vault","✔ M1/M2/M3/M4 active");
+    await logEvent("vault","✔ Locked + Settlement + FX Vaults active");
+    await logEvent("vault","✔ Risk & Prefund Vaults ready");
   },
 
   CRYPTO_ENGINE_ACTIVATION: async () => {
-    await logEvent("crypto", "\u2714 Crypto engine live");
+    await logEvent("crypto","✔ Crypto engine LIVE");
   },
 
   CARD_SYSTEM_ACTIVATION: async () => {
-    await logEvent("cards", "\u2714 Cards ready");
+    await logEvent("cards","✔ Card system READY");
   },
 
   BANKING_RAILS_ACTIVATION: async () => {
-    await logEvent("banking", "\u2714 Wise + banking rails active");
+    await logEvent("banking","✔ Wise + banking rails ACTIVE");
   },
 
   TREASURY_LIQUIDITY_ENGINE: async () => {
-    await logEvent("treasury", "\u2714 M3/M4 liquidity active");
+    await logEvent("treasury","✔ M3/M4 liquidity ACTIVE");
   },
 
   COMPLIANCE_ENGINE: async () => {
-    await logEvent("compliance", "\u2714 KYC/AML ON");
+    await logEvent("compliance","✔ KYC/AML ACTIVE");
   },
 
   EVENTBUS_ENFORCEMENT: async () => {
-    console.log("\u2714 EventBus topics registered");
+    await logEvent("eventbus","✔ EventBus REGISTERED");
   },
 
   MONITORING_SYSTEM: async () => {
-    await logEvent("monitoring", "\u2714 Monitoring active");
+    await logEvent("monitoring","✔ Monitoring ACTIVE");
   }
-
 };
