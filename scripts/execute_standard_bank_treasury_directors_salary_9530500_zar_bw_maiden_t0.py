@@ -499,11 +499,21 @@ def execute_fabric_grpc_treasury_transfer(
     logger.info("  Purpose: Directors Salary")
 
     try:
+        _script_dir = os.path.dirname(os.path.abspath(__file__))
+        _repo_root = os.path.dirname(_script_dir)
+        _mtls_cert = os.path.join(_repo_root, "certs", "superadmin-mtls-universal.pem")
+        _mtls_key = os.path.join(_repo_root, "certs", "superadmin-mtls-universal-key.pem")
+        _mtls_args: List[str] = []
+        if os.path.isfile(_mtls_cert) and os.path.isfile(_mtls_key):
+            _mtls_args = ["-cert", _mtls_cert, "-key", _mtls_key]
         cmd = (
             [
                 "grpcurl",
                 "-cacert",
                 "/etc/ssl/certs/ca-certificates.crt",
+            ]
+            + _mtls_args
+            + [
                 "-d",
                 json.dumps(grpc_payload),
             ]
