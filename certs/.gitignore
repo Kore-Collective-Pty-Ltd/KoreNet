@@ -1,0 +1,5 @@
+# Private keys MUST NOT be committed — store in Azure Key Vault
+*-key.pem
+*.csr
+*.srl
+*.cnf
