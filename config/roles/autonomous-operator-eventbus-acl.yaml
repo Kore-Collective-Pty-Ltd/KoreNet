@@ -1,0 +1,92 @@
+# EventBus Access Control List — KoreNet Autonomous Operator
+# Defines topic-level permissions for the autonomous operator role.
+# All access is audited via audit-events topic.
+
+version: "1.0.0"
+updatedAt: "2026-06-26T17:52:00Z"
+
+role: korenet-autonomous-operator
+
+access_control:
+  # Error routing topics — send + receive for detection and resolution
+  - topic: korenet-payment-errors
+    permissions:
+      - send
+      - receive
+      - peek
+    purpose: Real-time payment error detection and autonomous resolution
+    teamsNotification: true
+    severity_threshold: ERROR
+
+  - topic: korenet-infrastructure-errors
+    permissions:
+      - send
+      - receive
+      - peek
+    purpose: Infrastructure error monitoring and self-healing
+    teamsNotification: true
+    severity_threshold: WARNING
+
+  - topic: korenet-compliance-errors
+    permissions:
+      - send
+      - receive
+      - peek
+    purpose: Compliance error detection and routing
+    teamsNotification: true
+    severity_threshold: ERROR
+
+  - topic: audit-events
+    permissions:
+      - send
+      - receive
+    purpose: Mandatory audit trail for all operator actions
+    teamsNotification: false
+    severity_threshold: INFO
+
+  # Read-only observability topics
+  - topic: korenet-settlement-events
+    permissions:
+      - peek
+    purpose: Settlement monitoring (read-only)
+
+  - topic: korenet-payment-events
+    permissions:
+      - peek
+    purpose: Payment flow monitoring (read-only)
+
+  - topic: control-plane-events
+    permissions:
+      - peek
+    purpose: Control plane health monitoring (read-only)
+
+topic_routing_rules:
+  - pattern: "payment-*"
+    target: korenet-payment-errors
+    action: route_and_notify
+
+  - pattern: "settlement-*"
+    target: korenet-settlement-errors
+    action: route_and_notify
+
+  - pattern: "compliance-*"
+    target: korenet-compliance-errors
+    action: route_and_notify
+
+  - pattern: "infra-*"
+    target: korenet-infrastructure-errors
+    action: route_and_notify
+
+  - pattern: "vault-*"
+    target: korenet-vault-errors
+    action: route_and_notify
+
+  - pattern: "auth-*"
+    target: korenet-vault-errors
+    action: route_and_notify
+
+enforcement:
+  no_silent_changes: true
+  audit_all_actions: true
+  teams_critical_notifications: true
+  pnr_preflight_gate: true
