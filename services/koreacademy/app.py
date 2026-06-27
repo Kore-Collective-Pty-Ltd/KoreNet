@@ -122,6 +122,13 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 # users may sign in; @korenet.cloud users get admin/superadmin/portal_admin.
 register_auth(app, service_name="KoreAcademy")
 
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+    _apex_cp = register_apex_elite(app, "academy")
+except Exception:  # pragma: no cover
+    pass
+
 _LICK_KEY = (
     os.environ.get("KORENET_LICK_HMAC_KEY")
     or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
