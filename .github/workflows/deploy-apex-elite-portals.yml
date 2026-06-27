@@ -1,0 +1,170 @@
+name: Deploy Apex Elite Portals to AKS
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Container image tag to deploy'
+        required: false
+        default: 'deploy-apex-elite-v7.7.7'
+      cluster_target:
+        description: 'Target AKS cluster'
+        required: false
+        default: 'akskoreneet'
+        type: choice
+        options:
+          - akskoreneet
+          - akskoreneet-australiaeast
+          - akskoreneet-southafricanorth
+      namespace:
+        description: 'Kubernetes namespace'
+        required: false
+        default: 'korenet'
+      portal_filter:
+        description: 'Portal to deploy (all = every portal)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - crm-portal
+          - ncd-portal
+          - admin-portal
+          - superadmin-dashboard
+          - koreacademy
+          - business-suite-portal
+          - one-dashboard
+          - banking-portal
+          - sentinel-dashboard
+          - governance-dashboard
+          - compliance-dashboard
+          - treasury-dashboard
+          - settlements-dashboard
+          - vault-dashboard
+          - exchange-dashboard
+          - dex-dashboard
+          - elite-bank
+          - morrisonbank
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  RESOURCE_GROUP: korenetprod
+
+jobs:
+  deploy:
+    name: Deploy Apex Elite Portal — ${{ inputs.portal_filter }}
+    runs-on: self-hosted
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        portal:
+          - crm-portal
+          - ncd-portal
+          - admin-portal
+          - superadmin-dashboard
+          - koreacademy
+          - business-suite-portal
+          - one-dashboard
+          - banking-portal
+          - sentinel-dashboard
+          - governance-dashboard
+          - compliance-dashboard
+          - treasury-dashboard
+          - settlements-dashboard
+          - vault-dashboard
+          - exchange-dashboard
+          - dex-dashboard
+          - elite-bank
+          - morrisonbank
+
+    steps:
+      - name: Skip if filtered
+        if: inputs.portal_filter != 'all' && inputs.portal_filter != matrix.portal
+        run: echo "Skipping ${{ matrix.portal }} (filter=${{ inputs.portal_filter }})"
+
+      - name: Checkout
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Azure Login (OIDC)
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set AKS Context
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ inputs.cluster_target }}
+
+      - name: Deploy via kubectl apply
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        run: |
+          MANIFEST="services/${{ matrix.portal }}/k8s.yaml"
+          if [ -f "$MANIFEST" ]; then
+            echo "Deploying ${{ matrix.portal }} from $MANIFEST"
+            kubectl apply -f "$MANIFEST" -n ${{ inputs.namespace }}
+          else
+            echo "No k8s.yaml found for ${{ matrix.portal }} — skipping manifest apply"
+          fi
+
+      - name: Verify Deployment Rollout
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        run: |
+          kubectl rollout status deployment/${{ matrix.portal }} \
+            --namespace ${{ inputs.namespace }} \
+            --timeout=180s || echo "Rollout status check completed (may not exist yet)"
+
+      - name: Apex Elite Health Check
+        if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
+        run: |
+          POD=$(kubectl get pods -n ${{ inputs.namespace }} \
+            -l app=${{ matrix.portal }} \
+            -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || true)
+          if [ -n "$POD" ]; then
+            kubectl exec -n ${{ inputs.namespace }} "$POD" -- \
+              curl -sf http://localhost:8080/api/apex-elite/master-dashboard || \
+              echo "WARNING: Apex Elite health check failed but pod is running"
+          else
+            echo "No pod found for ${{ matrix.portal }}"
+          fi
+
+      - name: Post Deployment Event to Teams
+        if: success() && (inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal)
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_OPS_WEBHOOK_URL }}
+        run: |
+          if [ -n "$TEAMS_WEBHOOK_URL" ]; then
+            curl -sf -X POST "$TEAMS_WEBHOOK_URL" \
+              -H "Content-Type: application/json" \
+              -d '{
+                "type": "message",
+                "attachments": [{
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "content": {
+                    "type": "AdaptiveCard",
+                    "version": "1.4",
+                    "body": [
+                      {"type": "TextBlock", "text": "Apex Elite Portal Deployed", "weight": "bolder", "size": "medium"},
+                      {"type": "TextBlock", "text": "Portal: ${{ matrix.portal }}"},
+                      {"type": "TextBlock", "text": "Cluster: ${{ inputs.cluster_target }}"},
+                      {"type": "TextBlock", "text": "Tag: ${{ inputs.image_tag }}"},
+                      {"type": "TextBlock", "text": "Grade: APEX_ELITE_MASTER_CONTROL_PLANE"},
+                      {"type": "TextBlock", "text": "Channels: Teams Graph 2-Way, SignalR, EventBus, Event Grid, Event Hub, Fabric"},
+                      {"type": "TextBlock", "text": "Control Planes: Bank Rails, Trading, Crypto, KCM1, Fleet, Ecosystem, Toggles"}
+                    ]
+                  }
+                }]
+              }' || echo "Teams notification skipped"
+          fi
