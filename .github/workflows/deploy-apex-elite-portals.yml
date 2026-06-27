@@ -107,6 +107,7 @@ jobs:
         with:
           resource-group: ${{ env.RESOURCE_GROUP }}
           cluster-name: ${{ inputs.cluster_target }}
+          use-kubelogin: true
 
       - name: Deploy via kubectl apply
         if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
