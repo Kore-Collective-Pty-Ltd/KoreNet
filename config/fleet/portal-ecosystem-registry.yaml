@@ -1,5 +1,5 @@
 # Portal Ecosystem Registry - Omega Ultra Apex Sovereign Quantum Global Audit Federation
-version: "2.0.0"
+version: "3.0.0"
 mode: FAIL_CLOSED
 tag: PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT
 updatedAt: 2026-06-27T00:00:00Z
@@ -39,6 +39,29 @@ apexEliteControlPlanes:
   - ecosystem
   - control_toggles
   - master_control_plane
+  - payments
+  - bonds
+  - cards
+  - teams_response_cards
+  - autonomy_arming
+  - training
+  - topology_hydration
+  - tracking_tracing
+  - operator_registry
+  - orchestrators
+  - accounts
+  - compliance_risk
+  - reconciliation
+  - notifications
+  - reporting_analytics
+  - audit_trail
+  - swift_messaging
+  - fx_treasury
+  - kyc_onboarding
+  - escrow_smart_contracts
+  - korechain
+  - stablecoins
+  - vaults
 
 apexEliteEndpoints:
   masterDashboard: /api/apex-elite/master-dashboard
@@ -57,6 +80,29 @@ apexEliteEndpoints:
   signalrBroadcast: /api/apex-elite/signalr/broadcast
   eventbusPublish: /api/apex-elite/eventbus/publish
   fabricExecute: /api/apex-elite/fabric/execute
+  payments: /api/apex-elite/payments
+  bonds: /api/apex-elite/bonds
+  cards: /api/apex-elite/cards
+  teamsCards: /api/apex-elite/teams-cards
+  autonomy: /api/apex-elite/autonomy
+  training: /api/apex-elite/training
+  topology: /api/apex-elite/topology
+  tracking: /api/apex-elite/tracking
+  operators: /api/apex-elite/operators
+  orchestrators: /api/apex-elite/orchestrators
+  accounts: /api/apex-elite/accounts
+  compliance: /api/apex-elite/compliance
+  reconciliation: /api/apex-elite/reconciliation
+  notifications: /api/apex-elite/notifications
+  reporting: /api/apex-elite/reporting
+  auditTrail: /api/apex-elite/audit-trail
+  swift: /api/apex-elite/swift
+  fxTreasury: /api/apex-elite/fx-treasury
+  kycOnboarding: /api/apex-elite/kyc-onboarding
+  escrow: /api/apex-elite/escrow
+  korechain: /api/apex-elite/korechain
+  stablecoins: /api/apex-elite/stablecoins
+  vaults: /api/apex-elite/vaults
 
 crossIntegrationTargets:
   - OneKore
