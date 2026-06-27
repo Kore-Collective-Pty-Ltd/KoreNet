@@ -101,6 +101,11 @@ try:
 except Exception:
     pass
 
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
+_apex_cp = register_apex_elite(app, "crm")
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _crm_pg_dsn_from_env() -> Optional[str]:
