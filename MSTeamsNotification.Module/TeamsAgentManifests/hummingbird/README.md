@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `4f057869-1c5c-4186-b116-658c6576bf17`
 **Folder**: `hummingbird`
-**Generated**: 20260622_051055
+**Generated**: 20260628_220611
 
 ## Endpoints
 

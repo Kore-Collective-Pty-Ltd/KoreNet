@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `7432b262-e0b0-4e5e-9116-f932e20dbb62`
 **Folder**: `bunny`
-**Generated**: 20260622_051049
+**Generated**: 20260628_220611
 
 ## Endpoints
 
