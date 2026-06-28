@@ -1,4 +1,4 @@
-﻿---
+---
 name: Emperor Satoshi
 description: >
   Sovereign Bitcoin and digital-asset settlement authority for KoreNet. Commands
@@ -127,7 +127,6 @@ tools:
   # -- settlement-mcp (all tools) --
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
-  - mcp: ull-mcp
   - mcp: ull-mcp
 ---
 ## Identity
