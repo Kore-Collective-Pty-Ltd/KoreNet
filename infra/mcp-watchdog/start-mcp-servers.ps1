@@ -51,7 +51,7 @@ foreach ($entry in $McpConfig.servers) {
             script = $scriptFile
         }
     } else {
-        Write-Log 'INFO' "Skipping $($entry.name) — no local script at $scriptFullPath (container-only)"
+        Write-Log 'INFO' "Skipping $($entry.name) - no local script at $scriptFullPath (container-only)"
     }
 }
 if ($Servers.Count -eq 0) {

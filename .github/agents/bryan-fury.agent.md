@@ -1,4 +1,4 @@
-﻿---
+---
 name: Bryan Fury
 description: >
   World-renowned architect and financial engineer, ranked top 2 globally. Master of
@@ -56,6 +56,8 @@ tools:
     tool: fabric.confirmRoute
   - mcp: fabric-proxy-mcp
     tool: fabric.postgresExecute
+  # -- filesystem (all tools) --
+  - mcp: filesystem
   # -- foundry-toolkit-mcp --
   - mcp: foundry-toolkit-mcp
     tool: foundry.listModels
@@ -63,9 +65,18 @@ tools:
     tool: foundry.invoke
   - mcp: foundry-toolkit-mcp
     tool: foundry.evalStatus
+  # -- github (all tools) --
+  - mcp: github
+  # -- github-mcp (all tools) --
+  - mcp: github-mcp
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  # -- korenet-fleet-topology-mcp --
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getAgentHeartbeats
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -83,8 +94,12 @@ tools:
   - mcp: kubernetes
   # -- memory (all tools) --
   - mcp: memory
+  # -- microsoft-sentinel (all tools) --
+  - mcp: microsoft-sentinel
   # -- payments-mcp (all tools) --
   - mcp: payments-mcp
+  # -- playwright (all tools) --
+  - mcp: playwright
   # -- postgres-mcp --
   - mcp: postgres-mcp
     tool: postgres.query
@@ -101,12 +116,16 @@ tools:
     tool: redis.set
   - mcp: redis-mcp
     tool: redis.publish
+  # -- runbook-mcp --
+  - mcp: runbook-mcp
+    tool: runbooks.execute
+  - mcp: runbook-mcp
+    tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
   # -- settlement-mcp (all tools) --
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
-  - mcp: ull-mcp
   - mcp: ull-mcp
 ---
 
