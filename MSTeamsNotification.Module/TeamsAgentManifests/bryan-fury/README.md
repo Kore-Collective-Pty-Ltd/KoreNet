@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `4d21fe5a-6067-4915-b4f3-e51970bb85a5`
 **Folder**: `bryan-fury`
-**Generated**: 20260622_051048
+**Generated**: 20260628_220611
 
 ## Endpoints
 
