@@ -146,5 +146,53 @@ When accessing the transaction dict from `result['transaction']`, use:
 - Branch code validation is strict per bank connector (Capitec: [REDACTED SECRET], Standard Bank: 051001)
 - The `receiver_bic` field (not `beneficiary_bic`) is used in the PaymentRequest model
 
+## Testing Governance Engines (e.g. GlobalChangeGovernanceEngine)
+
+Governance engines under `korenet_infrastructure/governance/` are standalone Python classes that can be tested directly without spinning up the FastAPI server. This is the preferred testing approach since `app.py` might have merge conflicts or other issues that prevent `uvicorn` from starting.
+
+### Direct import testing pattern
+```python
+from korenet_infrastructure.governance.global_change_governance import (
+    GlobalChangeGovernanceEngine,
+    GOVERNANCE_AUTHORITY,
+    ORCHESTRATOR_LISTEN_EVENTS,
+    EVENTBUS_TOPICS,
+    SAFEGUARDS,
+    VERSION,
+)
+
+engine = GlobalChangeGovernanceEngine()
+status = engine.get_status()  # Verify all layers configured
+```
+
+### Key methods to exercise
+- `evaluate(change_dict)` — policy gate; returns `APPROVAL_REQUIRED` or `WITHIN_SCOPE`
+- `route_event(event_name, payload)` — orchestrator routing; recognized events → `APPROVAL_REQUIRED`, unrecognized → `PASS_THROUGH`
+- `record_decision(request_id, decision, decided_by=None)` — approval/rejection; `YES` → `APPROVED`, `NO` → `REJECTED`, other → `INVALID_DECISION`
+- `get_pending()` / `get_audit_trail()` / `get_dashboard()` — state inspection
+
+### Expected warnings (not failures)
+- `[WARNING] azure-servicebus SDK not found` — EventBus fail-gate active (no Azure SDK in test env). Engine continues with graceful degradation.
+- `[TEAMS] No TEAMS_WEBHOOK_URL configured` — Teams Adaptive Card not delivered. Engine skips notification without error.
+- These are correct behavior per the fail-gate pattern in AGENTS.md.
+
+### Test lifecycle order
+1. Init verification (constants, counters at zero)
+2. Submit unapproved change → verify `APPROVAL_REQUIRED`, pending state
+3. Approve → verify `APPROVED`, moved to approved list, audit trail populated
+4. Submit another → Reject → verify `REJECTED`, moved to rejected list
+5. Submit within-scope change → verify `WITHIN_SCOPE`, no pending created
+6. Route recognized/unrecognized events → verify correct status
+7. Edge cases: invalid decision (`MAYBE`), non-existent request ID
+8. Dashboard structure: orchestrator flow, eventbus enforce config, statistics
+
+### Common pitfalls
+- The `record_decision` method defaults `decided_by` to the governance authority when not specified — don't assume it will be empty.
+- Request IDs use `GCG-{12_hex_uppercase}` format — assert prefix, not exact value.
+- Engine state is cumulative within a single instance — clean up pending requests between routing tests to keep counts predictable.
+- If `app.py` has merge conflicts (check line ~2430), test the engine directly rather than via HTTP endpoints. The API endpoints are thin pass-through wrappers.
+
 ## Devin Secrets Needed
 - `KORENET_PG_CONNECTION_STRING` - Only needed for PostgreSQL mode (from Azure Key Vault). SQLite mode works without any secrets.
+- `TEAMS_WEBHOOK_URL` - Only needed to verify Teams Adaptive Card delivery (governance approval flow). Engine works without it (graceful skip).
+- `SERVICE_BUS_CONNECTION_STRING` - Only needed to verify EventBus publish. Engine uses fail-gate pattern without it.

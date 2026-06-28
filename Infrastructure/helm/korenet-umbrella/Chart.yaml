@@ -1481,3 +1481,7 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/fleet-persona-modules
   condition: fleet-persona-modules.enabled
+- name: kcm1-launch
+  version: 7.7.7
+  repository: file://./charts/kcm1-launch
+  condition: kcm1-launch.enabled
