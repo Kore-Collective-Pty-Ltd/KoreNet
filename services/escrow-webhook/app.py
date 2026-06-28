@@ -15,6 +15,18 @@ from datetime import datetime, timezone
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
+\nimport os as _os_ae
+import sys as _sys_ae
+_shared_ae = _os_ae.path.join(_os_ae.path.dirname(__file__), "..", "shared")
+if _shared_ae not in _sys_ae.path:
+    _sys_ae.path.insert(0, _shared_ae)
+
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+    _apex_cp = register_apex_elite(app, "escrow-webhook")
+except Exception:  # pragma: no cover
+    pass
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
