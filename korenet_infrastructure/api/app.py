@@ -2572,6 +2572,14 @@ def create_app(
         kcm1_go_live_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
+
+    # Autonomous Operator — continuous monitoring, self-healing, governance
+    from korenet_infrastructure.api.autonomous_operator_router import (
+        autonomous_operator_router,
+    )
+
+    app.include_router(autonomous_operator_router)
+
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
     app.include_router(sovereign_ecosystem_router)
@@ -70693,6 +70701,148 @@ async def sa_topology_subledger_entries(bank_key: str = ""):
 async def sa_topology_ull_broadcasts():
     """List all ULL broadcasts."""
     return [b.to_dict() for b in _get_sa_topology().list_ull_broadcasts()]
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# GLOBAL CHANGE GOVERNANCE ENGINE
+# ═══════════════════════════════════════════════════════════════════════════════
+_global_change_governance = None
+
+
+def _get_global_change_governance():
+    global _global_change_governance
+    if _global_change_governance is None:
+        from korenet_infrastructure.governance.global_change_governance import (
+            GlobalChangeGovernanceEngine,
+        )
+
+        _global_change_governance = GlobalChangeGovernanceEngine()
+    return _global_change_governance
+
+
+@app.get("/api/v1/governance/global-change/status")
+async def global_change_governance_status():
+    """Global Change Governance Engine status — authority, safeguards, counters."""
+    return _get_global_change_governance().get_status()
+
+
+@app.get("/api/v1/governance/global-change/dashboard")
+async def global_change_governance_dashboard():
+    """Global Change Governance dashboard — orchestrator, eventbus, statistics."""
+    return _get_global_change_governance().get_dashboard()
+
+
+@app.get("/api/v1/governance/global-change/pending")
+async def global_change_governance_pending():
+    """List all pending change requests awaiting approval."""
+    return _get_global_change_governance().get_pending()
+
+
+@app.get("/api/v1/governance/global-change/audit-trail")
+async def global_change_governance_audit_trail():
+    """Full audit trail — pending, approved, and rejected change requests."""
+    return _get_global_change_governance().get_audit_trail()
+
+
+@app.post("/api/v1/governance/global-change/evaluate")
+async def global_change_governance_evaluate(payload: dict = Body(...)):
+    """Evaluate a proposed change against the global policy.
+
+    Required fields: action_type, request_user.
+    Optional: description, permission_scope, requires_permission_not_granted.
+    """
+    return _get_global_change_governance().evaluate(payload)
+
+
+@app.post("/api/v1/governance/global-change/route-event")
+async def global_change_governance_route_event(payload: dict = Body(...)):
+    """Route an event through the global governance orchestrator.
+
+    Required: event_name (str), plus any event payload fields.
+    """
+    event_name = payload.pop("event_name", "system.change.request")
+    return _get_global_change_governance().route_event(event_name, payload)
+
+
+@app.post("/api/v1/governance/global-change/decision")
+async def global_change_governance_decision(payload: dict = Body(...)):
+    """Record a YES/NO decision for a pending change request.
+
+    Required: request_id, decision (YES or NO).
+    Optional: decided_by.
+    """
+    return _get_global_change_governance().record_decision(
+        request_id=payload.get("request_id", ""),
+        decision=payload.get("decision", ""),
+        decided_by=payload.get("decided_by", ""),
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TEAMS APPROVAL FULL INTEGRATION ENDPOINTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+_teams_approval_integration = None
+
+
+def _get_teams_approval_integration():
+    global _teams_approval_integration
+    if _teams_approval_integration is None:
+        from korenet_infrastructure.governance.teams_approval_integration import (
+            TeamsApprovalFullIntegration,
+        )
+
+        _teams_approval_integration = TeamsApprovalFullIntegration()
+    return _teams_approval_integration
+
+
+@app.get("/api/v1/governance/teams-approval/status")
+async def teams_approval_integration_status():
+    """Teams Approval Full Integration status — all 7 layers."""
+    return _get_teams_approval_integration().get_status()
+
+
+@app.get("/api/v1/governance/teams-approval/dashboard")
+async def teams_approval_integration_dashboard():
+    """Teams Approval Integration dashboard — statistics, orchestrator, eventbus."""
+    return _get_teams_approval_integration().get_dashboard()
+
+
+@app.get("/api/v1/governance/teams-approval/audit-trail")
+async def teams_approval_integration_audit_trail():
+    """Full audit trail — approvals, bridge log, escalations."""
+    return _get_teams_approval_integration().get_audit_trail()
+
+
+@app.get("/api/v1/governance/teams-approval/pending")
+async def teams_approval_integration_pending():
+    """List pending approval requests awaiting Bryan's decision."""
+    return _get_teams_approval_integration().approval_system.get_pending()
+
+
+@app.post("/api/v1/governance/teams-approval/request")
+async def teams_approval_integration_request(payload: dict = Body(...)):
+    """Submit an event for governance evaluation and Teams approval.
+
+    Required: event_name (str).
+    Optional: action_type, description, retry_count, metadata fields.
+    """
+    event_name = payload.pop("event_name", "system.change.request")
+    return _get_teams_approval_integration().handle_event(event_name, payload)
+
+
+@app.post("/api/v1/governance/teams-approval/response")
+async def teams_approval_integration_response(payload: dict = Body(...)):
+    """Process a Teams approval response (YES/NO).
+
+    Required: action_id, decision (YES or NO).
+    Optional: decided_by.
+    """
+    return _get_teams_approval_integration().receive_teams_response(
+        action_id=payload.get("action_id", ""),
+        decision=payload.get("decision", ""),
+        decided_by=payload.get("decided_by", ""),
+    )
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

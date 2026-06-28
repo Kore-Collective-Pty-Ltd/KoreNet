@@ -30,6 +30,19 @@ HTTP_TIMEOUT = float(os.environ.get("KORENET_API_TIMEOUT", "4"))
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
+import os as _os
+import sys as _sys
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+    _apex_cp = register_apex_elite(app, "suite")
+except Exception:  # pragma: no cover
+    pass
+
 
 # Canonical module catalogue. Mirrors /api/v1/suite. ``kpis`` maps a display
 # label -> (dot.path into dashboard JSON, css class). ``rows`` are extra

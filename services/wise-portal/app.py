@@ -22,6 +22,12 @@ CORS(app, resources={r"/*": {"origins": ["https://wise.korenet.cloud", "https://
 
 register_auth(app, service_name="Wise Payments Portal - wise.korenet.cloud")
 
+\n# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+    _apex_cp = register_apex_elite(app, "wise")
+except Exception:  # pragma: no cover
+    pass
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 WISE_INFO_PATH = "/api/wise/portal/info"
 
