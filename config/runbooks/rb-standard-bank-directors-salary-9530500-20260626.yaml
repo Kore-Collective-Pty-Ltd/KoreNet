@@ -1,0 +1,92 @@
+# Standard Bank Treasury Directors Salary R9,530,500 T+0  RB-STANDARD-BANK-DIRECTORS-SALARY-9530500-20260626
+# PROPOSAL / NOT YET APPROVED. Gated by exact confirmation phrase + PNR preflight.
+# Delivery is DISABLED by default (dryRun: true); no money moves until an
+# authorized human operator executes this runbook through the governed executor.
+
+runbookId: RB-STANDARD-BANK-DIRECTORS-SALARY-9530500-20260626
+title: Standard Bank Treasury Directors Salary ZAR 9,530,500 (T+0 Sovereign)
+version: "1.0.0"
+status: PROPOSAL            # PROPOSAL until reviewed + approved; do not execute
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STANDARD-BANK-DIRECTORS-SALARY-9530500-20260626"
+
+description: |
+  Sovereign rails treasury transfer of ZAR 9,530,500 from Standard Bank Treasury
+  to Standard Bank Signature Account 10277185279 (Bryan Wayne Maiden) for Directors
+  Salary. Intra-bank book transfer / SAMOS RTGS rail with T+0 same-day settlement.
+  Purpose code SALA (Salary Payment, ISO 20022). Value date and execution date
+  2026-06-26. Full escrow lifecycle, GFO 777 override, ISO 20022 pacs.008/pacs.002,
+  bank-branded PDF artifacts (Proof of Payment + Deposit Slip).
+
+phases:
+  preflight:
+    name: Approval, onboarding and policy gate verification
+    requires:
+      - exact_confirmation_phrase
+      - beneficiary_onboarded            # BEN-SBZA-10277185279 onboarded + KYC verified
+      - vault_mapping_present            # beneficiaryRef resolves to vault mapping
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+  execute:
+    name: Execute Directors Salary treasury transfer over sovereign rail
+    endpoint: /api/v1/settlement/sovereign-payout/execute
+    note: Skipped when parameters.dryRun is true (default true)
+    deliveryEnabledEnv: KORENET_SOVEREIGN_PAYOUT_DELIVERY_ENABLED  # must be "true"
+  postflight:
+    name: Finality evidence + settlement SITREP publication
+    emits:
+      - settlement_execution_receipt
+      - settlement_finality_sitrep
+      - evidence_bundle
+      - pacs008_message
+      - pacs002_confirmation
+      - proof_of_payment_pdf
+      - deposit_slip_pdf
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-infrastructure-errors
+  paymentErrorTopic: korenet-payment-errors
+  settlementErrorTopic: korenet-settlement-errors
+
+payment:
+  amount: 9530500
+  currency: ZAR
+  rail: INTRA_BANK_BOOK_TRANSFER
+  fallbackRail: SAMOS_RTGS
+  settlementType: T+0 Immediate
+  sourceBank: Standard Bank
+  sourceAccountType: Treasury
+  sourceAccountId: STANDARD-BANK-TREASURY-ZAR-001
+  beneficiaryName: Bryan Wayne Maiden
+  beneficiaryAccount: "10277185279"
+  beneficiaryBank: Standard Bank
+  beneficiarySwift: SBZAZAJJ
+  beneficiaryRef: SBZA-10277185279-BW-MAIDEN
+  beneficiaryId: BEN-SBZA-10277185279
+  accountType: Signature Account
+  purposeCode: SALA
+  purpose: Directors Salary
+  valueDate: "2026-06-26"
+  executionDate: "2026-06-26"
+  messageFormat: ISO20022_MX_pacs.008
+
+parameters:
+  required:
+    - correlationId
+    - koreId
+    - uetr
+    - beneficiaryRef          # SBZA-10277185279-BW-MAIDEN -> vault/onboarding mapping
+    - amount
+    - currency
+    - railType                # BankingRailType: INTRA_BANK_BOOK_TRANSFER / SAMOS_RTGS
+  optional:
+    - dryRun                  # defaults TRUE; execute phase is skipped unless explicitly false
+    - idempotencyKey
+    - paymentReference
+    - remittanceInfo
+    - evidenceTag
+
+scriptPath: scripts/execute_standard_bank_treasury_directors_salary_9530500_zar_bw_maiden_t0.py

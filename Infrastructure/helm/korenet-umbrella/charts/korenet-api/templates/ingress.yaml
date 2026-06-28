@@ -10,7 +10,7 @@ metadata:
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
-    {{- include "korenet-api.zeroTrustMtlsAnnotations" . | nindent 4 }}
+    {{- include "korenet-api.clientAuthAnnotations" . | nindent 4 }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   {{- if .Values.ingress.tls }}
