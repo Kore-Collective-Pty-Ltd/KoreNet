@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `9f15c904-0b62-4a46-94c6-02f7bf7b84a0`
 **Folder**: `lex`
-**Generated**: 20260622_051101
+**Generated**: 20260628_220611
 
 ## Endpoints
 

@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `7bbd0e8d-0e7f-41e1-9cfa-641900ff8309`
 **Folder**: `the-oracle`
-**Generated**: 20260622_051108
+**Generated**: 20260628_220611
 
 ## Endpoints
 
