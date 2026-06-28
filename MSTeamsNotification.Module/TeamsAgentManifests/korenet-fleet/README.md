@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `22db0c7d-6204-4c83-b06f-c972cc12dbf2`
 **Folder**: `korenet-fleet`
-**Generated**: 20260622_051059
+**Generated**: 20260628_220611
 
 ## Endpoints
 

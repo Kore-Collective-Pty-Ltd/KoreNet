@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `90719879-0221-4dfa-a94e-77c815b60b17`
 **Folder**: `mass`
-**Generated**: 20260622_051103
+**Generated**: 20260628_220611
 
 ## Endpoints
 

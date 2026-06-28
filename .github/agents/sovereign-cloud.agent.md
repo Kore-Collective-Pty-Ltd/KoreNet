@@ -1,4 +1,4 @@
-﻿---
+---
 name: Sovereign Cloud
 description: >
   KoreNet's Sovereign Cloud Intelligence Agent Ã¢â‚¬â€ a supreme, pan-stack, multi-modal autonomous

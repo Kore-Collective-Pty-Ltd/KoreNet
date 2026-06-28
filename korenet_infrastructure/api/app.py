@@ -2536,6 +2536,7 @@ def create_app(
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
     from korenet_infrastructure.api.ops_evidence_router import ops_evidence_router
+    from korenet_infrastructure.api.kcm1_go_live_router import kcm1_go_live_router
     from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
     from korenet_infrastructure.api.portal_ecosystem_router import portal_ecosystem_router
     from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
@@ -2566,6 +2567,11 @@ def create_app(
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
     app.include_router(ops_evidence_router)
+    # KCM1 launch-wave go-live orchestrator (PNR-gated, fail-closed, LICK-signed)
+    app.include_router(
+        kcm1_go_live_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
     app.include_router(sovereign_ecosystem_router)
