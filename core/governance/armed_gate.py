@@ -1,13 +1,15 @@
 from __future__ import annotations
 
-import hmac
+import base64
 import json
 import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from hashlib import sha256
 from typing import Any, Dict, List, Optional
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from core.eventbus.bus import EventBus
 
@@ -68,11 +70,12 @@ def pnr_preflight() -> Dict[str, Any]:
     return {"ok": True, "state": state, "killSwitchArmed": kill, "reason": "armed"}
 
 
-def verify_quorum(quorum_request: Dict[str, Any], signer_keys: Dict[str, str]) -> Dict[str, Any]:
-    """Verify distinct, HMAC-anchored sovereign signatures against the request.
+def verify_quorum(quorum_request: Dict[str, Any]) -> Dict[str, Any]:
+    """Verify distinct Ed25519 sovereign signatures against published public keys.
 
-    The executing agent cannot satisfy this: it holds no sovereign signing keys
-    and is forbidden from signing (agentMayNotSign). Returns ok + detail.
+    The verifier holds NO private material: each signer's public key is published
+    in the quorum request's authorizedSigners. The executing agent cannot satisfy
+    this (it holds no private keys and is forbidden from signing).
     """
     policy = quorum_request.get("quorumPolicy", {})
     quorum_size = int(policy.get("quorumSize", 3))
@@ -82,16 +85,24 @@ def verify_quorum(quorum_request: Dict[str, Any], signer_keys: Dict[str, str]) -
     canonical_payload = {k: quorum_request.get(k) for k in canonical_fields}
     message = _canonical(canonical_payload).encode("utf-8")
 
+    pubkeys = {
+        s.get("signerId"): s.get("publicKey")
+        for s in quorum_request.get("authorizedSigners", [])
+    }
+
     valid_signers: List[str] = []
     for sig in quorum_request.get("signatures", []):
         signer = str(sig.get("signerId", "")).strip()
-        provided = str(sig.get("signatureHex", "")).strip()
-        key = signer_keys.get(signer)
-        if not signer or not provided or not key:
+        sig_b64 = str(sig.get("signatureB64", "")).strip()
+        pub_b64 = pubkeys.get(signer)
+        if not signer or not sig_b64 or not pub_b64:
             continue
-        expected = hmac.new(key.encode("utf-8"), message, sha256).hexdigest()
-        if hmac.compare_digest(expected, provided):
+        try:
+            pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(pub_b64))
+            pub.verify(base64.b64decode(sig_b64), message)
             valid_signers.append(signer)
+        except (InvalidSignature, ValueError, Exception):  # noqa: BLE001
+            continue
 
     if distinct_required:
         valid_signers = sorted(set(valid_signers))
@@ -118,7 +129,6 @@ class ArmedExecutionGate:
         *,
         correlation_id: str,
         quorum_request: Dict[str, Any],
-        signer_keys: Dict[str, str],
         confirmation_phrase: str,
     ) -> ArmedGateDecision:
         checks: Dict[str, bool] = {}
@@ -129,8 +139,8 @@ class ArmedExecutionGate:
         if not pnr["ok"]:
             return self._reject(correlation_id, "pnr-preflight", pnr["reason"], checks)
 
-        # Gate 3: Quorum.
-        quorum = verify_quorum(quorum_request, signer_keys)
+        # Gate 3: Quorum (Ed25519, public-key verified).
+        quorum = verify_quorum(quorum_request)
         checks["quorum"] = bool(quorum["ok"])
         if not quorum["ok"]:
             return self._reject(
