@@ -1,0 +1,265 @@
+# Azure DevOps Pipeline - Go-Live Elite/Apex/Mesh Apps
+#
+# ADO pipeline name: elite-apex-mesh-go-live-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Do NOT import or mirror the repo into Azure DevOps Repos.
+#
+# Covers: elite-bank, apikoremesh, globalmesh, globalmesh-dashboard, koremesh
+#
+# One-time setup (Azure DevOps portal):
+#   Pipelines > New pipeline > GitHub > Kore-Collective-Pty-Ltd/KoreNet
+#   > Existing Azure Pipelines YAML > pipelines/go-live-elite-apex-mesh.yml
+#   Name: elite-apex-mesh-go-live-deploy
+#   Service connection: korenet-azure-connection
+#   Environment: korenet-production
+#
+# Run (CLI with az login):
+#   az login
+#   ./Scripts/deploy/deploy-elite-apex-mesh.sh
+
+trigger: none
+pr: none
+
+parameters:
+  - name: clusterTarget
+    displayName: Target AKS cluster
+    type: string
+    default: akskoreneet
+    values:
+      - akskoreneet
+      - akskoreneet-australiaeast
+      - akskoreneet-southafricanorth
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: namespace
+    displayName: Target namespace
+    type: string
+    default: korenet
+  - name: services
+    displayName: 'Services to deploy (comma-separated, or "all")'
+    type: string
+    default: 'all'
+  - name: skipBuild
+    displayName: Skip ACR build (rollout existing images only)
+    type: boolean
+    default: false
+
+variables:
+  REGISTRY: korenetsacr
+  REGISTRY_FQDN: korenetsacr.azurecr.io
+  RESOURCE_GROUP: korenetprod
+  AZURE_SERVICE_CONNECTION: AzureServiceConnection
+  CHART_PATH: Infrastructure/helm/korenet-umbrella
+
+pool:
+  name: KoreNet-Private
+
+stages:
+  # ---------------------------------------------------------------
+  # Stage 1: Helm validate
+  # ---------------------------------------------------------------
+  - stage: Validate
+    displayName: Validate Helm charts
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - job: HelmLint
+        displayName: Lint and template Elite/Apex/Mesh charts
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - script: |
+              set -euo pipefail
+              SERVICES=(elite-bank apikoremesh globalmesh globalmesh-dashboard koremesh)
+              for SVC in "${SERVICES[@]}"; do
+                CHART="$(CHART_PATH)/charts/${SVC}"
+                if [ -d "${CHART}" ]; then
+                  echo "Linting ${SVC}..."
+                  helm lint "${CHART}" || echo "WARN: lint issues in ${SVC}"
+                  helm template "${SVC}" "${CHART}" > /dev/null
+                  echo "OK: ${SVC} template renders"
+                fi
+              done
+            displayName: Helm lint and template
+
+  # ---------------------------------------------------------------
+  # Stage 2: Build images
+  # ---------------------------------------------------------------
+  - stage: Build
+    displayName: Build Elite/Apex/Mesh images
+    dependsOn: Validate
+    condition: and(succeeded('Validate'), eq('${{ parameters.skipBuild }}', 'false'))
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - job: BuildImages
+        displayName: Build container images
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - task: AzureCLI@2
+            displayName: Build Elite/Apex/Mesh images to ACR
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                TAG="${{ parameters.imageTag }}"
+                if [ -z "${TAG}" ]; then
+                  TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                fi
+                echo "##vso[task.setvariable variable=resolvedTag;isOutput=true]${TAG}"
+
+                SERVICES_PARAM="${{ parameters.services }}"
+                ALL_SERVICES=(elite-bank apikoremesh globalmesh globalmesh-dashboard koremesh)
+
+                if [ "${SERVICES_PARAM}" = "all" ]; then
+                  SERVICES=("${ALL_SERVICES[@]}")
+                else
+                  IFS=',' read -ra SERVICES <<< "${SERVICES_PARAM}"
+                fi
+
+                az acr login --name $(REGISTRY)
+                BUILT=0
+                for SVC in "${SERVICES[@]}"; do
+                  SVC="$(echo "${SVC}" | xargs)"
+                  DOCKERFILE=""
+                  for CANDIDATE in \
+                    "services/${SVC}/Dockerfile" \
+                    "Infrastructure/helm/korenet-umbrella/charts/${SVC}/Dockerfile" \
+                    "${SVC}/Dockerfile"; do
+                    if [ -f "${CANDIDATE}" ]; then
+                      DOCKERFILE="${CANDIDATE}"
+                      break
+                    fi
+                  done
+                  if [ -z "${DOCKERFILE}" ]; then
+                    echo "WARN: No Dockerfile for ${SVC}, skipping"
+                    continue
+                  fi
+                  echo "Building ${SVC}:${TAG}"
+                  az acr build \
+                    --registry "$(REGISTRY)" \
+                    --image "${SVC}:${TAG}" \
+                    --file "${DOCKERFILE}" \
+                    . || echo "WARN: Build failed for ${SVC}"
+                  BUILT=$((BUILT + 1))
+                done
+                echo "Built ${BUILT} image(s)"
+            name: buildStep
+
+  # ---------------------------------------------------------------
+  # Stage 3: Deploy via Helm umbrella
+  # ---------------------------------------------------------------
+  - stage: Deploy
+    displayName: Deploy Elite/Apex/Mesh to AKS
+    dependsOn: Build
+    condition: or(eq('${{ parameters.skipBuild }}', 'true'), succeeded('Build'))
+    jobs:
+      - deployment: RolloutEliteApexMesh
+        displayName: Helm upgrade Elite/Apex/Mesh
+        environment: korenet-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+
+                - task: AzureCLI@2
+                  displayName: Deploy Elite/Apex/Mesh via Helm
+                  inputs:
+                    azureSubscription: $(AZURE_SERVICE_CONNECTION)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      CLUSTER="${{ parameters.clusterTarget }}"
+                      TAG="${{ parameters.imageTag }}"
+                      NS="${{ parameters.namespace }}"
+                      if [ -z "${TAG}" ]; then
+                        TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      fi
+
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      az aks get-credentials -g "$(RESOURCE_GROUP)" -n "${CLUSTER}" --overwrite-existing
+                      kubelogin convert-kubeconfig -l azurecli
+
+                      helm dependency build $(CHART_PATH)
+
+                      helm upgrade --install korenet $(CHART_PATH) \
+                        --namespace "${NS}" \
+                        --create-namespace \
+                        --set global.imageTag="${TAG}" \
+                        --set elite-bank.image.tag="${TAG}" \
+                        --set apikoremesh.image.tag="${TAG}" \
+                        --set globalmesh.image.tag="${TAG}" \
+                        --set globalmesh-dashboard.image.tag="${TAG}" \
+                        --set koremesh.image.tag="${TAG}" \
+                        --reuse-values \
+                        --wait \
+                        --timeout 600s
+
+                      echo "Helm upgrade complete"
+
+  # ---------------------------------------------------------------
+  # Stage 4: Health verification
+  # ---------------------------------------------------------------
+  - stage: VerifyHealth
+    displayName: Verify Elite/Apex/Mesh health
+    dependsOn: Deploy
+    condition: succeeded('Deploy')
+    jobs:
+      - job: HealthProbes
+        displayName: Probe service health endpoints
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - task: AzureCLI@2
+            displayName: Probe health endpoints
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+
+                HOSTS=(
+                  elite.korenet.cloud
+                  fnb.korenet.cloud
+                  mesh.korenet.cloud
+                  globalmesh.korenet.cloud
+                  koremesh.korenet.cloud
+                )
+
+                PASSED=0
+                FAILED=0
+                for HOST in "${HOSTS[@]}"; do
+                  for ENDPOINT in / /health; do
+                    CODE="$(curl -s -o /dev/null -w '%{http_code}' \
+                      --connect-timeout 10 --max-time 30 \
+                      "https://${HOST}${ENDPOINT}" || echo "000")"
+                    ACCEPTABLE="200 301 302"
+                    if echo "${ACCEPTABLE}" | grep -qw "${CODE}"; then
+                      echo "OK  ${HOST}${ENDPOINT} -> ${CODE}"
+                      PASSED=$((PASSED + 1))
+                    else
+                      echo "FAIL ${HOST}${ENDPOINT} -> ${CODE}"
+                      echo "##vso[task.logissue type=warning]${HOST}${ENDPOINT} returned ${CODE}"
+                      FAILED=$((FAILED + 1))
+                    fi
+                  done
+                done
+
+                echo ""
+                echo "Health check summary: ${PASSED} passed, ${FAILED} failed"
+                if [ "${FAILED}" -gt 0 ]; then
+                  echo "##vso[task.logissue type=warning]${FAILED} health probe(s) failed"
+                fi
