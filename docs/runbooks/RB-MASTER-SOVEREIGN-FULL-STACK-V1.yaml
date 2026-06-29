@@ -1,0 +1,132 @@
+runbookId: RB-MASTER-SOVEREIGN-FULL-STACK-V1
+version: v1
+mode: SHADOW_ONLY
+executeMode: false
+armed: false
+phase23Allowed: false
+phase23Execution: prohibited
+irreversibleActions: prohibited
+failClosed: true
+fabricFirst: true
+directDatabaseWrites: prohibited
+eventBusRequired: true
+correlationIdRequired: true
+
+metadata:
+  owner: KoreNet Sovereign Ops
+  generatedOnUtc: "{{UTC_ISO8601}}"
+  correlationId: "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}"
+
+sections:
+  gapResolution:
+    includeSourceGap: true
+  controlPlanes:
+    - MasterControlPlane
+    - GovernanceControlPlane
+    - EnforcementControlPlane
+    - RuntimeControlPlane
+    - EventBusControlPlane
+    - CommunicationsControlPlane
+    - FleetAgentsControlPlane
+    - MeshTransportControlPlane
+    - UxCardsControlPlane
+    - CryptoSettlementControlPlane
+  meshWireup:
+    primitives:
+      - PeerGraph
+      - GossipProtocol
+      - MTLSHandshake
+      - MeshTelemetry
+      - RouteTable
+      - IngressThrottle
+    outputs:
+      - topology
+      - liveness
+      - mtlsAttestation
+  networkAdapters:
+    - ApiKoreMesh.Module
+    - SwiftGateway.Module
+    - KoreISO20022.Module
+    - KoreBridge.Module
+    - RTGSConnector.Module
+    - MessagingRail.Adapters.Module
+    - AzureEventGrid.Integration.Module
+    - SignalR.Integration.Module
+  guyComponents:
+    required:
+      - banking/swift/adapter.py
+      - banking/wise/adapter.py
+      - banking/webhooks/listener.py
+      - banking/router.py
+      - banking/failover.py
+      - core/eventbus/bus.py
+      - core/ledger/engine.py
+      - core/settlement/engine.py
+      - agents/orchestrator.py
+      - agents/self_heal.py
+      - iso20022/validator.py
+      - iso20022/parser.py
+      - proof/hash.py
+      - proof/legal/finality.py
+      - compliance/preclearance/engine.py
+      - compliance/anomaly_ai/model.py
+      - dashboards/ui.jsx
+      - teams/notify.py
+  cryptoTokenStack:
+    - TokenLifecycle
+    - SettlementTokensUV_M1
+    - ChainAnchoring
+    - HashLinking
+    - ProofOfSettlement
+    - Reconciliation
+  kcm1Core:
+    - AccountValidation
+    - SettlementPosting
+    - LedgerPosting
+    - MergeAndReconcile
+    - PaymentExecution
+    - ProductIntegration
+  tradingPlatform:
+    - orderIntake
+    - liquidityRouting
+    - bankRailSelection
+    - isoCreation
+    - executionShadow
+    - settlementBridgeShadow
+    - reconciliation
+  cardsIssuing:
+    - KoreOneCardModel
+    - physicalCards
+    - virtualCards
+    - authorisation
+    - settlementLinkage
+    - fraudComplianceOverlay
+
+outputArtifacts:
+  registration:
+    - docs/runbooks/registration/RUNBOOK_REGISTRATION_ENVELOPE.json
+    - docs/runbooks/registration/RUNBOOK_EVENTBUS_MESSAGES.json
+    - docs/runbooks/registration/KORECHAIN_DECISION_ENVELOPE.json
+  evidence:
+    - docs/runbooks/evidence/SHADOW_EXECUTION_REPORT_TEMPLATE.md
+    - docs/runbooks/evidence/QUORUM_AUTHORITY_RECORD_TEMPLATE.md
+    - docs/runbooks/evidence/MASTER_CONTROL_PLANE_HEALTH_TEMPLATE.md
+    - docs/runbooks/evidence/FULL_MESH_WIREUP_TEMPLATE.md
+    - docs/runbooks/evidence/NETWORK_ADAPTERS_CATALOGUE.md
+    - docs/runbooks/evidence/GUY_COMPONENTS_REGISTER.md
+    - docs/runbooks/evidence/CRYPTO_TOKEN_STACK_REGISTER.md
+    - docs/runbooks/evidence/CARDS_AND_ISSUING_REGISTER.md
+    - docs/runbooks/evidence/RESPONSIVE_CARD_CATALOGUE.json
+    - docs/runbooks/evidence/UX_SCREEN_SPEC.md
+    - docs/runbooks/evidence/USER_MANUAL.md
+    - docs/runbooks/evidence/OPERATOR_GUIDE.md
+    - docs/runbooks/evidence/SYSTEM_TOGGLES_MATRIX.md
+  interfaces:
+    - docs/runbooks/interfaces/TEAMS_CARDS_SPEC.json
+    - docs/runbooks/interfaces/DASHBOARD_LAYOUTS.md
+    - docs/runbooks/interfaces/CONTROL_PLANE_UI_MAP.md
+
+guardrails:
+  requireConfirmationPhraseForArmedExecution: true
+  armedExecutionEnabledInThisRunbook: false
+  denyIfPhase23ReferencedAsExecutable: true
