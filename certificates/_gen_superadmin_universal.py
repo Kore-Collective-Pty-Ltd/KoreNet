@@ -39,8 +39,8 @@ ca_name = x509.Name(
     [
         x509.NameAttribute(NameOID.COUNTRY_NAME, "ZA"),
         x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Kore Collective"),
-        x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "Sovereign Superadmin"),
-        x509.NameAttribute(NameOID.COMMON_NAME, "KoreNet Superadmin Universal CA"),
+        x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "Sovereign Superadmin Supreme"),
+        x509.NameAttribute(NameOID.COMMON_NAME, "KoreNet Superadmin Supreme Universal CA"),
     ]
 )
 ca_cert = (
@@ -76,8 +76,8 @@ leaf_name = x509.Name(
     [
         x509.NameAttribute(NameOID.COUNTRY_NAME, "ZA"),
         x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Kore Collective"),
-        x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "Sovereign Superadmin"),
-        x509.NameAttribute(NameOID.COMMON_NAME, "superadmin-universal"),
+        x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "Sovereign Superadmin Supreme"),
+        x509.NameAttribute(NameOID.COMMON_NAME, "superadmin-supreme-universal"),
     ]
 )
 leaf_cert = (
@@ -107,7 +107,7 @@ leaf_cert = (
     .add_extension(
         x509.SubjectAlternativeName(
             [
-                x509.DNSName("superadmin-universal.korenet.cloud"),
+                x509.DNSName("superadmin-supreme-universal.korenet.cloud"),
                 x509.RFC822Name("superadmin@korenet.cloud"),
             ]
         ),
