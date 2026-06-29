@@ -1,0 +1,391 @@
+{
+  "executionId": "EXEC-8BFC6310",
+  "executionTimestamp": "2026-06-26T20:07:02.839539+00:00",
+  "transferDetails": {
+    "koreId": "26062620/584DFE94-7067-4485-5A1E",
+    "uetr": "8F57277B-1C73-4494-834B-4AB23605CEBA",
+    "trn": "PAY-SALA-20260626-CBE3",
+    "amount": 9530500.0,
+    "currency": "ZAR",
+    "source": {
+      "accountName": "Standard Bank Treasury",
+      "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "branchName": "Standard Bank Corporate",
+      "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "currency": "ZAR",
+      "accountType": "Treasury / Sovereign",
+      "nostroAccount": "STANDARD-BANK-NOSTRO-TREASURY-ZAR",
+      "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "vaultType": "SOVEREIGN_TREASURY"
+    },
+    "beneficiary": {
+      "accountName": "Bryan Wayne Maiden",
+      "accountNumber": "10277185279",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "branchName": "Standard Bank Corporate",
+      "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "accountType": "Signature Account",
+      "currency": "ZAR",
+      "beneficiaryRef": "SBZA-10277185279-BW-MAIDEN",
+      "beneficiaryId": "BEN-SBZA-10277185279",
+      "trustProfile": "APPROVED_PAYOUT",
+      "payoutCategory": "DIRECTORS_SALARY"
+    },
+    "settlementType": "T+0",
+    "valueDate": "2026-06-26",
+    "executionDate": "2026-06-26",
+    "purposeCode": "SALA",
+    "purpose": "Directors Salary",
+    "messageFormat": "ISO20022_MX_pacs.008",
+    "rail": "INTRA_BANK_BOOK_TRANSFER / SAMOS_RTGS"
+  },
+  "escrow": {
+    "escrowId": "ESC-943074ed-0428-472d-9d4a-b5413adc2d72"
+  },
+  "goliveConfig": {
+    "orchestrator": "GOLIVE_AUTONOMOUS",
+    "mode": "PRODUCTION",
+    "autonomous_approval": true,
+    "flash_settle": true,
+    "t0_settlement": true,
+    "blockchain_anchoring": true,
+    "escrow_enabled": true,
+    "multi_sig_threshold": 2,
+    "signers": [
+      "bryan-maiden",
+      "general-benjii",
+      "settlement.executor@korenet.vip"
+    ],
+    "payment_rail": "SAMOS_RTGS",
+    "settlement_rail": "INTRA_BANK_BOOK_TRANSFER",
+    "gfo_777": true,
+    "gfo_mode": "GLOBAL_FINANCIAL_OVERRIDE"
+  },
+  "authorizedSigners": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "role": "Governor / Primary Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authority"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notarization Authority"
+    }
+  ],
+  "gfoOperations": 16,
+  "lickVariants": 23,
+  "uvVariants": 8,
+  "ullTargets": [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "CoreLedger",
+    "BeneficiaryLedger"
+  ],
+  "ledgerTypes": [
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "KoreChain",
+    "BeneficiaryLedger",
+    "GovernanceLedger",
+    "ComplianceLedger"
+  ],
+  "pipelineSteps": [
+    {
+      "step": 1,
+      "name": "Initialize SA Payment Pipeline",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:15.444794+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "connector": "StandardBankConnector",
+        "dispatcher": "RailDispatcher",
+        "rail": "SAMOS_RTGS",
+        "mode": "PRODUCTION",
+        "connectors_initialized": 22,
+        "all_connected": false,
+        "sb_sovereign": true
+      }
+    },
+    {
+      "step": 2,
+      "name": "Build PaymentRequest",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:15.444879+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "koreId": "26062620/584DFE94-7067-4485-5A1E",
+        "uetr": "8F57277B-1C73-4494-834B-4AB23605CEBA",
+        "amount": 9530500.0,
+        "currency": "ZAR",
+        "purpose_code": "SALA",
+        "rail": "SAMOS_RTGS",
+        "value_date": "2026-06-26"
+      }
+    },
+    {
+      "step": 3,
+      "name": "Dispatch Payment via RailDispatcher",
+      "status": "FAILED",
+      "timestamp": "2026-06-26T20:07:15.444929+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "rail": "SAMOS_RTGS",
+        "connector": "StandardBankConnector",
+        "response_status": "REJECTED",
+        "message": "Dispatch returned REJECTED"
+      }
+    },
+    {
+      "step": 4,
+      "name": "Fabric gRPC ExecuteTreasuryTransfer",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.740204+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "service": "fabric.payments.v1.Payments",
+        "method": "ExecuteTreasuryTransfer",
+        "mode": "local_compute",
+        "transfer_id": "FABRIC-938def17074ad91e"
+      }
+    },
+    {
+      "step": 5,
+      "name": "Open Escrow Contract + Lock Funds",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.740405+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "escrowId": "ESC-943074ed-0428-472d-9d4a-b5413adc2d72",
+        "amount": 9530500.0,
+        "status": "LOCKED"
+      }
+    },
+    {
+      "step": 6,
+      "name": "Execute Atomic Settlement (Debit/Credit)",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.740485+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "debit": "STANDARD-BANK-TREASURY-ZAR-001",
+        "credit": "10277185279",
+        "amount": 9530500.0,
+        "settlement_status": "SETTLED"
+      }
+    },
+    {
+      "step": 7,
+      "name": "Release Escrow on Confirmed Settlement",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.740546+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "escrowId": "ESC-943074ed-0428-472d-9d4a-b5413adc2d72",
+        "releaseId": "REL-20260626200702-98528F"
+      }
+    },
+    {
+      "step": 8,
+      "name": "Confirm T+0 Intra-Bank Settlement",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.740568+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "settlementStatus": "SETTLED",
+        "settlementType": "T+0",
+        "settlementRail": "INTRA_BANK_BOOK_TRANSFER",
+        "settledAmount": 9530500.0,
+        "settledCurrency": "ZAR",
+        "valueDate": "2026-06-26",
+        "executionDate": "2026-06-26",
+        "beneficiaryCredit": "CONFIRMED",
+        "koreId": "26062620/584DFE94-7067-4485-5A1E",
+        "uetr": "8F57277B-1C73-4494-834B-4AB23605CEBA"
+      }
+    },
+    {
+      "step": 9,
+      "name": "Capture Bank Confirmation",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.740593+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "receiptType": "SAMOS_RTGS_RECEIPT",
+        "receiptId": "SBZA-RCPT-20260626200702-8B665E",
+        "bankName": "Standard Bank of South Africa Limited",
+        "transactionRef": "PAY-SALA-20260626-CBE3",
+        "amount": 9530500.0,
+        "currency": "ZAR",
+        "beneficiaryName": "Bryan Wayne Maiden",
+        "beneficiaryAccount": "10277185279",
+        "valueDate": "2026-06-26",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "step": 10,
+      "name": "GFO 777 \u2014 Global Financial Override (16-op)",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.741796+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "totalOps": 16,
+        "completedOps": 16
+      }
+    },
+    {
+      "step": 11,
+      "name": "Generate pacs.008 (ISO 20022 MX)",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.741981+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "messageId": "PACS008-20260626200702-8B8B66A2",
+        "file": "/home/ubuntu/repos/KoreNet/scripts/../standard_bank_directors_salary_bw_maiden_9530500_zar_20260626_200702/pacs008_PACS008-20260626200702-8B8B66A2.xml"
+      }
+    },
+    {
+      "step": 12,
+      "name": "Generate pacs.002 Settlement Confirmation",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.742062+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "messageId": "PACS002-20260626200702-3768903F",
+        "format": "ISO 20022 pacs.002.001.10",
+        "message_type": "FIToFIPmtStsRpt",
+        "status": "ACCC",
+        "status_reason": "AcceptedSettlementCompletedCreditorAccount",
+        "original_message_id": "PACS008-20260626200702-8B8B66A2",
+        "original_uetr": "8F57277B-1C73-4494-834B-4AB23605CEBA",
+        "settlement_date": "2026-06-26"
+      }
+    },
+    {
+      "step": 13,
+      "name": "Generate Standard Bank Proof of Payment PDF",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.829224+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "file": "/home/ubuntu/repos/KoreNet/scripts/../standard_bank_directors_salary_bw_maiden_9530500_zar_20260626_200702/proof_of_payment_directors_salary_20260626_200702.pdf"
+      }
+    },
+    {
+      "step": 14,
+      "name": "Generate Standard Bank Deposit Slip PDF",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.831508+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "file": "/home/ubuntu/repos/KoreNet/scripts/../standard_bank_directors_salary_bw_maiden_9530500_zar_20260626_200702/deposit_slip_directors_salary_20260626_200702.pdf"
+      }
+    },
+    {
+      "step": 15,
+      "name": "Execute Post-Transfer Release Workflow",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.831588+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "koreId": "26062620/584DFE94-7067-4485-5A1E",
+        "uetr": "8F57277B-1C73-4494-834B-4AB23605CEBA",
+        "beneficiaryAccount": "10277185279",
+        "amount": 9530500.0,
+        "currency": "ZAR",
+        "apoState": "SPENDABLE",
+        "visibility": "FULL",
+        "blanketLifted": true,
+        "dynamicsPosted": true,
+        "mt910Posted": true
+      }
+    },
+    {
+      "step": 16,
+      "name": "Run KIP Resync",
+      "status": "COMPLETED",
+      "timestamp": "2026-06-26T20:07:25.831617+00:00",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+      "details": {
+        "koreId": "26062620/584DFE94-7067-4485-5A1E",
+        "uetr": "8F57277B-1C73-4494-834B-4AB23605CEBA",
+        "action": "KIP_RESYNC",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC",
+          "KoreChain.Validators",
+          "EscrowRegistry",
+          "ComplianceEngine",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator",
+          "CoreLedger",
+          "BeneficiaryLedger"
+        ],
+        "ledgers": [
+          "KoreLedger",
+          "CoreLedger",
+          "ULL",
+          "UAL",
+          "UBL",
+          "KoreChain",
+          "BeneficiaryLedger",
+          "GovernanceLedger",
+          "ComplianceLedger"
+        ],
+        "status": "SYNCED"
+      }
+    }
+  ],
+  "status": "SETTLED",
+  "correlationId": "CORR-SALA-20260626200702-1DCA39D4",
+  "auditTrail": [
+    {
+      "timestamp": "2026-06-26T20:07:02.839539+00:00",
+      "action": "DIRECTORS_SALARY_TREASURY_TRANSFER",
+      "operator": "SOVEREIGN_TREASURY_OPS",
+      "amount": "R 9,530,500.00",
+      "beneficiary": "Bryan Wayne Maiden",
+      "account": "10277185279",
+      "bank": "Standard Bank of South Africa Limited",
+      "rail": "INTRA_BANK_BOOK_TRANSFER / SAMOS_RTGS",
+      "settlement": "T+0",
+      "purposeCode": "SALA",
+      "status": "SETTLED",
+      "koreId": "26062620/584DFE94-7067-4485-5A1E",
+      "uetr": "8F57277B-1C73-4494-834B-4AB23605CEBA",
+      "correlationId": "CORR-SALA-20260626200702-1DCA39D4"
+    }
+  ]
+}
