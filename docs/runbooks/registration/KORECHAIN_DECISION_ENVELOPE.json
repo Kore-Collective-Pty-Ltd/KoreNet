@@ -1,0 +1,22 @@
+{
+  "decisionId": "KORECHAIN-DECISION-RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+  "decisionType": "SHADOW_REGISTRATION_ONLY",
+  "executeMode": false,
+  "armed": false,
+  "phase23Allowed": false,
+  "korechainAnchorRequired": true,
+  "hashLinkingRequired": true,
+  "proofOfSettlementRequired": true,
+  "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
+  "timestampUtc": "{{UTC_ISO8601}}",
+  "attestation": {
+    "result": "APPROVED_FOR_SHADOW_ONLY",
+    "constraints": [
+      "No irreversible actions",
+      "No direct database writes",
+      "EventBus output mandatory",
+      "Fail-closed doctrine enforced"
+    ]
+  }
+}

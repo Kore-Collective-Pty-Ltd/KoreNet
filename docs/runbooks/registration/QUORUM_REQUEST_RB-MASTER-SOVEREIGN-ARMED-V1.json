@@ -1,0 +1,51 @@
+{
+  "requestId": "QUORUM-RB-MASTER-SOVEREIGN-ARMED-V1",
+  "runbookId": "RB-MASTER-SOVEREIGN-ARMED-V1",
+  "status": "OPEN_UNSIGNED",
+  "createdUtc": "{{UTC_ISO8601}}",
+  "quorumPolicy": {
+    "quorumSize": 3,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "HMAC-SHA256-over-canonical-request",
+    "agentMayNotSign": true
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer"
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer"
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer"
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": [
+    {
+      "signerId": "bryan-maiden",
+      "signatureHex": "75142e643d3a4ea45feb69c05a76d2f9c252bc8e237613e8766fdddec4df286d",
+      "signedUtc": "2026-06-29T22:39:15.684830Z"
+    }
+  ],
+  "instructions": [
+    "Each sovereign signer computes HMAC-SHA256 over the canonical JSON of the canonicalPayloadFields using their sovereign signing key.",
+    "Append an entry to signatures: { signerId, signatureHex, signedUtc }.",
+    "The executing agent MUST NOT generate, fabricate, or self-supply any signature.",
+    "Quorum is satisfied only when distinct, verified signatures >= quorumSize."
+  ],
+  "currentState": {
+    "signaturesPresent": 1,
+    "signaturesRequired": 3,
+    "quorumObtained": false
+  }
+}
