@@ -3423,3 +3423,53 @@ kore-veritas:
     limits:
       cpu: "1"
       memory: 1Gi
+
+teams-approval-integration:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/teams-approval-integration
+    tag: "7.7.7"
+    pullPolicy: Always
+  serviceAccount:
+    create: false
+    name: "korenet-deploy"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: teams-approval.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - teams-approval.korenet.cloud
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 80
+  env:
+    - name: PRODUCTION_MODE
+      value: "true"
+    - name: GOVERNANCE_EMAIL
+      value: "bryan@korenet.cloud"
+    - name: LICK_ENABLED
+      value: "true"
+    - name: EVENTBUS_ENABLED
+      value: "true"
