@@ -29,12 +29,11 @@ def main() -> int:
     gate = ArmedExecutionGate(event_bus, kill_switch_armed=False)
     correlation_id = f"CORR-{ARMED_RUNBOOK_ID}-{uuid.uuid4().hex[:8].upper()}"
 
-    # No sovereign signer keys are held by the agent. Quorum cannot be satisfied
-    # here. PNR preflight is also not satisfied in this environment.
+    # The agent holds no private keys. Quorum is verified against published
+    # Ed25519 public keys. PNR preflight is also not satisfied in this environment.
     decision = gate.evaluate(
         correlation_id=correlation_id,
         quorum_request=quorum_request,
-        signer_keys={},
         confirmation_phrase=CONFIRMATION_PHRASE,
     )
 
