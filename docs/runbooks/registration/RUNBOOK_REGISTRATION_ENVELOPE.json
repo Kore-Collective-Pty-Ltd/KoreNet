@@ -1,0 +1,28 @@
+{
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+  "version": "v1",
+  "status": "REGISTER_SHADOW_ONLY",
+  "executeMode": false,
+  "armed": false,
+  "phase23Allowed": false,
+  "failClosed": true,
+  "fabricFirst": true,
+  "directDbWrites": false,
+  "eventBusRequired": true,
+  "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
+  "timestampUtc": "{{UTC_ISO8601}}",
+  "registrationScope": {
+    "controlPlanes": "FULL",
+    "mesh": "FULL",
+    "adapters": "CANONICAL",
+    "cryptoTokenStack": "INCLUDED",
+    "ux": "INCLUDED",
+    "evidence": "TEMPLATES_READY"
+  },
+  "sourceGapDeclared": true,
+  "notes": [
+    "No irreversible actions generated.",
+    "No phase 23 execution implied.",
+    "All outputs must include correlationId."
+  ]
+}

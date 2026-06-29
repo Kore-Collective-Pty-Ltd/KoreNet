@@ -1,0 +1,31 @@
+{
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+  "mode": "SHADOW_ONLY",
+  "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
+  "cards": [
+    {
+      "cardId": "ops.shadow.summary",
+      "title": "Shadow Execution Summary",
+      "surfaces": ["Teams", "ControlCenter", "MobileOps"],
+      "responsiveBreakpoints": ["xs", "sm", "md", "lg", "xl"],
+      "actions": ["view-report", "open-dashboard"],
+      "stateChangeAllowed": false
+    },
+    {
+      "cardId": "ops.mesh.health",
+      "title": "Mesh Health",
+      "surfaces": ["Teams", "ControlCenter"],
+      "responsiveBreakpoints": ["xs", "sm", "md", "lg"],
+      "actions": ["view-topology", "view-attestation"],
+      "stateChangeAllowed": false
+    },
+    {
+      "cardId": "ops.crypto.reconciliation",
+      "title": "Crypto Token Reconciliation",
+      "surfaces": ["Teams", "ControlCenter"],
+      "responsiveBreakpoints": ["sm", "md", "lg", "xl"],
+      "actions": ["view-token-state", "view-proof"],
+      "stateChangeAllowed": false
+    }
+  ]
+}
