@@ -1,0 +1,44 @@
+[
+  {
+    "topic": "korenet-ops-events",
+    "eventType": "RUNBOOK_REGISTERED",
+    "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+    "mode": "SHADOW_ONLY",
+    "executeMode": false,
+    "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
+    "timestampUtc": "{{UTC_ISO8601}}",
+    "payload": {
+      "status": "registered",
+      "phase23Allowed": false,
+      "armed": false
+    }
+  },
+  {
+    "topic": "korenet-ops-events",
+    "eventType": "RUNBOOK_SHADOW_PREPARED",
+    "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+    "mode": "SHADOW_ONLY",
+    "executeMode": false,
+    "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
+    "timestampUtc": "{{UTC_ISO8601}}",
+    "payload": {
+      "mesh": "prepared",
+      "controlPlanes": "prepared",
+      "adapters": "prepared"
+    }
+  },
+  {
+    "topic": "korenet-infrastructure-errors",
+    "eventType": "RUNBOOK_EXECUTION_REJECTED",
+    "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+    "mode": "SHADOW_ONLY",
+    "executeMode": false,
+    "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
+    "timestampUtc": "{{UTC_ISO8601}}",
+    "payload": {
+      "reason": "armed-execution-not-allowed",
+      "phase23Allowed": false,
+      "failClosed": true
+    }
+  }
+]
