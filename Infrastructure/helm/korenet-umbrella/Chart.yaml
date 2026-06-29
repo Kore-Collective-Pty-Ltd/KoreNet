@@ -1485,3 +1485,7 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/kcm1-launch
   condition: kcm1-launch.enabled
+- name: teams-approval-integration
+  version: 1.0.0
+  repository: file://./charts/teams-approval-integration
+  condition: teams-approval-integration.enabled
