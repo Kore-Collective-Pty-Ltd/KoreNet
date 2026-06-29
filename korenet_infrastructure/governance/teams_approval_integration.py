@@ -65,6 +65,9 @@ except ImportError as _import_err:
 # ---------------------------------------------------------------------------
 
 GOVERNANCE_AUTHORITY = "Bryan Maiden"
+BRYAN_EMAIL = "bryan@korenet.cloud"
+
+EXECUTION_ROUTES = ["NCD", "TRADE", "KNM1", "DIRECTORY", "SYSTEM"]
 
 EVENTBUS_TOPICS = {
     "compliance_errors": "compliance-errors",
@@ -746,6 +749,275 @@ class BryanApprovalSystem:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# 3b. CENTRAL APPROVAL QUEUE (traceId-based text-command flow)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+@dataclass
+class QueuedApprovalRecord:
+    """A single record in the central approval queue."""
+
+    trace_id: str
+    system: str = ""
+    action: str = ""
+    requester_email: str = ""
+    status: str = ApprovalDecision.PENDING.value
+    created_at: str = field(default_factory=_utcnow)
+    resolved_at: str = ""
+    approver: str = ""
+    metadata: Dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "trace_id": self.trace_id,
+            "system": self.system,
+            "action": self.action,
+            "requester_email": self.requester_email,
+            "status": self.status,
+            "created_at": self.created_at,
+            "resolved_at": self.resolved_at,
+            "approver": self.approver,
+            "metadata": self.metadata,
+        }
+
+
+class CentralApprovalQueue:
+    """Central approval queue — traceId-keyed, email-gated governance.
+
+    Complementary to the Adaptive-Card-based BryanApprovalSystem:
+      * BryanApprovalSystem uses action_id + card buttons (YES/NO).
+      * CentralApprovalQueue uses traceId + text commands ("YES <traceId>").
+
+    Governance lock: only ``BRYAN_EMAIL`` may resolve approvals.
+    """
+
+    def __init__(self) -> None:
+        self._queue: Dict[str, QueuedApprovalRecord] = {}
+        logger.info("[CENTRAL_QUEUE] Initialized")
+
+    # ------------------------------------------------------------------ #
+    # Create
+    # ------------------------------------------------------------------ #
+
+    def create_approval_record(
+        self,
+        trace_id: str,
+        system: str = "",
+        action: str = "",
+        requester_email: str = "",
+        metadata: Optional[Dict[str, Any]] = None,
+    ) -> QueuedApprovalRecord:
+        """Queue a new approval request keyed by *trace_id*."""
+        record = QueuedApprovalRecord(
+            trace_id=trace_id,
+            system=system,
+            action=action,
+            requester_email=requester_email,
+            metadata=metadata or {},
+        )
+        self._queue[trace_id] = record
+        logger.info("[CENTRAL_QUEUE] APPROVAL QUEUED — trace_id=%s", trace_id)
+
+        _emit_to_eventbus(
+            EVENTBUS_TOPICS["compliance_errors"],
+            {
+                "message": "Approval request created",
+                "severity": "info",
+                "trace_id": trace_id,
+                "context": {
+                    "system": system,
+                    "action": action,
+                    "requester": requester_email,
+                },
+                "timestamp": _utcnow(),
+            },
+        )
+        return record
+
+    # ------------------------------------------------------------------ #
+    # Read
+    # ------------------------------------------------------------------ #
+
+    def get_pending_approvals(self) -> List[Dict[str, Any]]:
+        """Return all PENDING approval records."""
+        return [
+            r.to_dict()
+            for r in self._queue.values()
+            if r.status == ApprovalDecision.PENDING.value
+        ]
+
+    # ------------------------------------------------------------------ #
+    # Resolve
+    # ------------------------------------------------------------------ #
+
+    def resolve(
+        self,
+        trace_id: str,
+        decision: str,
+        approver_email: str = "",
+    ) -> Dict[str, Any]:
+        """Resolve an approval by *trace_id*.
+
+        Governance lock: only ``BRYAN_EMAIL`` may resolve.
+        """
+        record = self._queue.get(trace_id)
+        if record is None:
+            return {"status": "ERROR", "message": "Approval not found", "trace_id": trace_id}
+
+        if record.status != ApprovalDecision.PENDING.value:
+            return {"status": "SKIPPED", "message": "Already processed", "trace_id": trace_id}
+
+        normalised = (approver_email or "").lower().strip()
+        if not normalised or normalised != BRYAN_EMAIL:
+            _emit_to_eventbus(
+                EVENTBUS_TOPICS["compliance_errors"],
+                {
+                    "message": "Unauthorized approval attempt",
+                    "severity": "critical",
+                    "trace_id": trace_id,
+                    "context": {"approver": normalised},
+                    "timestamp": _utcnow(),
+                },
+            )
+            logger.warning(
+                "[CENTRAL_QUEUE] BLOCKED — unauthorised approver=%s trace_id=%s",
+                normalised,
+                trace_id,
+            )
+            return {"status": "BLOCKED", "trace_id": trace_id}
+
+        approved = decision.strip().upper() == "YES"
+        record.status = ApprovalDecision.APPROVED.value if approved else ApprovalDecision.REJECTED.value
+        record.resolved_at = _utcnow()
+        record.approver = normalised
+
+        _emit_to_eventbus(
+            EVENTBUS_TOPICS["compliance_errors"],
+            {
+                "message": f"Approval {record.status}",
+                "severity": "info",
+                "trace_id": trace_id,
+                "context": {
+                    "system": record.system,
+                    "action": record.action,
+                    "approver": normalised,
+                },
+                "timestamp": _utcnow(),
+            },
+        )
+
+        if approved:
+            logger.info("[CENTRAL_QUEUE] APPROVED — trace_id=%s", trace_id)
+        else:
+            logger.info("[CENTRAL_QUEUE] REJECTED — trace_id=%s", trace_id)
+            return {"status": "BLOCKED", "trace_id": trace_id}
+
+        # Route to system-specific execution flow
+        return self._route_execution(record)
+
+    # ------------------------------------------------------------------ #
+    # Execution routing
+    # ------------------------------------------------------------------ #
+
+    def _route_execution(self, record: QueuedApprovalRecord) -> Dict[str, Any]:
+        """Dispatch to the correct execution flow after approval."""
+        system = (record.system or "").upper()
+        router: Dict[str, str] = {
+            "NCD": "run_ncd_reissue_flow",
+            "TRADE": "run_trade_recovery_flow",
+            "KNM1": "run_knm1_recovery_flow",
+            "DIRECTORY": "run_directory_change_flow",
+            "SYSTEM": "run_system_change_flow",
+        }
+        flow_name = router.get(system)
+        if flow_name is None:
+            msg = f"No execution route for system={system}"
+            logger.error("[CENTRAL_QUEUE] %s — trace_id=%s", msg, record.trace_id)
+            return {"status": "NO_ROUTE", "trace_id": record.trace_id, "message": msg}
+
+        logger.info(
+            "[CENTRAL_QUEUE] Routing trace_id=%s → %s",
+            record.trace_id,
+            flow_name,
+        )
+        return {
+            "status": "ROUTED",
+            "trace_id": record.trace_id,
+            "flow": flow_name,
+            "system": system,
+            "action": record.action,
+            "metadata": record.metadata,
+        }
+
+    # ------------------------------------------------------------------ #
+    # Audit
+    # ------------------------------------------------------------------ #
+
+    def get_audit_trail(self) -> Dict[str, Any]:
+        return {
+            "pending": [r.to_dict() for r in self._queue.values() if r.status == ApprovalDecision.PENDING.value],
+            "approved": [r.to_dict() for r in self._queue.values() if r.status == ApprovalDecision.APPROVED.value],
+            "rejected": [r.to_dict() for r in self._queue.values() if r.status == ApprovalDecision.REJECTED.value],
+            "total": len(self._queue),
+        }
+
+
+# ---------------------------------------------------------------------------
+# Bryan text-command parser
+# ---------------------------------------------------------------------------
+
+
+def parse_bryan_command(message: str) -> Optional[Dict[str, str]]:
+    """Parse a text reply of the form ``YES <traceId>`` or ``NO <traceId>``.
+
+    Returns ``{"decision": "YES"|"NO", "trace_id": "..."}`` or *None*.
+    """
+    text = (message or "").strip().upper()
+    parts = text.split()
+    if len(parts) != 2:
+        return None
+    decision, trace_id = parts
+    if decision not in ("YES", "NO"):
+        return None
+    return {"decision": decision, "trace_id": trace_id}
+
+
+def process_bryan_reply(
+    message: str,
+    approver_email: str,
+    queue: CentralApprovalQueue,
+) -> Optional[Dict[str, Any]]:
+    """Entry point for Bryan text replies.
+
+    Parses the command, then delegates to ``queue.resolve``.
+    """
+    cmd = parse_bryan_command(message)
+    if cmd is None:
+        logger.warning("[BRYAN_REPLY] Invalid command: %s", message)
+        return None
+    return queue.resolve(
+        trace_id=cmd["trace_id"],
+        decision=cmd["decision"],
+        approver_email=approver_email,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Shared EventBus emit helper
+# ---------------------------------------------------------------------------
+
+
+def _emit_to_eventbus(topic: str, payload: Dict[str, Any]) -> None:
+    """Fire-and-forget publish, with fail-gate logging."""
+    try:
+        _eb_publish(topic, payload)
+    except Exception as exc:
+        logger.error(
+            "FAIL-GATE [central_queue]: publish to %s failed — %s", topic, exc
+        )
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # 4. GLOBAL GOVERNANCE HOOK (ORCHESTRATOR)
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -935,16 +1207,17 @@ class EventBusEnforcement:
 
 
 class TeamsApprovalFullIntegration:
-    """Full Teams Approval Integration — all 7 layers wired together.
+    """Full Teams Approval Integration — all layers wired together.
 
     Sections:
-      1. Teams Connection (Graph + Webhook)
-      2. EventBus ↔ Teams Bridge
-      3. Global Approval System (Bryan)
-      4. Global Governance Hook (Orchestrator)
-      5. Runbook (Escalation + Safety)
-      6. EventBus (Mandatory Rules)
-      7. Activation Log
+      1.  Teams Connection (Graph + Webhook)
+      2.  EventBus ↔ Teams Bridge
+      3.  Global Approval System (Bryan) — Adaptive Card flow
+      3b. Central Approval Queue — traceId text-command flow
+      4.  Global Governance Hook (Orchestrator)
+      5.  Runbook (Escalation + Safety)
+      6.  EventBus (Mandatory Rules)
+      7.  Activation Log
     """
 
     def __init__(self) -> None:
@@ -960,8 +1233,11 @@ class TeamsApprovalFullIntegration:
         # 2. EventBus ↔ Teams Bridge
         self.bridge = TeamsEventBusBridge(self.teams_connection)
 
-        # 3. Approval System (Bryan)
+        # 3. Approval System (Bryan) — Adaptive Card flow
         self.approval_system = BryanApprovalSystem(self.bridge)
+
+        # 3b. Central Approval Queue — traceId text-command flow
+        self.central_queue = CentralApprovalQueue()
 
         # 4. Governance Orchestrator
         self.orchestrator = GlobalGovernanceOrchestrator(self.approval_system)
@@ -994,6 +1270,7 @@ class TeamsApprovalFullIntegration:
                 "teams_graph_connection",
                 "eventbus_teams_bridge",
                 "bryan_approval_system",
+                "central_approval_queue",
                 "global_governance_orchestrator",
                 "governance_guard_runbook",
                 "eventbus_enforcement",
@@ -1055,6 +1332,39 @@ class TeamsApprovalFullIntegration:
         # Process in approval system
         return self.approval_system.receive_response(action_id, decision, decided_by)
 
+    def receive_bryan_text_reply(
+        self,
+        message: str,
+        approver_email: str,
+    ) -> Optional[Dict[str, Any]]:
+        """Process a text-based Bryan reply (e.g. ``YES TRACE-ABC123``).
+
+        Routes through the CentralApprovalQueue with email governance lock.
+        """
+        return process_bryan_reply(message, approver_email, self.central_queue)
+
+    def queue_approval(
+        self,
+        trace_id: str,
+        system: str = "",
+        action: str = "",
+        requester_email: str = "",
+        metadata: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Create a new approval record in the central queue."""
+        record = self.central_queue.create_approval_record(
+            trace_id=trace_id,
+            system=system,
+            action=action,
+            requester_email=requester_email,
+            metadata=metadata,
+        )
+        return record.to_dict()
+
+    def get_pending_queue_approvals(self) -> List[Dict[str, Any]]:
+        """Return all PENDING records from the central queue."""
+        return self.central_queue.get_pending_approvals()
+
     def get_status(self) -> Dict[str, Any]:
         """Full integration status dashboard."""
         return {
@@ -1075,6 +1385,11 @@ class TeamsApprovalFullIntegration:
                     "pending": len(self.approval_system._pending),
                     "approved": len(self.approval_system._approved),
                     "rejected": len(self.approval_system._rejected),
+                },
+                "3b_central_queue": {
+                    "governance_email": BRYAN_EMAIL,
+                    "execution_routes": EXECUTION_ROUTES,
+                    **self.central_queue.get_audit_trail(),
                 },
                 "4_orchestrator": self.orchestrator.get_status(),
                 "5_runbook": {
@@ -1097,6 +1412,7 @@ class TeamsApprovalFullIntegration:
         return {
             "integration": self.name,
             "approval_audit": self.approval_system.get_audit_trail(),
+            "central_queue_audit": self.central_queue.get_audit_trail(),
             "bridge_log": self.bridge.get_message_log(),
             "runbook_escalations": self.runbook.get_escalations(),
             "orchestrator_events": len(self.orchestrator._event_log),
@@ -1114,6 +1430,7 @@ class TeamsApprovalFullIntegration:
                 "pending_approvals": len(self.approval_system._pending),
                 "approved": len(self.approval_system._approved),
                 "rejected": len(self.approval_system._rejected),
+                "queue_pending": len(self.central_queue.get_pending_approvals()),
                 "bridge_messages": len(self.bridge.get_message_log()),
                 "escalations": len(self.runbook.get_escalations()),
                 "orchestrator_events": len(self.orchestrator._event_log),
