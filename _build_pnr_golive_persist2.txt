@@ -1,0 +1,359 @@
+WARNING: Packing source code into tar to upload...
+WARNING: Excluding '.copilot/deploy-staging/adminportal/AdminPortal/.gitignore' based on default ignore rules
+WARNING: Excluding '.git' based on default ignore rules
+WARNING: Excluding '.gitignore' based on default ignore rules
+WARNING: Excluding 'AdminPortal/.gitignore' based on default ignore rules
+WARNING: Excluding 'BitcoinService.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'CryptoHostService.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'Documentation/citi-onboarding/.gitignore' based on default ignore rules
+WARNING: Excluding 'frontend/.gitignore' based on default ignore rules
+WARNING: Excluding 'infra/agent-registry/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/banks/terraform/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/config/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/helm/KoreNet-umbrella/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/korechain-anchoring/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/terraform/.gitignore' based on default ignore rules
+WARNING: Excluding 'korenet_portal/.gitignore' based on default ignore rules
+WARNING: Excluding 'PaymentReconciliation.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'Scripts/.gitignore' based on default ignore rules
+WARNING: Excluding 'Sentinel/Mobile/.gitignore' based on default ignore rules
+WARNING: Excluding 'tests/mocks/citiconnect/.gitignore' based on default ignore rules
+WARNING: Excluding 'universal_lick/.gitignore' based on default ignore rules
+WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_c2838f4c40b844458b70f0c05cfc9c28.tar.gz'...
+WARNING: Sending context (2.787 GiB) to registry: korenetsacr...
+WARNING: Queued a build with ID: df3cf
+WARNING: Waiting for an agent...
+2026/06/30 10:30:34 Downloading source code...
+
+2026/06/30 10:31:15 Finished downloading source code
+
+2026/06/30 10:31:15 Using acb_vol_183e8da1-64ec-4b8f-9c51-99bee398df26 as the home volume
+2026/06/30 10:31:15 Setting up Docker configuration...
+2026/06/30 10:31:16 Successfully set up Docker configuration
+2026/06/30 10:31:16 Logging in to registry: korenetsacr.azurecr.io
+2026/06/30 10:31:17 Successfully logged into korenetsacr.azurecr.io
+2026/06/30 10:31:17 Executing step ID: build. Timeout(sec): 28800, Working directory: '', Network: ''
+2026/06/30 10:31:17 Scanning for dependencies...
+
+2026/06/30 10:31:18 Successfully scanned dependencies
+2026/06/30 10:31:18 Launching container with name: build
+
+
+Sending build context to Docker daemon  1.875GB
+
+
+
+Step 1/32 : FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS base
+10.0-noble: Pulling from dotnet/aspnet
+ca2678b20700: Pulling fs layer
+4e885a3022cc: Pulling fs layer
+af8318b721d5: Pulling fs layer
+d9e12ea80ef4: Pulling fs layer
+b389a53ad968: Pulling fs layer
+607e5809b130: Pulling fs layer
+d9e12ea80ef4: Waiting
+b389a53ad968: Waiting
+607e5809b130: Waiting
+af8318b721d5: Verifying Checksum
+af8318b721d5: Download complete
+4e885a3022cc: Verifying Checksum
+4e885a3022cc: Download complete
+ca2678b20700: Verifying Checksum
+ca2678b20700: Download complete
+b389a53ad968: Verifying Checksum
+b389a53ad968: Download complete
+607e5809b130: Verifying Checksum
+607e5809b130: Download complete
+d9e12ea80ef4: Verifying Checksum
+d9e12ea80ef4: Download complete
+
+ca2678b20700: Pull complete
+4e885a3022cc: Pull complete
+af8318b721d5: Pull complete
+d9e12ea80ef4: Pull complete
+
+b389a53ad968: Pull complete
+607e5809b130: Pull complete
+Digest: sha256:7644f992230d35cf230017189d4038c0ae0f7388b13f4f7ae1900a155bafb597
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/aspnet:10.0-noble
+ ---> 7afc7c5b75e7
+Step 2/32 : LABEL version="77.7.38"       org.opencontainers.image.title="KoreNet API"       org.opencontainers.image.vendor="KoreNet"       org.opencontainers.image.licenses="Proprietary"
+ ---> Running in 7eaa65b74475
+Removing intermediate container 7eaa65b74475
+ ---> 3fd334c06992
+Step 3/32 : WORKDIR /app
+ ---> Running in a78d1c79d71e
+Removing intermediate container a78d1c79d71e
+ ---> 12ecd210ccf7
+Step 4/32 : EXPOSE 8080
+ ---> Running in f2331c9a1667
+Removing intermediate container f2331c9a1667
+ ---> 25b9f4e98e27
+Step 5/32 : RUN apt-get update && apt-get install -y --no-install-recommends curl     && rm -rf /var/lib/apt/lists/*
+
+ ---> Running in 3fed671c5eee
+Get:1 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:3 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [43.8 kB]
+Get:4 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [976 kB]
+Get:5 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1339 kB]
+Get:6 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1487 kB]
+Get:7 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:8 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:9 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+Get:10 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+Get:11 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+Get:12 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+Get:13 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [49.5 kB]
+Get:14 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1412 kB]
+Get:15 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2108 kB]
+Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1296 kB]
+Get:17 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [48.9 kB]
+Get:18 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
+Get:19 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+Fetched 31.0 MB in 3s (12.2 MB/s)
+
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+
+  libbrotli1 libcurl4t64 libgssapi-krb5-2 libk5crypto3 libkeyutils1 libkrb5-3
+  libkrb5support0 libldap2 libnghttp2-14 libpsl5t64 librtmp1 libsasl2-2
+  libsasl2-modules-db libssh-4
+Suggested packages:
+  krb5-doc krb5-user
+Recommended packages:
+  krb5-locales libldap-common publicsuffix libsasl2-modules
+The following NEW packages will be installed:
+  curl libbrotli1 libcurl4t64 libgssapi-krb5-2 libk5crypto3 libkeyutils1
+  libkrb5-3 libkrb5support0 libldap2 libnghttp2-14 libpsl5t64 librtmp1
+  libsasl2-2 libsasl2-modules-db libssh-4
+0 upgraded, 15 newly installed, 0 to remove and 2 not upgraded.
+Need to get 2165 kB of archives.
+After this operation, 6007 kB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libkrb5support0 amd64 1.20.1-6ubuntu2.6 [34.4 kB]
+Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libk5crypto3 amd64 1.20.1-6ubuntu2.6 [82.0 kB]
+Get:3 http://archive.ubuntu.com/ubuntu noble/main amd64 libkeyutils1 amd64 1.6.3-3build1 [9490 B]
+Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libkrb5-3 amd64 1.20.1-6ubuntu2.6 [348 kB]
+Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgssapi-krb5-2 amd64 1.20.1-6ubuntu2.6 [143 kB]
+Get:6 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libnghttp2-14 amd64 1.59.0-1ubuntu0.3 [74.4 kB]
+Get:7 http://archive.ubuntu.com/ubuntu noble/main amd64 libpsl5t64 amd64 0.21.2-1.1build1 [57.1 kB]
+Get:8 http://archive.ubuntu.com/ubuntu noble/main amd64 libbrotli1 amd64 1.1.0-2build2 [331 kB]
+Get:9 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-5ubuntu3.1 [20.4 kB]
+Get:10 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-5ubuntu3.1 [53.2 kB]
+Get:11 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libldap2 amd64 2.6.10+dfsg-0ubuntu0.24.04.1 [198 kB]
+Get:12 http://archive.ubuntu.com/ubuntu noble/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2build7 [56.3 kB]
+Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libssh-4 amd64 0.10.6-2ubuntu0.4 [190 kB]
+Get:14 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl4t64 amd64 8.5.0-2ubuntu10.9 [342 kB]
+Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 curl amd64 8.5.0-2ubuntu10.9 [227 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 2165 kB in 0s (7920 kB/s)
+Selecting previously unselected package libkrb5support0:amd64.
+
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 6111 files and directories currently installed.)
+
+Preparing to unpack .../00-libkrb5support0_1.20.1-6ubuntu2.6_amd64.deb ...
+
+Unpacking libkrb5support0:amd64 (1.20.1-6ubuntu2.6) ...
+
+Selecting previously unselected package libk5crypto3:amd64.
+
+Preparing to unpack .../01-libk5crypto3_1.20.1-6ubuntu2.6_amd64.deb ...
+
+Unpacking libk5crypto3:amd64 (1.20.1-6ubuntu2.6) ...
+
+Selecting previously unselected package libkeyutils1:amd64.
+
+Preparing to unpack .../02-libkeyutils1_1.6.3-3build1_amd64.deb ...
+
+Unpacking libkeyutils1:amd64 (1.6.3-3build1) ...
+
+Selecting previously unselected package libkrb5-3:amd64.
+
+Preparing to unpack .../03-libkrb5-3_1.20.1-6ubuntu2.6_amd64.deb ...
+
+Unpacking libkrb5-3:amd64 (1.20.1-6ubuntu2.6) ...
+
+Selecting previously unselected package libgssapi-krb5-2:amd64.
+
+Preparing to unpack .../04-libgssapi-krb5-2_1.20.1-6ubuntu2.6_amd64.deb ...
+
+Unpacking libgssapi-krb5-2:amd64 (1.20.1-6ubuntu2.6) ...
+
+Selecting previously unselected package libnghttp2-14:amd64.
+
+Preparing to unpack .../05-libnghttp2-14_1.59.0-1ubuntu0.3_amd64.deb ...
+
+Unpacking libnghttp2-14:amd64 (1.59.0-1ubuntu0.3) ...
+
+Selecting previously unselected package libpsl5t64:amd64.
+
+Preparing to unpack .../06-libpsl5t64_0.21.2-1.1build1_amd64.deb ...
+
+Unpacking libpsl5t64:amd64 (0.21.2-1.1build1) ...
+
+Selecting previously unselected package libbrotli1:amd64.
+
+Preparing to unpack .../07-libbrotli1_1.1.0-2build2_amd64.deb ...
+
+Unpacking libbrotli1:amd64 (1.1.0-2build2) ...
+
+Selecting previously unselected package libsasl2-modules-db:amd64.
+
+Preparing to unpack .../08-libsasl2-modules-db_2.1.28+dfsg1-5ubuntu3.1_amd64.deb ...
+
+Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-5ubuntu3.1) ...
+
+Selecting previously unselected package libsasl2-2:amd64.
+
+Preparing to unpack .../09-libsasl2-2_2.1.28+dfsg1-5ubuntu3.1_amd64.deb ...
+
+Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-5ubuntu3.1) ...
+
+Selecting previously unselected package libldap2:amd64.
+
+Preparing to unpack .../10-libldap2_2.6.10+dfsg-0ubuntu0.24.04.1_amd64.deb ...
+
+Unpacking libldap2:amd64 (2.6.10+dfsg-0ubuntu0.24.04.1) ...
+
+Selecting previously unselected package librtmp1:amd64.
+
+Preparing to unpack .../11-librtmp1_2.4+20151223.gitfa8646d.1-2build7_amd64.deb ...
+
+Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2build7) ...
+
+Selecting previously unselected package libssh-4:amd64.
+
+Preparing to unpack .../12-libssh-4_0.10.6-2ubuntu0.4_amd64.deb ...
+
+Unpacking libssh-4:amd64 (0.10.6-2ubuntu0.4) ...
+
+Selecting previously unselected package libcurl4t64:amd64.
+
+Preparing to unpack .../13-libcurl4t64_8.5.0-2ubuntu10.9_amd64.deb ...
+
+Unpacking libcurl4t64:amd64 (8.5.0-2ubuntu10.9) ...
+
+Selecting previously unselected package curl.
+
+Preparing to unpack .../14-curl_8.5.0-2ubuntu10.9_amd64.deb ...
+
+Unpacking curl (8.5.0-2ubuntu10.9) ...
+
+Setting up libkeyutils1:amd64 (1.6.3-3build1) ...
+
+Setting up libbrotli1:amd64 (1.1.0-2build2) ...
+
+Setting up libpsl5t64:amd64 (0.21.2-1.1build1) ...
+
+Setting up libnghttp2-14:amd64 (1.59.0-1ubuntu0.3) ...
+
+Setting up libkrb5support0:amd64 (1.20.1-6ubuntu2.6) ...
+
+Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-5ubuntu3.1) ...
+
+Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2build7) ...
+
+Setting up libk5crypto3:amd64 (1.20.1-6ubuntu2.6) ...
+
+Setting up libsasl2-2:amd64 (2.1.28+dfsg1-5ubuntu3.1) ...
+
+Setting up libkrb5-3:amd64 (1.20.1-6ubuntu2.6) ...
+
+Setting up libldap2:amd64 (2.6.10+dfsg-0ubuntu0.24.04.1) ...
+
+Setting up libgssapi-krb5-2:amd64 (1.20.1-6ubuntu2.6) ...
+
+Setting up libssh-4:amd64 (0.10.6-2ubuntu0.4) ...
+
+Setting up libcurl4t64:amd64 (8.5.0-2ubuntu10.9) ...
+
+Setting up curl (8.5.0-2ubuntu10.9) ...
+
+Processing triggers for libc-bin (2.39-0ubuntu8.7) ...
+
+Removing intermediate container 3fed671c5eee
+ ---> cf72dc3d10bf
+Step 6/32 : RUN groupadd -r korenet && useradd -r -g korenet -u 10001 korenet
+
+ ---> Running in 093daf63e43b
+useradd warning: korenet's uid 10001 is greater than SYS_UID_MAX 999
+Removing intermediate container 093daf63e43b
+ ---> 81bd8bc6db82
+Step 7/32 : ENV DOTNET_RUNNING_IN_CONTAINER=true
+ ---> Running in b65f54eed418
+Removing intermediate container b65f54eed418
+ ---> 9c3a99402d16
+Step 8/32 : ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+ ---> Running in 70b6e3182861
+
+Removing intermediate container 70b6e3182861
+ ---> 1585719e9adf
+Step 9/32 : ENV ASPNETCORE_HTTP_PORTS=8080
+ ---> Running in 93546e410d76
+Removing intermediate container 93546e410d76
+ ---> 2865f2a2039b
+Step 10/32 : FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+10.0: Pulling from dotnet/sdk
+
+ca2678b20700: Already exists
+4e885a3022cc: Already exists
+af8318b721d5: Already exists
+d9e12ea80ef4: Already exists
+b389a53ad968: Already exists
+607e5809b130: Already exists
+0395bb892928: Pulling fs layer
+4ae79e512f31: Pulling fs layer
+3d3098d9003b: Pulling fs layer
+c754275bebf5: Pulling fs layer
+c754275bebf5: Waiting
+3d3098d9003b: Verifying Checksum
+3d3098d9003b: Download complete
+0395bb892928: Verifying Checksum
+0395bb892928: Download complete
+c754275bebf5: Verifying Checksum
+c754275bebf5: Download complete
+4ae79e512f31: Verifying Checksum
+4ae79e512f31: Download complete
+
+0395bb892928: Pull complete
+4ae79e512f31: Pull complete
+
+3d3098d9003b: Pull complete
+c754275bebf5: Pull complete
+Digest: sha256:ea8bde36c11b6e7eec2656d0e59101d4462f6bd630730f2c8201ed0572b295d5
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/sdk:10.0
+ ---> 4207e009b0b8
+Step 11/32 : WORKDIR /src
+ ---> Running in ac3ac4803b62
+Removing intermediate container ac3ac4803b62
+ ---> d4be9643c35c
+Step 12/32 : COPY ["Directory.Build.props", "./"]
+ ---> 5b4724f86cc0
+Step 13/32 : COPY ["Directory.Build.targets", "./"]
+ ---> 97b797135a7a
+Step 14/32 : COPY . .
+

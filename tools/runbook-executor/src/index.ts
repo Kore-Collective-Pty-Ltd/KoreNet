@@ -59,6 +59,9 @@ const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRI
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
+// Verification-only EMP-001 payroll runbook. CANNOT move money or set
+// customer-visible state. Always dispatched with forced dry-run.
+const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
@@ -1136,6 +1139,43 @@ function dispatchGodmodeOrchestrator(
   };
 }
 
+/**
+ * Dispatch the EMP-001 payroll VERIFICATION-ONLY runbook.
+ *
+ * This path is intentionally incapable of moving money or setting customer-visible
+ * state. It ALWAYS forces KORENET_DRY_RUN=1 and KORENET_VERIFICATION_ONLY=1 (no
+ * caller parameter can disable this). The script runs preflight gates, checks for
+ * an independent Standard Bank credit confirmation, and emits the honest
+ * reconciliation. There is deliberately no "live" counterpart wired here.
+ */
+function dispatchEmp001PayrollVerify(
+  runbookId: string,
+  correlationId: string
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'verify_emp001_january_payroll_runbook.py');
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_DRY_RUN: '1',
+      KORENET_VERIFICATION_ONLY: '1',
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_RUNBOOK_CORRELATION_ID: correlationId,
+    },
+  });
+  const stdout = proc.stdout ?? '';
+  const stderr = proc.stderr ?? '';
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: stdout.slice(-8000),
+    stderrTail: stderr.slice(-3000),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Structured logger
 // ---------------------------------------------------------------------------
@@ -1635,6 +1675,21 @@ function createMcpServer(): McpServer {
               defaultDryRun: runbook.forceDryRun,
               executionPath: 'python-script',
             })),
+            {
+              runbookId: EMP001_PAYROLL_VERIFY_RUNBOOK_ID,
+              title: 'EMP-001 January Payroll — VERIFICATION ONLY (no money movement, no visibility change)',
+              executable: true,
+              verificationOnly: true,
+              forcedDryRun: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/verify_emp001_january_payroll_runbook.py',
+              note: 'Runs preflight gates + honest reconciliation. Customer-visible is '
+                + 'withheld unless an independent Standard Bank credit confirmation '
+                + '(KORENET_STDBANK_CREDIT_CONFIRMATION) is supplied. KMIRROR/ETH and '
+                + 'ASSUMED_FULL_BANK_CREDIT never satisfy this.',
+            },
           ];
 
           return {
@@ -2249,6 +2304,31 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout and evidence artifacts.`
+        );
+      }
+    } else if (runbookId === EMP001_PAYROLL_VERIFY_RUNBOOK_ID) {
+      // Verification-only: never moves money, never sets customer-visible.
+      const dispatched = dispatchEmp001PayrollVerify(runbookId, corrId);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} verification failed (exit ${dispatched.exitCode}). ` +
+            `This runbook moves no money; review script stderr for the gate/recon failure.`
         );
       }
     } else if (runbookId === STRIPE_CARD_ISSUING_RUNBOOK_ID) {
