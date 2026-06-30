@@ -279,6 +279,71 @@ class Contact:
             "lick_signature": self.lick_signature,
         }
 
+    @classmethod
+    def from_dict(cls, d: Dict[str, Any]) -> "Contact":
+        """Rebuild a Contact from a persisted to_dict() snapshot."""
+
+        def _enum(enum_cls, val, default):
+            try:
+                return enum_cls(val)
+            except Exception:
+                return default
+
+        return cls(
+            contact_id=d.get("contact_id") or _gen_id("CRM"),
+            contact_type=_enum(
+                ContactType, d.get("contact_type"), ContactType.INDIVIDUAL
+            ),
+            status=_enum(ContactStatus, d.get("status"), ContactStatus.ACTIVE),
+            title=d.get("title", ""),
+            first_name=d.get("first_name", ""),
+            last_name=d.get("last_name", ""),
+            full_name=d.get("full_name", ""),
+            organization_name=d.get("organization_name", ""),
+            registration_number=d.get("registration_number", ""),
+            tax_id=d.get("tax_id", ""),
+            email=d.get("email", ""),
+            phone=d.get("phone", ""),
+            mobile=d.get("mobile", ""),
+            website=d.get("website", ""),
+            address_line_1=d.get("address_line_1", ""),
+            address_line_2=d.get("address_line_2", ""),
+            city=d.get("city", ""),
+            state_province=d.get("state_province", ""),
+            postal_code=d.get("postal_code", ""),
+            country=d.get("country", "ZA"),
+            primary_bic=d.get("primary_bic", ""),
+            primary_account=d.get("primary_account", ""),
+            primary_bank_name=d.get("primary_bank_name", ""),
+            primary_branch_code=d.get("primary_branch_code", ""),
+            primary_currency=d.get("primary_currency", "ZAR"),
+            kyc_status=_enum(KYCStatus, d.get("kyc_status"), KYCStatus.NOT_STARTED),
+            kyc_verified_at=d.get("kyc_verified_at", ""),
+            kyc_expiry_at=d.get("kyc_expiry_at", ""),
+            risk_rating=_enum(RiskRating, d.get("risk_rating"), RiskRating.UNRATED),
+            pep_status=d.get("pep_status", "NOT_CHECKED"),
+            sanctions_status=d.get("sanctions_status", "CLEAR"),
+            adverse_media_status=d.get("adverse_media_status", "NOT_CHECKED"),
+            source_of_funds=d.get("source_of_funds", ""),
+            source_of_wealth=d.get("source_of_wealth", ""),
+            segment=d.get("segment", ""),
+            tier=d.get("tier", ""),
+            tags=list(d.get("tags", []) or []),
+            custom_fields=dict(d.get("custom_fields", {}) or {}),
+            tenant_id=d.get("tenant_id", ""),
+            assigned_to=d.get("assigned_to", ""),
+            linked_beneficiary_ids=list(d.get("linked_beneficiary_ids", []) or []),
+            total_payments=int(d.get("total_payments", 0) or 0),
+            total_payment_value_zar=float(d.get("total_payment_value_zar", 0) or 0),
+            total_settlements=int(d.get("total_settlements", 0) or 0),
+            last_interaction_at=d.get("last_interaction_at", ""),
+            interaction_count=int(d.get("interaction_count", 0) or 0),
+            created_at=d.get("created_at", "") or _utcnow(),
+            updated_at=d.get("updated_at", ""),
+            created_by=d.get("created_by", ""),
+            lick_signature=d.get("lick_signature", ""),
+        )
+
 
 @dataclass
 class Interaction:
@@ -462,8 +527,24 @@ class CRMManager:
         self._beneficiary_links: Dict[str, BeneficiaryLink] = {}
         self._audit_trail: List[CRMAuditEntry] = []
         self._beneficiary_manager = beneficiary_manager
+        self._store = None
+        try:
+            from korenet_infrastructure.services.crm_persistence import (
+                CRMPostgresStore,
+                get_crm_dsn,
+            )
+
+            if get_crm_dsn():
+                self._store = CRMPostgresStore()
+        except Exception:  # pragma: no cover - dev fallback
+            logger.exception("CRMManager: DB store init failed; in-memory only")
+            self._store = None
         self._initialized_at = _utcnow()
-        logger.info("CRM Manager initialized at %s", self._initialized_at)
+        logger.info(
+            "CRM Manager initialized at %s (db_backed=%s)",
+            self._initialized_at,
+            self._store is not None,
+        )
 
     # ------------------------------------------------------------------
     # Audit helpers
@@ -498,7 +579,16 @@ class CRMManager:
             actor,
             entry.lick_signature[:16] if entry.lick_signature else "unsigned",
         )
+        if self._store is not None:
+            try:
+                self._store.insert_audit(entry.to_dict())
+            except Exception:
+                logger.exception("CRM audit persistence failed for %s", entity_id)
         return entry
+
+    def _persist_contact(self, contact: "Contact") -> None:
+        if self._store is not None:
+            self._store.upsert_contact(contact.to_dict())
 
     # ------------------------------------------------------------------
     # Contact CRUD
@@ -586,6 +676,7 @@ class CRMManager:
         self._interactions[contact.contact_id] = []
         self._notes[contact.contact_id] = []
 
+        self._persist_contact(contact)
         self._audit(
             "CONTACT",
             contact.contact_id,
@@ -703,6 +794,7 @@ class CRMManager:
         contact.updated_by = updated_by
         contact.sign()
 
+        self._persist_contact(contact)
         self._audit(
             "CONTACT",
             contact_id,
@@ -715,7 +807,7 @@ class CRMManager:
         return contact
 
     def get_contact(self, contact_id: str) -> Optional[Contact]:
-        return self._contacts.get(contact_id)
+        return self._hydrate_contact(contact_id)
 
     def delete_contact(self, contact_id: str, deleted_by: str = "system") -> Contact:
         contact = self._get_contact_or_raise(contact_id)
@@ -724,6 +816,7 @@ class CRMManager:
         contact.updated_at = _utcnow()
         contact.updated_by = deleted_by
         contact.sign()
+        self._persist_contact(contact)
         self._audit(
             "CONTACT",
             contact_id,
@@ -750,6 +843,8 @@ class CRMManager:
         del self._contacts[contact_id]
         self._interactions.pop(contact_id, None)
         self._notes.pop(contact_id, None)
+        if self._store is not None:
+            self._store.delete_contact(contact_id)
         link_ids = [
             lid
             for lid, lnk in self._beneficiary_links.items()
@@ -879,6 +974,7 @@ class CRMManager:
         contact.updated_at = _utcnow()
         contact.sign()
 
+        self._persist_contact(contact)
         self._audit(
             "CONTACT",
             contact_id,
@@ -955,6 +1051,7 @@ class CRMManager:
         contact.updated_at = _utcnow()
         contact.sign()
 
+        self._persist_contact(contact)
         self._record_interaction(
             contact_id,
             InteractionType.SANCTIONS_SCREENING,
@@ -1014,6 +1111,9 @@ class CRMManager:
         contact.updated_at = _utcnow()
         contact.sign()
 
+        if self._store is not None:
+            self._store.upsert_link(link.to_dict())
+        self._persist_contact(contact)
         self._audit(
             "BENEFICIARY_LINK",
             link.link_id,
@@ -1057,6 +1157,9 @@ class CRMManager:
             contact.linked_beneficiary_ids.remove(beneficiary_id)
         contact.updated_at = _utcnow()
         contact.sign()
+        if self._store is not None:
+            self._store.delete_link(contact_id, beneficiary_id)
+        self._persist_contact(contact)
         self._audit(
             "BENEFICIARY_LINK",
             link_id,
@@ -1073,11 +1176,13 @@ class CRMManager:
             for lnk in self._beneficiary_links.values()
             if lnk.contact_id == contact_id
         ]
+        link_dicts: List[Dict[str, Any]] = [lnk.to_dict() for lnk in links]
+        if not link_dicts and self._store is not None:
+            link_dicts = self._store.links_for_contact(contact_id)
         results: List[Dict[str, Any]] = []
-        for lnk in links:
-            entry: Dict[str, Any] = lnk.to_dict()
+        for entry in link_dicts:
             if self._beneficiary_manager:
-                ben = self._beneficiary_manager.get_beneficiary(lnk.beneficiary_id)
+                ben = self._beneficiary_manager.get_beneficiary(entry["beneficiary_id"])
                 if ben:
                     entry["beneficiary"] = ben.to_dict()
             results.append(entry)
@@ -1086,7 +1191,11 @@ class CRMManager:
     def get_beneficiary_contact(self, beneficiary_id: str) -> Optional[Contact]:
         for lnk in self._beneficiary_links.values():
             if lnk.beneficiary_id == beneficiary_id:
-                return self._contacts.get(lnk.contact_id)
+                return self._hydrate_contact(lnk.contact_id)
+        if self._store is not None:
+            link = self._store.link_for_beneficiary(beneficiary_id)
+            if link:
+                return self._hydrate_contact(link["contact_id"])
         return None
 
     def create_contact_with_beneficiary(
@@ -1172,6 +1281,14 @@ class CRMManager:
         if contact:
             contact.last_interaction_at = interaction.created_at
             contact.interaction_count += 1
+
+        if self._store is not None:
+            try:
+                self._store.insert_interaction(interaction.to_dict())
+            except Exception:
+                logger.exception(
+                    "CRM interaction persistence failed for %s", contact_id
+                )
 
         return interaction
 
@@ -1370,14 +1487,10 @@ class CRMManager:
         self._get_contact_or_raise(contact_id)
         results: List[ContactRelationship] = []
         for rel in self._relationships.values():
-            if (
-                direction in ("all", "outgoing")
-                and rel.source_contact_id == contact_id
-            ):
+            if direction in ("all", "outgoing") and rel.source_contact_id == contact_id:
                 results.append(rel)
             elif (
-                direction in ("all", "incoming")
-                and rel.target_contact_id == contact_id
+                direction in ("all", "incoming") and rel.target_contact_id == contact_id
             ):
                 results.append(rel)
         return results
@@ -1611,7 +1724,21 @@ class CRMManager:
     # ------------------------------------------------------------------
 
     def _get_contact_or_raise(self, contact_id: str) -> Contact:
-        contact = self._contacts.get(contact_id)
+        contact = self._hydrate_contact(contact_id)
         if contact is None:
             raise ValueError(f"Contact {contact_id} not found")
         return contact
+
+    def _hydrate_contact(self, contact_id: str) -> Optional[Contact]:
+        contact = self._contacts.get(contact_id)
+        if contact is not None:
+            return contact
+        if self._store is not None:
+            data = self._store.get_contact(contact_id)
+            if data:
+                contact = Contact.from_dict(data)
+                self._contacts[contact_id] = contact
+                self._interactions.setdefault(contact_id, [])
+                self._notes.setdefault(contact_id, [])
+                return contact
+        return None

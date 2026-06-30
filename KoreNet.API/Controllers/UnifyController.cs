@@ -422,7 +422,6 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpPost("gfo/execute")]
-        [HttpPost("gfo/execute")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
     }

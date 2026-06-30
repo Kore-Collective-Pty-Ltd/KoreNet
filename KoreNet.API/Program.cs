@@ -1298,6 +1298,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, K
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
+builder.Services.AddSingleton<KoreNet.API.Services.Graph.IGraphSubscriptionService, KoreNet.API.Services.Graph.GraphSubscriptionService>();
 builder.Services.AddScoped<KoreNet.API.Services.Fleet.IFleetSovereignStackOrchestrationService, KoreNet.API.Services.Fleet.FleetSovereignStackOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.Admin.IAdminConsoleService, KoreNet.API.Services.Admin.AdminConsoleService>();
 
@@ -3419,6 +3420,23 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 app.MapHealthChecks("/health/startup", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("startup")
+}).AllowAnonymous();
+// ULL.Module readiness aliases consumed by the ULL runbook dispatcher
+// (Scripts/execute_ull_runbook_dispatch.py) as the anonymous module-probe
+// path for the banking-integration, validator-deploy, and circuit-breaker
+// runbooks respectively. Liveness-style (Predicate => false): healthy when
+// the API process is serving, no auth required.
+app.MapHealthChecks("/health/omniversal", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
+app.MapHealthChecks("/health/grandmaster", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
+app.MapHealthChecks("/health/lick", new HealthCheckOptions
+{
+    Predicate = _ => false
 }).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
