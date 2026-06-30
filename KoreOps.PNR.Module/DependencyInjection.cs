@@ -9,6 +9,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddKoreOpsPnrControlPlane(this IServiceCollection services)
     {
+        services.AddSingleton<IPnrGoLiveStatePersistence, FilePnrGoLiveStatePersistence>();
         services.AddSingleton<IPnrGoLiveStateStore, PnrGoLiveStateStore>();
         services.AddSingleton<IEmergencyPayrollStateStore, EmergencyPayrollStateStore>();
         services.AddHostedService<PnrGoLiveBootstrapHostedService>();

@@ -5,11 +5,14 @@ CRUD for beneficiary profiles with validation, deduplication.
 
 from __future__ import annotations
 
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger("KoreNet.CRM.Beneficiary")
 
 
 class BeneficiaryStatus(Enum):
@@ -72,13 +75,75 @@ class Beneficiary:
             d["crm_contact_id"] = self.crm_contact_id
         return d
 
+    @classmethod
+    def from_row(cls, row: Dict[str, Any]) -> "Beneficiary":
+        """Rebuild a Beneficiary from a crm_beneficiaries DB row."""
+
+        def _enum(enum_cls, val, default):
+            try:
+                return enum_cls(val)
+            except Exception:
+                return default
+
+        return cls(
+            beneficiary_id=row.get("beneficiary_id") or f"BEN-{uuid.uuid4().hex[:10]}",
+            name=row.get("name", "") or "",
+            account_number=row.get("account_number", "") or "",
+            bic=(row.get("bic") or row.get("swift_code") or ""),
+            bank_name=row.get("bank_name", "") or "",
+            branch_code=row.get("branch_code", "") or "",
+            beneficiary_type=_enum(
+                BeneficiaryType,
+                row.get("beneficiary_type"),
+                BeneficiaryType.INDIVIDUAL,
+            ),
+            status=_enum(
+                BeneficiaryStatus,
+                (row.get("status") or "ACTIVE").upper(),
+                BeneficiaryStatus.ACTIVE,
+            ),
+            country=row.get("country", "ZA") or "ZA",
+            currency=row.get("currency", "ZAR") or "ZAR",
+            email=row.get("email", "") or "",
+            phone=row.get("phone", "") or "",
+            reference=row.get("reference", "") or "",
+            tenant_id=row.get("tenant_id", "") or "",
+            screening_status=row.get("screening_status", "CLEAR") or "CLEAR",
+            payment_count=int(row.get("payment_count", 0) or 0),
+            total_paid_zar=float(row.get("total_paid_zar", 0) or 0),
+        )
+
 
 class BeneficiaryManager:
-    """Manages beneficiary profiles with validation and deduplication."""
+    """Manages beneficiary profiles with validation and deduplication.
 
-    def __init__(self) -> None:
+    DB-backed when ``KORENET_CRM_PG_CONNECTION_STRING`` is set: every mutation
+    is written through to ``crm_beneficiaries`` and reads fall through to the
+    database, so no beneficiary state lives in memory only.
+    """
+
+    def __init__(self, store: Any = None) -> None:
         self._beneficiaries: Dict[str, Beneficiary] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
+        if store is None:
+            try:
+                from korenet_infrastructure.services.crm_persistence import (
+                    CRMPostgresStore,
+                    get_crm_dsn,
+                )
+
+                if get_crm_dsn():
+                    store = CRMPostgresStore()
+            except Exception:  # pragma: no cover - dev fallback
+                logger.exception(
+                    "BeneficiaryManager: DB store init failed; in-memory only"
+                )
+                store = None
+        self._store = store
+
+    def _persist(self, ben: Beneficiary) -> None:
+        if self._store is not None:
+            self._store.upsert_beneficiary(ben)
 
     def create_beneficiary(
         self,
@@ -115,6 +180,7 @@ class BeneficiaryManager:
             tenant_id=tenant_id,
         )
         self._beneficiaries[ben.beneficiary_id] = ben
+        self._persist(ben)
         return ben
 
     def update_beneficiary(
@@ -125,9 +191,9 @@ class BeneficiaryManager:
         phone: Optional[str] = None,
         status: Optional[str] = None,
     ) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries:
+        ben = self.get_beneficiary(beneficiary_id)
+        if ben is None:
             raise ValueError(f"Beneficiary {beneficiary_id} not found")
-        ben = self._beneficiaries[beneficiary_id]
         if name is not None:
             ben.name = name
         if email is not None:
@@ -137,30 +203,47 @@ class BeneficiaryManager:
         if status is not None:
             ben.status = BeneficiaryStatus(status)
         ben.updated_at = datetime.now(timezone.utc).isoformat()
+        self._persist(ben)
         return ben
 
     def record_payment(self, beneficiary_id: str, amount_zar: float) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries:
+        ben = self.get_beneficiary(beneficiary_id)
+        if ben is None:
             raise ValueError(f"Beneficiary {beneficiary_id} not found")
-        ben = self._beneficiaries[beneficiary_id]
         ben.payment_count += 1
         ben.total_paid_zar += amount_zar
         ben.last_payment_at = datetime.now(timezone.utc).isoformat()
+        self._persist(ben)
         return ben
 
     def block_beneficiary(self, beneficiary_id: str) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries:
+        ben = self.get_beneficiary(beneficiary_id)
+        if ben is None:
             raise ValueError(f"Beneficiary {beneficiary_id} not found")
-        self._beneficiaries[beneficiary_id].status = BeneficiaryStatus.BLOCKED
-        return self._beneficiaries[beneficiary_id]
+        ben.status = BeneficiaryStatus.BLOCKED
+        self._persist(ben)
+        return ben
 
     def delete_beneficiary(self, beneficiary_id: str) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries:
+        ben = self.get_beneficiary(beneficiary_id)
+        if ben is None:
             raise ValueError(f"Beneficiary {beneficiary_id} not found")
-        return self._beneficiaries.pop(beneficiary_id)
+        self._beneficiaries.pop(beneficiary_id, None)
+        if self._store is not None:
+            self._store.delete_beneficiary(beneficiary_id)
+        return ben
 
     def get_beneficiary(self, beneficiary_id: str) -> Optional[Beneficiary]:
-        return self._beneficiaries.get(beneficiary_id)
+        ben = self._beneficiaries.get(beneficiary_id)
+        if ben is not None:
+            return ben
+        if self._store is not None:
+            row = self._store.get_beneficiary(beneficiary_id)
+            if row:
+                ben = Beneficiary.from_row(row)
+                self._beneficiaries[beneficiary_id] = ben
+                return ben
+        return None
 
     def search_beneficiaries(
         self,
@@ -191,22 +274,22 @@ class BeneficiaryManager:
         return self.search_beneficiaries(tenant_id=tenant_id)
 
     def link_crm_contact(self, beneficiary_id: str, crm_contact_id: str) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries:
+        ben = self.get_beneficiary(beneficiary_id)
+        if ben is None:
             raise ValueError(f"Beneficiary {beneficiary_id} not found")
-        self._beneficiaries[beneficiary_id].crm_contact_id = crm_contact_id
-        self._beneficiaries[beneficiary_id].updated_at = datetime.now(
-            timezone.utc
-        ).isoformat()
-        return self._beneficiaries[beneficiary_id]
+        ben.crm_contact_id = crm_contact_id
+        ben.updated_at = datetime.now(timezone.utc).isoformat()
+        self._persist(ben)
+        return ben
 
     def unlink_crm_contact(self, beneficiary_id: str) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries:
+        ben = self.get_beneficiary(beneficiary_id)
+        if ben is None:
             raise ValueError(f"Beneficiary {beneficiary_id} not found")
-        self._beneficiaries[beneficiary_id].crm_contact_id = ""
-        self._beneficiaries[beneficiary_id].updated_at = datetime.now(
-            timezone.utc
-        ).isoformat()
-        return self._beneficiaries[beneficiary_id]
+        ben.crm_contact_id = ""
+        ben.updated_at = datetime.now(timezone.utc).isoformat()
+        self._persist(ben)
+        return ben
 
     def get_beneficiaries_by_crm_contact(
         self, crm_contact_id: str
