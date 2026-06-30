@@ -167,6 +167,14 @@ class RailDispatcher:
         """
         if credentials is None:
             credentials = {}
+        else:
+            credentials = dict(credentials)
+        # FAIL-CLOSED DEFAULT (all banks): unless a caller explicitly opts out,
+        # every rail connects in fail-gated mode — real bank credentials are
+        # required and there is no synthetic-settlement fallback. A rail that
+        # cannot authenticate against its real bank endpoint is marked
+        # DISCONNECTED and its payments are REJECTED, never fake-settled.
+        credentials.setdefault("fail_gated_no_fallback", True)
         if lick_variants is None:
             lick_variants = []
         if uv_variants is None:
