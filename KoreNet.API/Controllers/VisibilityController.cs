@@ -196,7 +196,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         [AllowAnonymous]
-        [HttpPost("lick/authenticate")]
+
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
@@ -225,7 +225,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         [AllowAnonymous]
-        [HttpPost("uv/visibility")]
+
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
@@ -253,8 +253,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         [AllowAnonymous]
-        [HttpPost("gfo/execute")]
-        [HttpPost("gfo/execute")]
+
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
@@ -268,8 +267,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         [AllowAnonymous]
-        [HttpPost("cross-integration/sync")]
-        [HttpPost("cross-integration/sync")]
+
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
@@ -283,8 +281,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         [AllowAnonymous]
-        [HttpPost("orchestrator/execute")]
-        [HttpPost("orchestrator/execute")]
+
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
