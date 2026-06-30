@@ -121,61 +121,30 @@ namespace KoreNet.API.Services
                 case "api/v1/transfers/ach":
                 case "api/v1/transfers/swift":
                 case "api/v1/transfers/fedwire":
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        rail = operation.Split('/').LastOrDefault(),
-                        status = "ROUTED",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    // Money-movement rails MUST NOT fabricate a routed result. Fail closed
+                    // until a real rail handler is wired (sovereign fail-closed doctrine).
+                    return FailClosed(operation, serviceName, "no-live-rail-handler");
 
                 case "payment/execute":
                 case "payment/refund":
                 case "payment/status":
                 case "payment/settlement":
                 case "payment/reconciliation":
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        operation,
-                        status = operation == "payment/reconciliation" ? "RECONCILED" : "ACCEPTED",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    // Payment execution/settlement state is real money. Never fabricate
+                    // ACCEPTED/RECONCILED; fail closed so no caller mistakes a stub for finality.
+                    return FailClosed(operation, serviceName, "no-live-payment-handler");
 
                 case "compliance/check":
                 case "v1/compliance/check":
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        screeningPassed = true,
-                        riskLevel = "LOW",
-                        operation,
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    // Faking screeningPassed=true is a critical fail-open defect: a caller could
+                    // believe sanctions/AML screening passed when nothing ran. Fail closed.
+                    return FailClosed(operation, serviceName, "no-live-compliance-screening");
 
                 case "settlement/calculate":
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        netAmount = 0m,
-                        feeTotal = 0m,
-                        transactionCount = 0,
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
-
                 case "settlement/execute":
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        settlementId = $"{serviceName.ToUpperInvariant()}-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                        status = "EXECUTED",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    // Settlement amounts/finality are real money. Fail closed rather than
+                    // returning zeroed figures or a fabricated settlementId.
+                    return FailClosed(operation, serviceName, "no-live-settlement-handler");
 
                 case "freeze":
                 case "unfreeze":
@@ -215,25 +184,34 @@ namespace KoreNet.API.Services
                         || operation.StartsWith("filing/", StringComparison.OrdinalIgnoreCase)
                         || operation.StartsWith("clearstream_", StringComparison.OrdinalIgnoreCase)
                         || operation.Contains("coreledger", StringComparison.OrdinalIgnoreCase))
-                        return new OkObjectResult(new
-                        {
-                            success = true,
-                            operation,
-                            status = "RECORDED",
-                            referenceId = $"{serviceName.ToUpperInvariant()}-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                            service = serviceName,
-                            timestamp = DateTime.UtcNow
-                        });
+                        // Ledger/guarantee/filing records are durable financial state. Never
+                        // fabricate a RECORDED reference; fail closed until a real writer is wired.
+                        return FailClosed(operation, serviceName, "no-live-ledger-record-handler");
 
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        operation,
-                        status = "ACCEPTED",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    // Unmatched operations fall through to fail-closed rather than a blanket
+                    // ACCEPTED. A stub must never look like a successful sovereign operation.
+                    return FailClosed(operation, serviceName, "no-matching-handler");
             }
+        }
+
+        private IActionResult FailClosed(string operation, string serviceName, string reason)
+        {
+            _logger.LogWarning(
+                "Fail-closed: operation {Operation} for {Service} has no wired handler ({Reason})",
+                operation, serviceName, reason);
+            return new ObjectResult(new
+            {
+                success = false,
+                failClosed = true,
+                status = "FAIL_CLOSED",
+                operation,
+                reason,
+                service = serviceName,
+                message = "Operation is not wired to a live handler in this build and fails closed "
+                        + "per sovereign doctrine. No money, settlement, ledger, or compliance state was changed.",
+                timestamp = DateTime.UtcNow
+            })
+            { StatusCode = 501 };
         }
 
         private async Task<IActionResult> LickAuthenticateAsync(string serviceName, object? request, CancellationToken ct)
