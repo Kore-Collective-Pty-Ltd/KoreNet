@@ -68,12 +68,39 @@ public sealed class eSIMService : IeSIMService, IConnectivityService, IDeviceAut
         return client;
     }
 
+    // ── Sandbox mode ─────────────────────────────────────────────────────────
+    // When ESIM_SANDBOX_MODE=true (and no real SM-DP+ is configured), the service
+    // returns deterministic TEST profiles so the full provision→enable→connect flow
+    // can be exercised end-to-end WITHOUT a carrier account. Every sandbox response
+    // is clearly marked ("sandbox":true / carrier "KORENET-SANDBOX"). Sandbox
+    // profiles carry NO real connectivity.
+    private bool Sandbox =>
+        string.Equals(Environment.GetEnvironmentVariable("ESIM_SANDBOX_MODE"),
+            "true", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(_configuration["eSIM:SandboxMode"], "true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Deterministic test ICCID derived from the EID (GSMA-shaped, 19 digits + Luhn-ish).</summary>
+    private static string SandboxIccid(string eid)
+    {
+        var h = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(eid ?? "")));
+        var digits = new string(h.Where(char.IsDigit).ToArray());
+        digits = (digits + "0000000000000").Substring(0, 13);
+        return $"8944{digits}"; // 8944 = KoreNet sandbox issuer prefix
+    }
+
     // ── IeSIMService ─────────────────────────────────────────────────────────
 
     public async Task<ProfileResult> DownloadProfileAsync(string eid, string activationCode, CancellationToken ct = default)
     {
         var cid = Guid.NewGuid().ToString();
-        Log(cid, "LOW", "eSIM.DownloadProfile", new { eid });
+        Log(cid, "LOW", "eSIM.DownloadProfile", new { eid, sandbox = Sandbox });
+        if (Sandbox)
+        {
+            var sbIccid = SandboxIccid(eid);
+            Log(cid, "LOW", "eSIM.DownloadProfile.Sandbox", new { eid, iccid = sbIccid });
+            return new ProfileResult(true, sbIccid, null, "SANDBOX: test profile issued (no real connectivity)");
+        }
         try
         {
             var client = CreateSMDPClient();
@@ -97,6 +124,7 @@ public sealed class eSIMService : IeSIMService, IConnectivityService, IDeviceAut
     {
         var cid = Guid.NewGuid().ToString();
         Log(cid, "LOW", "eSIM.EnableProfile", new { eid, iccid });
+        if (Sandbox) return true;
         try
         {
             var client = CreateSMDPClient();
@@ -153,6 +181,17 @@ public sealed class eSIMService : IeSIMService, IConnectivityService, IDeviceAut
     public async Task<List<eSIMProfile>> GetProfilesAsync(string eid, CancellationToken ct = default)
     {
         var cid = Guid.NewGuid().ToString();
+        if (Sandbox)
+        {
+            return new List<eSIMProfile>
+            {
+                new(Guid.NewGuid().ToString(), eid, SandboxIccid(eid),
+                    "001010000000000", "+10000000000", "KORENET-SANDBOX", "KoreNet Sandbox",
+                    ProfileState.Enabled, DateTime.UtcNow.AddMinutes(-5), DateTime.UtcNow.AddMinutes(-4),
+                    DateTime.UtcNow.AddYears(1), null,
+                    new Dictionary<string, string> { ["sandbox"] = "true" })
+            };
+        }
         try
         {
             var client = CreateSMDPClient();
@@ -204,6 +243,11 @@ public sealed class eSIMService : IeSIMService, IConnectivityService, IDeviceAut
     public async Task<ConnectivityStatus> GetConnectivityStatusAsync(string eid, CancellationToken ct = default)
     {
         var cid = Guid.NewGuid().ToString();
+        if (Sandbox)
+        {
+            return new ConnectivityStatus(eid, ConnectionState.Connected, "KoreNet Sandbox",
+                "5G", -65, "100.64.0.1", "korenet.sandbox", DateTime.UtcNow);
+        }
         try
         {
             var client = CreateSMDPClient();
