@@ -72,6 +72,32 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
+            # Redis connection (fixes NOAUTH health-check crashloop; matches korenet-api)
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: redis-connection-string
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
+            - name: Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: redis-password
+            - name: CONNECTIONSTRINGS__REDIS
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__Redis
             - name: ZeroTrust__Enabled
               value: "true"
           ports:
