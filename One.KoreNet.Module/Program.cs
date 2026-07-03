@@ -79,6 +79,10 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
+// Serve the Quantum Sovereign dashboard UI (wwwroot/index.html) at the root.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors();
@@ -105,6 +109,25 @@ app.MapGet("/health", () => Results.Ok(new {
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/sovereign-tier", (One.KoreNet.Module.Services.ISovereignTierService tier) => Results.Ok(tier.GetStatus()));
+
+// ── Quantum Sovereign Dashboard API (real data via IUnifiedDashboardService) ──
+var dash = app.MapGroup("/api/dashboard");
+dash.MapGet("/overview", async (One.KoreNet.Module.Services.IUnifiedDashboardService s) =>
+{ try { return Results.Json(await s.GetDashboardOverviewAsync()); } catch (Exception ex) { return Results.Json(new { error = ex.Message }, statusCode: 502); } });
+dash.MapGet("/modules", async (One.KoreNet.Module.Services.IUnifiedDashboardService s) =>
+{ try { return Results.Json(await s.GetAllModuleStatusesAsync()); } catch (Exception ex) { return Results.Json(new { error = ex.Message }, statusCode: 502); } });
+dash.MapGet("/transactions", async (One.KoreNet.Module.Services.IUnifiedDashboardService s, int? count) =>
+{ try { return Results.Json(await s.GetRecentTransactionsAsync(count is > 0 ? count.Value : 12)); } catch (Exception ex) { return Results.Json(new { error = ex.Message }, statusCode: 502); } });
+dash.MapGet("/metrics", async (One.KoreNet.Module.Services.IUnifiedDashboardService s) =>
+{ try { return Results.Json(await s.GetSystemMetricsAsync()); } catch (Exception ex) { return Results.Json(new { error = ex.Message }, statusCode: 502); } });
+dash.MapGet("/alerts", async (One.KoreNet.Module.Services.IUnifiedDashboardService s) =>
+{ try { return Results.Json(await s.GetActiveAlertsAsync()); } catch (Exception ex) { return Results.Json(new { error = ex.Message }, statusCode: 502); } });
+dash.MapGet("/vault", async (One.KoreNet.Module.Services.IUnifiedDashboardService s) =>
+{ try { return Results.Json(await s.GetVaultOverviewAsync()); } catch (Exception ex) { return Results.Json(new { error = ex.Message }, statusCode: 502); } });
+dash.MapGet("/compliance", async (One.KoreNet.Module.Services.IUnifiedDashboardService s) =>
+{ try { return Results.Json(await s.GetComplianceOverviewAsync()); } catch (Exception ex) { return Results.Json(new { error = ex.Message }, statusCode: 502); } });
+dash.MapGet("/blockchain", async (One.KoreNet.Module.Services.IUnifiedDashboardService s) =>
+{ try { return Results.Json(await s.GetBlockchainOverviewAsync()); } catch (Exception ex) { return Results.Json(new { error = ex.Message }, statusCode: 502); } });
 app.MapGet("/health/ready", () => Results.Ok(new {
     status = "ready",
     module = "One.KoreNet",
