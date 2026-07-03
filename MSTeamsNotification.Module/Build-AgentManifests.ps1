@@ -31,7 +31,7 @@
 param(
     [string]$Agent = "",           # Build single agent by folder name; empty = all 30
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
-    [string]$NewVersion = "80.0.5"
+    [string]$NewVersion = "90.0.0"
 )
 
 # Teams / M365 manifest schema (1.28 is current GA; validDomains maxItems remains 16)
