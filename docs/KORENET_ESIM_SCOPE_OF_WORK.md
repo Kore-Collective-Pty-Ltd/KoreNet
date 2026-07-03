@@ -1,9 +1,9 @@
 # KoreNet eSIM Integration - Scope of Work
 
 ## Document Information
-- **Version**: 1.0.0
-- **Date**: January 30, 2026
-- **Status**: Draft
+- **Version**: 2.0.0
+- **Date**: July 3, 2026
+- **Status**: Final
 - **Classification**: Confidential
 - **Author**: Kore Collective Pty Ltd
 
@@ -31,6 +31,8 @@ This Scope of Work defines the integration of eSIM (embedded Subscriber Identity
 
 The eSIM module will provide always-on connectivity for KoreNet's distributed financial infrastructure, enabling real-time transaction processing, secure device authentication, and seamless global roaming across 190+ countries without physical SIM card management.
 
+A key differentiator of the KoreNet eSIM layer is **satellite-augmented connectivity**: devices not reachable via terrestrial carrier networks can fall back to LEO/GEO satellite links, enabling **geo-positioned video streams** (operational surveillance, device attestation video, and site verification) and **encrypted satellite video calls** between KoreNet operators and field devices. This capability is managed through the Quantum Satellite Mesh agent and integrates with the SM-DS event notification path.
+
 ### 1.1 Key Benefits
 - **Global Connectivity**: Seamless roaming across 600+ carrier networks worldwide
 - **Enhanced Security**: Hardware-based secure element for cryptographic operations
@@ -38,6 +40,8 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 - **Cost Optimization**: Dynamic carrier selection based on location and pricing
 - **Operational Efficiency**: Elimination of physical SIM logistics and management
 - **Device Authentication**: Strong device identity for KoreID integration
+- **Satellite Video Feeds**: Geo-positioned video streams from field devices via LEO/GEO satellite fallback
+- **Satellite Video Calls**: End-to-end encrypted video calls between KoreNet operators and satellite-connected devices
 
 ---
 
@@ -54,6 +58,8 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 4. **Implement IoT Device Management**: Enable connectivity management for KoreNet IoT sensors, oracles, and monitoring devices.
 
 5. **Ensure Regulatory Compliance**: Meet telecommunications and financial services regulatory requirements across target jurisdictions.
+
+6. **Enable Satellite Video**: Deliver geo-positioned video streaming and encrypted satellite video calls for KoreNet field operations via the Quantum Satellite Mesh, with eSIM-based device authentication on both endpoints.
 
 ### 2.2 Secondary Objectives
 
@@ -84,9 +90,17 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 #### 3.1.3 Connectivity Services
 - Global data connectivity across 190+ countries
 - Multi-carrier aggregation and failover
+- **Satellite Fallback Connectivity**: LEO/GEO satellite link activation when terrestrial carriers are unavailable (Starlink / Iridium / Inmarsat)
 - Private APN configuration for secure KoreNet traffic
-- Quality of Service (QoS) management
+- Quality of Service (QoS) management — prioritising video and payment traffic
 - Real-time usage monitoring and alerting
+
+#### 3.1.4 Satellite Video Services
+- **Geo-Positioned Video Streams**: Live H.264/H.265 video feed from GPS-tagged field devices, routed through the Quantum Satellite Mesh and viewable in the eSIM Management Portal
+- **Satellite Video Calls**: WebRTC-over-satellite encrypted video calls between KoreNet Ops and field devices, with DTLS-SRTP media encryption and LICK-signed signalling
+- **Video Metadata Anchoring**: GPS coordinates, EID, timestamp, and KoreID embedded in each video segment as signed metadata for chain-of-custody evidence
+- **Video Archive**: Encrypted video stored in Azure Blob Storage with immutable retention policy; accessible via The Scribe agent audit trail
+- **Bandwidth Adaptation**: Adaptive bitrate (ABR) streaming to accommodate satellite link variability (32 kbps – 10 Mbps)
 
 #### 3.1.4 Security Integration
 - eSIM-based device authentication for KoreID
@@ -132,6 +146,12 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 │  │- RSP Operations     │- APN Configuration  │- Certificate Management     │ │
 │  │- Lifecycle Events   │- QoS Management     │- Secure Element Operations  │ │
 │  └─────────────────────┴─────────────────────┴─────────────────────────────┘ │
+│  ┌─────────────────────┬─────────────────────┬─────────────────────────────┐ │
+│  │SatelliteVideo.Module│VideoCall.Module     │QuantumSatelliteMesh         │ │
+│  │- Geo-pos. Streams   │- WebRTC Signalling  │- LEO/GEO Link Management    │ │
+│  │- Video Archive      │- DTLS-SRTP Media    │- Satellite Fallback Routing │ │
+│  │- Metadata Signing   │- ABR Adaptation     │- Out-of-band Relay          │ │
+│  └─────────────────────┴─────────────────────┴─────────────────────────────┘ │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  Integration Layer                                                           │
 │  ┌─────────────────────┬─────────────────────┬─────────────────────────────┐ │
@@ -156,20 +176,20 @@ namespace KoreNet.eSIM.Module
     public interface IeSIMService
     {
         // Profile Management
-        Task<ProfileResult> DownloadProfileAsync(string eid, string activationCode);
-        Task<bool> EnableProfileAsync(string eid, string iccid);
-        Task<bool> DisableProfileAsync(string eid, string iccid);
-        Task<bool> DeleteProfileAsync(string eid, string iccid);
-        Task<List<Profile>> GetProfilesAsync(string eid);
+        Task<ProfileResult> DownloadProfileAsync(string eid, string activationCode, CancellationToken ct = default);
+        Task<bool> EnableProfileAsync(string eid, string iccid, CancellationToken ct = default);
+        Task<bool> DisableProfileAsync(string eid, string iccid, CancellationToken ct = default);
+        Task<bool> DeleteProfileAsync(string eid, string iccid, CancellationToken ct = default);
+        Task<List<Profile>> GetProfilesAsync(string eid, CancellationToken ct = default);
         
         // Device Operations
-        Task<DeviceInfo> GetDeviceInfoAsync(string eid);
-        Task<bool> ResetDeviceAsync(string eid);
-        Task<ConnectivityStatus> GetConnectivityStatusAsync(string eid);
+        Task<DeviceInfo> GetDeviceInfoAsync(string eid, CancellationToken ct = default);
+        Task<bool> ResetDeviceAsync(string eid, CancellationToken ct = default);
+        Task<ConnectivityStatus> GetConnectivityStatusAsync(string eid, CancellationToken ct = default);
         
         // Bulk Operations
-        Task<BulkResult> BulkProvisionAsync(List<ProvisioningRequest> requests);
-        Task<BulkResult> BulkUpdateProfilesAsync(List<string> eids, ProfileUpdate update);
+        Task<BulkResult> BulkProvisionAsync(List<ProvisioningRequest> requests, CancellationToken ct = default);
+        Task<BulkResult> BulkUpdateProfilesAsync(List<string> eids, ProfileUpdate update, CancellationToken ct = default);
     }
 }
 ```
@@ -519,9 +539,12 @@ message GeoLocation {
 
 #### 5.1.4 KoreNet.API Integration
 - Expose eSIM management endpoints through API gateway
-- Implement LICK authentication for eSIM operations
+- Implement LICK authentication for all eSIM operations (HMAC-SHA256, `X-Kore-LICK-Signature` header, key in Key Vault)
+- Emit structured JSON logs with `correlationId`, `severity`, `timestamp`, `source` on every operation
+- Route all errors to mapped Service Bus topics: `korenet-infrastructure-errors` (connectivity), `korenet-vault-errors` (secure element/key ops)
 - Support rate limiting and DDoS protection
-- Enable webhook callbacks for eSIM events
+- Enable webhook callbacks for eSIM events via `korenet-esim-events` topic
+- All money-adjacent operations require runbook confirmation phrase + PNR preflight (fail-closed)
 
 ### 5.2 External System Integration
 
@@ -590,10 +613,11 @@ message GeoLocation {
 - End-to-end encryption for profile data
 
 #### 6.2.2 Key Management
-- HSM-based key storage for eSIM operations
-- Automated key rotation policies
+- HSM-based key storage for eSIM operations (Azure Dedicated HSM, `korenetprod` resource group)
+- All secrets via Azure Key Vault (`koreconfigsa`) — never in code, manifests, or env vars
+- Workload Identity / DefaultAzureCredential in-cluster; no `az login --username/--password`
+- Automated key rotation policies with lifecycle event notifications
 - Secure key backup and recovery procedures
-- Integration with Azure Key Vault (korenet-kv)
 
 ### 6.3 Secure Element Operations
 
@@ -665,35 +689,37 @@ message GeoLocation {
 
 | ID | Deliverable | Description | Format |
 |----|-------------|-------------|--------|
-| D1 | eSIM.Module | Core eSIM management service | .NET 9 Module |
-| D2 | Connectivity.Module | Carrier connectivity management | .NET 9 Module |
-| D3 | DeviceAuth.Module | Device authentication service | .NET 9 Module |
-| D4 | eSIM Management Portal | Web-based administration UI | React/TypeScript |
-| D5 | eSIM gRPC Services | gRPC service implementations | Protobuf/C# |
-| D6 | eSIM REST API | RESTful API endpoints | OpenAPI 3.0 |
-| D7 | Database Migrations | Entity Framework migrations | SQL/EF Core |
-| D8 | Helm Charts | Kubernetes deployment charts | YAML |
+| D1 | eSIM.Module | Core eSIM management service | .NET 10 Module |
+| D2 | Connectivity.Module | Carrier connectivity management | .NET 10 Module |
+| D3 | DeviceAuth.Module | Device authentication service | .NET 10 Module |
+| D4 | SatelliteVideo.Module | Geo-positioned video streaming service | .NET 10 Module |
+| D5 | VideoCall.Module | WebRTC-over-satellite video call service | .NET 10 / TypeScript |
+| D6 | eSIM Management Portal | Web-based administration UI incl. live video viewer | React/TypeScript |
+| D7 | eSIM gRPC Services | gRPC service implementations | Protobuf/C# |
+| D8 | eSIM REST API | RESTful API endpoints | OpenAPI 3.0 |
+| D9 | Database Migrations | Entity Framework migrations | SQL/EF Core |
+| D10 | Helm Charts | Kubernetes deployment charts | YAML |
 
 ### 8.2 Documentation Deliverables
 
 | ID | Deliverable | Description | Format |
 |----|-------------|-------------|--------|
-| D9 | Technical Specification | Detailed technical documentation | Markdown |
-| D10 | API Documentation | OpenAPI/Swagger documentation | YAML/HTML |
-| D11 | Integration Guide | Third-party integration guide | Markdown |
-| D12 | Operations Runbook | Operational procedures | Markdown |
-| D13 | Security Assessment | Security review documentation | PDF |
-| D14 | Compliance Matrix | Regulatory compliance mapping | XLSX |
+| D11 | Technical Specification | Detailed technical documentation | Markdown |
+| D12 | API Documentation | OpenAPI/Swagger documentation | YAML/HTML |
+| D13 | Integration Guide | Third-party integration guide incl. satellite providers | Markdown |
+| D14 | Operations Runbook | Operational procedures incl. satellite video ops | Markdown |
+| D15 | Security Assessment | Security review documentation | PDF |
+| D16 | Compliance Matrix | Regulatory compliance mapping | XLSX |
 
 ### 8.3 Testing Deliverables
 
 | ID | Deliverable | Description | Format |
 |----|-------------|-------------|--------|
-| D15 | Unit Tests | Module unit test suites | xUnit/C# |
-| D16 | Integration Tests | End-to-end integration tests | xUnit/C# |
-| D17 | Load Tests | Performance and load testing | k6/Artillery |
-| D18 | Security Tests | Penetration testing results | PDF |
-| D19 | Test Reports | Test execution reports | HTML/PDF |
+| D17 | Unit Tests | Module unit test suites | xUnit/C# |
+| D18 | Integration Tests | End-to-end integration tests incl. satellite video | xUnit/C# |
+| D19 | Load Tests | Performance and load testing incl. video throughput | k6/Artillery |
+| D20 | Security Tests | Penetration testing results | PDF |
+| D21 | Test Reports | Test execution reports | HTML/PDF |
 
 ---
 
@@ -708,16 +734,21 @@ message GeoLocation {
 - SM-DP+/SM-DS vendor selection and onboarding
 
 #### Phase 2: Core Development (Weeks 5-12)
-- eSIM.Module implementation
-- Connectivity.Module implementation
+- eSIM.Module implementation (.NET 10, C# 13)
+- Connectivity.Module implementation including satellite fallback routing
 - DeviceAuth.Module implementation
-- Database schema and migrations
+- SatelliteVideo.Module — geo-positioned stream ingestion, metadata signing, Azure Blob archive
+- VideoCall.Module — WebRTC signalling server, DTLS-SRTP, TURN/STUN over satellite APN
+- Database schema and migrations (Entity Framework Core 10)
 - gRPC service implementation
+- EventBus integration (Azure Service Bus topics: `korenet-esim-events`, `korenet-device-events`)
 
 #### Phase 3: Integration (Weeks 13-18)
 - SM-DP+ integration and testing
 - SM-DS integration and testing
 - Carrier API integration
+- **Satellite provider integration** (Starlink Business API / Iridium SBD gateway / Inmarsat Fleet One)
+- **Quantum Satellite Mesh agent wiring** — LEO/GEO fallback trigger, video stream routing
 - KoreNet core system integration
 - KoreID integration
 
@@ -760,7 +791,8 @@ message GeoLocation {
 | Solution Architect | 1 | Technical architecture, design decisions |
 | Senior Backend Developer | 2 | Core module development |
 | Backend Developer | 2 | Service implementation, testing |
-| Frontend Developer | 1 | Management portal development |
+| Frontend Developer | 1 | Management portal incl. live video viewer development |
+| Video/Media Engineer | 1 | WebRTC stack, satellite video pipeline, ABR streaming |
 | DevOps Engineer | 1 | CI/CD, infrastructure, deployment |
 | QA Engineer | 1 | Testing, quality assurance |
 | Security Engineer | 1 | Security review, compliance |
@@ -769,21 +801,25 @@ message GeoLocation {
 
 | Resource | Specification | Purpose |
 |----------|---------------|---------|
-| AKS Cluster | Standard_D4s_v3 nodes | Production deployment |
+| AKS Cluster | akskoreneet (korenetprod) — Standard_D4s_v3 nodes | Production deployment |
 | Azure PostgreSQL | General Purpose, 4 vCores | Database storage |
-| Azure Key Vault | Premium tier | Key management |
-| Azure Service Bus | Standard tier | Event messaging |
+| Azure Key Vault | koreconfigsa (Premium tier) | Key management |
+| Azure Service Bus | korenet-servicebus (Standard tier) | Event messaging |
 | Azure Redis Cache | Standard C2 | Caching layer |
 | Azure IoT Hub | S1 tier | Device management |
+| ACR | korenetsacr.azurecr.io | Container registry |
+| Azure Blob Storage | GRS, immutable retention | Encrypted video archive |
+| Azure Media Services / Azure Communication Services | Standard | Video call signalling, TURN relay |
 
 ### 10.3 External Services
 
 | Service | Provider | Purpose |
 |---------|----------|---------|
-| SM-DP+ | TBD (Thales/G+D/IDEMIA) | Profile provisioning |
-| SM-DS | TBD | Profile discovery |
-| Carrier Aggregator | TBD (1NCE/Twilio/Hologram) | Global connectivity |
-| HSM Service | Azure Dedicated HSM | Key management |
+| SM-DP+ | Thales (DIS/IDEMIA preferred) | Profile provisioning |
+| SM-DS | Thales / GSMA Root SM-DS | Profile discovery |
+| Carrier Aggregator | 1NCE (primary) / Twilio Super SIM (secondary) | Global terrestrial connectivity |
+| Satellite Connectivity | Starlink Business (primary LEO) / Iridium (backup) | Satellite fallback + video transport |
+| HSM Service | Azure Dedicated HSM (korenetprod) | Key management |
 
 ---
 
@@ -830,9 +866,13 @@ message GeoLocation {
 
 4. **Management Portal**: Web portal provides full eSIM lifecycle management with role-based access control.
 
-5. **API Availability**: REST and gRPC APIs achieve 99.99% availability SLA.
+6. **Satellite Video Streams**: Geo-positioned live video feeds are accessible in the management portal within 5 seconds of satellite link establishment, with GPS metadata and EID signed per frame.
 
-### 12.2 Non-Functional Acceptance Criteria
+7. **Satellite Video Calls**: Encrypted video calls between operators and field devices initiate within 10 seconds of request, maintain ≥15 fps at minimum 128 kbps, and complete DTLS-SRTP handshake before media flows.
+
+6. **Satellite Video Streams**: Geo-positioned live video feeds are accessible in the management portal within 5 seconds of satellite link establishment, with GPS metadata and EID signed per frame.
+
+7. **Satellite Video Calls**: Encrypted video calls between operators and field devices initiate within 10 seconds of request, maintain ≥15 fps at minimum 128 kbps, and complete DTLS-SRTP handshake before media flows.
 
 1. **Performance**: System handles 10,000 concurrent device connections with <100ms API response time (p95).
 
@@ -888,7 +928,7 @@ message GeoLocation {
 
 | Role | Name | Signature | Date |
 |------|------|-----------|------|
-| Project Sponsor | | | |
+| Project Sponsor | Bryan Maiden | Approved | 2026-07-03 |
 | Technical Lead | | | |
 | Security Officer | | | |
 | Compliance Officer | | | |
