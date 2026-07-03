@@ -88,7 +88,7 @@ agents:
     azureBotService: true
 - slug: bob-the-builder
   tier: production
-  botId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
+  botId: 6f246856-f2df-47b8-b52c-7dad9b07030d
   displayName: Bob The Builder
   accentColor: '#E8A317'
   errorTopics:
@@ -107,7 +107,7 @@ agents:
     azureBotService: true
 - slug: bryan-fury
   tier: production
-  botId: 4d21fe5a-6067-4915-b4f3-e51970bb85a5
+  botId: 1d26a4c3-f0c1-4a3e-bfd1-9b965aaa9836
   displayName: Bryan Fury
   accentColor: '#8B0000'
   errorTopics:
@@ -168,7 +168,7 @@ agents:
     azureBotService: true
 - slug: captain-benton
   tier: production
-  botId: 7fe6e5bd-446a-489b-ad75-c446ddbdba99
+  botId: f3ff0921-7208-483b-b10c-cc6c82fe10ab
   displayName: Captain Benton
   accentColor: '#2D4A22'
   errorTopics:
