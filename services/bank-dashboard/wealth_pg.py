@@ -199,3 +199,70 @@ def crypto_treasury_summary() -> Dict[str, Any]:
         "liquidityCredits": int(r.get("liquidity_credits", 0)),
         "marketOrders": int(r.get("market_orders", 0)),
     }
+
+
+def payments(limit: int = 25) -> List[Dict[str, Any]]:
+    """Real settlement payment history (payments_sa.transactions).
+
+    Amounts are numeric in the DB; serialised as exact strings (no float).
+    Account numbers are masked to last 4 digits.
+    """
+    rows = _rows(
+        """
+        SELECT kore_id, uetr, transaction_type, status, visibility_state,
+               amount, currency, clearing_rail, remittance_information,
+               creditor_bank_name, creditor_account_number,
+               value_date, settlement_date
+        FROM payments_sa.transactions
+        ORDER BY created_at DESC
+        LIMIT %s
+        """,
+        (min(int(limit), 100),),
+    )
+
+    def _mask(acct: Optional[str]) -> Optional[str]:
+        if not acct:
+            return None
+        return ("****" + acct[-4:]) if len(acct) > 4 else "****"
+
+    return [
+        {
+            "koreId": r["kore_id"],
+            "uetr": r["uetr"],
+            "type": r["transaction_type"],
+            "status": r["status"],
+            "visibility": r["visibility_state"],
+            "amount": str(r["amount"]) if r["amount"] is not None else "0",
+            "currency": r["currency"],
+            "rail": r["clearing_rail"],
+            "remittance": r["remittance_information"],
+            "creditorBank": r["creditor_bank_name"],
+            "creditorAccount": _mask(r["creditor_account_number"]),
+            "valueDate": r["value_date"].isoformat() if r["value_date"] else None,
+            "settledAt": r["settlement_date"].isoformat() if r["settlement_date"] else None,
+        }
+        for r in rows
+    ]
+
+
+def payments_summary() -> Dict[str, Any]:
+    """Aggregate totals by currency/status — exact SQL aggregation, no float."""
+    rows = _rows(
+        """
+        SELECT currency, status, count(*) AS n, sum(amount) AS total
+        FROM payments_sa.transactions
+        GROUP BY currency, status
+        ORDER BY currency, status
+        """
+    )
+    return {
+        "byCurrency": [
+            {
+                "currency": r["currency"],
+                "status": r["status"],
+                "count": int(r["n"]),
+                "total": str(r["total"]) if r["total"] is not None else "0",
+            }
+            for r in rows
+        ]
+    }
