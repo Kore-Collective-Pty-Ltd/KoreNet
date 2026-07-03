@@ -1,0 +1,155 @@
+/**
+ * KoreNet MCP server registry.
+ *
+ * Maps the KoreNet MCP servers (under <repoRoot>/Tools) that Benjii orchestrates.
+ * Each server is spawned as a child process over the MCP stdio transport.
+ *
+ * Security posture:
+ *  - No secrets are embedded here. Servers read their own credentials from the
+ *    environment (Key Vault / Workload Identity injected). We only pass through
+ *    a curated allow-list of env vars via `envPassthrough`.
+ *  - `readOnly` servers are surfaced to the Devin skillset as safe-by-default;
+ *    write/gated servers require explicit operator confirmation in the UI.
+ */
+export interface McpServerSpec {
+  id: string;
+  label: string;
+  /** Path (relative to repoRoot) to the built server entry (node dist/index.js). */
+  entry: string;
+  /** Node args (defaults to [entry]). */
+  args?: string[];
+  /** Whether this server only exposes read/observability tools. */
+  readOnly: boolean;
+  /** Tools that mutate state — require operator confirmation before invocation. */
+  gatedTools?: string[];
+  /** Short description for the tool palette. */
+  description: string;
+}
+
+/** Env vars we are willing to forward to spawned MCP servers (never secrets by value). */
+export const ENV_PASSTHROUGH = [
+  'PATH',
+  'SystemRoot',
+  'APPDATA',
+  'AZURE_CLIENT_ID',
+  'AZURE_TENANT_ID',
+  'AZURE_FEDERATED_TOKEN_FILE',
+  'AZURE_AUTHORITY_HOST',
+  'KORENET_MCP_MODE',
+  // Non-secret endpoints (may be overridden by the user's environment):
+  'KORENET_API_BASE_URL',
+  'SERVICE_BUS_NAMESPACE_FQDN',
+  'GRAPH_NOTIFICATION_URL',
+  'OPS_MAILBOX_UPN',
+  'TEAMS_TEAM_ID',
+  'TEAMS_CHANNEL_ID',
+  'GITHUB_OWNER',
+  'GITHUB_REPO',
+  'KOREORACLE_BASE_URL',
+  'PNR_PREFLIGHT_URL',
+  // Secrets (forwarded only if the user has them set in their environment):
+  'SERVICEBUS_CONNECTION_STRING',
+  'KORENET_PG_CONNECTION_STRING',
+  'GRAPH_CLIENT_STATE_SECRET',
+  'GITHUB_WEBHOOK_SECRET',
+  'KORENET_BEARER_TOKEN',
+  'SENTINEL_BEARER',
+];
+
+export const KORENET_MCP_SERVERS: McpServerSpec[] = [
+  {
+    id: 'korenet',
+    label: 'KoreNet Observability',
+    entry: 'Tools/mcp-korenet-server/dist/index.js',
+    readOnly: true,
+    description: 'Settlement totals, pending queue, reconciliation, exceptions, SLA status.',
+  },
+  {
+    id: 'settlement',
+    label: 'Settlement',
+    entry: 'Tools/mcp-settlement-server/dist/index.js',
+    readOnly: true,
+    description: 'Settlement service metrics, pending-for-post, released-to-beneficiary, runbook proposals.',
+  },
+  {
+    id: 'atomic-settlement',
+    label: 'Atomic Settlement',
+    entry: 'Tools/mcp-atomic-settlement-server/dist/index.js',
+    readOnly: true,
+    description: 'Active swaps, atomic module health, cross-integration status, document status.',
+  },
+  {
+    id: 'ull',
+    label: 'Universal Ledger (ULL)',
+    entry: 'Tools/mcp-ull-server/dist/index.js',
+    readOnly: true,
+    description: 'Liquidity snapshot, validator network, system status, compliance validation.',
+  },
+  {
+    id: 'koreoracle',
+    label: 'KoreOracle',
+    entry: 'Tools/mcp-koreoracle-server/dist/index.js',
+    readOnly: true,
+    description: 'LICK-anchored price feeds, FX cross-rates, market data, blockchain, provenance.',
+  },
+  {
+    id: 'payments',
+    label: 'Payments',
+    entry: 'Tools/mcp-payments-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['*'],
+    description: 'Payment operations (gated — operator confirmation required).',
+  },
+  {
+    id: 'control-plane',
+    label: 'Control Plane',
+    entry: 'Tools/mcp-control-plane-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['*'],
+    description: 'Control-plane operations (gated).',
+  },
+  {
+    id: 'escrow',
+    label: 'Escrow Smart Contracts',
+    entry: 'Tools/mcp-escrow-smart-contracts-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['*'],
+    description: 'Escrow smart-contract operations (gated).',
+  },
+  {
+    id: 'eventbus',
+    label: 'EventBus (Service Bus)',
+    entry: 'Tools/mcp-eventbus-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['eventbus_publish', 'eventbus_complete', 'eventbus_abandon', 'eventbus_deadletter'],
+    description: 'Peek/receive/complete/abandon/deadletter + publish (publish/ack gated).',
+  },
+  {
+    id: 'graph',
+    label: 'Microsoft Graph / Teams',
+    entry: 'Tools/mcp-graph-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['msgraph_postTeamsMessage', 'msgraph_subscribeToChannel', 'msgraph_subscribeToOpsMailbox', 'msgraph_deleteSubscription'],
+    description: 'Two-way mesh: post Teams messages, manage Graph subscriptions.',
+  },
+  {
+    id: 'github',
+    label: 'GitHub',
+    entry: 'Tools/mcp-github-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['github_commentOnIssue'],
+    description: 'Repo/PR/issue/workflow reads; issue comments gated.',
+  },
+  {
+    id: 'runbook-executor',
+    label: 'Runbook Executor',
+    entry: 'Tools/runbook-executor/dist/index.js',
+    readOnly: false,
+    gatedTools: ['*'],
+    description: 'Gated state-changing runbooks — requires CONFIRM RUNBOOK EXECUTION phrase + PNR preflight.',
+  },
+];
+
+export function getServer(id: string): McpServerSpec | undefined {
+  return KORENET_MCP_SERVERS.find((s) => s.id === id);
+}
