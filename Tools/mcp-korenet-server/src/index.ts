@@ -19,6 +19,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { DefaultAzureCredential } from '@azure/identity';
 import { createHmac } from 'node:crypto';
+import { request as httpsRequest } from 'node:https';
+import { readFileSync } from 'node:fs';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
@@ -114,17 +116,73 @@ async function getBearerToken(): Promise<string> {
   return tokenResponse.token;
 }
 
+// The public KoreNet API ingress enforces mutual TLS. Present the client
+// certificate mounted at KORENET_CLIENT_CERT_FILE / KORENET_CLIENT_KEY_FILE so
+// requests are not rejected with "400 No required SSL certificate was sent".
+const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'];
+const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'];
+let clientCert: Buffer | undefined;
+let clientKey: Buffer | undefined;
+try {
+  if (CLIENT_CERT_FILE && CLIENT_KEY_FILE) {
+    clientCert = readFileSync(CLIENT_CERT_FILE);
+    clientKey = readFileSync(CLIENT_KEY_FILE);
+  }
+} catch {
+  clientCert = undefined;
+  clientKey = undefined;
+}
+
+function httpsGetJson(
+  url: string,
+  headers: Record<string, string>,
+): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = httpsRequest(
+      {
+        hostname: u.hostname,
+        port: u.port ? Number(u.port) : 443,
+        path: `${u.pathname}${u.search}`,
+        method: 'GET',
+        servername: u.hostname,
+        headers,
+        ...(clientCert && clientKey ? { cert: clientCert, key: clientKey } : {}),
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (c) => (data += c));
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: data }));
+      },
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
   const token = await getBearerToken();
 
   const url = `${KORENET_API_BASE_URL}${path}`;
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+    'x-correlation-id': correlationId,
+    Accept: 'application/json',
+  };
+
+  // Use node:https with the mounted client certificate for HTTPS (mTLS) targets;
+  // fall back to fetch for plain-HTTP in-cluster targets.
+  if (url.startsWith('https://')) {
+    const { status, body } = await httpsGetJson(url, headers);
+    if (status < 200 || status >= 300) {
+      throw new Error(`KoreNet API error ${status} for ${path}: ${body}`);
+    }
+    return JSON.parse(body) as T;
+  }
+
   const response = await fetch(url, {
     method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'x-correlation-id': correlationId,
-      Accept: 'application/json',
-    },
+    headers,
   });
 
   if (!response.ok) {
