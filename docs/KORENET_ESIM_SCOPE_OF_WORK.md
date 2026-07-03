@@ -866,15 +866,15 @@ message GeoLocation {
 
 4. **Management Portal**: Web portal provides full eSIM lifecycle management with role-based access control.
 
-6. **Satellite Video Streams**: Geo-positioned live video feeds are accessible in the management portal within 5 seconds of satellite link establishment, with GPS metadata and EID signed per frame.
-
-7. **Satellite Video Calls**: Encrypted video calls between operators and field devices initiate within 10 seconds of request, maintain ≥15 fps at minimum 128 kbps, and complete DTLS-SRTP handshake before media flows.
+5. **API Availability**: REST and gRPC APIs achieve 99.99% availability SLA.
 
 6. **Satellite Video Streams**: Geo-positioned live video feeds are accessible in the management portal within 5 seconds of satellite link establishment, with GPS metadata and EID signed per frame.
 
 7. **Satellite Video Calls**: Encrypted video calls between operators and field devices initiate within 10 seconds of request, maintain ≥15 fps at minimum 128 kbps, and complete DTLS-SRTP handshake before media flows.
 
-1. **Performance**: System handles 10,000 concurrent device connections with <100ms API response time (p95).
+### 12.2 Non-Functional Acceptance Criteria
+
+1. **Performance**: System handles 10,000 concurrent device connections with <100ms API response time (p95); satellite video streams sustain ≥15 fps under nominal link conditions.
 
 2. **Scalability**: Architecture supports horizontal scaling to 1 million managed devices.
 
@@ -909,6 +909,13 @@ message GeoLocation {
 | SM-DP+ | Subscription Manager Data Preparation |
 | SM-DS | Subscription Manager Discovery Server |
 | SCP03 | Secure Channel Protocol 03 |
+| ABR | Adaptive Bitrate — dynamic video quality adjustment based on available bandwidth |
+| DTLS-SRTP | Datagram TLS Secure Real-time Transport Protocol — encrypted media transport for video calls |
+| GEO | Geostationary Earth Orbit satellite (35,786 km; fixed position) |
+| LEO | Low Earth Orbit satellite (550–1,200 km; lower latency) |
+| QSM | Quantum Satellite Mesh — KoreNet out-of-band relay and satellite routing agent |
+| TURN/STUN | Traversal Using Relays around NAT / Session Traversal Utilities for NAT — WebRTC NAT traversal |
+| WebRTC | Web Real-Time Communication — browser/device peer-to-peer video/audio standard |
 
 ---
 
