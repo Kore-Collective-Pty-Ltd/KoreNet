@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography.X509Certificates;
 
 namespace KoreNet.API.Services.Interfaces;
@@ -99,4 +100,95 @@ public interface ISatelliteVideoService
     Task<List<SatelliteVideoStream>> GetActiveStreamsAsync(CancellationToken ct = default);
     Task<SatelliteVideoCallSession> InitiateCallAsync(string initiatorEID, string responderEID, CancellationToken ct = default);
     Task<bool> EndCallAsync(string sessionId, CancellationToken ct = default);
+}
+
+// ── Fleet eSIM ────────────────────────────────────────────────────────────────
+
+public record AgenteSIMStatus(
+    string Slug, string ShortName, string? EID, string? ICCID,
+    ProfileState ProfileState, ConnectionState ConnectivityState,
+    string ConnectivityTier, bool SatelliteVideoEnabled, bool VideoCallsEnabled,
+    string? PassportId, bool PassportValid);
+
+public interface IeSIMFleetService
+{
+    Task<List<AgenteSIMStatus>> GetFleetStatusAsync(CancellationToken ct = default);
+    Task<AgenteSIMStatus> GetAgentStatusAsync(string slug, CancellationToken ct = default);
+    Task<ProfileResult> ProvisionAgentAsync(string slug, CancellationToken ct = default);
+    Task<BulkResult> BulkProvisionFleetAsync(CancellationToken ct = default);
+}
+
+// ── Sovereign Passport ────────────────────────────────────────────────────────
+
+public record SovereignPassport(
+    string PassportId, string HolderType, string HolderId,
+    string EID, string? ICCID, string? KoreId,
+    string SovereignTier, string LickKeyRef,
+    string? MtlsCertThumbprint,
+    SatelliteVideoConfig SatelliteVideo,
+    DateTime ActivatedAt, DateTime ExpiresAt,
+    string IssuedBy, string LickSignature, bool Revoked);
+
+public record SatelliteVideoConfig(bool Enabled, int Tier, int MaxBitrateKbps);
+
+public record PassportIssueRequest([Required] string HolderType, [Required] string HolderId,
+    [Required] string EID, string? KoreId, int ValidityDays = 365);
+
+public record PassportVerifyRequest([Required] string PassportId, [Required] string LickSignature);
+
+public interface ISovereignPassportService
+{
+    Task<SovereignPassport> IssuePassportAsync(PassportIssueRequest request, CancellationToken ct = default);
+    Task<(bool Valid, string? FailReason)> VerifyPassportAsync(string passportId, string lickSignature, CancellationToken ct = default);
+    Task<SovereignPassport?> GetPassportAsync(string passportId, CancellationToken ct = default);
+    Task<SovereignPassport?> GetAgentPassportAsync(string slug, CancellationToken ct = default);
+    Task<SovereignPassport> RenewPassportAsync(string passportId, CancellationToken ct = default);
+    Task<bool> RevokePassportAsync(string passportId, string correlationId, CancellationToken ct = default);
+    Task<List<SovereignPassport>> GetFleetPassportsAsync(CancellationToken ct = default);
+}
+
+// ── Augmented Reality ─────────────────────────────────────────────────────────
+
+public enum ArDeviceType { HoloLens2, MetaQuest, AppleVisionPro, WebXR, Mobile }
+
+public record ArOverlay(
+    string OverlayId, string EID, string? KoreId,
+    string OverlayType,  // "device-status" | "passport-hud" | "geo-waypoint" | "alert"
+    Dictionary<string, string> Fields,
+    GeoLocation? AnchorLocation,
+    string LickSignature,
+    DateTime RenderedAt);
+
+public record ArSession(
+    string SessionId, string AgentSlug, ArDeviceType DeviceType,
+    string VideoStreamId, List<ArOverlay> ActiveOverlays,
+    DateTime StartedAt);
+
+public record ArDeviceScanResult(
+    string EID, string? ICCID, string? KoreId,
+    ProfileState ProfileState, bool PassportValid, string? SovereignTier,
+    bool CertificateValid, DateTime? CertExpiry, string LickSignature);
+
+public interface IArService
+{
+    /// <summary>Start an AR session overlaid on a satellite video stream.</summary>
+    Task<ArSession> StartArSessionAsync(string agentSlug, string videoStreamId, ArDeviceType deviceType, CancellationToken ct = default);
+
+    /// <summary>Stop an AR session and archive the signed overlay log.</summary>
+    Task<bool> StopArSessionAsync(string sessionId, CancellationToken ct = default);
+
+    /// <summary>Get the current AR session for an agent.</summary>
+    Task<ArSession?> GetArSessionAsync(string sessionId, CancellationToken ct = default);
+
+    /// <summary>Scan a device in the camera view and return its eSIM + passport status as AR data.</summary>
+    Task<ArDeviceScanResult> ScanDeviceAsync(string eid, CancellationToken ct = default);
+
+    /// <summary>Add or update an AR overlay on a live session (LICK-signed).</summary>
+    Task<ArOverlay> AddOverlayAsync(string sessionId, string overlayType, Dictionary<string, string> fields, GeoLocation? anchor, CancellationToken ct = default);
+
+    /// <summary>Remove an overlay from a live AR session.</summary>
+    Task<bool> RemoveOverlayAsync(string sessionId, string overlayId, CancellationToken ct = default);
+
+    /// <summary>Get all active AR sessions across the fleet.</summary>
+    Task<List<ArSession>> GetActiveArSessionsAsync(CancellationToken ct = default);
 }
