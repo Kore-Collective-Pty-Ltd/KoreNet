@@ -507,8 +507,16 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     # Flask session config
     app.secret_key = session_secret
     app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
-    app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
-    app.config.setdefault("SESSION_COOKIE_SECURE", True)  # requires HTTPS
+    # OAuth state (auth_code_flow) lives in the session cookie and MUST survive
+    # the cross-site redirect back from login.microsoftonline.com. SameSite=Lax
+    # drops the cookie on the IdP callback in current browsers, so /auth/callback
+    # sees no flow and bounces the user back to /auth/login (observed as bank
+    # OAuth "auto-expiry"/"expires instantly"). SameSite=None (which REQUIRES
+    # Secure) lets the cookie ride the OAuth return. Overridable via env.
+    app.config["SESSION_COOKIE_SAMESITE"] = os.environ.get(
+        "AUTH_SESSION_COOKIE_SAMESITE", "None"
+    )
+    app.config["SESSION_COOKIE_SECURE"] = True  # required for SameSite=None; HTTPS
 
     # Durable session lifetime (fixes M365/bank OAuth "expires instantly":
     # a non-permanent cookie with no Max-Age is dropped behind the HTTPS
