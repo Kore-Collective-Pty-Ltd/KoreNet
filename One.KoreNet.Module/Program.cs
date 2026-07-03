@@ -51,6 +51,10 @@ builder.Services.AddHttpClient();
 builder.Services.AddScoped<IUnifiedDashboardService, UnifiedDashboardService>();
 builder.Services.AddCommonFabric(builder.Configuration);
 
+// Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /
+// apex-elite / eternal / supreme / omega777)
+builder.Services.AddSingleton<One.KoreNet.Module.Services.ISovereignTierService, One.KoreNet.Module.Services.SovereignTierService>();
+
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -100,6 +104,7 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
+app.MapGet("/sovereign-tier", (One.KoreNet.Module.Services.ISovereignTierService tier) => Results.Ok(tier.GetStatus()));
 app.MapGet("/health/ready", () => Results.Ok(new {
     status = "ready",
     module = "One.KoreNet",
