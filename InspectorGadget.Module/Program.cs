@@ -36,6 +36,7 @@ builder.Services.AddSwaggerGen(c =>
         Title = "Inspector Gadget Intelligence API",
         Version = "7.7.7",
         Description = "Intelligence Investigator & Forensics Specialist - SS7 Exploitation, Cellular Geolocation, OSINT Profiling, Multi-Blockchain Tracking"
+    });
 
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
@@ -44,8 +45,6 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 builder.Services.AddCors(options =>
@@ -94,6 +93,10 @@ builder.Services.AddScoped<IInspectorGadgetService, InspectorGadgetService>();
 builder.Services.AddScoped<ISS7ExploitationService, SS7ExploitationService>();
 builder.Services.AddScoped<IOSINTProfilingService, OSINTProfilingService>();
 
+// Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /
+// apex-elite / eternal / supreme / omega777) — reads live config, no stubs.
+builder.Services.AddSingleton<ISovereignTierService, SovereignTierService>();
+
 // Orchestration & Monitoring services
 builder.Services.AddHttpClient<IOrchestrationService, OrchestrationService>();
 builder.Services.AddHttpClient<IMonitoringService, MonitoringService>();
@@ -132,12 +135,24 @@ app.MapGrpcReflectionService();
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints
-app.MapGet("/health", () => Results.Ok(new {
-    status = "healthy",
-    module = "InspectorGadget",
-    version = "7.7.7",
-    state = "omega-celestial-sovereign"
-}));
+app.MapGet("/health", (ISovereignTierService tier) =>
+{
+    var status = tier.GetStatus();
+    return Results.Ok(new
+    {
+        status = "healthy",
+        module = "InspectorGadget",
+        version = status.Version,
+        state = "omega-celestial-sovereign",
+        sovereignTier = status.TierId,
+        sovereignProfile = status.Profile,
+        allTiersActive = status.AllTiersActive,
+        activeTiers = status.ActiveTiers
+    });
+});
+
+// Full sovereign-tier profile (canonical + live modes).
+app.MapGet("/sovereign-tier", (ISovereignTierService tier) => Results.Ok(tier.GetStatus()));
 app.MapGet("/health/ready", () => Results.Ok(new {
     status = "ready",
     module = "InspectorGadget",
