@@ -563,12 +563,19 @@ builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestr
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
 builder.Services.AddHttpClient("esim-smdp");
+builder.Services.AddHttpClient("esim-voice");
+builder.Services.AddHttpClient("esim-data");
+builder.Services.AddHttpClient("esim-vpn");
 // eSIM module services — profile management, connectivity, device auth, satellite video
 builder.Services.AddScoped<KoreNet.API.Services.eSIMService>();
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IeSIMService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IConnectivityService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IDeviceAuthService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.ISatelliteVideoService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+// Voice, Data, VPN services
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IVoiceService, KoreNet.API.Services.VoiceService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IDataService, KoreNet.API.Services.DataService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IVPNService, KoreNet.API.Services.VPNService>();
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
