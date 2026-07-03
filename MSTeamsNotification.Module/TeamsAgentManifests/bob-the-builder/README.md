@@ -1,9 +1,9 @@
 ﻿# Bob The Builder  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.4
+**Version**: 90.0.0
 **Bot ID / App ID**: `8c8a3bd1-bb93-45a6-a495-380783e62b49`
 **Folder**: `bob-the-builder`
-**Generated**: 20260607_101253
+**Generated**: 20260703_141947
 
 ## Endpoints
 

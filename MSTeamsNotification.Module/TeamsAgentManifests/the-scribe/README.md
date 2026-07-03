@@ -1,9 +1,9 @@
 ﻿# The Scribe  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.9
+**Version**: 90.0.0
 **Bot ID / App ID**: `24168ede-0dcd-4775-8864-6aaecef9ddea`
 **Folder**: `the-scribe`
-**Generated**: 20260607_202840
+**Generated**: 20260703_141947
 
 ## Endpoints
 

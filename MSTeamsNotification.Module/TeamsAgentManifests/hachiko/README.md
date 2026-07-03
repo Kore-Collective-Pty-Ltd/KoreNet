@@ -1,9 +1,9 @@
 ﻿# Hachiko  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.4
+**Version**: 90.0.0
 **Bot ID / App ID**: `d1a90a20-592f-4c7b-887c-48c8b7cc8ebc`
 **Folder**: `hachiko`
-**Generated**: 20260607_101253
+**Generated**: 20260703_141947
 
 ## Endpoints
 

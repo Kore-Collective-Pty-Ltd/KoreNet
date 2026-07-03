@@ -42,6 +42,26 @@ the inventory or contract explicitly identifies a domain-specific difference.
 
 ---
 
+## Uniform Agent Identity Posture (All Agents)
+
+Every fleet agent operates at the **quantum-sovereign** tier and presents the
+SAME identity surface. This posture is the source-of-truth in
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml` (`fleet.posture`)
+and is inherited by all agents here. It is an identity/authentication contract
+only — it NEVER bypasses the state-change gate (confirmation phrase + PNR
+preflight remain mandatory, fail-closed).
+
+- **Sovereignty tier**: quantum-sovereign, uniform across all agents (hard floor: master-sovereign).
+- **Mutual TLS**: required, min TLS v1.3, client cert required. Issuing CA in Key Vault; per-agent cert via Workload Identity. Never inline.
+- **Unified JWT**: every agent validates the SAME JWT contract (issuer `https://auth.korenet.cloud`, audience `korenet-fleet`, RS256). Signing key from Key Vault, never inline.
+- **Authority**: `superadmin`, universal scope — an identity claim only; `bypassesStateChangeGate: false`.
+- **LICK signature**: required on every call, per-agent HMAC-SHA256 (`X-Kore-LICK-Signature` / `-Timestamp` / `-Nonce`), key derived from Key Vault. Signed on outbound, verified on inbound.
+
+All credentials are ALWAYS Key Vault / Workload Identity references — never
+hardcoded in manifests, code, or env values.
+
+---
+
 ## Agent Fleet
 
 | Agent | File | Role |
@@ -292,8 +312,9 @@ Service Bus topic `korenet-github-events` for downstream consumer agents.
 ### Authorized GitHub Read Agents
 
 The `github_getRepo / listPullRequests / listIssues / listWorkflowRuns` READ tools
-are available to operational-intelligence agents that need GitHub context to
-compose SITREP, audit, and CI-failure reports:
+are visible to ALL fleet agents via the Quantum Sovereign Mesh
+(`config/fleet/quantum-sovereign-mesh-topology.option3.yaml` →
+`liveIntegrations.meshVisibility`). Primary operational-intelligence consumers:
 
 - Sovereign Cloud
 - Copilot Prime
@@ -415,8 +436,9 @@ Authentication uses Workload Identity (`KORENET_PG_CONNECTION_STRING` sourced fr
 
 ### Authorized PostgreSQL Consumer Agents
 
-The `postgres-mcp` tools are available to engineering and operational-intelligence agents that need
-schema or data context for SITREP reports, audit evidence, or code generation:
+The `postgres-mcp` READ tools are visible to ALL fleet agents via the Quantum
+Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology). Primary
+consumers needing schema or data context for SITREP, audit, or code generation:
 
 - Sovereign Cloud
 - Copilot Prime
