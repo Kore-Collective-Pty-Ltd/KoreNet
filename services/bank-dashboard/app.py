@@ -576,6 +576,24 @@ def wealth_domain_detail(key):
     return jsonify({"error": "unknown_domain", "key": key}), 404
 
 
+@app.route("/api/wealth/payments")
+def wealth_payments():
+    """Real settlement payment history from payments_sa.transactions."""
+    if wealth_pg is None or not wealth_pg.available():
+        return jsonify({"status": "unlinked", "payments": [],
+                        "detail": "Payments database not configured."}), 200
+    try:
+        from flask import request as _rq
+        limit = int(_rq.args.get("count", 25))
+        return jsonify({"status": "linked", "source": "payments_sa.transactions",
+                        "summary": wealth_pg.payments_summary(),
+                        "payments": wealth_pg.payments(limit)})
+    except Exception as exc:
+        log.warning("wealth payments failed: %s", exc)
+        return jsonify({"status": "error", "payments": [],
+                        "detail": "Payments query failed."}), 502
+
+
 @app.route("/api/wealth/transactions")
 def wealth_transactions():
     """Recent REAL ledger entries from the KoreNet Postgres ledger."""
@@ -647,6 +665,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <div class="kpis" id="kpis"></div>
   <div class="grid" id="domains"><div class="dcard"><div class="body">Loading your wealth items…</div></div></div>
   <div class="paywrap">
+    <h2>Payment History <span style="font-weight:400;color:#5a7a9e">(settlement rail · read-only)</span></h2>
+    <div id="paysummary" style="font-size:12px;color:#8b9dae;margin-bottom:10px"></div>
+    <div id="paylist" style="font-size:12px;color:#8b9dae">Loading…</div>
+  </div>
+  <div class="paywrap">
     <h2>Recent Ledger Activity</h2>
     <div id="txlist" style="font-size:12px;color:#8b9dae">Loading…</div>
   </div>
@@ -690,6 +713,15 @@ async function load(){
   var p=d.payments||{};
   document.getElementById('payNote').textContent = p.enabled ? 'Payments enabled.' : (p.reason||'Payments require authorization.');
   document.getElementById('foot').textContent='KoreNet Private Wealth · Quantum Sovereign · '+ (d.generated||'');
+  try{
+    var pr=await fetch('/api/wealth/payments?count=12',{credentials:'same-origin'}); var pj=await pr.json();
+    var pl=document.getElementById('paylist'), ps=document.getElementById('paysummary');
+    if(pj.status==='linked'){
+      var agg=(pj.summary&&pj.summary.byCurrency)||[];
+      ps.innerHTML=agg.filter(function(a){return a.status==='Completed';}).map(function(a){return '<span class="pill" style="margin-right:6px">'+esc(a.currency)+' '+esc(Number(a.total).toLocaleString())+' · '+a.count+' completed</span>';}).join('');
+      pl.innerHTML=(pj.payments||[]).map(function(p){return '<div class="metricrow"><span>'+esc(p.valueDate?p.valueDate.slice(0,10):'')+' · '+esc(p.rail||'')+' · '+esc((p.remittance||p.type||'').slice(0,60))+' · <i style="color:#5a7a9e">'+esc(p.status||'')+'/'+esc(p.visibility||'')+'</i></span><b>'+esc(p.currency||'')+' '+esc(Number(p.amount).toLocaleString())+'</b></div>';}).join('') || 'No payments.';
+    } else { pl.textContent=pj.detail||'Payments not linked.'; }
+  }catch(e){ document.getElementById('paylist').textContent='Payments unavailable.'; }
   try{
     var tr=await fetch('/api/wealth/transactions?count=15',{credentials:'same-origin'}); var tj=await tr.json();
     var el=document.getElementById('txlist');
