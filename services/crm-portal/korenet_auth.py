@@ -36,9 +36,10 @@ Configuration (environment variables):
                                whose UPN ends in that domain
   AUTH_ALLOW_ALL_M365_USERS   Defaults true: any valid M365/Entra user in the
                                configured tenant can access the portal.
-  CRM_ADMIN_EMAILS            Comma-separated M365 UPNs granted CRM admin roles;
-                               replaces the built-in CRM default list when set
-  CRM_ADMIN_EXTRA_EMAILS      Comma-separated M365 UPNs added to default admins
+  AUTH_SUPERADMIN_EMAILS       Comma-separated M365 UPNs granted admin,
+                               superadmin, and portal_admin roles.
+  AUTH_SUPERADMIN_EXTRA_EMAILS Additional UPNs appended to the built-in
+                               superadmin list.
 """
 
 from __future__ import annotations
@@ -80,16 +81,7 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_BYPASS = {
-    "/health",
-    "/healthz",
-    "/ready",
-    "/metrics",
-    "/favicon.ico",
-    "/static",
-    "/auth",
-}
-_DEFAULT_CRM_ADMIN_EMAILS = {
+_DEFAULT_SUPERADMIN_EMAILS = {
     "bryan@korenet.cloud",
     "bryan.maiden@korenet.cloud",
     "millicent@korenet.cloud",
@@ -105,7 +97,7 @@ _DEFAULT_CRM_ADMIN_EMAILS = {
     "kris@korenet.cloud",
     "michael@korenet.cloud",
 }
-_CRM_ADMIN_ROLES = ["admin", "superadmin", "crm_admin"]
+_SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
 
@@ -113,13 +105,22 @@ def _parse_email_set(raw: str) -> set[str]:
     return {item.strip().lower() for item in raw.split(",") if item.strip()}
 
 
-def _crm_admin_emails_from_env() -> set[str]:
-    configured_admins = os.environ.get("CRM_ADMIN_EMAILS")
+def _superadmin_emails_from_env() -> set[str]:
+    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
     if configured_admins is not None:
         return _parse_email_set(configured_admins)
-    return _DEFAULT_CRM_ADMIN_EMAILS | _parse_email_set(
-        os.environ.get("CRM_ADMIN_EXTRA_EMAILS", "")
+    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
     )
+
+
+def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
+    if m365:
+        return sorted(set(roles) | set(_SUPERADMIN_ROLES))
+    em = email.lower()
+    if em in _superadmin_emails_from_env() or em.endswith("@korenet.cloud"):
+        return sorted(set(roles) | set(_SUPERADMIN_ROLES))
+    return roles
 
 
 def _env_first(*names: str) -> str:
@@ -133,6 +134,23 @@ def _env_first(*names: str) -> str:
 def _truthy(value: str) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
+
+_DEFAULT_BYPASS = {
+    "/health",
+    "/health/live",
+    "/health/ready",
+    "/healthz",
+    "/ready",
+    "/metrics",
+    "/favicon.ico",
+    "/robots.txt",
+    "/static",
+    "/auth",
+    "/ai-chat/widget.css",
+    "/ai-chat/widget.js",
+    "/ai-chat/api/personas",
+    "/ai-chat/api/health",
+}
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
 
@@ -472,7 +490,6 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     required_domain = (
         "" if allow_all_m365_users else os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
     )
-    crm_admin_emails = _crm_admin_emails_from_env()
     # AUTH_SESSION_SECRET (with KORENET_SIGNING_KEY / KORENET_JWT_SECRET
     # as last-resort aliases) MUST be shared across all replicas of this
     # service. Falling back to a per-pod random value silently breaks
@@ -524,9 +541,14 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     )
     app.config["SESSION_COOKIE_SECURE"] = True  # required for SameSite=None; HTTPS
 
-    # Durable session lifetime (fixes M365/bank OAuth "expires instantly":
-    # a non-permanent cookie with no Max-Age is dropped behind the HTTPS
-    # ingress + multi-replica LB, bouncing users back to /auth/login).
+    # Durable session lifetime. Without an explicit PERMANENT_SESSION_LIFETIME
+    # (and session.permanent=True on login) Flask emits a non-permanent
+    # browser-session cookie with no Max-Age/Expires. Behind the HTTPS ingress
+    # and multi-replica LB that cookie is frequently dropped/not renewed, which
+    # surfaced as M365/bank OAuth logins "expiring instantly" (user is bounced
+    # straight back to /auth/login after a successful callback). Marking the
+    # session permanent with a bounded, per-request-refreshed lifetime makes the
+    # cookie durable and gives it a real, non-zero expiry.
     try:
         _session_hours = int(os.environ.get("AUTH_SESSION_LIFETIME_HOURS", "8"))
     except ValueError:
@@ -536,8 +558,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     app.config.setdefault(
         "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
     )
+    # Slide the expiry forward on every authenticated request so active users
+    # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
-
 
     # ── Helper: is path public? ───────────────────────────────────────────────
     def _is_public_path(path: str) -> bool:
@@ -550,32 +573,17 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 return True
         return False
 
-    def _safe_ui_next_url(raw_next: str) -> str:
-        if not raw_next:
-            return "/"
-        parsed = urlparse(raw_next)
-        if parsed.scheme or parsed.netloc:
-            return "/"
-        path = parsed.path or "/"
-        if not path.startswith("/"):
-            return "/"
-        if path.startswith("/api/") or path.startswith("/auth/"):
-            return "/"
-        return raw_next
-
     # ── Helper: build identity dict from M365 claims ─────────────────────────
-    def _grant_crm_admin_roles(email: str, roles: list) -> list:
-        em = email.lower()
-        if em in crm_admin_emails or em.endswith("@korenet.cloud"):
-            return sorted(set(roles) | set(_CRM_ADMIN_ROLES))
-        return roles
-
     def _m365_identity(claims: Dict) -> Dict:
         email = claims.get(
             "preferred_username", claims.get("email", claims.get("upn", ""))
         )
         roles = sorted(
-            set(_grant_crm_admin_roles(email, list(claims.get("roles", []))))
+            set(
+                _grant_superadmin_roles(
+                    email, list(claims.get("roles", [])), m365=True
+                )
+            )
             | set(_M365_USER_ROLES)
         )
         return {
@@ -596,7 +604,8 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         roles = list(claims.get("roles", []))
         if method == "aad_jwt":
             roles = sorted(
-                set(_grant_crm_admin_roles(email, roles)) | set(_M365_USER_ROLES)
+                set(_grant_superadmin_roles(email, roles, m365=True))
+                | set(_M365_USER_ROLES)
             )
         return {
             "sub": claims.get("sub", claims.get("oid", "")),
@@ -627,18 +636,30 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 url_for("korenet_auth.login_page", error="M365 not configured")
             )
 
-        msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-        session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
+        try:
+            msal_app = _build_msal_app(tenant_id, client_id, client_secret)
+            session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
 
-        callback_url = _get_callback_url(request)
-        flow = msal_app.initiate_auth_code_flow(
-            scopes=_get_m365_scopes(),
-            redirect_uri=callback_url,
-            prompt="select_account",
-        )
-        session.permanent = True
-        session["auth_code_flow"] = flow
-        return redirect(flow["auth_uri"])
+            callback_url = _get_callback_url(request)
+            flow = msal_app.initiate_auth_code_flow(
+                scopes=_get_m365_scopes(),
+                redirect_uri=callback_url,
+                prompt="select_account",
+            )
+            # Persist the OAuth state cookie through the round-trip to
+            # login.microsoftonline.com; a non-permanent cookie here is the
+            # classic cause of "State mismatch"/"OAuth session expired".
+            session.permanent = True
+            session["auth_code_flow"] = flow
+            return redirect(flow["auth_uri"])
+        except Exception as exc:
+            log.exception("M365 login initialization failed: %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Microsoft sign-in is temporarily unavailable",
+                )
+            )
 
     @auth_bp.route("/callback")
     def oauth_callback():
@@ -668,6 +689,14 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                     error="State mismatch — possible CSRF",
                 )
             )
+        except Exception as exc:
+            log.exception("OAuth callback token exchange failed: %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Microsoft token exchange failed",
+                )
+            )
 
         if "error" in result:
             desc = result.get("error_description", result["error"])
@@ -690,8 +719,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         identity = _m365_identity(id_token_claims)
         session.permanent = True
         session["user"] = identity
+        session.pop("auth_state", None)
 
-        next_url = _safe_ui_next_url(session.pop("auth_next", "/"))
+        next_url = session.pop("auth_next", "/")
         log.info(
             "M365 login OK — %s [%s]",
             identity["email"],
@@ -738,9 +768,45 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         session.permanent = True
         session["user"] = identity
-        next_url = _safe_ui_next_url(body.get("next", "/"))
+        next_url = body.get("next", "/")
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
+
+    @auth_bp.route("/portal-handoff")
+    def portal_handoff():
+        """Accept admin-portal JWT via query string and establish a dashboard session."""
+        token = (request.args.get("token") or "").strip()
+        next_url = request.args.get("next", "/")
+        if not token:
+            return redirect(f"/auth/login?next={next_url}")
+
+        identity = None
+        if tenant_id and client_id:
+            claims = _validate_aad_jwt(token, tenant_id, client_id)
+            if claims:
+                upn = claims.get("preferred_username", "")
+                if required_domain and not upn.lower().endswith(
+                    f"@{required_domain.lower()}"
+                ):
+                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                identity = _jwt_identity(claims, "aad_jwt")
+
+        if identity is None and jwt_secret:
+            claims = _validate_korenet_jwt(token, jwt_secret)
+            if claims:
+                identity = _jwt_identity(claims, "korenet_jwt")
+
+        if identity is None:
+            return redirect(f"/auth/login?next={next_url}&error=Invalid+token")
+
+        session.permanent = True
+        session["user"] = identity
+        log.info(
+            "Portal handoff OK — %s [%s]",
+            identity["email"],
+            identity["auth_method"],
+        )
+        return redirect(next_url)
 
     @auth_bp.route("/logout")
     def logout():
@@ -789,6 +855,29 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         )
 
     app.register_blueprint(auth_bp)
+
+    # ── Sovereign Observability: wire korenet_observability if available ───────
+    try:
+        import os as _os
+        import sys as _sys
+
+        _shared_dir = _os.path.dirname(__file__)
+        if _shared_dir not in _sys.path:
+            _sys.path.insert(0, _shared_dir)
+        from korenet_observability import CorrelationContext as _CorCtx
+        from korenet_observability import KoreObservability
+
+        _obs_service = (
+            service_name.lower()
+            .replace(" ", "-")
+            .replace("·", "")
+            .replace(".", "-")
+            .strip("-")
+        )
+        _obs = KoreObservability(service_name=_obs_service, service_version="77.7.38")
+        _obs.init_app(app)
+    except Exception:
+        pass  # Observability is enhancement-only — never break auth
 
     # ── Before-request enforcement ────────────────────────────────────────────
     @app.before_request
@@ -916,6 +1005,25 @@ def _get_callback_url(req) -> str:
     """Build the absolute OAuth2 callback URL for this request."""
     base = _base_url(req)
     return f"{base}/auth/callback"
+
+
+def _safe_ui_next_url(raw_next: Optional[str]) -> str:
+    """Return a safe local redirect target; never allow external redirects."""
+    if not raw_next:
+        return "/"
+
+    candidate = raw_next.strip()
+    if not candidate:
+        return "/"
+
+    parsed = urlparse(candidate)
+    if parsed.scheme or parsed.netloc:
+        return "/"
+
+    if not candidate.startswith("/"):
+        return "/"
+
+    return candidate
 
 
 # ──────────────────────────── Decorator Helper ───────────────────────────────

@@ -1,7 +1,7 @@
 FROM python:3.11-slim AS builder
 
 WORKDIR /build
-COPY services/crm-portal/requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
@@ -20,9 +20,8 @@ COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
 
 WORKDIR /app
-COPY services/crm-portal/ .
-COPY services/shared/ /shared/
-RUN mkdir -p /tmp/gunicorn && chown -R crm:korenet /tmp/gunicorn /app /shared
+COPY . .
+RUN mkdir -p /tmp/gunicorn && chown -R crm:korenet /tmp/gunicorn /app
 
 USER 1001
 
