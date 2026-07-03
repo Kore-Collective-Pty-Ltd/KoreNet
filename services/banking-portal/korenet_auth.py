@@ -50,7 +50,7 @@ import os
 import secrets
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from typing import Any, Dict, Optional
 from urllib.parse import urlencode, urlparse
@@ -466,6 +466,21 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
     app.config.setdefault("SESSION_COOKIE_SECURE", True)  # requires HTTPS
 
+    # Durable session lifetime (fixes M365/bank OAuth "expires instantly":
+    # a non-permanent cookie with no Max-Age is dropped behind the HTTPS
+    # ingress + multi-replica LB, bouncing users back to /auth/login).
+    try:
+        _session_hours = int(os.environ.get("AUTH_SESSION_LIFETIME_HOURS", "8"))
+    except ValueError:
+        _session_hours = 8
+    if _session_hours <= 0:
+        _session_hours = 8
+    app.config.setdefault(
+        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
+    )
+    app.config["SESSION_REFRESH_EACH_REQUEST"] = True
+
+
     # ── Helper: is path public? ───────────────────────────────────────────────
     def _is_public_path(path: str) -> bool:
         for prefix in bypass_prefixes:
@@ -545,6 +560,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 redirect_uri=callback_url,
                 prompt="select_account",
             )
+            session.permanent = True
             session["auth_code_flow"] = flow
             return redirect(flow["auth_uri"])
         except Exception as exc:
@@ -612,6 +628,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             )
 
         identity = _m365_identity(id_token_claims)
+        session.permanent = True
         session["user"] = identity
         session.pop("auth_state", None)
 
@@ -660,6 +677,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         if identity is None:
             return jsonify({"ok": False, "error": "Invalid or expired token"}), 401
 
+        session.permanent = True
         session["user"] = identity
         next_url = body.get("next", "/")
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
@@ -692,6 +710,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         if identity is None:
             return redirect(f"/auth/login?next={next_url}&error=Invalid+token")
 
+        session.permanent = True
         session["user"] = identity
         log.info(
             "Portal handoff OK — %s [%s]",
