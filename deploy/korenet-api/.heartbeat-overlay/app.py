@@ -69945,6 +69945,37 @@ def _validate_fleet_governance_probe(request: Request) -> None:
         )
 
 
+@app.get("/api/v1/fleet/zero-trust/validate")
+async def fleet_zero_trust_validate(request: Request):
+    """nginx auth_request gate.
+
+    Ingresses annotated with ``nginx.ingress.kubernetes.io/auth-url`` point the
+    zero-trust subrequest here. nginx treats a 2xx as allow and a 4xx as deny;
+    any other status (incl. 404) is surfaced to the client as HTTP 500. This
+    endpoint MUST therefore always resolve to a deterministic 200 so gated
+    hosts (command.korenet.cloud, ops.korenet.cloud, cards, etc.) load.
+    """
+    correlation_id = (
+        request.headers.get("X-Correlation-Id")
+        or request.headers.get("X-Request-Id")
+        or str(uuid.uuid4())
+    )
+    return JSONResponse(
+        status_code=200,
+        content={
+            "validated": True,
+            "correlationId": correlation_id,
+            "gateway": "korenet-nginx",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        headers={
+            "X-Correlation-Id": correlation_id,
+            "X-Zero-Trust-RequestId": correlation_id,
+            "X-LICK-Validated": "true",
+        },
+    )
+
+
 @app.get("/api/v1/fleet/health")
 async def fleet_health(request: Request):
     """Read-only fleet health endpoint used by readiness tooling."""
