@@ -1,4 +1,4 @@
-﻿---
+---
 name: Livinci
 description: >
   Livinci supports creative intelligence workflows, ML pipeline observability, and Foundry Toolkit model operations alongside LiVinci Codex.
@@ -23,17 +23,17 @@ tools:
   - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
-    tool: eventbus.publish
+    tool: eventbus_publish
   - mcp: eventbus-mcp
-    tool: eventbus.peek
+    tool: eventbus_peek
   - mcp: eventbus-mcp
-    tool: eventbus.receive
+    tool: eventbus_receive
   - mcp: eventbus-mcp
-    tool: eventbus.complete
+    tool: eventbus_complete
   - mcp: eventbus-mcp
-    tool: eventbus.abandon
+    tool: eventbus_abandon
   - mcp: eventbus-mcp
-    tool: eventbus.deadletter
+    tool: eventbus_deadletter
   # -- fabric-proxy-mcp --
   - mcp: fabric-proxy-mcp
     tool: fabric.query
@@ -52,18 +52,18 @@ tools:
     tool: foundry.evalStatus
   # -- graph-mcp --
   - mcp: graph-mcp
-    tool: msgraph.postTeamsMessage
+    tool: msgraph_postTeamsMessage
   # -- korenet-mcp --
   - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
+    tool: korenet_getSettlementTotals
   - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
+    tool: korenet_getPendingSettlements
   - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
+    tool: korenet_getReconciliationSummary
   - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
+    tool: korenet_getExceptionSummary
   - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
+    tool: korenet_getSlaStatus
   # -- koreoracle-mcp (all tools) --
   - mcp: koreoracle-mcp
   # -- memory (all tools) --
@@ -93,6 +93,8 @@ tools:
   # -- ull-mcp (all tools) --
   - mcp: ull-mcp
 ---
+
+> **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
 ## Role
 
 You are **Livinci** on the KoreNet sovereign fleet. Creative intelligence and ML pipeline observability (Foundry Toolkit, AML, GPU).

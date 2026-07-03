@@ -39,7 +39,10 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:full-20260607"
+          # Reconciled to the tag actually rolled out (quantum-sovereign-mesh
+          # dispatcher + baked helm/kubectl + koremesh chart + koreops manifests).
+          # Built via Tools/runbook-executor/Dockerfile.overlay on errchain-fix base.
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:mesh-tooling-20260703030101"
           imagePullPolicy: Always
 
           ports:
@@ -62,6 +65,24 @@ spec:
                 secretKeyRef:
                   name: korenet-api-jwt
                   key: jwt-secret
+                  optional: true
+            # --- LIFE ladder F (Finality) rung ---
+            # Use the in-cluster governance dry-run URL so the probe bypasses the
+            # nginx edge mTLS requirement (the cause of the "400 No required SSL
+            # certificate was sent" block). Safe, plain value — no cert mounting.
+            - name: LIFE_USE_IN_CLUSTER_GOVERNANCE
+              value: "true"
+            # --- LIFE ladder L (Liquidity) rung ---
+            # Bank-attested Standard Bank ZAR ledger balance for KIP onboarding.
+            # optional=true so the pod still starts before the secret is synced;
+            # until populated the L rung stays RED (fail-closed), never fabricated.
+            # Populated by korenet-life-ladder secret via secretproviderclass.yaml
+            # (apply ONLY after the KV secret STD-BANK-LEDGER-BALANCE-ZAR exists).
+            - name: STD_BANK_LEDGER_BALANCE_ZAR
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-life-ladder
+                  key: STD_BANK_LEDGER_BALANCE_ZAR
                   optional: true
 
           securityContext:
@@ -97,10 +118,25 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            # --- LIFE ladder L (Liquidity) CSI mount ---
+            # Uncomment ONLY after: (1) KV secret STD-BANK-LEDGER-BALANCE-ZAR exists,
+            # and (2) secretproviderclass.yaml is applied. A CSI mount crashes the pod
+            # if the referenced KV object is missing. Mounting triggers the sync that
+            # populates the korenet-life-ladder secret consumed by STD_BANK_LEDGER_BALANCE_ZAR.
+            # - name: life-ladder-kv
+            #   mountPath: /mnt/life-ladder
+            #   readOnly: true
 
       volumes:
         - name: tmp
           emptyDir: {}
+        # --- LIFE ladder L (Liquidity) CSI volume (uncomment with the mount above) ---
+        # - name: life-ladder-kv
+        #   csi:
+        #     driver: secrets-store.csi.x-k8s.io
+        #     readOnly: true
+        #     volumeAttributes:
+        #       secretProviderClass: korenet-life-ladder
 
       topologySpreadConstraints:
         - maxSkew: 1

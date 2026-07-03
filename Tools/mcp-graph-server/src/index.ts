@@ -247,7 +247,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.postTeamsMessage',
+    'msgraph_postTeamsMessage',
     'Post a structured operational alert message to the configured KoreNet Teams channel.',
     {
       message: z.string().describe('Alert message body (plain text or Markdown)'),
@@ -374,7 +374,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.subscribeToChannel',
+    'msgraph_subscribeToChannel',
     'Create a Microsoft Graph change-notification subscription for a Teams channel\u2019s messages. Notifications are delivered to this server\u2019s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
     SubscribeChannelInputSchema.shape,
     async (input: z.infer<typeof SubscribeChannelInputSchema>) => {
@@ -421,7 +421,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.subscribeToOpsMailbox',
+    'msgraph_subscribeToOpsMailbox',
     'Create a Microsoft Graph change-notification subscription for the configured ops mailbox Inbox. Notifications are delivered to this server’s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
     SubscribeMailInputSchema.shape,
     async (input: z.infer<typeof SubscribeMailInputSchema>) => {
@@ -470,7 +470,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.renewSubscription',
+    'msgraph_renewSubscription',
     'Extend an existing Graph subscription\u2019s expirationDateTime. Set resourceType=mail for ops mailbox subscriptions so the 4230-minute mail lifetime cap is used instead of the 60-minute channel/chat cap.',
     RenewInputSchema.shape,
     async (input: z.infer<typeof RenewInputSchema>) => {
@@ -509,7 +509,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.listSubscriptions',
+    'msgraph_listSubscriptions',
     'List the Graph subscriptions currently owned by this app registration. Useful for reconciling subscription state with what KoreNet expects to be active.',
     ListInputSchema.shape,
     async (input: z.infer<typeof ListInputSchema>) => {
@@ -544,7 +544,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.deleteSubscription',
+    'msgraph_deleteSubscription',
     'Delete a Graph subscription by id. Use this to cleanly tear down a channel webhook when the corresponding KoreNet consumer is no longer active.',
     DeleteInputSchema.shape,
     async (input: z.infer<typeof DeleteInputSchema>) => {

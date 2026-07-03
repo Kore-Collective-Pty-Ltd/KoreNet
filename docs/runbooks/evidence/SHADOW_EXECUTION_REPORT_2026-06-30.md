@@ -58,7 +58,7 @@ Per Section 0 of the canonical runbook, a live execution additionally requires `
 ## Assertions (verified)
 - ✅ No irreversible action attempted
 - ✅ No arming / no Phase 23
-- ✅ Live runbook executor (`runbooks.execute`) **NOT** invoked
+- ✅ Live runbook executor (`runbooks_execute`) **NOT** invoked
 - ✅ No money movement, no token mint, no ledger write, no chain anchor write
 - ✅ No kill-switch / live-fire toggle changed
 - ✅ All outputs carry `correlationId` + `causationId`
