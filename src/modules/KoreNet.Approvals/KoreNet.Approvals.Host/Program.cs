@@ -9,6 +9,11 @@ using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// A failing background worker (Service Bus consumer / Event Hub ingestor) must never
+// stop the host — the same process also serves the approvals HTTP API.
+builder.Services.Configure<HostOptions>(o =>
+    o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
+
 builder.Services.AddApprovalsInfrastructure(builder.Configuration);
 builder.Services.AddApprovalsApplication();
 
