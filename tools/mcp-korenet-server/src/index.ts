@@ -18,6 +18,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { DefaultAzureCredential } from '@azure/identity';
+import { createHmac } from 'node:crypto';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
@@ -66,17 +67,61 @@ if (!KORENET_API_BASE_URL) {
 const credential = new DefaultAzureCredential();
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
 
-async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
+// In-cluster JWT auth (preferred): the KoreNet API validates a kid-less HS256
+// token signed with KORENET_JWT_SECRET (Common.Fabric.Auth.JwtManualValidator).
+// Using it avoids the cross-tenant Entra dependency (api://korenet-api) that is
+// unavailable to the mcp-korenet-sa workload identity. Falls back to Workload
+// Identity (DefaultAzureCredential) when KORENET_JWT_SECRET is not set.
+const KORENET_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
+const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
+const KORENET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
+const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-korenet-observability';
+
+function base64Url(input: string | Buffer): string {
+  return Buffer.from(input).toString('base64url');
+}
+
+function mintKorenetJwt(secret: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(
+    JSON.stringify({
+      sub: KORENET_JWT_SUBJECT,
+      iss: KORENET_JWT_ISSUER,
+      aud: KORENET_JWT_AUDIENCE,
+      role: 'observer',
+      iat: now,
+      nbf: now,
+      exp: now + 300,
+    }),
+  );
+  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${signature}`;
+}
+
+async function getBearerToken(): Promise<string> {
+  if (KORENET_API_BEARER) {
+    return KORENET_API_BEARER;
+  }
+  if (KORENET_JWT_SECRET) {
+    return mintKorenetJwt(KORENET_JWT_SECRET);
+  }
   const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
   if (!tokenResponse?.token) {
     throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
   }
+  return tokenResponse.token;
+}
+
+async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
+  const token = await getBearerToken();
 
   const url = `${KORENET_API_BASE_URL}${path}`;
   const response = await fetch(url, {
     method: 'GET',
     headers: {
-      Authorization: `Bearer ${tokenResponse.token}`,
+      Authorization: `Bearer ${token}`,
       'x-correlation-id': correlationId,
       Accept: 'application/json',
     },
@@ -133,7 +178,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getSettlementTotals',
+    'korenet_getSettlementTotals',
     'Read settlement totals for a given settlement window, optionally filtered by corridor. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier (e.g. "2026-05-09T00:00:00Z/PT1H")'),
@@ -157,7 +202,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getPendingSettlements',
+    'korenet_getPendingSettlements',
     'Read the pending settlement queue with optional aging bucket breakdown. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier'),
@@ -184,7 +229,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getReconciliationSummary',
+    'korenet_getReconciliationSummary',
     'Read reconciliation state for a settlement window. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier'),
@@ -205,7 +250,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getExceptionSummary',
+    'korenet_getExceptionSummary',
     'Read exception queue summary for a settlement window with optional type filter. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier'),
@@ -229,7 +274,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getSlaStatus',
+    'korenet_getSlaStatus',
     'Read SLA compliance metrics for a settlement window. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier'),
@@ -250,7 +295,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getFleetTopology',
+    'korenet_getFleetTopology',
     'List the KoreNet fleet agent registry with each agent\'s Service Bus error/domain topics. ' +
       'Used by operational-intelligence agents to discover peer agents and the topic surface they consume. READ-ONLY.',
     {
@@ -285,7 +330,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getAgentHeartbeats',
+    'korenet_getAgentHeartbeats',
     'Snapshot of the fleet heartbeat store: lastHeartbeat, eventsProcessed, errorCount, currentLoad, source per agent. ' +
       'Combines HTTP-path heartbeats and bus-path heartbeats. ' +
       'Pass agentId to scope to a single agent. READ-ONLY.',

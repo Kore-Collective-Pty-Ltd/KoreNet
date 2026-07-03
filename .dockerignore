@@ -6,7 +6,8 @@
 **/obj
 bank_docs_output
 bank_packs_v777
-artifacts
+artifacts/**
+!artifacts/isin_registration_proof_20260424T121636Z.json
 _publish
 global_sovereign_binder_output
 whitepapers

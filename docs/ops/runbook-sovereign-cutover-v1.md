@@ -66,7 +66,7 @@ Live cluster patches require explicit `SOVEREIGN_CUTOVER_APPLY_CLUSTER_PATCHES=1
 
 ## MCP / fleet execution
 
-- **Watchdog MCP:** `infra/mcp-watchdog/servers/runbook-mcp.js` - `runbooks.execute` with `runbookId: sovereign-cutover-v1`
+- **Watchdog MCP:** `infra/mcp-watchdog/servers/runbook-mcp.js` - `runbooks_execute` with `runbookId: sovereign-cutover-v1`
 - **Production executor:** `Tools/runbook-executor` - same confirmation phrase; publishes Service Bus audit events
 
 ## Manifest

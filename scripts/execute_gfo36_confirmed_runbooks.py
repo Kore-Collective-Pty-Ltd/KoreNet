@@ -85,7 +85,7 @@ def _mcp_execute(runbook_id: str, phrase: str) -> dict[str, Any]:
         "id": 1,
         "method": "tools/call",
         "params": {
-            "name": "runbooks.execute",
+            "name": "runbooks_execute",
             "arguments": {
                 "runbookId": runbook_id,
                 "confirmationPhrase": phrase,
