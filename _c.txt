@@ -1,4 +1,0 @@
-55258a0ed8 xvcvx vvfz
-1e0195e996 fail-gate: route ISO20022 (6) + TreasuryExtended (6) endpoints through live services instead of fabricating ACSP/RELEASED/CLEARED statuses
-c8f6ee29f4 recovery: buildable clean API baseline (83d1cdc) + reapply BofA fail-gate (no fabricated EXECUTED; 503 + korenet-payment-errors)
-## recovery/api-master-sovereign...origin/recovery/api-master-sovereign [ahead 1]
