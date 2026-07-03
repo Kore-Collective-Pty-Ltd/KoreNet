@@ -35,6 +35,8 @@ from korenet_infrastructure.services.sovereign_stack_orchestrator import (
     stack_health,
     validate_document,
 )
+from korenet_infrastructure.services.sharepoint_document_service import upload_to_sharepoint
+from korenet_infrastructure.services.sharepoint_document_service import upload_to_sharepoint
 
 
 class BankDocumentationService:
@@ -161,6 +163,12 @@ class BankDocumentationService:
             result["pdfPath"] = str(pdf_path)
             result["pdfBase64"] = base64.b64encode(pdf_bytes).decode("ascii")
             result["pdfBytes"] = len(pdf_bytes)
+            try:
+                sp = upload_to_sharepoint(pdf_path, "pay_pack", correlation_id=uetr)
+                result["spUrl"] = sp.get("spUrl")
+                result["spFolder"] = sp.get("folder")
+            except Exception as _sp_err:
+                result["spUploadError"] = str(_sp_err)
         return sovereign_stack_envelope(
             result,
             payment_id=pid,
@@ -206,6 +214,12 @@ class BankDocumentationService:
             result["pdfPath"] = str(pdf_path)
             result["pdfBase64"] = base64.b64encode(pdf_bytes).decode("ascii")
             result["pdfBytes"] = len(pdf_bytes)
+            try:
+                sp = upload_to_sharepoint(pdf_path, "final_pack", correlation_id=uetr)
+                result["spUrl"] = sp.get("spUrl")
+                result["spFolder"] = sp.get("folder")
+            except Exception as _sp_err:
+                result["spUploadError"] = str(_sp_err)
         return sovereign_stack_envelope(
             result,
             payment_id=pid,
