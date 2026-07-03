@@ -1,0 +1,203 @@
+import { useEffect, useRef, useState } from 'react';
+import type { AgentStep, BootState, MeshEvent } from './global';
+
+interface ChatEntry {
+  kind: 'user' | 'answer';
+  text: string;
+}
+
+export function App(): JSX.Element {
+  const [boot, setBoot] = useState<BootState | null>(null);
+  const [bootError, setBootError] = useState<string | null>(null);
+  const [chat, setChat] = useState<ChatEntry[]>([]);
+  const [steps, setSteps] = useState<AgentStep[]>([]);
+  const [mesh, setMesh] = useState<MeshEvent[]>([]);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const streamRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    window.benjii.onBootState((s) => setBoot(s));
+    window.benjii.onBootError((m) => setBootError(m));
+    window.benjii.onAgentStep(({ step }) => setSteps((prev) => [...prev, step]));
+    window.benjii.onMeshEvent((evt) => setMesh((prev) => [evt, ...prev].slice(0, 100)));
+  }, []);
+
+  useEffect(() => {
+    streamRef.current?.scrollTo({ top: streamRef.current.scrollHeight });
+  }, [steps, chat]);
+
+  async function send(): Promise<void> {
+    const message = input.trim();
+    if (!message || busy) return;
+    setChat((c) => [...c, { kind: 'user', text: message }]);
+    setInput('');
+    setBusy(true);
+    setSteps([]);
+    try {
+      const { answer } = await window.benjii.run(message);
+      setChat((c) => [...c, { kind: 'answer', text: answer }]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const korenetRoot = boot?.workspaces.find((w) => w.id === 'korenet_root');
+
+  return (
+    <div className="app">
+      <div className="topbar">
+        <div className="brand">
+          Benjii <span className="q">Quantum Sovereign</span> Orchestrator
+        </div>
+        {boot && <span className="tier">{boot.persona.sovereigntyTier}</span>}
+        {boot && (
+          <span className={`pill ${boot.llm.configured ? 'ok' : 'err'}`}>
+            LLM: {boot.llm.provider}/{boot.llm.model} {boot.llm.configured ? '●' : '○ not configured'}
+          </span>
+        )}
+        <div className="spacer" />
+        {boot && (
+          <span className="pill ok">
+            {boot.servers.filter((s) => s.status === 'connected').length}/{boot.servers.length} mesh servers
+          </span>
+        )}
+      </div>
+
+      <div className="layout">
+        {/* LEFT: workspaces + fleet */}
+        <div className="col">
+          <div className="section-title">Persona</div>
+          {boot ? (
+            <div className="card">
+              <div className="row">
+                <span className="label">{boot.persona.name}</span>
+                <span className="sub">{boot.persona.model}</span>
+              </div>
+              <div className="sub" style={{ marginTop: 4 }}>{boot.persona.description}</div>
+              <div className="sub" style={{ marginTop: 6 }}>
+                Linked to real Benjii · {boot.persona.toolCount} tool bindings
+              </div>
+            </div>
+          ) : (
+            <div className="muted">Booting…</div>
+          )}
+
+          <div className="section-title">Workspaces</div>
+          {boot?.workspaces.map((w) => (
+            <div key={w.id} className={`card ws ${w.collaborators ? 'shared' : ''} ${w.exists ? '' : 'missing'}`}>
+              <div className="row">
+                <span className="label">{w.label}</span>
+                <span className="sub">{w.writable ? 'rw' : 'ro'}</span>
+              </div>
+              <div className="sub" style={{ marginTop: 4, wordBreak: 'break-all' }}>{w.path || '(path not set)'}</div>
+              {w.collaborators && <div className="sub">shared with {w.collaborators.join(', ')}</div>}
+              {!w.exists && (
+                <button className="btn" style={{ marginTop: 6 }} onClick={() => window.benjii.pickKorenetRoot()}>
+                  Connect korenet_root…
+                </button>
+              )}
+            </div>
+          ))}
+          {korenetRoot && !korenetRoot.exists && (
+            <div className="warnbox">
+              Set <b>BENJII_KORENET_ROOT</b> (or click Connect) to the shared folder guy works in so Benjii stays in sync.
+            </div>
+          )}
+
+          <div className="section-title">Mesh servers</div>
+          {boot?.servers.map((s) => (
+            <div key={s.id} className="card">
+              <div className="row">
+                <span className="label">
+                  <span className={`status-dot dot-${s.status}`} />
+                  {s.label}
+                </span>
+                <span className="sub">{s.toolCount} tools {s.readOnly ? '· ro' : ''}</span>
+              </div>
+              {s.error && <div className="sub" style={{ color: 'var(--err)' }}>{s.error}</div>}
+            </div>
+          ))}
+        </div>
+
+        {/* CENTER: chat / autonomous run */}
+        <div className="chat">
+          <div className="stream" ref={streamRef}>
+            {bootError && <div className="warnbox">Boot error: {bootError}</div>}
+            {chat.length === 0 && !steps.length && (
+              <div className="muted">
+                Ask Benjii to orchestrate — e.g. “Summarize settlement SLA and pending exceptions”, “Read korenet_root and
+                reconcile guy’s latest changes with the repo”, or “Draft a runbook to retry stuck settlements (dry-run)”.
+              </div>
+            )}
+            {chat.map((c, i) => (
+              <div key={i} className={`msg ${c.kind}`}>{c.text}</div>
+            ))}
+            {steps.map((s, i) => (
+              <StepView key={i} step={s} />
+            ))}
+            {busy && <div className="step thought">Benjii is working…</div>}
+          </div>
+          <div className="composer">
+            <textarea
+              value={input}
+              placeholder="Direct Benjii…  (Enter to send, Shift+Enter for newline)"
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+            />
+            <button className="btn primary" disabled={busy} onClick={() => void send()}>
+              {busy ? '…' : 'Send'}
+            </button>
+          </div>
+        </div>
+
+        {/* RIGHT: live mesh events + toolset */}
+        <div className="col">
+          <div className="section-title">Live mesh events</div>
+          {mesh.length === 0 && <div className="muted">Peeking EventBus / Graph topics…</div>}
+          {mesh.map((e, i) => (
+            <div key={i} className="mesh-event">
+              <div>
+                <span className="topic">{e.topic}</span> <span className="ts">{new Date(e.ts).toLocaleTimeString()}</span>
+              </div>
+              <div>{e.summary}</div>
+            </div>
+          ))}
+
+          <div className="section-title">Toolset ({boot?.tools.length ?? 0})</div>
+          {boot?.tools.slice(0, 200).map((t, i) => (
+            <div key={i} className="tool-item">
+              <span className="name">{t.serverId}.{t.name}</span>
+              {t.gated && <span className="gated-tag">GATED</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StepView({ step }: { step: AgentStep }): JSX.Element {
+  if (step.type === 'tool-call') {
+    return (
+      <div className="step tool-call">
+        <span className="tool-name">→ {step.tool}</span> {step.content}
+      </div>
+    );
+  }
+  if (step.type === 'tool-result') {
+    return (
+      <div className={`step tool-result ${step.ok ? '' : 'err'}`}>
+        <span className="tool-name">{step.ok ? '✓' : '✗'} {step.tool}</span>
+        <div>{step.content.slice(0, 1500)}</div>
+      </div>
+    );
+  }
+  if (step.type === 'answer') return <div className="msg answer">{step.content}</div>;
+  return <div className={`step ${step.type}`}>{step.content}</div>;
+}

@@ -1,0 +1,173 @@
+import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import path from 'node:path';
+import fs from 'node:fs';
+import { McpManager } from './mcp/manager.js';
+import { LlmClient } from './agent/llm.js';
+import { loadBenjiiPersona } from './agent/benjii-persona.js';
+import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig } from './agent/workspace.js';
+import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
+import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
+
+let win: BrowserWindow | null = null;
+let mcp: McpManager;
+let orchestrator: BenjiiOrchestrator;
+let mesh: MeshBridge | undefined;
+
+const APP_DIR = path.resolve(__dirname, '..');
+const repoRoot = detectRepoRoot(APP_DIR);
+
+/** Where the self-contained bundled MCP servers live (packaged vs dev). */
+function bundledServersDir(): string | undefined {
+  const packaged = path.join(process.resourcesPath ?? '', 'mcp-servers');
+  if (process.resourcesPath && fs.existsSync(packaged)) return packaged;
+  const dev = path.join(APP_DIR, 'resources', 'mcp-servers');
+  if (fs.existsSync(dev)) return dev;
+  return undefined;
+}
+
+function loadConfig(): WorkspaceConfig & Record<string, any> {
+  const p = path.join(APP_DIR, 'config', 'benjii.config.json');
+  return JSON.parse(fs.readFileSync(p, 'utf8'));
+}
+
+function send(channel: string, payload: unknown): void {
+  win?.webContents.send(channel, payload);
+}
+
+async function bootstrap(): Promise<void> {
+  // Idempotent: tear down any previous mesh/bridge before re-wiring (e.g. after
+  // the operator connects korenet_root) so we never leak server processes.
+  mesh?.stop();
+  await mcp?.shutdown();
+
+  const config = loadConfig();
+  const persona = loadBenjiiPersona(repoRoot);
+  const workspaces = resolveWorkspaces(repoRoot, config);
+  const llm = new LlmClient();
+
+  mcp = new McpManager({
+    repoRoot,
+    bundledDir: bundledServersDir(),
+    envDefaults: config.serverEnv ?? {},
+    onEvent: (evt) => send('mesh:server-event', evt),
+  });
+  await mcp.connectAll();
+
+  orchestrator = new BenjiiOrchestrator({
+    persona,
+    mcp,
+    llm,
+    workspaces,
+    maxSteps: config.devinSkillset?.maxSteps ?? 40,
+  });
+
+  if (config.mesh?.eventStream) {
+    mesh = new MeshBridge({
+      mcp,
+      topics: config.mesh.eventStream.topics,
+      pollSeconds: config.mesh.eventStream.pollSeconds ?? 15,
+      onEvent: (evt: MeshEvent) => send('mesh:event', evt),
+    });
+    mesh.start();
+  }
+
+  // Push initial state to the renderer.
+  send('boot:state', {
+    persona: {
+      name: persona.name,
+      description: persona.description,
+      model: persona.model,
+      sovereigntyTier: persona.sovereigntyTier,
+      sourcePath: persona.sourcePath,
+      toolCount: persona.toolBindings.length,
+    },
+    workspaces,
+    servers: mcp.listServers().map((s) => ({
+      id: s.spec.id,
+      label: s.spec.label,
+      status: s.status,
+      error: s.error,
+      readOnly: s.spec.readOnly,
+      toolCount: s.tools.length,
+    })),
+    tools: mcp.allTools().map((t) => ({ serverId: t.serverId, name: t.name, gated: t.gated, description: t.description })),
+    llm: { provider: llm.config.provider, model: llm.config.model, configured: llm.isConfigured() },
+  });
+}
+
+function registerIpc(): void {
+  ipcMain.handle('agent:run', async (_e, message: string) => {
+    const correlationId = BenjiiOrchestrator.newCorrelationId();
+    send('agent:step', { correlationId, step: { type: 'thought', content: `Correlation ${correlationId}` } as OrchestratorStep });
+    const answer = await orchestrator.run(message, {
+      correlationId,
+      onStep: (step) => send('agent:step', { correlationId, step }),
+      confirm: async (request) => {
+        const res = await dialog.showMessageBox(win!, {
+          type: 'warning',
+          buttons: ['Approve', 'Decline'],
+          defaultId: 1,
+          cancelId: 1,
+          title: `Confirm: ${request.kind}`,
+          message: request.title,
+          detail: request.detail,
+        });
+        return res.response === 0;
+      },
+    });
+    return { correlationId, answer };
+  });
+
+  ipcMain.handle('agent:reset', async () => {
+    orchestrator.reset();
+    return { ok: true };
+  });
+
+  ipcMain.handle('workspace:pick-korenet-root', async () => {
+    const res = await dialog.showOpenDialog(win!, {
+      title: 'Select the shared korenet_root folder (the one guy works in)',
+      properties: ['openDirectory'],
+    });
+    if (res.canceled || !res.filePaths[0]) return { ok: false };
+    process.env.BENJII_KORENET_ROOT = res.filePaths[0];
+    await bootstrap(); // re-resolve workspaces with the new shared root
+    return { ok: true, path: res.filePaths[0] };
+  });
+}
+
+function createWindow(): void {
+  win = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    backgroundColor: '#0a0e1a',
+    title: 'Benjii Quantum Sovereign Orchestrator',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  const devUrl = process.env.VITE_DEV_SERVER_URL;
+  if (devUrl) void win.loadURL(devUrl);
+  else void win.loadFile(path.join(APP_DIR, 'dist', 'index.html'));
+}
+
+app.whenReady().then(async () => {
+  registerIpc();
+  createWindow();
+  try {
+    await bootstrap();
+  } catch (err) {
+    send('boot:error', err instanceof Error ? err.message : String(err));
+  }
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', async () => {
+  mesh?.stop();
+  await mcp?.shutdown();
+  if (process.platform !== 'darwin') app.quit();
+});

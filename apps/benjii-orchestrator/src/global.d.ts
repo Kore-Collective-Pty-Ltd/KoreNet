@@ -1,0 +1,62 @@
+export interface BootServer {
+  id: string;
+  label: string;
+  status: 'connected' | 'error' | 'disconnected';
+  error?: string;
+  readOnly: boolean;
+  toolCount: number;
+}
+
+export interface BootWorkspace {
+  id: string;
+  label: string;
+  path: string;
+  writable: boolean;
+  exists: boolean;
+  collaborators?: string[];
+}
+
+export interface BootState {
+  persona: {
+    name: string;
+    description: string;
+    model: string;
+    sovereigntyTier: string;
+    sourcePath: string;
+    toolCount: number;
+  };
+  workspaces: BootWorkspace[];
+  servers: BootServer[];
+  tools: Array<{ serverId: string; name: string; gated: boolean; description: string }>;
+  llm: { provider: string; model: string; configured: boolean };
+}
+
+export interface AgentStep {
+  type: 'thought' | 'tool-call' | 'tool-result' | 'answer' | 'error';
+  content: string;
+  tool?: string;
+  ok?: boolean;
+}
+
+export interface MeshEvent {
+  ts: string;
+  topic: string;
+  severity?: string;
+  correlationId?: string;
+  summary: string;
+}
+
+declare global {
+  interface Window {
+    benjii: {
+      run: (message: string) => Promise<{ correlationId: string; answer: string }>;
+      reset: () => Promise<{ ok: boolean }>;
+      pickKorenetRoot: () => Promise<{ ok: boolean; path?: string }>;
+      onBootState: (cb: (state: BootState) => void) => void;
+      onBootError: (cb: (msg: string) => void) => void;
+      onAgentStep: (cb: (payload: { correlationId: string; step: AgentStep }) => void) => void;
+      onMeshEvent: (cb: (evt: MeshEvent) => void) => void;
+      onServerEvent: (cb: (evt: { type: string; serverId: string; detail?: string }) => void) => void;
+    };
+  }
+}
