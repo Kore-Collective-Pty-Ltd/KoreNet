@@ -1,9 +1,9 @@
 ﻿# Tokoloshe  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.5
+**Version**: 90.0.0
 **Bot ID / App ID**: `9b804ef8-2310-428c-b105-bd9e58205019`
 **Folder**: `tokoloshe`
-**Generated**: 20260609_183102
+**Generated**: 20260703_141947
 
 ## Endpoints
 

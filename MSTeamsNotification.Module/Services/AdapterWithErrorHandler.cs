@@ -19,42 +19,12 @@ public class AdapterWithErrorHandler : CloudAdapter
             logger.LogError(exception, "KoreNet Bot error in conversation {ConversationId}: {Message}",
                 turnContext.Activity.Conversation?.Id, exception.Message);
 
-            var errorCard = new Attachment
-            {
-                ContentType = "application/vnd.microsoft.card.adaptive",
-                Content = new
-                {
-                    type = "AdaptiveCard",
-                    version = "1.4",
-                    body = new object[]
-                    {
-                        new
-                        {
-                            type = "TextBlock",
-                            text = "\u26a0\ufe0f KoreNet Agent Error",
-                            weight = "Bolder",
-                            size = "Medium",
-                            color = "Attention"
-                        },
-                        new
-                        {
-                            type = "TextBlock",
-                            text = "An error occurred processing your request. Please try again — if the issue persists contact KoreNet support.",
-                            wrap = true
-                        },
-                        new
-                        {
-                            type = "TextBlock",
-                            text = $"Ref: {exception.GetType().Name} | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}",
-                            size = "Small",
-                            isSubtle = true,
-                            wrap = true
-                        }
-                    }
-                }
-            };
+            var errorActivity = KoreNetMessageFactory.Card(
+                "\u26a0\ufe0f KoreNet Agent Error",
+                "An error occurred processing your request. Please try again — if the issue persists contact KoreNet support.",
+                $"Ref: {exception.GetType().Name} | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
 
-            await turnContext.SendActivityAsync(MessageFactory.Attachment(errorCard));
+            await turnContext.SendActivityAsync(errorActivity);
 
             await turnContext.TraceActivityAsync(
                 "OnTurnError Trace",
