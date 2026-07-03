@@ -562,6 +562,13 @@ builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOm
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
+builder.Services.AddHttpClient("esim-smdp");
+// eSIM module services — profile management, connectivity, device auth, satellite video
+builder.Services.AddScoped<KoreNet.API.Services.eSIMService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IeSIMService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IConnectivityService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IDeviceAuthService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.ISatelliteVideoService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
