@@ -576,6 +576,18 @@ def wealth_domain_detail(key):
     return jsonify({"error": "unknown_domain", "key": key}), 404
 
 
+@app.route("/api/wealth/settlement-alerts")
+def wealth_settlement_alerts():
+    """Live unconfirmed settlement gaps (operational only, historical excluded)."""
+    if wealth_pg is None or not wealth_pg.available():
+        return jsonify({"status": "unlinked", "operationalCount": 0}), 200
+    try:
+        return jsonify({"status": "linked", **wealth_pg.unconfirmed_settlement_gaps()})
+    except Exception as exc:
+        log.warning("settlement alerts failed: %s", exc)
+        return jsonify({"status": "error", "operationalCount": 0}), 502
+
+
 @app.route("/api/wealth/payments")
 def wealth_payments():
     """Real settlement payment history from payments_sa.transactions."""
@@ -664,6 +676,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="grid" id="domains"><div class="dcard"><div class="body">Loading your wealth items…</div></div></div>
+  <div class="paywrap" id="settleAlerts" style="border-color:#4a1a1a">
+    <h2 style="color:#ff7b7b">&#9888; Settlement Alerts <span id="settleCount" style="font-size:12px;font-weight:400"></span></h2>
+    <div id="settleList" style="font-size:12px;color:#8b9dae">Loading…</div>
+  </div>
   <div class="paywrap">
     <h2>Payment History <span style="font-weight:400;color:#5a7a9e">(settlement rail · read-only)</span></h2>
     <div id="paysummary" style="font-size:12px;color:#8b9dae;margin-bottom:10px"></div>
@@ -713,6 +729,15 @@ async function load(){
   var p=d.payments||{};
   document.getElementById('payNote').textContent = p.enabled ? 'Payments enabled.' : (p.reason||'Payments require authorization.');
   document.getElementById('foot').textContent='KoreNet Private Wealth · Quantum Sovereign · '+ (d.generated||'');
+  try{
+    var sa=await fetch('/api/wealth/settlement-alerts',{credentials:'same-origin'}); var sj=await sa.json();
+    var sc=document.getElementById('settleCount'), sl=document.getElementById('settleList');
+    if(sj.operationalCount>0){
+      sc.textContent='(⚠️ '+sj.operationalCount+' operational, '+sj.historicalCount+' historical ingestion)';
+      sl.innerHTML=(sj.operational||[]).map(function(g){return '<div class="metricrow" style="border-color:#4a2020"><span>'+esc(g.createdAt?g.createdAt.slice(0,10):'')+' · '+esc(g.rail)+' · '+esc(g.koreId)+' · '+esc(g.creditorBank||'')+' · <b style="color:#ffb454">MISSING BANK ACK</b></span><b style="color:#ff7b7b">'+esc(g.currency)+' '+esc(Number(g.amount).toLocaleString())+'</b></div>';}).join('');
+    } else if(sj.status==='linked'){ sc.textContent='(all confirmed)'; sl.innerHTML='<div style="color:#00ff88">&#10003; All operational transactions have bank confirmations.</div>'; }
+    else { sc.textContent=''; sl.textContent=sj.detail||'Not linked.'; }
+  }catch(e){ document.getElementById('settleList').textContent='Settlement alerts unavailable.'; }
   try{
     var pr=await fetch('/api/wealth/payments?count=12',{credentials:'same-origin'}); var pj=await pr.json();
     var pl=document.getElementById('paylist'), ps=document.getElementById('paysummary');

@@ -201,7 +201,49 @@ def crypto_treasury_summary() -> Dict[str, Any]:
     }
 
 
-def payments(limit: int = 25) -> List[Dict[str, Any]]:
+def unconfirmed_settlement_gaps() -> Dict[str, Any]:
+    """Transactions with no bank clearing confirmation.
+
+    Splits HIST-* historical ingestion records from live operational gaps
+    so the portal can surface only the actionable items.
+    """
+    rows = _rows(
+        """
+        SELECT t.kore_id, t.uetr, t.currency, t.amount::text AS amount,
+               t.clearing_rail, t.created_at, t.remittance_information,
+               t.creditor_bank_name,
+               CASE WHEN t.kore_id LIKE 'HIST-%' OR t.created_by = 'sa-historical-ingestion'
+                    THEN true ELSE false END AS is_historical
+        FROM payments_sa.transactions t
+        LEFT JOIN payments_sa.clearing_confirmations c ON c.transaction_id = t.id
+        WHERE c.id IS NULL
+        ORDER BY is_historical, t.created_at DESC
+        LIMIT 100
+        """
+    )
+    operational = [r for r in rows if not r.get("is_historical")]
+    historical = [r for r in rows if r.get("is_historical")]
+
+    def _fmt(row):
+        return {
+            "koreId": row["kore_id"],
+            "uetr": row["uetr"],
+            "currency": row["currency"],
+            "amount": row["amount"],
+            "rail": row["clearing_rail"],
+            "creditorBank": row["creditor_bank_name"],
+            "remittance": row["remittance_information"],
+            "createdAt": row["created_at"].isoformat() if row["created_at"] else None,
+        }
+
+    return {
+        "operationalCount": len(operational),
+        "historicalCount": len(historical),
+        "operational": [_fmt(r) for r in operational],
+        "historical": [_fmt(r) for r in historical[:5]],
+    }
+
+
     """Real settlement payment history (payments_sa.transactions).
 
     Amounts are numeric in the DB; serialised as exact strings (no float).
