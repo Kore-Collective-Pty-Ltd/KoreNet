@@ -29,4 +29,14 @@
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Fleet data files consumed at runtime by PersonaRouter -->
+    <Content Update="fleet-registry.json" Condition="Exists('fleet-registry.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Update="foundry-assistants.json" Condition="Exists('foundry-assistants.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 </Project>
