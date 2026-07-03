@@ -91,7 +91,7 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
-app.MapGet("/", () => new
+app.MapGet("/info", () => new
 {
     service = "One.KoreNet.Module",
     version = "7.7.7",
