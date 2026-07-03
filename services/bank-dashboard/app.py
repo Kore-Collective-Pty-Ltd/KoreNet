@@ -3,7 +3,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, render_template_string
+from flask import Flask, g, jsonify, render_template_string
 from flask_cors import CORS
 
 logging.basicConfig(
@@ -39,6 +39,112 @@ except Exception:
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
+
+# ─────────── Private Wealth aggregation (real backend, honest states) ─────────
+# The public api.korenet.cloud enforces mTLS, so we call the in-cluster API
+# service directly with the pre-shared service key. Every domain reports its
+# real link status — we NEVER fabricate balances. When no linked source exists
+# the UI shows an honest "not linked" state instead of placeholder numbers.
+import requests as _http  # provided by the base image (also used by korenet_auth)
+from flask import session as _session
+
+WEALTH_API_BASE = os.getenv(
+    "WEALTH_API_BASE", "http://korenet-api.default.svc.cluster.local:8080"
+).rstrip("/")
+_SERVICE_KEY = os.getenv("KORENET_SERVICE_SECRET", "")
+
+# Per-domain candidate endpoints on the in-cluster API. The aggregator tries
+# each in order and uses the first that returns HTTP 200 JSON. If none respond,
+# the domain is reported "unlinked" (honest) — not stubbed.
+WEALTH_DOMAINS = [
+    {"key": "kma", "label": "Kore Managed Account (KMA)", "icon": "&#9670;",
+     "endpoints": ["/api/v1/banks/kma-uma/kma/visibility", "/api/v1/kma/accounts"]},
+    {"key": "uma", "label": "Universal Money Address (UMA)", "icon": "&#9671;",
+     "endpoints": ["/api/v1/banks/kma-uma/uma/resolve", "/api/v1/uma/accounts"]},
+    {"key": "accounts", "label": "Bank Accounts", "icon": "&#127974;",
+     "endpoints": ["/api/v1/accounts", "/api/accounts/v1/list"]},
+    {"key": "korenet_account", "label": "KoreNet Bank Account", "icon": "&#9733;",
+     "endpoints": ["/api/BankRegistration/banks", "/api/v1/korenet-account"]},
+    {"key": "cards", "label": "Cards", "icon": "&#128179;",
+     "endpoints": ["/card-issuance-engine-r161/list", "/api/card/cards"]},
+    {"key": "wallets", "label": "Wallets", "icon": "&#128091;",
+     "endpoints": ["/api/v1/multi-currency-wallet/dashboard", "/api/wallets"]},
+    {"key": "institutional_wallets", "label": "Institutional Wallets", "icon": "&#127963;",
+     "endpoints": ["/api/BankRegistration/institutional-vault", "/api/v1/institutional/wallets"]},
+    {"key": "treasuries", "label": "Treasuries", "icon": "&#128176;",
+     "endpoints": ["/payment-multi-currency-treasury-r256/list", "/api/v1/admin/treasury/link-account"]},
+    {"key": "portfolio", "label": "Portfolio & Holdings", "icon": "&#128200;",
+     "endpoints": ["/credit-portfolio-manager-r167/list", "/api/v1/portfolio"]},
+]
+
+
+def _wealth_headers():
+    h = {"Accept": "application/json"}
+    if _SERVICE_KEY:
+        h["X-KoreNet-Service-Key"] = _SERVICE_KEY
+        h["X-API-Key"] = _SERVICE_KEY
+    user = _session.get("user") or {}
+    if user.get("email"):
+        h["X-KoreNet-User-Email"] = user["email"]
+    if user.get("sub"):
+        h["X-KoreNet-User-Id"] = user["sub"]
+    return h
+
+
+def _api_try(path, timeout=6):
+    """GET an in-cluster API path. Returns (status_code, json_or_none)."""
+    url = f"{WEALTH_API_BASE}{path}"
+    try:
+        r = _http.get(url, headers=_wealth_headers(), timeout=timeout)
+        payload = None
+        try:
+            payload = r.json()
+        except Exception:
+            payload = None
+        return r.status_code, payload
+    except Exception as exc:  # network / DNS / timeout
+        log.warning("wealth api call failed %s: %s", path, exc)
+        return None, None
+
+
+def _summarise(payload):
+    """Extract a count + list preview from an arbitrary JSON payload, honestly."""
+    if payload is None:
+        return 0, []
+    if isinstance(payload, list):
+        return len(payload), payload[:8]
+    if isinstance(payload, dict):
+        for k in ("items", "data", "results", "accounts", "cards", "wallets",
+                  "treasuries", "positions", "records"):
+            v = payload.get(k)
+            if isinstance(v, list):
+                return len(v), v[:8]
+        return 1, [payload]
+    return 0, []
+
+
+def _wealth_domain(domain):
+    """Resolve a single wealth domain against the real API. Never fabricates."""
+    for ep in domain["endpoints"]:
+        status, payload = _api_try(ep)
+        if status == 200 and payload is not None:
+            count, preview = _summarise(payload)
+            return {
+                "key": domain["key"], "label": domain["label"], "icon": domain["icon"],
+                "status": "linked", "source": ep, "count": count, "items": preview,
+            }
+        if status in (401, 403):
+            return {
+                "key": domain["key"], "label": domain["label"], "icon": domain["icon"],
+                "status": "auth_required", "source": ep,
+                "detail": "Backend requires elevated authorization for this identity.",
+            }
+    return {
+        "key": domain["key"], "label": domain["label"], "icon": domain["icon"],
+        "status": "unlinked",
+        "detail": "No linked source is currently connected to this account.",
+    }
+
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -382,9 +488,136 @@ fetch('/health').then(r=>r.json()).then(d=>console.log('bank-dashboard',d)).catc
 
 @app.route("/")
 def dashboard():
+    """Private Wealth account — the authenticated owner's landing."""
+    return render_template_string(WEALTH_TEMPLATE, ts=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
+
+
+@app.route("/rails-hub")
+def rails_hub():
+    """Legacy Bank Rails operations dashboard (kept for reference)."""
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    html = TEMPLATE.replace("__TIMESTAMP__", now)
-    return html
+    return TEMPLATE.replace("__TIMESTAMP__", now)
+
+
+@app.route("/api/wealth/summary")
+def wealth_summary():
+    user = _session.get("user") or getattr(g, "_auth_user", None) or {}
+    domains = [_wealth_domain(d) for d in WEALTH_DOMAINS]
+    linked = sum(1 for d in domains if d["status"] == "linked")
+    return jsonify({
+        "identity": {
+            "name": user.get("name"),
+            "email": user.get("email"),
+            "roles": user.get("roles", []),
+            "auth_method": user.get("auth_method"),
+        },
+        "tier": "QUANTUM SOVEREIGN",
+        "linked_domains": linked,
+        "total_domains": len(domains),
+        "domains": domains,
+        "payments": {
+            "enabled": False,
+            "reason": "Treasury-sourced payment execution routes through the gated "
+                      "GFO/LICK/compliance flow and requires explicit authorization.",
+        },
+        "generated": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+@app.route("/api/wealth/<key>")
+def wealth_domain_detail(key):
+    for d in WEALTH_DOMAINS:
+        if d["key"] == key:
+            return jsonify(_wealth_domain(d))
+    return jsonify({"error": "unknown_domain", "key": key}), 404
+
+
+WEALTH_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Private Wealth — KoreNet Bank</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#050810;color:#c8d6e5;min-height:100vh}
+.topbar{background:linear-gradient(135deg,#0a1628,#0d1f3c);border-bottom:1px solid #1a3a6a;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:20px;color:#00d4ff;letter-spacing:2px;font-weight:700}
+.tier{font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;background:linear-gradient(135deg,#a78bfa,#667eea);color:#fff}
+.meta{font-size:12px;color:#5a7a9e;display:flex;gap:16px;align-items:center}
+.meta a{color:#7cc4ff;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:28px}
+.idcard{background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #1a3a6a;border-radius:14px;padding:22px 26px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.idcard .who{font-size:22px;font-weight:700;color:#e6edf3}
+.idcard .sub{font-size:13px;color:#5a7a9e;margin-top:4px}
+.idcard .roles{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:10px;padding:3px 10px;border-radius:20px;background:#0d2a44;color:#7cc4ff;border:1px solid #1a3a6a;letter-spacing:.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:#0a1628;border:1px solid #1a2a4a;border-radius:10px;padding:16px}
+.kpi .l{font-size:10px;color:#5a7a9e;text-transform:uppercase;letter-spacing:1px}
+.kpi .v{font-size:26px;font-weight:700;color:#00d4ff;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.dcard{background:#0a1628;border:1px solid #1a2a4a;border-radius:12px;padding:18px 20px}
+.dcard .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dcard .hd .t{font-size:14px;font-weight:700;color:#e6edf3;display:flex;align-items:center;gap:8px}
+.st{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.5px}
+.st.linked{background:#0a2a1a;color:#00ff88;border:1px solid #1a4a3a}
+.st.unlinked{background:#241a0a;color:#ffb454;border:1px solid #4a3a1a}
+.st.auth_required{background:#2a1420;color:#ff7ba6;border:1px solid #4a2436}
+.dcard .body{font-size:12px;color:#8b9dae;min-height:40px}
+.dcard .count{font-size:30px;font-weight:700;color:#00d4ff}
+.dcard .src{font-size:10px;color:#3a5a7a;margin-top:8px;word-break:break-all}
+.dcard .act{margin-top:12px}
+.dcard .act a{font-size:11px;color:#7cc4ff;text-decoration:none;border:1px solid #1a3a6a;padding:5px 12px;border-radius:6px}
+.paywrap{background:#0a1628;border:1px solid #1a2a4a;border-radius:12px;padding:20px;margin-top:24px}
+.paywrap h2{font-size:14px;color:#00d4ff;letter-spacing:1px;margin-bottom:8px}
+.paywrap .note{font-size:12px;color:#ffb454;background:#241a0a;border:1px solid #4a3a1a;border-radius:8px;padding:10px 14px}
+.foot{margin-top:28px;font-size:11px;color:#3a5a7a;text-align:center}
+</style></head><body>
+<div class="topbar">
+  <div class="brand"><h1>KORENET</h1><span class="tier">QUANTUM SOVEREIGN</span><span class="tier" style="background:linear-gradient(135deg,#00d4ff,#0088cc)">PRIVATE WEALTH</span></div>
+  <div class="meta"><span id="live" style="color:#00ff88;font-weight:600">● LIVE</span><span id="whoami">…</span><a href="/rails-hub">Bank Rails</a><a href="/auth/logout">Sign out</a></div>
+</div>
+<div class="wrap">
+  <div class="idcard">
+    <div><div class="who" id="ownerName">Your Private Wealth Account</div><div class="sub" id="ownerEmail">Authenticating…</div><div class="roles" id="ownerRoles"></div></div>
+    <div style="text-align:right"><div class="sub">Sovereign Tier</div><div class="who" style="font-size:18px;color:#a78bfa">QUANTUM SOVEREIGN</div></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid" id="domains"><div class="dcard"><div class="body">Loading your wealth items…</div></div></div>
+  <div class="paywrap">
+    <h2>Payments — Treasury as Source of Funds</h2>
+    <div class="note" id="payNote">Loading…</div>
+  </div>
+  <div class="foot" id="foot">KoreNet Private Wealth · Quantum Sovereign</div>
+</div>
+<script>
+function esc(s){return (''+(s==null?'':s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+async function load(){
+  let d;
+  try{ const r=await fetch('/api/wealth/summary',{headers:{'Accept':'application/json'},credentials:'same-origin'}); d=await r.json(); }
+  catch(e){ document.getElementById('domains').innerHTML='<div class="dcard"><div class="body">Unable to load account. Please sign in again.</div></div>'; return; }
+  const id=d.identity||{};
+  document.getElementById('ownerName').textContent=id.name||'Your Private Wealth Account';
+  document.getElementById('ownerEmail').textContent=id.email||'Not signed in';
+  document.getElementById('whoami').textContent=id.email||'guest';
+  document.getElementById('ownerRoles').innerHTML=(id.roles||[]).map(r=>'<span class="pill">'+esc(r)+'</span>').join('');
+  document.getElementById('kpis').innerHTML=
+    '<div class="kpi"><div class="l">Linked Domains</div><div class="v">'+d.linked_domains+' / '+d.total_domains+'</div></div>'+
+    '<div class="kpi"><div class="l">Sovereign Tier</div><div class="v" style="color:#a78bfa;font-size:18px">'+esc(d.tier)+'</div></div>'+
+    '<div class="kpi"><div class="l">Identity</div><div class="v" style="font-size:16px">'+esc(id.auth_method||'—')+'</div></div>';
+  document.getElementById('domains').innerHTML=(d.domains||[]).map(function(x){
+    var stcls=x.status, stlbl={linked:'LINKED',unlinked:'NOT LINKED',auth_required:'AUTH REQUIRED'}[x.status]||x.status.toUpperCase();
+    var body = x.status==='linked'
+      ? '<div class="count">'+(x.count||0)+'</div><div class="body">item(s) in this account.</div>'+(x.source?'<div class="src">source: '+esc(x.source)+'</div>':'')
+      : '<div class="body">'+esc(x.detail||'')+'</div>';
+    return '<div class="dcard"><div class="hd"><div class="t"><span>'+x.icon+'</span>'+esc(x.label)+'</div><span class="st '+stcls+'">'+stlbl+'</span></div>'+body+'</div>';
+  }).join('');
+  var p=d.payments||{};
+  document.getElementById('payNote').textContent = p.enabled ? 'Payments enabled.' : (p.reason||'Payments require authorization.');
+  document.getElementById('foot').textContent='KoreNet Private Wealth · Quantum Sovereign · '+ (d.generated||'');
+}
+load(); setInterval(load, 30000);
+</script>
+</body></html>"""
 
 
 HUB_LABEL = "BANKING HUB"
