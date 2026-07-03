@@ -3,17 +3,28 @@ Repair migration: create settlement schema, payment_status_view, and
 settlement_transactions table if missing. Ensures korechain-api can
 start without 'column settlement_status does not exist' errors.
 """
-import psycopg2
 import json
+import os
 import sys
 
-conn = psycopg2.connect(
-    host='korenetprog.postgres.database.azure.com',
-    database='korenet_fabric',
-    user='bryanadmin',
-    password='S!exy!@#12345',
-    sslmode='require'
+import psycopg2
+
+# Connection string sourced from environment (Key Vault -> Workload Identity).
+# Never hardcode credentials. Point this at the korenet_fabric database.
+_conn_str = (
+    os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    or os.environ.get("KORENET_FABRIC_DATABASE_URL", "").strip()
+    or os.environ.get("DATABASE_URL", "").strip()
 )
+if not _conn_str:
+    print(
+        "KORENET_PG_CONNECTION_STRING (or KORENET_FABRIC_DATABASE_URL / DATABASE_URL) "
+        "must be set. Refusing to run without a configured connection string.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+conn = psycopg2.connect(_conn_str)
 cur = conn.cursor()
 applied = []
 

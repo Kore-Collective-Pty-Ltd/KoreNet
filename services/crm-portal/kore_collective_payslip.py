@@ -35,9 +35,17 @@ KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
 def _import_letter_fx():
     import sys
 
-    repo = Path(__file__).resolve().parents[2]
-    if str(repo) not in sys.path:
-        sys.path.insert(0, str(repo))
+    # Locate the directory from which ``korenet_infrastructure`` is importable.
+    # The source tree nests this file 3 levels under the repo root, but the
+    # container image flattens it to /app, so a fixed ``parents[2]`` index is
+    # not portable. Walk the ancestry and pick the first base that contains the
+    # package (falling back to whatever is already on sys.path).
+    here = Path(__file__).resolve()
+    for base in here.parents:
+        if (base / "korenet_infrastructure").is_dir():
+            if str(base) not in sys.path:
+                sys.path.insert(0, str(base))
+            break
     from korenet_infrastructure.sovereign.payroll_letter_fx import (
         amount_to_payroll_currency,
         fmt_benefit_amount_display,

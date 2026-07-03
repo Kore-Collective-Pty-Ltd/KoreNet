@@ -85,5 +85,5 @@ python .\retrieve_metrobank_500m_chf_bank_docs_kip_resync_gfo36_sovereign.py
 ## Constraint note
 
 This chat session could validate the confirmation phrase and prepare the handoff,
-but could not execute the runbook because the required `runbooks.execute`
+but could not execute the runbook because the required `runbooks_execute`
 capability is not exposed in the current tool list.

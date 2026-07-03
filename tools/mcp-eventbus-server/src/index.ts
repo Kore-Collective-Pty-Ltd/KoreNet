@@ -210,7 +210,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.publish',
+    'eventbus_publish',
     'Publish a structured event/error to the specified KoreNet Service Bus topic.',
     PublishInputSchema.shape,
     async (input: z.infer<typeof PublishInputSchema>) => {
@@ -285,7 +285,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.peek',
+    'eventbus_peek',
     'Non-destructively peek up to N messages from a KoreNet Service Bus subscription. Does not acquire a lock; messages remain visible to other consumers and to subsequent eventbus.receive calls.',
     PeekInputSchema.shape,
     async (input: z.infer<typeof PeekInputSchema>) => {
@@ -336,7 +336,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.receive',
+    'eventbus_receive',
     'Peek-lock receive up to N messages from a KoreNet Service Bus subscription. Each returned message carries a `lockToken` that the caller MUST pass to eventbus.complete (ack), eventbus.abandon (nack), or eventbus.deadletter (DLQ) within the lock duration. Lock duration is configured on the subscription itself (default 30s).',
     ReceiveInputSchema.shape,
     async (input: z.infer<typeof ReceiveInputSchema>) => {
@@ -390,7 +390,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.complete',
+    'eventbus_complete',
     'Acknowledge (complete) a previously peek-locked message. The message will be removed from the subscription queue. The lockToken must match a message previously returned by eventbus.receive on this server instance.',
     CompleteInputSchema.shape,
     async (input: z.infer<typeof CompleteInputSchema>) => {
@@ -445,7 +445,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.abandon',
+    'eventbus_abandon',
     'Abandon (nack) a previously peek-locked message. The message returns to the subscription queue and becomes immediately available to other consumers. Use this for transient/retryable failures.',
     AbandonInputSchema.shape,
     async (input: z.infer<typeof AbandonInputSchema>) => {
@@ -505,7 +505,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.deadletter',
+    'eventbus_deadletter',
     'Explicitly dead-letter a previously peek-locked message. The message moves to the subscription\'s DLQ and will NOT be redelivered. Use this for poison messages, schema violations, or any payload the consumer cannot ever process.',
     DeadLetterInputSchema.shape,
     async (input: z.infer<typeof DeadLetterInputSchema>) => {

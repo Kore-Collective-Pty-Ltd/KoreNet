@@ -84,7 +84,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getSystemStatus',
+    'ull_getSystemStatus',
     'Read Universal Liquidity Ledger system status. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -95,7 +95,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getLiquiditySnapshot',
+    'ull_getLiquiditySnapshot',
     'Read global liquidity snapshot at an optional timestamp. READ-ONLY.',
     { timestamp: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
     async ({ timestamp, correlationId }: { timestamp?: string; correlationId?: string }) => {
@@ -109,7 +109,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.validateCompliance',
+    'ull_validateCompliance',
     'Read ULL compliance validation state. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -120,7 +120,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getValidatorNetworkStatus',
+    'ull_getValidatorNetworkStatus',
     'Read ULL validator network status. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -131,7 +131,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getMetrics',
+    'ull_getMetrics',
     'Read Universal Liquidity Ledger metrics. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -142,7 +142,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getRuntimeEndpoint',
+    'ull_getRuntimeEndpoint',
     'Read ULL health/readiness/cross-integration endpoints. READ-ONLY.',
     { endpoint: z.enum(['health', 'readiness', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
     async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'crossIntegrationStatus'; correlationId?: string }) => {
@@ -158,7 +158,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.proposeRunbook',
+    'ull_proposeRunbook',
     'Return a gated ULL operations runbook proposal. Does not execute anything.',
     {
       runbookId: z.enum(['RB-ULL-DEPLOY-001', 'RB-ULL-BANKING-INTEGRATE-001', 'RB-ULL-VALIDATOR-DEPLOY-001', 'RB-ULL-CIRCUIT-BREAKER-001']),
@@ -172,7 +172,7 @@ function createMcpServer(): McpServer {
         parameters,
         expectedOutcome: 'ULL operation submitted only through runbook-mcp after human confirmation',
         confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-        executionTool: 'runbooks.execute',
+        executionTool: 'runbooks_execute',
         note: 'This ULL MCP server is observability-only and never calls deployment, banking integration, validator, CBDC, or circuit-breaker endpoints directly.',
         correlationId: corrId,
       };

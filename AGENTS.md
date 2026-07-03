@@ -120,14 +120,14 @@ Steps:
 1. Agent proposes runbook with `runbookId`, parameters, and expected outcome.
 2. Agent explicitly states: "Please confirm with: `CONFIRM RUNBOOK EXECUTION: <runbookId>`"
 3. Human types the exact phrase.
-4. Agent calls `runbooks.execute(runbookId, parameters, confirmationPhrase, correlationId)`.
+4. Agent calls `runbooks_execute(runbookId, parameters, confirmationPhrase, correlationId)`.
 5. Agent publishes audit event and posts Teams notification.
 
 If phrase does not match → reject, log, publish to `korenet-infrastructure-errors`.
 
 ### PNR Preflight Gate (Slice E)
 
-Before the confirmation-phrase check, `runbooks.execute` performs a PNR
+Before the confirmation-phrase check, `runbooks_execute` performs a PNR
 preflight call to `KoreOps.PNR.Module` (HTTP GET `${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status`).
 The runbook executor refuses execution — even with a valid confirmation
 phrase — if **any** of the following is true:
@@ -172,30 +172,30 @@ For infrastructure questions: concise, structured, reference correlationId where
 ## Tool Access Summary
 
 ```
-READ  : korenet.getSettlementTotals
-READ  : korenet.getPendingSettlements
-READ  : korenet.getReconciliationSummary
-READ  : korenet.getExceptionSummary
-READ  : korenet.getSlaStatus
-READ  : korenet.getFleetTopology        (fleet registry + Service Bus topic routing)
-READ  : korenet.getAgentHeartbeats      (heartbeat snapshot; HTTP + bus paths)
+READ  : korenet_getSettlementTotals
+READ  : korenet_getPendingSettlements
+READ  : korenet_getReconciliationSummary
+READ  : korenet_getExceptionSummary
+READ  : korenet_getSlaStatus
+READ  : korenet_getFleetTopology        (fleet registry + Service Bus topic routing)
+READ  : korenet_getAgentHeartbeats      (heartbeat snapshot; HTTP + bus paths)
 
 # KoreOracle (Omega Ultra) — read-only price feed, FX, market, blockchain and
 # data-provenance tools exposed by mcp-koreoracle-server. All calls are
 # LICK-HMAC signed outbound and PNR-preflight gated; the server refuses to
 # serve when killSwitchArmed=true. Authorized consumer agents listed below.
-READ  : koreoracle.getPriceFeed         (LICK-anchored, MAD-filtered TWAP)
-READ  : koreoracle.getMultiplePriceFeeds
-READ  : koreoracle.getHistoricalPrice
-READ  : koreoracle.getExchangeRate
-READ  : koreoracle.getCrossRate
-READ  : koreoracle.getMarketData
-READ  : koreoracle.getMarketSummary
-READ  : koreoracle.getBlockchainData
-READ  : koreoracle.getGasPrice          (ULL cost forecasting input)
-READ  : koreoracle.verifyDataIntegrity  (LICK signature verification)
-READ  : koreoracle.getDataProvenance    (source → ULL anchor → ledger proof)
-READ  : koreoracle.getHealth
+READ  : koreoracle_getPriceFeed         (LICK-anchored, MAD-filtered TWAP)
+READ  : koreoracle_getMultiplePriceFeeds
+READ  : koreoracle_getHistoricalPrice
+READ  : koreoracle_getExchangeRate
+READ  : koreoracle_getCrossRate
+READ  : koreoracle_getMarketData
+READ  : koreoracle_getMarketSummary
+READ  : koreoracle_getBlockchainData
+READ  : koreoracle_getGasPrice          (ULL cost forecasting input)
+READ  : koreoracle_verifyDataIntegrity  (LICK signature verification)
+READ  : koreoracle_getDataProvenance    (source → ULL anchor → ledger proof)
+READ  : koreoracle_getHealth
 
 # PostgreSQL MCP (read-only) — schema discovery and parameterized SELECT queries via Workload Identity.
 # No DDL, DML, or stored-procedure execution. All queries go through the postgres-mcp server.
@@ -204,32 +204,32 @@ READ  : postgres.listSchemas    (schema enumeration)
 READ  : postgres.listTables     (table enumeration within a schema)
 READ  : postgres.describeTable  (column and index metadata)
 
-READ  : github.getRepo                  (App-installation token; only authorized agents)
-READ  : github.listPullRequests         (App-installation token; only authorized agents)
-READ  : github.listIssues               (App-installation token; only authorized agents)
-READ  : github.listWorkflowRuns         (App-installation token; only authorized agents)
+READ  : github_getRepo                  (App-installation token; only authorized agents)
+READ  : github_listPullRequests         (App-installation token; only authorized agents)
+READ  : github_listIssues               (App-installation token; only authorized agents)
+READ  : github_listWorkflowRuns         (App-installation token; only authorized agents)
 
 # Service Bus (Azure) — gated subset, see "Authorized Consumer Agents" below.
-READ  : eventbus.peek                   (non-destructive peek of a subscription)
-READ  : eventbus.receive                (peek-lock receive; lockToken MUST be acked)
-WRITE : eventbus.complete               (ack a previously-received message)
-WRITE : eventbus.abandon                (nack — returns to queue immediately)
-WRITE : eventbus.deadletter             (explicit DLQ — poison message handling)
-WRITE : eventbus.publish                (audit/alert events only)
+READ  : eventbus_peek                   (non-destructive peek of a subscription)
+READ  : eventbus_receive                (peek-lock receive; lockToken MUST be acked)
+WRITE : eventbus_complete               (ack a previously-received message)
+WRITE : eventbus_abandon                (nack — returns to queue immediately)
+WRITE : eventbus_deadletter             (explicit DLQ — poison message handling)
+WRITE : eventbus_publish                (audit/alert events only)
 
-WRITE : msgraph.postTeamsMessage        (operational alerts only)
-WRITE : github.commentOnIssue           (gated — scribe / runbook agents only)
-WRITE : runbooks.execute                (gated — requires confirmation phrase)
+WRITE : msgraph_postTeamsMessage        (operational alerts only)
+WRITE : github_commentOnIssue           (gated — scribe / runbook agents only)
+WRITE : runbooks_execute                (gated — requires confirmation phrase)
 
 # Microsoft Graph 2-way (Slice B). Gated to subscription-manager agents; see
 # `Authorized Graph Subscription Managers` below. Inbound notifications land
 # on the `korenet-graph-events` Service Bus topic and are consumed via the
-# eventbus.peek / receive / complete / abandon flow (Slice D).
-WRITE : msgraph.subscribeToChannel      (create a Graph webhook for a Teams channel)
-WRITE : msgraph.subscribeToOpsMailbox   (create a Graph webhook for the ops mailbox Inbox)
-WRITE : msgraph.renewSubscription       (extend expirationDateTime before the Graph resource cap)
-READ  : msgraph.listSubscriptions       (reconcile what we expect with what Graph has)
-WRITE : msgraph.deleteSubscription      (tear down a webhook cleanly)
+# eventbus_peek / receive / complete / abandon flow (Slice D).
+WRITE : msgraph_subscribeToChannel      (create a Graph webhook for a Teams channel)
+WRITE : msgraph_subscribeToOpsMailbox   (create a Graph webhook for the ops mailbox Inbox)
+WRITE : msgraph_renewSubscription       (extend expirationDateTime before the Graph resource cap)
+READ  : msgraph_listSubscriptions       (reconcile what we expect with what Graph has)
+WRITE : msgraph_deleteSubscription      (tear down a webhook cleanly)
 ```
 
 ### Authorized Graph Subscription Managers
@@ -243,10 +243,10 @@ Today granted to:
 - Sentinel — security event monitoring (subscribes to high-risk channels).
 - KoreMesh — service discovery (subscribes to operational channels).
 
-Any agent can call `msgraph.postTeamsMessage` (preexisting); only the listed
+Any agent can call `msgraph_postTeamsMessage` (preexisting); only the listed
 agents can manage channel or ops mailbox subscriptions.
 
-### Authorized Consumer Agents (eventbus.receive / complete / abandon / deadletter)
+### Authorized Consumer Agents (eventbus_receive / complete / abandon / deadletter)
 
 The read/ack side of the bus is granted to agents whose role requires consuming
 events to do their job. Today these are:
@@ -267,9 +267,9 @@ new bus surface area.
 
 ### Peek-Lock Receive Discipline
 
-`eventbus.receive` operates in peek-lock mode. Every message returned by a
+`eventbus_receive` operates in peek-lock mode. Every message returned by a
 `receive` call carries a `lockToken` and the consumer **must** call exactly one
-of `eventbus.complete` / `eventbus.abandon` / `eventbus.deadletter` within the
+of `eventbus_complete` / `eventbus_abandon` / `eventbus_deadletter` within the
 subscription's lock duration (default 30s). Not doing so causes the broker to
 return the message to the queue on lock expiry, which counts as silent error
 suppression and violates "do not silently suppress errors" above.
@@ -291,7 +291,7 @@ Service Bus topic `korenet-github-events` for downstream consumer agents.
 
 ### Authorized GitHub Read Agents
 
-The `github.getRepo / listPullRequests / listIssues / listWorkflowRuns` READ tools
+The `github_getRepo / listPullRequests / listIssues / listWorkflowRuns` READ tools
 are available to operational-intelligence agents that need GitHub context to
 compose SITREP, audit, and CI-failure reports:
 
@@ -304,7 +304,7 @@ compose SITREP, audit, and CI-failure reports:
 
 ### Authorized GitHub Write Agents
 
-The `github.commentOnIssue` WRITE tool is gated — it can post comments under the
+The `github_commentOnIssue` WRITE tool is gated — it can post comments under the
 GitHub App identity, which a viewer cannot distinguish from a human owner of the
 App. It is restricted to:
 
@@ -337,7 +337,7 @@ pre-existing HTTP `POST /api/v1/fleet/agents/{agentId}/heartbeat` path:
 
 ### Fleet Topology / Heartbeat Read Tools
 
-`korenet.getFleetTopology` and `korenet.getAgentHeartbeats` are available to
+`korenet_getFleetTopology` and `korenet_getAgentHeartbeats` are available to
 the same operational-intelligence agents that already hold the bus / GitHub
 READ tools — they expose the fleet registry + per-agent heartbeat snapshot
 without giving the caller any state-changing capability.
@@ -373,7 +373,7 @@ rather than return.
 
 Sovereign-stack cross-integration:
 - **KoreOracle** — primary backend (gRPC + HTTPS at `koreoracle.korenet.cloud`)
-- **KoreLedger** — `koreoracle.getDataProvenance` returns the ULL → ledger
+- **KoreLedger** — `koreoracle_getDataProvenance` returns the ULL → ledger
   proof chain so callers can LICK-anchor consumed rates.
 - **KoreChain** — anchoring identifiers exposed via `getDataProvenance`.
 - **Sentinel** — failures publish to `korenet-infrastructure-errors`.
