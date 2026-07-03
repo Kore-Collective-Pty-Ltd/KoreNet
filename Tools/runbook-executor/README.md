@@ -21,7 +21,7 @@ Gated, audited execution API for KoreNet state-changing operations.
 ## Tool Interface
 
 ```typescript
-runbooks.execute({
+runbooks_execute({
   runbookId: string,           // e.g. "RB-SETTLEMENT-RETRY-001"
   parameters: Record<string, unknown>,
   confirmationPhrase: string,  // MUST equal "CONFIRM RUNBOOK EXECUTION: <runbookId>"
@@ -68,7 +68,7 @@ SERVICE_BUS_NAMESPACE_FQDN=sb-korenet-dev.servicebus.windows.net npm run dev
 
 ## Real MCP Invocation (Streamable HTTP)
 
-Use the built-in invoker to execute `runbooks.execute` via a persistent MCP client session (avoids ad-hoc HTTP session issues):
+Use the built-in invoker to execute `runbooks_execute` via a persistent MCP client session (avoids ad-hoc HTTP session issues):
 
 ```bash
 npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/mcp --runbook-id RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001 --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001" --correlation-id <uuid>
