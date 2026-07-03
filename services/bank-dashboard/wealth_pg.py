@@ -1,0 +1,201 @@
+"""
+KoreNet Private Wealth — read-only Postgres data source.
+
+Reads the owner's REAL wealth records from the KoreNet Azure PostgreSQL
+(ledger accounts + balances, issued cards, treasury/crypto, settlement
+payments). Strictly read-only: every connection opens a READ ONLY
+transaction; no INSERT/UPDATE/DELETE/DDL anywhere.
+
+Uses psycopg (v3) if available, else psycopg2. Monetary values are stored
+as *_cents bigints and converted with decimal.Decimal — never float.
+
+Config:
+  POSTGRES_CONNECTION_STRING  (Key Vault-sourced k8s secret bank-dashboard-pg)
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from decimal import Decimal
+from typing import Any, Dict, List, Optional
+
+log = logging.getLogger("korenet.wealth.pg")
+
+_CONN_STR = os.getenv("POSTGRES_CONNECTION_STRING", "")
+
+try:  # psycopg v3
+    import psycopg  # type: ignore
+
+    _DRIVER = "psycopg"
+except Exception:  # pragma: no cover
+    try:
+        import psycopg2 as psycopg  # type: ignore
+
+        _DRIVER = "psycopg2"
+    except Exception:
+        psycopg = None  # type: ignore
+        _DRIVER = ""
+
+
+def available() -> bool:
+    return bool(_CONN_STR) and psycopg is not None
+
+
+def _rows(sql: str, params: tuple = ()) -> List[Dict[str, Any]]:
+    """Run a read-only SELECT and return list-of-dicts. Raises on failure."""
+    if not available():
+        raise RuntimeError("postgres wealth source not configured")
+    conn = psycopg.connect(_CONN_STR)  # type: ignore[union-attr]
+    try:
+        with conn.cursor() as cur:
+            cur.execute("BEGIN TRANSACTION READ ONLY")
+            cur.execute("SET LOCAL statement_timeout = 10000")
+            cur.execute(sql, params)
+            cols = [d[0] for d in cur.description]
+            out = [dict(zip(cols, r)) for r in cur.fetchall()]
+        conn.rollback()
+        return out
+    finally:
+        conn.close()
+
+
+def _money(cents: Any) -> str:
+    """bigint cents -> exact decimal string (no float, no rounding)."""
+    if cents is None:
+        return "0.00"
+    d = Decimal(int(cents)) / Decimal(100)
+    return f"{d:.2f}"
+
+
+# ─────────────────────────── Domain readers ──────────────────────────────────
+
+
+def korenet_accounts() -> List[Dict[str, Any]]:
+    """KoreNet master + nostro + beneficiary ledger accounts with balances."""
+    rows = _rows(
+        """
+        SELECT account_id, account_type, account_name, currency,
+               balance_cents, available_balance_cents, pending_balance_cents,
+               status, owner_id, vault_id, kore_id, updated_at
+        FROM ledger.ledger_accounts
+        ORDER BY account_type, account_id
+        LIMIT 100
+        """
+    )
+    return [
+        {
+            "accountId": r["account_id"],
+            "type": r["account_type"],
+            "name": r["account_name"],
+            "currency": r["currency"],
+            "balance": _money(r["balance_cents"]),
+            "available": _money(r["available_balance_cents"]),
+            "pending": _money(r["pending_balance_cents"]),
+            "status": r["status"],
+            "ownerId": r["owner_id"],
+            "vaultId": r["vault_id"],
+            "koreId": r["kore_id"],
+            "updatedAt": r["updated_at"].isoformat() if r["updated_at"] else None,
+        }
+        for r in rows
+    ]
+
+
+def cards() -> List[Dict[str, Any]]:
+    """Issued cards — masked PAN only, never full PAN/CVV."""
+    rows = _rows(
+        """
+        SELECT external_card_id, program_code, masked_pan, expiry_mmyy, scheme,
+               product_tier, card_type, lifecycle_status, activation_status,
+               cardholder_name, activated_at
+        FROM card_issuance.issued_cards
+        ORDER BY created_at DESC
+        LIMIT 50
+        """
+    )
+    return [
+        {
+            "cardId": r["external_card_id"],
+            "program": r["program_code"],
+            "maskedPan": r["masked_pan"],
+            "expiry": r["expiry_mmyy"],
+            "scheme": r["scheme"],
+            "tier": r["product_tier"],
+            "cardType": r["card_type"],
+            "status": r["lifecycle_status"],
+            "activation": r["activation_status"],
+            "cardholder": r["cardholder_name"],
+            "activatedAt": r["activated_at"].isoformat() if r["activated_at"] else None,
+        }
+        for r in rows
+    ]
+
+
+def treasury_positions() -> List[Dict[str, Any]]:
+    """Treasury = the MASTER + NOSTRO ledger accounts (source-of-funds pool)."""
+    rows = _rows(
+        """
+        SELECT account_id, account_name, currency,
+               balance_cents, available_balance_cents, status
+        FROM ledger.ledger_accounts
+        WHERE account_type IN ('MASTER', 'NOSTRO')
+        ORDER BY currency, account_id
+        LIMIT 100
+        """
+    )
+    return [
+        {
+            "accountId": r["account_id"],
+            "name": r["account_name"],
+            "currency": r["currency"],
+            "balance": _money(r["balance_cents"]),
+            "available": _money(r["available_balance_cents"]),
+            "status": r["status"],
+            "fundingSource": r["status"] == "ACTIVE",
+        }
+        for r in rows
+    ]
+
+
+def recent_entries(limit: int = 20) -> List[Dict[str, Any]]:
+    """Recent ledger entries (transaction history)."""
+    rows = _rows(
+        """
+        SELECT e.id, e.account_id, e.entry_type, e.amount_cents, e.currency,
+               e.description, e.created_at
+        FROM ledger.ledger_entries e
+        ORDER BY e.created_at DESC
+        LIMIT %s
+        """,
+        (min(int(limit), 100),),
+    )
+    return [
+        {
+            "id": str(r["id"]),
+            "accountId": r["account_id"],
+            "type": r["entry_type"],
+            "amount": _money(r["amount_cents"]),
+            "currency": r["currency"],
+            "description": r["description"],
+            "at": r["created_at"].isoformat() if r["created_at"] else None,
+        }
+        for r in rows
+    ]
+
+
+def crypto_treasury_summary() -> Dict[str, Any]:
+    rows = _rows(
+        """
+        SELECT
+          (SELECT count(*) FROM treasury_crypto.treasury_crypto_payment_intents) AS payment_intents,
+          (SELECT count(*) FROM treasury_crypto.treasury_crypto_liquidity_credits) AS liquidity_credits,
+          (SELECT count(*) FROM treasury_crypto.treasury_crypto_market_orders) AS market_orders
+        """
+    )
+    r = rows[0] if rows else {}
+    return {
+        "paymentIntents": int(r.get("payment_intents", 0)),
+        "liquidityCredits": int(r.get("liquidity_credits", 0)),
+        "marketOrders": int(r.get("market_orders", 0)),
+    }
