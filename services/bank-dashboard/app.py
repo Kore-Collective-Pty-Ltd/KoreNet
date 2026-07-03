@@ -601,7 +601,7 @@ def wealth_payments():
                         "summary": wealth_pg.payments_summary(),
                         "payments": wealth_pg.payments(limit)})
     except Exception as exc:
-        log.warning("wealth payments failed: %s", exc)
+        logging.getLogger("korenet.wealth").warning("wealth payments failed: %s", exc)
         return jsonify({"status": "error", "payments": [],
                         "detail": "Payments query failed."}), 502
 
