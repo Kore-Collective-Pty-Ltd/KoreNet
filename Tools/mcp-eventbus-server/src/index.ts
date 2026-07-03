@@ -72,6 +72,36 @@ function log(entry: Omit<LogEntry, 'timestamp' | 'source'>): void {
 }
 
 // ---------------------------------------------------------------------------
+// Error description — never surface an empty reason. The @azure/service-bus
+// SDK throws ServiceBusError instances whose `.message` can be empty for
+// conditions like MessagingEntityNotFound / Unauthorized; the real reason
+// lives in `.code` / `.name`. Collapsing to `err.message` alone silently
+// hides the failure (violates the "no silent failures" doctrine).
+// ---------------------------------------------------------------------------
+function describeError(err: unknown): string {
+  if (err instanceof Error) {
+    // ServiceBusError carries a `.code` (e.g. 'MessagingEntityNotFound').
+    const code = (err as { code?: unknown }).code;
+    const parts = [
+      err.name && err.name !== 'Error' ? err.name : undefined,
+      code !== undefined && code !== null ? `code=${String(code)}` : undefined,
+      err.message && err.message.trim().length > 0 ? err.message : undefined,
+    ].filter((p): p is string => typeof p === 'string' && p.length > 0);
+    if (parts.length > 0) return parts.join(' ');
+    // Last resort: enumerable own props, then the default string form.
+    try {
+      const json = JSON.stringify(err, Object.getOwnPropertyNames(err));
+      if (json && json !== '{}') return `${err.name || 'Error'} ${json}`;
+    } catch {
+      /* fall through */
+    }
+    return err.name || 'Error (no message)';
+  }
+  const s = String(err);
+  return s.length > 0 ? s : 'unknown non-Error thrown';
+}
+
+// ---------------------------------------------------------------------------
 // Configuration (from env — no hardcoded values)
 // ---------------------------------------------------------------------------
 
@@ -269,7 +299,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -321,7 +351,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -375,7 +405,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -430,7 +460,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -490,7 +520,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -556,7 +586,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',

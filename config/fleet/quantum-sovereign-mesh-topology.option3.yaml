@@ -225,13 +225,61 @@ fleet:
     repoDoctrineFile: .github/copilot-instructions.md
   posture:
     quantumSovereignTier: true
-    # Fleet sovereignty tier. Minimum enforced tier is master-sovereign; the
-    # target/ceiling is quantum-sovereign. Every agent inherits this via
-    # AGENTS.md and must operate at or above the minimum.
+    # Fleet sovereignty tier. Every fleet agent operates uniformly at
+    # quantum-sovereign — there is no lower-tier agent. master-sovereign is
+    # retained only as the hard floor a misconfigured agent may never drop
+    # below. Every agent inherits this via AGENTS.md.
     sovereigntyTier:
-      minimum: master-sovereign
+      minimum: quantum-sovereign
       target: quantum-sovereign
+      floor: master-sovereign
+      uniform: quantum-sovereign
+      enforced: true
       appliesTo: all-fleet-agents
+    # Uniform agent identity posture. Every fleet agent presents the SAME
+    # identity surface: mutual TLS, one shared JWT contract, universal
+    # superadmin authority, and a per-agent LICK signature on every call.
+    # Credentials are ALWAYS Key Vault / Workload Identity references, never
+    # inline. This posture is inherited by all agents via AGENTS.md; it does
+    # NOT itself grant runtime authority — state changes remain gated behind
+    # the runbook confirmation phrase and PNR preflight.
+    identity:
+      appliesTo: all-fleet-agents
+      uniform: true
+      mutualTls:
+        enabled: true
+        required: true
+        minTlsVersion: v1_3
+        clientCertRequired: true
+        caSource: key-vault            # issuing CA cert/key in Key Vault, never inline
+        certSource: workload-identity  # per-agent cert via DefaultAzureCredential
+        rotationScheduleRequired: true
+      jwt:
+        unified: true                  # every agent validates the SAME JWT contract
+        issuer: https://auth.korenet.cloud
+        audience: korenet-fleet
+        algorithm: RS256
+        signingKeySource: key-vault    # KORENET_JWT_SIGNING_KEY, never inline
+        clockSkewSeconds: 60
+        required: true
+      authority:
+        role: superadmin
+        scope: universal               # universal superadmin across the fleet
+        # Authority is an identity claim only. It NEVER bypasses the state-change
+        # gate: money-movement-adjacent actions still require the confirmation
+        # phrase + passing PNR preflight (governance.stateChangeGate, failClosed).
+        bypassesStateChangeGate: false
+      lickSignature:
+        enabled: true
+        required: true
+        perAgent: true                 # each agent signs with its own LICK identity
+        algorithm: HMAC-SHA256
+        header: X-Kore-LICK-Signature
+        timestampHeader: X-Kore-LICK-Timestamp
+        nonceHeader: X-Kore-LICK-Nonce
+        keySource: key-vault           # per-agent LICK key derived from Key Vault, never inline
+        verifyOnInbound: true
+        signOnOutbound: true
     selfHealing:
       enabled: true
       concept: KoreDoctor
@@ -250,6 +298,17 @@ fleet:
 # Credentials are ALWAYS Key Vault / Workload Identity references, never inline.
 # ---------------------------------------------------------------------------
 liveIntegrations:
+  # Mesh-wide service visibility: these MCP surfaces are visible to ALL fleet
+  # agents through the Quantum Sovereign Mesh (read-only tool grants; write
+  # surfaces remain individually gated per AGENTS.md).
+  meshVisibility:
+    appliesTo: all-fleet-agents
+    services:
+      - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
+      - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
+      - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
+    transport: mcp
+    writeToolsRemainGated: true
   entra:
     role: identity + RBAC
     binding: k8s/rbac-entra-id.yaml
