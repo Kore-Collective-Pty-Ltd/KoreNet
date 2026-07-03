@@ -9,6 +9,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric;
 using One.KoreNet.Module.Services;
+using One.KoreNet.Module.Auth;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -55,6 +56,9 @@ builder.Services.AddCommonFabric(builder.Configuration);
 // apex-elite / eternal / supreme / omega777)
 builder.Services.AddSingleton<One.KoreNet.Module.Services.ISovereignTierService, One.KoreNet.Module.Services.SovereignTierService>();
 
+// Microsoft 365 (Entra ID) SSO cookie scheme for dashboard sign-in.
+builder.Services.AddM365Sso();
+
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -88,6 +92,11 @@ app.UseSwaggerUI();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Microsoft 365 SSO sign-in flow + optional hard gate (ONE_M365_REQUIRED=true).
+app.UseM365Gate();
+app.MapM365Sso();
+
 app.MapControllers();
 app.MapHealthChecks("/health");
 
