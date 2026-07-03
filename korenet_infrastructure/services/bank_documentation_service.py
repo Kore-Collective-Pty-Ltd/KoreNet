@@ -36,7 +36,7 @@ from korenet_infrastructure.services.sovereign_stack_orchestrator import (
     validate_document,
 )
 from korenet_infrastructure.services.sharepoint_document_service import upload_to_sharepoint
-from korenet_infrastructure.services.sharepoint_document_service import upload_to_sharepoint
+from korenet_infrastructure.services.bank_document_management_service import upload_bank_document
 
 
 class BankDocumentationService:
@@ -164,7 +164,9 @@ class BankDocumentationService:
             result["pdfBase64"] = base64.b64encode(pdf_bytes).decode("ascii")
             result["pdfBytes"] = len(pdf_bytes)
             try:
-                sp = upload_to_sharepoint(pdf_path, "pay_pack", correlation_id=uetr)
+                sp = upload_bank_document(pdf_path, "pay_pack",
+                    bank_key=ctx.bank_brand, bank_swift=getattr(ctx, 'bic', None),
+                    correlation_id=uetr)
                 result["spUrl"] = sp.get("spUrl")
                 result["spFolder"] = sp.get("folder")
             except Exception as _sp_err:
@@ -215,7 +217,9 @@ class BankDocumentationService:
             result["pdfBase64"] = base64.b64encode(pdf_bytes).decode("ascii")
             result["pdfBytes"] = len(pdf_bytes)
             try:
-                sp = upload_to_sharepoint(pdf_path, "final_pack", correlation_id=uetr)
+                sp = upload_bank_document(pdf_path, "final_pack",
+                    bank_key=ctx.bank_brand, bank_swift=getattr(ctx, 'bic', None),
+                    correlation_id=uetr)
                 result["spUrl"] = sp.get("spUrl")
                 result["spFolder"] = sp.get("folder")
             except Exception as _sp_err:
