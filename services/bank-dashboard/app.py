@@ -53,6 +53,29 @@ WEALTH_API_BASE = os.getenv(
 ).rstrip("/")
 _SERVICE_KEY = os.getenv("KORENET_SERVICE_SECRET", "")
 
+# Primary wealth source: read-only Postgres ledger (real balances). Falls back
+# to in-cluster API endpoints per-domain when Postgres is not configured.
+try:
+    import wealth_pg
+except Exception:  # pragma: no cover
+    wealth_pg = None  # type: ignore
+
+
+def _pg_domain(key, label, icon, reader):
+    """Resolve a wealth domain from the read-only Postgres ledger."""
+    try:
+        items = reader()
+        if isinstance(items, dict):
+            items = [items]
+        return {
+            "key": key, "label": label, "icon": icon,
+            "status": "linked", "source": "ledger (postgres, read-only)",
+            "count": len(items), "items": items[:10],
+        }
+    except Exception as exc:
+        log.warning("wealth pg domain %s failed: %s", key, exc)
+        return None
+
 # Per-domain candidate endpoints on the in-cluster API. The aggregator tries
 # each in order and uses the first that returns HTTP 200 JSON. If none respond,
 # the domain is reported "unlinked" (honest) — not stubbed.
@@ -124,7 +147,28 @@ def _summarise(payload):
 
 
 def _wealth_domain(domain):
-    """Resolve a single wealth domain against the real API. Never fabricates."""
+    """Resolve a single wealth domain against real sources. Never fabricates.
+
+    Order: 1) read-only Postgres ledger (authoritative balances),
+           2) in-cluster API endpoints, 3) honest 'unlinked'.
+    """
+    if wealth_pg is not None and wealth_pg.available():
+        pg_readers = {
+            "accounts": lambda: wealth_pg.korenet_accounts(),
+            "korenet_account": lambda: [
+                a for a in wealth_pg.korenet_accounts() if a["type"] == "MASTER"
+            ],
+            "cards": lambda: wealth_pg.cards(),
+            "treasuries": lambda: wealth_pg.treasury_positions(),
+        }
+        reader = pg_readers.get(domain["key"])
+        if reader is not None:
+            resolved = _pg_domain(
+                domain["key"], domain["label"], domain["icon"], reader
+            )
+            if resolved is not None:
+                return resolved
+
     for ep in domain["endpoints"]:
         status, payload = _api_try(ep)
         if status == 200 and payload is not None:
@@ -532,6 +576,23 @@ def wealth_domain_detail(key):
     return jsonify({"error": "unknown_domain", "key": key}), 404
 
 
+@app.route("/api/wealth/transactions")
+def wealth_transactions():
+    """Recent REAL ledger entries from the KoreNet Postgres ledger."""
+    if wealth_pg is None or not wealth_pg.available():
+        return jsonify({"status": "unlinked", "entries": [],
+                        "detail": "Ledger database not configured."}), 200
+    try:
+        from flask import request as _rq
+        limit = int(_rq.args.get("count", 20))
+        return jsonify({"status": "linked", "source": "ledger.ledger_entries",
+                        "entries": wealth_pg.recent_entries(limit)})
+    except Exception as exc:
+        log.warning("wealth transactions failed: %s", exc)
+        return jsonify({"status": "error", "entries": [],
+                        "detail": "Ledger query failed."}), 502
+
+
 WEALTH_TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Private Wealth — KoreNet Bank</title>
@@ -567,6 +628,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .dcard .src{font-size:10px;color:#3a5a7a;margin-top:8px;word-break:break-all}
 .dcard .act{margin-top:12px}
 .dcard .act a{font-size:11px;color:#7cc4ff;text-decoration:none;border:1px solid #1a3a6a;padding:5px 12px;border-radius:6px}
+.metricrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #0d1f3c;font-size:12px;color:#8b9dae}
+.metricrow b{color:#e6edf3;white-space:nowrap}
 .paywrap{background:#0a1628;border:1px solid #1a2a4a;border-radius:12px;padding:20px;margin-top:24px}
 .paywrap h2{font-size:14px;color:#00d4ff;letter-spacing:1px;margin-bottom:8px}
 .paywrap .note{font-size:12px;color:#ffb454;background:#241a0a;border:1px solid #4a3a1a;border-radius:8px;padding:10px 14px}
@@ -583,6 +646,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="grid" id="domains"><div class="dcard"><div class="body">Loading your wealth items…</div></div></div>
+  <div class="paywrap">
+    <h2>Recent Ledger Activity</h2>
+    <div id="txlist" style="font-size:12px;color:#8b9dae">Loading…</div>
+  </div>
   <div class="paywrap">
     <h2>Payments — Treasury as Source of Funds</h2>
     <div class="note" id="payNote">Loading…</div>
@@ -606,14 +673,31 @@ async function load(){
     '<div class="kpi"><div class="l">Identity</div><div class="v" style="font-size:16px">'+esc(id.auth_method||'—')+'</div></div>';
   document.getElementById('domains').innerHTML=(d.domains||[]).map(function(x){
     var stcls=x.status, stlbl={linked:'LINKED',unlinked:'NOT LINKED',auth_required:'AUTH REQUIRED'}[x.status]||x.status.toUpperCase();
-    var body = x.status==='linked'
-      ? '<div class="count">'+(x.count||0)+'</div><div class="body">item(s) in this account.</div>'+(x.source?'<div class="src">source: '+esc(x.source)+'</div>':'')
-      : '<div class="body">'+esc(x.detail||'')+'</div>';
+    var body;
+    if(x.status==='linked'){
+      var rows=(x.items||[]).slice(0,5).map(function(it){
+        if(it.balance!==undefined){ return '<div class="metricrow"><span>'+esc(it.name||it.accountId)+'</span><b>'+esc(it.currency||'')+' '+esc(it.balance)+'</b></div>'; }
+        if(it.maskedPan!==undefined){ return '<div class="metricrow"><span>'+esc(it.scheme||'')+' '+esc(it.tier||'')+'</span><b>'+esc(it.maskedPan)+' · '+esc(it.status||'')+'</b></div>'; }
+        var k=Object.keys(it).slice(0,2).map(function(kk){return esc(kk)+': '+esc(typeof it[kk]==='object'?JSON.stringify(it[kk]).slice(0,40):it[kk]);}).join(' · ');
+        return '<div class="metricrow"><span>'+k+'</span></div>';
+      }).join('');
+      body='<div class="count">'+(x.count||0)+'</div>'+rows+(x.source?'<div class="src">source: '+esc(x.source)+'</div>':'');
+    } else {
+      body='<div class="body">'+esc(x.detail||'')+'</div>';
+    }
     return '<div class="dcard"><div class="hd"><div class="t"><span>'+x.icon+'</span>'+esc(x.label)+'</div><span class="st '+stcls+'">'+stlbl+'</span></div>'+body+'</div>';
   }).join('');
   var p=d.payments||{};
   document.getElementById('payNote').textContent = p.enabled ? 'Payments enabled.' : (p.reason||'Payments require authorization.');
   document.getElementById('foot').textContent='KoreNet Private Wealth · Quantum Sovereign · '+ (d.generated||'');
+  try{
+    var tr=await fetch('/api/wealth/transactions?count=15',{credentials:'same-origin'}); var tj=await tr.json();
+    var el=document.getElementById('txlist');
+    if(tj.status==='linked' && (tj.entries||[]).length){
+      el.innerHTML=tj.entries.map(function(e){return '<div class="metricrow"><span>'+esc(e.at?e.at.slice(0,16).replace('T',' '):'')+' · '+esc(e.accountId||'')+' · '+esc(e.description||e.type||'')+'</span><b>'+esc(e.currency||'')+' '+esc(e.amount||'')+'</b></div>';}).join('');
+    } else if(tj.status==='linked'){ el.textContent='No ledger entries yet.'; }
+    else { el.textContent=tj.detail||'Ledger not linked.'; }
+  }catch(e){ document.getElementById('txlist').textContent='Ledger unavailable.'; }
 }
 load(); setInterval(load, 30000);
 </script>
