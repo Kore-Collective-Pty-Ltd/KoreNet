@@ -53,7 +53,7 @@ import os
 import secrets
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from typing import Any, Dict, Optional
 from urllib.parse import urlencode, urlparse
@@ -533,6 +533,27 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
     app.config.setdefault("SESSION_COOKIE_SECURE", True)  # requires HTTPS
 
+    # Durable session lifetime. Without an explicit PERMANENT_SESSION_LIFETIME
+    # (and session.permanent=True on login) Flask emits a non-permanent
+    # browser-session cookie with no Max-Age/Expires. Behind the HTTPS ingress
+    # and multi-replica LB that cookie is frequently dropped/not renewed, which
+    # surfaced as M365/bank OAuth logins "expiring instantly" (user is bounced
+    # straight back to /auth/login after a successful callback). Marking the
+    # session permanent with a bounded, per-request-refreshed lifetime makes the
+    # cookie durable and gives it a real, non-zero expiry.
+    try:
+        _session_hours = int(os.environ.get("AUTH_SESSION_LIFETIME_HOURS", "8"))
+    except ValueError:
+        _session_hours = 8
+    if _session_hours <= 0:
+        _session_hours = 8
+    app.config.setdefault(
+        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
+    )
+    # Slide the expiry forward on every authenticated request so active users
+    # are not logged out mid-session.
+    app.config["SESSION_REFRESH_EACH_REQUEST"] = True
+
     # ── Helper: is path public? ───────────────────────────────────────────────
     def _is_public_path(path: str) -> bool:
         for prefix in bypass_prefixes:
@@ -617,6 +638,10 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 redirect_uri=callback_url,
                 prompt="select_account",
             )
+            # Persist the OAuth state cookie through the round-trip to
+            # login.microsoftonline.com; a non-permanent cookie here is the
+            # classic cause of "State mismatch"/"OAuth session expired".
+            session.permanent = True
             session["auth_code_flow"] = flow
             return redirect(flow["auth_uri"])
         except Exception as exc:
@@ -684,6 +709,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             )
 
         identity = _m365_identity(id_token_claims)
+        session.permanent = True
         session["user"] = identity
         session.pop("auth_state", None)
 
@@ -732,6 +758,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         if identity is None:
             return jsonify({"ok": False, "error": "Invalid or expired token"}), 401
 
+        session.permanent = True
         session["user"] = identity
         next_url = body.get("next", "/")
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
@@ -764,6 +791,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         if identity is None:
             return redirect(f"/auth/login?next={next_url}&error=Invalid+token")
 
+        session.permanent = True
         session["user"] = identity
         log.info(
             "Portal handoff OK — %s [%s]",
