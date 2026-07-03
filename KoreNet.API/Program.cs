@@ -566,16 +566,25 @@ builder.Services.AddHttpClient("esim-smdp");
 builder.Services.AddHttpClient("esim-voice");
 builder.Services.AddHttpClient("esim-data");
 builder.Services.AddHttpClient("esim-vpn");
-// eSIM module services — profile management, connectivity, device auth, satellite video
+// eSIM module services — profile management, connectivity, device auth, satellite video, fleet, passport, AR
 builder.Services.AddScoped<KoreNet.API.Services.eSIMService>();
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IeSIMService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IConnectivityService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IDeviceAuthService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.ISatelliteVideoService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IeSIMFleetService, KoreNet.API.Services.eSIMFleetService>();
+builder.Services.AddSingleton<KoreNet.API.Services.Interfaces.ISovereignPassportService, KoreNet.API.Services.SovereignPassportService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IArService, KoreNet.API.Services.ArService>();
 // Voice, Data, VPN services
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IVoiceService, KoreNet.API.Services.VoiceService>();
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IDataService, KoreNet.API.Services.DataService>();
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IVPNService, KoreNet.API.Services.VPNService>();
+// IoT device management, billing, event publisher
+builder.Services.AddHttpClient("esim-iot");
+builder.Services.AddHttpClient("esim-billing");
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IIoTDeviceService, KoreNet.API.Services.IoTDeviceService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IBillingService, KoreNet.API.Services.BillingService>();
+builder.Services.AddSingleton<KoreNet.API.Services.Interfaces.IeSIMEventPublisher, KoreNet.API.Services.eSIMEventPublisher>();
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
