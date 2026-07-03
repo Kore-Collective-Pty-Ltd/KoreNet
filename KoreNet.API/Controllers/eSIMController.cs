@@ -226,6 +226,47 @@ public sealed class eSIMController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// SANDBOX-ONLY self-service demo: issues a test eSIM end-to-end
+    /// (download → enable → connectivity) with NO auth and NO carrier account.
+    /// Returns 404 unless ESIM_SANDBOX_MODE=true. Test profiles carry NO real
+    /// connectivity and are clearly labelled ("sandbox":true).
+    /// </summary>
+    [HttpPost("sandbox/provision")]
+    [AllowAnonymous]
+    public async Task<IActionResult> SandboxProvision([FromBody] SandboxProvisionRequest? req, CancellationToken ct)
+    {
+        var sandbox = string.Equals(Environment.GetEnvironmentVariable("ESIM_SANDBOX_MODE"),
+            "true", StringComparison.OrdinalIgnoreCase);
+        if (!sandbox)
+            return NotFound(new { error = "SANDBOX_DISABLED", message = "eSIM sandbox mode is not enabled on this deployment." });
+
+        var eid = string.IsNullOrWhiteSpace(req?.Eid)
+            ? "89049" + Guid.NewGuid().ToString("N")[..27].ToUpperInvariant()
+            : req!.Eid!;
+        var activationCode = req?.ActivationCode ?? "SANDBOX-DEMO";
+
+        var download = await _esim.DownloadProfileAsync(eid, activationCode, ct);
+        if (!download.Success || string.IsNullOrEmpty(download.ICCID))
+            return StatusCode(502, new { error = "SANDBOX_DOWNLOAD_FAILED", detail = download.ErrorMessage });
+
+        await _esim.EnableProfileAsync(eid, download.ICCID, ct);
+        var profiles = await _esim.GetProfilesAsync(eid, ct);
+        var connectivity = await _esim.GetConnectivityStatusAsync(eid, ct);
+
+        return Ok(new
+        {
+            sandbox = true,
+            note = "TEST eSIM — no real connectivity. For a live eSIM, procure a carrier/aggregator SM-DP+ account and unset ESIM_SANDBOX_MODE.",
+            eid,
+            iccid = download.ICCID,
+            lpaActivationCode = $"LPA:1$sandbox.smdp.korenet.cloud${download.ICCID}",
+            profiles,
+            connectivity,
+            issuedAt = DateTime.UtcNow
+        });
+    }
+
     // ── Fleet Management ──────────────────────────────────────────────────────
 
     /// <summary>List eSIM status for all 43 fleet agents.</summary>
@@ -370,4 +411,5 @@ public record StartStreamRequest([Required] string EID, [Required] GeoLocation L
 public record InitiateCallRequest([Required] string InitiatorEID, [Required] string ResponderEID);
 public record StartArSessionRequest([Required] string AgentSlug, [Required] string VideoStreamId, ArDeviceType DeviceType);
 public record AddOverlayRequest([Required] string OverlayType, [Required] Dictionary<string, string> Fields, GeoLocation? AnchorLocation);
+public record SandboxProvisionRequest(string? Eid, string? ActivationCode, string? KoreID);
 
