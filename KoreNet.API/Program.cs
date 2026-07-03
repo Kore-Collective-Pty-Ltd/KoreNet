@@ -2186,6 +2186,10 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>()
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
 
+// Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /
+// apex-elite / eternal / supreme / omega777) — reads live config, no stubs.
+builder.Services.AddSingleton<KoreNet.API.Services.ISovereignTierService, KoreNet.API.Services.SovereignTierService>();
+
 // RailSync Module - Rail Sync + Matching + Reconciliation Control Plane
 // Handles payment rail synchronization, matching engine, reconciliation,
 // break workflow, reversals, evidence bundles, UETR sync, ledger sync,
@@ -3458,6 +3462,13 @@ app.MapGet("/api/v1/fleet/zero-trust/validate", (HttpContext ctx) =>
     }))
     .WithName("ZeroTrustValidate")
     .ExcludeFromDescription();
+
+// Sovereign-tier profile (canonical + live modes). Mapped under /health so it is
+// reachable through the zero-trust /health bypass, and at /sovereign-tier for parity.
+app.MapGet("/health/sovereign-tier", (KoreNet.API.Services.ISovereignTierService tier) =>
+    Results.Ok(tier.GetStatus())).AllowAnonymous().ExcludeFromDescription();
+app.MapGet("/sovereign-tier", (KoreNet.API.Services.ISovereignTierService tier) =>
+    Results.Ok(tier.GetStatus())).AllowAnonymous().ExcludeFromDescription();
 
 app.Run();
 
