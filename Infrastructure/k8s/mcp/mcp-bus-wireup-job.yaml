@@ -70,7 +70,7 @@ spec:
               "korenet-lick-events": ["control-plane","mcp-korenet","lick-consumer","audit-consumer"],
               "korenet-gbcc-events": ["control-plane","mcp-koreoracle","mcp-korenet","gbcc-consumer","mcp-graph-gbcc","ops-integration"],
               "korenet-kors-events": ["control-plane","mcp-korenet","kors-consumer","compliance-consumer"],
-              "korenet-teams-events": ["control-plane","mcp-graph-outbound","mcp-eventbus","teams-dispatcher"],
+              "korenet-teams-events": ["control-plane","mcp-graph-outbound","mcp-eventbus","teams-dispatcher","teams-integration"],
               "quest-campaign-events": ["control-plane","mcp-korenet","quest-consumer","ops-integration"],
               "quest-decision-log": ["control-plane","mcp-korenet","quest-archiver"],
               "korenet-payment-errors": ["ops-integration","control-plane","mcp-korenet","error-archiver","alert-dispatcher"],
