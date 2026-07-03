@@ -81,6 +81,7 @@
     <span class="badge" id="tierBadge">QUANTUM SOVEREIGN · APEX ELITE</span>
     <span class="dot" id="liveDot"></span>
     <span id="liveTxt">live</span>
+    <span id="authBox" style="margin-left:14px;font-size:13px"></span>
   </div>
 </header>
 
@@ -147,6 +148,19 @@ async function loadTier(){
   try{ const t = await api('/sovereign-tier');
     $('#tierBadge').textContent = (t.tierId||'quantum-master-sovereign').replace(/-/g,' ').toUpperCase() + (t.allTiersActive?' · ALL TIERS':'');
   }catch(e){}
+}
+
+async function loadAuth(){
+  const el = $('#authBox'); if(!el) return;
+  try{
+    const r = await fetch('/auth/me',{credentials:'same-origin'});
+    const a = await r.json();
+    if(a.authenticated){
+      el.innerHTML = `<span style="color:#8fe">${(a.name||a.email||'signed in')}</span> · <a href="/auth/logout" style="color:#c9c">sign out</a>`;
+    } else {
+      el.innerHTML = `<a href="/auth/login" style="color:#7cf;text-decoration:none;border:1px solid #345;padding:4px 10px;border-radius:6px">Sign in with Microsoft</a>`;
+    }
+  }catch(e){ el.innerHTML=''; }
 }
 
 async function loadOverview(){
@@ -255,6 +269,7 @@ async function refresh(){
   $('#foot').innerHTML = 'ONE.KoreNet · Quantum Sovereign · updated ' + new Date().toLocaleTimeString();
 }
 loadTier();
+loadAuth();
 refresh();
 setInterval(refresh, 15000);
 </script>
