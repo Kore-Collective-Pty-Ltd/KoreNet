@@ -68,15 +68,15 @@ if (-not $Confirm) {
 $typed = Read-Host "`nType the EXACT confirmation phrase to proceed"
 if ($typed -cne $phrase) { Fail "Confirmation phrase mismatch. Nothing submitted." }
 
-# ---- SUBMIT: MCP tools/call -> runbooks.execute (executor enforces its OWN gates) ----
-Write-Host "`n[Submit] Calling runbooks.execute on the gated executor..." -ForegroundColor Cyan
+# ---- SUBMIT: MCP tools/call -> runbooks_execute (executor enforces its OWN gates) ----
+Write-Host "`n[Submit] Calling runbooks_execute on the gated executor..." -ForegroundColor Cyan
 $execBearer = az keyvault secret show --vault-name $Vault --name $env:EXECUTOR_BEARER_SECRET_NAME --query value -o tsv
 if (-not $execBearer) { Fail "Could not load executor bearer from Key Vault '$Vault'." }
 
 $rpc = @{
   jsonrpc = "2.0"; id = 1; method = "tools/call"
   params = @{
-    name = "runbooks.execute"
+    name = "runbooks_execute"
     arguments = @{
       runbookId          = $RunbookId
       correlationId      = $CorrelationId

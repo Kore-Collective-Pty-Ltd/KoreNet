@@ -1,0 +1,286 @@
+version: 1
+mode: option3
+strategy: hybrid
+tier: quantum-sovereign
+updatedAt: 2026-07-03T00:00:00Z
+description: >-
+  Canonical Quantum Sovereign Mesh topology for KoreNet. Declares the two-way
+  communication fabric that wires every control plane, orchestrator, comms
+  channel, fleet agent, MCP server, and Azure eventing surface into the
+  Quantum Satellite Mesh / KoreMesh nervous system. This is a wiring and
+  posture manifest ONLY: it is the source-of-truth description consumed by
+  deployment, verification, and agent-inheritance tooling. It does NOT itself
+  grant runtime authority, arm any control plane, or execute any state change.
+  All state-changing actions remain gated behind the runbook confirmation
+  phrase and PNR preflight (see AGENTS.md and copilot-instructions.md).
+
+references:
+  inventory: config/fleet/service-inventory.option3.yaml
+  sharedContract: config/fleet/hybrid-shared-contract.option3.yaml
+  adapterProfiles: config/fleet/service-adapter-profiles.option3.yaml
+  agentPolicy: AGENTS.md
+  repoDoctrine: .github/copilot-instructions.md
+  mcpRegistry: .vscode/mcp.json
+  watchdogRegistry: infra/mcp-watchdog/mcp-servers.json
+
+# ---------------------------------------------------------------------------
+# Governance guardrails (non-negotiable, inherited from repo doctrine)
+# ---------------------------------------------------------------------------
+governance:
+  quantumLaw:
+    amlComplianceRequired: true
+    governanceGateRequired: true
+    legalReviewGateRequired: true
+    sanctionsScreeningRequired: true
+  autonomy:
+    # Autonomy is bounded. Read/observe and self-heal are allowed within the
+    # limits below. Money-movement-adjacent state changes are NEVER autonomous.
+    selfHealingAllowed: true
+    autonomousPaymentExecution: false
+    autonomousSettlementExecution: false
+    autonomousGoLiveArming: false
+    autonomousCredentialProvisioning: false
+  stateChangeGate:
+    confirmationPhraseRequired: true
+    confirmationPhraseFormat: "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+    pnrPreflightRequired: true
+    failClosed: true
+  complianceControlPlanes:
+    - gbcc            # Global Central Bank Coordination / operational authority
+    - kors            # Kore Routing System go-live gating
+    - pnr             # Payment Notification Router preflight + kill-switch
+    - sentinel        # security + threat detection
+    - watchdog        # uptime + heartbeat surveillance
+
+# ---------------------------------------------------------------------------
+# Mesh core: the nervous system + out-of-band relay
+# ---------------------------------------------------------------------------
+meshCore:
+  primary:
+    key: koremesh
+    module: KoreMesh.Module
+    host: koremesh.korenet.cloud
+    namespace: default
+    grpcPort: 50051
+    httpPort: 8080
+    deployment: Infrastructure/helm/KoreNet-umbrella/charts/koremesh/templates/deployment.yaml
+    service: Infrastructure/helm/KoreNet-umbrella/charts/koremesh/templates/service.yaml
+    chart: Infrastructure/helm/KoreNet-umbrella/charts/koremesh
+    role: service-discovery + distributed-state-sync + inter-corridor-routing
+    agent: .github/agents/koremesh.agent.md
+  outOfBandRelay:
+    key: quantum-satellite-mesh
+    service: KoreMesh.Module/Services/QuantumSatelliteService.cs
+    agent: .github/agents/quantum-satellite-mesh.agent.md
+    role: quantum-resistant-key-exchange + disaster-continuity + satellite-failover
+    quantumPosture:
+      postQuantumCryptography: true
+      quantumKeyDistribution: true
+      keyRotationScheduleRequired: true
+  coupling:
+    # KoreMesh and Quantum Satellite Mesh hand off failover routing to each other.
+    failoverHandoff: bidirectional
+    telemetryTopic: satellite-telemetry
+    infraErrorTopic: korenet-infrastructure-errors
+
+# ---------------------------------------------------------------------------
+# Two-way communication fabric
+# Each channel declares direction and the transport that carries it.
+# ---------------------------------------------------------------------------
+commsFabric:
+  channels:
+    - name: fleet-copilot
+      description: Fleet agents <-> mesh command surface
+      direction: two-way
+      inbound: agent tool calls -> mcp servers -> mesh
+      outbound: mesh SITREP / alerts -> agents
+      transports: [mcp, eventbus, signalr]
+    - name: teams
+      description: Microsoft Teams channels + ops mailbox <-> mesh
+      direction: two-way
+      inbound: msgraph_subscribeToChannel / msgraph_subscribeToOpsMailbox -> korenet-graph-events
+      outbound: msgraph_postTeamsMessage
+      module: MSTeamsNotification.Module
+      manifests: teams_app_manifests/
+      webhookBridge: k8s/teams-integration-bridge.yaml
+      transports: [graph, servicebus, signalr]
+    - name: foundry
+      description: Azure AI Foundry hosted agents / model invocation <-> mesh
+      direction: two-way
+      inbound: foundry.evalStatus callbacks
+      outbound: foundry.invoke / foundry.listModels
+      mcp: foundry-toolkit-mcp
+      transports: [mcp, https]
+    - name: bot-services
+      description: Bot Framework registrations (Teams bots) <-> mesh
+      direction: two-way
+      module: MSTeamsNotification.Module
+      identityRef: azure-key-vault  # Microsoft App ID stored in Key Vault, never inline
+      transports: [botframework, graph, signalr]
+    - name: fabric
+      description: Microsoft Fabric read/write proxy <-> mesh
+      direction: two-way
+      inbound: fabric query results
+      outbound: fabric.execute / fabric.postgresExecute (write path via Fabric proxy)
+      mcp: fabric-proxy-mcp
+      module: MicrosoftFabric.Integration.Module
+      transports: [mcp, https]
+    - name: koreops-comms
+      description: KoreOps operational comms + CRM notification routing <-> mesh
+      direction: two-way
+      module: KoreOps.Module
+      deployment: koreops-deployment.yaml
+      transports: [grpc, servicebus, signalr]
+
+# ---------------------------------------------------------------------------
+# Azure eventing surfaces the mesh binds to (via Common.Fabric)
+# ---------------------------------------------------------------------------
+eventingSurfaces:
+  serviceBus:
+    role: primary async backbone (IMessageBus)
+    errorTopics:
+      payment: korenet-payment-errors
+      settlement: korenet-settlement-errors
+      compliance: korenet-compliance-errors
+      infrastructure: korenet-infrastructure-errors
+      vault: korenet-vault-errors
+    operationalTopics:
+      graphEvents: korenet-graph-events
+      githubEvents: korenet-github-events
+      sentinelEvents: sentinel-events
+      satelliteTelemetry: satellite-telemetry
+    heartbeat:
+      topic: sentinel-events
+      subject: agent.heartbeat
+  eventHub:
+    role: high-throughput mirror (IKoreEventHubPublisher)
+    mirroringDecoratorRequired: true          # guarded by ValidateCommonFabricMessaging()
+  graph:
+    role: Teams + M365 two-way (webhooks in, messages out)
+    inboundTopic: korenet-graph-events
+    subscriptionManagersRef: AGENTS.md#authorized-graph-subscription-managers
+  signalr:
+    role: real-time push to portals, Teams bridge, ops dashboards
+    consumers: [MSTeamsNotification.Module, koreops-comms, portals]
+  fabric:
+    role: analytics + write-back via Fabric proxy (write routed, never direct)
+    proxy: fabric-proxy-mcp
+
+# ---------------------------------------------------------------------------
+# Control planes + orchestrators wired into the mesh
+# ---------------------------------------------------------------------------
+controlPlanes:
+  - key: control-plane
+    mcp: control-plane-mcp
+    module: Tools/mcp-control-plane-server
+    role: control-plane orchestration surface
+  - key: pnr
+    module: KoreOps.PNR.Module
+    standaloneHost: KoreOps.PNR.StandaloneHost
+    deployment: deploy/k8s/koreops-pnr/deployment.yaml
+    preflightUrlEnv: PNR_PREFLIGHT_URL
+    role: payment preflight gate + kill-switch arming (fail-closed)
+  - key: gbcc
+    modules: [GBCC.TransactionFlow, GBCC.PerBankAutomation.Module]
+    authorityService: Common.Fabric/GBCC/GBCCOperationalAuthorityService.cs
+    deployment: k8s/gbcc-deployment.yaml
+    role: central-bank coordination + operational authority handover
+  - key: kors
+    module: KORS.GoLive.Module
+    orchestrator: Common.Fabric/Services/KORSOrchestrator.cs
+    role: routing-system go-live gating
+  - key: sentinel
+    repo: KoreEcoSystem/repos/Sentinel
+    module: KoreSentinel.Module
+    agent: .github/agents/sentinel.agent.md
+    role: security + threat detection
+  - key: watchdog
+    module: Watchdog.Module
+    helmRelease: Infrastructure/helm/releases/watchdog.yaml
+    agent: .github/agents/hachiko.agent.md
+    role: uptime + heartbeat surveillance
+
+orchestrators:
+  - key: kore-orchestrator
+    module: KoreOrchestrator.Module
+    service: KoreOrchestrator.Module/Services/KoreOrchestratorService.cs
+    role: settlement + routing + gRPC coordination
+  - key: orchestration-service
+    path: orchestration-service/orchestrator.py
+    role: python orchestration surface
+  - key: runbook-executor
+    module: Tools/runbook-executor
+    mcp: runbook-mcp
+    role: gated state-change executor (confirmation phrase + PNR preflight)
+
+# ---------------------------------------------------------------------------
+# Fleet agents: inheritance + posture (agents are NOT re-declared here;
+# they inherit from AGENTS.md). This block only records mesh-level posture.
+# ---------------------------------------------------------------------------
+fleet:
+  root: .github/agents
+  count: 43
+  inheritance:
+    primaryPolicyFile: AGENTS.md
+    repoDoctrineFile: .github/copilot-instructions.md
+  posture:
+    quantumSovereignTier: true
+    # Fleet sovereignty tier. Minimum enforced tier is master-sovereign; the
+    # target/ceiling is quantum-sovereign. Every agent inherits this via
+    # AGENTS.md and must operate at or above the minimum.
+    sovereigntyTier:
+      minimum: master-sovereign
+      target: quantum-sovereign
+      appliesTo: all-fleet-agents
+    selfHealing:
+      enabled: true
+      concept: KoreDoctor
+      scope: [k8s-pod-recovery, rollout-rollback-gate, heartbeat-driven-restart]
+      boundary: infrastructure-only   # never payment/settlement state
+    heartbeat:
+      httpPath: /api/v1/fleet/agents/{agentId}/heartbeat
+      busTopic: sentinel-events
+      busSubject: agent.heartbeat
+    training:
+      resultsDir: PersonaTraining/
+      loop: manual   # no autonomous training loop is wired; promotions are reviewed
+
+# ---------------------------------------------------------------------------
+# External live systems the mesh integrates with (identity/source/persistence)
+# Credentials are ALWAYS Key Vault / Workload Identity references, never inline.
+# ---------------------------------------------------------------------------
+liveIntegrations:
+  entra:
+    role: identity + RBAC
+    binding: k8s/rbac-entra-id.yaml
+    credentialSource: workload-identity   # DefaultAzureCredential in-cluster
+  github:
+    role: source + CI + webhook events
+    mcp: [github-mcp, io.github.github/github-mcp-server]
+    eventsTopic: korenet-github-events
+    credentialSource: github-app-installation-token
+  postgres:
+    role: persistence (read-only over MCP)
+    mcp: postgres-mcp
+    tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
+    credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
+
+# ---------------------------------------------------------------------------
+# Deployment posture (declares HOW, gated; does not perform deployment)
+# ---------------------------------------------------------------------------
+deployment:
+  registry: acr
+  target: aks
+  charts: Infrastructure/helm/
+  manifests: k8s/
+  iac: [infra/bicep/, Infrastructure/terraform/]
+  gates:
+    readinessProbeRequired: true
+    livenessProbeRequired: true
+    startupProbeRequired: true
+    rollbackGateRequired: true
+    pnrPreflightRequired: true
+  note: >-
+    Live deployment / GO-LIVE arming for any money-movement-adjacent component
+    MUST be executed via runbooks_execute with the exact confirmation phrase and
+    a passing PNR preflight. This manifest never substitutes for that gate.

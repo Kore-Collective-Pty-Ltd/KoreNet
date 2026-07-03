@@ -30,7 +30,7 @@ Complete every one of these. If any is unmet → **do not arm**.
 | 3 | **PNR Armed** — preflight returns `state=Armed` AND `killSwitchArmed=false` at execution time | machine-checkable |
 | 4 | **Quorum APPROVE** — sovereign signer + GBCC chair + Sentinel witness + Scribe, all LICK-signed | human |
 | 5 | **executeMode flip** — a human sets `executeMode=true` in the controlled execution context (out-of-band) | human |
-| 6 | **Confirmation phrase** — a human supplies the exact phrase to `runbooks.execute` | human |
+| 6 | **Confirmation phrase** — a human supplies the exact phrase to `runbooks_execute` | human |
 
 When **all** are satisfied, the human supplies the confirmation phrase to the gated runbook executor, which runs its **own** PNR preflight + fail-closed checks and only then arms. Every step emits an EventBus event (`correlationId` + `causationId`); the Scribe anchors the decision on KoreChain. A **kill-switch / disarm** action (Sovereign signer or GBCC chair) remains one human step away at all times.
 

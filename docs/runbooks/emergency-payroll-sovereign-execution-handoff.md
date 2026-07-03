@@ -114,7 +114,7 @@ POST /api/v1/sovereign/emergency-payroll/RB-EMERGENCY-PAYROLL-SOV-001/bank-chann
 > runtime; secret names only.
 
 ```text
-runbooks.execute({
+runbooks_execute({
   runbookId: "RB-EMERGENCY-PAYROLL-SOV-001",
   parameters: {
     scheduleRef: "<approved emergency payroll roster ref>",

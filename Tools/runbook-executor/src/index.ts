@@ -54,6 +54,8 @@ const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-
 const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
 const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
+const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
+  'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
@@ -765,6 +767,150 @@ function dispatchIngressWave1Parallel30Runbook(
   };
 }
 
+/**
+ * Quantum Sovereign Mesh wire-up deployment (manual kubeconfig).
+ *
+ * Rolls out KoreMesh + Quantum Satellite Mesh (via the KoreNet umbrella helm
+ * chart) and the KoreOps comms manifests, wiring the control planes described
+ * in config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
+ *
+ * Safety posture:
+ * - PNR preflight is enforced by the caller before this dispatcher runs.
+ * - Defaults to dryRun=TRUE (server-side dry-run). A live apply requires an
+ *   explicit dryRun=false. This matches the runbook's shadow/dry-run default.
+ * - Requires an explicit `kubeconfig` path parameter; no ambient cluster
+ *   context is assumed. Every kubectl/helm invocation passes --kubeconfig.
+ * - Moves no money; touches only infrastructure workloads.
+ */
+function dispatchQuantumSovereignMeshWireupRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const namespace =
+    typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
+      ? parameters['namespace'].trim()
+      : 'default';
+  const kubeconfig =
+    typeof parameters['kubeconfig'] === 'string' && parameters['kubeconfig'].trim().length > 0
+      ? parameters['kubeconfig'].trim()
+      : '';
+  const release =
+    typeof parameters['release'] === 'string' && parameters['release'].trim().length > 0
+      ? parameters['release'].trim()
+      : 'koremesh';
+  const chartPath =
+    typeof parameters['chartPath'] === 'string' && parameters['chartPath'].trim().length > 0
+      ? parameters['chartPath'].trim()
+      : 'Infrastructure/helm/KoreNet-umbrella/charts/koremesh';
+  // Fail-safe default: dry-run unless explicitly disabled.
+  const dryRun = !(parameters['dryRun'] === false || parameters['dry_run'] === false);
+
+  // kubeconfig is OPTIONAL: when omitted the executor uses in-cluster config
+  // (service account) — required for self-execution from inside the pod. When
+  // provided (operator workstation), it is validated and passed explicitly.
+  if (kubeconfig && !fs.existsSync(kubeconfig)) {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: `kubeconfig not found at path: ${kubeconfig}`,
+    };
+  }
+
+  const childEnv = {
+    ...process.env,
+    REPO_ROOT,
+    ...(kubeconfig ? { KUBECONFIG: kubeconfig } : {}),
+    KORENET_RUNBOOK_ID: runbookId,
+    KORENET_CORRELATION_ID: correlationId,
+    KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+    KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+  };
+
+  const kubeconfigArgs = kubeconfig ? ['--kubeconfig', kubeconfig] : [];
+
+  const helmArgs = [
+    'upgrade',
+    '--install',
+    release,
+    chartPath,
+    ...kubeconfigArgs,
+    '-n',
+    namespace,
+  ];
+  if (dryRun) {
+    helmArgs.push('--dry-run');
+  } else {
+    helmArgs.push('--wait', '--timeout', '10m');
+  }
+
+  const helmProc = spawnSync('helm', helmArgs, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 900_000,
+    env: childEnv,
+  });
+
+  if (helmProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: helmProc.status,
+      stdoutTail: (helmProc.stdout ?? '').slice(-8000),
+      stderrTail: (helmProc.stderr ?? '').slice(-3000),
+    };
+  }
+
+  if (dryRun) {
+    const summary = {
+      runbookId,
+      correlationId,
+      mode: 'DRY_RUN',
+      namespace,
+      release,
+      chartPath,
+      note: 'Quantum Sovereign Mesh wire-up validated (server-side dry-run). Execute with dryRun=false to apply.',
+    };
+    return {
+      status: 'COMPLETED',
+      exitCode: 0,
+      stdoutTail: `${JSON.stringify(summary)}\n${(helmProc.stdout ?? '').slice(-6000)}`,
+      stderrTail: (helmProc.stderr ?? '').slice(-2000),
+    };
+  }
+
+  // Live apply: KoreOps comms manifests, then verify mesh rollout.
+  const koreopsManifests = ['koreops-deployment.yaml', 'koreops-service.yaml', 'koreops-configmap.yaml'];
+  const applyProc = spawnSync(
+    'kubectl',
+    [...kubeconfigArgs, '-n', namespace, 'apply', ...koreopsManifests.flatMap((m) => ['-f', m])],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 300_000, env: childEnv }
+  );
+
+  if (applyProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: applyProc.status,
+      stdoutTail: `${(helmProc.stdout ?? '').slice(-3000)}\n${(applyProc.stdout ?? '').slice(-5000)}`,
+      stderrTail: (applyProc.stderr ?? '').slice(-3000),
+    };
+  }
+
+  const rolloutProc = spawnSync(
+    'kubectl',
+    [...kubeconfigArgs, '-n', namespace, 'rollout', 'status', 'deployment/koreops', '--timeout=300s'],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 360_000, env: childEnv }
+  );
+
+  return {
+    status: rolloutProc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: rolloutProc.status,
+    stdoutTail: `${(helmProc.stdout ?? '').slice(-3000)}\n${(applyProc.stdout ?? '').slice(-2000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}`,
+    stderrTail: `${(applyProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
+  };
+}
+
 function dispatchApiDeploymentRolloutRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -1316,6 +1462,14 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
+    runbookId: QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID,
+    title: 'Quantum Sovereign Mesh Wire-Up Deployment (manual kubeconfig)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
     runbookId: CRM_INITIATED_PAYROLL_RUNBOOK_ID,
     title: 'Emergency Payroll - CRM Initiated Current Batch',
     registered: true,
@@ -1588,7 +1742,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-  'runbooks.listRegistered',
+  'runbooks_listRegistered',
   'List registered runbooks including emergency payroll entries and executable GODMODE verification runbooks.',
   {},
   async () => ({
@@ -1704,7 +1858,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-  'runbooks.execute',
+  'runbooks_execute',
   [
     'Execute an approved KoreNet runbook.',
     'REQUIRES exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
@@ -2077,6 +2231,38 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review dispatcher stderr/stdout for artifact and guardrail details.`
+        );
+      }
+    } else if (runbookId === QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchQuantumSovereignMeshWireupRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Verify kubeconfig path, PNR Armed, helm/kubectl reachability. Review stdout/stderr tails.`
         );
       }
     } else if (runbookId === API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID) {

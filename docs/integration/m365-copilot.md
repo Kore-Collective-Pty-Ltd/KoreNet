@@ -103,7 +103,7 @@ az identity federated-credential create \
 ## Security Notes
 
 - All read endpoints are authenticated via Entra ID bearer tokens.
-- `runbooks.execute` requires both Entra auth AND the exact confirmation phrase.
+- `runbooks_execute` requires both Entra auth AND the exact confirmation phrase.
 - No PII or secrets are exposed via the OpenAPI endpoints.
 - Rate limiting should be applied at APIM layer for all public-facing endpoints.
 - Audit logs flow to Azure Monitor + Service Bus.

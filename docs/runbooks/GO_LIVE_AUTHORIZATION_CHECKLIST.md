@@ -14,7 +14,7 @@
 ---
 
 ## Why this document exists
-Arming the sovereign stack enables live-fire toggles (`killSwitch`, `atomicSettlement`, `autoFailover`, `cardAuthorisation`, `tradingExecution`, `meshRouting`) and live `runbooks.execute`. That moves real money, makes settlement final, and arms the kill-switch — **irreversible in effect**. No agent and no single person may self-authorize it. This checklist makes the required human gate explicit and auditable.
+Arming the sovereign stack enables live-fire toggles (`killSwitch`, `atomicSettlement`, `autoFailover`, `cardAuthorisation`, `tradingExecution`, `meshRouting`) and live `runbooks_execute`. That moves real money, makes settlement final, and arms the kill-switch — **irreversible in effect**. No agent and no single person may self-authorize it. This checklist makes the required human gate explicit and auditable.
 
 ---
 
@@ -55,7 +55,7 @@ Arming requires the full sovereign quorum. Each signs with their LICK signature 
 2. Operator re-confirms the PNR gate is `Armed` and `killSwitchArmed=false` immediately before execution.
 3. Operator supplies the exact confirmation phrase to the **gated runbook executor**:
    `CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-FULL-STACK-V1`
-4. The runbook executor (`runbooks.execute`) performs its own PNR preflight and fail-closed checks; it refuses if any gate is not satisfied.
+4. The runbook executor (`runbooks_execute`) performs its own PNR preflight and fail-closed checks; it refuses if any gate is not satisfied.
 5. Every action emits an EventBus event with `correlationId` + `causationId`; the Scribe anchors the decision (KoreChain).
 6. If anything deviates → **trigger kill-switch / rollback immediately** and escalate to quorum.
 

@@ -351,6 +351,7 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.project_office_router import router as project_office_router
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
+from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
 )
@@ -2491,6 +2492,10 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(bank_docs_internal_router)
+
+    # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
+    # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
+    app.include_router(fleet_heartbeat_router)
 
     # Read-only virtual card readiness & compliance verification (licensed issuers)
     app.include_router(
