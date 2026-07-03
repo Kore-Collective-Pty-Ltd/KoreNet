@@ -52,30 +52,44 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
             return;
         }
 
-        _client = new ServiceBusClient(_options.ConnectionString);
-        _processor = _client.CreateProcessor(_options.TopicName, _options.SubscriptionName, new ServiceBusProcessorOptions
-        {
-            AutoCompleteMessages = false,
-            MaxConcurrentCalls = Math.Max(1, _options.MaxConcurrentCalls),
-            PrefetchCount = Math.Max(0, _options.PrefetchCount),
-            ReceiveMode = ServiceBusReceiveMode.PeekLock
-        });
-
-        _processor.ProcessMessageAsync += OnMessageAsync;
-        _processor.ProcessErrorAsync += OnProcessorErrorAsync;
-
-        await _processor.StartProcessingAsync(stoppingToken);
-        _logger.LogInformation(
-            "ApprovalsConsumer started: topic={Topic}, subscription={Subscription}, maxConcurrent={MaxConcurrent}.",
-            _options.TopicName, _options.SubscriptionName, _options.MaxConcurrentCalls);
-
         try
         {
+            _client = new ServiceBusClient(_options.ConnectionString);
+            _processor = _client.CreateProcessor(_options.TopicName, _options.SubscriptionName, new ServiceBusProcessorOptions
+            {
+                AutoCompleteMessages = false,
+                MaxConcurrentCalls = Math.Max(1, _options.MaxConcurrentCalls),
+                PrefetchCount = Math.Max(0, _options.PrefetchCount),
+                ReceiveMode = ServiceBusReceiveMode.PeekLock
+            });
+
+            _processor.ProcessMessageAsync += OnMessageAsync;
+            _processor.ProcessErrorAsync += OnProcessorErrorAsync;
+
+            await _processor.StartProcessingAsync(stoppingToken);
+            _logger.LogInformation(
+                "ApprovalsConsumer started: topic={Topic}, subscription={Subscription}, maxConcurrent={MaxConcurrent}.",
+                _options.TopicName, _options.SubscriptionName, _options.MaxConcurrentCalls);
+
             await Task.Delay(Timeout.Infinite, stoppingToken);
         }
         catch (OperationCanceledException)
         {
             // graceful shutdown
+        }
+        catch (Exception ex)
+        {
+            // A background worker must never take down the host (which also serves the API).
+            // Log, route the error, and go dormant.
+            _logger.LogCritical(ex,
+                "ApprovalsConsumer failed to start; going dormant. Host stays up. Topic={Topic}, subscription={Subscription}.",
+                _options.TopicName, _options.SubscriptionName);
+            await PublishErrorAsync(
+                ErrorCodes.UnhandledException,
+                $"ApprovalsConsumer startup failed: {ex.Message}",
+                "approvals-consumer-startup",
+                ErrorSeverity.Critical,
+                CancellationToken.None);
         }
     }
 

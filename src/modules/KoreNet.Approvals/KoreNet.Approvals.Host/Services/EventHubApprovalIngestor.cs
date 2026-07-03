@@ -60,30 +60,54 @@ public sealed class EventHubApprovalIngestor : BackgroundService
         }
 
         var containerClient = new BlobContainerClient(_options.BlobConnectionString, _options.BlobContainerName);
-        await containerClient.CreateIfNotExistsAsync(cancellationToken: stoppingToken);
-
-        _processor = new EventProcessorClient(
-            containerClient,
-            _options.ConsumerGroup,
-            _options.ConnectionString,
-            _options.EventHubName);
-
-        _processor.ProcessEventAsync += OnEventAsync;
-        _processor.ProcessErrorAsync += OnErrorAsync;
-        _processor.PartitionInitializingAsync += OnPartitionInitializingAsync;
-
-        await _processor.StartProcessingAsync(stoppingToken);
-        _logger.LogInformation(
-            "EventHubApprovalIngestor started: hub={Hub}, consumerGroup={ConsumerGroup}, targetTopic={Topic}.",
-            _options.EventHubName, _options.ConsumerGroup, _options.TargetTopic);
 
         try
         {
+            try
+            {
+                await containerClient.CreateIfNotExistsAsync(cancellationToken: stoppingToken);
+            }
+            catch (Exception ex)
+            {
+                // The checkpoint container may be provisioned out-of-band or the credential may
+                // lack container-create rights. Log and continue — if blob access is truly broken,
+                // StartProcessingAsync below will surface it and we degrade to dormant.
+                _logger.LogWarning(ex,
+                    "Could not ensure checkpoint container '{Container}' exists; continuing (assuming out-of-band provisioning).",
+                    _options.BlobContainerName);
+            }
+
+            _processor = new EventProcessorClient(
+                containerClient,
+                _options.ConsumerGroup,
+                _options.ConnectionString,
+                _options.EventHubName);
+
+            _processor.ProcessEventAsync += OnEventAsync;
+            _processor.ProcessErrorAsync += OnErrorAsync;
+            _processor.PartitionInitializingAsync += OnPartitionInitializingAsync;
+
+            await _processor.StartProcessingAsync(stoppingToken);
+            _logger.LogInformation(
+                "EventHubApprovalIngestor started: hub={Hub}, consumerGroup={ConsumerGroup}, targetTopic={Topic}.",
+                _options.EventHubName, _options.ConsumerGroup, _options.TargetTopic);
+
             await Task.Delay(Timeout.Infinite, stoppingToken);
         }
         catch (OperationCanceledException)
         {
             // graceful shutdown
+        }
+        catch (Exception ex)
+        {
+            // A background worker must never take down the host. Log, route the error, go dormant.
+            _logger.LogCritical(ex,
+                "EventHubApprovalIngestor failed to start; going dormant. Host stays up. Hub={Hub}.",
+                _options.EventHubName);
+            await PublishErrorAsync(
+                $"EventHubApprovalIngestor startup failed: {ex.Message}",
+                "eh-ingestor-startup",
+                CancellationToken.None);
         }
     }
 
