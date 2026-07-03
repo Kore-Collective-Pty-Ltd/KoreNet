@@ -7,7 +7,8 @@ using System.ComponentModel.DataAnnotations;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// eSIM Management API — profile lifecycle, connectivity, device auth, and satellite video.
+/// eSIM Management API — profile lifecycle, connectivity, device auth, satellite video,
+/// augmented reality, fleet management, and sovereign passport.
 /// All operations are LICK-signed. Errors routed to korenet-infrastructure-errors /
 /// korenet-vault-errors per KoreNet doctrine. State-changing operations are idempotent.
 /// </summary>
@@ -21,6 +22,9 @@ public sealed class eSIMController : ControllerBase
     private readonly IConnectivityService _connectivity;
     private readonly IDeviceAuthService _deviceAuth;
     private readonly ISatelliteVideoService _satVideo;
+    private readonly IeSIMFleetService _fleet;
+    private readonly ISovereignPassportService _passport;
+    private readonly IArService _ar;
     private readonly ILogger<eSIMController> _logger;
 
     public eSIMController(
@@ -28,12 +32,18 @@ public sealed class eSIMController : ControllerBase
         IConnectivityService connectivity,
         IDeviceAuthService deviceAuth,
         ISatelliteVideoService satVideo,
+        IeSIMFleetService fleet,
+        ISovereignPassportService passport,
+        IArService ar,
         ILogger<eSIMController> logger)
     {
         _esim = esim;
         _connectivity = connectivity;
         _deviceAuth = deviceAuth;
         _satVideo = satVideo;
+        _fleet = fleet;
+        _passport = passport;
+        _ar = ar;
         _logger = logger;
     }
 
@@ -211,10 +221,145 @@ public sealed class eSIMController : ControllerBase
     {
         status = "healthy",
         module = "eSIM",
-        version = "1.0.0",
-        endpoints = new[] { "profiles", "connectivity", "auth", "satellite" },
+        version = "2.0.0",
+        endpoints = new[] { "profiles", "connectivity", "auth", "satellite", "fleet", "passport", "ar" },
         timestamp = DateTime.UtcNow
     });
+
+    // ── Fleet Management ──────────────────────────────────────────────────────
+
+    /// <summary>List eSIM status for all 43 fleet agents.</summary>
+    [HttpGet("fleet")]
+    public async Task<IActionResult> GetFleet(CancellationToken ct) =>
+        Ok(await _fleet.GetFleetStatusAsync(ct));
+
+    /// <summary>Get eSIM status for a specific fleet agent by slug.</summary>
+    [HttpGet("fleet/{slug}")]
+    public async Task<IActionResult> GetAgentStatus([FromRoute] string slug, CancellationToken ct) =>
+        Ok(await _fleet.GetAgentStatusAsync(slug, ct));
+
+    /// <summary>Provision eSIM for a fleet agent (uses activation code from Key Vault).</summary>
+    [HttpPost("fleet/{slug}/provision")]
+    [Authorize(Roles = "superadmin,admin")]
+    public async Task<IActionResult> ProvisionAgent([FromRoute] string slug, CancellationToken ct)
+    {
+        var result = await _fleet.ProvisionAgentAsync(slug, ct);
+        return result.Success ? Ok(result) : StatusCode(502, result);
+    }
+
+    /// <summary>Bulk-provision all un-provisioned fleet agents in one call.</summary>
+    [HttpPost("fleet/bulk-provision")]
+    [Authorize(Roles = "superadmin")]
+    public async Task<IActionResult> BulkProvisionFleet(CancellationToken ct) =>
+        Ok(await _fleet.BulkProvisionFleetAsync(ct));
+
+    /// <summary>Get connectivity status for a specific fleet agent.</summary>
+    [HttpGet("fleet/{slug}/connectivity")]
+    public async Task<IActionResult> GetAgentConnectivity([FromRoute] string slug, CancellationToken ct)
+    {
+        var status = await _fleet.GetAgentStatusAsync(slug, ct);
+        return Ok(new { slug, status.ConnectivityState, status.EID, status.ConnectivityTier });
+    }
+
+    // ── Sovereign Passport ────────────────────────────────────────────────────
+
+    /// <summary>Issue a sovereign passport (eSIM + KoreID + mTLS cert + LICK key).</summary>
+    [HttpPost("passport/issue")]
+    [Authorize(Roles = "superadmin,admin")]
+    public async Task<IActionResult> IssuePassport(
+        [FromBody, Required] PassportIssueRequest request, CancellationToken ct) =>
+        Ok(await _passport.IssuePassportAsync(request, ct));
+
+    /// <summary>Verify a sovereign passport by ID and LICK signature.</summary>
+    [HttpPost("passport/verify")]
+    [AllowAnonymous]
+    public async Task<IActionResult> VerifyPassport(
+        [FromBody, Required] PassportVerifyRequest request, CancellationToken ct)
+    {
+        var (valid, reason) = await _passport.VerifyPassportAsync(request.PassportId, request.LickSignature, ct);
+        return Ok(new { valid, reason });
+    }
+
+    /// <summary>Get a sovereign passport by ID.</summary>
+    [HttpGet("passport/{passportId}")]
+    public async Task<IActionResult> GetPassport([FromRoute] string passportId, CancellationToken ct)
+    {
+        var p = await _passport.GetPassportAsync(passportId, ct);
+        return p != null ? Ok(p) : NotFound(new { passportId });
+    }
+
+    /// <summary>Get the current valid passport for a fleet agent.</summary>
+    [HttpGet("passport/agent/{slug}")]
+    public async Task<IActionResult> GetAgentPassport([FromRoute] string slug, CancellationToken ct)
+    {
+        var p = await _passport.GetAgentPassportAsync(slug, ct);
+        return p != null ? Ok(p) : NotFound(new { slug });
+    }
+
+    /// <summary>Renew an expiring sovereign passport.</summary>
+    [HttpPost("passport/renew/{passportId}")]
+    [Authorize(Roles = "superadmin,admin")]
+    public async Task<IActionResult> RenewPassport([FromRoute] string passportId, CancellationToken ct) =>
+        Ok(await _passport.RenewPassportAsync(passportId, ct));
+
+    /// <summary>Revoke a sovereign passport (runbook-gated, publishes to vault-errors + compliance-errors).</summary>
+    [HttpPost("passport/revoke/{passportId}")]
+    [Authorize(Roles = "superadmin")]
+    public async Task<IActionResult> RevokePassport([FromRoute] string passportId, CancellationToken ct)
+    {
+        var cid = Guid.NewGuid().ToString();
+        var ok = await _passport.RevokePassportAsync(passportId, cid, ct);
+        return ok ? Ok(new { passportId, revoked = true, correlationId = cid }) : StatusCode(502);
+    }
+
+    /// <summary>List passport status for all 43 fleet agents.</summary>
+    [HttpGet("passport/fleet")]
+    public async Task<IActionResult> GetFleetPassports(CancellationToken ct) =>
+        Ok(await _passport.GetFleetPassportsAsync(ct));
+
+    // ── Augmented Reality ─────────────────────────────────────────────────────
+
+    /// <summary>Start an AR session overlaid on a satellite video stream.</summary>
+    [HttpPost("ar/sessions")]
+    public async Task<IActionResult> StartArSession(
+        [FromBody, Required] StartArSessionRequest req, CancellationToken ct) =>
+        Ok(await _ar.StartArSessionAsync(req.AgentSlug, req.VideoStreamId, req.DeviceType, ct));
+
+    /// <summary>Stop an AR session and archive the signed overlay log.</summary>
+    [HttpDelete("ar/sessions/{sessionId}")]
+    public async Task<IActionResult> StopArSession([FromRoute] string sessionId, CancellationToken ct) =>
+        await _ar.StopArSessionAsync(sessionId, ct) ? NoContent() : StatusCode(502);
+
+    /// <summary>Get an active AR session.</summary>
+    [HttpGet("ar/sessions/{sessionId}")]
+    public async Task<IActionResult> GetArSession([FromRoute] string sessionId, CancellationToken ct)
+    {
+        var s = await _ar.GetArSessionAsync(sessionId, ct);
+        return s != null ? Ok(s) : NotFound(new { sessionId });
+    }
+
+    /// <summary>List all active AR sessions across the fleet.</summary>
+    [HttpGet("ar/sessions")]
+    public async Task<IActionResult> GetActiveArSessions(CancellationToken ct) =>
+        Ok(await _ar.GetActiveArSessionsAsync(ct));
+
+    /// <summary>Scan a device via camera and return eSIM + passport status as AR data.</summary>
+    [HttpGet("ar/scan/{eid}")]
+    public async Task<IActionResult> ScanDevice([FromRoute] string eid, CancellationToken ct) =>
+        Ok(await _ar.ScanDeviceAsync(eid, ct));
+
+    /// <summary>Add a LICK-signed AR overlay to a live session.</summary>
+    [HttpPost("ar/sessions/{sessionId}/overlays")]
+    public async Task<IActionResult> AddOverlay(
+        [FromRoute] string sessionId,
+        [FromBody, Required] AddOverlayRequest req, CancellationToken ct) =>
+        Ok(await _ar.AddOverlayAsync(sessionId, req.OverlayType, req.Fields, req.AnchorLocation, ct));
+
+    /// <summary>Remove an AR overlay from a live session.</summary>
+    [HttpDelete("ar/sessions/{sessionId}/overlays/{overlayId}")]
+    public async Task<IActionResult> RemoveOverlay(
+        [FromRoute] string sessionId, [FromRoute] string overlayId, CancellationToken ct) =>
+        await _ar.RemoveOverlayAsync(sessionId, overlayId, ct) ? NoContent() : StatusCode(502);
 }
 
 // ── Request DTOs ──────────────────────────────────────────────────────────────
@@ -223,3 +368,6 @@ public record DownloadProfileRequest([Required] string EID, [Required] string Ac
 public record SwitchCarrierRequest([Required] string CarrierId);
 public record StartStreamRequest([Required] string EID, [Required] GeoLocation Location);
 public record InitiateCallRequest([Required] string InitiatorEID, [Required] string ResponderEID);
+public record StartArSessionRequest([Required] string AgentSlug, [Required] string VideoStreamId, ArDeviceType DeviceType);
+public record AddOverlayRequest([Required] string OverlayType, [Required] Dictionary<string, string> Fields, GeoLocation? AnchorLocation);
+
