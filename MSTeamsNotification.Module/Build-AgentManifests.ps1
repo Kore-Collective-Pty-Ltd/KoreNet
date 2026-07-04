@@ -361,7 +361,6 @@ function Test-DeclarativeNeedsCatalogBaseline([string]$Instructions) {
     if ([string]::IsNullOrWhiteSpace($Instructions)) { return $true }
     return $Instructions -match '(?i)military|quantum|dragon|sovereign dominion|royal treasury|lord vader|\bvader\b|compliance enforcer|dominatrix|satellite mesh|disaster-tier|operator-gated|fabric-gated|lick-gated|policy bypass|manifest-complete|failover|autonomous security|digital forensics|chaos engineering|break-glass|deny-by-default|jack parow|hosh tokoloshe|folklore.intelligence|impersonat'
 }
-}
 
 $Script:CatalogDisplayNameOverrides = @{
     'eternal-dragon-kingdom'   = 'KoreNet Royal Treasury'
