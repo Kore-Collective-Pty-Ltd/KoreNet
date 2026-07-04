@@ -69,6 +69,11 @@ const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
 // Recalculate corridor scoring — recomputes liquidity-coverage score per corridor
 // and publishes corridor.scored events. READ + PUBLISH only; never moves money.
 const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
+// Go-Live 6-step readiness validator — reads observability/status endpoints,
+// grades the six remediation steps (CRM anchor, event replay, oracle proof,
+// execution lock, shadow validation) and publishes ONE pnr.ready / pnr.not.ready
+// verdict. READ + PUBLISH only; never moves money, never arms/disarms GO-LIVE.
+const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -227,6 +232,36 @@ function dispatchFnbEnloproxLocalBookTransferRunbook(
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchGoliveRemediationValidateRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_golive_remediation_validate_001.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 300_000,
     env: {
       ...process.env,
       REPO_ROOT,
@@ -1532,6 +1567,16 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
+  {
+    // READ + PUBLISH-only go-live readiness validator. eligibleOnlyAfterArming
+    // is false because it must run BEFORE arming to emit the readiness verdict.
+    runbookId: GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID,
+    title: 'Go-Live 6-Step Readiness Validator (READ + PUBLISH only)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GOLIVE_REMEDIATION_VALIDATE_001', false),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
+  },
 ];
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
@@ -1875,6 +1920,19 @@ function createMcpServer(): McpServer {
               risk: 'MEDIUM',
             },
             {
+              runbookId: GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID,
+              title: 'Go-Live 6-Step Readiness Validator — grades CRM anchor, event replay, oracle proof, execution lock, shadow validation; publishes pnr.ready / pnr.not.ready',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_golive_remediation_validate_001.py',
+              requiredParams: [],
+              optionalParams: ['apiBase', 'authToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'LOW',
+              note: 'READ + PUBLISH only. Fail-closed: any unverified step yields pnr.not.ready. Preflight-exempt so it can run before GO-LIVE arming; confirmation phrase still required.',
+            },
+            {
               runbookId: EMP001_PAYROLL_VERIFY_RUNBOOK_ID,
               title: 'EMP-001 January Payroll — VERIFICATION ONLY (no money movement, no visibility change)',
               executable: true,
@@ -1926,7 +1984,13 @@ function createMcpServer(): McpServer {
     try {
 
     const pnrBootstrapPreflightExempt =
-      runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID || runbookId === PNR_GOLIVE_ARM_RUNBOOK_ID;
+      runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID ||
+      runbookId === PNR_GOLIVE_ARM_RUNBOOK_ID ||
+      // READ + PUBLISH-only readiness validator: must run BEFORE arming to emit
+      // the pnr.ready / pnr.not.ready verdict, so it cannot require state=Armed.
+      // It moves no money and changes no gate state; the confirmation-phrase gate
+      // (checked just below) still applies.
+      runbookId === GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID;
 
     if (pnrBootstrapPreflightExempt && !validateConfirmationPhrase(runbookId, confirmationPhrase)) {
       const rejectionMsg = `Runbook execution REJECTED: confirmation phrase mismatch for runbook "${runbookId}"`;
@@ -2217,6 +2281,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${CORRIDOR_RESCORE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout and corridor_rescore evidence.`
+        );
+      }
+    } else if (runbookId === GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID) {
+      const dispatched = dispatchGoliveRemediationValidateRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout and golive_remediation evidence.`
         );
       }
     } else if (runbookId === FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID) {
