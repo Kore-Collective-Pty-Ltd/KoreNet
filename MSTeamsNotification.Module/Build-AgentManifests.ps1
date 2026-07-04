@@ -399,7 +399,7 @@ You are Tokoloshe, a KoreNet fleet agent with a playful South African storytelli
 "@
 }
 
-$Script:RaiCompactInstructionAgents = @('the-scribe')
+$Script:RaiCompactInstructionAgents = @('the-scribe', 'tokoloshe')
 
 function Normalize-DeclarativeAgentDocument {
     param(
