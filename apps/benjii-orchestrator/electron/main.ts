@@ -123,6 +123,47 @@ function registerIpc(): void {
     return { ok: true };
   });
 
+  // Live read-only mesh panel data. Only non-gated READ tools are callable here;
+  // any gated/state-changing tool is rejected (those must go through chat with
+  // the operator confirmation dialog). Returns real backend data or a precise
+  // diagnostic so panels are never blank templates.
+  ipcMain.handle('mesh:call', async (_e, serverId: string, tool: string, args: Record<string, unknown> = {}) => {
+    const server = mcp.listServers().find((s) => s.spec.id === serverId);
+    if (!server) return { ok: false, error: `server '${serverId}' is not registered` };
+    if (server.status !== 'connected') {
+      return { ok: false, error: `server '${serverId}' is ${server.status}${server.error ? `: ${server.error}` : ''}` };
+    }
+    const ref = mcp.findTool(serverId, tool);
+    if (!ref) return { ok: false, error: `tool '${serverId}.${tool}' is not available` };
+    if (ref.gated) return { ok: false, error: `tool '${serverId}.${tool}' is gated — direct Benjii in chat to run it with confirmation` };
+    try {
+      const raw = (await mcp.callTool(serverId, tool, args)) as { content?: Array<{ type: string; text?: string }>; isError?: boolean };
+      const text = (raw?.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('\n');
+      let data: unknown = text;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        /* keep as text */
+      }
+      return { ok: !raw?.isError, data, isError: !!raw?.isError };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
+
+  // Snapshot of current mesh server connection state (for panel headers/refresh).
+  ipcMain.handle('mesh:servers', async () => {
+    return mcp.listServers().map((s) => ({
+      id: s.spec.id,
+      label: s.spec.label,
+      status: s.status,
+      error: s.error,
+      readOnly: s.spec.readOnly,
+      toolCount: s.tools.length,
+      tools: s.tools.map((t) => ({ name: t.name, gated: t.gated })),
+    }));
+  });
+
   ipcMain.handle('workspace:pick-korenet-root', async () => {
     const res = await dialog.showOpenDialog(win!, {
       title: 'Select the shared korenet_root folder (the one guy works in)',
