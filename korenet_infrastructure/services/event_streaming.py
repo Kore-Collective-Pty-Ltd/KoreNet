@@ -27,6 +27,7 @@ logger = logging.getLogger("KoreNet.EventStreaming")
 
 class EventType(Enum):
     """Types of events that can be streamed."""
+
     PAYMENT_CREATED = "PAYMENT_CREATED"
     PAYMENT_STATE_CHANGED = "PAYMENT_STATE_CHANGED"
     PAYMENT_SETTLED = "PAYMENT_SETTLED"
@@ -43,6 +44,7 @@ class EventType(Enum):
 
 class StreamProvider(Enum):
     """Event streaming provider."""
+
     IN_MEMORY = "IN_MEMORY"
     KAFKA = "KAFKA"
     AZURE_EVENT_HUB = "AZURE_EVENT_HUB"
@@ -51,6 +53,7 @@ class StreamProvider(Enum):
 
 class DeliveryGuarantee(Enum):
     """Message delivery guarantee."""
+
     AT_MOST_ONCE = "AT_MOST_ONCE"
     AT_LEAST_ONCE = "AT_LEAST_ONCE"
     EXACTLY_ONCE = "EXACTLY_ONCE"
@@ -59,6 +62,7 @@ class DeliveryGuarantee(Enum):
 @dataclass
 class Event:
     """A streaming event."""
+
     event_id: str = field(default_factory=lambda: f"EVT-{uuid.uuid4().hex[:12]}")
     event_type: EventType = EventType.PAYMENT_CREATED
     topic: str = "korenet.payments"
@@ -67,7 +71,9 @@ class Event:
     payload: Dict[str, Any] = field(default_factory=dict)
     metadata: Dict[str, str] = field(default_factory=dict)
     offset: int = 0
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     published: bool = False
     acknowledged: bool = False
 
@@ -90,6 +96,7 @@ class Event:
 @dataclass
 class ConsumerGroup:
     """A consumer group tracking offset per topic."""
+
     group_id: str = ""
     topic: str = ""
     current_offset: int = 0
@@ -113,7 +120,9 @@ class ConsumerGroup:
 class EventStreamingManager:
     """Manages real-time event streaming for KoreNet."""
 
-    def __init__(self, provider: str = "IN_MEMORY", max_events_per_topic: int = 10000) -> None:
+    def __init__(
+        self, provider: str = "IN_MEMORY", max_events_per_topic: int = 10000
+    ) -> None:
         try:
             self._provider = StreamProvider(provider)
         except ValueError:
@@ -131,14 +140,23 @@ class EventStreamingManager:
 
         # Register default schemas
         self._register_default_schemas()
-        logger.info("EventStreamingManager initialized with provider: %s", self._provider.value)
+        logger.info(
+            "EventStreamingManager initialized with provider: %s", self._provider.value
+        )
 
     def _register_default_schemas(self) -> None:
         """Register default event schemas."""
         self._schema_registry["PAYMENT_CREATED:1.0"] = {
             "event_type": "PAYMENT_CREATED",
             "version": "1.0",
-            "fields": ["kore_id", "uetr", "amount", "currency", "sender_name", "beneficiary_name"],
+            "fields": [
+                "kore_id",
+                "uetr",
+                "amount",
+                "currency",
+                "sender_name",
+                "beneficiary_name",
+            ],
         }
         self._schema_registry["PAYMENT_STATE_CHANGED:1.0"] = {
             "event_type": "PAYMENT_STATE_CHANGED",
@@ -241,7 +259,9 @@ class EventStreamingManager:
 
         return consumed
 
-    def commit_offset(self, topic: str, group_id: str = "default", offset: int = -1) -> ConsumerGroup:
+    def commit_offset(
+        self, topic: str, group_id: str = "default", offset: int = -1
+    ) -> ConsumerGroup:
         """Commit consumer group offset."""
         group_key = f"{group_id}:{topic}"
         group = self._consumer_groups.get(group_key)
@@ -260,7 +280,9 @@ class EventStreamingManager:
             self._subscribers[topic] = []
         self._subscribers[topic].append(handler)
 
-    def replay_events(self, topic: str, from_offset: int = 0, to_offset: int = -1) -> List[Event]:
+    def replay_events(
+        self, topic: str, from_offset: int = 0, to_offset: int = -1
+    ) -> List[Event]:
         """Replay events from a specific offset range."""
         if topic not in self._topics:
             return []
@@ -286,8 +308,7 @@ class EventStreamingManager:
             "total_events": len(events),
             "subscriber_count": len(self._subscribers.get(topic, [])),
             "consumer_groups": [
-                g.to_dict() for g in self._consumer_groups.values()
-                if g.topic == topic
+                g.to_dict() for g in self._consumer_groups.values() if g.topic == topic
             ],
         }
 
@@ -301,6 +322,101 @@ class EventStreamingManager:
             }
             for topic, events in self._topics.items()
         ]
+
+    def check_eventbus(
+        self,
+        silence_threshold_seconds: int = 300,
+        topics: Optional[List[str]] = None,
+        correlation_id: Optional[str] = None,
+        now: Optional[datetime] = None,
+    ) -> Dict[str, Any]:
+        """Detect silent topics and alert WITHOUT aborting the sweep.
+
+        A topic is "silent" when its most recent event is older than
+        ``silence_threshold_seconds`` (or it has no events at all). Every silent
+        topic is reported and an ``eventbus.silence`` ``ALERT_TRIGGERED`` event is
+        published to ``korenet.alerts`` so downstream monitors are notified.
+
+        Unlike a naive implementation, this NEVER raises on a silent topic: a
+        single silent topic must not hide the others behind it, and a monitoring
+        sweep hitting an expected condition should not crash. Callers decide what
+        to do with a non-empty ``silent_topics`` result.
+        """
+        correlation_id = correlation_id or f"COR-{uuid.uuid4().hex[:12]}"
+        reference = now or datetime.now(timezone.utc)
+        # Snapshot keys so publishing the alert (which may create korenet.alerts)
+        # cannot mutate the collection we are iterating.
+        scope = topics if topics is not None else list(self._topics.keys())
+
+        silent: List[Dict[str, Any]] = []
+        healthy: List[str] = []
+
+        for topic in scope:
+            events = self._topics.get(topic)
+            last_ts = events[-1].timestamp if events else None
+            age_seconds: Optional[float] = None
+            is_silent = True
+
+            if last_ts:
+                try:
+                    parsed = datetime.fromisoformat(last_ts)
+                    if parsed.tzinfo is None:
+                        parsed = parsed.replace(tzinfo=timezone.utc)
+                    age_seconds = (reference - parsed).total_seconds()
+                    is_silent = age_seconds > silence_threshold_seconds
+                except ValueError:
+                    # An unparseable timestamp is itself a fault, not a healthy
+                    # topic - treat as silent and record it rather than swallow.
+                    logger.warning(
+                        "Unparseable event timestamp on topic=%s value=%r "
+                        "correlationId=%s",
+                        topic,
+                        last_ts,
+                        correlation_id,
+                    )
+
+            if not is_silent:
+                healthy.append(topic)
+                continue
+
+            entry = {
+                "topic": topic,
+                "last_event_at": last_ts,
+                "age_seconds": age_seconds,
+                "threshold_seconds": silence_threshold_seconds,
+            }
+            silent.append(entry)
+            logger.warning(
+                "EventBus silence topic=%s age=%s threshold=%s correlationId=%s",
+                topic,
+                age_seconds,
+                silence_threshold_seconds,
+                correlation_id,
+            )
+            # Route to the bus (never raise) so no failure is silent.
+            self.publish(
+                event_type=EventType.ALERT_TRIGGERED.value,
+                payload={
+                    "alert": "eventbus.silence",
+                    "topic": topic,
+                    "last_event_at": last_ts,
+                    "age_seconds": age_seconds,
+                    "threshold_seconds": silence_threshold_seconds,
+                    "correlation_id": correlation_id,
+                },
+                topic="korenet.alerts",
+                metadata={"correlationId": correlation_id, "severity": "HIGH"},
+            )
+
+        return {
+            "correlation_id": correlation_id,
+            "checked_at": reference.isoformat(),
+            "silence_threshold_seconds": silence_threshold_seconds,
+            "topics_checked": len(scope),
+            "healthy_topics": healthy,
+            "silent_topics": silent,
+            "healthy": len(silent) == 0,
+        }
 
     def get_dashboard(self) -> Dict[str, Any]:
         """Get event streaming dashboard data."""
