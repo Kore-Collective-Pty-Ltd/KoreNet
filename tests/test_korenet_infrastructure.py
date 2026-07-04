@@ -3668,7 +3668,7 @@ class TestSWIFTConnector:
 
         request = PaymentRequest(
             kore_id="KID-TXN-swift-001",
-            uetr="uetr-swift-001",
+            uetr="11111111-0000-4000-8000-000000000001",
             sender_name="KoreNet Treasury",
             sender_account="0012345678",
             sender_bic="SBZAZAJJ",
@@ -3699,7 +3699,7 @@ class TestSWIFTConnector:
 
         request = PaymentRequest(
             kore_id="KID-TXN-pacs-001",
-            uetr="uetr-pacs-001",
+            uetr="11111111-0000-4000-8000-000000000002",
             sender_name="KoreNet Treasury",
             sender_account="0012345678",
             sender_bic="SBZAZAJJ",
@@ -3728,7 +3728,7 @@ class TestSWIFTConnector:
 
         request = PaymentRequest(
             kore_id="KID-TXN-gpi",
-            uetr="uetr-gpi-test",
+            uetr="11111111-0000-4000-8000-000000000003",
             sender_bic="SBZAZAJJ",
             beneficiary_bic="BARCGB22",
             amount=100.0,
@@ -3737,10 +3737,10 @@ class TestSWIFTConnector:
         )
         connector.initiate_payment(request)
 
-        tracker = connector.get_gpi_tracker("uetr-gpi-test")
+        tracker = connector.get_gpi_tracker("11111111-0000-4000-8000-000000000003")
         assert tracker is not None
         assert tracker.is_complete is True
-        assert tracker.uetr == "uetr-gpi-test"
+        assert tracker.uetr == "11111111-0000-4000-8000-000000000003"
         assert len(tracker.correspondent_chain) >= 2
 
     def test_gpi_tracker_to_dict(self):
@@ -3834,7 +3834,7 @@ class TestSWIFTConnector:
         for i in range(3):
             request = PaymentRequest(
                 kore_id=f"KID-TXN-list-{i}",
-                uetr=f"uetr-list-{i}",
+                uetr=f"11111111-0000-4000-8000-00000000010{i}",
                 sender_bic="SBZAZAJJ",
                 beneficiary_bic="BARCGB22",
                 amount=100.0,
@@ -3859,7 +3859,7 @@ class TestSWIFTConnector:
 
         request = PaymentRequest(
             kore_id="KID-TXN-chain",
-            uetr="uetr-chain",
+            uetr="11111111-0000-4000-8000-000000000004",
             sender_bic="SBZAZAJJ",
             beneficiary_bic="CHASUS33",
             amount=1000.0,
@@ -3867,7 +3867,7 @@ class TestSWIFTConnector:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         connector.initiate_payment(request)
-        tracker = connector.get_gpi_tracker("uetr-chain")
+        tracker = connector.get_gpi_tracker("11111111-0000-4000-8000-000000000004")
         roles = [b.role for b in tracker.correspondent_chain]
         assert "ORDERING" in roles
         assert "INTERMEDIARY" in roles
@@ -4616,7 +4616,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-test",
-            uetr="test-uetr",
+            uetr="11111111-0000-4000-8000-000000000201",
             amount=100.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4644,7 +4644,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-test2",
-            uetr="test-uetr-2",
+            uetr="11111111-0000-4000-8000-000000000202",
             amount=200.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4672,7 +4672,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-test3",
-            uetr="test-uetr-3",
+            uetr="11111111-0000-4000-8000-000000000203",
             amount=300.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4697,7 +4697,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-success",
-            uetr="test-uetr-success",
+            uetr="11111111-0000-4000-8000-000000000204",
             amount=50.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4737,7 +4737,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-rjct",
-            uetr="test-uetr-rjct",
+            uetr="11111111-0000-4000-8000-000000000205",
             amount=100.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4749,7 +4749,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         connector.initiate_payment(request)
-        tracker = connector.get_gpi_tracker("test-uetr-rjct")
+        tracker = connector.get_gpi_tracker("11111111-0000-4000-8000-000000000205")
         assert tracker is not None
         # Production mode: payment succeeds, tracker status is ACCC (de-simulated)
         assert tracker.status.value in ("RJCT", "ACSC", "ACCC")
@@ -10154,6 +10154,98 @@ class TestEventStreaming:
         assert report["healthy"] is True
         assert report["silent_topics"] == []
         assert "korenet.alerts" not in mgr._topics
+
+    def test_replay_to_subscribers_redelivers_tagged(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        seen = []
+        mgr.subscribe("t", lambda e: seen.append((e.event_id, e.metadata)))
+        e1 = mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "K1"}, topic="t")
+        e2 = mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "K2"}, topic="t")
+        seen.clear()  # subscriber "missed" the originals
+
+        report = mgr.replay_to_subscribers("t")
+
+        # Both buffered events re-delivered, in order, event_id preserved.
+        assert [s[0] for s in seen] == [e1.event_id, e2.event_id]
+        # Every replay is tagged so handlers can dedupe / idempotently apply it.
+        assert all(s[1].get("replayed") == "true" for s in seen)
+        assert all(s[1].get("replay_correlation_id") for s in seen)
+        assert report["events_replayed"] == 2
+        assert report["deliveries"] == 2
+        assert report["failed_deliveries"] == 0
+        assert report["correlation_id"]
+        # Replay must NOT create new stored events (idempotent on the log).
+        assert len(mgr._topics["t"]) == 2
+
+    def test_replay_to_subscribers_offset_range(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        seen = []
+        mgr.subscribe("t", lambda e: seen.append(e.payload["kore_id"]))
+        for i in range(4):
+            mgr.publish(
+                EventType.PAYMENT_CREATED.value, {"kore_id": f"K{i}"}, topic="t"
+            )
+        seen.clear()
+
+        report = mgr.replay_to_subscribers("t", from_offset=1, to_offset=3)
+
+        assert seen == ["K1", "K2"]
+        assert report["events_replayed"] == 2
+
+    def test_replay_dead_letter_recovers_failed_delivery(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        state = {"fail": True}
+
+        def handler(event):
+            if state["fail"]:
+                raise RuntimeError("boom")
+
+        mgr.subscribe("t", handler)
+        # First delivery fails -> event routed to the dead letter queue.
+        mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "X"}, topic="t")
+        assert len(mgr.get_dead_letter_events()) == 1
+
+        # Handler recovers; DLQ replay re-delivers and drains the queue.
+        state["fail"] = False
+        report = mgr.replay_dead_letter()
+
+        assert report["processed"] == 1
+        assert report["redelivered"] == 1
+        assert report["still_failed"] == 0
+        assert report["remaining_in_dlq"] == 0
+        assert report["correlation_id"]
+
+    def test_replay_dead_letter_keeps_still_failing_events(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        mgr.subscribe("t", lambda e: (_ for _ in ()).throw(RuntimeError("still bad")))
+        mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "X"}, topic="t")
+
+        report = mgr.replay_dead_letter()
+
+        # Never raises; the un-recoverable event is retained for a later attempt.
+        assert report["processed"] == 1
+        assert report["still_failed"] == 1
+        assert report["remaining_in_dlq"] == 1
 
     def test_dashboard(self):
         from korenet_infrastructure.services.event_streaming import (
