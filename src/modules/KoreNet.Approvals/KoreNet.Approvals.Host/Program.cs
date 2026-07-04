@@ -3,7 +3,9 @@ using KoreNet.Approvals.Infrastructure;
 using KoreNet.Approvals.Host.Services;
 using KoreNet.Common.Eventing;
 using Common.Fabric.Auth;
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using OpenTelemetry.Trace;
 
@@ -16,6 +18,20 @@ builder.Services.Configure<HostOptions>(o =>
 
 builder.Services.AddApprovalsInfrastructure(builder.Configuration);
 builder.Services.AddApprovalsApplication();
+
+// Inbound LICK-signature verification (AGENTS.md: LICK signature verified on inbound).
+// Registered ONLY when an HMAC key is configured — with no key the signer would reject
+// validly-signed traffic, so we leave it unregistered and the consumer treats messages as
+// unsigned per the progressive-enforcement rules in ApprovalsConsumerOptions.RequireLickSignature.
+var lickHmacKey =
+    builder.Configuration["LICK:HmacKey"]
+    ?? builder.Configuration["KORE_LICK_HMAC_KEY"]
+    ?? builder.Configuration["Lick:HmacKey"];
+if (!string.IsNullOrWhiteSpace(lickHmacKey))
+{
+    builder.Services.AddSingleton<ILickSigner>(
+        sp => new LickSigner(sp.GetRequiredService<IConfiguration>()));
+}
 
 // Service Bus approval consumer: drains the korenet-approvals topic (approval-service
 // subscription) and dispatches to IApprovalsService. Connection string is sourced from
