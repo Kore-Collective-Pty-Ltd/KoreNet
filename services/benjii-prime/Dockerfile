@@ -7,7 +7,7 @@ WORKDIR /app
 COPY benjii-prime/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 # Canonical doctrine modules (single source of truth).
-COPY shared/koreid.py shared/benjii_prime.py shared/vectorzulu.py shared/vectormesh.py shared/quest_security.py /app/
+COPY shared/koreid.py shared/benjii_prime.py shared/vectorzulu.py shared/vectormesh.py shared/quest_security.py shared/korechain.py /app/
 COPY benjii-prime/app.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
