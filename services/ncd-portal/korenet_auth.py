@@ -49,8 +49,11 @@ import hashlib
 import hmac
 import json
 import logging
+import glob
 import os
+import re
 import secrets
+import tempfile
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -79,6 +82,70 @@ log = logging.getLogger("korenet.auth")
 _AAD_JWKS_CACHE: Dict[str, Any] = {}
 _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
+
+# ── Server-side OAuth flow store ─────────────────────────────────────────────
+# The MSAL auth-code flow (state + nonce + PKCE code_verifier) is normally kept
+# in the Flask session cookie across the redirect to login.microsoftonline.com.
+# Browsers that block third-party cookies drop that cookie on the cross-site
+# callback, so /auth/callback sees no flow and bounces the user back to login
+# ("OAuth session expired" — the M365 login just never completes). To make login
+# independent of the cross-site cookie, the flow is ALSO persisted to the pod's
+# local filesystem keyed by the OAuth `state` (which always returns in the URL).
+# All gunicorn workers in a pod share this directory. Files are single-use and
+# TTL-expired. This is a short-lived server-side secret store, not a cookie.
+_OAUTH_FLOW_DIR = os.path.join(tempfile.gettempdir(), "korenet_oauth_flows")
+_OAUTH_FLOW_TTL = 900  # seconds (15 min) — MSAL auth codes expire well before
+
+
+def _safe_state_key(state: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]", "", state or "")[:128]
+
+
+def _store_oauth_flow(state: str, flow: Dict[str, Any]) -> None:
+    key = _safe_state_key(state)
+    if not key:
+        return
+    try:
+        os.makedirs(_OAUTH_FLOW_DIR, exist_ok=True)
+        cutoff = time.time() - _OAUTH_FLOW_TTL
+        for stale in glob.glob(os.path.join(_OAUTH_FLOW_DIR, "*.json")):
+            try:
+                if os.path.getmtime(stale) < cutoff:
+                    os.remove(stale)
+            except OSError:
+                pass
+        path = os.path.join(_OAUTH_FLOW_DIR, key + ".json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(flow, fh)
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+    except Exception:  # noqa: BLE001 — cookie remains the primary path
+        log.warning("could not persist OAuth flow server-side (cookie fallback only)")
+
+
+def _load_oauth_flow(state: str) -> Optional[Dict[str, Any]]:
+    key = _safe_state_key(state)
+    if not key:
+        return None
+    path = os.path.join(_OAUTH_FLOW_DIR, key + ".json")
+    try:
+        if not os.path.exists(path):
+            return None
+        if os.path.getmtime(path) < time.time() - _OAUTH_FLOW_TTL:
+            os.remove(path)
+            return None
+        with open(path, "r", encoding="utf-8") as fh:
+            flow = json.load(fh)
+        try:
+            os.remove(path)  # single use
+        except OSError:
+            pass
+        return flow
+    except Exception:  # noqa: BLE001
+        return None
+
 
 _PUBLIC_METHODS = {"OPTIONS"}
 _DEFAULT_SUPERADMIN_EMAILS = {
@@ -651,6 +718,10 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             # classic cause of "State mismatch"/"OAuth session expired".
             session.permanent = True
             session["auth_code_flow"] = flow
+            # Also persist server-side keyed by `state`, so the callback still
+            # works if the browser drops the cross-site cookie (third-party
+            # cookie blocking). See _store_oauth_flow.
+            _store_oauth_flow(flow.get("state", ""), flow)
             return redirect(flow["auth_uri"])
         except Exception as exc:
             log.exception("M365 login initialization failed: %s", exc)
@@ -670,6 +741,11 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             return redirect(url_for("korenet_auth.login_page", error=desc[:120]))
 
         flow = session.pop("auth_code_flow", None)
+        if not flow:
+            # Cookie was dropped on the cross-site return (third-party cookie
+            # blocking). Recover the flow from the server-side store using the
+            # `state` that Microsoft echoes back in the query string.
+            flow = _load_oauth_flow(request.args.get("state", ""))
         if not flow:
             return redirect(
                 url_for(
