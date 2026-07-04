@@ -868,22 +868,13 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 g._auth_user = identity
                 g._auth_method = identity["auth_method"]
                 return None
-            else:
-                # Token was present but invalid
-                _want_json = path.startswith(
-                    "/api/"
-                ) or "application/json" in request.headers.get("Accept", "")
-                if _want_json:
-                    return (
-                        jsonify(
-                            {
-                                "error": "unauthorized",
-                                "detail": "Invalid or expired token",
-                            }
-                        ),
-                        401,
-                    )
-                return redirect(f"/auth/login?next={path}&error=Session+expired")
+            # Token was present but invalid/expired: DO NOT reject here. A still
+            # valid M365 session cookie (step 4 below) must be allowed to
+            # authenticate the request. Previously this returned 401/redirect
+            # immediately, so an expired Bearer token (e.g. a 1-hour M365 access
+            # token attached by the front-end) shadowed a still-valid 31-day
+            # session cookie and forced a re-login every hour ("auth expiry").
+            # Fall through to the session-cookie check instead.
 
         # 3b. Legacy banking_token cookie (email sign-in at /login)
         banking_cookie = request.cookies.get("banking_token", "").strip()
