@@ -21,6 +21,33 @@ for key in list(sys.modules.keys()):
 if repo_root not in sys.path:
     sys.path.insert(0, repo_root)
 
+# ---------------------------------------------------------------------------
+# Non-secret TEST values for the fail-closed security guards.
+#
+# Production code (security_hardening, api.app, and the LICK/GODMODE
+# orchestrators) refuses to initialize with an insecure default key and raises
+# RuntimeError when these env vars are unset — correct fail-closed behaviour.
+# Several of those guards fire at *module import* time, so the values must be
+# present before pytest collects (imports) the test modules; hence this runs at
+# conftest module load, not in a fixture.
+#
+# setdefault ensures a real CI/deployment value is NEVER overridden — this only
+# supplies throwaway test values when the var is absent. These are NOT secrets
+# and grant no access to any real KoreNet environment.
+_TEST_SECURITY_ENV = {
+    "KORENET_SIGNING_KEY": "test-signing-key-not-a-secret",
+    "KORENET_ADMIN_PASSWORD": "test-admin-password-not-a-secret",
+    "KORENET_JWT_SECRET": "test-jwt-secret-not-a-secret",
+    "GODMODE_JWT_SECRET": "test-godmode-jwt-secret-not-a-secret",
+    "LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret",
+    "KORE_LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret",
+    "UNIVERSAL_LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret",
+    "LICK_HMAC_SECRET": "test-lick-hmac-key-not-a-secret",
+    "KORENET_LICK_KEY": "test-lick-hmac-key-not-a-secret",
+}
+for _k, _v in _TEST_SECURITY_ENV.items():
+    os.environ.setdefault(_k, _v)
+
 # Import pytest after path setup
 import pytest
 
