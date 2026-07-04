@@ -8,10 +8,12 @@ echo "Target: 17 nodes across 4 regions (australiaeast:6, westeurope:5, southafr
 echo "Note: Limited by vCPU quotas - will scale up after quota increases"
 
 echo "=== AUTHENTICATING WITH AZURE ==="
+# Credentials MUST come from the environment (Key Vault / CI secret store).
+# Fail-closed: never embed a client secret in this script.
 az login --service-principal \
-  --username "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288" \
-  --password "w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6" \
-  --tenant "c44685be-fd01-4433-a3b6-c46d3e11b82c" || {
+  --username "${AZURE_CLIENT_ID:?AZURE_CLIENT_ID is required}" \
+  --password "${AZURE_CLIENT_SECRET:?AZURE_CLIENT_SECRET is required (source from Key Vault; do not hardcode)}" \
+  --tenant "${AZURE_TENANT_ID:?AZURE_TENANT_ID is required}" || {
   echo "Service principal auth failed, exiting..."
   exit 1
 }
