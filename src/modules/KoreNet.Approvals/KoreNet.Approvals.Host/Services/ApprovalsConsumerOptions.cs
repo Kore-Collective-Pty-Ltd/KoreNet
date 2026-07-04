@@ -27,4 +27,14 @@ public sealed class ApprovalsConsumerOptions
 
     /// <summary>Prefetch count for the processor.</summary>
     public int PrefetchCount { get; set; } = 0;
+
+    /// <summary>
+    /// When true, every inbound approval message MUST carry a valid LICK signature
+    /// (<c>X-Kore-LICK-Signature</c> / <c>X-Kore-LICK-Timestamp</c>) or it is dead-lettered.
+    /// Defaults to false for progressive rollout: while false, a message with NO signature
+    /// is logged but allowed (tolerating unsigned legacy publishers), whereas a message with
+    /// a present-but-invalid signature is ALWAYS rejected. Set true once every approval
+    /// publisher is confirmed signing. Sourced from <c>ApprovalsConsumer:RequireLickSignature</c>.
+    /// </summary>
+    public bool RequireLickSignature { get; set; } = false;
 }
