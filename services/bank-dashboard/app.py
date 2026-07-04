@@ -283,6 +283,11 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
   <a href="/settlements">Settlements</a>
   <a href="/compliance">Compliance</a>
   <a href="/audit">Audit</a>
+<div class="section">Documents</div>
+  <a href="https://docs.korenet.cloud" target="_blank">&#128196; KoreNet Docs</a>
+  <a href="https://docs.korenet.cloud" target="_blank" style="font-size:11px;color:#667eea">Pay Packs</a>
+  <a href="https://docs.korenet.cloud" target="_blank" style="font-size:11px;color:#667eea">Bank Documents</a>
+  <a href="https://docs.korenet.cloud" target="_blank" style="font-size:11px;color:#667eea">Settlement Records</a>
 <div class="section">Ecosystem</div>
   <a href="https://superadmin.korenet.cloud" target="_blank">SuperAdmin</a>
   <a href="https://command.korenet.cloud" target="_blank">Command</a>
@@ -345,8 +350,8 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <thead><tr><th>Account</th><th>Bank</th><th>Currency</th><th>Balance</th><th>SWIFT BIC</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td style="font-weight:600;color:#e6edf3">Nostro-001</td><td>JPMorgan Chase</td><td>USD</td><td style="color:#3fb950">$24.2M</td><td>CHASUS33</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Nostro-002</td><td>Deutsche Bank</td><td>EUR</td><td style="color:#3fb950">â‚¬18.1M</td><td>DEUTDEDB</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Nostro-003</td><td>HSBC London</td><td>GBP</td><td style="color:#3fb950">Â£12.8M</td><td>MIDLGB22</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-002</td><td>Deutsche Bank</td><td>EUR</td><td style="color:#3fb950">&euro;18.1M</td><td>DEUTDEDB</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-003</td><td>HSBC London</td><td>GBP</td><td style="color:#3fb950">&pound;12.8M</td><td>MIDLGB22</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
 <tr><td style="font-weight:600;color:#e6edf3">Nostro-004</td><td>UBS Switzerland</td><td>CHF</td><td style="color:#3fb950">CHF 8.4M</td><td>UBSWCHZH</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
 <tr><td style="font-weight:600;color:#e6edf3">Vostro-001</td><td>Standard Bank</td><td>ZAR</td><td style="color:#3fb950">R82.4M</td><td>SBZAZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
 <tr><td style="font-weight:600;color:#e6edf3">Vostro-002</td><td>FNB/RMB</td><td>ZAR</td><td style="color:#3fb950">R48.7M</td><td>FIRNZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
