@@ -597,16 +597,21 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     # Flask session config
     app.secret_key = session_secret
     app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
-    # OAuth state (auth_code_flow) lives in the session cookie and MUST survive
-    # the cross-site redirect back from login.microsoftonline.com. SameSite=Lax
-    # drops the cookie on the IdP callback in current browsers, so /auth/callback
-    # sees no flow and bounces the user back to /auth/login (observed as bank
-    # OAuth "auto-expiry"/"expires instantly"). SameSite=None (which REQUIRES
-    # Secure) lets the cookie ride the OAuth return. Overridable via env.
+    # Session cookie SameSite policy. Default is Lax: Lax cookies are always
+    # honoured on first-party navigation and are NOT rejected by browsers that
+    # block third-party cookies. SameSite=None was previously required so the
+    # OAuth `auth_code_flow` state cookie survived the cross-site callback from
+    # login.microsoftonline.com — but that same None setting made the *session*
+    # cookie be dropped/blocked as a cross-site cookie on the post-login
+    # navigation in strict/third-party-blocking browsers, producing a login
+    # loop ("callback succeeds -> back to /auth/login"). The OAuth state is now
+    # recovered server-side by `state` (see _store_oauth_flow/_load_oauth_flow),
+    # so the callback no longer needs the cookie and Lax is safe. Overridable
+    # via AUTH_SESSION_COOKIE_SAMESITE for environments that still need None.
     app.config["SESSION_COOKIE_SAMESITE"] = os.environ.get(
-        "AUTH_SESSION_COOKIE_SAMESITE", "None"
+        "AUTH_SESSION_COOKIE_SAMESITE", "Lax"
     )
-    app.config["SESSION_COOKIE_SECURE"] = True  # required for SameSite=None; HTTPS
+    app.config["SESSION_COOKIE_SECURE"] = True  # HTTPS; required if SameSite=None
 
     # Durable session lifetime. Without an explicit PERMANENT_SESSION_LIFETIME
     # (and session.permanent=True on login) Flask emits a non-permanent
