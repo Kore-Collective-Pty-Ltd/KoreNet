@@ -109,7 +109,7 @@ kubectl patch deployment korenet-api -p '{"spec":{"template":{"spec":{"volumes":
 # Set required secrets in Azure Key Vault
 az keyvault secret set --vault-name koreconfigsa --name "jwt-token" --value "your_jwt_token"
 az keyvault secret set --vault-name koreconfigsa --name "emergency-jwt-token" --value "your_emergency_jwt_token"
-az keyvault secret set --vault-name koreconfigsa --name "jwt-secret-key" --value "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+az keyvault secret set --vault-name koreconfigsa --name "jwt-secret-key" --value "REDACTED_ROTATED_USE_KEYVAULT"
 az keyvault secret set --vault-name koreconfigsa --name "lick-hmac-key" --value "your_lick_hmac_key"
 ```
 
@@ -226,7 +226,7 @@ kubectl cp $podName:/app/card-pairing/card-pairing-test-report-*.json ./
 # Set environment variables
 $env:JWT_TOKEN = "your_jwt_token"
 $env:EMERGENCY_JWT_TOKEN = "your_emergency_jwt_token"
-$env:JWT_SECRET_KEY = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+$env:JWT_SECRET_KEY = "REDACTED_ROTATED_USE_KEYVAULT"
 
 # Set API endpoints for external access
 $env:API_BASE_URL = "https://api.livinci-codex.com/api/v1"
