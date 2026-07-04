@@ -1,8 +1,12 @@
-enabled: true
+﻿enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/cryptohost-service:7.7.7
-  tag: 7.7.7
+  # Repository must NOT embed a tag and must include the /korenet/ path to match the
+  # live ACR image. The broken legacy value (korenetsacr.azurecr.io/cryptohost-service:7.7.7)
+  # produced a malformed ref and pulled the broken .NET runtime image (exit 155).
+  # Pinned to the verified-healthy Node repair image (see runbook RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612).
+  repository: korenetsacr.azurecr.io/korenet/cryptohost-service
+  tag: node-fix-20260612-0533
   pullPolicy: Always
 ingress:
   enabled: true
