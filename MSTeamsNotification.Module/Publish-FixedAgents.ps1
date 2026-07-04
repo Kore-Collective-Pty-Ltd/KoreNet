@@ -23,13 +23,13 @@
     Requires: Microsoft.Graph.Authentication, Teams App Admin / Global Admin.
     Run:  .\Publish-FixedAgents.ps1
           .\Publish-FixedAgents.ps1 -DeviceCode
-          .\Publish-FixedAgents.ps1 -Agents the-scribe -Version 90.0.1
+          .\Publish-FixedAgents.ps1 -Agents the-scribe -Version 90.0.5
 #>
 
 [CmdletBinding()]
 param(
     [string[]]$Agents = @('the-scribe', 'tokoloshe'),
-    [string]$Version  = '90.0.1',
+    [string]$Version  = '90.0.5',
     [string]$ZipDir,
     [switch]$DeviceCode,
     [switch]$RequireReview,
