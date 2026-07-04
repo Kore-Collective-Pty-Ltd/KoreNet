@@ -4,14 +4,31 @@
  *
  * Providers (selected via BENJII_LLM_PROVIDER):
  *   - 'azure-openai' (default): Azure OpenAI / Microsoft Foundry deployment.
- *       env: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_DEPLOYMENT, AZURE_OPENAI_API_KEY
- *            (or AZURE_OPENAI_AD_TOKEN for Entra auth), AZURE_OPENAI_API_VERSION
+ *       Auth precedence (no secret required for the default path):
+ *         1. AZURE_OPENAI_API_KEY               (static key, if provided)
+ *         2. AZURE_OPENAI_AD_TOKEN              (pre-minted bearer, if provided)
+ *         3. Entra token via DefaultAzureCredential (az login / Managed /
+ *            Workload Identity) — the SOVEREIGN default. Nothing hardcoded.
+ *       env: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_DEPLOYMENT, AZURE_OPENAI_API_VERSION
  *   - 'anthropic': Anthropic Claude.
  *       env: ANTHROPIC_API_KEY, ANTHROPIC_MODEL
  *
- * Secrets are read from the environment ONLY (Key Vault / Workload Identity
- * injected). Nothing is hardcoded.
+ * Static secrets are read from the environment ONLY. The default path mints a
+ * short-lived Entra token at runtime and holds it in memory — nothing is
+ * persisted or hardcoded.
  */
+import { DefaultAzureCredential } from '@azure/identity';
+
+/**
+ * Non-secret defaults for the KoreNet sovereign gpt-4o deployment. These are
+ * plain resource identifiers (NOT secrets) so the orchestrator is functional
+ * out of the box for any operator authenticated to the KoreNet tenant. Every
+ * value is overridable via the matching env var.
+ */
+const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://koreoainew.openai.azure.com';
+const DEFAULT_AZURE_OPENAI_DEPLOYMENT = 'gpt-4o';
+const DEFAULT_AZURE_OPENAI_API_VERSION = '2024-08-01-preview';
+const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
 
 export interface LlmTool {
   name: string;
@@ -41,6 +58,8 @@ export interface LlmResponse {
 export interface LlmConfig {
   provider: 'azure-openai' | 'anthropic';
   model: string;
+  endpoint: string;
+  apiVersion: string;
 }
 
 export function resolveLlmConfig(): LlmConfig {
@@ -48,48 +67,84 @@ export function resolveLlmConfig(): LlmConfig {
   const model =
     provider === 'anthropic'
       ? process.env.ANTHROPIC_MODEL || 'claude-opus-4-20250514'
-      : process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-4o';
-  return { provider, model };
+      : process.env.AZURE_OPENAI_DEPLOYMENT || DEFAULT_AZURE_OPENAI_DEPLOYMENT;
+  const endpoint = (process.env.AZURE_OPENAI_ENDPOINT || DEFAULT_AZURE_OPENAI_ENDPOINT).replace(/\/$/, '');
+  const apiVersion = process.env.AZURE_OPENAI_API_VERSION || DEFAULT_AZURE_OPENAI_API_VERSION;
+  return { provider, model, endpoint, apiVersion };
 }
 
 export class LlmClient {
   private readonly cfg: LlmConfig;
+  private credential?: DefaultAzureCredential;
+  private cachedToken?: { token: string; expiresOnMs: number };
   constructor(cfg = resolveLlmConfig()) {
     this.cfg = cfg;
   }
 
   isConfigured(): boolean {
     if (this.cfg.provider === 'anthropic') return !!process.env.ANTHROPIC_API_KEY;
-    return (
-      !!process.env.AZURE_OPENAI_ENDPOINT &&
-      (!!process.env.AZURE_OPENAI_API_KEY || !!process.env.AZURE_OPENAI_AD_TOKEN)
-    );
+    // Azure OpenAI: an endpoint is always resolved (default or env). Auth is
+    // satisfied by a static key, a pre-minted token, OR — the sovereign default
+    // — an Entra token minted at runtime via DefaultAzureCredential. The last
+    // path is available whenever the process can obtain a credential (az login,
+    // Managed Identity, Workload Identity), so we report configured and surface
+    // any credential failure at call time with a clear message.
+    return !!this.cfg.endpoint;
+  }
+
+  /** How the Azure OpenAI call will authenticate — for operator visibility. */
+  get authMode(): 'api-key' | 'static-token' | 'entra' | 'anthropic-key' | 'unconfigured' {
+    if (this.cfg.provider === 'anthropic') return process.env.ANTHROPIC_API_KEY ? 'anthropic-key' : 'unconfigured';
+    if (process.env.AZURE_OPENAI_API_KEY) return 'api-key';
+    if (process.env.AZURE_OPENAI_AD_TOKEN) return 'static-token';
+    return 'entra';
   }
 
   get config(): LlmConfig {
     return this.cfg;
   }
 
-  async chat(messages: LlmMessage[], tools: LlmTool[]): Promise<LlmResponse> {
-    if (!this.isConfigured()) {
+  /** Mint (and cache) a short-lived Entra bearer for the Cognitive Services scope. */
+  private async getEntraToken(): Promise<string> {
+    const now = Date.now();
+    if (this.cachedToken && this.cachedToken.expiresOnMs - now > 60_000) {
+      return this.cachedToken.token;
+    }
+    this.credential ??= new DefaultAzureCredential();
+    const res = await this.credential.getToken(COGNITIVE_SERVICES_SCOPE);
+    if (!res?.token) {
       throw new Error(
-        `LLM provider '${this.cfg.provider}' is not configured. Set the required environment variables (see README).`,
+        'Could not obtain an Entra token for Azure OpenAI. Sign in with `az login`, or run under a Managed/Workload Identity, or set AZURE_OPENAI_API_KEY.',
       );
     }
-    return this.cfg.provider === 'anthropic'
-      ? this.chatAnthropic(messages, tools)
-      : this.chatAzureOpenAI(messages, tools);
+    this.cachedToken = { token: res.token, expiresOnMs: res.expiresOnTimestamp ?? now + 300_000 };
+    return res.token;
+  }
+
+  async chat(messages: LlmMessage[], tools: LlmTool[]): Promise<LlmResponse> {
+    if (this.cfg.provider === 'anthropic') {
+      if (!process.env.ANTHROPIC_API_KEY) {
+        throw new Error("LLM provider 'anthropic' is not configured. Set ANTHROPIC_API_KEY (see README).");
+      }
+      return this.chatAnthropic(messages, tools);
+    }
+    return this.chatAzureOpenAI(messages, tools);
   }
 
   private async chatAzureOpenAI(messages: LlmMessage[], tools: LlmTool[]): Promise<LlmResponse> {
-    const endpoint = process.env.AZURE_OPENAI_ENDPOINT!.replace(/\/$/, '');
+    const endpoint = this.cfg.endpoint;
     const deployment = this.cfg.model;
-    const apiVersion = process.env.AZURE_OPENAI_API_VERSION || '2024-08-01-preview';
+    const apiVersion = this.cfg.apiVersion;
     const url = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`;
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (process.env.AZURE_OPENAI_API_KEY) headers['api-key'] = process.env.AZURE_OPENAI_API_KEY;
-    else headers['Authorization'] = `Bearer ${process.env.AZURE_OPENAI_AD_TOKEN}`;
+    if (process.env.AZURE_OPENAI_API_KEY) {
+      headers['api-key'] = process.env.AZURE_OPENAI_API_KEY;
+    } else if (process.env.AZURE_OPENAI_AD_TOKEN) {
+      headers['Authorization'] = `Bearer ${process.env.AZURE_OPENAI_AD_TOKEN}`;
+    } else {
+      headers['Authorization'] = `Bearer ${await this.getEntraToken()}`;
+    }
 
     const body = {
       messages: messages.map((m) => ({

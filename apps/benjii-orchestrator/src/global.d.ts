@@ -52,6 +52,22 @@ declare global {
       run: (message: string) => Promise<{ correlationId: string; answer: string }>;
       reset: () => Promise<{ ok: boolean }>;
       pickKorenetRoot: () => Promise<{ ok: boolean; path?: string }>;
+      meshCall: (
+        serverId: string,
+        tool: string,
+        args?: Record<string, unknown>,
+      ) => Promise<{ ok: boolean; data?: unknown; isError?: boolean; error?: string }>;
+      meshServers: () => Promise<
+        Array<{
+          id: string;
+          label: string;
+          status: string;
+          error?: string;
+          readOnly: boolean;
+          toolCount: number;
+          tools: Array<{ name: string; gated: boolean }>;
+        }>
+      >;
       onBootState: (cb: (state: BootState) => void) => void;
       onBootError: (cb: (msg: string) => void) => void;
       onAgentStep: (cb: (payload: { correlationId: string; step: AgentStep }) => void) => void;
