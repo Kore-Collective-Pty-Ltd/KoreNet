@@ -29,6 +29,7 @@ import benjii_prime as bp
 import koreid
 import korechain as kc
 import liquidity_engine as liq
+import quest_diagnostics as qd
 import quest_security as qs
 import vectormesh as vm
 import vectorzulu as vz
@@ -776,3 +777,62 @@ def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
         }
     )
     return result
+
+
+# ---------------------------------------------------------------- Q.U.E.S.T. Part 3 — Diagnostics
+
+class QuestDiagReq(BaseModel):
+    account: str = "QUEST_DIAGNOSTIC"
+    corridors: Optional[List[str]] = None
+    fail_fast: bool = True
+
+
+@app.post("/api/v1/quest/diagnose")
+def quest_diagnose(req: QuestDiagReq) -> Dict[str, Any]:
+    """
+    Q.U.E.S.T. Part 3 — validate every layer in real-time.
+
+    Runs five validators in doctrine order:
+      1. Liquidity       — chain balance == bank balance
+      2. Routing         — corridors have active routes
+      3. BankingVisibility — all 5 banking layers visible
+      4. ChainIndexing   — KoreChain head valid + mesh indexed
+      5. EventEmission   — event sink is live
+
+    Returns the full diagnostic result with a KoreID anchor.
+    Emits quest.diagnostic.completed | quest.diagnostic.failed on finish.
+    """
+    def _emit(event_type: str, payload: Dict[str, Any]) -> None:
+        _event_sink({
+            "eventType": event_type,
+            "source":    "quest.diagnostics.part3",
+            **payload,
+        })
+
+    result = qd.run_diagnostics(
+        emit_event=_emit,
+        chain=CHAIN,
+        mesh=MESH,
+        corridors=req.corridors,
+        account=req.account,
+        fail_fast=req.fail_fast,
+    )
+    return result.to_dict()
+
+
+@app.get("/api/v1/quest/diagnose/quick")
+def quest_diagnose_quick() -> Dict[str, Any]:
+    """
+    Quick QUEST Part 3 diagnostic using all defaults.
+    Suitable for liveness probes and readiness gates.
+    """
+    def _emit(event_type: str, payload: Dict[str, Any]) -> None:
+        _event_sink({"eventType": event_type, "source": "quest.diagnostics.quick", **payload})
+
+    result = qd.run_diagnostics(emit_event=_emit, chain=CHAIN, mesh=MESH)
+    # return 503 if any layer failed so k8s probes can act on it
+    if not result.passed:
+        from fastapi.responses import JSONResponse
+        return JSONResponse(status_code=503, content=result.to_dict())
+    return result.to_dict()
+
