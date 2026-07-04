@@ -20,13 +20,19 @@ import sys
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 import benjii_prime as bp
 import koreid
+import quest_security as qs
+import vectormesh as vm
+import vectorzulu as vz
 from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
 from koreid import KoreIdError
+from quest_security import QuestConfig, QuestError, QuestValidator
+from vectorzulu import VectorZuluError
 
 VERSION = "1.0.0"
 SERVICE = "benjii-prime"
@@ -36,14 +42,51 @@ logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
 _log = logging.getLogger(SERVICE)
 
 
+# Optional Azure Service Bus publisher (doctrine EVENT_SYSTEM). Best-effort: the
+# stdout log is the always-available durable record that satisfies
+# NO_EVENT_NO_ACTION; the bus is an additional sink that activates when
+# SERVICE_BUS_NAMESPACE_FQDN + a usable credential (Workload Identity) are present.
+_SB_FQDN = os.getenv("SERVICE_BUS_NAMESPACE_FQDN", "").strip()
+_SB_TOPIC = os.getenv("BENJII_EVENT_TOPIC", "sentinel-events").strip()
+_sb_sender = None
+
+
+def _init_bus() -> None:
+    global _sb_sender
+    if not _SB_FQDN:
+        return
+    try:
+        from azure.identity import DefaultAzureCredential
+        from azure.servicebus import ServiceBusClient
+
+        client = ServiceBusClient(_SB_FQDN, DefaultAzureCredential())
+        _sb_sender = client.get_topic_sender(topic_name=_SB_TOPIC)
+        _log.info(json.dumps({"korenet_event": {"eventType": "benjii.bus.connected", "topic": _SB_TOPIC}, "service": SERVICE}))
+    except Exception as exc:  # bus is optional; never block startup
+        _log.warning(json.dumps({"korenet_event": {"eventType": "benjii.bus.unavailable", "reason": str(exc)}, "service": SERVICE}))
+        _sb_sender = None
+
+
+_init_bus()
+
+
 def _event_sink(event: Dict[str, Any]) -> None:
     """Authoritative event emission: structured JSON to stdout (never raises).
 
-    A production build can additionally publish to Azure Service Bus / anchor to
-    KoreChain here; logging is the always-available durable record that satisfies
-    NO_EVENT_NO_ACTION so the action may proceed.
+    Logging is the always-available durable record satisfying NO_EVENT_NO_ACTION
+    so the action may proceed; when configured, the event is additionally
+    published to the Azure Service Bus EVENT_SYSTEM (best-effort).
     """
     _log.info(json.dumps({"korenet_event": event, "service": SERVICE, "version": VERSION}))
+    if _sb_sender is not None:
+        try:
+            from azure.servicebus import ServiceBusMessage
+
+            _sb_sender.send_messages(
+                ServiceBusMessage(json.dumps(event), subject=str(event.get("eventType", "benjii.event")))
+            )
+        except Exception as exc:  # transient bus issues must not fail the action
+            _log.warning(json.dumps({"korenet_event": {"eventType": "benjii.bus.publish_failed", "reason": str(exc)}, "service": SERVICE}))
 
 
 # ---------------------------------------------------------------- single authority
@@ -55,6 +98,42 @@ _CANON = AlignmentState(
 PRIME = BenjiiPrime(canonical=_CANON, event_sink=_event_sink)
 
 app = FastAPI(title="Benjii Prime", version=VERSION, description="KoreNet single-authority control plane")
+
+# ---- Q.U.E.S.T. request validation middleware (identity + signature + KoreID) --
+# Report-only until QUEST_ENFORCE=true, at which point every non-open request must
+# carry a valid JWT (Key Vault key), a fresh per-agent LICK signature, and a valid
+# KoreID, or is rejected fail-closed. Keys are sourced from Key Vault via env.
+_QUEST = QuestValidator(QuestConfig.from_env())
+_QUEST_ENFORCE = os.getenv("QUEST_ENFORCE", "false").strip().lower() == "true"
+_QUEST_OPEN_PATHS = {"/health", "/healthz", "/openapi.json", "/docs", "/redoc", "/"}
+
+
+@app.middleware("http")
+async def quest_middleware(request: Request, call_next):
+    path = request.url.path
+    if not _QUEST_ENFORCE or path in _QUEST_OPEN_PATHS:
+        return await call_next(request)
+    body = await request.body()
+    try:
+        ctx = _QUEST.validate(dict(request.headers), body)
+    except QuestError as exc:
+        _event_sink({"eventType": "quest.rejected", "check": exc.check, "reason": str(exc), "path": path})
+        return JSONResponse(status_code=exc.status, content={"error": f"quest_{exc.check}", "detail": str(exc)})
+    request.state.quest = ctx
+    return await call_next(request)
+
+# VectorMesh (memory) and VectorZulu (translation) doctrine layers, exposed live.
+MESH = vm.VectorMesh()
+ZULU = vz.VectorZulu(require_signature=False)
+# Named, JSON-safe field transforms for the translate endpoint.
+_TRANSFORMS = {
+    "none": None,
+    "upper": lambda s: str(s).upper(),
+    "lower": lambda s: str(s).lower(),
+    "strip": lambda s: str(s).strip(),
+    "str": lambda s: str(s),
+    "int": lambda s: int(s),
+}
 
 
 # ---------------------------------------------------------------- models
@@ -213,4 +292,78 @@ def aggregate(req: AggregateReq) -> Dict[str, Any]:
         "total_weight": agg.total_weight,
         "quorum": agg.quorum,
         "contributors": list(agg.contributors),
+    }
+
+
+# ---------------------------------------------------------------- VectorZulu
+class FieldRuleIn(BaseModel):
+    source: str
+    target: str
+    transform: Optional[str] = None
+    required: bool = True
+
+
+class SchemaMapIn(BaseModel):
+    name: str
+    rules: List[FieldRuleIn]
+
+
+class TranslateReq(BaseModel):
+    record: Dict[str, Any]
+    schema: SchemaMapIn
+
+
+@app.post("/api/v1/zulu/translate")
+def zulu_translate(req: TranslateReq) -> Dict[str, Any]:
+    rules = []
+    for r in req.schema.rules:
+        key = r.transform or "none"
+        if key not in _TRANSFORMS:
+            raise HTTPException(status_code=422, detail=f"unknown transform {r.transform!r}")
+        rules.append(vz.FieldRule(r.source, r.target, _TRANSFORMS[key], r.required))
+    schema = vz.SchemaMap(req.schema.name, rules)
+    try:
+        res = ZULU.translate(req.record, schema)
+    except VectorZuluError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {
+        "kore_id": res.kore_id,
+        "output": res.output,
+        "lineage_parent": res.lineage_parent,
+        "signed": res.signed,
+    }
+
+
+# ---------------------------------------------------------------- VectorMesh
+class MeshStoreReq(BaseModel):
+    kore_id: str
+    payload: Any
+    vector: Optional[List[float]] = None
+
+
+@app.post("/api/v1/mesh/store")
+def mesh_store(req: MeshStoreReq) -> Dict[str, Any]:
+    rec = MESH.store(req.kore_id, req.payload, req.vector)
+    return {
+        "kore_id": rec.kore_id,
+        "verified": rec.verified,
+        "reason": rec.reason,
+        "stored_at": rec.stored_at.astimezone(timezone.utc).isoformat(),
+    }
+
+
+@app.get("/api/v1/mesh/records")
+def mesh_records(verified_only: bool = True) -> List[Dict[str, Any]]:
+    return [
+        {"kore_id": r.kore_id, "verified": r.verified, "reason": r.reason}
+        for r in MESH.retrieve(verified_only=verified_only)
+    ]
+
+
+@app.get("/api/v1/mesh/stats")
+def mesh_stats() -> Dict[str, int]:
+    return {
+        "total": len(MESH.all_records()),
+        "verified": len(MESH.training_set()),
+        "quarantined": len(MESH.quarantined()),
     }
