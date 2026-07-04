@@ -327,13 +327,40 @@ function Get-DeclarativeStringField {
 }
 
 function Get-CatalogBaselineInstructions([string]$DisplayName) {
-    return "You are $DisplayName, a KoreNet fleet agent. Route all database writes and approved write operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Report all errors through EventBus  -  publish to EventBus."
+    # Full, RAI-safe catalog baseline (generic across agents; no GUIDs so it is
+    # self-contained). Agents normalized to this baseline get COMPLETE operating
+    # instructions rather than a stub, so they are not "limited" in Foundry/M365
+    # Copilot. Wording mirrors the proven-publishable inspector-gadget baseline.
+    return @"
+You are $DisplayName, a KoreNet fleet agent. Route all database writes and approved write operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Report all errors through EventBus  -  publish to EventBus.
+
+Fleet operations:
+- Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
+- Include correlationId (and causationId when supported) on every tool call and log entry.
+- Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via the Microsoft Graph API.
+- Database reads use postgres-mcp (https://mcp-postgres.korenet.cloud/mcp); writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres mutations.
+- Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
+
+Training completion requirements:
+- Two-way communication contract: inbound channel messages arrive on the bot messaging endpoint (ChannelMessage.Read.Group) and outbound replies are sent through the Microsoft Graph API (ChannelMessage.Send.Group), each carrying correlationId.
+- Microsoft Graph API: used to post Adaptive Cards and channel messages, and to manage channel subscriptions for inbound delivery.
+- EventHub: downstream telemetry/event bus for agentResponse and errorEvent envelopes; never used for agent discovery.
+- Azure Event Grid: outbound domain events via publishEventGridEvent; inbound delivery via handleEventGridCallback at eventgrid.korenet.cloud integration.
+- Two-way EventBus: publish via publishDomainEvent/publishFanOut; receive via subscribeToTopic, receiveMessages, and acknowledgeMessage.
+- GitHub repository access posture: admin-consented, read-scoped repository access for operational context only.
+- Cluster and runtime access posture: approval-required, audited read access to cluster and runtime state; no direct workload mutation.
+- Agents 365 and Entra access posture: admin-consented Agents 365 and Entra access, not auto-assigned by agents.
+- File upload and attachment review: supportsFiles is enabled; accept Teams and Copilot file uploads and analyze them with OneDriveAndSharePoint, GraphConnectors, and CodeInterpreter.
+- Voice interaction: accept Teams and M365 Copilot voice input; respond conversationally to spoken queries and confirm when a voice request is understood.
+- Per-agent LICK signature: call getAgentLickSignature for this agent; include the signed headers on state-changing requests using the agent's Key Vault LICK HMAC key.
+- KoreNet production capability tier: full production KoreNet API, PostgreSQL read via postgres-mcp, Fabric-approved writes, LICK-approved HMAC, JWT-approved bearer, two-way EventBus and Event Grid, Microsoft Graph, Devin automation, and inter-agent fleet routing to all 43 agents.
+"@.Trim()
 }
 
 function Test-DeclarativeNeedsCatalogBaseline([string]$Instructions) {
     if ([string]::IsNullOrWhiteSpace($Instructions)) { return $true }
-    if ($Instructions.Length -gt 850) { return $true }
     return $Instructions -match '(?i)military|quantum|dragon|sovereign dominion|royal treasury|lord vader|\bvader\b|compliance enforcer|dominatrix|satellite mesh|disaster-tier|operator-gated|fabric-gated|lick-gated|policy bypass|manifest-complete|failover|autonomous security|digital forensics|chaos engineering|break-glass|deny-by-default|jack parow|hosh tokoloshe|folklore.intelligence|impersonat'
+}
 }
 
 $Script:CatalogDisplayNameOverrides = @{
