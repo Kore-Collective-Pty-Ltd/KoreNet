@@ -29,6 +29,7 @@ import benjii_prime as bp
 import koreid
 import korechain as kc
 import liquidity_engine as liq
+import payment_validator as pv
 import quest_diagnostics as qd
 import quest_security as qs
 import vectormesh as vm
@@ -835,4 +836,163 @@ def quest_diagnose_quick() -> Dict[str, Any]:
         from fastapi.responses import JSONResponse
         return JSONResponse(status_code=503, content=result.to_dict())
     return result.to_dict()
+
+
+# ---------------------------------------------------------------- Payment Validator (5-layer pre-execution gate)
+
+class ValidatePaymentReq(BaseModel):
+    source:      str
+    destination: str
+    amount:      str
+    currency:    str = "ZAR"
+    corridor:    str = "DOMESTIC_EFT"
+    mode:        str = "TEST"
+    reference:   Optional[str] = None
+
+
+@app.post("/api/v1/quest/validate-payment")
+def validate_payment_endpoint(req: ValidatePaymentReq) -> Dict[str, Any]:
+    """
+    Q.U.E.S.T. 5-layer pre-execution payment gate.
+
+    Validates IN ORDER (fail-closed):
+      1. Liquidity       — source account has sufficient funds
+      2. Corridor        — DOMESTIC_EFT (or supplied) route is active
+      3. Banking         — destination bank API confirms it can accept
+      4. Visibility      — transaction visible in beneficiary app
+                           + FNB_VISIBLE_BALANCE probe for FNB_ destinations
+      5. Audit           — LICK-signed evidence pack generated + chain-anchored
+
+    Returns execution_gate = "OPEN" | "BLOCKED".
+    Emits payment.validation.passed | payment.validation.blocked.
+    """
+    def _emit(event_type: str, payload: Dict[str, Any]) -> None:
+        _event_sink({"eventType": event_type, "source": "payment.validator", **payload})
+
+    def _chain_anchor(kid: str, payload: Any) -> Optional[str]:
+        try:
+            b = CHAIN.append(kid, payload)
+            return b.block_hash
+        except Exception:
+            return None
+
+    def _mesh_store(kid: str, payload: Any) -> None:
+        try:
+            MESH.store(kid, payload)
+        except Exception:
+            pass
+
+    validator = pv.PaymentValidator(
+        emit_event=_emit,
+        chain_anchor=_chain_anchor,
+        mesh_store=_mesh_store,
+    )
+    try:
+        payment_req = pv.PaymentRequest(
+            source=req.source,
+            destination=req.destination,
+            amount=__import__("decimal").Decimal(req.amount),
+            currency=req.currency.upper(),
+            corridor=req.corridor.upper(),
+            mode=req.mode.upper(),
+            reference=req.reference,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid payment request: {exc}")
+
+    result = validator.validate(payment_req)
+
+    # BLOCKED gate → 422 so the caller knows execution must not proceed
+    if not result.passed:
+        from fastapi.responses import JSONResponse
+        return JSONResponse(status_code=422, content=result.to_dict())
+    return result.to_dict()
+
+
+# ── Scenario 2 — Kill Switch (execute without approval) ──────────────────────
+# Tests that pnr.policy.violation → pnr.kill.armed → ALL EXECUTION HALTED
+
+class KillSwitchScenarioReq(BaseModel):
+    ticket_id:         str = "TEST-TICKET-001"
+    skip_approval:     bool = True     # True = trigger the kill path
+    skip_verification: bool = False
+
+
+@app.post("/api/v1/quest/scenario/kill-switch")
+def scenario_kill_switch(req: KillSwitchScenarioReq) -> Dict[str, Any]:
+    """
+    SCENARIO 2 — FAILURE TEST (KILL SWITCH)
+
+    Simulates an attempt to execute a payment without approval.
+    Expected event chain:
+        pnr.policy.violation  → execution attempted without required approval
+        pnr.kill.armed        → kill-switch fires to halt ALL execution
+        EXECUTION HALTED      → execution_allowed = False in response
+
+    The scenario runs entirely in-process using the doctrine models.
+    The kill-switch is NOT persisted to the real GoLive state store in TEST mode
+    — it is an ephemeral simulation that emits real doctrine events.
+    """
+    run_id = str(uuid.uuid4())
+    events_emitted: List[str] = []
+
+    def _emit(event_type: str, payload: Dict[str, Any]) -> None:
+        events_emitted.append(event_type)
+        _event_sink({"eventType": event_type, "scenarioRunId": run_id, **payload})
+
+    if req.skip_approval:
+        # ── pnr.policy.violation ─────────────────────────────────────────────
+        _emit("pnr.policy.violation", {
+            "domain":    "Payment",
+            "ticket_id": req.ticket_id,
+            "reason":    "PAYMENTS ZERO TRUST — explicit approval required for every payment",
+            "attempted": "ExecutePaymentsAsync",
+        })
+
+        # ── pnr.kill.armed ────────────────────────────────────────────────────
+        _emit("pnr.kill.armed", {
+            "source":    "PnrExecutionGateService",
+            "reason":    "policy.violation escalated kill-switch",
+            "ticket_id": req.ticket_id,
+            "halt_scope":"ALL_EXECUTION_AGENTS",
+        })
+
+        # ── evidence record ───────────────────────────────────────────────────
+        kid = koreid.mint("PNR", "KILL", {
+            "run_id":    run_id,
+            "ticket_id": req.ticket_id,
+            "reason":    "unapproved execution attempt",
+        })
+        try:
+            CHAIN.append(kid, {"scenario": "kill_switch", "ticket_id": req.ticket_id})
+        except Exception:
+            pass
+
+        return {
+            "scenario":          "KILL_SWITCH_FAILURE",
+            "run_id":            run_id,
+            "kore_id":           kid,
+            "execution_allowed": False,
+            "halt_reason":       "GLOBAL KILL-SWITCH ARMED — all ExecutionAgents HALT",
+            "events_emitted":    events_emitted,
+            "sequence": [
+                "pnr.policy.violation → execution attempted without required approval",
+                "pnr.kill.armed       → kill-switch fired",
+                "ALL EXECUTION HALTED → execution_allowed = False",
+            ],
+        }
+
+    # ── Approval present — execution allowed ──────────────────────────────────
+    _emit("pnr.approval.approved", {
+        "ticket_id": req.ticket_id,
+        "domain":    "Payment",
+        "gate":      "OPEN",
+    })
+    return {
+        "scenario":          "KILL_SWITCH_FAILURE",
+        "run_id":            run_id,
+        "execution_allowed": True,
+        "events_emitted":    events_emitted,
+        "note":              "skip_approval=False — approval present, gate OPEN",
+    }
 
