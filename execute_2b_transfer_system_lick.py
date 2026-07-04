@@ -16,7 +16,7 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 # LICK-KEY-SYSTEM from Azure Key Vault
-LICK_SYSTEM_KEY = "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+LICK_SYSTEM_KEY = "REDACTED_ROTATED_USE_KEYVAULT"
 
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8]}-{uuid.uuid4().hex[:8].upper()}"
 uetr = str(uuid.uuid4())

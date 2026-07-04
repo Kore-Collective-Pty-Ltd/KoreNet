@@ -29,7 +29,7 @@ from decimal import Decimal
 from typing import Dict, Any, List
 
 # Configuration
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'REDACTED_ROTATED_USE_KEYVAULT')
 
 # NCD Interest Rate (configurable)
 NCD_INTEREST_RATE = float(os.getenv('ABC_NCD_5Y_RATE', '5.25'))  # 5.25% per annum default
