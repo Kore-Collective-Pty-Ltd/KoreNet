@@ -66,6 +66,9 @@ const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
+// Recalculate corridor scoring — recomputes liquidity-coverage score per corridor
+// and publishes corridor.scored events. READ + PUBLISH only; never moves money.
+const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -224,6 +227,36 @@ function dispatchFnbEnloproxLocalBookTransferRunbook(
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchCorridorRescoreRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_corridor_rescore_001.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 300_000,
     env: {
       ...process.env,
       REPO_ROOT,
@@ -1830,6 +1863,18 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
             })),
             {
+              runbookId: CORRIDOR_RESCORE_RUNBOOK_ID,
+              title: 'Recalculate Corridor Scoring — liquidity-coverage rescore + publish corridor.scored',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_corridor_rescore_001.py',
+              requiredParams: ['corridors'],
+              optionalParams: ['dryRun', 'approvedExecution', 'namespace', 'topic'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'MEDIUM',
+            },
+            {
               runbookId: EMP001_PAYROLL_VERIFY_RUNBOOK_ID,
               title: 'EMP-001 January Payroll — VERIFICATION ONLY (no money movement, no visibility change)',
               executable: true,
@@ -2143,6 +2188,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout and evidence artifacts.`
+        );
+      }
+    } else if (runbookId === CORRIDOR_RESCORE_RUNBOOK_ID) {
+      const dispatched = dispatchCorridorRescoreRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(CORRIDOR_RESCORE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${CORRIDOR_RESCORE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout and corridor_rescore evidence.`
         );
       }
     } else if (runbookId === FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID) {
