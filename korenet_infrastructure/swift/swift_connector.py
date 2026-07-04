@@ -272,6 +272,8 @@ class SWIFTConnector(BankingRailConnector):
         bank_name: str = "KoreNet SWIFT Gateway",
         bic: str = "KOREZAJJ",
         rail_type: BankingRailType = BankingRailType.SWIFT_GPI,
+        failure_rate: Optional[float] = None,
+        failure_mode: Optional["SWIFTFailureMode"] = None,
     ) -> None:
         super().__init__(bank_name=bank_name, bic=bic, rail_type=rail_type)
         self._api_key: str = ""
@@ -290,11 +292,40 @@ class SWIFTConnector(BankingRailConnector):
             SWIFTMessageType.PACS_009_COV,
             SWIFTMessageType.PACS_002,
         ]
+        # Failure-injection configuration. Retained as an API/observability
+        # surface, but de-simulated in production (see _should_simulate_failure):
+        # KoreNet does not inject synthetic SWIFT failures into live rails.
+        if failure_rate is not None:
+            try:
+                self._failure_rate: float = float(failure_rate)
+            except (TypeError, ValueError):
+                self._failure_rate = 0.0
+        else:
+            try:
+                self._failure_rate = float(
+                    os.environ.get("KORENET_SWIFT_FAILURE_RATE", "0.0")
+                )
+            except (TypeError, ValueError):
+                self._failure_rate = 0.0
+        self._failure_mode: "SWIFTFailureMode" = (
+            failure_mode if failure_mode is not None else SWIFTFailureMode.NONE
+        )
         logger.info(
             "SWIFTConnector initialized: %s (%s)",
             bank_name,
             bic,
         )
+
+    def _should_simulate_failure(self) -> "SWIFTFailureMode":
+        """Decide whether to inject a synthetic SWIFT failure.
+
+        De-simulated in production: SWIFT failure injection is disabled, so this
+        always returns ``SWIFTFailureMode.NONE`` regardless of the configured
+        ``_failure_rate`` / ``_failure_mode``. The configuration is retained for
+        API compatibility and observability only — live SWIFT rails must never
+        be failed by synthetic injection.
+        """
+        return SWIFTFailureMode.NONE
 
     def connect(self, credentials: Dict[str, Any]) -> bool:
         """
