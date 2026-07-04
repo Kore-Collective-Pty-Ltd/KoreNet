@@ -3,7 +3,7 @@
 **Version**: 90.0.0
 **Bot ID / App ID**: `2a711324-b907-4c32-a794-05716a312528`
 **Folder**: `korehq`
-**Generated**: 20260703_141947
+**Generated**: 20260704_174629
 
 ## Endpoints
 
