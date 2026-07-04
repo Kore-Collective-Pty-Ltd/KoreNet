@@ -215,6 +215,10 @@ class BenjiiPrime:
         """Instances that diverge from canonical (PREVENT_MEMORY_DRIFT)."""
         return [s for s in self._instances.values() if s.status != "aligned"]
 
+    def instances(self) -> List[InstanceState]:
+        """All registered instances (aligned, drifted and quarantined)."""
+        return list(self._instances.values())
+
     def quarantine(self, instance_id: str, reason: str) -> InstanceState:
         state = self._instances.get(instance_id)
         if state is None:
