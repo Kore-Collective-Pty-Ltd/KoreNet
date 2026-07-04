@@ -26,8 +26,8 @@ AMOUNT = 34000
 CURRENCY = "ZAR"
 
 # LICK credentials
-LICK_HMAC_KEY = "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
-BEARER_TOKEN = "3e6b641e5bfeb5e3383778d3767071a7526c4ef8efba7377af"
+LICK_HMAC_KEY = "REDACTED_ROTATED_USE_KEYVAULT"
+BEARER_TOKEN = "REDACTED_ROTATED_USE_KEYVAULT"
 
 
 def generate_lick_signature(data: str, timestamp: int) -> str:
