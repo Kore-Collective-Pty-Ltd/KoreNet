@@ -389,12 +389,129 @@ def mesh_records(verified_only: bool = True) -> List[Dict[str, Any]]:
 
 
 @app.get("/api/v1/mesh/stats")
-def mesh_stats() -> Dict[str, int]:
+def mesh_stats() -> Dict[str, Any]:
+    return MESH.stats()
+
+
+@app.get("/api/v1/mesh/get/{kore_id}")
+def mesh_get(kore_id: str) -> Dict[str, Any]:
+    """Retrieve a single verified record by KoreID."""
+    rec = MESH.get(kore_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail=f"No verified record for kore_id={kore_id!r}")
+    return rec.to_dict()
+
+
+@app.get("/api/v1/mesh/quarantine")
+def mesh_quarantine_list() -> Dict[str, Any]:
+    """List all quarantined records with their reason codes (BLOCK_UNVERIFIED_DATA)."""
     return {
-        "total": len(MESH.all_records()),
-        "verified": len(MESH.training_set()),
-        "quarantined": len(MESH.quarantined()),
+        "count": len(MESH.quarantined()),
+        "records": [
+            {"kore_id": r.kore_id, "reason": r.reason, "namespace": r.namespace,
+             "stored_at": r.stored_at.isoformat(), "payload_hash": r.payload_hash}
+            for r in MESH.quarantined()
+        ],
     }
+
+
+@app.get("/api/v1/mesh/tombstones")
+def mesh_tombstones() -> Dict[str, Any]:
+    """List all eviction tombstones (EVICT_WITH_AUDIT)."""
+    return {
+        "count": len(MESH.tombstones()),
+        "tombstones": [t.to_dict() for t in MESH.tombstones()],
+    }
+
+
+class MeshPromoteReq(BaseModel):
+    reviewer: str = "manual-review"
+
+
+@app.post("/api/v1/mesh/promote/{kore_id}")
+def mesh_promote(kore_id: str, req: MeshPromoteReq) -> Dict[str, Any]:
+    """Manually promote a quarantined record to verified after human review."""
+    try:
+        rec = MESH.promote(kore_id, reviewer=req.reviewer)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    _event_sink({"eventType": "mesh.promoted", "koreId": kore_id, "reviewer": req.reviewer})
+    return {"kore_id": rec.kore_id, "verified": rec.verified, "reason": rec.reason,
+            "attestation_tag": rec.attestation_tag}
+
+
+class MeshEvictReq(BaseModel):
+    reason: str = "sovereignty-request"
+
+
+@app.delete("/api/v1/mesh/record/{kore_id}")
+def mesh_evict(kore_id: str, req: MeshEvictReq) -> Dict[str, Any]:
+    """Evict a record (GDPR/sovereignty). Creates an immutable tombstone."""
+    try:
+        tombstone = MESH.evict(kore_id, reason=req.reason)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    _event_sink({"eventType": "mesh.evicted", "koreId": kore_id, "reason": req.reason,
+                 "tombstonePayloadHash": tombstone.payload_hash})
+    return tombstone.to_dict()
+
+
+class MeshBatchStoreReq(BaseModel):
+    items: List[Dict[str, Any]]
+    namespace: str = "default"
+
+
+@app.post("/api/v1/mesh/batch/store")
+def mesh_batch_store(req: MeshBatchStoreReq) -> Dict[str, Any]:
+    """Batch ingest: store multiple records atomically."""
+    try:
+        records = MESH.batch_store(req.items, namespace=req.namespace)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    _event_sink({"eventType": "mesh.batch_stored", "count": len(records), "namespace": req.namespace})
+    return {
+        "stored": len(records),
+        "records": [{"kore_id": r.kore_id, "verified": r.verified, "reason": r.reason} for r in records],
+    }
+
+
+class MeshUpdateReq(BaseModel):
+    payload: Any
+    vector: Optional[List[float]] = None
+
+
+@app.put("/api/v1/mesh/record/{kore_id}")
+def mesh_update(kore_id: str, req: MeshUpdateReq) -> Dict[str, Any]:
+    """Update payload for an existing verified record (re-runs verification)."""
+    try:
+        rec = MESH.update(kore_id, req.payload, req.vector)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    _event_sink({"eventType": "mesh.updated", "koreId": kore_id, "verified": rec.verified})
+    return {"kore_id": rec.kore_id, "verified": rec.verified, "reason": rec.reason,
+            "payload_hash": rec.payload_hash, "updated_at": rec.updated_at.isoformat() if rec.updated_at else None}
+
+
+@app.get("/api/v1/mesh/snapshot")
+def mesh_snapshot() -> Dict[str, Any]:
+    """Export the full mesh state as a JSON snapshot (for persistence/backup)."""
+    return MESH.snapshot()
+
+
+class MeshRestoreReq(BaseModel):
+    snapshot: Dict[str, Any]
+
+
+@app.post("/api/v1/mesh/restore")
+def mesh_restore(req: MeshRestoreReq) -> Dict[str, Any]:
+    """Restore mesh state from a snapshot (idempotent — clears and re-hydrates)."""
+    try:
+        MESH.restore(req.snapshot)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Restore failed: {exc}")
+    s = MESH.stats()
+    _event_sink({"eventType": "mesh.restored", "total": s["total"]})
+    return {"restored": True, **s}
 
 
 class MeshSearchReq(BaseModel):
@@ -403,22 +520,31 @@ class MeshSearchReq(BaseModel):
     k: int = 5
     kind: Optional[str] = None
     verified_only: bool = True
+    namespace: Optional[str] = None
+    metric: str = "auto"
 
 
 @app.post("/api/v1/mesh/search")
 def mesh_search(req: MeshSearchReq) -> Dict[str, Any]:
-    """Retrieval engine for context enrichment — ranked, KoreID-verified results."""
+    """Retrieval engine — ranked, KoreID-verified results.
+
+    metric: auto | cosine | euclidean | bm25 | jaccard | hybrid
+    """
     hits = MESH.search(
         query_text=req.query_text,
         query_vector=req.query_vector,
         k=req.k,
         kind=req.kind,
         verified_only=req.verified_only,
+        namespace=req.namespace,
+        metric=req.metric,
     )
     return {
         "count": len(hits),
+        "metric": req.metric,
         "results": [
-            {"kore_id": r.kore_id, "score": round(score, 6), "payload": r.payload}
+            {"kore_id": r.kore_id, "score": round(score, 6), "payload": r.payload,
+             "namespace": r.namespace, "attestation_tag": r.attestation_tag}
             for r, score in hits
         ],
     }
