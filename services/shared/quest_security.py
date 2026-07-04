@@ -69,6 +69,7 @@ class QuestConfig:
     audience: str
     jwt_algorithm: str = "RS256"
     jwt_key: Optional[str] = None  # RS256 public PEM or HS256 secret (from Key Vault)
+    jwks_url: Optional[str] = None  # OIDC JWKS endpoint (preferred for RS256)
     lick_key_resolver: Callable[[str], Optional[str]] = env_lick_resolver
     max_skew_seconds: int = 300
     authorization_header: str = "authorization"
@@ -80,13 +81,21 @@ class QuestConfig:
 
     @classmethod
     def from_env(cls) -> "QuestConfig":
+        issuer = os.getenv("KORENET_JWT_ISSUER", "https://auth.korenet.cloud")
+        # JWKS is used only when an explicit, real endpoint is provided. We do NOT
+        # auto-derive it from the issuer, because many KoreNet hosts return a
+        # catch-all login redirect for unknown paths (no public JWKS). When unset,
+        # the static Key Vault public key is used; if neither is provisioned, JWT
+        # verification fails closed (503).
+        jwks_url = os.getenv("KORENET_JWKS_URL") or None
         return cls(
-            issuer=os.getenv("KORENET_JWT_ISSUER", "https://auth.korenet.cloud"),
+            issuer=issuer,
             audience=os.getenv("KORENET_JWT_AUDIENCE", "korenet-fleet"),
             jwt_algorithm=os.getenv("KORENET_JWT_ALGORITHM", "RS256"),
-            # PEM public key (RS256) or secret (HS256), sourced from Key Vault.
+            # Static PEM (RS256) or secret (HS256) from Key Vault, if JWKS is unused.
             jwt_key=os.getenv("KORENET_JWT_PUBLIC_KEY")
             or os.getenv("KORENET_JWT_SECRET"),
+            jwks_url=jwks_url,
         )
 
 
@@ -124,21 +133,37 @@ class QuestValidator:
         self.config = config
         self._clock = clock
         self._nonces = nonce_cache or NonceCache(clock)
+        self._jwk_client = None
+
+    def _jwks(self):
+        if self._jwk_client is None:
+            self._jwk_client = jwt.PyJWKClient(self.config.jwks_url)
+        return self._jwk_client
 
     # ---- 1. identity -----------------------------------------------------
     def verify_jwt(self, token: str) -> Dict[str, Any]:
-        if not self.config.jwt_key:
+        if not token:
+            raise QuestError("missing bearer token", status=401, check="identity")
+        if self.config.jwks_url:
+            # Production path: resolve the signing key from the issuer's live JWKS.
+            try:
+                key = self._jwks().get_signing_key_from_jwt(token).key
+            except Exception as exc:  # unreachable JWKS or unknown kid
+                raise QuestError(
+                    f"invalid JWT (jwks): {exc}", status=401, check="identity"
+                ) from exc
+        elif self.config.jwt_key:
+            key = self.config.jwt_key
+        else:
             raise QuestError(
-                "JWT verification key not provisioned (Key Vault)",
+                "JWT verification key not provisioned (Key Vault/JWKS)",
                 status=503,
                 check="identity",
             )
-        if not token:
-            raise QuestError("missing bearer token", status=401, check="identity")
         try:
             return jwt.decode(
                 token,
-                self.config.jwt_key,
+                key,
                 algorithms=[self.config.jwt_algorithm],
                 audience=self.config.audience,
                 issuer=self.config.issuer,
