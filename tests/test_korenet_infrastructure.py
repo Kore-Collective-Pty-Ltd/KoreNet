@@ -3680,9 +3680,12 @@ class TestSWIFTConnector:
             rail_type=BankingRailType.SWIFT_MT103,
         )
         response = connector.initiate_payment(request)
-        assert response.status == PaymentStatus.COMPLETED
-        assert response.rail_status == "ACCC"
-        assert response.bank_slip_available is True
+        # De-simulated production settlement: SWIFT never synthesizes ACSC/ACCC
+        # finality without live GPI polling. Payment is submitted (ACSP) and
+        # reported PROCESSING, awaiting live gpi tracker finality.
+        assert response.status == PaymentStatus.PROCESSING
+        assert response.rail_status == "ACSP"
+        assert response.bank_slip_available is False
         assert response.fee_amount >= 0
 
     def test_initiate_pacs008_payment(self):
@@ -3711,7 +3714,7 @@ class TestSWIFTConnector:
             rail_type=BankingRailType.SWIFT_PACS008,
         )
         response = connector.initiate_payment(request)
-        assert response.status == PaymentStatus.COMPLETED
+        assert response.status == PaymentStatus.PROCESSING
         assert "SWIFT" in response.rail_payment_id
 
     def test_gpi_tracker(self):
@@ -3739,7 +3742,8 @@ class TestSWIFTConnector:
 
         tracker = connector.get_gpi_tracker("11111111-0000-4000-8000-000000000003")
         assert tracker is not None
-        assert tracker.is_complete is True
+        # ACSP (in-process) until live GPI finality — not synthetically completed.
+        assert tracker.is_complete is False
         assert tracker.uetr == "11111111-0000-4000-8000-000000000003"
         assert len(tracker.correspondent_chain) >= 2
 
@@ -4628,7 +4632,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         response = connector.initiate_payment(request)
-        assert response.status == RailPS.COMPLETED
+        assert response.status == RailPS.PROCESSING
 
     def test_timeout_failure_path(self):
         """Production mode: even with TIMEOUT configured, payment succeeds (de-simulated)."""
@@ -4656,7 +4660,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         response = connector.initiate_payment(request)
-        assert response.status == RailPS.COMPLETED
+        assert response.status == RailPS.PROCESSING
 
     def test_intermediary_rejection_failure_path(self):
         """Production mode: even with INTERMEDIARY_REJECTION, payment succeeds (de-simulated)."""
@@ -4684,7 +4688,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         response = connector.initiate_payment(request)
-        assert response.status == RailPS.COMPLETED
+        assert response.status == RailPS.PROCESSING
 
     def test_success_path_still_works(self):
         """With 0% failure rate, payments should succeed normally."""
@@ -4709,7 +4713,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         response = connector.initiate_payment(request)
-        assert response.status == RailPS.COMPLETED
+        assert response.status == RailPS.PROCESSING
 
     def test_failure_rate_env_var(self):
         """Failure rate should be configurable via env var."""
@@ -4751,8 +4755,9 @@ class TestSWIFTFailurePaths:
         connector.initiate_payment(request)
         tracker = connector.get_gpi_tracker("11111111-0000-4000-8000-000000000205")
         assert tracker is not None
-        # Production mode: payment succeeds, tracker status is ACCC (de-simulated)
-        assert tracker.status.value in ("RJCT", "ACSC", "ACCC")
+        # De-simulated: no synthetic RJCT injection. Submitted payment sits at
+        # ACSP until live GPI finality (ACSC/ACCC); RJCT only from a live tracker.
+        assert tracker.status.value in ("RJCT", "ACSC", "ACCC", "ACSP")
 
 
 # ─── Feature 6: Payment Monitoring & Alerting Tests ─────────────────────────
