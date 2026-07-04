@@ -397,6 +397,33 @@ def mesh_stats() -> Dict[str, int]:
     }
 
 
+class MeshSearchReq(BaseModel):
+    query_text: Optional[str] = None
+    query_vector: Optional[List[float]] = None
+    k: int = 5
+    kind: Optional[str] = None
+    verified_only: bool = True
+
+
+@app.post("/api/v1/mesh/search")
+def mesh_search(req: MeshSearchReq) -> Dict[str, Any]:
+    """Retrieval engine for context enrichment — ranked, KoreID-verified results."""
+    hits = MESH.search(
+        query_text=req.query_text,
+        query_vector=req.query_vector,
+        k=req.k,
+        kind=req.kind,
+        verified_only=req.verified_only,
+    )
+    return {
+        "count": len(hits),
+        "results": [
+            {"kore_id": r.kore_id, "score": round(score, 6), "payload": r.payload}
+            for r, score in hits
+        ],
+    }
+
+
 # ---------------------------------------------------------------- KoreChain
 class ChainAppendReq(BaseModel):
     kore_id: str
