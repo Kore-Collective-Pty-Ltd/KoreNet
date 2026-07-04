@@ -29,7 +29,7 @@
 [CmdletBinding()]
 param(
     [string[]]$Agents = @('the-scribe', 'tokoloshe'),
-    [string]$Version  = '90.0.5',
+    [string]$Version  = '90.0.6',
     [string]$ZipDir,
     [switch]$DeviceCode,
     [switch]$RequireReview,
@@ -106,19 +106,80 @@ function Get-CatalogApp {
     return $null
 }
 
-# Poll the catalog app until publishingState == 'published' (or timeout).
+# Compare two dotted version strings (e.g. '90.0.5'). Returns $true when
+# Candidate is strictly greater than Baseline. Non-numeric / malformed segments
+# are treated as 0 so a bad value never masquerades as "greater" (fail-closed).
+function Test-VersionGreater {
+    param([Parameter(Mandatory)][string]$Candidate, [Parameter(Mandatory)][string]$Baseline)
+    $toParts = {
+        param($v)
+        ($v -split '\.') | ForEach-Object { $n = 0; [void][int]::TryParse($_, [ref]$n); $n }
+    }
+    $c = @(& $toParts $Candidate)
+    $b = @(& $toParts $Baseline)
+    $len = [Math]::Max($c.Count, $b.Count)
+    for ($i = 0; $i -lt $len; $i++) {
+        $cv = if ($i -lt $c.Count) { $c[$i] } else { 0 }
+        $bv = if ($i -lt $b.Count) { $b[$i] } else { 0 }
+        if ($cv -gt $bv) { return $true }
+        if ($cv -lt $bv) { return $false }
+    }
+    return $false
+}
+
+# Return the highest appDefinition version currently in the catalog for the
+# given app id, or $null if none can be read.
+function Get-CatalogAppMaxVersion {
+    param([Parameter(Mandatory)][string]$CatalogId)
+    try {
+        $app  = Invoke-MgGraphRequest -Method GET -OutputType Hashtable `
+            -Uri "$GraphBase/appCatalogs/teamsApps/$CatalogId`?`$expand=appDefinitions"
+        $defs = @(Get-HashValue $app 'appDefinitions')
+        $max  = $null
+        foreach ($d in $defs) {
+            $v = [string](Get-HashValue $d 'version')
+            if ([string]::IsNullOrWhiteSpace($v)) { continue }
+            if ($null -eq $max -or (Test-VersionGreater -Candidate $v -Baseline $max)) { $max = $v }
+        }
+        return $max
+    } catch {
+        return $null
+    }
+}
+
+# Poll the catalog app until its (submitted) appDefinition reaches
+# publishingState == 'published' (or timeout). NOTE: publishingState is a
+# property of the teamsAppDefinition, NOT of the top-level teamsApp, so we MUST
+# $expand=appDefinitions and read the state off the definition that matches the
+# version we just submitted (falling back to the latest definition).
 function Wait-Published {
-    param([Parameter(Mandatory)][string]$CatalogId, [int]$TimeoutSeconds = 120)
+    param(
+        [Parameter(Mandatory)][string]$CatalogId,
+        [string]$ExpectedVersion,
+        [int]$TimeoutSeconds = 120
+    )
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     do {
+        $state = 'unknown'
         try {
-            $app = Invoke-MgGraphRequest -Method GET -Uri "$GraphBase/appCatalogs/teamsApps/$CatalogId" -OutputType Hashtable
-            $state = [string](Get-HashValue $app 'publishingState')
+            $app  = Invoke-MgGraphRequest -Method GET -OutputType Hashtable `
+                -Uri "$GraphBase/appCatalogs/teamsApps/$CatalogId`?`$expand=appDefinitions"
+            $defs = @(Get-HashValue $app 'appDefinitions')
+            if ($defs.Count -gt 0) {
+                $match = $null
+                if ($ExpectedVersion) {
+                    $match = $defs |
+                        Where-Object { [string](Get-HashValue $_ 'version') -eq $ExpectedVersion } |
+                        Select-Object -Last 1
+                }
+                if (-not $match) { $match = $defs | Select-Object -Last 1 }
+                $state = [string](Get-HashValue $match 'publishingState')
+            }
         } catch {
             $state = 'unknown'
         }
         if ($state -eq 'published') { return $state }
-        if ($state -eq 'rejected') { return $state }
+        if ($state -eq 'rejected')  { return $state }
         Start-Sleep -Seconds 3
     } while ((Get-Date) -lt $deadline)
     return $state
@@ -161,10 +222,25 @@ try {
                 # UPDATE: submit a new appDefinition under the existing catalog app.
                 $catalogId = [string](Get-HashValue $appEntry 'id')
                 $action    = 'update'
-                Write-Host "   updating existing catalog app id=$catalogId (requiresReview=$reviewQuery)"
-                Invoke-MgGraphRequest -Method POST `
-                    -Uri "$GraphBase/appCatalogs/teamsApps/$catalogId/appDefinitions?requiresReview=$reviewQuery" `
-                    -ContentType 'application/zip' -Body $bytes -OutputType Hashtable | Out-Null
+
+                # Preflight: a new appDefinition MUST have a version strictly greater
+                # than every version already in the catalog, otherwise Graph rejects
+                # the POST with 400 BadRequest. Detect that up front and fail with a
+                # clear, actionable message instead of an opaque BadRequest.
+                $existingMax = Get-CatalogAppMaxVersion -CatalogId $catalogId
+                if ($existingMax -and -not (Test-VersionGreater -Candidate $mfVersion -Baseline $existingMax)) {
+                    throw "version v$mfVersion is not greater than the version already published (v$existingMax); bump the manifest version and rebuild the ZIP before publishing"
+                }
+
+                Write-Host "   updating existing catalog app id=$catalogId (existingMax=$existingMax, requiresReview=$reviewQuery)"
+                try {
+                    Invoke-MgGraphRequest -Method POST `
+                        -Uri "$GraphBase/appCatalogs/teamsApps/$catalogId/appDefinitions?requiresReview=$reviewQuery" `
+                        -ContentType 'application/zip' -Body $bytes -OutputType Hashtable | Out-Null
+                } catch {
+                    $detail = if ($_.ErrorDetails -and $_.ErrorDetails.Message) { $_.ErrorDetails.Message } else { $_.Exception.Message }
+                    throw "appDefinition POST failed: $detail"
+                }
             } else {
                 # CREATE: first-time publish into the tenant catalog.
                 $action = 'create'
@@ -182,7 +258,7 @@ try {
             }
             if ([string]::IsNullOrWhiteSpace($catalogId)) { throw 'publish succeeded but no catalog id was returned' }
 
-            $state = Wait-Published -CatalogId $catalogId -TimeoutSeconds $PublishTimeoutSeconds
+            $state = Wait-Published -CatalogId $catalogId -ExpectedVersion $mfVersion -TimeoutSeconds $PublishTimeoutSeconds
             $ok = ($state -eq 'published') -or ($RequireReview -and $state -in @('submitted', 'unknown'))
             $marker = if ($ok) { '[ok]' } else { '[!!]' }
             Write-Host "   $marker $agent $action v$mfVersion -> publishingState=$state"
