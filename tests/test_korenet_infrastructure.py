@@ -3158,7 +3158,7 @@ class TestKoreNetPGDatabaseInMemory:
         """Test database initialization in in-memory mode."""
         db = self._make_db()
         assert db.is_pg is False
-        assert db.backend == "in_memory"
+        assert db.backend == "dev_volatile"
         stats = db.get_statistics()
         assert stats["total_transactions"] == 0
 
@@ -3919,7 +3919,9 @@ class TestSWIFTCoverLeg:
         )
         assert cover["mt202_cov"].uetr == uetr
         assert cover["pacs009_cov"].uetr == uetr
-        assert f":121:{uetr}" in cover["mt202_cov"].content
+        # UETR (field 121) is gpi-critical and MUST live in SWIFT Block 3 as
+        # {121:<uetr>}; a Block-4 :121: placement mis-settles the cover leg.
+        assert f"{{121:{uetr}}}" in cover["mt202_cov"].content
         assert f"<UETR>{uetr}</UETR>" in cover["pacs009_cov"].content
 
     def test_mt202_cov_contains_field_58a_with_nostro(self):
@@ -3927,7 +3929,7 @@ class TestSWIFTCoverLeg:
         identifier (account) on line 1 with leading '/', BIC on line 2."""
         connector = self._connector()
         cover = connector.generate_cover_leg(
-            customer_uetr="uetr-genesis-01",
+            customer_uetr="11111111-0000-4000-8000-000000000301",
             amount=10.00,
             currency="ZAR",
             ordering_institution_bic="SBZAZAJJ",
@@ -3949,7 +3951,7 @@ class TestSWIFTCoverLeg:
         """pacs.009 COV must set SttlmMtd=COVE per ISO 20022 cover payment rules."""
         connector = self._connector()
         cover = connector.generate_cover_leg(
-            customer_uetr="uetr-genesis-02",
+            customer_uetr="11111111-0000-4000-8000-000000000302",
             amount=10.00,
             currency="ZAR",
             ordering_institution_bic="SBZAZAJJ",
@@ -4004,7 +4006,7 @@ class TestSWIFTCoverLeg:
         )
 
         connector = self._connector()
-        uetr = "uetr-cover-tracker-01"
+        uetr = "11111111-0000-4000-8000-000000000303"
         connector.initiate_payment(
             PaymentRequest(
                 kore_id="KID-COV-TR-01",
@@ -4152,13 +4154,13 @@ class TestPostgreSQLPersistenceLayer:
 
         db = KoreNetPGDatabase(connection_string="", database="")
         assert db.is_pg is False
-        assert db.backend == "in_memory"
+        assert db.backend == "dev_volatile"
 
     def test_pg_database_schema_version(self):
-        """Schema version should be 2."""
+        """Schema version should be 4."""
         from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
 
-        assert KoreNetPGDatabase.SCHEMA_VERSION == 3
+        assert KoreNetPGDatabase.SCHEMA_VERSION == 4
 
     def test_parse_connection_string_kv(self):
         """Test Key=Value connection string parsing."""
