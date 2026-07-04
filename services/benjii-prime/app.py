@@ -26,10 +26,12 @@ from pydantic import BaseModel, Field
 
 import benjii_prime as bp
 import koreid
+import korechain as kc
 import quest_security as qs
 import vectormesh as vm
 import vectorzulu as vz
 from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
+from korechain import KoreChain, KoreChainError
 from koreid import KoreIdError
 from quest_security import QuestConfig, QuestError, QuestValidator
 from vectorzulu import VectorZuluError
@@ -125,6 +127,8 @@ async def quest_middleware(request: Request, call_next):
 # VectorMesh (memory) and VectorZulu (translation) doctrine layers, exposed live.
 MESH = vm.VectorMesh()
 ZULU = vz.VectorZulu(require_signature=False)
+# KoreChain — GENESIS-07 rooted, hash-chained ledger (CHAIN_ENGINE).
+CHAIN = KoreChain()
 # Named, JSON-safe field transforms for the translate endpoint.
 _TRANSFORMS = {
     "none": None,
@@ -367,3 +371,40 @@ def mesh_stats() -> Dict[str, int]:
         "verified": len(MESH.training_set()),
         "quarantined": len(MESH.quarantined()),
     }
+
+
+# ---------------------------------------------------------------- KoreChain
+class ChainAppendReq(BaseModel):
+    kore_id: str
+    payload: Any
+
+
+def _block_dict(b: kc.Block) -> Dict[str, Any]:
+    return {
+        "index": b.index,
+        "kore_id": b.kore_id,
+        "parent_hash": b.parent_hash,
+        "payload_hash": b.payload_hash,
+        "timestamp": b.timestamp,
+        "block_hash": b.block_hash,
+    }
+
+
+@app.post("/api/v1/chain/append")
+def chain_append(req: ChainAppendReq) -> Dict[str, Any]:
+    try:
+        block = CHAIN.append(req.kore_id, req.payload)
+    except KoreChainError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    _event_sink({"eventType": "korechain.appended", "index": block.index, "koreId": block.kore_id, "blockHash": block.block_hash})
+    return _block_dict(block)
+
+
+@app.get("/api/v1/chain/head")
+def chain_head() -> Dict[str, Any]:
+    return _block_dict(CHAIN.head())
+
+
+@app.get("/api/v1/chain/validate")
+def chain_validate() -> Dict[str, Any]:
+    return {"valid": CHAIN.validate(), "length": len(CHAIN)}
