@@ -212,7 +212,7 @@ def unconfirmed_settlement_gaps() -> Dict[str, Any]:
         SELECT t.kore_id, t.uetr, t.currency, t.amount::text AS amount,
                t.clearing_rail, t.created_at, t.remittance_information,
                t.creditor_bank_name,
-               CASE WHEN t.kore_id LIKE 'HIST-%' OR t.created_by = 'sa-historical-ingestion'
+               CASE WHEN t.kore_id LIKE 'HIST-%%' OR t.created_by = 'sa-historical-ingestion'
                     THEN true ELSE false END AS is_historical
         FROM payments_sa.transactions t
         LEFT JOIN payments_sa.clearing_confirmations c ON c.transaction_id = t.id
