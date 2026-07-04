@@ -181,7 +181,7 @@ def generate_lick_signature(
     """Generate LICK HMAC-SHA256 signature for authentication"""
     # Use LICK HMAC key from environment or default
     hmac_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+        "KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT"
     )
 
     nonce = uuid.uuid4().hex
@@ -226,7 +226,7 @@ def generate_uv_signatures(payload: str, timestamp: int) -> Dict[str, Any]:
     """Generate all UV (Universal Visibility) authentication signatures"""
     signatures = {}
     hmac_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+        "KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT"
     )
 
     for variant in UV_VARIANTS:
