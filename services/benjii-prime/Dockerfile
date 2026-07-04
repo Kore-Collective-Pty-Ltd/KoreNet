@@ -6,6 +6,9 @@ FROM python:3.11-slim
 WORKDIR /app
 COPY benjii-prime/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# Cache-bust: ACR Tasks caches the COPY layer; bump CACHEBUST (--build-arg) to
+# force the doctrine modules to re-copy when their contents change.
+ARG CACHEBUST=0
 # Canonical doctrine modules (single source of truth).
 COPY shared/koreid.py shared/benjii_prime.py shared/vectorzulu.py shared/vectormesh.py shared/quest_security.py shared/korechain.py shared/liquidity_engine.py /app/
 COPY benjii-prime/app.py /app/
