@@ -93,3 +93,37 @@ def test_custom_genesis_koreid():
     c = KoreChain(clock=lambda: FIXED, genesis_kore_id=gk)
     assert c.blocks()[0].kore_id == gk
     assert c.validate() is True
+
+
+def test_persist_and_reload(tmp_path):
+    p = str(tmp_path / "chain.jsonl")
+    c1 = KoreChain(clock=lambda: FIXED, path=p)
+    c1.append(_kid("a"), {"amount": "100"})
+    c1.append(_kid("b"), {"amount": "200"})
+    assert len(c1) == 3
+    # A fresh chain pointed at the same file reloads the persisted blocks.
+    c2 = KoreChain(clock=lambda: FIXED, path=p)
+    assert len(c2) == 3
+    assert c2.validate() is True
+    assert c2.head().block_hash == c1.head().block_hash
+
+
+def test_persist_tamper_detected_on_reload(tmp_path):
+    import json
+
+    p = str(tmp_path / "chain.jsonl")
+    c = KoreChain(clock=lambda: FIXED, path=p)
+    c.append(_kid("a"), {"amount": "100"})
+    lines = open(p, encoding="utf-8").read().splitlines()
+    d = json.loads(lines[1])
+    d["payload_hash"] = "deadbeef"
+    lines[1] = json.dumps(d)
+    open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    with pytest.raises(KoreChainError):  # fail-closed on tampered persisted chain
+        KoreChain(clock=lambda: FIXED, path=p)
+
+
+def test_inmemory_still_default():
+    c = KoreChain(clock=lambda: FIXED)  # no path -> pure in-memory, unchanged
+    c.append(_kid("a"), {"amount": "100"})
+    assert len(c) == 2 and c.validate() is True

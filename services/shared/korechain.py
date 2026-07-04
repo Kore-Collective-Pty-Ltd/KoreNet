@@ -22,7 +22,9 @@ Pure standard library, offline-testable. The clock is injectable.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, replace
+import json
+import os
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from typing import Any, Callable, List, Optional, Sequence
 
@@ -73,9 +75,24 @@ class KoreChain:
     """An append-only, hash-chained ledger rooted at GENESIS-07."""
 
     def __init__(
-        self, *, clock: Clock = _utcnow, genesis_kore_id: Optional[str] = None
+        self,
+        *,
+        clock: Clock = _utcnow,
+        genesis_kore_id: Optional[str] = None,
+        path: Optional[str] = None,
     ) -> None:
         self._clock = clock
+        self._path = path
+        # Durable path: load an existing chain from disk and validate it, failing
+        # closed on any tamper (NO_CHAIN_LINK_NO_VALID_STATE). Survives restarts.
+        if path and os.path.exists(path) and os.path.getsize(path) > 0:
+            loaded = self._load(path)
+            if not self.validate_chain(loaded):
+                raise KoreChainError(
+                    f"persisted chain at {path!r} failed validation (tamper detected)"
+                )
+            self._blocks: List[Block] = loaded
+            return
         gk = genesis_kore_id or koreid.mint(
             "BLK",
             "CHAIN",
@@ -95,7 +112,39 @@ class KoreChain:
             timestamp=ts,
             block_hash=_block_hash(0, GENESIS_PARENT, gk, ph, ts),
         )
-        self._blocks: List[Block] = [genesis]
+        self._blocks = [genesis]
+        if path:
+            self._persist(genesis)
+
+    @staticmethod
+    def _load(path: str) -> List[Block]:
+        blocks: List[Block] = []
+        with open(path, "r", encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                d = json.loads(line)
+                blocks.append(
+                    Block(
+                        index=int(d["index"]),
+                        kore_id=d["kore_id"],
+                        parent_hash=d["parent_hash"],
+                        payload_hash=d["payload_hash"],
+                        timestamp=d["timestamp"],
+                        block_hash=d["block_hash"],
+                    )
+                )
+        return blocks
+
+    def _persist(self, block: Block) -> None:
+        if not self._path:
+            return
+        parent = os.path.dirname(self._path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(self._path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(asdict(block)) + "\n")
 
     def append(self, kore_id: str, payload: Any) -> Block:
         """Append a KoreID-committed, parent-linked block. ENFORCE_KOREID."""
@@ -116,6 +165,7 @@ class KoreChain:
             block_hash=_block_hash(index, parent, kore_id, ph, ts),
         )
         self._blocks.append(block)
+        self._persist(block)
         return block
 
     def head(self) -> Block:
