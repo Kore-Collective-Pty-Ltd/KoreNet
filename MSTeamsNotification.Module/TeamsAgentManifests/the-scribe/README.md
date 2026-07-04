@@ -3,7 +3,7 @@
 **Version**: 90.0.1
 **Bot ID / App ID**: `24168ede-0dcd-4775-8864-6aaecef9ddea`
 **Folder**: `the-scribe`
-**Generated**: 20260704_174658
+**Generated**: 20260704_224208
 
 ## Endpoints
 
