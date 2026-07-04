@@ -47,7 +47,9 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentResponse as RailPaymentResponse,
 )
 from korenet_infrastructure.banking_rails.base import PaymentStatus as RailPaymentStatus
-from korenet_infrastructure.banking_rails.base import SlipCapture
+from korenet_infrastructure.banking_rails.base import (
+    SlipCapture,
+)
 from korenet_infrastructure.banking_rails.capitec_connector import (
     CAPITEC_BIC,
     CAPITEC_BRANCH,
@@ -10110,6 +10112,48 @@ class TestEventStreaming:
         mgr = EventStreamingManager()
         topics = mgr.list_topics()
         assert isinstance(topics, list)
+
+    def test_check_eventbus_detects_all_silent_topics(self):
+        from datetime import datetime, timedelta, timezone
+
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "K1"}, topic="fresh")
+        for name, hours in (("stale_a", 2), ("stale_b", 3)):
+            mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": name}, topic=name)
+            mgr._topics[name][-1].timestamp = (
+                datetime.now(timezone.utc) - timedelta(hours=hours)
+            ).isoformat()
+
+        report = mgr.check_eventbus(silence_threshold_seconds=300)
+
+        silent = {s["topic"] for s in report["silent_topics"]}
+        # Both stale topics flagged - the sweep must not stop at the first one.
+        assert silent == {"stale_a", "stale_b"}
+        assert report["healthy_topics"] == ["fresh"]
+        assert report["healthy"] is False
+        assert report["correlation_id"]
+        # One alert routed to the bus per silent topic (never raised).
+        assert len(mgr._topics.get("korenet.alerts", [])) == 2
+
+    def test_check_eventbus_all_healthy(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "K1"}, topic="live")
+
+        report = mgr.check_eventbus(silence_threshold_seconds=300)
+
+        assert report["healthy"] is True
+        assert report["silent_topics"] == []
+        assert "korenet.alerts" not in mgr._topics
 
     def test_dashboard(self):
         from korenet_infrastructure.services.event_streaming import (
