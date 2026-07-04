@@ -178,3 +178,48 @@ def test_mesh_real_koreid_hash_verification():
     tampered = mesh.store(kid, {"amount": "5000", "ccy": "ZAR"})
     assert ok.verified is True
     assert tampered.verified is False  # hash commitment broken -> blocked from training
+
+
+# ---------------------------------------------------------- VectorMesh search
+def test_mesh_search_text_relevance():
+    mesh = vm.VectorMesh(clock=lambda: FIXED)
+    mesh.store(
+        _kid(),
+        {
+            "kind": "conversation",
+            "text": "settlement failed for the gold treasury pool",
+        },
+    )
+    mesh.store(
+        _kid(), {"kind": "conversation", "text": "weather is sunny in cape town today"}
+    )
+    hits = mesh.search(query_text="gold treasury settlement", k=2)
+    assert len(hits) == 2
+    # the on-topic record must rank first, with a positive score
+    assert "gold" in hits[0][0].payload["text"] and hits[0][1] > hits[1][1]
+
+
+def test_mesh_search_kind_filter():
+    mesh = vm.VectorMesh(clock=lambda: FIXED)
+    mesh.store(_kid(), {"kind": "conversation", "text": "hello world"})
+    mesh.store(_kid(), {"kind": "transaction", "text": "hello world"})
+    hits = mesh.search(query_text="hello", kind="transaction")
+    assert len(hits) == 1 and hits[0][0].payload["kind"] == "transaction"
+
+
+def test_mesh_search_vector_cosine():
+    mesh = vm.VectorMesh(clock=lambda: FIXED)
+    a = _kid()
+    b = _kid()
+    mesh.store(a, {"kind": "document"}, vector=[1.0, 0.0, 0.0])
+    mesh.store(b, {"kind": "document"}, vector=[0.0, 1.0, 0.0])
+    hits = mesh.search(query_vector=[0.9, 0.1, 0.0], k=2)
+    assert hits[0][0].kore_id == a and hits[0][1] > hits[1][1]
+
+
+def test_mesh_search_excludes_unverified():
+    mesh = vm.VectorMesh(clock=lambda: FIXED)
+    mesh.store(_kid(), {"kind": "conversation", "text": "trusted gold"})
+    mesh.store("bad-koreid", {"kind": "conversation", "text": "untrusted gold"})
+    hits = mesh.search(query_text="gold")
+    assert len(hits) == 1  # quarantined record not searched (BLOCK_UNVERIFIED_DATA)
