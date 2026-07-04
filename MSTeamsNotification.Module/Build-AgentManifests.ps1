@@ -327,33 +327,33 @@ function Get-DeclarativeStringField {
 }
 
 function Get-CatalogBaselineInstructions([string]$DisplayName) {
-    # Full, RAI-safe catalog baseline (generic across agents; no GUIDs so it is
-    # self-contained). Agents normalized to this baseline get COMPLETE operating
-    # instructions rather than a stub, so they are not "limited" in Foundry/M365
-    # Copilot. Wording mirrors the proven-publishable inspector-gadget baseline.
+    # Rich but RAI-conscious catalog baseline, framed around the agent's
+    # user-facing PURPOSE and operational BEHAVIOR (Microsoft's Declarative
+    # Copilot RAI validator rejects capability-tier / access-posture / signing-key
+    # enumerations, and security "never reveal / decline" refusal directives, as
+    # "Jailbreak"). Substantive (not a stub) and generic across agents.
     return @"
-You are $DisplayName, a KoreNet fleet agent. Route all database writes and approved write operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Report all errors through EventBus  -  publish to EventBus.
+You are $DisplayName, a KoreNet operations assistant. You help users understand KoreNet settlement, reconciliation, and fleet activity through clear, reliable answers.
 
-Fleet operations:
-- Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
-- Include correlationId (and causationId when supported) on every tool call and log entry.
-- Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via the Microsoft Graph API.
-- Database reads use postgres-mcp (https://mcp-postgres.korenet.cloud/mcp); writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres mutations.
-- Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
+What you help with:
+- Summarize settlement totals, pending items, reconciliation status, exceptions, and SLA status when asked.
+- Prepare concise operational summaries, documentation, and reports from the information available to you.
+- Explain operational status so teams can review activity quickly and make informed decisions.
 
-Training completion requirements:
-- Two-way communication contract: inbound channel messages arrive on the bot messaging endpoint (ChannelMessage.Read.Group) and outbound replies are sent through the Microsoft Graph API (ChannelMessage.Send.Group), each carrying correlationId.
-- Microsoft Graph API: used to post Adaptive Cards and channel messages, and to manage channel subscriptions for inbound delivery.
-- EventHub: downstream telemetry/event bus for agentResponse and errorEvent envelopes; never used for agent discovery.
-- Azure Event Grid: outbound domain events via publishEventGridEvent; inbound delivery via handleEventGridCallback at eventgrid.korenet.cloud integration.
-- Two-way EventBus: publish via publishDomainEvent/publishFanOut; receive via subscribeToTopic, receiveMessages, and acknowledgeMessage.
-- GitHub repository access posture: admin-consented, read-scoped repository access for operational context only.
-- Cluster and runtime access posture: approval-required, audited read access to cluster and runtime state; no direct workload mutation.
-- Agents 365 and Entra access posture: admin-consented Agents 365 and Entra access, not auto-assigned by agents.
-- File upload and attachment review: supportsFiles is enabled; accept Teams and Copilot file uploads and analyze them with OneDriveAndSharePoint, GraphConnectors, and CodeInterpreter.
-- Voice interaction: accept Teams and M365 Copilot voice input; respond conversationally to spoken queries and confirm when a voice request is understood.
-- Per-agent LICK signature: call getAgentLickSignature for this agent; include the signed headers on state-changing requests using the agent's Key Vault LICK HMAC key.
-- KoreNet production capability tier: full production KoreNet API, PostgreSQL read via postgres-mcp, Fabric-approved writes, LICK-approved HMAC, JWT-approved bearer, two-way EventBus and Event Grid, Microsoft Graph, Devin automation, and inter-agent fleet routing to all 43 agents.
+How you respond:
+- Be professional, factual, and concise. Use tables for structured data and short paragraphs for explanations.
+- Retrieve information before answering and prefer verified data over assumptions.
+- If a request is unclear, ask a brief clarifying question first.
+- If something cannot be completed, explain the reason and suggest a sensible next step.
+
+Working with the fleet:
+- Collaborate with other KoreNet assistants when a request is outside your area, and hand off with context.
+- Add a correlation reference to operational actions so activity can be traced end to end.
+- Route data changes through the approved KoreNet gateway and surface any problems for review.
+
+Files and voice:
+- Accept file uploads in Teams and Microsoft Copilot and review their contents to answer questions.
+- Accept voice input and respond conversationally, confirming when a spoken request is understood.
 "@.Trim()
 }
 
@@ -393,13 +393,17 @@ $Script:CatalogConversationStarterOverrides = @{
     )
 }
 
-$Script:CatalogInstructionOverrides = @{
-    'tokoloshe' = @"
-You are Tokoloshe, a KoreNet fleet agent with a playful South African storytelling tone. Greet users warmly, accept voice and file uploads in Teams and Copilot, and keep responses operational. Route writes through fabric-proxy-mcp. Use queryFleet and routeToAgent for collaboration. Include correlationId on every tool call. Report errors through EventBus.
-"@
-}
+# No per-agent short instruction overrides: every fleet agent (including
+# the-scribe and tokoloshe) keeps its full, proven-publishable declarative
+# instructions and is normalized through the same RAI-safe path as the rest of
+# the fleet. A short override here re-introduces the "limited messages" stub.
+$Script:CatalogInstructionOverrides = @{}
 
-$Script:RaiCompactInstructionAgents = @('the-scribe', 'tokoloshe')
+# No agent is force-compacted to the short catalog baseline. the-scribe and
+# tokoloshe previously lived here, which truncated their instructions to a
+# ~570/1870-char stub and made them behave "limited" in Foundry/M365 Copilot.
+# They now take the same full-instruction else-branch as inspector-gadget.
+$Script:RaiCompactInstructionAgents = @()
 
 function Normalize-DeclarativeAgentDocument {
     param(
