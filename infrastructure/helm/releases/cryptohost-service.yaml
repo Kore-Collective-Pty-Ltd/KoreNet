@@ -1,4 +1,4 @@
-enabled: true
+﻿enabled: true
 replicaCount: 1
 image:
   # Repository must NOT embed a tag and must include the /korenet/ path to match the
