@@ -132,6 +132,23 @@ MESH = vm.VectorMesh()
 ZULU = vz.VectorZulu(require_signature=False)
 # KoreChain — GENESIS-07 rooted, hash-chained ledger (CHAIN_ENGINE).
 CHAIN = KoreChain()
+
+
+def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Anchor an authoritative output onto KoreChain (Decision -> KoreChain).
+
+    Returns the block proof {index, block_hash}. Best-effort: an anchoring failure
+    is reported in the response rather than failing the decision it records.
+    """
+    try:
+        block = CHAIN.append(kore_id, payload)
+        _event_sink({"eventType": "korechain.anchored", "index": block.index, "koreId": kore_id, "blockHash": block.block_hash})
+        return {"index": block.index, "block_hash": block.block_hash}
+    except Exception as exc:  # noqa: BLE001 - never lose the record to an anchor error
+        _event_sink({"eventType": "korechain.anchor_failed", "koreId": kore_id, "reason": str(exc)})
+        return {"error": str(exc)}
+
+
 # Named, JSON-safe field transforms for the translate endpoint.
 _TRANSFORMS = {
     "none": None,
@@ -276,13 +293,15 @@ def drift() -> List[Dict[str, Any]]:
 @app.post("/api/v1/prime/ml-deployments/approve")
 def approve_ml(req: MlDeployReq) -> Dict[str, Any]:
     ap = PRIME.approve_ml_deployment(req.model_dump())
-    return {
+    result = {
         "kore_id": ap.kore_id,
         "deployment_kore_id": ap.deployment_kore_id,
         "model_version": ap.model_version,
         "approved": ap.approved,
         "reason": ap.reason,
     }
+    result["anchor"] = _anchor(ap.kore_id, {"kind": "ml_approval", "approved": ap.approved, "model_version": ap.model_version})
+    return result
 
 
 @app.post("/api/v1/prime/decisions/aggregate")
@@ -292,7 +311,7 @@ def aggregate(req: AggregateReq) -> Dict[str, Any]:
         agg = PRIME.aggregate_decisions(decisions, quorum=req.quorum)
     except BenjiiPrimeError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
-    return {
+    result = {
         "kore_id": agg.kore_id,
         "choice": agg.choice,
         "weight": agg.weight,
@@ -300,6 +319,8 @@ def aggregate(req: AggregateReq) -> Dict[str, Any]:
         "quorum": agg.quorum,
         "contributors": list(agg.contributors),
     }
+    result["anchor"] = _anchor(agg.kore_id, {"kind": "decision", "choice": agg.choice, "weight": str(agg.weight)})
+    return result
 
 
 # ---------------------------------------------------------------- VectorZulu
@@ -440,6 +461,13 @@ def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
     except LiquidityError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     result = engine.run()
+    activation_kid = koreid.mint(
+        "LIQ", "POOLS", {"pools": result["pools"], "total_release": result["total_release"]}
+    )
+    result["kore_id"] = activation_kid
+    result["anchor"] = _anchor(
+        activation_kid, {"kind": "liquidity_activation", "total_release": result["total_release"]}
+    )
     _event_sink(
         {
             "eventType": "liquidity.activated",
