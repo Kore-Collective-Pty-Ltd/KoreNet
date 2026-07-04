@@ -39,10 +39,11 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          # Reconciled to the tag actually rolled out (quantum-sovereign-mesh
-          # dispatcher + baked helm/kubectl + koremesh chart + koreops manifests).
-          # Built via Tools/runbook-executor/Dockerfile.overlay on errchain-fix base.
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:mesh-tooling-20260703030101"
+          # Reconciled to the tag actually rolled out. Overlay on the
+          # mesh-tooling base adding RB-CORRIDOR-RESCORE-001 (rebuilt dist +
+          # Scripts/rb_corridor_rescore_001.py + azure-servicebus/identity).
+          # Built via Tools/runbook-executor/Dockerfile.corridor-overlay.
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:corridor-rescore-2026070502"
           imagePullPolicy: Always
 
           ports:
