@@ -19,7 +19,7 @@ LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(
 if not LICK_HMAC_KEY:
 
         raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
-JWT_TOKEN = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+JWT_TOKEN = "REDACTED_ROTATED_USE_KEYVAULT"
 
 API_ENDPOINT = "http://korenet-korenet-api/api/Transfer/fnb-vault-transfer"
 
