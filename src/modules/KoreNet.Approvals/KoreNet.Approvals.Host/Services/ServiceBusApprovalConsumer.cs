@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Azure.Messaging.ServiceBus;
+using Common.Fabric.RetroOps.Idempotency;
+using Common.Fabric.Security;
 using KoreNet.Approvals.Application.Services;
 using KoreNet.Common.Eventing;
 using Microsoft.Extensions.Options;
@@ -19,6 +21,8 @@ namespace KoreNet.Approvals.Host.Services;
 public sealed class ServiceBusApprovalConsumer : BackgroundService
 {
     private const string Component = "approvals-sb-consumer";
+    private const string LickSignatureHeader = "X-Kore-LICK-Signature";
+    private const string LickTimestampHeader = "X-Kore-LICK-Timestamp";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -128,6 +132,28 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
         try
         {
             using var scope = _scopeFactory.CreateScope();
+
+            // (1) LICK inbound-signature verification (AGENTS.md: LICK signature verified on
+            //     inbound). A present-but-invalid signature is ALWAYS rejected; missing/absent
+            //     signatures are rejected only when RequireLickSignature is enabled.
+            if (VerifyLickSignature(scope.ServiceProvider, message, correlationId) == LickCheck.Invalid)
+            {
+                await DeadLetterAsync(args, "lick-verification-failed", null, correlationId);
+                return;
+            }
+
+            // (2) Idempotency — Service Bus is at-least-once; never process the same approval
+            //     twice. Dedupe on the stable broker MessageId.
+            var idempotencyKey = $"approvals:{message.MessageId}";
+            if (await AlreadyProcessedAsync(scope.ServiceProvider, idempotencyKey, correlationId, args.CancellationToken))
+            {
+                _logger.LogInformation(
+                    "Approval message already processed (idempotent skip): type={EventType}, key={IdempotencyKey}.",
+                    type, idempotencyKey);
+                await args.CompleteMessageAsync(message, args.CancellationToken);
+                return;
+            }
+
             var approvals = scope.ServiceProvider.GetRequiredService<IApprovalsService>();
 
             var handled = await ApprovalMessageDispatcher.DispatchAsync(type, envelope, approvals, correlationId, args.CancellationToken);
@@ -137,6 +163,7 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
                 return;
             }
 
+            await MarkProcessedAsync(scope.ServiceProvider, idempotencyKey, correlationId, args.CancellationToken);
             await args.CompleteMessageAsync(message, args.CancellationToken);
             _logger.LogInformation("Approval message processed: type={EventType}.", type);
         }
@@ -209,6 +236,115 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
         {
             // Error-publishing failure must not crash the consumer loop.
             _logger.LogError(ex, "Failed to publish approval consumer error event. CorrelationId={CorrelationId}", correlationId);
+        }
+    }
+
+    private enum LickCheck { Verified, Missing, Invalid }
+
+    /// <summary>
+    /// Verifies the inbound LICK HMAC signature carried on the Service Bus message headers
+    /// (<c>X-Kore-LICK-Signature</c> / <c>X-Kore-LICK-Timestamp</c>) against the message body.
+    /// Returns <see cref="LickCheck.Verified"/> on a good signature, <see cref="LickCheck.Invalid"/>
+    /// when a signature is present but does not verify (or is mandated by
+    /// <see cref="ApprovalsConsumerOptions.RequireLickSignature"/> but absent), and
+    /// <see cref="LickCheck.Missing"/> when no signature is present and enforcement is not
+    /// required. When no <see cref="ILickSigner"/> is registered the check is Missing unless
+    /// enforcement is required (then Invalid — fail closed).
+    /// </summary>
+    private LickCheck VerifyLickSignature(IServiceProvider sp, ServiceBusReceivedMessage message, string correlationId)
+    {
+        var signer = sp.GetService<ILickSigner>();
+
+        var hasSig = message.ApplicationProperties.TryGetValue(LickSignatureHeader, out var sigObj)
+                     && sigObj is string sigStr && !string.IsNullOrWhiteSpace(sigStr);
+        var hasTs = message.ApplicationProperties.TryGetValue(LickTimestampHeader, out var tsObj)
+                    && tsObj is not null && long.TryParse(tsObj.ToString(), out _);
+
+        if (signer is null)
+        {
+            if (_options.RequireLickSignature)
+            {
+                _logger.LogError(
+                    "LICK enforcement required but no ILickSigner is registered; rejecting message. CorrelationId={CorrelationId}",
+                    correlationId);
+                return LickCheck.Invalid;
+            }
+            return LickCheck.Missing;
+        }
+
+        if (!hasSig || !hasTs)
+        {
+            if (_options.RequireLickSignature)
+            {
+                _logger.LogError(
+                    "LICK signature/timestamp headers missing; rejecting message. CorrelationId={CorrelationId}",
+                    correlationId);
+                return LickCheck.Invalid;
+            }
+            return LickCheck.Missing;
+        }
+
+        var ts = long.Parse(tsObj!.ToString()!);
+        var verified = signer.Verify(message.Body.ToString(), ts, (string)sigObj!);
+        if (!verified)
+        {
+            _logger.LogError(
+                "LICK signature verification FAILED for approval message. CorrelationId={CorrelationId}",
+                correlationId);
+            return LickCheck.Invalid;
+        }
+
+        return LickCheck.Verified;
+    }
+
+    /// <summary>
+    /// Returns true when this message has already been fully processed. Uses the optional
+    /// <see cref="IIdempotencyStore"/>; when it is not registered, dedupe is disabled and this
+    /// returns false. Store failures fail OPEN (proceed) so a store outage cannot silently drop
+    /// approvals — the structured log is the record of record.
+    /// </summary>
+    private async Task<bool> AlreadyProcessedAsync(IServiceProvider sp, string idempotencyKey, string correlationId, CancellationToken ct)
+    {
+        var store = sp.GetService<IIdempotencyStore>();
+        if (store is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            return await store.IsCompleteAsync(idempotencyKey, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Idempotency check failed (failing open, will process). Key={IdempotencyKey}, CorrelationId={CorrelationId}",
+                idempotencyKey, correlationId);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Records that this message has been fully processed so a redelivery is skipped.
+    /// No-op when the optional <see cref="IIdempotencyStore"/> is not registered.
+    /// </summary>
+    private async Task MarkProcessedAsync(IServiceProvider sp, string idempotencyKey, string correlationId, CancellationToken ct)
+    {
+        var store = sp.GetService<IIdempotencyStore>();
+        if (store is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await store.MarkCompleteAsync(idempotencyKey, correlationId, DateTime.UtcNow, correlationId, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Idempotency mark-complete failed. Key={IdempotencyKey}, CorrelationId={CorrelationId}",
+                idempotencyKey, correlationId);
         }
     }
 
