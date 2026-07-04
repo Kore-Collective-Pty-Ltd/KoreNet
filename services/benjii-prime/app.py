@@ -66,9 +66,29 @@ def _init_bus() -> None:
 
         client = ServiceBusClient(_SB_FQDN, DefaultAzureCredential())
         _sb_sender = client.get_topic_sender(topic_name=_SB_TOPIC)
-        _log.info(json.dumps({"korenet_event": {"eventType": "benjii.bus.connected", "topic": _SB_TOPIC}, "service": SERVICE}))
+        _log.info(
+            json.dumps(
+                {
+                    "korenet_event": {
+                        "eventType": "benjii.bus.connected",
+                        "topic": _SB_TOPIC,
+                    },
+                    "service": SERVICE,
+                }
+            )
+        )
     except Exception as exc:  # bus is optional; never block startup
-        _log.warning(json.dumps({"korenet_event": {"eventType": "benjii.bus.unavailable", "reason": str(exc)}, "service": SERVICE}))
+        _log.warning(
+            json.dumps(
+                {
+                    "korenet_event": {
+                        "eventType": "benjii.bus.unavailable",
+                        "reason": str(exc),
+                    },
+                    "service": SERVICE,
+                }
+            )
+        )
         _sb_sender = None
 
 
@@ -82,16 +102,31 @@ def _event_sink(event: Dict[str, Any]) -> None:
     so the action may proceed; when configured, the event is additionally
     published to the Azure Service Bus EVENT_SYSTEM (best-effort).
     """
-    _log.info(json.dumps({"korenet_event": event, "service": SERVICE, "version": VERSION}))
+    _log.info(
+        json.dumps({"korenet_event": event, "service": SERVICE, "version": VERSION})
+    )
     if _sb_sender is not None:
         try:
             from azure.servicebus import ServiceBusMessage
 
             _sb_sender.send_messages(
-                ServiceBusMessage(json.dumps(event), subject=str(event.get("eventType", "benjii.event")))
+                ServiceBusMessage(
+                    json.dumps(event),
+                    subject=str(event.get("eventType", "benjii.event")),
+                )
             )
         except Exception as exc:  # transient bus issues must not fail the action
-            _log.warning(json.dumps({"korenet_event": {"eventType": "benjii.bus.publish_failed", "reason": str(exc)}, "service": SERVICE}))
+            _log.warning(
+                json.dumps(
+                    {
+                        "korenet_event": {
+                            "eventType": "benjii.bus.publish_failed",
+                            "reason": str(exc),
+                        },
+                        "service": SERVICE,
+                    }
+                )
+            )
 
 
 # ---------------------------------------------------------------- single authority
@@ -102,7 +137,11 @@ _CANON = AlignmentState(
 )
 PRIME = BenjiiPrime(canonical=_CANON, event_sink=_event_sink)
 
-app = FastAPI(title="Benjii Prime", version=VERSION, description="KoreNet single-authority control plane")
+app = FastAPI(
+    title="Benjii Prime",
+    version=VERSION,
+    description="KoreNet single-authority control plane",
+)
 
 # ---- Q.U.E.S.T. request validation middleware (identity + signature + KoreID) --
 # Report-only until QUEST_ENFORCE=true, at which point every non-open request must
@@ -122,16 +161,28 @@ async def quest_middleware(request: Request, call_next):
     try:
         ctx = _QUEST.validate(dict(request.headers), body)
     except QuestError as exc:
-        _event_sink({"eventType": "quest.rejected", "check": exc.check, "reason": str(exc), "path": path})
-        return JSONResponse(status_code=exc.status, content={"error": f"quest_{exc.check}", "detail": str(exc)})
+        _event_sink(
+            {
+                "eventType": "quest.rejected",
+                "check": exc.check,
+                "reason": str(exc),
+                "path": path,
+            }
+        )
+        return JSONResponse(
+            status_code=exc.status,
+            content={"error": f"quest_{exc.check}", "detail": str(exc)},
+        )
     request.state.quest = ctx
     return await call_next(request)
+
 
 # VectorMesh (memory) and VectorZulu (translation) doctrine layers, exposed live.
 MESH = vm.VectorMesh()
 ZULU = vz.VectorZulu(require_signature=False)
 # KoreChain — GENESIS-07 rooted, hash-chained ledger (CHAIN_ENGINE).
-CHAIN = KoreChain()
+# Durable when KORECHAIN_PATH points at a persistent volume; else in-memory.
+CHAIN = KoreChain(path=os.getenv("KORECHAIN_PATH") or None)
 
 
 def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -142,10 +193,23 @@ def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     """
     try:
         block = CHAIN.append(kore_id, payload)
-        _event_sink({"eventType": "korechain.anchored", "index": block.index, "koreId": kore_id, "blockHash": block.block_hash})
+        _event_sink(
+            {
+                "eventType": "korechain.anchored",
+                "index": block.index,
+                "koreId": kore_id,
+                "blockHash": block.block_hash,
+            }
+        )
         return {"index": block.index, "block_hash": block.block_hash}
     except Exception as exc:  # noqa: BLE001 - never lose the record to an anchor error
-        _event_sink({"eventType": "korechain.anchor_failed", "koreId": kore_id, "reason": str(exc)})
+        _event_sink(
+            {
+                "eventType": "korechain.anchor_failed",
+                "koreId": kore_id,
+                "reason": str(exc),
+            }
+        )
         return {"error": str(exc)}
 
 
@@ -224,14 +288,20 @@ def health() -> Dict[str, Any]:
 @app.post("/api/v1/koreid/mint")
 def koreid_mint(req: MintReq) -> Dict[str, str]:
     try:
-        return {"kore_id": koreid.mint(req.type, req.domain, req.payload, parent=req.parent)}
+        return {
+            "kore_id": koreid.mint(req.type, req.domain, req.payload, parent=req.parent)
+        }
     except KoreIdError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
 
 @app.post("/api/v1/koreid/verify")
 def koreid_verify(req: VerifyReq) -> Dict[str, bool]:
-    return {"verified": koreid.verify(req.kore_id, req.type, req.domain, req.payload, parent=req.parent)}
+    return {
+        "verified": koreid.verify(
+            req.kore_id, req.type, req.domain, req.payload, parent=req.parent
+        )
+    }
 
 
 @app.post("/api/v1/koreid/validate")
@@ -239,7 +309,13 @@ def koreid_validate(req: ValidateReq) -> Dict[str, Any]:
     if not koreid.is_valid(req.kore_id):
         return {"valid": False}
     p = koreid.parse(req.kore_id)
-    return {"valid": True, "type": p.type, "domain": p.domain, "date": p.date, "hash": p.hash}
+    return {
+        "valid": True,
+        "type": p.type,
+        "domain": p.domain,
+        "date": p.date,
+        "hash": p.hash,
+    }
 
 
 # ---------------------------------------------------------------- Benjii Prime
@@ -273,7 +349,11 @@ def prime_status() -> Dict[str, Any]:
 def register_instance(req: RegisterReq) -> Dict[str, Any]:
     try:
         st = PRIME.register_instance(
-            req.instance_id, req.kore_id, req.alignment_version, req.model_version, req.memory_digest
+            req.instance_id,
+            req.kore_id,
+            req.alignment_version,
+            req.model_version,
+            req.memory_digest,
         )
         return _state_dict(st)
     except BenjiiPrimeError as exc:
@@ -300,13 +380,23 @@ def approve_ml(req: MlDeployReq) -> Dict[str, Any]:
         "approved": ap.approved,
         "reason": ap.reason,
     }
-    result["anchor"] = _anchor(ap.kore_id, {"kind": "ml_approval", "approved": ap.approved, "model_version": ap.model_version})
+    result["anchor"] = _anchor(
+        ap.kore_id,
+        {
+            "kind": "ml_approval",
+            "approved": ap.approved,
+            "model_version": ap.model_version,
+        },
+    )
     return result
 
 
 @app.post("/api/v1/prime/decisions/aggregate")
 def aggregate(req: AggregateReq) -> Dict[str, Any]:
-    decisions = [Decision(d.kore_id, d.instance_id, d.choice, d.confidence) for d in req.decisions]
+    decisions = [
+        Decision(d.kore_id, d.instance_id, d.choice, d.confidence)
+        for d in req.decisions
+    ]
     try:
         agg = PRIME.aggregate_decisions(decisions, quorum=req.quorum)
     except BenjiiPrimeError as exc:
@@ -319,7 +409,10 @@ def aggregate(req: AggregateReq) -> Dict[str, Any]:
         "quorum": agg.quorum,
         "contributors": list(agg.contributors),
     }
-    result["anchor"] = _anchor(agg.kore_id, {"kind": "decision", "choice": agg.choice, "weight": str(agg.weight)})
+    result["anchor"] = _anchor(
+        agg.kore_id,
+        {"kind": "decision", "choice": agg.choice, "weight": str(agg.weight)},
+    )
     return result
 
 
@@ -347,7 +440,9 @@ def zulu_translate(req: TranslateReq) -> Dict[str, Any]:
     for r in req.schema.rules:
         key = r.transform or "none"
         if key not in _TRANSFORMS:
-            raise HTTPException(status_code=422, detail=f"unknown transform {r.transform!r}")
+            raise HTTPException(
+                status_code=422, detail=f"unknown transform {r.transform!r}"
+            )
         rules.append(vz.FieldRule(r.source, r.target, _TRANSFORMS[key], r.required))
     schema = vz.SchemaMap(req.schema.name, rules)
     try:
@@ -398,7 +493,9 @@ def mesh_get(kore_id: str) -> Dict[str, Any]:
     """Retrieve a single verified record by KoreID."""
     rec = MESH.get(kore_id)
     if rec is None:
-        raise HTTPException(status_code=404, detail=f"No verified record for kore_id={kore_id!r}")
+        raise HTTPException(
+            status_code=404, detail=f"No verified record for kore_id={kore_id!r}"
+        )
     return rec.to_dict()
 
 
@@ -408,8 +505,13 @@ def mesh_quarantine_list() -> Dict[str, Any]:
     return {
         "count": len(MESH.quarantined()),
         "records": [
-            {"kore_id": r.kore_id, "reason": r.reason, "namespace": r.namespace,
-             "stored_at": r.stored_at.isoformat(), "payload_hash": r.payload_hash}
+            {
+                "kore_id": r.kore_id,
+                "reason": r.reason,
+                "namespace": r.namespace,
+                "stored_at": r.stored_at.isoformat(),
+                "payload_hash": r.payload_hash,
+            }
             for r in MESH.quarantined()
         ],
     }
@@ -435,9 +537,15 @@ def mesh_promote(kore_id: str, req: MeshPromoteReq) -> Dict[str, Any]:
         rec = MESH.promote(kore_id, reviewer=req.reviewer)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
-    _event_sink({"eventType": "mesh.promoted", "koreId": kore_id, "reviewer": req.reviewer})
-    return {"kore_id": rec.kore_id, "verified": rec.verified, "reason": rec.reason,
-            "attestation_tag": rec.attestation_tag}
+    _event_sink(
+        {"eventType": "mesh.promoted", "koreId": kore_id, "reviewer": req.reviewer}
+    )
+    return {
+        "kore_id": rec.kore_id,
+        "verified": rec.verified,
+        "reason": rec.reason,
+        "attestation_tag": rec.attestation_tag,
+    }
 
 
 class MeshEvictReq(BaseModel):
@@ -451,8 +559,14 @@ def mesh_evict(kore_id: str, req: MeshEvictReq) -> Dict[str, Any]:
         tombstone = MESH.evict(kore_id, reason=req.reason)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
-    _event_sink({"eventType": "mesh.evicted", "koreId": kore_id, "reason": req.reason,
-                 "tombstonePayloadHash": tombstone.payload_hash})
+    _event_sink(
+        {
+            "eventType": "mesh.evicted",
+            "koreId": kore_id,
+            "reason": req.reason,
+            "tombstonePayloadHash": tombstone.payload_hash,
+        }
+    )
     return tombstone.to_dict()
 
 
@@ -468,10 +582,19 @@ def mesh_batch_store(req: MeshBatchStoreReq) -> Dict[str, Any]:
         records = MESH.batch_store(req.items, namespace=req.namespace)
     except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
-    _event_sink({"eventType": "mesh.batch_stored", "count": len(records), "namespace": req.namespace})
+    _event_sink(
+        {
+            "eventType": "mesh.batch_stored",
+            "count": len(records),
+            "namespace": req.namespace,
+        }
+    )
     return {
         "stored": len(records),
-        "records": [{"kore_id": r.kore_id, "verified": r.verified, "reason": r.reason} for r in records],
+        "records": [
+            {"kore_id": r.kore_id, "verified": r.verified, "reason": r.reason}
+            for r in records
+        ],
     }
 
 
@@ -487,9 +610,16 @@ def mesh_update(kore_id: str, req: MeshUpdateReq) -> Dict[str, Any]:
         rec = MESH.update(kore_id, req.payload, req.vector)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
-    _event_sink({"eventType": "mesh.updated", "koreId": kore_id, "verified": rec.verified})
-    return {"kore_id": rec.kore_id, "verified": rec.verified, "reason": rec.reason,
-            "payload_hash": rec.payload_hash, "updated_at": rec.updated_at.isoformat() if rec.updated_at else None}
+    _event_sink(
+        {"eventType": "mesh.updated", "koreId": kore_id, "verified": rec.verified}
+    )
+    return {
+        "kore_id": rec.kore_id,
+        "verified": rec.verified,
+        "reason": rec.reason,
+        "payload_hash": rec.payload_hash,
+        "updated_at": rec.updated_at.isoformat() if rec.updated_at else None,
+    }
 
 
 @app.get("/api/v1/mesh/snapshot")
@@ -543,8 +673,13 @@ def mesh_search(req: MeshSearchReq) -> Dict[str, Any]:
         "count": len(hits),
         "metric": req.metric,
         "results": [
-            {"kore_id": r.kore_id, "score": round(score, 6), "payload": r.payload,
-             "namespace": r.namespace, "attestation_tag": r.attestation_tag}
+            {
+                "kore_id": r.kore_id,
+                "score": round(score, 6),
+                "payload": r.payload,
+                "namespace": r.namespace,
+                "attestation_tag": r.attestation_tag,
+            }
             for r, score in hits
         ],
     }
@@ -573,7 +708,14 @@ def chain_append(req: ChainAppendReq) -> Dict[str, Any]:
         block = CHAIN.append(req.kore_id, req.payload)
     except KoreChainError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
-    _event_sink({"eventType": "korechain.appended", "index": block.index, "koreId": block.kore_id, "blockHash": block.block_hash})
+    _event_sink(
+        {
+            "eventType": "korechain.appended",
+            "index": block.index,
+            "koreId": block.kore_id,
+            "blockHash": block.block_hash,
+        }
+    )
     return _block_dict(block)
 
 
@@ -607,7 +749,9 @@ class LiquidityReq(BaseModel):
 @app.post("/api/v1/liquidity/activate")
 def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
     haircuts = {k: Decimal(v) for k, v in (req.haircuts or {}).items()}
-    release = Decimal(req.initial_release) if req.initial_release else liq.INITIAL_RELEASE
+    release = (
+        Decimal(req.initial_release) if req.initial_release else liq.INITIAL_RELEASE
+    )
     engine = liq.LiquidityEngine(haircuts=haircuts or None, initial_release=release)
     try:
         engine.add_assets([a.model_dump() for a in req.assets])
@@ -615,11 +759,14 @@ def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(exc))
     result = engine.run()
     activation_kid = koreid.mint(
-        "LIQ", "POOLS", {"pools": result["pools"], "total_release": result["total_release"]}
+        "LIQ",
+        "POOLS",
+        {"pools": result["pools"], "total_release": result["total_release"]},
     )
     result["kore_id"] = activation_kid
     result["anchor"] = _anchor(
-        activation_kid, {"kind": "liquidity_activation", "total_release": result["total_release"]}
+        activation_kid,
+        {"kind": "liquidity_activation", "total_release": result["total_release"]},
     )
     _event_sink(
         {
