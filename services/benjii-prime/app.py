@@ -18,6 +18,7 @@ import logging
 import os
 import sys
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Request
@@ -27,12 +28,14 @@ from pydantic import BaseModel, Field
 import benjii_prime as bp
 import koreid
 import korechain as kc
+import liquidity_engine as liq
 import quest_security as qs
 import vectormesh as vm
 import vectorzulu as vz
 from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
 from korechain import KoreChain, KoreChainError
 from koreid import KoreIdError
+from liquidity_engine import LiquidityError
 from quest_security import QuestConfig, QuestError, QuestValidator
 from vectorzulu import VectorZuluError
 
@@ -408,3 +411,40 @@ def chain_head() -> Dict[str, Any]:
 @app.get("/api/v1/chain/validate")
 def chain_validate() -> Dict[str, Any]:
     return {"valid": CHAIN.validate(), "length": len(CHAIN)}
+
+
+# ---------------------------------------------------------------- Liquidity Engine
+class AssetIn(BaseModel):
+    kore_id: str
+    symbol: str
+    currency: str
+    amount: str
+    classification: str = "OTHER"
+    verified: bool = False
+    encumbered: bool = True
+
+
+class LiquidityReq(BaseModel):
+    assets: List[AssetIn]
+    initial_release: Optional[str] = None
+    haircuts: Optional[Dict[str, str]] = None
+
+
+@app.post("/api/v1/liquidity/activate")
+def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
+    haircuts = {k: Decimal(v) for k, v in (req.haircuts or {}).items()}
+    release = Decimal(req.initial_release) if req.initial_release else liq.INITIAL_RELEASE
+    engine = liq.LiquidityEngine(haircuts=haircuts or None, initial_release=release)
+    try:
+        engine.add_assets([a.model_dump() for a in req.assets])
+    except LiquidityError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    result = engine.run()
+    _event_sink(
+        {
+            "eventType": "liquidity.activated",
+            "pools": len(result["pools"]),
+            "totalRelease": result["total_release"],
+        }
+    )
+    return result
