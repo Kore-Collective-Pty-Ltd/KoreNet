@@ -12,6 +12,27 @@ contextBridge.exposeInMainWorld('benjii', {
   pickKorenetRoot: (): Promise<{ ok: boolean; path?: string }> =>
     ipcRenderer.invoke('workspace:pick-korenet-root'),
 
+  // Read-only mesh panel data. Only non-gated READ tools are callable here;
+  // gated/state-changing tools are rejected and must go through chat with the
+  // operator-confirmation dialog.
+  meshCall: (
+    serverId: string,
+    tool: string,
+    args: Record<string, unknown> = {},
+  ): Promise<{ ok: boolean; data?: unknown; isError?: boolean; error?: string }> =>
+    ipcRenderer.invoke('mesh:call', serverId, tool, args),
+  meshServers: (): Promise<
+    Array<{
+      id: string;
+      label: string;
+      status: string;
+      error?: string;
+      readOnly: boolean;
+      toolCount: number;
+      tools: Array<{ name: string; gated: boolean }>;
+    }>
+  > => ipcRenderer.invoke('mesh:servers'),
+
   onBootState: (cb: (state: unknown) => void) => ipcRenderer.on('boot:state', (_e, s) => cb(s)),
   onBootError: (cb: (msg: string) => void) => ipcRenderer.on('boot:error', (_e, m) => cb(m)),
   onAgentStep: (cb: (payload: unknown) => void) => ipcRenderer.on('agent:step', (_e, p) => cb(p)),
