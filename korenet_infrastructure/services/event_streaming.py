@@ -293,6 +293,210 @@ class EventStreamingManager:
 
         return events_list[from_offset:to_offset]
 
+    def replay_to_subscribers(
+        self,
+        topic: str,
+        from_offset: int = 0,
+        to_offset: int = -1,
+        correlation_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Re-deliver already-stored events in an offset range to the topic's
+        current subscribers WITHOUT creating new stored events.
+
+        This is the active half of "detect missing events -> replay via
+        EventBus": :meth:`check_eventbus` reports the gaps, this re-emits the
+        buffered events so a subscriber that missed them (crash, redeploy,
+        transient handler error) can catch up. Each re-delivered event is tagged
+        ``replayed=true`` + ``replay_correlation_id`` in its metadata so handlers
+        can dedupe / idempotently apply it (event_id is preserved). Never raises:
+        a failing subscriber routes the event to the dead letter queue (exactly
+        as :meth:`publish` does) and the sweep continues so one bad handler
+        cannot hide the rest.
+        """
+        correlation_id = correlation_id or f"COR-{uuid.uuid4().hex[:12]}"
+        events_list = list(self._topics.get(topic, []))
+        total = len(events_list)
+        from_offset = max(0, from_offset)
+        if to_offset < 0 or to_offset > total:
+            to_offset = total
+
+        handlers = list(self._subscribers.get(topic, []))
+        delivered = 0
+        failed = 0
+        replayed_ids: List[str] = []
+
+        for event in events_list[from_offset:to_offset]:
+            replayed_ids.append(event.event_id)
+            for handler in handlers:
+                try:
+                    handler(
+                        Event(
+                            event_id=event.event_id,
+                            event_type=event.event_type,
+                            topic=event.topic,
+                            partition_key=event.partition_key,
+                            schema_version=event.schema_version,
+                            payload=event.payload,
+                            metadata={
+                                **event.metadata,
+                                "replayed": "true",
+                                "replay_correlation_id": correlation_id,
+                            },
+                            offset=event.offset,
+                            timestamp=event.timestamp,
+                            published=True,
+                        )
+                    )
+                    delivered += 1
+                except Exception as exc:  # never raise - route to DLQ like publish
+                    failed += 1
+                    logger.error(
+                        "Replay subscriber error topic=%s event=%s "
+                        "correlationId=%s: %s",
+                        topic,
+                        event.event_id,
+                        correlation_id,
+                        exc,
+                    )
+                    self._dead_letter.append(
+                        Event(
+                            event_type=event.event_type,
+                            topic=topic,
+                            partition_key=event.partition_key,
+                            payload=event.payload,
+                            metadata={
+                                **event.metadata,
+                                "error": str(exc),
+                                "replayed": "true",
+                            },
+                        )
+                    )
+                    self._total_failed += 1
+
+        logger.info(
+            "Replayed topic=%s range=[%d,%d) events=%d delivered=%d failed=%d "
+            "subscribers=%d correlationId=%s",
+            topic,
+            from_offset,
+            to_offset,
+            len(replayed_ids),
+            delivered,
+            failed,
+            len(handlers),
+            correlation_id,
+        )
+        return {
+            "correlation_id": correlation_id,
+            "topic": topic,
+            "from_offset": from_offset,
+            "to_offset": to_offset,
+            "subscriber_count": len(handlers),
+            "events_replayed": len(replayed_ids),
+            "deliveries": delivered,
+            "failed_deliveries": failed,
+            "replayed_event_ids": replayed_ids,
+        }
+
+    def replay_dead_letter(
+        self,
+        topic: Optional[str] = None,
+        correlation_id: Optional[str] = None,
+        max_events: int = 1000,
+    ) -> Dict[str, Any]:
+        """Re-deliver dead-lettered events to their topic subscribers.
+
+        Events land in the dead letter queue when a subscriber raised during
+        :meth:`publish` or :meth:`replay_to_subscribers`. This drains them
+        (optionally filtered to one ``topic``) and re-delivers to the current
+        subscribers: events redelivered successfully are dropped from the DLQ,
+        events that fail again (or have no subscriber to receive them yet) are
+        kept for a later attempt. Never raises; returns a structured recovery
+        report so no failure is silent.
+        """
+        correlation_id = correlation_id or f"COR-{uuid.uuid4().hex[:12]}"
+        pending = list(self._dead_letter)
+        self._dead_letter.clear()
+
+        redelivered = 0
+        still_failed = 0
+        no_subscriber = 0
+        processed = 0
+
+        for event in pending:
+            # Out-of-scope or over the batch cap: keep untouched in the DLQ.
+            if processed >= max_events or (topic is not None and event.topic != topic):
+                self._dead_letter.append(event)
+                continue
+            processed += 1
+
+            handlers = list(self._subscribers.get(event.topic, []))
+            if not handlers:
+                no_subscriber += 1
+                self._dead_letter.append(event)  # nowhere to send it yet - keep
+                continue
+
+            delivered_ok = True
+            for handler in handlers:
+                try:
+                    handler(
+                        Event(
+                            event_id=event.event_id,
+                            event_type=event.event_type,
+                            topic=event.topic,
+                            partition_key=event.partition_key,
+                            schema_version=event.schema_version,
+                            payload=event.payload,
+                            metadata={
+                                **{
+                                    k: v
+                                    for k, v in event.metadata.items()
+                                    if k != "error"
+                                },
+                                "replayed": "true",
+                                "replay_correlation_id": correlation_id,
+                                "from_dead_letter": "true",
+                            },
+                            timestamp=event.timestamp,
+                            published=True,
+                        )
+                    )
+                except Exception as exc:  # keep in DLQ, never raise
+                    delivered_ok = False
+                    logger.error(
+                        "DLQ replay failed topic=%s event=%s correlationId=%s: %s",
+                        event.topic,
+                        event.event_id,
+                        correlation_id,
+                        exc,
+                    )
+                    self._dead_letter.append(event)
+                    break
+
+            if delivered_ok:
+                redelivered += 1
+            else:
+                still_failed += 1
+
+        logger.info(
+            "DLQ replay processed=%d redelivered=%d stillFailed=%d "
+            "noSubscriber=%d remaining=%d correlationId=%s",
+            processed,
+            redelivered,
+            still_failed,
+            no_subscriber,
+            len(self._dead_letter),
+            correlation_id,
+        )
+        return {
+            "correlation_id": correlation_id,
+            "topic_filter": topic,
+            "processed": processed,
+            "redelivered": redelivered,
+            "still_failed": still_failed,
+            "no_subscriber": no_subscriber,
+            "remaining_in_dlq": len(self._dead_letter),
+        }
+
     def get_dead_letter_events(self, limit: int = 100) -> List[Event]:
         """Get events from the dead letter queue."""
         return list(self._dead_letter)[:limit]
