@@ -70,6 +70,25 @@ async def _anchor_to_korechain(payload: Dict[str, Any]) -> Dict[str, Any]:
         )
     import aiohttp
 
+    # korechain-api AnchorRequest requires `uetr`. When a caller anchors an op
+    # that carries no UETR (e.g. escrow settlement/release keyed by its own id),
+    # anchor under that operation's REAL unique id — never a fabricated one.
+    if not payload.get("uetr"):
+        derived = (
+            payload.get("executionId")
+            or payload.get("escrowId")
+            or payload.get("releaseId")
+            or payload.get("settlementId")
+            or payload.get("paymentReference")
+        )
+        if not derived:
+            raise HTTPException(
+                status_code=502,
+                detail="Cannot anchor: no uetr and no operation id to key the "
+                "KoreChain anchor (fail-closed)",
+            )
+        payload = {**payload, "uetr": str(derived)}
+
     try:
         timeout = aiohttp.ClientTimeout(total=KORECHAIN_ANCHOR_TIMEOUT_S)
         async with aiohttp.ClientSession(timeout=timeout) as session:
@@ -92,7 +111,11 @@ async def _anchor_to_korechain(payload: Dict[str, Any]) -> Dict[str, Any]:
     anchor_hash = (
         data.get("anchorHash") or data.get("anchor_hash") or data.get("txHash")
     )
-    confirmed = bool(data.get("confirmed") or data.get("anchored"))
+    # KoreChain anchor service (korechain-api /api/v1/anchor -> AnchorResponse)
+    # confirms via `success`; other anchor backends use `confirmed` / `anchored`.
+    confirmed = bool(
+        data.get("confirmed") or data.get("anchored") or data.get("success")
+    )
     if not anchor_hash or not confirmed:
         raise HTTPException(
             status_code=502,
