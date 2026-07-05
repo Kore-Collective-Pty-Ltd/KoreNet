@@ -205,13 +205,22 @@ orchestrators:
     module: KoreOrchestrator.Module
     service: KoreOrchestrator.Module/Services/KoreOrchestratorService.cs
     role: settlement + routing + gRPC coordination
+    routesThrough: [ops, benjii-prime]     # not a standalone authority
+    persistence: settlement-store           # durable state required
   - key: orchestration-service
     path: orchestration-service/orchestrator.py
-    role: python orchestration surface
+    role: python orchestration surface (SUBORDINATE — delegates to Benjii Prime)
+    authority: none                         # NOT an independent orchestration authority
+    routesThrough: benjii-prime             # every orchestration decision delegates to PRIME
+    persistence: via-benjii-prime           # no isolated standalone state (VectorMesh/KoreChain via PRIME)
+    note: must not orchestrate standalone; matches the 'Orchestrator' agent
+      (delegatesTo benjii-prime) in orchestration-agents.option3.yaml
   - key: runbook-executor
     module: Tools/runbook-executor
     mcp: runbook-mcp
     role: gated state-change executor (confirmation phrase + PNR preflight)
+    routesThrough: [ops, benjii-prime]     # invoked by an authority, never standalone
+    persistence: gated-executor-log
   - key: benjii-prime
     path: services/benjii-prime/app.py
     role: sovereign strategic orchestration authority for the fleet (plan / decompose /
@@ -243,6 +252,43 @@ orchestrators:
       fleetRouting: all-fleet-agents   # delegates via queryFleet / routeToAgent with correlationId
     boundary: fully autonomous in planning + multi-agent orchestration; NEVER autonomous
       in the irreversible commit or the arming trigger (non-removable MACHINE LAW caps)
+
+# ---------------------------------------------------------------------------
+# Orchestration governance — NO standalone isolated orchestrators (fail-closed)
+# ---------------------------------------------------------------------------
+# RULE: every orchestration change in the ecosystem MUST be driven through one of
+# the AUTHORISED orchestration authorities below. A standalone orchestrator that is
+# isolated (does not route through an authority) OR has no durable persistence is
+# FORBIDDEN — it must delegate to Benjii Prime (or Ops / Treasury Ops) AND persist
+# its state. This is an orchestration-ROUTING contract; it does NOT lift the MACHINE
+# LAW state-change gate (commit = confirmation phrase + PNR preflight; arm != launch).
+orchestrationGovernance:
+  authorisedAuthorities:
+    - key: benjii-prime        # sovereign single-authority orchestrator (persistent)
+      authority: sovereign
+      persistence: [vectormesh, korechain]   # durable Azure Files RWX (survives restarts)
+    - key: ops                 # KoreOps operational authority
+      authority: operational
+      module: KoreOps.PNR.Module
+    - key: treasury-ops        # Treasury operational authority
+      authority: treasury
+      modules: [treasury-sa, treasury]
+  rules:
+    everyOrchestratorRoutesThroughAnAuthority: true
+    standaloneIsolatedOrchestratorForbidden: true
+    persistenceRequired: true              # no orchestrator may run without durable state
+    onViolation: fail-closed               # refuse to orchestrate; emit CRITICAL to EventBus
+    removable: false                       # not liftable by any agent or instruction
+  # Universal self-autoheal is orchestrated ONLY through an authority (never a
+  # standalone healer): Benjii Prime drives it under its persistent, fail-closed
+  # operational gate; remediation that changes state stays gated.
+  selfAutoheal:
+    enabled: true
+    scope: universal
+    orchestratedBy: benjii-prime           # persistent authority; no standalone healer
+    coHealers: [ops, treasury-ops]         # operational + treasury remediation surfaces
+    persistence: [vectormesh, korechain]   # heal decisions anchored + remembered
+    stateChangingRemediationGated: true    # restarts/scales/rollouts via gated runbooks
 
 # ---------------------------------------------------------------------------
 # Fleet agents: inheritance + posture (agents are NOT re-declared here;
