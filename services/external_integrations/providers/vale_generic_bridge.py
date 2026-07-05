@@ -130,6 +130,18 @@ class ValeGenericBridge:
         # Transaction tracking
         self.active_transactions: Dict[str, ValeTransaction] = {}
 
+        # Vale -> LIFE bridge: route Vale settlement outcomes through the LIFE
+        # orchestrator SETTLEMENT lane (POST /life/route) so every Vale settlement
+        # is visible to the sovereign L.I.F.E pipeline. Best-effort mirror: a LIFE
+        # outage never blocks the Vale flow; disabled cleanly when
+        # LIFE_ORCHESTRATOR_URL is unset. Sourced from config/env, never inline.
+        self.life_orchestrator_url = (
+            self.config.get("life_orchestrator_url")
+            or os.environ.get("LIFE_ORCHESTRATOR_URL", "")
+        ).rstrip("/")
+        self.life_settlement_lane = "SETTLEMENT"
+        self.life_origin_code = os.environ.get("LIFE_ORIGIN_CODE", "KORENET")
+
         # HTTP session
         self.session: Optional[aiohttp.ClientSession] = None
 
@@ -373,6 +385,101 @@ class ValeGenericBridge:
 
         return result
 
+    async def route_to_life(
+        self,
+        transaction_id: str,
+        outcome: str,
+        payload: Dict[str, Any],
+        target_code: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Vale -> LIFE bridge.
+
+        Routes a Vale settlement outcome through the LIFE orchestrator SETTLEMENT
+        lane (``POST /life/route``, ``LifeRequest`` contract) so every Vale
+        settlement is visible to the sovereign L.I.F.E pipeline.
+
+        Best-effort mirror: a LIFE-orchestrator outage NEVER blocks the Vale flow,
+        but every failure is logged (never silently suppressed). Disabled cleanly
+        (returns ``routed=False, reason=...``) when ``LIFE_ORCHESTRATOR_URL`` is
+        unset. This is observability/routing wiring only — it moves no funds and
+        lifts no gate.
+        """
+        correlation_id = str(uuid.uuid4())
+        if not self.life_orchestrator_url:
+            return {
+                "routed": False,
+                "reason": "life_orchestrator_url_unset",
+                "correlationId": correlation_id,
+            }
+        if not self.session:
+            return {
+                "routed": False,
+                "reason": "session_not_initialized",
+                "correlationId": correlation_id,
+            }
+
+        life_request = {
+            "requestId": transaction_id,
+            "lane": self.life_settlement_lane,
+            "originCode": self.life_origin_code,
+            "targetCode": target_code or self.life_origin_code,
+            "correlationId": correlation_id,
+            "payload": json.dumps(
+                {
+                    "source": "vale-generic-bridge",
+                    "transactionId": transaction_id,
+                    "outcome": outcome,
+                    "amount": payload.get("amount"),
+                    "currency": payload.get("currency"),
+                }
+            ),
+        }
+        try:
+            async with self.session.post(
+                urljoin(self.life_orchestrator_url + "/", "life/route"),
+                json=life_request,
+                headers=self._get_auth_headers(),
+            ) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    self.logger.info(
+                        "Vale->LIFE routed txn=%s lane=%s corr=%s finalStatus=%s",
+                        transaction_id,
+                        self.life_settlement_lane,
+                        correlation_id,
+                        data.get("finalStatus"),
+                    )
+                    return {
+                        "routed": True,
+                        "life": data,
+                        "correlationId": correlation_id,
+                    }
+                body = await resp.text()
+                self.logger.error(
+                    "Vale->LIFE route non-200 txn=%s status=%s corr=%s body=%s",
+                    transaction_id,
+                    resp.status,
+                    correlation_id,
+                    body[:200],
+                )
+                return {
+                    "routed": False,
+                    "status": resp.status,
+                    "correlationId": correlation_id,
+                }
+        except Exception as e:
+            self.logger.error(
+                "Vale->LIFE route failed txn=%s corr=%s err=%s",
+                transaction_id,
+                correlation_id,
+                e,
+            )
+            return {
+                "routed": False,
+                "error": str(e),
+                "correlationId": correlation_id,
+            }
+
     async def process_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
         """Process payment through Vale API"""
 
@@ -440,6 +547,12 @@ class ValeGenericBridge:
                             transaction_id, "payment_processing", result
                         )
 
+                        # Vale -> LIFE bridge: route the settlement through the
+                        # LIFE SETTLEMENT lane (best-effort; never blocks Vale).
+                        life_route = await self.route_to_life(
+                            transaction_id, "payment_processing", payment_data
+                        )
+
                         return {
                             "success": True,
                             "transaction_id": transaction_id,
@@ -447,6 +560,7 @@ class ValeGenericBridge:
                             "status": "processing",
                             "payment_url": result.get("payment_url"),
                             "expires_at": result.get("expires_at"),
+                            "life": life_route,
                         }
                     else:
                         error_text = await response.text()
