@@ -2431,6 +2431,11 @@ def create_app(
             role=Role.ADMIN,
         )
 
+    # Expose the auth engine on app.state so operational tooling and the
+    # test harness can introspect / re-synchronise the bootstrap admin
+    # credential deterministically without reaching into create_app's closure.
+    app.state.auth_engine = auth_engine
+
     try:
         os.makedirs(paypack_output_dir, exist_ok=True)
     except OSError as _e:

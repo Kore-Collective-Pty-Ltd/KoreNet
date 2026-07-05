@@ -188,6 +188,32 @@ def test_automated_run_reaches_ready(tmp_path, monkeypatch):
     os.environ["PAYROLL_CORRIDOR_BANK_ACK"] = "MT199-ACK-TEST-AUTOMATED"
     os.environ["PAYROLL_CORRIDOR_BANK_ACK_BY"] = "Test Harness"
 
+    roster_path = tmp_path / "roster-proceed.json"
+    roster_path.write_text(
+        json.dumps(
+            {
+                "employees": [
+                    {
+                        "beneficiaryId": "EMP-ZA-001",
+                        "amount": 1.0,
+                        "currency": "ZAR",
+                        "country": "ZA",
+                        "ssiRef": "KORE-STD-SETTLEMENT-ZAR-001",
+                        "bankBranch": "051001",
+                        "destinationAccountNumber": "0000000000",
+                        "destinationAccountHolder": "Payroll Beneficiary ZA",
+                        "destinationBranchCode": "051001",
+                        "destinationBankName": "Standard Bank",
+                        "email": "payroll-za@korenet.cloud",
+                        "rail": "eft",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    os.environ["PAYROLL_ROSTER_PATH"] = str(roster_path)
+
     orch = EmergencyPayrollOrchestrator()
     result = orch.execute(
         approvals=[
