@@ -338,6 +338,7 @@ liveIntegrations:
       - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
       - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
+      - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
     transport: mcp
     writeToolsRemainGated: true
   entra:
@@ -354,6 +355,37 @@ liveIntegrations:
     mcp: postgres-mcp
     tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
     credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
+  devin:
+    role: autonomous software-engineering automation (multi-step build / test / refactor sessions)
+    mcp: devin-mcp
+    endpoint: https://mcp-devin.korenet.cloud/mcp
+    repo: Kore-Collective-Pty-Ltd/KoreNet
+    accessTool: getDevinAccess          # agents call getDevinAccess before devin.createSession
+    tools:
+      read: [devin.getSession]                         # mesh-visible to all fleet agents
+      gated: [devin.createSession, devin.postMessage]   # session spawn / drive is gated
+    credentialSource: key-vault          # DEVIN_API_KEY, never inline
+    stateChangeGate: inherits            # createSession/postMessage stay gated (phrase + PNR preflight)
+    # Devin is bound across the full sovereign integration surface it can be
+    # driven over (read/observe everywhere; irreversible action stays gated):
+    boundAlongside:
+      - github            # source + CI + PRs (github-mcp)
+      - postgres          # persistence (read-only via postgres-mcp)
+      - entra             # identity + RBAC (workload identity)
+      - m365              # Microsoft 365 / Graph (Teams + ops mailbox)
+      - copilot           # Copilot / Foundry hosted agents
+      - teams             # Teams channels + ops mailbox
+      - nexus-quantum-sovereign-mesh-fabric  # this mesh + Microsoft Fabric write proxy
+      - korenet           # korenet-mcp observability + settlement
+      - korenation        # KoreNation data / infrastructure surface
+      - gbcc              # central-bank coordination + operational authority
+      - kors              # routing-system go-live gating
+      - koreops           # operational comms + CRM routing
+      - watchdog          # uptime + heartbeat surveillance
+      - sentinel          # security + threat detection
+      - gba               # global bank automation surface
+      - fleet             # all fleet agents (queryFleet / routeToAgent)
+      - signalr           # real-time push fabric
   benjiiPrime:
     role: sovereign strategic orchestrator (fail-closed; persistence + window + orchestration required)
     service: services/benjii-prime/app.py
