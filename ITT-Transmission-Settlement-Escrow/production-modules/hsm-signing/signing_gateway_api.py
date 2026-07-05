@@ -90,6 +90,10 @@ class HSMKeyManager:
         self.config = config
         self.keys: Dict[str, Dict[str, Any]] = {}
         self.audit_log: List[Dict[str, Any]] = []
+        # Persistent per-key private keys (software bridge until the physical
+        # PKCS#11 HSM is wired). Generated once per key_id and reused so that
+        # signatures remain verifiable against the extracted public key.
+        self._private_keys: Dict[str, Any] = {}
         self.key_purposes: Dict[str, List[str]] = {
             "kore-dit-001": ["DIT"],
             "kore-block-001": ["BLOCKROOT"],
@@ -162,9 +166,9 @@ class HSMKeyManager:
             if key_config["algorithm"] != algorithm:
                 raise Exception(f"Algorithm mismatch for key {key_id}")
 
-            # In production, this would use actual PKCS#11 operations
-            # Production HSM signing — PKCS#11 integration required
-            signature_hex = self._perform_hsm_sign(data_hash_hex, algorithm)
+            # Real cryptographic signing (software bridge; swap to hardware via
+            # the PKCS#11 seam in _perform_hsm_sign when the HSM is wired).
+            signature_hex = self._perform_hsm_sign(key_id, data_hash_hex, algorithm)
 
             # Update usage count
             key_config["usage_count"] += 1
@@ -189,25 +193,73 @@ class HSMKeyManager:
             logger.error(f"HSM signing failed: {str(e)}")
             raise
 
-    def _perform_hsm_sign(self, data_hash_hex: str, algorithm: str) -> str:
-        """Perform HSM signing via PKCS#11 interface.
+    def _ensure_private_key(self, key_id: str) -> Any:
+        """Get or generate a persistent private key for the given key_id."""
+        if key_id in self._private_keys:
+            return self._private_keys[key_id]
 
-        NOTE: Current implementation uses software-based signing as a
-        transitional bridge until the physical HSM PKCS#11 module is
-        fully integrated. Do NOT treat output as hardware-attested.
-        """
+        algorithm = self.keys[key_id]["algorithm"]
         if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
-            signature = hashlib.sha256(
-                f"{data_hash_hex}_ecdsa_sign_{time.time()}".encode()
-            ).hexdigest()
+            curve_map = {
+                "ECDSA-secp256k1": ec.SECP256K1(),
+                "ECDSA-secp256r1": ec.SECP256R1(),
+                "ECDSA-secp384r1": ec.SECP384R1(),
+            }
+            private_key = ec.generate_private_key(
+                curve_map[algorithm], default_backend()
+            )
         elif algorithm.startswith("RSA"):
-            signature = hashlib.sha256(
-                f"{data_hash_hex}_rsa_sign_{time.time()}".encode()
-            ).hexdigest()
+            private_key = rsa.generate_private_key(
+                public_exponent=65537, key_size=2048, backend=default_backend()
+            )
         else:
             raise Exception(f"Unsupported algorithm: {algorithm}")
 
-        return signature
+        self._private_keys[key_id] = private_key
+        return private_key
+
+    def _perform_hsm_sign(self, key_id: str, data_hash_hex: str, algorithm: str) -> str:
+        """Perform cryptographic signing via a persisted software key (PKCS#11 bridge).
+
+        Produces a REAL, verifiable ECDSA/RSA signature over the supplied
+        pre-hash using a persistent per-key private key, so the output verifies
+        against get_public_key(). This replaces the previous fabricated
+        ``sha256(hash + timestamp)`` pseudo-signature. When a physical HSM
+        PKCS#11 module (THALES_PKCS11_LIB) is configured, delegate here.
+        """
+        from cryptography.hazmat.primitives.asymmetric.utils import Prehashed
+
+        private_key = self._ensure_private_key(key_id)
+        data_hash = bytes.fromhex(data_hash_hex)
+
+        if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
+            hash_algo = (
+                hashes.SHA384() if algorithm == "ECDSA-secp384r1" else hashes.SHA256()
+            )
+            signature_bytes = private_key.sign(
+                data_hash, ec.ECDSA(Prehashed(hash_algo))
+            )
+        elif algorithm == "RSA-PSS":
+            from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
+
+            signature_bytes = private_key.sign(
+                data_hash,
+                rsa_padding.PSS(
+                    mgf=rsa_padding.MGF1(hashes.SHA256()),
+                    salt_length=rsa_padding.PSS.MAX_LENGTH,
+                ),
+                Prehashed(hashes.SHA256()),
+            )
+        elif algorithm == "RSA-PKCS1":
+            from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
+
+            signature_bytes = private_key.sign(
+                data_hash, rsa_padding.PKCS1v15(), Prehashed(hashes.SHA256())
+            )
+        else:
+            raise Exception(f"Unsupported algorithm: {algorithm}")
+
+        return signature_bytes.hex()
 
     async def get_public_key(self, key_id: str) -> Tuple[str, List[str], str]:
         """Get public key and certificate chain from HSM"""
@@ -217,17 +269,20 @@ class HSMKeyManager:
 
             key_config = self.keys[key_id]
 
-            # In production, this would extract the actual public key from HSM
-            # For now, return a placeholder
-            public_key_pem = f"""-----BEGIN PUBLIC KEY-----
-MFYwEAYHKoZIzj0CAQYFK4EEAAoDQgAE{key_id.replace('-', '')[:32]}
------END PUBLIC KEY-----"""
+            # Extract the REAL public key derived from the same persistent
+            # private key used for signing, so issued signatures verify. No
+            # fabricated cert chain: it stays empty until a real CA issues one.
+            private_key = self._ensure_private_key(key_id)
+            public_key_pem = (
+                private_key.public_key()
+                .public_bytes(
+                    encoding=serialization.Encoding.PEM,
+                    format=serialization.PublicFormat.SubjectPublicKeyInfo,
+                )
+                .decode("utf-8")
+            )
 
-            cert_chain_pems = [
-                f"""-----BEGIN CERTIFICATE-----
-MIIC{key_id.replace('-', '')[:32]}...
------END CERTIFICATE-----"""
-            ]
+            cert_chain_pems: List[str] = []
 
             return public_key_pem, cert_chain_pems, key_config["algorithm"]
 
@@ -248,7 +303,9 @@ MIIC{key_id.replace('-', '')[:32]}...
             old_config = self.keys[key_id]
             new_config = {
                 "algorithm": old_config["algorithm"],
-                "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                "created_at": datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
                 "status": "ACTIVE",
                 "usage_count": 0,
             }
@@ -257,7 +314,9 @@ MIIC{key_id.replace('-', '')[:32]}...
 
             # Mark old key as archived
             old_config["status"] = "ARCHIVED"
-            old_config["archived_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            old_config["archived_at"] = (
+                datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            )
 
             # Copy purpose mapping
             if key_id in self.key_purposes:
