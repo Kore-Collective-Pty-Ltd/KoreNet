@@ -58,7 +58,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: benjii-prime
-          image: korenetsacr.azurecr.io/benjii-prime:20260705-failclosed-gate
+          image: korenetsacr.azurecr.io/benjii-prime:20260705-ingestcycle
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
