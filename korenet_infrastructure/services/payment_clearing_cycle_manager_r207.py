@@ -1,5 +1,6 @@
 """PaymentClearingCycleManager - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentClearingCycleManagerItem:
 class PaymentClearingCycleManager:
     """Manages clearing cycles with cutoff times and batch processing"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentClearingCycleManagerItem] = {}
+        self._items = ScaffoldPersistedDict('payment_clearing_cycle_manager_r207', PaymentClearingCycleManagerItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentClearingCycleManagerItem:

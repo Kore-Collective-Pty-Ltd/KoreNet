@@ -9,6 +9,15 @@ from typing import Any, Optional
 
 UGANDA_TENANT_IDS = frozenset({"stanbic-uganda", "absa-uganda", "ncba-uganda"})
 
+FLEET_OPERATOR_DOMAINS = frozenset(
+    {
+        "korenet.cloud",
+        "korecollective.co.za",
+        "korenet.vip",
+        "korechain.cloud",
+    }
+)
+
 UGANDA_BANK_NEEDLES = (
     "uganda",
     "stanbic uganda",
@@ -44,14 +53,29 @@ def normalize_email(email: str) -> str:
 
 
 def authenticate_operator(email: str, password: str) -> Optional[PortalOperator]:
-    op = OPERATORS.get(normalize_email(email))
-    if not op or not password:
+    normalized = normalize_email(email)
+    if not password:
         return None
-    expected = os.environ.get(op.password_env, "").strip()
-    if not expected:
-        return None
-    if hmac.compare_digest(expected, password):
-        return op
+
+    op = OPERATORS.get(normalized)
+    if op:
+        expected = os.environ.get(op.password_env, "").strip()
+        if expected and hmac.compare_digest(expected, password):
+            return op
+
+    # Any fleet operator domain with the shared password gets full deals scope.
+    domain = normalized.rsplit("@", 1)[-1] if "@" in normalized else ""
+    if domain in FLEET_OPERATOR_DOMAINS:
+        shared = os.environ.get("KORENET_PORTAL_KORENET_CLOUD_PASSWORD", "").strip()
+        if not shared:
+            shared = os.environ.get("KORENET_ADMIN_PASSWORD", "").strip()
+        if shared and hmac.compare_digest(shared, password):
+            local = normalized.split("@", 1)[0].replace(".", " ").title()
+            return PortalOperator(
+                email=normalized,
+                display=local or normalized,
+                deals_scope="",
+            )
     return None
 
 
@@ -65,7 +89,10 @@ def operator_session_payload(op: PortalOperator) -> dict[str, str]:
 
 def deals_scope_from_session(session: dict[str, Any]) -> Optional[str]:
     scope = session.get("deals_scope")
-    return str(scope).strip().lower() if scope else None
+    if scope is None:
+        return None
+    text = str(scope).strip().lower()
+    return text if text else None
 
 
 def is_operator_session(session: dict[str, Any]) -> bool:

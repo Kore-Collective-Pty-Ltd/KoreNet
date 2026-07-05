@@ -32,7 +32,7 @@ spec:
   tls:
   - hosts:
     - prologis.bank.korenet.cloud
-    secretName: wildcardbankcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: prologis.bank.korenet.cloud
     http:
@@ -79,7 +79,7 @@ spec:
   tls:
   - hosts:
     - dstar.bank.korenet.cloud
-    secretName: wildcardbankcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: dstar.bank.korenet.cloud
     http:

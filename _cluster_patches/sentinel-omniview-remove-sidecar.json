@@ -1,7 +1,11 @@
 [
   {
-    "op": "replace",
+    "op": "test",
     "path": "/spec/template/spec/containers/0/name",
-    "value": "sentinel-omniview"
+    "value": "african-ai-sidecar"
+  },
+  {
+    "op": "remove",
+    "path": "/spec/template/spec/containers/0"
   }
 ]

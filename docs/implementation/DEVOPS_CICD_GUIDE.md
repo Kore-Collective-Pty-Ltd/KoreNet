@@ -516,7 +516,7 @@ sources:
   - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
 maintainers:
   - name: Kore Collective DevOps Team
-    email: devops@kore-collective.com
+    email: devops@korenet.cloud
 keywords:
   - financial
   - settlement

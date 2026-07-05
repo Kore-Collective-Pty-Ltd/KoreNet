@@ -1,6 +1,7 @@
 // =============================================================================
 // Module: identity.bicep
-// Provisions 3 user-assigned managed identities for MCP workloads + RBAC.
+// Provisions user-assigned managed identities for MCP workloads + RBAC.
+// Includes: eventbus, korenet, graph, github, koreoracle, auditor (read-only).
 // =============================================================================
 
 @description('Prefix for identity names (e.g. korenet-dev).')
@@ -47,6 +48,15 @@ resource uamiKoreoracle 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-0
   name: 'uami-mcp-koreoracle-${prefix}'
   location: location
   tags: tags
+}
+
+resource uamiAuditor 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: 'uami-mcp-auditor-${prefix}'
+  location: location
+  tags: union(tags, {
+    'korenet-role': 'auditor-readonly'
+    'korenet-access': 'read-only'
+  })
 }
 
 resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' existing = {
@@ -112,6 +122,25 @@ resource sbEventbusReceiverRole 'Microsoft.Authorization/roleAssignments@2022-04
 }
 
 // ---------------------------------------------------------------------------
+// RBAC: Service Bus Data Receiver (read-only) → MCP Auditor
+// The auditor identity can ONLY peek/receive messages (no publish/send).
+// No Key Vault access. No settlement/payment write capability.
+// ---------------------------------------------------------------------------
+resource sbAuditorReceiverRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(serviceBusNamespace.id, uamiAuditor.id, 'sb-data-receiver-auditor')
+  scope: serviceBusNamespace
+  properties: {
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      sbDataReceiverRoleId
+    )
+    principalId: uamiAuditor.properties.principalId
+    principalType: 'ServicePrincipal'
+    description: 'MCP auditor server: Service Bus Data Receiver ONLY (read-only audit — no send, no KV, no execute)'
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Outputs
 // ---------------------------------------------------------------------------
 
@@ -159,3 +188,12 @@ output mcpKoreoraclePrincipalId string = uamiKoreoracle.properties.principalId
 
 @description('Resource ID of uami-mcp-koreoracle.')
 output mcpKoreoracleResourceId string = uamiKoreoracle.id
+
+@description('Client ID of uami-mcp-auditor (read-only).')
+output mcpAuditorClientId string = uamiAuditor.properties.clientId
+
+@description('Principal ID of uami-mcp-auditor (read-only).')
+output mcpAuditorPrincipalId string = uamiAuditor.properties.principalId
+
+@description('Resource ID of uami-mcp-auditor (read-only).')
+output mcpAuditorResourceId string = uamiAuditor.id

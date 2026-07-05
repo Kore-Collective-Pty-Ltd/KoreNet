@@ -4,7 +4,7 @@ New Entity NCD Proof Pack Generator
 =====================================
 Generates NCD Proof Pack PDFs and Genesis Pack PDFs for:
   1. Goldman Sachs — USD 500,000,000,000 NCD (proof pack + genesis pack)
-  2. KoreChain.io  — USD 500,000,000 NCD (proof pack + final pack)
+  2. korechain.cloud  — USD 500,000,000 NCD (proof pack + final pack)
   3. KoreConX      — USD 500,000,000 NCD (proof pack + final pack)
   4. Kore.ai       — USD 2,500,000,000 NCD (proof pack + final pack)
   5. KoreLynx      — USD 500,000,000 NCD (proof pack + final pack)
@@ -337,7 +337,7 @@ def build_corporate_ncd(entity_key):
             "issue_date":"2026-02-01",
             "maturity":  "2026-03-03",
             "status":    "ISSUED | ACTIVE | CLEARSTREAM REGISTERED",
-            "bank_name": "KoreChain.io Ltd",
+            "bank_name": "korechain.cloud Ltd",
             "swift":     "KORCKYKY",
             "address":   "PO Box 309, Ugland House, George Town, Grand Cayman, KY1-1104, Cayman Islands",
             "jurisdiction":"Cayman Islands",
@@ -877,9 +877,9 @@ def main():
     )
 
     # ────────────────────────────────────────────────────────────────────
-    # 2. KoreChain.io
+    # 2. korechain.cloud
     # ────────────────────────────────────────────────────────────────────
-    print("▶ KoreChain.io — NCD USD 500M")
+    print("▶ korechain.cloud — NCD USD 500M")
     kc_dir = os.path.join(OUTPUT_DIR, "korechain_io")
     os.makedirs(kc_dir, exist_ok=True)
     kc_ncd = build_corporate_ncd("korechain")
@@ -961,7 +961,7 @@ def main():
         "output_directory":    OUTPUT_DIR,
         "entities": [
             {"entity": "Goldman Sachs Bank USA",     "currency": "USD", "principal": "500,000,000,000", "packs": ["proof_pack", "genesis_pack"]},
-            {"entity": "KoreChain.io Ltd",            "currency": "USD", "principal": "500,000,000",     "packs": ["proof_pack", "final_pack"]},
+            {"entity": "korechain.cloud Ltd",            "currency": "USD", "principal": "500,000,000",     "packs": ["proof_pack", "final_pack"]},
             {"entity": "KoreConX Inc.",               "currency": "USD", "principal": "500,000,000",     "packs": ["proof_pack", "final_pack"]},
             {"entity": "Kore.ai Inc.",                "currency": "USD", "principal": "2,500,000,000",   "packs": ["proof_pack", "final_pack"]},
             {"entity": "KoreLynx Technologies Ltd",  "currency": "USD", "principal": "500,000,000",     "packs": ["proof_pack", "final_pack"]},

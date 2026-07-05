@@ -7,14 +7,20 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.AspNetCore.Mvc;
+using Common.Fabric;
 using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using CardManagementPortal.Module.Data;
 using CardManagementPortal.Module.Services;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Wire this module to the KoreNet mesh (canonical IMessageBus + Event Hub fan-out).
+builder.Services.AddCommonFabric(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -319,6 +325,19 @@ builder.Services.AddHttpClient("KoreISO20022API", client =>
 });
 
 
+// CardManagementPortal persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
+var cardMgmtConnectionString = builder.Configuration.GetConnectionString("CardManagementPortalDb")
+    ?? Environment.GetEnvironmentVariable("CARDMGMT_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_cardmgmt;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
+    options.UseNpgsql(cardMgmtConnectionString, npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
+builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
+
+// Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
+builder.Services.ValidateCommonFabricMessaging();
+
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(8080, listenOptions =>
@@ -333,6 +352,13 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 var app = builder.Build();
+
+// Ensure the cardmgmt schema exists on startup (mirrors the GSSC/Escrow module pattern).
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<CardManagementPortalDbContext>();
+    await db.Database.EnsureCreatedAsync();
+}
 
 // Swagger enabled in all environments for API documentation
 app.UseSwagger();
@@ -399,12 +425,13 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new {
-    status = "ready",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    quantumState = "entangled"
-}));
+app.MapGet("/health/ready", async (CardManagementPortalDbContext db) =>
+{
+    var dbOk = await db.Database.CanConnectAsync();
+    return dbOk
+        ? Results.Ok(new { status = "ready", module = "CardManagementPortal", version = "7.7.7", database = "connected" })
+        : Results.Json(new { status = "not-ready", module = "CardManagementPortal", version = "7.7.7", database = "unreachable" }, statusCode: 503);
+});
 app.MapGet("/health/live", () => Results.Ok(new {
     status = "live",
     module = "CardManagementPortal",

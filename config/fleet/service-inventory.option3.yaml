@@ -45,7 +45,7 @@ serviceDomains:
   - name: identity-admin-tenant
     services: [superadmin, admin, koreid, tenant]
   - name: portals
-    services: [one, koreone, cards, vaults, banking, banks]
+    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, academy, suite, omniview]
   - name: payments-settlement
     services: [payments, escrow, atomic-settlement, bonds, stablecoin]
   - name: routing-bridges
@@ -105,6 +105,56 @@ services:
       root: 200
       health: 200
     adapterHints: [admin-console, tenant-admin]
+
+  - key: ncd
+    aliases: [ncd-portal]
+    host: ncd.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, instrument-issuance, sovereign-certify]
+
+  - key: crm
+    aliases: [crm-portal]
+    host: crm.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, crm-contacts, ncd-sync]
+
+  - key: academy
+    aliases: [koreacademy]
+    host: academy.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, certification, onekore-handoff]
+
+  - key: suite
+    aliases: [business-suite-portal, business-suite]
+    host: suite.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, business-module-hub, suite-api-upstream]
+
+  - key: omniview
+    aliases: [omnivision, omni-view]
+    host: omniview.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [command-center, omni-tile-layout]
 
   - key: vaults
     aliases: [vault, korevault, korevaultdao]
@@ -386,6 +436,16 @@ services:
       health: 200
     adapterHints: [auth-entrypoint, tenant-provisioning]
 
+  - key: morrisonbank
+    aliases: [morrison, neobank]
+    host: morrisonbank.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, neobank, double-entry-ledger, card-lifecycle]
+
   - key: tenant
     aliases: [tenant-provisioning]
     host: null
@@ -395,6 +455,58 @@ services:
       root: n/a
       health: n/a
     adapterHints: [tenant-provisioning, platform-core]
+
+  # ─── MCP Server Fleet (new implementations) ───────────────────────────────
+
+  - key: mcp-postgres
+    aliases: [postgres-mcp]
+    host: mcp-postgres.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [read-only-sql, workload-identity, schema-discovery]
+
+  - key: mcp-redis
+    aliases: [redis-mcp]
+    host: mcp-redis.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [cache-reads, fabric-gated-writes, workload-identity]
+
+  - key: mcp-fabric-proxy
+    aliases: [fabric-proxy-mcp, fabric-mcp]
+    host: mcp-fabric-proxy.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [fabric-first-writes, mutation-gateway, workload-identity]
+
+  - key: mcp-devin
+    aliases: [devin-mcp]
+    host: mcp-devin.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [devin-api-bridge, session-management, workload-identity]
+
+  - key: mcp-foundry-toolkit
+    aliases: [foundry-toolkit-mcp, foundry-mcp]
+    host: mcp-foundry-toolkit.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [azure-openai, ai-foundry, model-invocation, workload-identity]
 
 verificationPriorities:
   - remediate korerouter root/health timeouts

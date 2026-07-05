@@ -122,62 +122,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            # Shared Flask portal session secret. All N replicas MUST sign
-            # the session cookie with the same key so the OAuth `auth_state`
-            # round-trip (set by pod A, validated by pod B via round-robin
-            # LB) does not fail with "State mismatch — possible CSRF".
-            - name: AUTH_SESSION_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: AUTH_SESSION_SECRET
-            # NOTE: KORENET_JWT_SECRET is also injected via `.Values.env` in
-            # values.yaml (alongside JWT_SECRET_KEY). This hardcoded entry is
-            # intentionally retained as defence-in-depth: the comment block
-            # above this `env:` section explicitly notes that the critical
-            # secret-backed vars are always injected here so an operator who
-            # overrides `.Values.env` cannot silently strip them. Kubernetes
-            # applies last-one-wins semantics; both entries resolve to the
-            # same `korenet-portal-auth:KORENET_JWT_SECRET` key so the value
-            # is identical either way.
-            - name: KORENET_JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: KORENET_JWT_SECRET
-            - name: KORENET_SERVICE_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_SERVICE_SECRET
-            - name: KORENET_SERVICE_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_SERVICE_SECRET
-            # banking-portal Flask fail-closed startup (services/banking-portal/app.py
-            # _validate_startup_config). Rendered last so operator env overrides
-            # cannot strip required credentials.
+            # banking-portal fail-closed startup check (services/banking-portal/app.py)
+            # — refuses to boot if any of these three are missing.
             - name: KORENET_API_URL
-              value: {{ .Values.bankingPortal.apiUrl | quote }}
-            - name: BANKING_PUBLIC_API_URL
-              value: {{ .Values.bankingPortal.publicApiUrl | quote }}
-            - name: BANKING_MODULE_URL
-              value: {{ .Values.bankingPortal.bankingModuleUrl | quote }}
-            - name: BANKING_AUTHORIZED_EMAILS
-              value: {{ .Values.bankingPortal.authorizedEmails | quote }}
-            - name: BANKING_WHITELISTED_IPS
-              value: {{ .Values.bankingPortal.whitelistedIps | quote }}
-            - name: LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
+              value: {{ (.Values.bankingPortal).korenetApiUrl | default "http://korenet-api.default.svc.cluster.local:8080" | quote }}
             - name: JWT_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: korenet-portal-auth
-                  key: KORENET_JWT_SECRET
+                  name: korenet-secrets
+                  key: jwt-secret-key
             - name: BANKING_INTERNAL_TOKEN
               valueFrom:
                 secretKeyRef:

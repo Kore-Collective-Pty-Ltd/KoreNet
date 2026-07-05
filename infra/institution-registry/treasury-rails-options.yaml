@@ -1,0 +1,92 @@
+# Nostro/vostro, settlement posting, suspense, correspondent, treasury, and Vale bridge options.
+version: "7.7.7"
+schema: treasury-rails-options/v1
+
+account_types:
+  - TREASURY
+  - OPERATING
+  - RESERVE
+  - NCD
+  - NOSTRO
+  - VOSTRO
+  - SUSPENSE
+  - SETTLEMENT
+  - CORRESPONDENT
+
+settlement_posting_queue:
+  priorities: [1, 2, 3, 4, 5]
+  statuses: [QUEUED, POSTING, POSTED, FAILED, GRIDLOCK_RESOLVED]
+  api_paths:
+    dashboard: /api/v1/payment-settlement-queue-r241/dashboard
+    list: /api/v1/payment-settlement-queue-r241/list
+
+nostro_vostro:
+  reconcile_statuses: [AGREED, DIVERGED, ERROR]
+  hydrate_api: /api/v1/nostro/hydrate
+  sync_topic: korenet-nostro-sync
+
+vale_liquidity_bridge:
+  base_url: https://vale.korenet.cloud
+  health: /health
+  api_paths:
+    route: /api/bridge/vale/crypto-transfer
+    fiat_to_crypto: /api/bridge/vale/fiat-to-crypto
+    status: /api/bridge/vale/status
+  participants: [Citibank, Capitec, JP Morgan, Bank of China]
+  rails: [SWIFT, SEPA, Fedwire, Blockchain]
+
+correspondent_rails:
+  - SWIFT-FIN
+  - SWIFT-GPI
+  - CLS
+  - PAPSS
+  - RTGS
+
+treasury_operations:
+  - id: nostro_register
+    name: Register Nostro Account
+    orchestrator: NostroOrchestrationOrchestrator
+    method: register_nostro
+    topic: nostro-events
+  - id: vostro_register
+    name: Register Vostro Account
+    orchestrator: NostroOrchestrationOrchestrator
+    method: register_vostro
+    topic: nostro-events
+  - id: nostro_vostro_reconcile
+    name: Nostro/Vostro Pair Reconciliation
+    orchestrator: NostroOrchestrationOrchestrator
+    method: reconcile_pair
+    topic: nostro-events
+  - id: nostro_hydrate
+    name: Nostro Hydration
+    api_path: /api/v1/nostro/hydrate
+    topic: nostro-events
+  - id: settlement_queue_enqueue
+    name: Enqueue Settlement Posting
+    service: PaymentSettlementQueueR241
+    method: create
+    topic: settlement-events
+  - id: suspense_sub_accounts
+    name: Provision Suspense Sub-Accounts
+    orchestrator: GlobalBankLedgerIntegration
+    method: create_sub_accounts_for_bank
+    topic: ledger-events
+  - id: treasury_sub_accounts
+    name: Provision Treasury Sub-Accounts
+    orchestrator: GlobalBankLedgerIntegration
+    method: create_sub_accounts_for_bank
+    topic: ledger-events
+  - id: correspondent_mesh
+    name: Build Correspondent Corridor Mesh
+    orchestrator: CorridorToggleRailOrchestrator
+    method: build_full_mesh
+    topic: connector-events
+  - id: vale_liquidity_route
+    name: Route Through Vale Liquidity Bridge
+    api_path: /api/bridge/vale/crypto-transfer
+    topic: settlement-events
+  - id: vale_bridge_sync
+    name: Vale Cross-Integration Sync
+    api_path: /api/bridge/vale/cross-integration/sync
+    topic: korenet-infrastructure-events

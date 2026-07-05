@@ -482,7 +482,15 @@ class CreditRestoreSovereignExecutor:
                 "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
                 "for LICK signature generation. No fake signatures allowed."
             )
-        message = f"{lick_type}:{payload}\n{timestamp}"
+        # Canonical form MUST match the server verifier
+        # (api/fastapi/escrow_endpoints.py::verify_lick_signature and
+        #  api/fastapi/visibility_endpoints.py::verify_lick_signature):
+        #   HMAC_SHA256(key=LICK_HMAC_KEY utf-8, msg = "<payload>\n<timestamp>")
+        # The server does NOT include the lick_type variant as a prefix in the
+        # signed message, so prefixing it here produces an "invalid signature" 401.
+        # The caller is responsible for passing a canonical (compact, sort_keys=True)
+        # JSON payload string so it matches the server's json.dumps(..., sort_keys=True).
+        message = f"{payload}\n{timestamp}"
         signature = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
@@ -660,8 +668,11 @@ class CreditRestoreSovereignExecutor:
             "gfo_code": GFO_CODE,
         }
 
+        # sort_keys=True is REQUIRED: the server signs json.dumps(payload, sort_keys=True).
         lick_sig = self.generate_lick_signature(
-            json.dumps(credit_payload, separators=(",", ":")), ts, "sovereign"
+            json.dumps(credit_payload, separators=(",", ":"), sort_keys=True),
+            ts,
+            "sovereign",
         )
 
         headers = {
@@ -709,7 +720,14 @@ class CreditRestoreSovereignExecutor:
             "api_status": api_status,
             "api_response": api_response,
             "lick_signature": lick_sig[:32],
-            "status": "CREDIT_RESTORED",
+            # Status MUST reflect the real backend response, not be hard-coded.
+            # A non-2xx api_status (e.g. 401 LICK invalid signature) means the
+            # credit was NOT applied to the ledger.
+            "status": (
+                "CREDIT_RESTORED"
+                if isinstance(api_status, int) and 200 <= api_status < 300
+                else "CREDIT_RESTORE_FAILED"
+            ),
             "timestamp": self.timestamp.isoformat(),
         }
 

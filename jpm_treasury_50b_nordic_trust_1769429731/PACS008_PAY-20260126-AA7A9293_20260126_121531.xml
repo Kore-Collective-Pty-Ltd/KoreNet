@@ -21,8 +21,8 @@
                 </SvcLvl>
             </PmtTpInf>
             <IntrBkSttlmAmt Ccy="USD">50000000000.00</IntrBkSttlmAmt>
-            <IntrBkSttlmDt>2026-01-26</IntrBkSttlmDt>
-            <ChrgBr>SHAR</ChrgBr>
+            <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+            <ChrgBr>DEBT</ChrgBr>
             <InstgAgt>
                 <FinInstnId>
                     <BICFI>CHASUS33</BICFI>

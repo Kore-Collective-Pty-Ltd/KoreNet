@@ -1,0 +1,181 @@
+# KoreNet Bank Ledger / Settlement Puller  -  Kubernetes deployment
+#
+# Apply:  kubectl apply -f korenet_infrastructure/banking_rails/deploy/cronjob.yaml
+#
+# Prerequisites:
+#   1. Build + push image:
+#        az acr build -r korenetsacr -t bank-ledger-puller:7.7.12 \
+#            -f korenet_infrastructure/banking_rails/deploy/Dockerfile .
+#   2. Auth: Workload Identity via a dedicated UAMI federated to
+#        system:serviceaccount:korenet:bank-ledger-puller, holding
+#        Azure Service Bus Data Sender on the korenet-servicebus namespace
+#        (the puller only PUBLISHES ledger/settlement events).
+#        Set the SA annotation azure.workload.identity/client-id below.
+#   3. Config: BANK_LEDGER_ACCOUNTS — JSON map of connector BIC -> account number
+#        to pull each cycle. Banks not listed (or without fetch_statement wired)
+#        are skipped fail-closed.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bank-ledger-puller
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: "537dad0a-a3d6-4c3e-a46b-17bde42cb2e4"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bank-ledger-puller-config
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+data:
+  BANK_LEDGER_WINDOW_HOURS: "24"
+  # Legacy flat map of connector BIC -> account (still honoured).
+  BANK_LEDGER_ACCOUNTS: "{}"
+  # Account registry overrides: JSON {label: {account, bic?, credential_secret?, ...}}.
+  # Fills real account numbers / BICs onto the built-in registry (account_registry.py).
+  # Built-in labels awaiting values: maiden-fnb-bw, kore-collective-capitec-business,
+  # capiteous-capitec, kore-chain-ptyltd, dixon-attorneys, ambient-morrison-connect.
+  # Example (fill with real accounts; API creds live in Key Vault, not here):
+  #   {"maiden-fnb-bw":{"account":"<fnb-bw-account>"},
+  #    "kore-collective-capitec-business":{"account":"<capitec-biz-account>"},
+  #    "kore-chain-ptyltd":{"bic":"FIRNZAJJ","account":"<account>"}}
+  # Real known accounts (operational data; API creds stay in Key Vault):
+  BANK_LEDGER_REGISTRY: '{"maiden-fnb-bw":{"account":"63143136273"},"ambient-morrison-connect":{"account":"63137403232"},"kore-collective-capitec-business":{"account":"4700051203134905"}}'
+  # CRM accounts: JSON array of account objects merged into the registry, produced
+  # by Scripts/extract_crm_accounts_to_registry.py (reads CRM DB via DSN from
+  # Key Vault). Each: {holder, bank, bic, country, currency, account|iban}.
+  # NOTE: much of crm_accounts is synthetically seeded test data; accounts whose
+  # BIC has no wired connector are skipped fail-closed.
+  CRM_ACCOUNTS_JSON: "[]"
+---
+# Bank API credentials from Key Vault (koreconfigsa) via the Secret Store CSI
+# driver, using the same VM managed identity the other bank SPCs use (no new
+# RBAC needed). Each secret is mounted as a FILE named by its objectAlias (the
+# exact env var name); the puller reads the mounted files at startup. CSI-synced
+# k8s Secrets are ephemeral for CronJob pods, so we mount files rather than use
+# secretKeyRef.
+#
+# Drop real values into Key Vault koreconfigsa under these secret names:
+#   FNB-CLIENT-ID, FNB-CLIENT-SECRET, CAPITEC-CLIENT-ID, CAPITEC-CLIENT-SECRET
+# (pre-created with placeholder "REPLACE_ME"; the puller treats placeholders as
+# unset and skips fail-closed until a real value is set).
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: bank-ledger-puller-credentials
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
+    objects: |
+      array:
+        - |
+          objectName: FNB-CLIENT-ID
+          objectAlias: FNB_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: FNB-CLIENT-SECRET
+          objectAlias: FNB_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: CAPITEC-CLIENT-ID
+          objectAlias: CAPITEC_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: CAPITEC-CLIENT-SECRET
+          objectAlias: CAPITEC_CLIENT_SECRET
+          objectType: secret
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bank-ledger-puller
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+    korenet.io/owner: admiral-togo
+spec:
+  # Hourly ledger/settlement pull across all banks.
+  schedule: "30 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: bank-ledger-puller
+            app.kubernetes.io/component: settlement-ingestion
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: bank-ledger-puller
+          restartPolicy: OnFailure
+          imagePullSecrets:
+          - name: acr-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: bank-ledger-puller
+            image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.12
+            imagePullPolicy: Always
+            envFrom:
+            - configMapRef:
+                name: bank-ledger-puller-config
+            env:
+            - name: FEEDBACK_SERVICEBUS_NAMESPACE
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: BANK_SECRETS_DIR
+              value: "/mnt/bank-secrets"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: "100m"
+                memory: "256Mi"
+              limits:
+                cpu: "500m"
+                memory: "1Gi"
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: bank-secrets
+              mountPath: /mnt/bank-secrets
+              readOnly: true
+          volumes:
+          - name: tmp
+            emptyDir: {}
+          - name: bank-secrets
+            csi:
+              driver: secrets-store.csi.k8s.io
+              readOnly: true
+              volumeAttributes:
+                secretProviderClass: bank-ledger-puller-credentials

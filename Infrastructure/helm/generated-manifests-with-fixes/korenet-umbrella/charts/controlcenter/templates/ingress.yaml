@@ -31,7 +31,7 @@ spec:
         - "payments.korenet.cloud"
         - "control.korenet.cloud"
         - "command.korenet.cloud"
-      secretName: korenetcloud
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "korenet.cloud"
       http:

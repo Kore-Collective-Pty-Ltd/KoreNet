@@ -5,6 +5,7 @@ They must never be characterized as credit transfers, credit postings, or lendin
 """
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 from datetime import datetime, timezone
 

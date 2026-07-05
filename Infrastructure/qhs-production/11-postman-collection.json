@@ -18,17 +18,17 @@
   "variable": [
     {
       "key": "qhs_api_base",
-      "value": "https://api.qhs.korenet.tech",
+      "value": "https://api.qhs.korenet.cloud",
       "type": "string"
     },
     {
       "key": "qhs_freedom_base",
-      "value": "https://freedom.qhs.korenet.tech",
+      "value": "https://freedom.qhs.korenet.cloud",
       "type": "string"
     },
     {
       "key": "qhs_main_base",
-      "value": "https://qhs.korenet.tech",
+      "value": "https://qhs.korenet.cloud",
       "type": "string"
     },
     {

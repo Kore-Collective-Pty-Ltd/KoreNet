@@ -59,6 +59,8 @@ if (app.Environment.IsDevelopment())
 
 // Health endpoint
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "Sentinel.Krpt.Api", version = "v1" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "ok", service = "Sentinel.Krpt.Api", version = "v1" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ok", service = "Sentinel.Krpt.Api", version = "v1" }));
 
 // KRPT Ingest endpoints (legacy)
 app.MapPost("/api/krpt/ingest", async (KrptTriggerDto trigger, IKrptIngestStore store, ILogger<Program> logger, CancellationToken ct) =>

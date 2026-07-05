@@ -172,7 +172,7 @@ namespace Common.Fabric.Services
             try
             {
                 using var httpClient = new HttpClient();
-                httpClient.BaseAddress = new Uri("https://admin.korenow.global/");
+                httpClient.BaseAddress = new Uri("https://admin.korenet.cloud/");
                 httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-DeploymentConfig/1.0");
                 
                 var notificationPayload = new

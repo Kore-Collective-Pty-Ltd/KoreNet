@@ -40,7 +40,7 @@ namespace BlockchainMonitor.Module.Services
             {
                 ["ETH"] = _configuration["Blockchain:Ethereum:InfuraUrl"] 
                     ?? Environment.GetEnvironmentVariable("ETHEREUM_INFURA_URL")
-                    ?? "https://mainnet.infura.io/v3/YOUR_PROJECT_ID",
+                    ?? throw new InvalidOperationException("Ethereum RPC endpoint not configured. Set Blockchain:Ethereum:InfuraUrl or ETHEREUM_INFURA_URL. Refusing to scan with a non-functional placeholder Infura project id (would silently miss real ETH credits)."),
                 ["TRON"] = "https://api.trongrid.io",
                 ["BTC"] = _configuration["Blockchain:Bitcoin:NodeUrl"]
                     ?? Environment.GetEnvironmentVariable("BITCOIN_NODE_URL")

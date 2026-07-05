@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: First Capital Bank Limited
+# Subdomain: first-capital-bank.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: first-capital-bank
+  name: "First Capital Bank Limited"
+  type: "Commercial Bank"
+  subdomain: first-capital-bank.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        FRCGBWGA
+  branch_code:       "000070"
+  jurisdiction:      BOB
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: BWP
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://first-capital-bank.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "fi_1f6130a10d7a8ce38cbea750cb28f804"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://first-capital-bank.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/first-capital-bank-client.crt
+  client_key:         certificates/first-capital-bank-client.key
+  client_bundle_pem:  certificates/first-capital-bank-client.pem
+  client_bundle_pfx:  certificates/first-capital-bank-client.pfx
+  client_fullchain:   certificates/first-capital-bank-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "9A:02:BF:30:30:5E:6E:F0:7B:5C:9D:F3:90:02:D4:2E:A0:A2:9C:C0:1D:02:1B:73:10:02:75:AE:1E:46:2F:4F"
+  sha1_fingerprint:   "DA:45:DD:E6:F3:A6:B5:D4:5A:6F:A9:22:05:9F:35:9F:4C:E0:25:FE"
+  subject_dn:         "BW, ST = Gaborone, L = Gaborone, O = KoreNet Rails, OU = First Capital Bank Limited, CN = first-capital-bank.korenet.cloud, emailAddress = ops@first-capital-bank.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: FIRST_CAPITAL_BANK_JWT_SECRET
+  bearer_token_env: FIRST_CAPITAL_BANK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

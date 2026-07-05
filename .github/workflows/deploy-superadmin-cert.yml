@@ -27,7 +27,7 @@ env:
 jobs:
   deploy-to-staging:
     name: Deploy Certificate to Staging Cluster
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     if: github.event.inputs.target_clusters == 'staging' || github.event.inputs.target_clusters == 'both'
     environment: staging
     steps:
@@ -147,7 +147,7 @@ jobs:
 
   deploy-to-production:
     name: Deploy Certificate to Production Cluster
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     if: github.event.inputs.target_clusters == 'production' || github.event.inputs.target_clusters == 'both'
     environment: production
     steps:
@@ -267,7 +267,7 @@ jobs:
 
   deployment-summary:
     name: Deployment Summary
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [deploy-to-staging, deploy-to-production]
     if: always()
     steps:

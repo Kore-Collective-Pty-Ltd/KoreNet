@@ -1,0 +1,101 @@
+# mTLS sovereign certificate credential rotation — RB-MTLS-ROTATE-001
+# Fail-closed. SECURITY / INFRASTRUCTURE ONLY. No payment, settlement, ledger,
+# GL, nostro, treasury, or customer-visible balance mutation. Dry-run by
+# default; live rotation requires --execute + the exact confirmation phrase.
+#
+# Context: the sovereign mTLS .p12 bundle password was previously hardcoded in
+# source (korenet_infrastructure/sovereign/global_sovereign_binder.py) and
+# embedded verbatim into generated PDFs. The hardcoded value has been removed
+# and the live password lifted to Key Vault (koreconfigsa/KORE-MTLS-CERT-PASSWORD)
+# for continuity. This runbook performs the actual credential rotation +
+# certificate reissuance so the exposed password is retired.
+
+runbookId: RB-MTLS-ROTATE-001
+title: Sovereign mTLS Certificate Credential Rotation and Reissuance
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MTLS-ROTATE-001"
+defaultDryRun: true
+
+purpose: >-
+  Rotate the sovereign mTLS .p12 bundle password away from the previously
+  exposed value, reissue the affected certificate bundles under the new
+  password, publish the new password as a fresh Key Vault secret version, and
+  retire the old value. Strictly a security-credential operation — never
+  touches money movement or settlement state.
+
+safetyBoundary:
+  scope: SECURITY_INFRASTRUCTURE_ONLY
+  forbidden:
+    - ledger / general-ledger / nostro / treasury posting
+    - force / refresh / approve / reverse a payment or settlement
+    - customer-visible balance or settlement-visibility mutation
+    - generation of any bank-issued or settlement-proof payment artifact
+  guard: >-
+    The executor MUST refuse if invoked against any payment/settlement target.
+    Secret values are never written to logs, stdout, EventBus payloads, or the
+    evidence directory in cleartext — only key identifiers and SHA-256
+    fingerprints of the new bundles are recorded.
+
+keyVault:
+  vaultName: koreconfigsa
+  secretName: KORE-MTLS-CERT-PASSWORD
+  newVersionPolicy: >-
+    Generate a >=32-char cryptographically-random password locally; set as a
+    NEW secret version; never print the value. Old version disabled (not
+    deleted) after fleet verification so already-issued bundles can be
+    drained gracefully.
+
+phases:
+  phase0:
+    name: Discovery (read-only)
+    note: >-
+      Enumerate sovereign .p12 bundles and consumers that read
+      KORE_MTLS_CERT_PASSWORD. Confirm Key Vault reachability. No mutation.
+  phase1:
+    name: Plan validation
+    requires:
+      - inventory_of_p12_bundles_to_reissue
+      - consumer_list_reading_the_secret
+      - no_guarded_targets
+  phase2:
+    name: Rotate and reissue
+    requires:
+      - exact_confirmation_phrase
+      - execute_flag
+    actions:
+      - generate new random password locally (never logged)
+      - write new Key Vault secret version (value suppressed)
+      - reissue affected sovereign .p12 bundles under the new password
+      - record only bundle SHA-256 fingerprints to the evidence directory
+    irreversible: false
+    note: >-
+      Old Key Vault version retained-but-disabled for graceful drain. Dry-run
+      unless --execute supplied.
+  phase3:
+    name: Distribute and verify
+    note: >-
+      Roll affected consumers to pick up the new secret version; verify each
+      can open a freshly issued bundle. Confirm no consumer still depends on
+      the retired value before disabling the old version.
+  phase4:
+    name: Retire old credential
+    requires:
+      - all_consumers_verified_on_new_version
+    actions:
+      - disable previous Key Vault secret version
+      - purge residual cleartext copies in .acr build-context caches
+    note: >-
+      Only after every consumer is confirmed on the new version. The
+      previously exposed value 'B0zzwell' is considered compromised and must
+      not be reused.
+
+postChecks:
+  - all_target_consumers_open_new_bundles: true
+  - old_secret_version_disabled: true
+  - no_cleartext_password_in_repo_or_logs: true
+
+environment:
+  KORENET_SOVEREIGN_EVIDENCE_DIR: evidence/mtls-credential-rotation
+  KEYVAULT_NAME: koreconfigsa
+  auditTopic: korenet-vault-errors

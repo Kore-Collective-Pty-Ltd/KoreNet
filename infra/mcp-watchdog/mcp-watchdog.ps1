@@ -1,45 +1,41 @@
+#!/usr/bin/env powershell
 <#
 .SYNOPSIS
-    KoreNet MCP Server Watchdog — monitors all persistent HTTP MCP servers and auto-restarts crashed ones.
+    KoreNet MCP Server Watchdog - monitors all persistent HTTP MCP servers and auto-restarts crashed ones.
 
 .DESCRIPTION
-    Polls each KoreNet HTTP-based MCP server (korenet-mcp, eventbus-mcp, graph-mcp, runbook-mcp)
-    on a configurable interval. If a server fails its health check, the watchdog:
-      1. Logs a structured JSON error event (correlationId, severity, timestamp, source, error, context)
-      2. Attempts to restart the server using its configured restart strategy (Docker or fallback CLI)
-      3. Publishes a critical alert to korenet-infrastructure-errors via the EventBus REST endpoint
+    Polls each KoreNet HTTP-based MCP server on a configurable interval. If a server fails its health check, the watchdog:
+      1. Logs a structured JSON error event
+      2. Attempts to restart the server using its configured restart strategy
+      3. Publishes a critical alert to the configured EventBus topic
       4. Tracks consecutive failures and escalates severity after threshold
 
-    stdio-based MCPs (azure-mcp, github, filesystem, memory, playwright, postgres, docker,
-    kubernetes, sequential-thinking, azure-ai-foundry, microsoft-sentinel) are spawned
-    on-demand by VS Code and do NOT require watchdog coverage.
+    stdio-based MCPs are spawned on-demand by VS Code and do NOT require watchdog coverage.
 
 .PARAMETER ConfigPath
     Path to mcp-servers.json. Defaults to the directory containing this script.
 
 .PARAMETER Once
-    Run a single health check pass and exit (useful for testing or scheduled tasks).
+    Run a single health check pass and exit.
 
 .PARAMETER DryRun
     Log what would happen but do not restart servers or publish events.
 
 .EXAMPLE
     .\mcp-watchdog.ps1
-    # Runs continuously, polling every 30 seconds (configured in mcp-servers.json)
 
 .EXAMPLE
     .\mcp-watchdog.ps1 -Once -DryRun
-    # Single pass, no side effects — prints health status of all servers
 
 .NOTES
     Security: No secrets are stored in this script. EventBus calls use the configured endpoint.
     The watchdog never reads or writes payment, settlement, or ledger state.
-    All restart operations are limited to MCP infrastructure processes — not AKS, not database ops.
+    All restart operations are limited to MCP infrastructure processes.
 #>
 
 [CmdletBinding()]
 param(
-    [string]$ConfigPath = (Join-Path $PSScriptRoot "mcp-servers.json"),
+    [string]$ConfigPath = "",
     [switch]$Once,
     [switch]$DryRun
 )
@@ -47,7 +43,14 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Continue"
 
-# ── Helpers ─────────────────────────────────────────────────────────────────────
+if (-not $ConfigPath) {
+    $scriptDir = $PSScriptRoot
+    if (-not $scriptDir) { $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition }
+    if (-not $scriptDir) { $scriptDir = $pwd.Path }
+    $ConfigPath = Join-Path $scriptDir "mcp-servers.json"
+}
+
+# --- Helpers -------------------------------------------------------------------
 
 function New-CorrelationId {
     return [System.Guid]::NewGuid().ToString("N").Substring(0, 12).ToUpper()
@@ -60,7 +63,7 @@ function Get-Timestamp {
 function Write-StructuredLog {
     param(
         [string]$CorrelationId,
-        [string]$Severity,        # CRITICAL, HIGH, MEDIUM, LOW, INFO
+        [string]$Severity,
         [string]$Source,
         [string]$ErrorCode,
         [string]$Message,
@@ -83,7 +86,6 @@ function Write-StructuredLog {
 
     $json = $entry | ConvertTo-Json -Depth 5 -Compress
 
-    # Console output — color-coded by severity
     $color = switch ($Severity) {
         "CRITICAL" { "Red" }
         "HIGH"     { "Yellow" }
@@ -93,7 +95,6 @@ function Write-StructuredLog {
     }
     Write-Host "[$Severity] $(Get-Timestamp) | $Source | $ErrorCode | $Message" -ForegroundColor $color
 
-    # Write to log file if path is configured
     if ($LogPath -and (Test-Path (Split-Path $LogPath -Parent))) {
         $logFile = Join-Path $LogPath "mcp-watchdog-$(Get-Date -Format 'yyyyMMdd').jsonl"
         Add-Content -Path $logFile -Value $json -Encoding UTF8
@@ -110,17 +111,30 @@ function Test-McpHealth {
         [int]$TimeoutSeconds
     )
 
-    # Try dedicated /health endpoint first, fall back to MCP endpoint
     foreach ($url in @($HealthUrl, $McpUrl)) {
         if (-not $url) { continue }
         try {
-            $resp = Invoke-WebRequest -Uri $url -Method GET -TimeoutSec $TimeoutSeconds -UseBasicParsing -SkipHttpErrorCheck -ErrorAction Stop
-            if ($resp.StatusCode -ge 200 -and $resp.StatusCode -lt 500) {
-                return @{ Healthy = $true; StatusCode = $resp.StatusCode; Url = $url }
+            $request = [System.Net.WebRequest]::Create($url)
+            $request.Method = "GET"
+            $request.Timeout = $TimeoutSeconds * 1000
+            $response = $request.GetResponse()
+            $status = [int]$response.StatusCode
+            $response.Close()
+            if ($status -ge 200 -and $status -lt 500) {
+                return @{ Healthy = $true; StatusCode = $status; Url = $url }
             }
         }
         catch {
-            # Connection refused or timeout — continue to next URL
+            $webResp = $null
+            if ($_.Exception -and ($_.Exception | Get-Member -Name Response -MemberType Property -ErrorAction SilentlyContinue)) {
+                $webResp = $_.Exception.Response
+            }
+            if ($webResp -and $webResp.StatusCode) {
+                $status = [int]$webResp.StatusCode
+                if ($status -ge 200 -and $status -lt 500) {
+                    return @{ Healthy = $true; StatusCode = $status; Url = $url }
+                }
+            }
         }
     }
 
@@ -139,29 +153,27 @@ function Invoke-McpRestart {
     $args_     = $Server.restartArgs
     $name      = $Server.name
 
-    Write-Host "  → Attempting restart of '$name' using strategy: $strategy" -ForegroundColor Cyan
+    Write-Host "  -> Attempting restart of '$name' using strategy: $strategy" -ForegroundColor Cyan
 
     if ($DryRun) {
         Write-Host "  [DryRun] Would execute: $command $($args_ -join ' ')" -ForegroundColor DarkGray
-        return @{ Success = $true; Method = "dry-run"; Output = "DryRun — no action taken" }
+        return @{ Success = $true; Method = "dry-run"; Output = "DryRun - no action taken" }
     }
 
-    # Primary restart (Docker)
     if ($strategy -eq "docker") {
         try {
             $proc = Start-Process -FilePath $command -ArgumentList $args_ -Wait -PassThru -NoNewWindow
             if ($proc.ExitCode -eq 0) {
-                Write-Host "  ✓ Docker restart succeeded for '$name'" -ForegroundColor Green
+                Write-Host "  OK Docker restart succeeded for '$name'" -ForegroundColor Green
                 return @{ Success = $true; Method = "docker"; Output = "exit code 0" }
             }
-            Write-Host "  ✗ Docker restart failed (exit $($proc.ExitCode)), trying fallback" -ForegroundColor Yellow
+            Write-Host "  FAIL Docker restart failed (exit $($proc.ExitCode)), trying fallback" -ForegroundColor Yellow
         }
         catch {
-            Write-Host "  ✗ Docker restart error: $_  — trying fallback" -ForegroundColor Yellow
+            Write-Host "  FAIL Docker restart error: $_  - trying fallback" -ForegroundColor Yellow
         }
     }
     elseif ($command) {
-        # Primary restart for non-docker strategies (node / cli)
         try {
             $workDir = $Server.workingDirectory
             if ($workDir) {
@@ -174,18 +186,17 @@ function Invoke-McpRestart {
             Start-Sleep -Seconds 3
 
             if (-not $proc.HasExited) {
-                Write-Host "  ✓ Primary process started for '$name' (PID: $($proc.Id))" -ForegroundColor Green
+                Write-Host "  OK Primary process started for '$name' (PID: $($proc.Id))" -ForegroundColor Green
                 return @{ Success = $true; Method = "$strategy"; Output = "PID $($proc.Id)" }
             }
 
-            Write-Host "  ✗ Primary process exited immediately (code $($proc.ExitCode)), trying fallback" -ForegroundColor Yellow
+            Write-Host "  FAIL Primary process exited immediately (code $($proc.ExitCode)), trying fallback" -ForegroundColor Yellow
         }
         catch {
-            Write-Host "  ✗ Primary restart error: $_  — trying fallback" -ForegroundColor Yellow
+            Write-Host "  FAIL Primary restart error: $_  - trying fallback" -ForegroundColor Yellow
         }
     }
 
-    # Fallback restart (npx / CLI)
     $hasFallback = ($Server.PSObject.Properties.Name -contains 'fallbackRestartCommand') -and [bool]$Server.fallbackRestartCommand
     if ($hasFallback) {
         try {
@@ -193,21 +204,20 @@ function Invoke-McpRestart {
             $fallbackArgs = $Server.fallbackRestartArgs
             $workDir      = $Server.workingDirectory
 
-            Write-Host "  → Fallback: $fallbackCmd $($fallbackArgs -join ' ')" -ForegroundColor Cyan
+            Write-Host "  -> Fallback: $fallbackCmd $($fallbackArgs -join ' ')" -ForegroundColor Cyan
 
-            $proc = Start-Process -FilePath $fallbackCmd -ArgumentList $fallbackArgs `
-                        -WorkingDirectory $workDir -PassThru -NoNewWindow
-            Start-Sleep -Seconds 3  # Allow process to initialize
+            $proc = Start-Process -FilePath $fallbackCmd -ArgumentList $fallbackArgs -WorkingDirectory $workDir -PassThru -NoNewWindow
+            Start-Sleep -Seconds 3
 
             if (-not $proc.HasExited) {
-                Write-Host "  ✓ Fallback process started for '$name' (PID: $($proc.Id))" -ForegroundColor Green
+                Write-Host "  OK Fallback process started for '$name' (PID: $($proc.Id))" -ForegroundColor Green
                 return @{ Success = $true; Method = "fallback-cli"; Output = "PID $($proc.Id)" }
             }
-            Write-Host "  ✗ Fallback process exited immediately (code $($proc.ExitCode))" -ForegroundColor Red
+            Write-Host "  FAIL Fallback process exited immediately (code $($proc.ExitCode))" -ForegroundColor Red
             return @{ Success = $false; Method = "fallback-cli"; Output = "exited immediately" }
         }
         catch {
-            Write-Host "  ✗ Fallback restart error: $_" -ForegroundColor Red
+            Write-Host "  FAIL Fallback restart error: $_" -ForegroundColor Red
             return @{ Success = $false; Method = "fallback-cli"; Output = "$_" }
         }
     }
@@ -229,13 +239,12 @@ function Publish-ErrorEvent {
 
     if (-not $Endpoint) { return }
 
-    # Safety gate: EventBus endpoint must be HTTPS and never file://
     if ($Endpoint -match '(?i)^file://') {
-        Write-Host "  ⚠ Refusing EventBus publish: file:// endpoint is not allowed ($Endpoint)" -ForegroundColor DarkYellow
+        Write-Host "  WARN Refusing EventBus publish: file:// endpoint is not allowed ($Endpoint)" -ForegroundColor DarkYellow
         return
     }
     if ($Endpoint -notmatch '^https://') {
-        Write-Host "  ⚠ Refusing EventBus publish: endpoint must use https:// ($Endpoint)" -ForegroundColor DarkYellow
+        Write-Host "  WARN Refusing EventBus publish: endpoint must use https:// ($Endpoint)" -ForegroundColor DarkYellow
         return
     }
 
@@ -264,24 +273,20 @@ function Publish-ErrorEvent {
             $headers['Authorization'] = "Bearer $($env:KORENET_MCP_JWT)"
         }
 
-        Invoke-RestMethod -Uri $Endpoint -Method POST `
-            -Body $payload -ContentType "application/json" `
-            -Headers $headers `
-            -TimeoutSec 10 -ErrorAction Stop | Out-Null
-        Write-Host "  ✓ Error event published to $Topic" -ForegroundColor DarkGreen
+        Invoke-RestMethod -Uri $Endpoint -Method POST -Body $payload -ContentType "application/json" -Headers $headers -TimeoutSec 10 -ErrorAction Stop | Out-Null
+        Write-Host "  OK Error event published to $Topic" -ForegroundColor DarkGreen
     }
     catch {
-        # EventBus itself may be down — log locally only, don't throw
         if ($_.Exception.Message -match '401') {
-            Write-Host "  ⚠ EventBus publish unauthorized at $Endpoint (set KORENET_MCP_JWT for authenticated publish)" -ForegroundColor DarkYellow
+            Write-Host "  WARN EventBus publish unauthorized at $Endpoint (set KORENET_MCP_JWT for authenticated publish)" -ForegroundColor DarkYellow
         }
         else {
-            Write-Host "  ⚠ Could not publish to EventBus ($Endpoint): $_" -ForegroundColor DarkYellow
+            Write-Host "  WARN Could not publish to EventBus ($Endpoint): $_" -ForegroundColor DarkYellow
         }
     }
 }
 
-# ── Load configuration ───────────────────────────────────────────────────────────
+# --- Load configuration --------------------------------------------------------
 
 if (-not (Test-Path $ConfigPath)) {
     Write-Error "Config not found: $ConfigPath"
@@ -292,30 +297,28 @@ $config  = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $wdCfg   = $config.watchdog
 $servers = $config.servers
 
-# Ensure log directory exists
 $logPath = $wdCfg.logPath
 if ($logPath -and -not (Test-Path $logPath)) {
     New-Item -ItemType Directory -Path $logPath -Force | Out-Null
 }
 
-# Failure tracker: tracks consecutive failures per server
 $failureCount = @{}
 foreach ($srv in $servers) { $failureCount[$srv.name] = 0 }
 
 Write-Host ""
-Write-Host "═══════════════════════════════════════════════════════" -ForegroundColor Cyan
-Write-Host "  KoreNet MCP Watchdog — started $(Get-Timestamp)" -ForegroundColor Cyan
+Write-Host "===================================================" -ForegroundColor Cyan
+Write-Host "  KoreNet MCP Watchdog - started $(Get-Timestamp)" -ForegroundColor Cyan
 Write-Host "  Config  : $ConfigPath" -ForegroundColor DarkGray
 Write-Host "  Servers : $($servers.Count)" -ForegroundColor DarkGray
 Write-Host "  Interval: $($wdCfg.pollIntervalSeconds)s | Timeout: $($wdCfg.healthTimeoutSeconds)s | DryRun: $DryRun" -ForegroundColor DarkGray
-Write-Host "═══════════════════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# ── Main watchdog loop ───────────────────────────────────────────────────────────
+# --- Main watchdog loop --------------------------------------------------------
 
 do {
     $correlationId = New-CorrelationId
-    Write-Host "── Poll $correlationId @ $(Get-Timestamp)" -ForegroundColor DarkGray
+    Write-Host "--- Poll $correlationId @ $(Get-Timestamp)" -ForegroundColor DarkGray
 
     foreach ($server in $servers) {
         $name      = $server.name
@@ -326,21 +329,19 @@ do {
         $errorCode = $server.errorCode
         $topic     = $server.errorTopic
 
-        # Health check
         $result = Test-McpHealth -Name $name -HealthUrl $healthUrl -McpUrl $mcpUrl -TimeoutSeconds $timeout
 
         if ($result.Healthy) {
             if ($failureCount[$name] -gt 0) {
-                Write-Host "  ✓ $name recovered (HTTP $($result.StatusCode))" -ForegroundColor Green
+                Write-Host "  OK $name recovered (HTTP $($result.StatusCode))" -ForegroundColor Green
                 $failureCount[$name] = 0
             }
             else {
-                Write-Host "  ✓ $name OK (HTTP $($result.StatusCode))" -ForegroundColor DarkGreen
+                Write-Host "  OK $name OK (HTTP $($result.StatusCode))" -ForegroundColor DarkGreen
             }
             continue
         }
 
-        # Server is down
         $failureCount[$name]++
         $attempt = $failureCount[$name]
 
@@ -362,7 +363,6 @@ do {
             -Context $context `
             -LogPath $logPath
 
-        # Publish to EventBus (unless EventBus-mcp itself is the failed server — avoid recursion)
         if ($wdCfg.publishToEventBus -and $name -ne "eventbus-mcp") {
             Publish-ErrorEvent `
                 -Endpoint $wdCfg.eventBusEndpoint `
@@ -375,30 +375,27 @@ do {
                 -DryRun ([bool]$DryRun)
         }
         elseif ($name -eq "eventbus-mcp") {
-            Write-Host "  ⚠ eventbus-mcp is down — EventBus publish skipped to avoid recursion" -ForegroundColor DarkYellow
+            Write-Host "  WARN eventbus-mcp is down - EventBus publish skipped to avoid recursion" -ForegroundColor DarkYellow
         }
 
-        # Attempt restart if under threshold
         if ($attempt -le [int]$wdCfg.maxRestartAttempts) {
             $restartResult = Invoke-McpRestart -Server $server -CorrelationId $correlationId -DryRun ([bool]$DryRun)
 
             if ($restartResult.Success) {
-                # Brief pause then verify recovery
                 if (-not $DryRun) { Start-Sleep -Seconds 5 }
                 $verify = Test-McpHealth -Name $name -HealthUrl $healthUrl -McpUrl $mcpUrl -TimeoutSeconds $timeout
                 if ($verify.Healthy) {
-                    Write-Host "  ✓ $name is healthy after restart" -ForegroundColor Green
+                    Write-Host "  OK $name is healthy after restart" -ForegroundColor Green
                     $failureCount[$name] = 0
                 }
                 else {
-                    Write-Host "  ✗ $name still down after restart" -ForegroundColor Red
+                    Write-Host "  FAIL $name still down after restart" -ForegroundColor Red
                 }
             }
         }
         elseif ($attempt -gt [int]$wdCfg.maxRestartAttempts) {
-            Write-Host "  ✗ $name exceeded max restart attempts ($([int]$wdCfg.maxRestartAttempts)) — escalating to CRITICAL" -ForegroundColor Red
+            Write-Host "  FAIL $name exceeded max restart attempts ($([int]$wdCfg.maxRestartAttempts)) - escalating to CRITICAL" -ForegroundColor Red
 
-            # Escalate to CRITICAL on repeated failure
             Write-StructuredLog `
                 -CorrelationId $correlationId `
                 -Severity "CRITICAL" `
@@ -414,7 +411,7 @@ do {
                 -Severity "CRITICAL" `
                 -Topic $topic `
                 -ErrorCode "${errorCode}_ESCALATED" `
-                -Message "${name}: $attempt consecutive failures, restart threshold exceeded — manual intervention required" `
+                -Message "${name}: $attempt consecutive failures, restart threshold exceeded - manual intervention required" `
                 -Context $context `
                 -DryRun ([bool]$DryRun)
         }

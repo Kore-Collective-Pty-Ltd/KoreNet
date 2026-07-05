@@ -90,16 +90,6 @@ env:
       secretKeyRef:
         name: korevault-secrets
         key: database-connection-string
-  - name: ConnectionStrings__FabricDb
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: database-connection-string
-  - name: HMAC_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: hmac-key
   - name: JWT_SECRET
     valueFrom:
       secretKeyRef:

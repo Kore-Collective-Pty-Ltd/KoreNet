@@ -13,15 +13,41 @@ import hashlib
 import json
 import os
 
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldStore
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Visibility Management"])
 
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
-visibility_operations_db = {}
-ull_broadcasts_db = {}
-kip_documentation_db = {}
+_visibility_store = ScaffoldStore("visibility_operations")
+_ull_store = ScaffoldStore("ull_broadcasts")
+_kip_store = ScaffoldStore("kip_documentation")
+
+
+def _store_get(store: ScaffoldStore, item_id: str) -> Optional[Dict[str, Any]]:
+    return store.get(item_id)
+
+
+def _store_put(store: ScaffoldStore, item_id: str, payload: Dict[str, Any]) -> None:
+    store.upsert(item_id, payload)
+    store.append_audit("UPSERT", item_id, payload)
+
+
+def _store_delete_by_payment(store: ScaffoldStore, payment_reference: str, key: str = "payment_reference") -> int:
+    removed = 0
+    for item in store.list_all():
+        item_id = (
+            item.get("operation_id")
+            or item.get("broadcast_id")
+            or item.get("documentation_id")
+        )
+        if not item_id:
+            continue
+        if item.get(key) == payment_reference and store.delete(item_id):
+            removed += 1
+    return removed
 
 
 def _resolve_visibility_registry_path() -> str | None:
@@ -201,7 +227,7 @@ async def lift_payment_invisibility_blanket(
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     
-    visibility_operations_db[operation_id] = visibility_operation
+    _store_put(_visibility_store, operation_id, visibility_operation)
     
     logger.info(f"Lifted invisibility blanket for payment {request.payment_reference} (operation {operation_id})")
     
@@ -272,7 +298,7 @@ async def broadcast_to_ull_systems(
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     
-    ull_broadcasts_db[broadcast_id] = broadcast_operation
+    _store_put(_ull_store, broadcast_id, broadcast_operation)
     
     logger.info(
         f"Broadcast to ULL systems completed (broadcast {broadcast_id}) | "
@@ -375,7 +401,7 @@ async def generate_kip_documentation_pack(
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     
-    kip_documentation_db[doc_id] = documentation_operation
+    _store_put(_kip_store, doc_id, documentation_operation)
     
     logger.info(
         f"Generated KIP documentation pack for payment {request.payment_reference} (doc {doc_id}) | "
@@ -403,37 +429,40 @@ async def generate_kip_documentation_pack(
 @router.get("/visibility/operations/{operation_id}")
 async def get_visibility_operation(operation_id: str):
     """Get visibility operation status by ID"""
-    if operation_id not in visibility_operations_db:
+    record = _store_get(_visibility_store, operation_id)
+    if not record:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Visibility operation {operation_id} not found"
         )
     
-    return visibility_operations_db[operation_id]
+    return record
 
 
 @router.get("/ull/broadcasts/{broadcast_id}")
 async def get_ull_broadcast(broadcast_id: str):
     """Get ULL broadcast status by ID"""
-    if broadcast_id not in ull_broadcasts_db:
+    record = _store_get(_ull_store, broadcast_id)
+    if not record:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"ULL broadcast {broadcast_id} not found"
         )
     
-    return ull_broadcasts_db[broadcast_id]
+    return record
 
 
 @router.get("/kip/documentation/{doc_id}")
 async def get_kip_documentation(doc_id: str):
     """Get KIP documentation status by ID"""
-    if doc_id not in kip_documentation_db:
+    record = _store_get(_kip_store, doc_id)
+    if not record:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"KIP documentation {doc_id} not found"
         )
     
-    return kip_documentation_db[doc_id]
+    return record
 
 
 @router.post("/payments/reset")
@@ -482,23 +511,21 @@ async def reset_payment(
     reset_operations = []
     
     if request.reset_visibility:
-        for op_id in list(visibility_operations_db.keys()):
-            if visibility_operations_db[op_id].get("payment_reference") == request.payment_reference:
-                del visibility_operations_db[op_id]
-                reset_operations.append("visibility_cleared")
+        if _store_delete_by_payment(_visibility_store, request.payment_reference):
+            reset_operations.append("visibility_cleared")
     
     if request.reset_ull:
-        for broadcast_id in list(ull_broadcasts_db.keys()):
-            payment_data = ull_broadcasts_db[broadcast_id].get("payment_data", {})
-            if payment_data.get("payment_ref") == request.payment_reference:
-                del ull_broadcasts_db[broadcast_id]
-                reset_operations.append("ull_broadcasts_cleared")
+        for broadcast in _ull_store.list_all():
+            payment_data = broadcast.get("payment_data", {})
+            ref = payment_data.get("payment_ref") or broadcast.get("payment_reference")
+            if ref == request.payment_reference:
+                bid = broadcast.get("broadcast_id")
+                if bid and _ull_store.delete(bid):
+                    reset_operations.append("ull_broadcasts_cleared")
     
     if request.reset_documentation:
-        for doc_id in list(kip_documentation_db.keys()):
-            if kip_documentation_db[doc_id].get("payment_reference") == request.payment_reference:
-                del kip_documentation_db[doc_id]
-                reset_operations.append("documentation_cleared")
+        if _store_delete_by_payment(_kip_store, request.payment_reference):
+            reset_operations.append("documentation_cleared")
     
     logger.info(f"Reset payment {request.payment_reference} (reset {reset_id}): {reset_operations}")
     
@@ -556,23 +583,21 @@ async def bulk_reset_payments(
         reset_operations = []
         
         if request.reset_visibility:
-            for op_id in list(visibility_operations_db.keys()):
-                if visibility_operations_db[op_id].get("payment_reference") == payment_ref:
-                    del visibility_operations_db[op_id]
-                    reset_operations.append("visibility_cleared")
+            if _store_delete_by_payment(_visibility_store, payment_ref):
+                reset_operations.append("visibility_cleared")
         
         if request.reset_ull:
-            for broadcast_id in list(ull_broadcasts_db.keys()):
-                payment_data = ull_broadcasts_db[broadcast_id].get("payment_data", {})
-                if payment_data.get("payment_ref") == payment_ref:
-                    del ull_broadcasts_db[broadcast_id]
-                    reset_operations.append("ull_broadcasts_cleared")
+            for broadcast in _ull_store.list_all():
+                payment_data = broadcast.get("payment_data", {})
+                ref = payment_data.get("payment_ref") or broadcast.get("payment_reference")
+                if ref == payment_ref:
+                    bid = broadcast.get("broadcast_id")
+                    if bid and _ull_store.delete(bid):
+                        reset_operations.append("ull_broadcasts_cleared")
         
         if request.reset_documentation:
-            for doc_id in list(kip_documentation_db.keys()):
-                if kip_documentation_db[doc_id].get("payment_reference") == payment_ref:
-                    del kip_documentation_db[doc_id]
-                    reset_operations.append("documentation_cleared")
+            if _store_delete_by_payment(_kip_store, payment_ref):
+                reset_operations.append("documentation_cleared")
         
         results.append({
             "payment_reference": payment_ref,

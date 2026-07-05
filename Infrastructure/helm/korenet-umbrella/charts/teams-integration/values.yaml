@@ -174,7 +174,7 @@ env:
   - name: HTTP_PORT
     value: '8080'
   - name: Fleet__ApiBaseUrl
-    value: http://korenet-api
+    value: http://korenet-api:8080
   - name: Fleet__HeartbeatIntervalSeconds
     value: '120'
   - name: Fleet__HeartbeatReporterEnabled

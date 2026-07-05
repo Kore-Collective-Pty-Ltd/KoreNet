@@ -6,7 +6,7 @@
       <CreDtTm>2025-10-29T01:16:09.896255</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <TtlIntrBkSttlmAmt Ccy="ZAR">30000000000.00</TtlIntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-09-08</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
@@ -15,7 +15,7 @@
         <UETR>c4027de3-b8a2-4d8a-aa67-5a592bbc1bf7</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="ZAR">30000000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-09-08</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <SttlmTmIndctn>
         <DbtDtTm>2025-09-08T09:00:00</DbtDtTm>
         <CdtDtTm>2025-09-08T09:00:00</CdtDtTm>

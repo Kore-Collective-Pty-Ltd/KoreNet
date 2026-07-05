@@ -20,8 +20,8 @@ spec:
         app: korenet-bonds
         release: {{ .Release.Name }}
       annotations:
-        korenet.io/uv: "enabled"
-        korenet.io/hydration: "true"
+        korenet.cloud/uv: "enabled"
+        korenet.cloud/hydration: "true"
     spec:
       initContainers:
         - name: control-plane-init

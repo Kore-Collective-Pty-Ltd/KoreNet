@@ -30,6 +30,8 @@ builder.Services.AddSwaggerGen(c =>
 
 
 // Add module services
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IDevinApiClient, DevinApiClient>();
 builder.Services.AddScoped<IDevinAIIntegrationService, DevinAIIntegrationService>();
 
 // Add OpenTelemetry

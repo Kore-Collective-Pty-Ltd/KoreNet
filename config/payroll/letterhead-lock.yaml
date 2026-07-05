@@ -1,0 +1,38 @@
+# Kore Collective payroll letterhead lock (Urban Hub CI)
+# All payroll bank documents, payslips, contracts, EMP201, and audit packs
+# MUST use this template unless an operator override is explicitly recorded.
+
+locked: true
+template_filename: Payslip_Template.docx
+canonical_path: "c:\\Users\\BryanMaiden\\OneDrive - Urban Hub\\CI\\Payslip_Template.docx"
+env_override_key: KORE_PAYSLIP_TEMPLATE_PATH
+bundled_relative_path: services/crm-portal/assets/templates/Payslip_Template.docx
+employer_of_record: KORE COLLECTIVE (PTY) LTD
+company_registration: "2020/118214/07"
+sovereign_registration: KORE-SOV-KC-2020-118214-07
+paypack_version: "7.7.7"
+applies_to:
+  - payslip
+  - employment_contract
+  - emp201
+  - labour_submission_proof
+  - pay_pack_7_7_7
+  - proof_of_payment_customer_copy
+  - settlement_confirmation
+  - credit_line_confirmation
+  - token_confirmation
+  - token_reconciliation
+  - finality_certificate
+  - nostro_reconciliation
+  - ledger_reconciliation
+  - m1_token_confirmation
+  - bordereaux
+  - payrun_summary
+  - payrun_reconciliation
+bank_subbrand_documents:
+  - mt103_confirmation
+  - mt950_statement
+  - gpi_tracker
+  - proof_of_payment_transfer_slip
+  - sender_statement_extract
+  - beneficiary_statement_extract

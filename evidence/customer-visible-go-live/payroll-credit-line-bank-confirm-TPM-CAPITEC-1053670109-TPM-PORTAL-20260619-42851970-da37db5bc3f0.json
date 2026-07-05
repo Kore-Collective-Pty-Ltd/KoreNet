@@ -1,0 +1,112 @@
+{
+  "canonical_sha256": "da37db5bc3f0202d9b7227ed610885d6a3cb6cd55eb5f4b816e11973c571c8e0",
+  "payload": {
+    "confirmationId": "CLCONF-670109-4CEEB403",
+    "bankReference": "BK-REF-270FF5A1119F",
+    "creditLineId": "CL-TPM-CAPITEC-1053670109-42851970",
+    "beneficiaryId": "TPM-CAPITEC-1053670109",
+    "bankId": "FNB_ZA",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "bankStamp": "FIRST NATIONAL BANK - OMEGA777 ETERNAL STAMPED AND SEALED",
+    "status": "CREDIT_LINE_CONFIRMED",
+    "instrumentReference": {
+      "uetr": "002E7A926381C7DA99878F9B72C9259C",
+      "postingRef": "CAP-P002-TPM-3.5B-ZAR-T0",
+      "runId": "TPM-PORTAL-20260619-42851970"
+    },
+    "tokenIds": [
+      "CLT-DISB-670109-29E59F85",
+      "CLT-STAT-670109-F32559D8"
+    ],
+    "creditLimit": "4025000000.00",
+    "currency": "ZAR",
+    "correlationId": "SOV-TPM-3.5B-PORTAL-SETTLEMENT",
+    "confirmedAt": "2026-06-19T16:34:01Z",
+    "sovereignSeal": {
+      "sealId": "SEAL-CLCONF-670109-4CEEB403",
+      "authority": "KoreNet Sovereign Authority - OMEGA777 / ETERNAL / LIFE",
+      "status": "STAMPED_AND_SEALED",
+      "sealHash": "da37db5bc3f0202d9b7227ed610885d6a3cb6cd55eb5f4b816e11973c571c8e0",
+      "bankStamp": "FIRST NATIONAL BANK - OMEGA777 ETERNAL STAMPED AND SEALED"
+    },
+    "lick": {
+      "lickAnchored": false,
+      "canonicalSha256": "da37db5bc3f0202d9b7227ed610885d6a3cb6cd55eb5f4b816e11973c571c8e0",
+      "lickSignatureHex": "67910ef37c8720c4f693920f2c982ad7ce50f8c5e86e622fe04553a32ec296b3",
+      "evidencePath": ""
+    },
+    "sovereignSealStack": {
+      "stackId": "SOV-STACK-CLCONF-670109-4CEEB403",
+      "compositeSealHash": "5af65dbd25a32b9547c7ffde1563f082d22e2cf5cffd1bea2f9b79eed733f654",
+      "authorityCount": 9,
+      "authorities": [
+        {
+          "authorityCode": "OMEGA777",
+          "authorityLabel": "Omega777 Standard Bank Seal",
+          "sealId": "SEAL-OMEGA777-61B46DD5",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "61b46dd5dd8d9fa6b5440ffec5f73de849ee91c7f49f1a6fb035a64248dbbb67"
+        },
+        {
+          "authorityCode": "ETERNAL",
+          "authorityLabel": "Eternal Sovereign Authority",
+          "sealId": "SEAL-ETERNAL-0E78C374",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "0e78c37465952df49e121aafe82e3ca59d887a452cbbfc0a1a979faaa10b3f1c"
+        },
+        {
+          "authorityCode": "GODMODE",
+          "authorityLabel": "GodMode Autonomous Orchestrator",
+          "sealId": "SEAL-GODMODE-28F3349E",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "28f3349e17ccb54257b63efa25e47c12bb8ce9e0aba35b5922527bc7739b834d"
+        },
+        {
+          "authorityCode": "SUPREME_SATOSHI",
+          "authorityLabel": "Supreme Satoshi - Emperor Satoshi Treasury",
+          "sealId": "SEAL-SUPREME_SATOSHI-08B9DC01",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "08b9dc0150a581cce85b2feca941df511b6b3a78b9cdd6dd26f3d01ddffca1a7"
+        },
+        {
+          "authorityCode": "LIFE",
+          "authorityLabel": "LIFE Ladder - General Benjii Quorum",
+          "sealId": "SEAL-LIFE-7E49A0BC",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "7e49a0bce552ba9d2f325e0f2956b756416bf878202cfc9dd76184a9108cf8a1"
+        },
+        {
+          "authorityCode": "GENESIS",
+          "authorityLabel": "Kore Genesis Orchestrator",
+          "sealId": "SEAL-GENESIS-9C4FD19E",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "9c4fd19e36a5f943fc89efea924a214106eb111bb2139c64695b04a5aee7501a"
+        },
+        {
+          "authorityCode": "ETERNAL_DRAGON_KINGDOM",
+          "authorityLabel": "Eternal Dragon Kingdom Royal Treasury",
+          "sealId": "SEAL-ETERNAL_DRAGON_KINGDOM-F557478D",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "f557478d1b8f1c8521e2eab6ebeb618f024b2dae9096e4d3cebb1700733f8a03"
+        },
+        {
+          "authorityCode": "FASTPASS",
+          "authorityLabel": "FastPass Corridor Clearance",
+          "sealId": "SEAL-FASTPASS-800DB557",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "800db557570699c6e1e2e50df72574895420541c930b25fc30178815c7019fd7"
+        },
+        {
+          "authorityCode": "ETERNAL_GATEWAY",
+          "authorityLabel": "Eternal Gateway Treaty Anchor",
+          "sealId": "SEAL-ETERNAL_GATEWAY-30DDD727",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "30ddd72792d6e6e61b25c02e575a669af62417a4e8a2947fab27d62717ae67b1"
+        }
+      ],
+      "primaryAuthority": "OMEGA777",
+      "status": "STAMPED_AND_SEALED"
+    }
+  }
+}

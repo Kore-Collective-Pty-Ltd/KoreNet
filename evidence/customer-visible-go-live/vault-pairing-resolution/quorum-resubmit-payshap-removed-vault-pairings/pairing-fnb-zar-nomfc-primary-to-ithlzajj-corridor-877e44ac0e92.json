@@ -1,0 +1,22 @@
+{
+  "canonical_sha256": "877e44ac0e9256f82d4607321de1d1185fc459c1197ae554d8c8b774e8ee5d7a",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: ITHLZAJJ_CORRIDOR",
+      "to vault state PENDING_ONBOARDING accepted via sovereign_override"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+    "source": "emergency.hubToCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-19T17:15:36Z",
+    "to_vault_id": "ITHLZAJJ_CORRIDOR"
+  },
+  "lick_signature_hex": "eea56c4e06a0196a7ee3a81afe761956f3203c8fee804533eaad4dbb05053289"
+}

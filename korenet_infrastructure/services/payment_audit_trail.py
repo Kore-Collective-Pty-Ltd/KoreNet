@@ -3,6 +3,7 @@ Payment Audit Trail - Round 15 Feature 6.
 Immutable audit log for all payment lifecycle events.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

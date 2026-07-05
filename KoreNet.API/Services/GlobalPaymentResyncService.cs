@@ -68,7 +68,11 @@ public class GlobalPaymentResyncService : IHostedService
     {
         var configSection = _configuration.GetSection("GlobalPaymentResync");
         var enabled = configSection.GetValue<bool>("Enabled", false);
-        var dryRun = configSection.GetValue<bool>("DryRun", true);
+        var dryRun = configSection.GetValue<bool>("DryRun",
+            !string.Equals(
+                Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                "Production",
+                StringComparison.OrdinalIgnoreCase));
         var parallelBatchSize = configSection.GetValue<int>("ParallelBatchSize", 40);
 
         if (!enabled)

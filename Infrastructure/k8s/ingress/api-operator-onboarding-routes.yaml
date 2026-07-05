@@ -1,4 +1,5 @@
 # Dedicated operator/dev ingress for api.korenet.cloud onboarding paths.
+# Routes through KoreNet.API unified gateway (forwards to FastAPI upstream).
 # Bypasses strict edge mTLS + ModSecurity on the korenet-api catch-all.
 # Operator IPs: config/fleet/operator-dev-environment-whitelist.yaml
 apiVersion: networking.k8s.io/v1
@@ -44,41 +45,69 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/intake
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/open-banking
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/open-banking
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/sovereign/stack
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
+          - path: /api/v1/sovereign/ecosystem
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/vault-ecosystem
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/sa-topology
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/certification
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
           - path: /api/v1/zero-trust
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080

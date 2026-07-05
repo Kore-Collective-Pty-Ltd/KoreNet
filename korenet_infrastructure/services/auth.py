@@ -629,7 +629,10 @@ class KoreNetAuth:
             raise AuthenticationError("Invalid token signature")
 
         payload_bytes = _b64url_decode(payload_b64)
-        payload_dict = json.loads(payload_bytes)
+        try:
+            payload_dict = json.loads(payload_bytes)
+        except json.JSONDecodeError as exc:
+            raise AuthenticationError("Invalid token payload") from exc
 
         return TokenPayload(
             sub=payload_dict.get("sub", ""),

@@ -90,8 +90,8 @@ class EmergencyPayrollConfig:
     execution_mode: str
     hub_to_corridor: Optional[HubToCorridorDefinition] = None
     raw_pairing_steps: List[Dict[str, Any]] = field(default_factory=list)
-    parallel_tier: str = "PARALLEL_30"
-    parallel_concurrency: int = 30
+    parallel_tier: str = "PARALLEL_250"
+    parallel_concurrency: int = 250
     parallel_fail_fast: bool = True
     raw_pairing_steps: List[Dict[str, Any]] = field(default_factory=list)
 
@@ -201,8 +201,8 @@ def _from_dict(data: Dict[str, Any]) -> EmergencyPayrollConfig:
 
     channels = dict(data.get("channels", {}))
     execution = data.get("execution", {}) or {}
-    parallel_tier = str(execution.get("parallelTier", "PARALLEL_30"))
-    parallel_concurrency = int(execution.get("parallelConcurrency", 30))
+    parallel_tier = str(execution.get("parallelTier", "PARALLEL_250"))
+    parallel_concurrency = int(execution.get("parallelConcurrency", 250))
     parallel_fail_fast = bool(execution.get("parallelFailFast", True))
     waypoints_raw = data.get("waypoints", _default_waypoints())
     waypoints = [

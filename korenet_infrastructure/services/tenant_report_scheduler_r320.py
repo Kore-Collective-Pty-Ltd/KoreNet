@@ -1,5 +1,6 @@
 """ReportSchedulerR320 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class ReportSchedulerR320:
     """Automated report scheduling and distribution"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, ReportSchedulerR320Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_report_scheduler_r320', ReportSchedulerR320Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

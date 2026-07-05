@@ -146,7 +146,7 @@ public class EmergencyPaymentService : IEmergencyPaymentService
                 DestinationAccount = payment.DestinationAccount,
                 Reference = $"EMERGENCY: {payment.EmergencyReason}",
                 VaultId = "emergency_vault",
-                Signatures = new List<QuantumSignature>()
+                Signatures = new List<Sentinel.Core.Models.QuantumSignature>()
             };
 
             var result = await _paymentRoutingService.RoutePayment(paymentRequest);

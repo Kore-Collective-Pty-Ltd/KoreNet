@@ -294,7 +294,6 @@ metadata:
   namespace: nvidia-ai-foundry
   annotations:
     kubernetes.io/ingress.class: "nginx"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -312,7 +311,7 @@ spec:
   tls:
   - hosts:
     - ai.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: ai.korenet.cloud
     http:

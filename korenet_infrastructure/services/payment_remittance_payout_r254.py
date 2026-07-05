@@ -1,6 +1,8 @@
 """PaymentRemittancePayoutR254 - Production-hardened service."""
 
+
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import logging
 import os
@@ -50,7 +52,7 @@ class PaymentRemittancePayoutR254Item:
 
 class PaymentRemittancePayoutR254:
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentRemittancePayoutR254Item] = {}
+        self._items = ScaffoldPersistedDict('payment_remittance_payout_r254', PaymentRemittancePayoutR254Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

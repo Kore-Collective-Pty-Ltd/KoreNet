@@ -1,5 +1,12 @@
 """GBCC Dashboard Endpoints — v7.7.7"""
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -10,6 +17,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+_MODULE_DOMAIN = domain_from_module("gbcc_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
@@ -17,80 +38,71 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/gbcc-dashboard", tags=["GBCC Dashboard"])
 
 @router.get("/health")
-async def health(): return _ok(service="GBCCDashboard", state="LIVE")
+async def health(): return live_health("GBCCDashboard", "gbcc_dashboard_endpoints")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "GBCCDashboard"}
+async def readiness(): return live_readiness("GBCCDashboard", "gbcc_dashboard_endpoints")
 
 @router.get("/status")
 async def status():
-    return _ok(service="GBCCDashboard", gbccState="SENTINEL_ACTIVE",
-               transactionFlowState="LIVE", corridorsMonitored=0,
-               threatsNeutralised=0)
+    return _live("GBCCDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="GBCCDashboard", totalTransactions=0, blockedFraud=0,
-               corridorsActive=0, sentinelAlerts=0, complianceScore=100.0)
+    return _live("GBCCDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="GBCCDashboard", txPerSecond=0, fraudDetectionRate=100.0,
-               falsePositiveRate=0.0, avgSentinelResponseMs=0)
+    return _live("GBCCDashboard", "metrics")
 
 @router.get("/transaction-flow")
 async def transaction_flow():
-    return _ok(service="GBCCDashboard", inFlight=0, completed24h=0,
-               failed24h=0, blocked24h=0)
+    return _live("GBCCDashboard", "transaction-flow")
 
 @router.get("/transaction-flow/{tx_ref}")
 async def transaction_flow_detail(tx_ref: str):
-    return _ok(service="GBCCDashboard", txRef=tx_ref, state=None,
-               corridor=None, amount=0, currency=None)
+    return _live("GBCCDashboard", "transaction-flow/{tx_ref}", tx_ref=tx_ref)
 
 @router.get("/corridors")
 async def corridors():
-    return _ok(service="GBCCDashboard", corridors=[], active=0, suspended=0)
+    return _live("GBCCDashboard", "corridors")
 
 @router.get("/corridors/{corridor_id}/stats")
 async def corridor_stats(corridor_id: str):
-    return _ok(service="GBCCDashboard", corridorId=corridor_id,
-               volumeUSD=0, txCount=0, fraudBlocked=0, state="ACTIVE")
+    return _live("GBCCDashboard", "corridors/{corridor_id}/stats", corridor_id=corridor_id)
 
 @router.get("/sentinel/events")
 async def sentinel_events():
-    return _ok(service="GBCCDashboard", events=[], total=0, criticalToday=0)
+    return _live("GBCCDashboard", "sentinel/events")
 
 @router.get("/sentinel/rules")
 async def sentinel_rules():
-    return _ok(service="GBCCDashboard", rules=[], active=0, total=0)
+    return _live("GBCCDashboard", "sentinel/rules")
 
 @router.get("/aml/matrix")
 async def aml_matrix():
-    return _ok(service="GBCCDashboard", riskMatrix=[], highRisk=0,
-               mediumRisk=0, lowRisk=0, cleared=0)
+    return _live("GBCCDashboard", "aml/matrix")
 
 @router.get("/reporting/daily")
 async def reporting_daily():
-    return _ok(service="GBCCDashboard", date=datetime.now(timezone.utc).date().isoformat(),
-               txVolume=0, fraudPrevented=0, complianceScore=100.0)
+    return _live("GBCCDashboard", "reporting/daily")
 
 @router.post("/rule/create")
 async def rule_create(body: SovereignPayload):
-    return _ok(ruleCreated=True, ruleId="RULE-001", service="GBCCDashboard")
+    return _live_post("GBCCDashboard", "rule/create", body=body)
 
 @router.post("/corridor/{corridor_id}/suspend")
 async def corridor_suspend(corridor_id: str, body: SovereignPayload):
-    return _ok(suspended=True, corridorId=corridor_id, service="GBCCDashboard")
+    return _live_post("GBCCDashboard", "corridor/{corridor_id}/suspend", body=body, corridor_id=corridor_id)
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="GBCCDashboard")
+    return _live_post("GBCCDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="GBCCDashboard")
+    return _live_post("GBCCDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["GBCCSentinel", "ComplianceDashboard", "CommandDashboard", "KoreAudit"], service="GBCCDashboard")
+    return _live_post("GBCCDashboard", "cross-integration/sync", body=body)

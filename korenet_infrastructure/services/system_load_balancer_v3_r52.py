@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemLoadBalancerV3R52Item:
@@ -19,7 +21,7 @@ class SystemLoadBalancerV3R52Item:
 
 class SystemLoadBalancerV3R52:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemLoadBalancerV3R52Item] = {}
+        self._items = ScaffoldPersistedDict('system_load_balancer_v3_r52', SystemLoadBalancerV3R52Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemLoadBalancerV3R52Item:
         item = SystemLoadBalancerV3R52Item(**{k: v for k, v in kwargs.items() if hasattr(SystemLoadBalancerV3R52Item, k)})

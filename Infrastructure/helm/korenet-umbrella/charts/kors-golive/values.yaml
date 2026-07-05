@@ -15,7 +15,7 @@ nameOverride: ""
 fullnameOverride: "kors-golive"
 
 # Must match umbrella release name so Service selectors align with Deployment pods.
-helmInstance: korenet
+helmInstance: korenet-akskoreneet
 
 serviceAccount:
   create: false

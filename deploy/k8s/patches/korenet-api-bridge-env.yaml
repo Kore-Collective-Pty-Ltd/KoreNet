@@ -1,0 +1,36 @@
+# Strategic merge patch for KoreNet API bridge + KoreSafe wiring.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-akskoreneet-korenet-api
+  namespace: korenet
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-akskoreneet-korenet-api
+          env:
+            - name: JWT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: JWT-API-KEY
+            - name: Integration__KoreBridge__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: JWT-API-KEY
+            - name: Integration__KoreBridge__InternalUrl
+              value: "http://korenet-akskoreneet-korebridge.korenet.svc.cluster.local:8008"
+            - name: Integration__KoreBridge__Url
+              value: "http://korenet-akskoreneet-korebridge.korenet.svc.cluster.local:8008"
+            - name: KoreChain__Bridge__KoreSafeAddress
+              value: "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+            - name: KoreChain__Bridge__KusdV2Contract
+              value: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
+            - name: KORESAFE_PRODUCTION_ALPHA_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORESAFE_PRODUCTION_ALPHA_PRIVATE_KEY
+                  optional: true

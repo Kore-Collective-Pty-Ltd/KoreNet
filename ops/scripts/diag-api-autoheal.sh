@@ -5,7 +5,7 @@ set -euo pipefail
 LOG_FILE="/var/log/korenet/diag-cert-autoheal.log"
 CERT_DIR="/etc/ssl/certs"
 LOCAL_CA="/usr/local/share/ca-certificates"
-REMOTE_CA_URL="https://korenet.global/ca/korenet-root-ca.pem"
+REMOTE_CA_URL="https://korenet.cloud/ca/korenet-root-ca.pem"
 TARGET_API="https://diag-api.korenet.local/health"
 ROLLBACK_SCRIPT="/home/ubuntu/repos/KoreNet/ops/scripts/rollback-api.sh"
 DOCKER_COMPOSE="/home/ubuntu/repos/KoreNet/ops/docker-compose.yml"

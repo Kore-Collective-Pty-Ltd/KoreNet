@@ -59,7 +59,7 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
             if (result.Success && result.ContractAddress != null) chainContracts[chain] = result.ContractAddress;
         });
         await Task.WhenAll(tasks);
-        return new SCDeployResult(true, batchId, null, "AllDeployed", null, null, DateTime.UtcNow, null, chainContracts);
+        return new SCDeployResult(true, batchId, null, "AllDeployed", null, null, DateTime.UtcNow, null, new Dictionary<string, string>(chainContracts));
     }
 
     public async Task<SCDeployResult> VerifyContractAsync(string contractAddress, string chain, CancellationToken ct = default)
@@ -113,7 +113,7 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
             }));
         await Task.WhenAll(deployTasks);
         await _auditTrail.LogAsync("SC.AllDeployed", new { masterOpId, totalContracts = allContracts.Count, contractTypes = ContractTypes.Length, chains = SupportedChains.Length });
-        return new SCDeployResult(true, masterOpId, null, "AllDeployed", null, null, DateTime.UtcNow, null, allContracts);
+        return new SCDeployResult(true, masterOpId, null, "AllDeployed", null, null, DateTime.UtcNow, null, new Dictionary<string, string>(allContracts));
     }
 
     public Task<bool> GetHealthAsync() => Task.FromResult(true);

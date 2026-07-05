@@ -26,8 +26,8 @@ securityContext:
 service:
   type: ClusterIP
   http:
-    port: 5014
-    targetPort: 8081
+    port: 80
+    targetPort: 8080
 ingress:
   enabled: true
   className: nginx

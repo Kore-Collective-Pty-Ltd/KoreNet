@@ -41,6 +41,12 @@ spec:
               name: korenet-secrets
               key: KORE_LICK_HMAC_KEY
               optional: true
+        - name: SENTINEL_BEARER
+          valueFrom:
+            secretKeyRef:
+              name: pnr-ops-auth
+              key: SENTINEL_BEARER
+              optional: true
         - name: REDIS_HOST
           value: "korenet-redis.redis.cache.windows.net"
         - name: REDIS_PORT
@@ -160,7 +166,7 @@ spec:
   tls:
     - hosts:
         - api.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: api.korenet.cloud
       http:

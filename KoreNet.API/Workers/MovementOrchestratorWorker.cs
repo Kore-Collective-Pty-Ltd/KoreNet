@@ -173,8 +173,27 @@ public sealed class MovementOrchestratorWorker : BackgroundService
                 return;
             }
 
-            // UETR fallback — if provider returned no UETR, allocate one now
-            var finalUetr = !string.IsNullOrWhiteSpace(result.Uetr) ? result.Uetr : Guid.NewGuid().ToString("D");
+            // FAIL-CLOSED: a "success" with no UETR cannot be confirmed as dispatched. Do not
+            // fabricate a UETR; record the dispatch as failed so it is retried/DLQ'd, not marked sent.
+            if (string.IsNullOrWhiteSpace(result.Uetr))
+            {
+                _logger.LogError(
+                    "Transfer {TransferId} reported success via {Rail} but returned no UETR — treating as dispatch failure (fail-closed).",
+                    tid, result.Rail);
+                await RecordFailureAsync(
+                    transfer, transferService,
+                    new RailDispatchResult
+                    {
+                        Success  = false,
+                        Rail     = result.Rail,
+                        Provider = result.Provider,
+                        Error    = "Rail reported success but returned no UETR; cannot confirm dispatch."
+                    },
+                    leaseTimeout, ct);
+                return;
+            }
+
+            var finalUetr = result.Uetr;
 
             await transferService.MarkDispatchedAsync(tid, finalUetr, ct);
 

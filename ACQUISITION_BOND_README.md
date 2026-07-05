@@ -1,8 +1,8 @@
-# KoreChain.io + KoreConex $225M Joint Acquisition Surety Bond
+# korechain.cloud + KoreConex $225M Joint Acquisition Surety Bond
 
 ## Overview
 
-This is a comprehensive, production-grade surety bond system for the joint acquisition of KoreChain.io and KoreConex platforms. The bond provides $225M in coverage with callable terms, 200% Lloyd's payout enforcement, and complete KoreNet integration.
+This is a comprehensive, production-grade surety bond system for the joint acquisition of korechain.cloud and KoreConex platforms. The bond provides $225M in coverage with callable terms, 200% Lloyd's payout enforcement, and complete KoreNet integration.
 
 ## Features
 
@@ -18,7 +18,7 @@ This is a comprehensive, production-grade surety bond system for the joint acqui
 - **90-Day Lapse**: If no agreement → Fallback payout callable by either side
 
 ### Platform Access Provisioning
-- **KoreChain.io**: Full operational access during 90-day window
+- **korechain.cloud**: Full operational access during 90-day window
 - **KoreConex**: Full operational access during 90-day window
 - **Features Enabled**:
   - Settlement operations
@@ -78,7 +78,7 @@ Authorization: Bearer {JWT}
 
 {
   "beneficiaryName": "KoreNet Acquisition Entity",
-  "counterpartyName": "KoreChain.io + KoreConex Joint Venture",
+  "counterpartyName": "korechain.cloud + KoreConex Joint Venture",
   "bondAmount": 225000000,
   "currency": "USD",
   "callableWindowDays": 90,

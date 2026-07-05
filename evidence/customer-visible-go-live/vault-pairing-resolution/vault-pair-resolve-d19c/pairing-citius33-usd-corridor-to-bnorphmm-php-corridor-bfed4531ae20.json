@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "bfed4531ae208df8655665f0e430747998b1bf16a30ccefc6a65be1ec53fbc76",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: BNORPHMM_PHP_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-BNORPHMM",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:49Z",
+    "to_vault_id": "BNORPHMM_PHP_CORRIDOR"
+  },
+  "lick_signature_hex": "e3fe01bf450381cc760a2f0618d612612b584adf6cf69ebf512cf054633343e2"
+}

@@ -9,6 +9,7 @@ public interface IKoreGlobalService
     Task<RouteResult> RouteAndBroadcastAsync(string token, string auditId, string[] flows);
     Task<BroadcastResult> BroadcastAsync(string token, string auditSignature, string[] flows, string priority, int mirrorRetry);
     Task<IEnumerable<RouteInfo>> GetRoutesAsync();
+    Task<PostInfo?> GetPostAsync(string postId);
     
     // Global Configuration
     Task<GlobalConfig> GetGlobalConfigAsync();
@@ -57,6 +58,7 @@ public interface IKoreGlobalService
 // Original Types
 public record RouteResult(string PostId, string Status);
 public record BroadcastResult(string PostId, string Status);
+public record PostInfo(string PostId, string Status, string? AuditId = null, string? TokenId = null, string? Route = null);
 public record RouteInfo(string RouteId, string Type, string Destination, bool Enabled);
 
 // Configuration Types

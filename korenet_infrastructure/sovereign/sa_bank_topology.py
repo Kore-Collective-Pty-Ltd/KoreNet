@@ -75,7 +75,7 @@ SA_BANKS_18 = [
     {
         "key": "DISCOVERY_BANK",
         "name": "Discovery Bank Limited",
-        "bic": "LOYDZA2X",
+        "bic": "DISCZAJJ",
         "branch": "679000",
     },
     {

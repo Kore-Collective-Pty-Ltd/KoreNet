@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "974b41d374016d4ebfe6fdde49db2c57fb3b4e5457fd50294958a4a40a3554c2",
+  "evidence": {
+    "bic": "SBZAZAJJ",
+    "rails": [
+      "RTGS",
+      "EFT"
+    ]
+  },
+  "lick_signature_hex": "6c3930030191c2418b283346aadeae54b702d41fd7b474c66f21044b5932e2b9"
+}

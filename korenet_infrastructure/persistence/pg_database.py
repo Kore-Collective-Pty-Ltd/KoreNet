@@ -74,6 +74,21 @@ def _parse_connection_string(conn_str: str) -> Dict[str, str]:
     return params
 
 
+def _is_production() -> bool:
+    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    if env in ("production", "prod"):
+        return True
+    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
+
+
+def _volatile_store_allowed() -> bool:
+    if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
+        return True
+    if _is_production():
+        return False
+    return not bool(PG_CONNECTION_STRING)
+
+
 def _pg_available() -> bool:
     """Check if psycopg2 is available."""
     try:
@@ -184,6 +199,12 @@ class KoreNetPGDatabase:
                 self._database or "default",
             )
         else:
+            if _is_production() and not _volatile_store_allowed():
+                raise RuntimeError(
+                    "KoreNetPGDatabase: production requires KORENET_PG_CONNECTION_STRING "
+                    "(volatile in-memory store is dev-only). Set KORENET_DEV_VOLATILE=1 "
+                    "only for explicit local development."
+                )
             logger.info(
                 "KoreNetPGDatabase: no connection string configured -- using volatile dev store (no-PG mode)",
             )
@@ -1678,17 +1699,67 @@ CREATE TABLE IF NOT EXISTS transactions (
     core_status TEXT,
     kore_status TEXT,
     sender_bic TEXT,
+    sender_bank TEXT,
+    sender_account TEXT,
     receiver_bic TEXT,
+    receiver_bank TEXT,
     beneficiary_name TEXT,
     beneficiary_account TEXT,
     beneficiary_bic TEXT,
+    beneficiary_bank TEXT,
     amount REAL,
     currency TEXT DEFAULT 'ZAR',
     payment_type TEXT DEFAULT 'EFT',
     sync_status TEXT DEFAULT 'SYNCED',
+    transaction_reference TEXT,
+    end_to_end_id TEXT,
+    payment_reference TEXT,
+    reference_line TEXT,
+    remittance_info TEXT,
+    runbook_id TEXT,
+    purpose_code TEXT,
+    gfo_protocol TEXT,
+    settlement TEXT,
+    correlation_id TEXT,
+    payment_key TEXT,
+    rail TEXT,
+    label TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     data TEXT
+);
+CREATE TABLE IF NOT EXISTS transaction_settlement_parties (
+    kore_id TEXT PRIMARY KEY REFERENCES transactions (kore_id) ON DELETE CASCADE,
+    uetr TEXT,
+    sender_bic TEXT,
+    sender_bank TEXT,
+    sender_account TEXT,
+    receiver_bic TEXT,
+    receiver_bank TEXT,
+    beneficiary_name TEXT,
+    beneficiary_account TEXT,
+    beneficiary_bic TEXT,
+    beneficiary_bank TEXT,
+    rail TEXT,
+    amount NUMERIC(20, 2),
+    currency TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS transaction_payment_references (
+    kore_id TEXT PRIMARY KEY REFERENCES transactions (kore_id) ON DELETE CASCADE,
+    transaction_reference TEXT,
+    end_to_end_id TEXT,
+    payment_reference TEXT,
+    reference_line TEXT,
+    remittance_info TEXT,
+    runbook_id TEXT,
+    purpose_code TEXT,
+    gfo_protocol TEXT,
+    settlement TEXT,
+    correlation_id TEXT,
+    payment_key TEXT,
+    label TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE TABLE IF NOT EXISTS state_history (
     id TEXT PRIMARY KEY,
@@ -2035,6 +2106,44 @@ CREATE TABLE IF NOT EXISTS crm_audit_trail (
     timestamp TEXT NOT NULL,
     data JSONB
 );
+-- Self-heal: an existing crm_contacts may predate this schema (e.g. an early
+-- M365-contacts shape with only id/name/company/email/phone/...), and
+-- CREATE TABLE IF NOT EXISTS is a no-op on it. Without these idempotent ADD
+-- COLUMNs the indexes below would raise 'column "<col>" does not exist' and
+-- abort the entire CRM schema init (and every caller that constructs
+-- KoreNetPGDatabase(database=DB_CRM), including the scaffold store). Each ADD
+-- COLUMN IF NOT EXISTS is additive, nullable/defaulted, and loss-free.
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS contact_type TEXT NOT NULL DEFAULT 'INDIVIDUAL';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'ACTIVE';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS full_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS organization_name TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS email TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS phone TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS mobile TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS country TEXT DEFAULT 'ZA';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS primary_bic TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS primary_account TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS primary_bank_name TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS primary_currency TEXT DEFAULT 'ZAR';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS kyc_status TEXT DEFAULT 'NOT_STARTED';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS risk_rating TEXT DEFAULT 'UNRATED';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS sanctions_status TEXT DEFAULT 'CLEAR';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS pep_status TEXT DEFAULT 'NOT_CHECKED';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS segment TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS tier TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS assigned_to TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS total_payments INTEGER DEFAULT 0;
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS total_payment_value_zar REAL DEFAULT 0.0;
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS total_settlements INTEGER DEFAULT 0;
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS created_by TEXT DEFAULT 'system';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS lick_signature TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS data JSONB;
+ALTER TABLE crm_interactions ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_notes ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_relationships ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_beneficiary_links ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_audit_trail ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_tenant ON crm_contacts(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_email ON crm_contacts(email);
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_bic ON crm_contacts(primary_bic);

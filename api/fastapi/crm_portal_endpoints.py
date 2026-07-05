@@ -5,6 +5,13 @@ Covers:
   - api/crm   CRMController
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -15,6 +22,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+_MODULE_DOMAIN = domain_from_module("crm_portal_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
@@ -22,95 +43,95 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/crm", tags=["CRM Portal"])
 
 @router.get("/health")
-async def health(): return _ok(service="CRM", state="LIVE")
+async def health(): return live_health("CRM", "crm_portal_endpoints")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "CRM"}
+async def readiness(): return live_readiness("CRM", "crm_portal_endpoints")
 
 @router.get("/status")
 async def status():
-    return _ok(service="CRM", clientsActive=0, leadsOpen=0, casesOpen=0, crmState="OPERATIONAL")
+    return _live("CRM", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="CRM", totalClients=0, totalLeads=0, conversionRate=0.0, revenueThisMonth=0)
+    return _live("CRM", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="CRM", newClientsToday=0, churnRate=0.0, nps=0, avgTicketResolutionHours=0)
+    return _live("CRM", "metrics")
 
 @router.get("/clients")
 async def clients():
-    return _ok(service="CRM", clients=[], total=0, active=0, suspended=0)
+    return _live("CRM", "clients")
 
 @router.get("/clients/{client_id}")
 async def client_detail(client_id: str):
-    return _ok(service="CRM", clientId=client_id, status="ACTIVE", tier="STANDARD", kycState="VERIFIED")
+    return _live("CRM", "clients/{client_id}", client_id=client_id)
 
 @router.post("/clients/create")
 async def client_create(body: SovereignPayload):
-    return _ok(clientCreated=True, clientId="CLI-001", service="CRM")
+    return _live_post("CRM", "clients/create", body=body)
 
 @router.post("/clients/{client_id}/update")
 async def client_update(client_id: str, body: SovereignPayload):
-    return _ok(clientId=client_id, updated=True, service="CRM")
+    return _live_post("CRM", "clients/{client_id}/update", body=body, client_id=client_id)
 
 @router.post("/clients/{client_id}/suspend")
 async def client_suspend(client_id: str, body: SovereignPayload):
-    return _ok(clientId=client_id, suspended=True, service="CRM")
+    return _live_post("CRM", "clients/{client_id}/suspend", body=body, client_id=client_id)
 
 @router.get("/leads")
 async def leads():
-    return _ok(service="CRM", leads=[], total=0, hot=0, warm=0, cold=0)
+    return _live("CRM", "leads")
 
 @router.post("/leads/create")
 async def lead_create(body: SovereignPayload):
-    return _ok(leadCreated=True, leadId="LEAD-001", service="CRM")
+    return _live_post("CRM", "leads/create", body=body)
 
 @router.post("/leads/{lead_id}/convert")
 async def lead_convert(lead_id: str, body: SovereignPayload):
-    return _ok(leadId=lead_id, converted=True, clientId="CLI-002", service="CRM")
+    return _live_post("CRM", "leads/{lead_id}/convert", body=body, lead_id=lead_id)
 
 @router.get("/cases")
 async def cases():
-    return _ok(service="CRM", cases=[], open=0, resolved=0, escalated=0)
+    return _live("CRM", "cases")
 
 @router.get("/cases/{case_id}")
 async def case_detail(case_id: str):
-    return _ok(service="CRM", caseId=case_id, status="OPEN", priority="MEDIUM", assignedTo=None)
+    return _live("CRM", "cases/{case_id}", case_id=case_id)
 
 @router.post("/cases/create")
 async def case_create(body: SovereignPayload):
-    return _ok(caseCreated=True, caseId="CASE-001", service="CRM")
+    return _live_post("CRM", "cases/create", body=body)
 
 @router.post("/cases/{case_id}/resolve")
 async def case_resolve(case_id: str, body: SovereignPayload):
-    return _ok(caseId=case_id, resolved=True, service="CRM")
+    return _live_post("CRM", "cases/{case_id}/resolve", body=body, case_id=case_id)
 
 @router.get("/instruments")
 async def instruments():
-    return _ok(service="CRM", instruments=[], total=0, activeProducts=0)
+    return _live("CRM", "instruments")
 
 @router.get("/kyc/status")
 async def kyc_status():
-    return _ok(service="CRM", pendingKyc=0, verifiedToday=0, failedToday=0)
+    return _live("CRM", "kyc/status")
 
 @router.get("/notifications")
 async def notifications():
-    return _ok(service="CRM", notifications=[], unread=0, total=0)
+    return _live("CRM", "notifications")
 
 @router.get("/reporting/summary")
 async def reporting_summary():
-    return _ok(service="CRM", period="monthly", newClients=0, closedLeads=0, resolvedCases=0, revenueUSD=0)
+    return _live("CRM", "reporting/summary")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="CRM")
+    return _live_post("CRM", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="CRM")
+    return _live_post("CRM", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreID", "GBCC", "KoreAudit", "Compliance", "BankOnboarding"], service="CRM")
+    return _live_post("CRM", "cross-integration/sync", body=body)
