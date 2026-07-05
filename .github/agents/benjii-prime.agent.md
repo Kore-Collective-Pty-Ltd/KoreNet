@@ -220,3 +220,21 @@ alerted (`koreid.policy.violation` → `korenet-compliance-errors`), and any com
 arm step is returned as a gated proposal — never executed silently. Live fleet-registry
 entries, LICK/JWT identity bundles, and Teams tenant registration for these agents are
 gated live-identity operations requiring explicit human authorization.
+
+### Build / deploy / worker-swarm support tier
+
+Behind the ops teams (Frontliners, HardKore Team, KoreHQ, The Commander, Bunny) sit
+the engineering support agents in the same manifest's `supportTier`:
+
+- **BuilderAgent** → builds images/artifacts (ACR), runs tests + lint, emits candidate
+  tags (shadow — never deploys).
+- **DeployerAgent** → applies manifests + drives rollouts/rollbacks via **gated**
+  runbooks only (`RB-DEPLOY-ROLLOUT` / `RB-DEPLOY-ROLLBACK`; confirmation phrase + PNR
+  preflight).
+- **WorkerSwarm** → a horizontally-scaled pool of identical shadow-mode workers running
+  decomposed build/dev/diagnostic tasks, each carrying a compulsory KoreID.
+
+The build→deploy hand-off is a gated runbook; per-worker gate overrides are forbidden
+and scaling the swarm out never lifts a cap. Deploy authority is delegated to the real
+engineering agents (Copilot Prime, Bob The Builder, Bryan Fury, Emperor Satoshi,
+LiVinci Codex). Nothing rolls to the live cluster silently or self-armed.
