@@ -96,7 +96,6 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/rate-limit: "100"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
@@ -109,7 +108,7 @@ spec:
   tls:
   - hosts:
     - webhooks.korenet.cloud
-    secretName: webhook-handler-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: webhooks.korenet.cloud
     http:

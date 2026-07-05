@@ -16,7 +16,7 @@ For each ``korenet_portal/packs_meta/<slug>/`` directory this script bundles:
 * A ``MANIFEST.json`` with SHA-256 hashes of every file in the ZIP so
   the receiver can verify integrity.
 
-The output goes to ``korenet_portal/packs/<slug>-welcome-pack-v7.7.12.zip``.
+The output goes to ``korenet_portal/packs/<country>/<slug>-welcome-pack-v7.7.12.zip``.
 The portal's :func:`/packs/{tenant}/download` endpoint serves this ZIP
 directly — no CDN redirect, no expired auth tokens, no 401s.
 
@@ -146,7 +146,7 @@ Welcome to the KoreNet sovereign stack.
     return body
 
 
-def build_one(slug: str, out_dir: Path) -> Optional[Path]:
+def build_one(slug: str, out_dir: Path, *, country_iso: str | None = None) -> Optional[Path]:
     """Build the welcome-pack ZIP for ``slug``.
 
     Returns the path to the resulting ZIP, or ``None`` if the slug is not
@@ -157,8 +157,21 @@ def build_one(slug: str, out_dir: Path) -> Optional[Path]:
         print(f"[skip] no packs_meta/{slug}", file=sys.stderr)
         return None
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / f"{slug}-welcome-pack-{PACK_VERSION}.zip"
+    if country_iso is None:
+        try:
+            from korenet_infrastructure.sovereign.pack_country_registry import resolve_country_iso
+
+            cfg_text = (meta_dir / "client_config.yaml").read_text(encoding="utf-8")
+            jurisdiction = _read_credentials(slug).get("jurisdiction")
+            country_iso = resolve_country_iso(slug=slug, cfg_text=cfg_text, jurisdiction=jurisdiction)
+        except Exception:
+            country_iso = "ZA"
+
+    from korenet_infrastructure.sovereign.pack_country_registry import country_folder, pack_zip_name
+
+    target_dir = out_dir / country_folder(country_iso)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    out_path = target_dir / pack_zip_name(slug)
 
     meta = _read_credentials(slug)
     manifest_entries: list[dict] = []
@@ -177,10 +190,28 @@ def build_one(slug: str, out_dir: Path) -> Optional[Path]:
             )
 
         # 1. Core tenant identity from packs_meta/<slug>/
-        for fn in ("CREDENTIALS.txt", "client_config.yaml", "README.md"):
+        for fn in (
+            "CREDENTIALS.txt",
+            "client_config.yaml",
+            "README.md",
+            "ONBOARDING_GUIDE.txt",
+            "WELCOME_LETTER.pdf",
+        ):
             p = meta_dir / fn
             if p.is_file():
                 _write(fn, p.read_bytes())
+
+        # 1b. mTLS certificates + operational documents
+        for sub in ("certificates", "documents"):
+            subdir = meta_dir / sub
+            if not subdir.is_dir():
+                continue
+            for fp in sorted(subdir.rglob("*")):
+                if not fp.is_file():
+                    continue
+                rel = fp.relative_to(meta_dir)
+                arcname = str(rel).replace("\\", "/")
+                _write(arcname, fp.read_bytes())
 
         # 2. Reference welcome-pack tree (hand-curated runbooks / scripts
         #    / certs / templates if any). Looked up by canonical slug

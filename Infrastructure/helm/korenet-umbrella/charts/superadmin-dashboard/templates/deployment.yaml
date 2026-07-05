@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: {{ include "superadmin-dashboard.fullname" . }}
   labels: {{ include "superadmin-dashboard.labels" . | nindent 4 }}
-    korenet.cloud/tier: "omega-ultra-sovereign"
+    korenet.io/tier: "omega-ultra-sovereign"
     korenet.cloud/military-grade: "true"
     korenet.cloud/omniversal: "true"
 spec:

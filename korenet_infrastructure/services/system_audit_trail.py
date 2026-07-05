@@ -1,5 +1,6 @@
 """System Audit Trail - Round 30 Feature 8"""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

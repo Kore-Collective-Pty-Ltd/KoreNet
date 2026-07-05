@@ -8,9 +8,9 @@ metadata:
   namespace: default
   labels:
     app: african-ai-engine
-    korenet.cloud/layer: "ai"
-    korenet.cloud/component: "african-intelligence"
-    korenet.cloud/tier: "sovereign_apex"
+    korenet.io/layer: "ai"
+    korenet.io/component: "african-intelligence"
+    korenet.io/tier: "sovereign_apex"
 spec:
   type: ClusterIP
   selector:
@@ -28,9 +28,9 @@ metadata:
   namespace: default
   labels:
     app: african-ai-engine
-    korenet.cloud/layer: "ai"
-    korenet.cloud/component: "african-intelligence"
-    korenet.cloud/tier: "sovereign_apex"
+    korenet.io/layer: "ai"
+    korenet.io/component: "african-intelligence"
+    korenet.io/tier: "sovereign_apex"
   annotations:
     korenet.cloud/description: "Pan-African AI Engine — 55 AU member states, 25+ languages, all African rails"
 spec:
@@ -42,8 +42,8 @@ spec:
     metadata:
       labels:
         app: african-ai-engine
-        korenet.cloud/layer: "ai"
-        korenet.cloud/tier: "sovereign_apex"
+        korenet.io/layer: "ai"
+        korenet.io/tier: "sovereign_apex"
     spec:
       securityContext:
         runAsNonRoot: true

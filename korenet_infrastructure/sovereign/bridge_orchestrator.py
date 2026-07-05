@@ -213,6 +213,15 @@ BRIDGES = [
         "description": "SWIFT Global Payments Innovation — real-time UETR tracking",
         "bic": "SWHQBEBBXXX",
     },
+    {
+        "id": "LIFE_BRIDGE",
+        "name": "L.I.F.E. Bridge (KoreChain ↔ Ethereum)",
+        "service_module": "korenet_infrastructure.bridges.life_bridge",
+        "class": "LifeBridgeOrchestrator",
+        "endpoint": f"{SOVEREIGN_API}/api/v1/LifeBridge/sovereign/validate",
+        "description": "Production KoreChain-Ethereum sovereign value corridor with Omega777 cross-integration",
+        "health_endpoint": f"{SOVEREIGN_API}/api/v1/LifeBridge/health",
+    },
 ]
 
 

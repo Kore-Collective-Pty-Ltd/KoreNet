@@ -12,6 +12,7 @@ os.environ.setdefault("KORENET_JWT_SECRET", "test-jwt-secret-for-bank-docs")
 os.environ.setdefault("KORENET_SIGNING_KEY", "dev-signing-key-0123456789abcdef")
 os.environ.setdefault("KORE_LICK_HMAC_KEY", "test-lick-key-for-bank-docs")
 os.environ.setdefault("KORENET_ADMIN_PASSWORD", "admin")
+os.environ.setdefault("KORENET_SOVEREIGN_OVERRIDE_ALLOWED", "1")
 
 
 @pytest.fixture(scope="module")
@@ -57,6 +58,14 @@ def test_bank_documentation_health(client: TestClient):
     assert body["status"] == "OPERATIONAL"
     assert body["sovereignMode"] == "ETERNAL_GODMODE"
     assert body["gfoCode"] == "777"
+
+
+def test_payments_v1_health_no_auth(client: TestClient):
+    """Health must be public for CI/CD and ingress probes (no router-level auth)."""
+    resp = client.get("/api/payments/v1/health")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body.get("status") in ("OPERATIONAL", "healthy", "Healthy")
 
 
 def test_bank_documentation_protected_routes_require_auth(client: TestClient):

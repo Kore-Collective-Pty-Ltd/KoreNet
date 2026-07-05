@@ -73,7 +73,7 @@ public sealed class EducationCredentialService : IEducationCredentialService
             CredentialId = credentialId,
             StudentId = cred.StudentId,
             SignedPayload = signed,
-            VerificationUrl = $"https://verify.korenet.io/credentials/{credentialId}",
+            VerificationUrl = $"https://verify.korenet.cloud/credentials/{credentialId}",
             IssuedAt = DateTimeOffset.UtcNow,
             ExpiresAt = DateTimeOffset.UtcNow.AddYears(10)
         };

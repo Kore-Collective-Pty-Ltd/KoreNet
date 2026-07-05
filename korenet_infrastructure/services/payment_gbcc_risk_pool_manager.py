@@ -1,5 +1,6 @@
 """PaymentGBCCRiskPoolManager - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentGBCCRiskPoolManagerItem:
 class PaymentGBCCRiskPoolManager:
     """Manages GBCC risk pools with contribution and claims"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentGBCCRiskPoolManagerItem] = {}
+        self._items = ScaffoldPersistedDict('payment_gbcc_risk_pool_manager', PaymentGBCCRiskPoolManagerItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentGBCCRiskPoolManagerItem:

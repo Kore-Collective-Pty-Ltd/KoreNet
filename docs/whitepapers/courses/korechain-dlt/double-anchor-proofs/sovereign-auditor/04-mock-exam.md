@@ -141,7 +141,7 @@ The examination comprises four sections. Total available marks: 200. Pass mark: 
   "anchor_tx_id": "0x7c3f...a921",
   "state_code": 1,
   "lick_mac": "HMAC-SHA256:9f2c...b314",
-  "created_by": "operator:alice@korenet.io",
+  "created_by": "operator:alice@korenet.cloud",
   "anchor_delta_seconds": 45,
   "witness_ids": []
 }

@@ -145,9 +145,9 @@ app.MapGet("/.well-known/lnurlp/{username}", async (string username, HttpContext
         {
             new { code = "SAT", name = "Satoshi", symbol = "sat", decimals = 0, multiplier = 1.0 },
             new { code = "BTC", name = "Bitcoin", symbol = "BTC", decimals = 8, multiplier = 100000000.0 },
-            new { code = "USD", name = "US Dollar", symbol = "$", decimals = 2 },
-            new { code = "EUR", name = "Euro", symbol = "EUR", decimals = 2 },
-            new { code = "ZAR", name = "South African Rand", symbol = "R", decimals = 2 }
+            new { code = "USD", name = "US Dollar", symbol = "$", decimals = 2, multiplier = 100.0 },
+            new { code = "EUR", name = "Euro", symbol = "EUR", decimals = 2, multiplier = 100.0 },
+            new { code = "ZAR", name = "South African Rand", symbol = "R", decimals = 2, multiplier = 100.0 }
         },
         compliance = new
         {

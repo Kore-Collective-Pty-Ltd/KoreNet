@@ -1,0 +1,20 @@
+{
+  "canonical_sha256": "f231e7b6a8476b200e11b58326226a4fa0646b8f8d892ef2a6a665ad648052d9",
+  "evidence": {
+    "armingId": "PNR-GOLIVE-SL-20260618103422",
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "dryRunAttestation": false,
+    "killSwitchArmed": false,
+    "livePreflight": null,
+    "pnrModule": "KoreOps.PNR.Module",
+    "policyVersion": "1.0.0",
+    "preflightPath": "/api/v1/pnr/go-live/status",
+    "quorumAligned": true,
+    "runbookId": "sovereign-liquidity-production-deploy-v1",
+    "source": "evidence-attestation",
+    "state": "Armed",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-18T10:34:22Z"
+  },
+  "lick_signature_hex": "7b199d186f188b08b63438deac6440aacb52e5fa92313bbf5c0655cef2b98157"
+}

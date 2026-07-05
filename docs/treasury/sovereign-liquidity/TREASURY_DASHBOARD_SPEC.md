@@ -1,8 +1,8 @@
-# Sovereign Multi-Chain Liquidity ù Treasury Dashboard Specification
+# Sovereign Multi-Chain Liquidity ? Treasury Dashboard Specification
 
 **Document class:** Monitoring and observability specification (non-executable)  
 **Audience:** Commander, Treasurer, Operator, audit, KoreHQ / OmniView consumers  
-**System:** Vaults VIIùX, pools, bridge, KBTC, Kraken/Bybit mirrors  
+**System:** Vaults VII?X, pools, bridge, KBTC, Kraken/Bybit mirrors  
 
 ---
 
@@ -10,7 +10,7 @@
 
 This specification defines the treasury monitoring dashboard for the sovereign multi-chain liquidity system. It covers key metrics, liquidity states (VISIBLE ? AVAILABLE ? SPENDABLE), and required views for vault, chain, and asset exposure.
 
-The dashboard is **read-only** from a governance perspective; state changes occur only through multisig and policy engines ù never through dashboard controls in production without separate runbook gating.
+The dashboard is **read-only** from a governance perspective; state changes occur only through multisig and policy engines ? never through dashboard controls in production without separate runbook gating.
 
 ---
 
@@ -50,7 +50,7 @@ The dashboard is **read-only** from a governance perspective; state changes occu
                                          ?
                                     SPENDABLE
                                          ?
-         kill-switch ù HOLD ù de-arm ù reconciliation breach
+         kill-switch ? HOLD ? de-arm ? reconciliation breach
                                          ?
                               AVAILABLE or HOLD (policy)
 ```
@@ -62,14 +62,14 @@ The dashboard is **read-only** from a governance perspective; state changes occu
 | Color coding | VIS = neutral; AVL = caution; SPD = positive only when all gates green |
 | HOLD overlay | Red banner when any subsystem HOLD active |
 | Per-asset state | Asset may be SPD globally but HOLD on specific pool (show both) |
-| SPENDABLE badge | Shown only when APPROVAL_PLAYBOOK ù9.2 conditions all true |
+| SPENDABLE badge | Shown only when APPROVAL_PLAYBOOK ?9.2 conditions all true |
 | Stale data | Data older than SLA ? downgrade display to VIS with stale flag |
 
 ### 3.4 SPENDABLE gate indicators (dashboard panel)
 
 | Indicator | Source | Required for SPD badge |
 | --- | --- | --- |
-| Phases AùE complete | `/evidence/signatures/` | Yes |
+| Phases A?E complete | `/evidence/signatures/` | Yes |
 | PNR `state = Armed` | PNR preflight | Yes |
 | `killSwitchArmed = false` | PNR preflight | Yes |
 | Reconciliation MATCH | deployed-vs-reserved | Yes |
@@ -114,7 +114,9 @@ The dashboard is **read-only** from a governance perspective; state changes occu
 | Swap success rate (`M-SSR`) | Excludes user rejections before submission; includes risk-gate rejects |
 | Slippage range (`M-SLP-*`) | Realized vs quote at execution time |
 
-### 4.4 Alert thresholds (defaults ù placeholders)
+### 4.4 Alert thresholds (defaults ? placeholders)
+
+Threshold values align to [DELEGATED_AUTHORITY_ALIGNMENT.md](DELEGATED_AUTHORITY_ALIGNMENT.md).
 
 | Metric | Warning | Critical |
 | --- | --- | --- |
@@ -260,7 +262,7 @@ Per `POOL-*`:
 | Pool snapshot | JSON per pool | Depth, ownership, reconciliation |
 | Bridge register | JSON | In-flight + completed 24h |
 | Vault reconciliation | JSON | deployed-vs-reserved |
-| Manifest hook | Link to `/evidence/audit_hashes/` | ù |
+| Manifest hook | Link to `/evidence/audit_hashes/` | ? |
 
 Exports include `correlationId`, `snapshotTime`, and SHA-256 of payload.
 
@@ -268,7 +270,7 @@ Exports include `correlationId`, `snapshotTime`, and SHA-256 of payload.
 
 | Widget | Content |
 | --- | --- |
-| Phase completion | AùE checkpoint matrix |
+| Phase completion | A?E checkpoint matrix |
 | Pending sign-offs | Open checkpoints |
 | Multisig roster | Role assignments (no keys) |
 | Policy version | Current `policyVersion` |
@@ -282,7 +284,7 @@ Exports include `correlationId`, `snapshotTime`, and SHA-256 of payload.
 | Source | Data |
 | --- | --- |
 | On-chain indexers | Pool reserves, escrow, KBTC supply |
-| Vault attestation service | Vault VIIùIX balances |
+| Vault attestation service | Vault VII?IX balances |
 | Bridge coordinator | In-flight register, op states |
 | KoreOracle (read-only) | Prices, staleness |
 | Exchange poll service | Kraken / Bybit balances |
@@ -326,6 +328,7 @@ Exports include `correlationId`, `snapshotTime`, and SHA-256 of payload.
 | Sentinel | Alert threshold configuration |
 | The Scribe | V-AUDIT scheduled exports |
 | APPROVAL_PLAYBOOK | E2 dashboard attestation checkpoint |
+| DELEGATED_AUTHORITY_ALIGNMENT | Alert threshold source (`SLIPPAGE_*_BPS`, withdrawal tiers) |
 
 ---
 

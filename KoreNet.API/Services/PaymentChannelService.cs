@@ -59,38 +59,18 @@ namespace KoreNet.API.Services
                 };
             }
 
-            var atomicSwap = await ProcessQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
-            {
-                SourceAsset = "SWIFT_USD",
-                TargetAsset = "ERC7689_TOKEN",
-                Amount = request.Amount,
-                SourceReference = request.SwiftReference,
-                TargetContract = request.Erc7689ContractAddress
-            });
-
-            var tokenGeneration = await GenerateErc7689TokenAsync(request);
-            var processingTime = (DateTime.UtcNow - startTime).TotalSeconds;
-
-            await _auditTrail.LogAsync("SwiftToErc7689Completed", new
-            {
-                channelId,
-                status = "COMPLETED",
-                processingTime,
-                tokenAddress = tokenGeneration.TokenAddress,
-                finalityTime = 0.4,
-                settlementTime = "0.4s"
-            });
-
+            // FAIL-CLOSED: no real on-chain settlement connector is wired. Do not fabricate a
+            // COMPLETED result with a locally generated token address / swap proof.
+            _logger.LogError(
+                "SWIFT→ERC7689 channel {ChannelId} is not wired to a real settlement connector; refusing to fabricate completion (fail-closed)",
+                channelId);
             return new PaymentChannelResult
             {
                 ChannelId = channelId,
-                Status = "COMPLETED",
+                Status = "NOT_CONFIGURED",
                 SourceReference = request.SwiftReference,
-                TargetReference = tokenGeneration.TokenAddress,
-                ProcessingTime = processingTime,
-                FinalityTime = 0.4,
-                SettlementTime = "0.4s",
-                AtomicSwapProof = atomicSwap.SwapProof,
+                Error = "SWIFT→ERC7689 settlement connector is not configured; no external settlement was confirmed.",
+                ProcessingTime = (DateTime.UtcNow - startTime).TotalSeconds,
                 ChannelType = "SWIFT→ERC7689"
             };
         }
@@ -121,38 +101,18 @@ namespace KoreNet.API.Services
                 };
             }
 
-            var atomicSwap = await ProcessQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
-            {
-                SourceAsset = "USDC",
-                TargetAsset = "FEDNOW_USD",
-                Amount = request.UsdcAmount,
-                SourceReference = request.UsdcContractAddress,
-                TargetContract = request.FedNowAccount
-            });
-
-            var fedNowCredit = await ProcessFedNowCreditAsync(request);
-            var processingTime = (DateTime.UtcNow - startTime).TotalSeconds;
-
-            await _auditTrail.LogAsync("UsdcToFedNowCompleted", new
-            {
-                channelId,
-                status = "COMPLETED",
-                processingTime,
-                fedNowReference = fedNowCredit.Reference,
-                finalityTime = 0.4,
-                settlementTime = "0.4s"
-            });
-
+            // FAIL-CLOSED: no real FedNow off-ramp connector is wired. Do not fabricate a
+            // COMPLETED result with a locally generated FedNow reference / swap proof.
+            _logger.LogError(
+                "USDC→FedNow channel {ChannelId} is not wired to a real FedNow connector; refusing to fabricate completion (fail-closed)",
+                channelId);
             return new PaymentChannelResult
             {
                 ChannelId = channelId,
-                Status = "COMPLETED",
+                Status = "NOT_CONFIGURED",
                 SourceReference = request.UsdcContractAddress,
-                TargetReference = fedNowCredit.Reference,
-                ProcessingTime = processingTime,
-                FinalityTime = 0.4,
-                SettlementTime = "0.4s",
-                AtomicSwapProof = atomicSwap.SwapProof,
+                Error = "USDC→FedNow settlement connector is not configured; no external settlement was confirmed.",
+                ProcessingTime = (DateTime.UtcNow - startTime).TotalSeconds,
                 ChannelType = "USDC→FedNow"
             };
         }
@@ -183,38 +143,18 @@ namespace KoreNet.API.Services
                 };
             }
 
-            var atomicSwap = await ProcessQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
-            {
-                SourceAsset = "VISA_USD",
-                TargetAsset = "SKR-X",
-                Amount = request.Amount,
-                SourceReference = request.VisaTransactionId,
-                TargetContract = request.SkrXWalletAddress
-            });
-
-            var skrXMinting = await MintSkrXTokensAsync(request);
-            var processingTime = (DateTime.UtcNow - startTime).TotalSeconds;
-
-            await _auditTrail.LogAsync("VisaToSkrXCompleted", new
-            {
-                channelId,
-                status = "COMPLETED",
-                processingTime,
-                skrXTokens = skrXMinting.TokenAmount,
-                finalityTime = 0.3,
-                settlementTime = "0.3s"
-            });
-
+            // FAIL-CLOSED: no real SKR-X minting connector is wired. Do not fabricate a
+            // COMPLETED result with a locally generated transaction hash / swap proof.
+            _logger.LogError(
+                "Visa→SKR-X channel {ChannelId} is not wired to a real SKR-X connector; refusing to fabricate completion (fail-closed)",
+                channelId);
             return new PaymentChannelResult
             {
                 ChannelId = channelId,
-                Status = "COMPLETED",
+                Status = "NOT_CONFIGURED",
                 SourceReference = request.VisaTransactionId,
-                TargetReference = skrXMinting.TransactionHash,
-                ProcessingTime = processingTime,
-                FinalityTime = 0.3,
-                SettlementTime = "0.3s",
-                AtomicSwapProof = atomicSwap.SwapProof,
+                Error = "Visa→SKR-X settlement connector is not configured; no external settlement was confirmed.",
+                ProcessingTime = (DateTime.UtcNow - startTime).TotalSeconds,
                 ChannelType = "Visa→SKR-X"
             };
         }
@@ -233,33 +173,19 @@ namespace KoreNet.API.Services
                 swapType = "Quantum Atomic Swap"
             });
 
-            var entanglementProof = await GenerateQuantumEntanglementProofAsync(request);
-            var swapProof = $"QUANTUM_SWAP_{swapId}_{DateTime.UtcNow.Ticks}";
-            var swapHash = await _encryption.GenerateHashAsync($"{request.SourceAsset}:{request.TargetAsset}:{request.Amount}:{swapProof}");
-
-            var processingTime = (DateTime.UtcNow - startTime).TotalSeconds;
-
-            await _auditTrail.LogAsync("QuantumAtomicSwapCompleted", new
-            {
-                swapId,
-                swapProof,
-                swapHash,
-                processingTime,
-                entanglementProof = entanglementProof.ProofId,
-                finalityTime = 0.001
-            });
-
+            // FAIL-CLOSED: no real atomic-swap settlement engine is wired. Do not fabricate a
+            // COMPLETED swap with a locally generated proof/hash.
+            _logger.LogError(
+                "Quantum Atomic Swap {SwapId} is not wired to a real settlement engine; refusing to fabricate completion (fail-closed)",
+                swapId);
             return new PaymentChannelResult
             {
                 ChannelId = swapId,
-                Status = "COMPLETED",
+                Status = "NOT_CONFIGURED",
                 SourceReference = request.SourceReference,
                 TargetReference = request.TargetContract,
-                ProcessingTime = processingTime,
-                FinalityTime = 0.001,
-                SettlementTime = "0.001s",
-                AtomicSwapProof = swapProof,
-                QuantumEntanglementProof = entanglementProof.ProofId,
+                Error = "Quantum Atomic Swap engine is not configured; no external settlement was confirmed.",
+                ProcessingTime = (DateTime.UtcNow - startTime).TotalSeconds,
                 ChannelType = "Quantum Atomic Swap"
             };
         }
@@ -315,14 +241,26 @@ namespace KoreNet.API.Services
 
         private async Task<PaymentChannelValidationResult> ValidateSwiftMessageAsync(string swiftMessage)
         {
-            _logger.LogInformation("Validating SWIFT message");
-            return new PaymentChannelValidationResult { IsValid = true };
+            // FAIL-CLOSED: no real SWIFT message validator is wired; never return IsValid=true blindly.
+            _logger.LogError("SWIFT message validation is not wired to a real validator; failing closed");
+            await Task.CompletedTask;
+            return new PaymentChannelValidationResult
+            {
+                IsValid = false,
+                Error = "SWIFT message validation service is not configured; cannot validate (fail-closed)."
+            };
         }
 
         private async Task<PaymentChannelValidationResult> ValidateUsdcContractAsync(UsdcToFedNowRequest request)
         {
-            _logger.LogInformation("Validating USDC contract for {Amount}", request.UsdcAmount);
-            return new PaymentChannelValidationResult { IsValid = true };
+            // FAIL-CLOSED: no real on-chain USDC contract validator is wired.
+            _logger.LogError("USDC contract validation is not wired to a real validator; failing closed");
+            await Task.CompletedTask;
+            return new PaymentChannelValidationResult
+            {
+                IsValid = false,
+                Error = "USDC contract validation service is not configured; cannot validate (fail-closed)."
+            };
         }
 
         private async Task<TokenGenerationResult> GenerateErc7689TokenAsync(SwiftToErc7689Request request)
@@ -368,8 +306,14 @@ namespace KoreNet.API.Services
 
         private async Task<PaymentChannelValidationResult> ValidateVisaCardAsync(VisaToSkrXRequest request)
         {
-            _logger.LogInformation("Validating Visa card");
-            return new PaymentChannelValidationResult { IsValid = true };
+            // FAIL-CLOSED: no real Visa card/auth validator is wired.
+            _logger.LogError("Visa card validation is not wired to a real validator; failing closed");
+            await Task.CompletedTask;
+            return new PaymentChannelValidationResult
+            {
+                IsValid = false,
+                Error = "Visa card validation service is not configured; cannot validate (fail-closed)."
+            };
         }
 
         private async Task<QuantumEntanglementProof> GenerateQuantumEntanglementProofAsync(QuantumAtomicSwapRequest request)

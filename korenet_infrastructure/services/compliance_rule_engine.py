@@ -3,6 +3,7 @@ Compliance Rule Engine - Round 17 Feature 8.
 Configurable compliance rules with auto-evaluation.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

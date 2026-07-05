@@ -303,12 +303,12 @@ namespace KoreNet.API.Onboarding.Engine
                     break;
                 case OnboardingEntityType.COUNTRY:
                 case OnboardingEntityType.KINGDOM:
-                    domains.Add($"{entitySlug}.korenation.cloud");
-                    domains.Add($"admin.{entitySlug}.korenation.cloud");
+                    domains.Add($"{entitySlug}.korenet.cloud");
+                    domains.Add($"admin.{entitySlug}.korenet.cloud");
                     break;
                 case OnboardingEntityType.ENTITY:
-                    domains.Add($"{entitySlug}.kore.cloud");
-                    domains.Add($"admin.{entitySlug}.kore.cloud");
+                    domains.Add($"{entitySlug}.korenet.cloud");
+                    domains.Add($"admin.{entitySlug}.korenet.cloud");
                     break;
             }
 
@@ -397,8 +397,8 @@ namespace KoreNet.API.Onboarding.Engine
             {
                 OnboardingEntityType.BANK => "@korenet.vip",
                 OnboardingEntityType.PARTNER => "@partners.korenet.cloud",
-                OnboardingEntityType.COUNTRY or OnboardingEntityType.KINGDOM => "@korenation.cloud",
-                OnboardingEntityType.ENTITY => "@kore.cloud",
+                OnboardingEntityType.COUNTRY or OnboardingEntityType.KINGDOM => "@korenet.cloud",
+                OnboardingEntityType.ENTITY => "@korenet.cloud",
                 _ => "@korenet.cloud"
             };
 

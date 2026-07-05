@@ -119,7 +119,7 @@ The KoreNet AutoHeal Rollout has been successfully deployed to production. This 
    - Refreshes system CA certificates
 
 2. **Root CA Management**
-   - Downloads KoreNet Root CA from `https://korenet.global/ca/korenet-root-ca.pem`
+   - Downloads KoreNet Root CA from `https://korenet.cloud/ca/korenet-root-ca.pem`
    - Installs to `/usr/local/share/ca-certificates/`
    - Validates integrity before deployment
    - Re-downloads if corruption detected

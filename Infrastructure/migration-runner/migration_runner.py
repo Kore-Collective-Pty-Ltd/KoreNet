@@ -67,7 +67,9 @@ except ImportError:
     TEAMS_AVAILABLE = False
     logging.warning("requests not available, Teams notifications disabled")
 
-POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING")
+POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING") or os.getenv(
+    "POSTGRES_CONNECTION_STRING"
+)
 SCRIPTS_DIR = os.getenv("SCRIPTS_DIR", "/app/korenet")
 TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 # Azure Service Bus configuration (replaces RabbitMQ)
@@ -87,7 +89,7 @@ HEALTH_PORT = int(os.getenv("HEALTH_PORT", "8080"))
 ENABLE_ROLLBACK = os.getenv("ENABLE_ROLLBACK", "true").lower() == "true"
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
 ENABLE_EF_MIGRATIONS = os.getenv("ENABLE_EF_MIGRATIONS", "true").lower() == "true"
-EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME").strip()
+EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
 EF_MIGRATION_ID = "efcore-all-contexts"
 EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 
@@ -781,6 +783,15 @@ def main():
     monitoring = MonitoringService()
     monitoring.start_metrics_server()
     monitoring.start_health_server()
+
+    if not POSTGRES_CONNECTION_STRING:
+        logger.error(
+            "DATABASE_CONNECTION_STRING/POSTGRES_CONNECTION_STRING is not configured; "
+            "migration execution is disabled and the runner will remain in degraded idle mode"
+        )
+        monitoring.mark_ready()
+        while True:
+            time.sleep(300)
 
     message_bus = MessageBusIntegration()
     teams = TeamsNotifier(TEAMS_WEBHOOK_URL)

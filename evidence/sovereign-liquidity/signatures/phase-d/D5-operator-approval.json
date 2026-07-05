@@ -1,15 +1,24 @@
 {
-  "status": "PENDING",
-  "notes": "Template — sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Operator)",
   "artifactRef": "observer-attestation-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "62bbf113161a57a972b88b57f5a14e0d60d29c492118e324da25597f42908333",
+  "signerId": "ml2026",
   "checkpointId": "D5",
   "role": "Operator",
-  "signerName": null,
+  "signerName": "Millicent E Bozeman",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-D5-ml2026",
   "phase": "phase-d",
-  "timestamp": null,
-  "correlationId": null
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Commander",
+      "Operator"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }

@@ -1,0 +1,52 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    korenet.cloud/zero-trust: enabled
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/enable-http2":"true","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"creationTimestamp":"2026-04-15T11:59:04Z","generation":3,"name":"inspectorgadget","namespace":"default","resourceVersion":"654003844","uid":"3e34cab2-42dc-4407-a078-a0a31e3c764f"},"spec":{"ingressClassName":"nginx","rules":[{"host":"gadget.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"inspectorgadget","port":{"number":80}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["gadget.korenet.cloud"],"secretName":"korenet-api-wildcard-tls"}]},"status":{"loadBalancer":{"ingress":[{"ip":"172.191.98.135"}]}}}
+    nginx.ingress.kubernetes.io/app-root: /swagger/index.html
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
+    nginx.ingress.kubernetes.io/auth-snippet: |-
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  creationTimestamp: "2026-04-15T11:59:04Z"
+  generation: 7
+  name: inspectorgadget
+  namespace: default
+  resourceVersion: "833824367"
+  uid: 3e34cab2-42dc-4407-a078-a0a31e3c764f
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: gadget.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: inspectorgadget
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - gadget.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135

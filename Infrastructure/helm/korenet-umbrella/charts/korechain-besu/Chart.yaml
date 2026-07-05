@@ -11,7 +11,11 @@ description: |
   ingress via rpc.korenet.cloud.
 type: application
 version: 7.7.7
-appVersion: "7.7.7"
+# appVersion tracks the upstream Hyperledger Besu image version that is
+# actually deployed (25.5.0). It is rendered into the immutable
+# volumeClaimTemplates label app.kubernetes.io/version, so it must match the
+# live StatefulSet or ArgoCD apply fails with a forbidden immutable update.
+appVersion: "25.5.0"
 keywords:
   - blockchain
   - ethereum

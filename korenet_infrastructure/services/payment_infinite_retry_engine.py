@@ -5,6 +5,7 @@ ALL resend operations MUST use LICK Infinity tier funding.
 No retry or resend is dispatched without lick_variant="infinity" and infinity_funded=True.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import logging
 import math
@@ -141,7 +142,7 @@ class PaymentInfiniteRetryEngine:
 
     def __init__(self) -> None:
         self._records:    Dict[str, InfinityRetryRecord] = {}
-        self._items:      Dict[str, PaymentInfiniteRetryEngineItem] = {}
+        self._items = ScaffoldPersistedDict('payment_infinite_retry_engine', InfinityRetryRecord, id_field='item_id')
         self._cb_failures: int = 0          # consecutive dispatch failures
         self._cb_open:     bool = False
         self._cb_opened_at: Optional[str] = None

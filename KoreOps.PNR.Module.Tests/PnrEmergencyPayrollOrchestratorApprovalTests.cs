@@ -59,7 +59,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         var second = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Bryan Maiden CEO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Bryan Maiden"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
         }, CancellationToken.None);
 
         Assert.False(second.Halted);
@@ -176,7 +176,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         var approved = await orchestrator.RecordApprovalAsync(init.TicketId!, new EmergencyPayrollApproveRequest
         {
             ApprovedBy = "Bryan Maiden CEO",
-            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - written approval by Bryan Maiden"
+            ApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
         }, CancellationToken.None);
         var sent = await orchestrator.SendMt199Async(approved.TicketId!, CancellationToken.None);
         return sent.Release!;

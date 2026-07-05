@@ -3,6 +3,7 @@ Payment Retry Strategy - Round 15 Feature 3.
 Configurable retry strategies with backoff and rail failover.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

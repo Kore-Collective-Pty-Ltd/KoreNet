@@ -1,6 +1,7 @@
 """In-memory store for bank onboarding compatibility routes (FastAPI / .NET parity)."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import threading
 import uuid

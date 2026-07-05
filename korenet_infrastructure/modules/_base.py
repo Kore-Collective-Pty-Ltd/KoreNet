@@ -23,6 +23,7 @@ import hmac
 import json
 import logging
 import os
+import tempfile
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field, is_dataclass
 from datetime import datetime, timezone
@@ -135,14 +136,23 @@ class BaseModuleOrchestrator(ABC):
                 f"{self.MODULE_NAME}: IS_REAL_IMPLEMENTATION=False; refusing "
                 "to run genesis (fail-closed)."
             )
-        self.output_dir = Path(
+        _candidate = Path(
             output_dir
             or os.environ.get(
                 "KORENET_MODULE_EVIDENCE_DIR",
                 "/home/ubuntu/repos/KoreNet/deployments/modules",
             )
         )
-        self.output_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            _candidate.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            # The dev default (/home/ubuntu/...) is not creatable under a
+            # non-root container uid; fall back to a writable temp dir so
+            # instantiation at API boot does not crash. Production sets
+            # KORENET_MODULE_EVIDENCE_DIR to a mounted volume.
+            _candidate = Path(tempfile.gettempdir()) / "korenet_module_evidence"
+            _candidate.mkdir(parents=True, exist_ok=True)
+        self.output_dir = _candidate
         self.network = network
 
     # ── hooks ──────────────────────────────────────────────────────────────

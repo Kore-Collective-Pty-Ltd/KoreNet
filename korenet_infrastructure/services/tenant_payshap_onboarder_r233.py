@@ -1,5 +1,6 @@
 """TenantPayShapOnboarderR233 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class TenantPayShapOnboarderR233Item:
 class TenantPayShapOnboarderR233:
     """Onboards participants to PayShap with certification"""
     def __init__(self) -> None:
-        self._items: Dict[str, TenantPayShapOnboarderR233Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_payshap_onboarder_r233', TenantPayShapOnboarderR233Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> TenantPayShapOnboarderR233Item:

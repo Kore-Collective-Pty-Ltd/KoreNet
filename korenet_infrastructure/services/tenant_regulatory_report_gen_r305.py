@@ -1,5 +1,6 @@
 """RegulatoryReportGeneratorR305 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class RegulatoryReportGeneratorR305:
     """Automated regulatory report generation for SARB BA returns and PASA submissions"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, RegulatoryReportGeneratorR305Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_regulatory_report_gen_r305', RegulatoryReportGeneratorR305Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

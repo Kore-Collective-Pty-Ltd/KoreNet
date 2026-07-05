@@ -12,7 +12,7 @@ public interface IAuditService
     Task<bool> UpdateAuditPolicyAsync(AuditPolicy policy);
     Task<DataAccessReport> GetDataAccessReportAsync(string userId, DateTime from, DateTime to);
     Task<IEnumerable<SecurityEvent>> GetSecurityEventsAsync(DateTime from, DateTime to);
-    Task<bool> ExportAuditLogsAsync(ExportRequest request);
+    Task<bool> ExportAuditLogsAsync(AuditExportRequest request);
     Task<AuditStatistics> GetAuditStatisticsAsync(DateTime from, DateTime to);
     Task<IEnumerable<AnomalyDetection>> DetectAnomaliesAsync(DateTime from, DateTime to);
     Task<RetentionReport> GetRetentionReportAsync();
@@ -39,10 +39,10 @@ public record ComplianceAuditReport(
     DateTime FromDate, DateTime ToDate,
     int TotalEvents, int SecurityEvents, int DataAccessEvents,
     int ConfigurationChanges, int FailedAttempts,
-    IEnumerable<ComplianceViolation> Violations,
+    IEnumerable<AuditComplianceViolation> Violations,
     Dictionary<string, int> EventsByCategory);
 
-public record ComplianceViolation(
+public record AuditComplianceViolation(
     string ViolationId, DateTime Timestamp, string Type,
     string Description, string Severity, string UserId,
     string RecommendedAction);
@@ -70,7 +70,7 @@ public record SecurityEvent(
     string Description, string UserId, string IpAddress,
     string Severity, bool RequiresAction);
 
-public record ExportRequest(
+public record AuditExportRequest(
     DateTime From, DateTime To, string Format,
     string[] EntityTypes, string? UserId);
 

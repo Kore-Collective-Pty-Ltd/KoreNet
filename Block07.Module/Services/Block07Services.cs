@@ -1,5 +1,8 @@
+using Block07.Module.Data;
 using Block07.Module.Models;
-using System.Collections.Concurrent;
+using Common.Fabric.Clients;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -21,11 +24,20 @@ public interface IBlock07AuditService
 public sealed class ExtinguishmentLedgerService : IExtinguishmentLedgerService
 {
     private readonly ILogger<ExtinguishmentLedgerService> _logger;
-    private readonly ConcurrentDictionary<string, ExtinguishmentRecord> _ledger = new();
+    private readonly IDbContextFactory<Block07DbContext> _dbFactory;
+    private readonly IFabricClient _fabricClient;
 
-    public ExtinguishmentLedgerService(ILogger<ExtinguishmentLedgerService> logger) => _logger = logger;
+    public ExtinguishmentLedgerService(
+        ILogger<ExtinguishmentLedgerService> logger,
+        IDbContextFactory<Block07DbContext> dbFactory,
+        IFabricClient fabricClient)
+    {
+        _logger = logger;
+        _dbFactory = dbFactory;
+        _fabricClient = fabricClient;
+    }
 
-    public Task<ExtinguishmentRecord> ExtinguishAsync(ExtinguishmentRequest request, CancellationToken ct)
+    public async Task<ExtinguishmentRecord> ExtinguishAsync(ExtinguishmentRequest request, CancellationToken ct)
     {
         var correlationId = Guid.NewGuid().ToString("N");
         var recordId = $"BLK07-{DateTimeOffset.UtcNow:yyyyMMddHHmmssff}-{Guid.NewGuid():N8}".ToUpperInvariant();
@@ -54,23 +66,56 @@ public sealed class ExtinguishmentLedgerService : IExtinguishmentLedgerService
             PostgresRef = postgresRef
         };
 
-        if (!_ledger.TryAdd(recordId, record))
-            throw new InvalidOperationException($"BLOCK07-LEDGER-001: Duplicate recordId collision — {recordId}");
+        await using (var db = await _dbFactory.CreateDbContextAsync(ct))
+        {
+            if (await db.Extinguishments.AnyAsync(r => r.RecordId == recordId, ct))
+                throw new InvalidOperationException($"BLOCK07-LEDGER-001: Duplicate recordId collision — {recordId}");
+            db.Extinguishments.Add(record);
+            await db.SaveChangesAsync(ct);
+        }
+
+        // Anchor the extinguishment audit hash through the Fabric layer (system-of-record
+        // immutability) — the module never reaches into another service directly. Best-effort:
+        // the persisted record above is the durable truth and already carries its own SHA-256
+        // audit hash, so an anchor outage must not roll back a completed extinguishment; it is
+        // logged for later reconciliation.
+        try
+        {
+            var anchor = await _fabricClient.AnchorToBlockchainAsync(recordId, "KORECHAIN", auditHash, "BLOCK07_EXTINGUISHMENT", correlationId, ct);
+            if (!anchor.Success)
+                _logger.LogWarning("block07.extinguishment.anchor.failed correlationId={CorrelationId} recordId={RecordId} reason={Reason}", correlationId, recordId, anchor.ErrorMessage);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "block07.extinguishment.anchor.error correlationId={CorrelationId} recordId={RecordId}", correlationId, recordId);
+        }
 
         _logger.LogInformation("block07.extinguishment.recorded correlationId={CorrelationId} recordId={RecordId} obligationId={ObligationId} amount={Amount} currency={Currency} method={Method} auditHash={AuditHash} timestamp={Timestamp}",
             correlationId, recordId, request.ObligationId, request.AmountToExtinguish, request.Currency, request.ExtinguishmentMethod, auditHash, DateTimeOffset.UtcNow);
 
-        return Task.FromResult(record);
+        return record;
     }
 
-    public Task<ExtinguishmentRecord?> GetRecordAsync(string recordId, CancellationToken ct) =>
-        Task.FromResult(_ledger.TryGetValue(recordId, out var r) ? r : null);
+    public async Task<ExtinguishmentRecord?> GetRecordAsync(string recordId, CancellationToken ct)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        return await db.Extinguishments.AsNoTracking().FirstOrDefaultAsync(r => r.RecordId == recordId, ct);
+    }
 
-    public Task<IReadOnlyList<ExtinguishmentRecord>> GetByObligationAsync(string obligationId, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<ExtinguishmentRecord>>(
-            _ledger.Values.Where(r => string.IsNullOrEmpty(obligationId) || r.ObligationId == obligationId).ToList());
+    public async Task<IReadOnlyList<ExtinguishmentRecord>> GetByObligationAsync(string obligationId, CancellationToken ct)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var query = db.Extinguishments.AsNoTracking().AsQueryable();
+        if (!string.IsNullOrEmpty(obligationId))
+            query = query.Where(r => r.ObligationId == obligationId);
+        return await query.ToListAsync(ct);
+    }
 
-    public IReadOnlyList<ExtinguishmentRecord> GetAll() => _ledger.Values.ToList();
+    public IReadOnlyList<ExtinguishmentRecord> GetAll()
+    {
+        using var db = _dbFactory.CreateDbContext();
+        return db.Extinguishments.AsNoTracking().ToList();
+    }
 }
 
 public sealed class Block07AuditService : IBlock07AuditService

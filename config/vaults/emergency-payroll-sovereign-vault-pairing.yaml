@@ -536,8 +536,8 @@ channels:
 execution:
   mode: AUTOMATED
   operatorHandoverRequired: false
-  parallelTier: PARALLEL_30
-  parallelConcurrency: 30
+  parallelTier: PARALLEL_250
+  parallelConcurrency: 250
   parallelFailFast: true
 
 waypoints:

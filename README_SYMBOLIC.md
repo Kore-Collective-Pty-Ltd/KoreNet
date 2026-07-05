@@ -434,8 +434,8 @@ This project is proprietary software developed by Livinci Codex & General Benjii
 ### Contact
 
 For licensing inquiries and support:
-- **Email**: [support@kore-collective.com]
-- **Website**: [https://kore-collective.com]
+- **Email**: [support@korenet.cloud]
+- **Website**: [https://korenet.cloud]
 - **Documentation**: [https://docs.symbolic-system.com]
 
 ---

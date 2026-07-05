@@ -1,0 +1,19 @@
+{
+  "canonical_sha256": "356bc512631edd48713dce03757be14a9aff8edcf547fd51f38626c20f2dec0c",
+  "evidence": {
+    "bridgeActive": true,
+    "bridgeEscrow": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+    "correlationId": "sl-prod-deploy-20260615-0d4f612e",
+    "corridorBudgetRemaining": 4850000.0,
+    "executeMode": true,
+    "koreBtcBridge": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81",
+    "lockMintBridge": "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e",
+    "note": "Live bridge arm requires execute=true",
+    "phase": "phase6-bridge-arm",
+    "policyVersion": "1.0.0",
+    "runbookId": "sovereign-liquidity-production-deploy-v1",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T02:54:41Z"
+  },
+  "lick_signature_hex": "b12eee20d1c9360baf4b94ca9553285066f5f8012399f9f1a68c5a4cf0669ff5"
+}

@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: ING Bank N.V.
+# Subdomain: ing.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: ing
+  name: "ING Bank N.V."
+  type: "Commercial Bank"
+  subdomain: ing.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        INGBNL2A
+  branch_code:       "000001"
+  jurisdiction:      GLOBAL
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: EUR
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://ing.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "in_6442b957f8281e2d41c108f9963c304b"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://ing.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/ing-client.crt
+  client_key:         certificates/ing-client.key
+  client_bundle_pem:  certificates/ing-client.pem
+  client_bundle_pfx:  certificates/ing-client.pfx
+  client_fullchain:   certificates/ing-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "18:2E:7A:C3:65:08:B6:7A:FB:5F:13:00:FA:C2:8F:97:81:E1:4B:3D:25:40:B1:38:8B:B7:45:99:CE:AC:DF:FC"
+  sha1_fingerprint:   "0A:8B:18:1B:F4:CB:69:2A:34:D6:5E:25:8E:23:48:63:97:80:3D:02"
+  subject_dn:         "US, ST = New York, L = New York, O = KoreNet Rails, OU = ING Bank N.V., CN = ing.korenet.cloud, emailAddress = ops@ing.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: ING_JWT_SECRET
+  bearer_token_env: ING_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

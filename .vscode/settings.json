@@ -83,6 +83,6 @@
     "http.systemCertificates": true,
     "http.proxyStrictSSL": true,
     "terminal.integrated.env.windows": {
-        "NODE_EXTRA_CA_CERTS": "c:\\Code\\KoreNetFinal\\KoreNet\\.certs\\superadmin-quantum-mtls\\korenet-superadmin-quantum-root-ca.pem"
+        "NODE_EXTRA_CA_CERTS": "c:\\Code\\KoreNetFinal\\KoreNet\\.certs\\godaddy\\korenet-cloud-godaddy-fullchain.pem"
     }
 }

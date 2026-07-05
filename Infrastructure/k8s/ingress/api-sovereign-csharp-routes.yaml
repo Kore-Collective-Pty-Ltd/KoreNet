@@ -31,6 +31,34 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
+          - path: /api/v1/sovereign
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/approvals
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/admin
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/posting
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
           - path: /api/v1/visibility
             pathType: Prefix
             backend:
@@ -87,8 +115,16 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
-          - path: /api/v1/vault
+          # Trailing slash avoids stealing /api/v1/vault-ecosystem (Prefix /api/v1/vault matches that path).
+          - path: /api/v1/vault/
             pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/vault
+            pathType: Exact
             backend:
               service:
                 name: korenet-korenet-api
@@ -158,6 +194,93 @@ spec:
                 port:
                   number: 8080
           - path: /api/v1/zero-trust
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          # C# MVC controllers (capital-letter, no /api/v1 prefix) that otherwise
+          # fall through to the korenet-fastapi /api/v1 catch-all and 404. These
+          # are the .NET endpoints exercised by run_sovereign_stack_global_activations.
+          - path: /api/Unify
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/cards
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/CreditLineActivation
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/AutoApproval
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/KoreNetTools
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/Onboarding
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/identity
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/UniversalLiquidityLedger
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/BankBridge
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/Vault
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/Payment
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/LiquidityCard
             pathType: Prefix
             backend:
               service:

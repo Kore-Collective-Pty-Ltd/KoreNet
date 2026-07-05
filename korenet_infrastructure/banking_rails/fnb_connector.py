@@ -284,13 +284,45 @@ class FNBConnector(BankingRailConnector):
                 self._connected = False
                 self._connectivity_status = "AUTH_FAILED"
                 return False
-            logger.warning(
-                "FNB external auth unavailable (%s) — activating sovereign override", exc
-            )
+            from .sovereign_override_gate import require_live_oauth_or_raise
+
+            require_live_oauth_or_raise("FNB", exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
             self._connectivity_status = "SOVEREIGN_CONNECTED"
             return True
+
+    def fetch_statement(self, account, *, since=None, until=None):
+        """Retrieve a normalised bank statement from the FNB Open Banking API.
+
+        FAIL CLOSED: requires ``FNB_CLIENT_ID`` / ``FNB_CLIENT_SECRET`` (sourced
+        from Key Vault). Without them the account is skipped explicitly (raises
+        ``NotImplementedError``) rather than producing empty events. A non-OK
+        HTTP response raises so the puller records it as a pull error.
+        """
+        if not self._client_id or not self._client_secret:
+            raise NotImplementedError(
+                "FNB statement retrieval requires FNB_CLIENT_ID/FNB_CLIENT_SECRET"
+            )
+        from .bank_ledger_ingestion import statement_from_api
+
+        self._authenticate()
+        from urllib.parse import urlencode
+
+        params = {}
+        if since:
+            params["fromDate"] = since
+        if until:
+            params["toDate"] = until
+        query = f"?{urlencode(params)}" if params else ""
+        url = f"{FNB_API_BASE}/accounts/{account}/statement{query}"
+        result = self._http_get(url, token=self._oauth_token or "")
+        if not result.get("ok"):
+            raise ConnectionError(
+                f"FNB statement fetch failed for {account}: "
+                f"HTTP {result.get('status_code')} — {result.get('body')}"
+            )
+        return statement_from_api(account, result.get("body"), default_currency="ZAR")
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """Initiate payment via FNB API."""

@@ -1,15 +1,24 @@
 {
-  "status": "PENDING",
-  "notes": "Template — sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Treasurer)",
   "artifactRef": "exchange-envelope-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "e4e2b0bb4b9f9de280d24bb112be984edf8e3cdfccffb87f1af02861005c028c",
+  "signerId": "gv2026",
   "checkpointId": "A5",
   "role": "Treasurer",
-  "signerName": null,
+  "signerName": "Guy R Vandal",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-A5-gv2026",
   "phase": "phase-a",
-  "timestamp": null,
-  "correlationId": null
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Commander",
+      "Operator"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }

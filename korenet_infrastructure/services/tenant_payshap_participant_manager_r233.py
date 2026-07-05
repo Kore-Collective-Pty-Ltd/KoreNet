@@ -1,5 +1,6 @@
 """TenantPayShapParticipantManagerR233 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class TenantPayShapParticipantManagerR233Item:
 class TenantPayShapParticipantManagerR233:
     """Manages PayShap participant registrations and status"""
     def __init__(self) -> None:
-        self._items: Dict[str, TenantPayShapParticipantManagerR233Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_payshap_participant_manager_r233', TenantPayShapParticipantManagerR233Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> TenantPayShapParticipantManagerR233Item:

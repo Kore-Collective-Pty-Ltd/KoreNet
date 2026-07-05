@@ -1,5 +1,6 @@
 """InstantSettlementEngineR303 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class InstantSettlementEngineR303:
     """Real-time T+0 settlement engine for instant payment finality across all SA bank corridors"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, InstantSettlementEngineR303Item] = {}
+        self._items = ScaffoldPersistedDict('payment_instant_settlement_engine_r303', InstantSettlementEngineR303Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

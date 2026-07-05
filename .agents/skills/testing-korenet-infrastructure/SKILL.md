@@ -146,5 +146,123 @@ When accessing the transaction dict from `result['transaction']`, use:
 - Branch code validation is strict per bank connector (Capitec: [REDACTED SECRET], Standard Bank: 051001)
 - The `receiver_bic` field (not `beneficiary_bic`) is used in the PaymentRequest model
 
+## Testing Governance Engines (e.g. GlobalChangeGovernanceEngine)
+
+Governance engines under `korenet_infrastructure/governance/` are standalone Python classes that can be tested directly without spinning up the FastAPI server. This is the preferred testing approach since `app.py` might have merge conflicts or other issues that prevent `uvicorn` from starting.
+
+### Direct import testing pattern
+```python
+from korenet_infrastructure.governance.global_change_governance import (
+    GlobalChangeGovernanceEngine,
+    GOVERNANCE_AUTHORITY,
+    ORCHESTRATOR_LISTEN_EVENTS,
+    EVENTBUS_TOPICS,
+    SAFEGUARDS,
+    VERSION,
+)
+
+engine = GlobalChangeGovernanceEngine()
+status = engine.get_status()  # Verify all layers configured
+```
+
+### Key methods to exercise
+- `evaluate(change_dict)` — policy gate; returns `APPROVAL_REQUIRED` or `WITHIN_SCOPE`
+- `route_event(event_name, payload)` — orchestrator routing; recognized events → `APPROVAL_REQUIRED`, unrecognized → `PASS_THROUGH`
+- `record_decision(request_id, decision, decided_by=None)` — approval/rejection; `YES` → `APPROVED`, `NO` → `REJECTED`, other → `INVALID_DECISION`
+- `get_pending()` / `get_audit_trail()` / `get_dashboard()` — state inspection
+
+### Expected warnings (not failures)
+- `[WARNING] azure-servicebus SDK not found` — EventBus fail-gate active (no Azure SDK in test env). Engine continues with graceful degradation.
+- `[TEAMS] No TEAMS_WEBHOOK_URL configured` — Teams Adaptive Card not delivered. Engine skips notification without error.
+- These are correct behavior per the fail-gate pattern in AGENTS.md.
+
+### Test lifecycle order
+1. Init verification (constants, counters at zero)
+2. Submit unapproved change → verify `APPROVAL_REQUIRED`, pending state
+3. Approve → verify `APPROVED`, moved to approved list, audit trail populated
+4. Submit another → Reject → verify `REJECTED`, moved to rejected list
+5. Submit within-scope change → verify `WITHIN_SCOPE`, no pending created
+6. Route recognized/unrecognized events → verify correct status
+7. Edge cases: invalid decision (`MAYBE`), non-existent request ID
+8. Dashboard structure: orchestrator flow, eventbus enforce config, statistics
+
+### Common pitfalls
+- The `record_decision` method defaults `decided_by` to the governance authority when not specified — don't assume it will be empty.
+- Request IDs use `GCG-{12_hex_uppercase}` format — assert prefix, not exact value.
+- Engine state is cumulative within a single instance — clean up pending requests between routing tests to keep counts predictable.
+- If `app.py` has merge conflicts (check line ~2430), test the engine directly rather than via HTTP endpoints. The API endpoints are thin pass-through wrappers.
+
+### Testing TeamsApprovalFullIntegration (Central Approval Queue)
+
+The `teams_approval_integration.py` module contains two approval paths:
+- **BryanApprovalSystem** (section 3): action_id + Adaptive Card buttons
+- **CentralApprovalQueue** (section 3b): traceId + text commands ("YES TRACE-123")
+
+#### Direct import testing pattern
+```python
+from korenet_infrastructure.governance.teams_approval_integration import (
+    CentralApprovalQueue, parse_bryan_command, process_bryan_reply,
+    TeamsApprovalFullIntegration, BRYAN_EMAIL, EXECUTION_ROUTES,
+)
+
+# Standalone queue testing
+q = CentralApprovalQueue()
+rec = q.create_approval_record(trace_id="TRACE-001", system="NCD", action="reissue")
+assert rec.status == "PENDING"
+result = q.resolve(trace_id="TRACE-001", decision="YES", approver_email="bryan@korenet.cloud")
+assert result["status"] == "ROUTED" and result["flow"] == "run_ncd_reissue_flow"
+
+# Full integration testing
+tafi = TeamsApprovalFullIntegration()
+tafi.queue_approval(trace_id="T-1", system="TRADE", action="recovery")
+result = tafi.receive_bryan_text_reply("YES T-1", "bryan@korenet.cloud")
+assert result["status"] == "ROUTED"
+```
+
+#### Key methods to exercise
+- `CentralApprovalQueue.create_approval_record(trace_id, system, action, ...)` — queues approval
+- `CentralApprovalQueue.resolve(trace_id, decision, approver_email)` — governance-locked resolve
+- `CentralApprovalQueue.get_pending_approvals()` — returns PENDING records
+- `parse_bryan_command("YES TRACE-123")` — parses text commands, returns dict or None
+- `process_bryan_reply(message, approver_email, queue)` — end-to-end text reply handler
+- `TeamsApprovalFullIntegration.receive_bryan_text_reply(message, email)` — integrated entry point
+- `TeamsApprovalFullIntegration.queue_approval(...)` — enqueue via integration
+- `TeamsApprovalFullIntegration.get_pending_queue_approvals()` — pending visibility
+
+#### Governance lock behavior
+- Only `bryan@korenet.cloud` can resolve approvals
+- Wrong email or empty email → `status=BLOCKED` + critical event to compliance-errors
+- Record remains PENDING after unauthorized attempts (can still be resolved by Bryan later)
+
+#### Execution routing
+Valid systems: NCD, TRADE, KNM1, DIRECTORY, SYSTEM → each maps to a `run_*_flow` name.
+Unknown system → `status=NO_ROUTE`.
+
+#### Edge cases
+- Double resolve → `status=SKIPPED, message="Already processed"`
+- Nonexistent traceId → `status=ERROR, message="Approval not found"`
+- Rejection (NO) → `status=BLOCKED`, record marked REJECTED, no execution routing
+
+#### Expected warnings (not failures)
+- `FAIL-GATE [teams_approval_integration]: event_bus_singleton import failed` — EventBus unavailable (no fastapi/azure SDK). Module degrades gracefully.
+- `FAIL-GATE ... _eb_publish dropped topic=...` — Events not published. This is correct fail-gate behavior.
+
+#### Test lifecycle order
+1. Init CentralApprovalQueue (or TeamsApprovalFullIntegration)
+2. Create approval record → verify PENDING
+3. Attempt unauthorized resolve → verify BLOCKED, record still PENDING
+4. Resolve with Bryan email YES → verify ROUTED + correct flow name
+5. Resolve with NO → verify BLOCKED + REJECTED in audit trail
+6. Test all 5 execution routes + UNKNOWN
+7. Edge cases: duplicate resolve, nonexistent traceId
+8. Integration wiring: get_status (3b_central_queue section), get_audit_trail, get_dashboard
+
+#### Common pitfalls
+- Queue state is cumulative within a single instance — use separate instances per test group
+- `parse_bryan_command` uppercases the input, so trace IDs in results are always uppercase
+- Rejection returns `status=BLOCKED` (not REJECTED) — check audit trail for actual REJECTED status
+
 ## Devin Secrets Needed
 - `KORENET_PG_CONNECTION_STRING` - Only needed for PostgreSQL mode (from Azure Key Vault). SQLite mode works without any secrets.
+- `TEAMS_WEBHOOK_URL` - Only needed to verify Teams Adaptive Card delivery (governance approval flow). Engine works without it (graceful skip).
+- `SERVICE_BUS_CONNECTION_STRING` - Only needed to verify EventBus publish. Engine uses fail-gate pattern without it.

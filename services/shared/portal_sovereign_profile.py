@@ -27,6 +27,13 @@ OMEGA777_FRAMEWORKS_ULTRA = [
     "Military-Grade LICK HMAC-SHA256 FIPS Posture",
     "CRM-NCD Dual-Portal Apex Federation",
     "Apex Sovereign Quantum Global Audit Framework",
+    "Portal Ecosystem Omniversal Federation Mesh",
+    "OneKore Universal Identity Handoff Protocol",
+    "KoreHQ Executive SITREP Ingest Channel",
+    "Infinite Prime Passport Symbolic Registry",
+    "OmniVision Universal Command Center Integration",
+    "KoreAcademy Sovereign Certification Bridge",
+    "Business Suite Unified Module Orchestration",
 ]
 
 PORTAL_VERSION_OMEGA = "77.7.62-ultra"

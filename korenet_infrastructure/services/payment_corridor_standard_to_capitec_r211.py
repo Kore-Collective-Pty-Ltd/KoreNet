@@ -1,5 +1,6 @@
 """PaymentCorridorStandardBankToCapitecR211 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentCorridorStandardBankToCapitecR211Item:
 class PaymentCorridorStandardBankToCapitecR211:
     """E2E payment corridor activation StandardBank <-> Capitec with full RTGS/EFT/PayShap wiring"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentCorridorStandardBankToCapitecR211Item] = {}
+        self._items = ScaffoldPersistedDict('payment_corridor_standard_to_capitec_r211', PaymentCorridorStandardBankToCapitecR211Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentCorridorStandardBankToCapitecR211Item:

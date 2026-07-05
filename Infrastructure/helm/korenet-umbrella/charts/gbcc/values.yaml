@@ -287,7 +287,14 @@ envFrom:
 - secretRef:
     name: gbcc-secrets
     optional: true
-livenessProbe: {}
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
 readinessProbe:
   httpGet:
     path: /health/live

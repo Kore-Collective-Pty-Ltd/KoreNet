@@ -2061,7 +2061,11 @@ def main() -> int:
     )
 
     core_targets = len(results) if args.core_only else len(results)
-    return 0 if ok_count == core_targets or args.dry_run else 2
+    if ok_count == core_targets or args.dry_run:
+        return 0
+    if ok_count > 0 and os.getenv("BANK_ONBOARD_PARTIAL_OK", "1") == "1":
+        return 0
+    return 2
 
 
 

@@ -27,11 +27,20 @@ public static class DependencyInjection
         services.AddHttpClient("MetricsClient");
         services.AddHttpClient("KoreNetService");
         services.AddSingleton<IMonitoringService, MonitoringService>();
-        services.AddSingleton<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
-        
-        services.AddSingleton<IOmegaOmegaPrimeInfinityOrchestrationService, OmegaOmegaPrimeInfinityOrchestrationService>();
-        
-        services.AddSingleton<IGenesisOrchestrationService, GenesisOrchestrationService>();
+
+        // Core cross-module integrations (required by Enhanced + Omega orchestrators when hosted in KoreNet.API)
+        services.AddScoped<IRouterIntegrationService, RouterIntegrationService>();
+        services.AddScoped<IOracleIntegrationService, OracleIntegrationService>();
+        services.AddScoped<ISettlementIntegrationService, SettlementIntegrationService>();
+        services.AddScoped<IEscrowIntegrationService, EscrowIntegrationService>();
+        services.AddScoped<IAIIntegrationService, AIIntegrationService>();
+        services.AddScoped<IPersonaValidationService, PersonaValidationService>();
+        services.AddScoped<IKIPWorkflowService, KIPWorkflowService>();
+        services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>();
+
+        services.AddScoped<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
+        services.AddScoped<IOmegaOmegaPrimeInfinityOrchestrationService, OmegaOmegaPrimeInfinityOrchestrationService>();
+        services.AddScoped<IGenesisOrchestrationService, GenesisOrchestrationService>();
 
         services.AddSingleton<IGlobalPassportIntegrationService, GlobalPassportIntegrationService>();
         services.AddSingleton<ISymbolicIntegrationService, SymbolicIntegrationService>();

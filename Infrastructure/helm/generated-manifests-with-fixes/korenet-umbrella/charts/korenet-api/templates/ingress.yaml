@@ -67,7 +67,7 @@ spec:
         - "isdo.korenet.cloud"
         - "flashloan.korenet.cloud"
         - "flashmint.korenet.cloud"
-      secretName: korenetcloud
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: "api.korenet.cloud"
       http:

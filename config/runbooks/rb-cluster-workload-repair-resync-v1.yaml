@@ -1,0 +1,72 @@
+# Cluster workload repair / resync runbook — RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1
+# Fail-closed. INFRASTRUCTURE ONLY. No payment, settlement, ledger, GL, nostro,
+# treasury, or customer-visible balance mutation. Dry-run by default; live
+# changes require --execute + the exact confirmation phrase.
+
+runbookId: RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1
+title: Cluster Workload Repair and Resync (infrastructure only)
+version: "1.0.0"
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1"
+
+purpose: >-
+  Idempotent repair and resync of broken Kubernetes workloads
+  (CrashLoopBackOff / ImagePullBackOff / ErrImagePull / CreateContainerConfigError):
+  re-pin known-good image tags, restore required non-secret environment values,
+  recreate references to existing secrets, and restart rollouts. Strictly
+  infrastructure remediation — never touches money movement.
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  forbidden:
+    - ledger / general-ledger / nostro / treasury posting
+    - force / refresh / approve / reverse a payment or settlement
+    - customer-visible balance or settlement-visibility mutation
+    - generation of any bank-issued or settlement-proof artifact
+  guard: >-
+    Any workload whose name matches the payment/settlement denylist
+    (payment, settle, ledger, nostro, treasury, posting, credit, disburse,
+    payout, swift, pacs, mt103, godmode, omega, gfo) is REFUSED and left
+    untouched by the executor script.
+
+phases:
+  phase0:
+    name: Discovery (read-only)
+    note: List pods in a broken state. No mutation. Flags guarded workloads.
+  phase1:
+    name: Plan validation
+    requires:
+      - explicit_repair_plan        # JSON plan of set_images / ensure_env
+      - no_guarded_targets          # plan must not target payment/settlement workloads
+  phase2:
+    name: Repair apply
+    requires:
+      - exact_confirmation_phrase
+      - execute_flag
+    actions:
+      - re-pin container image to known-good tag
+      - restore required non-secret env value
+      - rollout restart to pick up config/secret changes
+    irreversible: false
+    note: Idempotent; safe to re-run. Dry-run unless --execute supplied.
+  phase3:
+    name: Post-repair verification
+    note: Re-run discovery; confirm workloads reach Ready. No payment side effects.
+
+environment:
+  KORENET_SOVEREIGN_EVIDENCE_DIR: evidence/cluster-workload-repair
+  DEFAULT_NAMESPACE: default
+  auditTopic: korenet-infrastructure-errors
+
+scriptPath: Scripts/cluster_workload_repair_resync_v1.py
+
+invocation:
+  dryRun: "python Scripts/cluster_workload_repair_resync_v1.py --namespace default"
+  withPlan: "python Scripts/cluster_workload_repair_resync_v1.py --namespace default --plan <plan.json>"
+  execute: >-
+    python Scripts/cluster_workload_repair_resync_v1.py --namespace default
+    --plan <plan.json> --execute
+    --confirm "CONFIRM RUNBOOK EXECUTION: RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1"
+
+signatories:
+  - Infrastructure Authority

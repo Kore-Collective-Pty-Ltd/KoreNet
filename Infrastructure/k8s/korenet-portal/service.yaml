@@ -5,7 +5,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-portal
-    korenet.cloud/component: tenant-portal
+    korenet.io/component: tenant-portal
 spec:
   type: ClusterIP
   selector:

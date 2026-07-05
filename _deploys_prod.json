@@ -3316,9 +3316,9 @@
                     "app.kubernetes.io/name": "celestial-quantum-orchestrator",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "celestial-quantum-orchestrator-7.7.7",
-                    "korenet.cloud/component": "celestial-quantum-orchestrator",
+                    "korenet.io/component": "celestial-quantum-orchestrator",
                     "korenet.cloud/edition": "genesis-celestial-quantum",
-                    "korenet.cloud/tier": "orchestration"
+                    "korenet.io/tier": "orchestration"
                 },
                 "name": "cqo",
                 "namespace": "korenetprod",
@@ -12082,8 +12082,8 @@
                     "app.kubernetes.io/name": "benjii-frontend",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "benjii-frontend-7.7.7",
-                    "korenet.cloud/component": "benjii-frontend",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "benjii-frontend",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-benjii-frontend",
                 "namespace": "korenetprod",
@@ -12123,8 +12123,8 @@
                             "app.kubernetes.io/version": "7.7.7",
                             "helm.sh/chart": "benjii-frontend-7.7.7",
                             "korenet.cloud/ai-ml": "true",
-                            "korenet.cloud/component": "benjii-frontend",
-                            "korenet.cloud/tier": "omega-ultra-sovereign"
+                            "korenet.io/component": "benjii-frontend",
+                            "korenet.io/tier": "omega-ultra-sovereign"
                         }
                     },
                     "spec": {
@@ -28940,7 +28940,7 @@
                                     },
                                     {
                                         "name": "KoreChain__Endpoint",
-                                        "value": "https://api.korechain.io"
+                                        "value": "https://api.korechain.cloud"
                                     },
                                     {
                                         "name": "KoreChain__Network",
@@ -47129,8 +47129,8 @@
                     "app.kubernetes.io/name": "sentinel",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "sentinel-7.7.7",
-                    "korenet.cloud/component": "sentinel",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "sentinel",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-sentinel",
                 "namespace": "korenetprod",
@@ -47169,9 +47169,9 @@
                             "app.kubernetes.io/name": "sentinel",
                             "app.kubernetes.io/version": "7.7.7",
                             "helm.sh/chart": "sentinel-7.7.7",
-                            "korenet.cloud/component": "sentinel",
+                            "korenet.io/component": "sentinel",
                             "korenet.cloud/security": "true",
-                            "korenet.cloud/tier": "omega-ultra-sovereign"
+                            "korenet.io/tier": "omega-ultra-sovereign"
                         }
                     },
                     "spec": {
@@ -49278,8 +49278,8 @@
                     "app.kubernetes.io/name": "settlement-authority",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "settlement-authority-7.7.7",
-                    "korenet.cloud/component": "settlement-authority",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "settlement-authority",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-settlement-authority",
                 "namespace": "korenetprod",
@@ -49318,9 +49318,9 @@
                             "app.kubernetes.io/name": "settlement-authority",
                             "app.kubernetes.io/version": "7.7.7",
                             "helm.sh/chart": "settlement-authority-7.7.7",
-                            "korenet.cloud/component": "settlement-authority",
+                            "korenet.io/component": "settlement-authority",
                             "korenet.cloud/settlement": "true",
-                            "korenet.cloud/tier": "omega-ultra-sovereign"
+                            "korenet.io/tier": "omega-ultra-sovereign"
                         }
                     },
                     "spec": {
@@ -52369,10 +52369,10 @@
                     "app.kubernetes.io/name": "superadmin-dashboard",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "superadmin-dashboard-7.7.7",
-                    "korenet.cloud/component": "superadmin-dashboard",
+                    "korenet.io/component": "superadmin-dashboard",
                     "korenet.cloud/military-grade": "true",
                     "korenet.cloud/omniversal": "true",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-superadmin-dashboard",
                 "namespace": "korenetprod",
@@ -52412,9 +52412,9 @@
                             "app.kubernetes.io/name": "superadmin-dashboard",
                             "app.kubernetes.io/version": "7.7.7",
                             "helm.sh/chart": "superadmin-dashboard-7.7.7",
-                            "korenet.cloud/component": "superadmin-dashboard",
+                            "korenet.io/component": "superadmin-dashboard",
                             "korenet.cloud/military-grade": "true",
-                            "korenet.cloud/tier": "omega-ultra-sovereign"
+                            "korenet.io/tier": "omega-ultra-sovereign"
                         }
                     },
                     "spec": {
@@ -52996,7 +52996,7 @@
                             "app.kubernetes.io/version": "7.7.7",
                             "helm.sh/chart": "teams-integration-7.7.7",
                             "korenet.cloud/teams": "true",
-                            "korenet.cloud/tier": "integration"
+                            "korenet.io/tier": "integration"
                         }
                     },
                     "spec": {

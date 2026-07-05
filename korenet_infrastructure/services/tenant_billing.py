@@ -3,6 +3,7 @@ Tenant Billing & Metering - Round 11 Feature 3.
 Usage tracking, billing cycle management, invoice generation.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta

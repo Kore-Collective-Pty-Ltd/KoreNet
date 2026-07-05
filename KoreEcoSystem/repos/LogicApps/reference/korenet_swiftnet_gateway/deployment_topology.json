@@ -38,7 +38,7 @@
       },
       "payment_orchestrator": {
         "type": "python-service",
-        "image": "registry.korenet.io/payment-orchestrator:7.7.7"
+        "image": "registry.korenet.cloud/payment-orchestrator:7.7.7"
       },
       "dserver": {
         "type": "swift/iso-endpoint",

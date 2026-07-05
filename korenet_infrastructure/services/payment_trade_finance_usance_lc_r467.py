@@ -1,5 +1,6 @@
 """Usance letter of credit service for trade finance."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import json
 import uuid

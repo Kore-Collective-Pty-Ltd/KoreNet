@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "533d9e25c93e7da26b21ede3224f77f5e1e80a3d351060f82d66c0e19ecfc671",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: MBTCPHMM_PHP_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-MBTCPHMM",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-20T11:57:45Z",
+    "to_vault_id": "MBTCPHMM_PHP_CORRIDOR"
+  },
+  "lick_signature_hex": "ba7abf5a9a2d9e10b50dcb6a61be86677ea557f218a4be4a7c645aad850ea6e0"
+}

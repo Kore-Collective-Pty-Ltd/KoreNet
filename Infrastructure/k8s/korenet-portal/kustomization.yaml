@@ -3,7 +3,7 @@ kind: Kustomization
 namespace: korenet
 commonLabels:
   app: korenet-portal
-  korenet.cloud/component: tenant-portal
+  korenet.io/component: tenant-portal
 resources:
   - namespace.yaml
   - deployment.yaml

@@ -168,11 +168,19 @@ public class SwiftDispatchService : ISwiftDispatchService
         }
     }
 
-    private Task<bool> SendToSwiftNetworkAsync(string mt103Message, string uetr)
+    private async Task<bool> SendToSwiftNetworkAsync(string mt103Message, string uetr)
     {
-        // PRODUCTION: This method must send to real SWIFTNet FIN gateway
-        
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
+        // PRODUCTION: dispatch the MT103 to the configured SWIFTNet FIN gateway
+        // (Alliance Access / SAA HTTP adapter). No simulated delivery in production.
+        var gatewayEndpoint = Environment.GetEnvironmentVariable("SWIFT_FIN_GATEWAY_ENDPOINT")
+            ?? throw new InvalidOperationException("SWIFT_FIN_GATEWAY_ENDPOINT must be configured for production SWIFT dispatch.");
+
+        var client = _httpClientFactory.CreateClient("swift-fin-gateway");
+        using var content = new System.Net.Http.StringContent(mt103Message, System.Text.Encoding.UTF8, "application/x-swift-mt");
+        content.Headers.Add("X-SWIFT-UETR", uetr);
+
+        var response = await client.PostAsync($"{gatewayEndpoint.TrimEnd('/')}/fin/mt103", content);
+        _logger.LogInformation("SWIFT FIN gateway dispatch for UETR {Uetr}: HTTP {Status}", uetr, (int)response.StatusCode);
+        return response.IsSuccessStatusCode;
     }
 }

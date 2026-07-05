@@ -17,8 +17,7 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
         [HttpPost("v1/anchor")]
-        [HttpPost("/api/korechain/anchor")]
-        [AllowAnonymous]
+                [AllowAnonymous]
         public IActionResult AnchorTamperLock([FromBody] JsonElement body)
         {
             var uetr = body.TryGetProperty("uetr", out var u) ? u.GetString() ?? "" : "";
@@ -74,8 +73,7 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpPost("v1/broadcast")]
-        [HttpPost("/api/korechain/broadcast")]
-        [AllowAnonymous]
+                [AllowAnonymous]
         public IActionResult Broadcast([FromBody] JsonElement body)
         {
             var koreId = body.TryGetProperty("koreId", out var k) ? k.GetString() ?? "" : "";

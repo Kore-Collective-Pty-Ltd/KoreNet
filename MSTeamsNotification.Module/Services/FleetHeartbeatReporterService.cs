@@ -73,7 +73,7 @@ namespace MSTeamsNotification.Module.Services
         private async Task ReportHeartbeatsAsync(CancellationToken ct)
         {
             var apiBase = _configuration["Fleet:ApiBaseUrl"]
-                ?? "http://korenet-api.korenet.svc.cluster.local:8080";
+                ?? "http://korenet-api:8080";
             var bots = _configuration.GetSection("BotAgents").GetChildren().ToList();
             var client = _httpClientFactory.CreateClient("FleetHeartbeat");
             var sender = await GetBusSenderAsync(ct);

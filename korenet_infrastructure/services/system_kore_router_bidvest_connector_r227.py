@@ -1,5 +1,6 @@
 """SystemKoreRouterBidvestConnectorR227 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class SystemKoreRouterBidvestConnectorR227Item:
 class SystemKoreRouterBidvestConnectorR227:
     """KoreRouter connector for Bidvest with intelligent path selection"""
     def __init__(self) -> None:
-        self._items: Dict[str, SystemKoreRouterBidvestConnectorR227Item] = {}
+        self._items = ScaffoldPersistedDict('system_kore_router_bidvest_connector_r227', SystemKoreRouterBidvestConnectorR227Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> SystemKoreRouterBidvestConnectorR227Item:

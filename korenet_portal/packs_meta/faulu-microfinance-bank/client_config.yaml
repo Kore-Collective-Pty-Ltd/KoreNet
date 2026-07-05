@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Faulu Microfinance Bank Limited
+# Subdomain: faulu-microfinance-bank.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: faulu-microfinance-bank
+  name: "Faulu Microfinance Bank Limited"
+  type: "Commercial Bank"
+  subdomain: faulu-microfinance-bank.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        FAUMKENA
+  branch_code:       "000230"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://faulu-microfinance-bank.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "fa_8a4be5e73d2d11c56711f2dd11e37f59"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://faulu-microfinance-bank.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/faulu-microfinance-bank-client.crt
+  client_key:         certificates/faulu-microfinance-bank-client.key
+  client_bundle_pem:  certificates/faulu-microfinance-bank-client.pem
+  client_bundle_pfx:  certificates/faulu-microfinance-bank-client.pfx
+  client_fullchain:   certificates/faulu-microfinance-bank-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "0B:4C:F4:7C:E9:1A:B9:DD:AD:C9:3F:88:C3:12:55:E5:65:23:C1:FE:40:16:39:BA:62:C0:17:FC:AE:81:83:31"
+  sha1_fingerprint:   "7C:32:A9:12:F0:9E:D9:6D:08:C1:F4:3D:9D:E0:17:D5:88:6C:E8:18"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Faulu Microfinance Bank Limited, CN = faulu-microfinance-bank.korenet.cloud, emailAddress = ops@faulu-microfinance-bank.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: FAULU_MICROFINANCE_BANK_JWT_SECRET
+  bearer_token_env: FAULU_MICROFINANCE_BANK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

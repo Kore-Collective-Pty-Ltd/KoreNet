@@ -1,6 +1,7 @@
 """Shared HTTP client for FNB 29.9M bank documentation / connector API retrieval."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import base64
 import hashlib

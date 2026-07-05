@@ -97,7 +97,7 @@ resource "kubernetes_namespace" "korenet_treasury" {
       "app.kubernetes.io/component"  = "treasury"
       "app.kubernetes.io/part-of"    = "korenet"
       "app.kubernetes.io/managed-by" = "terraform"
-      "korenet.cloud/tier"           = "omega-ultra-sovereign"
+      "korenet.io/tier"           = "omega-ultra-sovereign"
       "korenet.cloud/mode"           = "production"
     }
     annotations = {
@@ -220,11 +220,11 @@ resource "kubernetes_config_map" "sentinel_escalation_files" {
       "app.kubernetes.io/name"       = "sentinel-escalation-files"
       "app.kubernetes.io/component"  = "sentinel-config"
       "app.kubernetes.io/managed-by" = "terraform"
-      "korenet.io/authoritative-source" = "true"
-      "korenet.io/replaces"          = "sentinel-escalation-config"
+      "korenet.cloud/authoritative-source" = "true"
+      "korenet.cloud/replaces"          = "sentinel-escalation-config"
     }
     annotations = {
-      "korenet.io/post-mortem" = "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/4518"
+      "korenet.cloud/post-mortem" = "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/4518"
     }
   }
 

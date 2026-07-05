@@ -1,12 +1,21 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
+using Escrow.Module.Data;
 using Escrow.Module.Services;
+using Common.Fabric;
 using Common.Fabric.Audit;
+using Common.Fabric.Clients;
 using Common.Fabric.Logging;
 using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 var builder = WebApplication.CreateBuilder(args);
+
+// Wire this module to the KoreNet mesh (canonical IMessageBus + Event Hub fan-out)
+// so it participates in the control-plane event bus and never reaches other modules
+// directly — inter-module comms go via Fabric/mesh only.
+builder.Services.AddCommonFabric(builder.Configuration);
 
 // Add services
 builder.Services.AddControllers();
@@ -45,6 +54,28 @@ builder.Services.AddSingleton<ILickSigner, LickSigner>();
 
 builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
+
+// Escrow persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
+var escrowConnectionString = builder.Configuration.GetConnectionString("EscrowDb")
+    ?? Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_escrow;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+builder.Services.AddDbContext<EscrowDbContext>(options =>
+    options.UseNpgsql(escrowConnectionString, npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow")));
+
+builder.Services.AddScoped<IEscrowService, EscrowService>();
+
+// Register IFabricClient — gRPC client to Fabric.Data. The escrow money-movement path
+// (release) routes its ledger credit + anchor through Fabric so the module never talks
+// directly to other microservices (isolation via Fabric/mesh only).
+builder.Services.AddScoped<IFabricClient>(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"]
+        ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT")
+        ?? "http://fabric-grpc.korenet-prod.svc.cluster.local:50051";
+    return new FabricGrpcClient(grpcEndpoint);
+});
 
 builder.Services.AddScoped<IEnhancedEscrowOrchestrationService, EnhancedEscrowOrchestrationService>();
 builder.Services.AddScoped<IKoreIDIntegration, KoreIDIntegrationService>();
@@ -113,7 +144,17 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
+// Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
+builder.Services.ValidateCommonFabricMessaging();
+
 var app = builder.Build();
+
+// Ensure the escrow schema exists on startup (mirrors the GSSC module pattern).
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<EscrowDbContext>();
+    await db.Database.EnsureCreatedAsync();
+}
 
 // Swagger enabled in all environments for API documentation
 app.UseSwagger();
@@ -126,5 +167,17 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();
 app.MapGrpcService<EscrowGrpcService>();
+
+// Liveness: process is up.
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Escrow", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Escrow", version = "7.7.7" }));
+// Readiness: truthful — only ready when the durable PostgreSQL store is reachable.
+app.MapGet("/health/ready", async (EscrowDbContext db) =>
+{
+    var dbOk = await db.Database.CanConnectAsync();
+    return dbOk
+        ? Results.Ok(new { status = "ready", module = "Escrow", version = "7.7.7", database = "connected" })
+        : Results.Json(new { status = "not-ready", module = "Escrow", version = "7.7.7", database = "unreachable" }, statusCode: 503);
+});
 
 app.Run();

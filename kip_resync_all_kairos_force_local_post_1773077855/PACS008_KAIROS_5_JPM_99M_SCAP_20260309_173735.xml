@@ -15,8 +15,8 @@
         <UETR>D750FF81-E8B9-49E6-B848-77C20F0131E4</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="USD">99000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-03-09</IntrBkSttlmDt>
-      <ChrgBr>SHAR</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <DbtrAgt><FinInstnId><BICFI>CHASUS33</BICFI></FinInstnId></DbtrAgt>
       <CdtrAgt><FinInstnId><BICFI>BOFAUS3N</BICFI></FinInstnId></CdtrAgt>
       <Cdtr><Nm>Kairos Solutions, Inc</Nm><PstlAdr><Ctry>US</Ctry></PstlAdr></Cdtr>

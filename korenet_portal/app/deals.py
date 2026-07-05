@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from app.portal_operators import matches_deals_scope
 
@@ -29,6 +29,14 @@ class DealRow:
     portal_visibility: str
     confirmation_code: str
     settlement_time: str
+    # Non-spendable, ETH-confirmed customer-visible progress mirror (KMIRROR).
+    # Shown to the sender for fund-progress tracking ONLY; never spendable.
+    mirror_token: str = ""
+    mirror_display_value: float = 0.0
+    mirror_currency: str = ""
+    mirror_spendable: bool = False
+    mirror_value_source: str = ""
+    mirror_status: str = ""
 
 
 def _candidate_paths() -> list[Path]:
@@ -37,6 +45,23 @@ def _candidate_paths() -> list[Path]:
         base / "config" / "portal" / "visibility_settlements.json",
         Path("/app/config/portal/visibility_settlements.json"),
     ]
+
+
+def deals_feed_payload(
+    host: str,
+    limit: Optional[int] = None,
+    scope: Optional[str] = None,
+) -> dict[str, Any]:
+    from dataclasses import asdict
+
+    rows = load_deals(host, limit=limit, scope=scope)
+    return {
+        "success": True,
+        "host": host,
+        "count": len(rows),
+        "deals": [asdict(row) for row in rows],
+        "feed": f"https://{host}/api/v1/tenants/deals/feed",
+    }
 
 
 def load_deals(
@@ -62,6 +87,7 @@ def load_deals(
             if bank_filter and bank_filter.lower() not in bank.lower() and bank_filter.lower() not in beneficiary.lower():
                 continue
             deal_id = str(s.get("koreId") or s.get("reference") or "")
+            mirror = s.get("kmirrorMirror") or {}
             rows.append(
                 DealRow(
                     deal_id=deal_id,
@@ -74,6 +100,12 @@ def load_deals(
                     portal_visibility=str(s.get("portalVisibility") or ""),
                     confirmation_code=str(s.get("confirmation_code") or ""),
                     settlement_time=str(s.get("settlement_time") or ""),
+                    mirror_token=str(mirror.get("token") or ""),
+                    mirror_display_value=float(mirror.get("displayValue") or 0),
+                    mirror_currency=str(mirror.get("currency") or ""),
+                    mirror_spendable=bool(mirror.get("spendable", False)),
+                    mirror_value_source=str(mirror.get("valueSource") or ""),
+                    mirror_status=str(mirror.get("status") or ""),
                 )
             )
         if limit and limit > 0:

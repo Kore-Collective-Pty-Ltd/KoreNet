@@ -1,5 +1,6 @@
 """APIContractGovernor - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class APIContractGovernorItem:
 class APIContractGovernor:
     """Governs API contracts with versioning, deprecation, and migration"""
     def __init__(self) -> None:
-        self._items: Dict[str, APIContractGovernorItem] = {}
+        self._items = ScaffoldPersistedDict('api_contract_governor_r202', APIContractGovernorItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> APIContractGovernorItem:

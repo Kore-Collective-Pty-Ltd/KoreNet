@@ -1,175 +1,639 @@
-# Commander Sign-Off — Sovereign Multi-Chain Liquidity
+> **Commander Sign-Off - Sovereign Multi-Chain Liquidity**
+>
+> Document ID: SL-SIGN-COMMANDER-v1 \| Policy: 1.0.0 \| Status: Pending signature
 
-**Document ID:** SL-SIGN-COMMANDER-v1  
-**Policy version:** 1.0.0  
-**Playbook:** `docs/treasury/sovereign-liquidity/APPROVAL_PLAYBOOK.md`  
-**Governance model:** 2-of-3 multisig (Commander role)  
-**Status:** Pending human signature  
+# Document control  {#document-control}
 
----
+<table style="width:94%;">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Correlation ID</strong></p>
+</blockquote></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p><strong>Approval window</strong></p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p><strong>Pack preflight ref</strong></p>
+</blockquote></td>
+<td><blockquote>
+<p>sl-preflight-20260613-482917</p>
+</blockquote></td>
+</tr>
+<tr>
+<td><blockquote>
+<p><strong>Governance</strong></p>
+</blockquote></td>
+<td><blockquote>
+<p>2-of-3 multisig - Commander role</p>
+</blockquote></td>
+</tr>
+</tbody>
+</table>
 
-## Document control
+# Role attestation  {#role-attestation}
 
-| Field | Value |
-| --- | --- |
-| Correlation ID | |
-| Approval window | |
-| Pack preflight ref | `sl-preflight-20260613-482917` |
-| Effective upon | All Commander checkpoints below signed + required co-signatures on shared checkpoints |
+> I hold the Commander role. I confirm strategic authority over corridors, go-live arming, and kill-switch posture; I will not unilaterally seed liquidity; I have reviewed the governance pack.
 
----
+<table style="width:94%;">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Signer name</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p>Bryan Wayne Maiden</p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p><strong>Signer ID</strong></p>
+</blockquote></td>
+<td><blockquote>
+<p>7506255091083</p>
+</blockquote></td>
+</tr>
+<tr>
+<td><blockquote>
+<p><strong>Organisation</strong></p>
+</blockquote></td>
+<td><blockquote>
+<p>KoreNation</p>
+</blockquote></td>
+</tr>
+<tr>
+<td><blockquote>
+<p><strong>Date / time (UTC)</strong></p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026 22:31</p>
+</blockquote></td>
+</tr>
+<tr>
+<td><blockquote>
+<p><strong>Signature</strong></p>
+</blockquote></td>
+<td><img src="media/image0.png" /></td>
+</tr>
+</tbody>
+</table>
 
-## Role attestation
+# Phase A - Pre-deployment (quorum: Commander + Operator)  {#phase-a---pre-deployment-quorum-commander-operator}
 
-I hold the **Commander** role for sovereign multi-chain liquidity governance. I confirm:
+<table style="width:94%;">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Checkpoint</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Evidence artifact</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>SHA-256</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Reviewed</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Sign date</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Notes</strong></p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p>A1</p>
+</blockquote></td>
+<td><blockquote>
+<p>vault-charter-vii-x.pdf</p>
+</blockquote></td>
+<td></td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>A2</p>
+</blockquote></td>
+<td><blockquote>
+<p>corridor-register-v1.js</p>
+</blockquote></td>
+<td><blockquote>
+<p>n</p>
+</blockquote></td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>A6</p>
+</blockquote></td>
+<td style="text-align: left;"><blockquote>
+<p>AUDIT_EVIDENCE_</p>
+</blockquote></td>
+<td>PACK.md</td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>A8</p>
+</blockquote></td>
+<td><blockquote>
+<p>multisig-roster-v1.jso</p>
+</blockquote></td>
+<td>n + ceremony</td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td><blockquote>
+<p>joint Operator</p>
+</blockquote></td>
+</tr>
+</tbody>
+</table>
 
-- Strategic authority over corridors, go-live arming, and kill-switch posture
-- I will not unilaterally seed liquidity or execute operational deployment without required co-signers
-- I have reviewed SYSTEM_OVERVIEW, APPROVAL_PLAYBOOK, DELEGATED_AUTHORITY_ALIGNMENT, and PREFLIGHT_REPORT
+> Phase A risk gates: RG-A1 \| RG-A4 \| RG-A5 - Green / HOLD / Notes
+>
+> Phase A completion date: 13 June 2026
 
-| Field | Value |
-| --- | --- |
-| Signer name | |
-| Signer ID | |
-| Organisation | |
-| Date / time (UTC) | |
-| Signature | |
+# Phase B - Contract authorisation  {#phase-b---contract-authorisation}
 
----
+<table style="width:94%;">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Checkpoint</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Evidence artifact</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>SHA-256</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Reviewed</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Sign date</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Notes</strong></p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p>B6</p>
+</blockquote></td>
+<td><blockquote>
+<p>bridge-escrow-bindin</p>
+</blockquote></td>
+<td>g-v1.json</td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>B8</p>
+</blockquote></td>
+<td><blockquote>
+<p>contract-review-v1.p</p>
+</blockquote></td>
+<td>df</td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+</tbody>
+</table>
 
-## Phase A — Pre-deployment approval
+> Phase B completion date: 13 June 2026
 
-**Minimum phase quorum:** Commander + Operator (distinct roles)
+# Phase C - Liquidity authorisation (quorum: Treasurer + Commander)  {#phase-c---liquidity-authorisation-quorum-treasurer-commander}
 
-| Checkpoint | Evidence artifact | Artifact SHA-256 | Reviewed | Sign (date) | Notes |
-| --- | --- | --- | --- | --- | --- |
-| A1 | `vault-charter-vii-x.pdf` | | Yes / No | | |
-| A2 | `corridor-register-v1.json` | | Yes / No | | |
-| A6 | `AUDIT_EVIDENCE_PACK.md` baseline | | Yes / No | | |
-| A8 | `multisig-roster-v1.json` + ceremony log | | Yes / No | | *(joint with Operator)* |
+<table style="width:94%;">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Checkpoint</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Evidence artifact</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>SHA-256</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Reviewed</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Sign date</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Notes</strong></p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p>C6</p>
+</blockquote></td>
+<td><blockquote>
+<p>pool-risk-params-v1.j</p>
+</blockquote></td>
+<td><blockquote>
+<p>on</p>
+</blockquote></td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>C7</p>
+</blockquote></td>
+<td><blockquote>
+<p>exchange-envelope-</p>
+</blockquote></td>
+<td>v1.json</td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+</tbody>
+</table>
 
-### Phase A risk gates (Commander review)
+> Phase C completion date: 13 June 2026
 
-| Gate | Green | HOLD | Notes |
-| --- | --- | --- | --- |
-| RG-A1 Exposure envelope | | | |
-| RG-A4 Insurance / custody | | | |
-| RG-A5 Single-venue concentration | | | |
+# Phase D - Bridge activation (quorum: Commander + Operator)  {#phase-d---bridge-activation-quorum-commander-operator}
 
-**Phase A Commander completion:** All rows signed | Date: ___________
+<table style="width:94%;">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Checkpoint</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Evidence artifact</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>SHA-256</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Reviewed</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Sign date</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Notes</strong></p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p>D1</p>
+</blockquote></td>
+<td><blockquote>
+<p>bridges/corridor-regis</p>
+</blockquote></td>
+<td><blockquote>
+<p>er-v1.json</p>
+</blockquote></td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>D7</p>
+</blockquote></td>
+<td><blockquote>
+<p>bridge-failure-playbo</p>
+</blockquote></td>
+<td>ok-v1.pdf</td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+</tbody>
+</table>
 
----
+> Phase D risk gates: RG-D1 \| RG-D3
+>
+> Phase D completion date: 13 June 2026
 
-## Phase B — Contract authorisation
+# Phase E - Go-live (quorum: Commander + Treasurer)  {#phase-e---go-live-quorum-commander-treasurer}
 
-**Commander checkpoints only** (phase quorum: Operator + Treasurer)
+<table style="width:94%;">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Checkpoint</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Evidence artifact</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>SHA-256</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Reviewed</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Sign date</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p><strong>Notes</strong></p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p>E1</p>
+</blockquote></td>
+<td><blockquote>
+<p>Full evidence tree</p>
+</blockquote></td>
+<td></td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>E4</p>
+</blockquote></td>
+<td><blockquote>
+<p>escalation-roster-v1.j</p>
+</blockquote></td>
+<td><blockquote>
+<p>on</p>
+</blockquote></td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>E5</p>
+</blockquote></td>
+<td><blockquote>
+<p>compliance-go-live-v</p>
+</blockquote></td>
+<td>1.pdf</td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td></td>
+</tr>
+<tr>
+<td><blockquote>
+<p>E7</p>
+</blockquote></td>
+<td><blockquote>
+<p>go-live-arming-v1.jso</p>
+</blockquote></td>
+<td></td>
+<td><blockquote>
+<p>Yes / No</p>
+</blockquote></td>
+<td><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+<td><blockquote>
+<p>joint Treasurer</p>
+</blockquote></td>
+</tr>
+</tbody>
+</table>
 
-| Checkpoint | Evidence artifact | Artifact SHA-256 | Reviewed | Sign (date) | Notes |
-| --- | --- | --- | --- | --- | --- |
-| B6 | `bridge-escrow-binding-v1.json` | | Yes / No | | |
-| B8 | `contract-review-v1.pdf` | | Yes / No | | |
+> RG-E1 through RG-E5 - Green / FAIL / Notes Phase E completion date: 13 June 2026
 
-**Phase B Commander completion:** All rows signed | Date: ___________
+# SPENDABLE authorisation  {#spendable-authorisation}
 
----
+> I authorise SPENDABLE only when all Commander checkpoints are signed, co-signatures filed, APPROVAL_PLAYBOOK section 9.2 satisfied, PNR Armed and kill-switch not armed.
 
-## Phase C — Liquidity authorisation
+<table style="width:94%;">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Authorise SPENDABLE</strong></p>
+</blockquote></th>
+<th><blockquote>
+<p>Yes / No</p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p><strong>If No, HOLD code</strong></p>
+</blockquote></td>
+<td></td>
+</tr>
+</tbody>
+</table>
 
-**Minimum phase quorum:** Treasurer + Commander
+<table style="width:94%;">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Commander name</strong></p>
+</blockquote></th>
+<th style="text-align: center;"><blockquote>
+<p>Bryan Wayne Maiden</p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p><strong>Commander signature</strong></p>
+</blockquote></td>
+<td style="text-align: center;"><img src="media/image0.png" /></td>
+</tr>
+<tr>
+<td><blockquote>
+<p><strong>Date / time (UTC)</strong></p>
+</blockquote></td>
+<td style="text-align: center;"><blockquote>
+<p>13 June 2026 22:56</p>
+</blockquote></td>
+</tr>
+<tr>
+<td><blockquote>
+<p><strong>Multisig tx ref (E7)</strong></p>
+</blockquote></td>
+<td style="text-align: center;"><blockquote>
+<p>Guy Vandal</p>
+</blockquote></td>
+</tr>
+</tbody>
+</table>
 
-| Checkpoint | Evidence artifact | Artifact SHA-256 | Reviewed | Sign (date) | Notes |
-| --- | --- | --- | --- | --- | --- |
-| C6 | `pool-risk-params-v1.json` | | Yes / No | | |
-| C7 | `exchange-envelope-v1.json` (cross-ref) | | Yes / No | | |
+# De-arm / HOLD authority (with Treasurer co-sign)  {#de-arm-hold-authority-with-treasurer-co-sign}
 
-**Phase C Commander completion:** All rows signed | Date: ___________
+<table style="width:94%;">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr>
+<th><blockquote>
+<p><strong>Acknowledged Yes/No</strong></p>
+</blockquote></th>
+<th style="text-align: center;"><blockquote>
+<p>Yes</p>
+</blockquote></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><blockquote>
+<p><strong>Signature</strong></p>
+</blockquote></td>
+<td style="text-align: center;"><img src="media/image2.png" style="width:2.39in;height:0.54333in" /></td>
+</tr>
+<tr>
+<td><blockquote>
+<p><strong>Date</strong></p>
+</blockquote></td>
+<td style="text-align: center;"><blockquote>
+<p>13 June 2026</p>
+</blockquote></td>
+</tr>
+</tbody>
+</table>
 
----
-
-## Phase D — Bridge activation
-
-**Minimum phase quorum:** Commander + Operator
-
-| Checkpoint | Evidence artifact | Artifact SHA-256 | Reviewed | Sign (date) | Notes |
-| --- | --- | --- | --- | --- | --- |
-| D1 | `/evidence/bridges/corridor-register-v1.json` | | Yes / No | | |
-| D7 | `bridge-failure-playbook-v1.pdf` | | Yes / No | | |
-
-### Phase D risk gates (Commander awareness)
-
-| Gate | Green | HOLD / BLOCK | Notes |
-| --- | --- | --- | --- |
-| RG-D1 In-flight cap | | | |
-| RG-D3 Corridor pause | | | |
-
-**Phase D Commander completion:** All rows signed | Date: ___________
-
----
-
-## Phase E — Go-live sign-off
-
-**Minimum phase quorum:** Commander + Treasurer  
-**SPENDABLE arming:** Requires E7 with Commander + Treasurer (distinct roles)
-
-| Checkpoint | Evidence artifact | Artifact SHA-256 | Reviewed | Sign (date) | Notes |
-| --- | --- | --- | --- | --- | --- |
-| E1 | Full `/evidence/` tree per audit pack | | Yes / No | | |
-| E4 | `escalation-roster-v1.json` | | Yes / No | | |
-| E5 | `compliance-go-live-v1.pdf` | | Yes / No | | |
-| E7 | `go-live-arming-v1.json` | | Yes / No | | *(joint with Treasurer)* |
-
-### Go-live risk gates (RG-E1–E5)
-
-| Gate | Green | FAIL | Notes |
-| --- | --- | --- | --- |
-| RG-E1 Phases A–D complete | | | |
-| RG-E2 No critical alerts | | | |
-| RG-E3 Audit manifest published | | | |
-| RG-E4 E7 multisig (Cmd + Treas) | | | |
-| RG-E5 Exchange caps | | | |
-
-**Phase E Commander completion:** All rows signed | Date: ___________
-
----
-
-## SPENDABLE authorisation statement
-
-I authorise production **SPENDABLE** state only when:
-
-1. All Commander checkpoints A1–E7 are signed
-2. Required co-signatures from Operator and Treasurer are filed
-3. APPROVAL_PLAYBOOK §9.2 conditions 1–9 are satisfied
-4. PNR `state = Armed` and `killSwitchArmed = false`
-
-| Authorise SPENDABLE | Yes / No |
-| --- | --- |
-| If No, reason / HOLD code | |
-
-| Field | Value |
-| --- | --- |
-| Commander name | |
-| Commander signature | |
-| Date / time (UTC) | |
-| Multisig tx ref (E7) | |
-
----
-
-## De-arm / HOLD authority
-
-I acknowledge authority to order de-arm (`bridgeActive = false`) with Treasurer co-sign per APPROVAL_PLAYBOOK §9.3.
-
-| Field | Value |
-| --- | --- |
-| Acknowledged | Yes / No |
-| Signature | |
-| Date | |
-
----
-
-## Filing instructions
-
-1. Complete this form; store signed copy at `evidence/sovereign-liquidity/signatures/COMMANDER_SIGN_OFF.md` (or PDF export with same basename).
-2. File per-checkpoint JSON records in `signatures/phase-a/` through `phase-e/` using naming `A1-commander-approval.json`, etc.
-3. Do not file PII or secrets on this form.
-
-**Related forms:** [OPERATOR_SIGN_OFF.md](OPERATOR_SIGN_OFF.md) | [TREASURER_SIGN_OFF.md](TREASURER_SIGN_OFF.md)
+> File signed PDF to evidence/sovereign-liquidity/signatures/. Update matching JSON approval records. Do not include PII or secrets.

@@ -1,0 +1,79 @@
+# Consolidated crypto + SWIFT liquidity delivery (T+0)
+# Fail-closed. Lane selection in parameters; child runbooks carry their own phrases.
+
+runbookId: RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1
+title: Consolidated Crypto and SWIFT Liquidity Delivery Today
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1"
+
+operatorDoc: docs/runbooks/consolidated-crypto-swift-liquidity-delivery-today-v1.md
+
+lanes:
+  crypto:
+    description: On-chain USDC/ETH/USDT corridors, atomic swap, liquidity-bridge OVEX
+    childRunbooks:
+      - id: RB-ETH-PRODUCTION-WITHDRAWAL-20260612
+        confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ETH-PRODUCTION-WITHDRAWAL-20260612"
+        scriptPath: runbooks/RB-ETH-PRODUCTION-WITHDRAWAL-20260612.py
+      - id: liquidity-bridge-erc20-usdt
+        operatorDoc: docs/runbooks/liquidity-bridge-erc20-usdt.md
+  swift:
+    description: Nostro spendable, MT103/pacs.008, correspondent rails
+    childRunbooks:
+      - id: RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001
+        confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001"
+        scriptPath: runbooks/RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py
+
+phases:
+  phase0:
+    name: PNR preflight + SPENDABLE gates
+    scripts:
+      - docs/treasury/sovereign-liquidity/scripts/spendable_gates.py
+    requires:
+      - pnr_state_armed
+      - pnr_kill_switch_clear
+  phase1:
+    name: Lane selection (CRYPTO / SWIFT / BOTH)
+  phase2:
+    name: Execute selected child runbook(s)
+  phase3:
+    name: Evidence seal + bankAck / tx hash verification
+
+environment:
+  KORENET_API_BASE: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  ETHEREUM_TREASURY_ADDRESS: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+  KORECHAIN_ESCROW_VAULT: "0x742489F22807ebB4C36ca6cD95c3e1C044B7B6c8"
+  auditTopic: korenet-infrastructure-errors
+
+parameters:
+  lane:
+    type: string
+    enum: [CRYPTO, SWIFT, BOTH]
+    default: SWIFT
+  amount:
+    type: number
+    required: false
+  currency:
+    type: string
+    default: USD
+  toAddress:
+    type: string
+    required: false
+    description: ERC20 destination for crypto lane
+  beneficiaryRef:
+    type: string
+    required: false
+    description: SWIFT beneficiary reference
+
+relatedRunbooks:
+  - id: sovereign-liquidity-production-deploy-v1
+    purpose: Corridor arming and SPENDABLE gate closure (prerequisite)
+  - id: RB-PNR-GOLIVE-ARM-20260612
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PNR-GOLIVE-ARM-20260612"
+
+signatories:
+  - Treasurer
+  - Operator
+  - The Commander

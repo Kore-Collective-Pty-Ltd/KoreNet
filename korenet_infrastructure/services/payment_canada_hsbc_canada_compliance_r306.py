@@ -1,5 +1,6 @@
 """CanadaHsbcCanadaComplianceR306 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class CanadaHsbcCanadaComplianceR306:
     """Compliance attestation for HSBC Bank Canada — OSFI/FINTRAC/CDIC"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, CanadaHsbcCanadaComplianceR306Item] = {}
+        self._items = ScaffoldPersistedDict('payment_canada_hsbc_canada_compliance_r306', CanadaHsbcCanadaComplianceR306Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

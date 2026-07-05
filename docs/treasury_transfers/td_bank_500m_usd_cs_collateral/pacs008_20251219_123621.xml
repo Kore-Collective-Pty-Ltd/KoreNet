@@ -34,7 +34,7 @@
         </LclInstrm>
       </PmtTpInf>
       <IntrBkSttlmAmt Ccy="USD">500000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-12-19</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <SttlmTmIndctn>
         <DbtDtTm>2025-12-19T12:36:21.479167+00:00</DbtDtTm>
       </SttlmTmIndctn>
@@ -42,7 +42,7 @@
         <CLSTm>17:00:00</CLSTm>
       </SttlmTmReq>
       <InstdAmt Ccy="USD">500000000.00</InstdAmt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>
           <BICFI>SBZAZAJJ</BICFI>

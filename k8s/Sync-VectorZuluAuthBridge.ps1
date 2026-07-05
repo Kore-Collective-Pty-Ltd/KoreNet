@@ -23,7 +23,7 @@ metadata:
   namespace: korenet
   labels:
     app.kubernetes.io/name: auth-bridge
-    korenet.cloud/component: oauth-bridge
+    korenet.io/component: oauth-bridge
 subsets:
   - addresses:
       - ip: $podIp

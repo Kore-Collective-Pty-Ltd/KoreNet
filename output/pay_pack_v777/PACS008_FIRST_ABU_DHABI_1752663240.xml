@@ -16,8 +16,8 @@
         <UETR>bc6f07c2-07c4-484d-8fe7-9a04677f8a54</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="AED">30000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-02-01</IntrBkSttlmDt>
-      <ChrgBr>SLEV</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>
           <BICFI>KORENETXX</BICFI>
