@@ -273,12 +273,12 @@ def health():
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return templates.TemplateResponse("home.html", ctx(request))
+    return templates.TemplateResponse(request=request, name="home.html", context=ctx(request))
 
 
 @app.get("/packs", response_class=HTMLResponse)
 def packs_index(request: Request):
-    return templates.TemplateResponse("packs.html", ctx(request))
+    return templates.TemplateResponse(request=request, name="packs.html", context=ctx(request))
 
 
 @app.get("/packs/{tenant_id}/download")
@@ -317,8 +317,8 @@ def pack_download(tenant_id: str):
 @app.get("/signin", response_class=HTMLResponse)
 def signin_get(request: Request, error: Optional[str] = None):
     return templates.TemplateResponse(
-        "signin.html",
-        ctx(request, error=error),
+        request=request, name="signin.html",
+        context=ctx(request, error=error),
     )
 
 
@@ -363,22 +363,22 @@ def require_tenant(request: Request) -> Tenant:
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request):
     t = require_tenant(request)
-    return templates.TemplateResponse("dashboard.html", ctx(request, t=t))
+    return templates.TemplateResponse(request=request, name="dashboard.html", context=ctx(request, t=t))
 
 
 @app.get("/credentials", response_class=HTMLResponse)
 def credentials(request: Request, reveal: int = 0):
     t = require_tenant(request)
     return templates.TemplateResponse(
-        "credentials.html",
-        ctx(request, t=t, reveal=bool(reveal)),
+        request=request, name="credentials.html",
+        context=ctx(request, t=t, reveal=bool(reveal)),
     )
 
 
 @app.get("/certificates", response_class=HTMLResponse)
 def certificates(request: Request):
     t = require_tenant(request)
-    return templates.TemplateResponse("certificates.html", ctx(request, t=t))
+    return templates.TemplateResponse(request=request, name="certificates.html", context=ctx(request, t=t))
 
 
 @app.get("/sentinel", response_class=HTMLResponse)
@@ -386,8 +386,8 @@ def sentinel_view(request: Request):
     t = require_tenant(request)
     events = sentinel_feed.events_for(t, count=18)
     return templates.TemplateResponse(
-        "sentinel.html",
-        ctx(request, t=t, events=events),
+        request=request, name="sentinel.html",
+        context=ctx(request, t=t, events=events),
     )
 
 
@@ -400,7 +400,7 @@ def sentinel_api(request: Request):
 @app.get("/rotation", response_class=HTMLResponse)
 def rotation(request: Request):
     t = require_tenant(request)
-    return templates.TemplateResponse("rotation.html", ctx(request, t=t))
+    return templates.TemplateResponse(request=request, name="rotation.html", context=ctx(request, t=t))
 
 
 @app.get("/trade-finance", response_class=HTMLResponse)
@@ -486,8 +486,8 @@ def _vault_id(owner: str, currency: str) -> str:
 def vault_view(request: Request):
     t = require_tenant(request)
     return templates.TemplateResponse(
-        "vault.html",
-        ctx(
+        request=request, name="vault.html",
+        context=ctx(
             request,
             t=t,
             is_regulator="vault:admin" in t.scopes,
@@ -582,8 +582,8 @@ def ncd_view(request: Request):
     if "ncd:issue" not in t.scopes:
         raise HTTPException(403, "NCD workbench is SARB-only")
     return templates.TemplateResponse(
-        "ncd.html",
-        ctx(request, t=t, ncds=NCDS[t.tenant_id]),
+        request=request, name="ncd.html",
+        context=ctx(request, t=t, ncds=NCDS[t.tenant_id]),
     )
 
 

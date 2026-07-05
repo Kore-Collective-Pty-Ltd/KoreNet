@@ -62,6 +62,10 @@ _TEST_SECURITY_ENV = {
     "UNIVERSAL_LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret",
     "LICK_HMAC_SECRET": "test-lick-hmac-key-not-a-secret",
     "KORENET_LICK_KEY": "test-lick-hmac-key-not-a-secret",
+    # korenet_portal SessionMiddleware: drop Secure flag so HTTP TestClient
+    # can send the session cookie without HTTPS.  Production always uses HTTPS
+    # so this has no effect on the live stack.
+    "KORENET_PORTAL_SESSION_INSECURE_COOKIE": "1",
 }
 for _k, _v in _TEST_SECURITY_ENV.items():
     os.environ.setdefault(_k, _v)
