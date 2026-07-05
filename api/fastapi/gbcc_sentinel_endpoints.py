@@ -16,7 +16,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -34,6 +34,40 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
+
+
+_PROBE_SUFFIXES = {"health", "readiness", "metrics"}
+
+
+async def _fail_closed(request: Request) -> None:
+    """Router-level fail-closed gate for the entire GBCC/Sentinel surface.
+
+    Every functional route in this module fabricated success - arming/kill-switch
+    state (armed=True, killSwitchActive=False), GFO execution, LICK/UV auth, a
+    tier-5 human gate, and money-movement control (fpa manual-credit, ledger
+    override, force-withdrawal, spendability/destination-finality enforcement) -
+    with no wired GBCC/Sentinel backend. That is a NO_SIMULATIONS/NO_FAKES
+    violation on the safety-critical control plane.
+
+    This module is currently disabled in main.py (traffic proxies to
+    KoreNet.API); the gate is defence-in-depth so it can never fabricate
+    control-plane success if re-enabled. Liveness/readiness/metrics probes are
+    exempt so a future mount does not restart the pod.
+    """
+    if request.url.path.rsplit("/", 1)[-1] in _PROBE_SUFFIXES:
+        return
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "gbcc_sentinel_backend_not_wired",
+            "message": (
+                "GBCC/Sentinel control-plane endpoints have no live backend. They "
+                "will not fabricate arming, kill-switch, GFO, LICK/UV auth, human-"
+                "gate, or money-movement success (fail-closed). Real GBCC/Sentinel "
+                "traffic is served by KoreNet.API."
+            ),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -608,7 +642,7 @@ async def sentinel_metrics():
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(_fail_closed)])
 router.include_router(gbcc_router)
 router.include_router(gbcc_authority_router)
 router.include_router(gbcc_ops_router)
