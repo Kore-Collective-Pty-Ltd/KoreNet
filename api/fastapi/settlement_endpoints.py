@@ -69,8 +69,10 @@ class SettlementCompleteResponse(BaseModel):
 def verify_lick_signature(body: str, timestamp: str, signature: str) -> bool:
     """Verify LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
-        logger.warning("LICK_HMAC_KEY not configured, skipping signature verification")
-        return True
+        logger.error(
+            "LICK_HMAC_KEY not configured - failing signature verification closed"
+        )
+        return False
 
     try:
         canonical = f"{body}{timestamp}"
