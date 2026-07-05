@@ -5422,8 +5422,14 @@ def api_download(filename):
 
 
 def _internal_migration_authorized() -> bool:
+    # FAIL-CLOSED: if the internal migration token is not configured, deny.
+    # Previously this returned True, leaving the internal migration endpoints
+    # wide open whenever PORTAL_MIGRATION_INTERNAL_TOKEN was unset.
     if not _PORTAL_MIGRATION_TOKEN:
-        return True
+        app.logger.error(
+            "PORTAL_MIGRATION_INTERNAL_TOKEN not configured - denying internal migration (fail-closed)"
+        )
+        return False
     return (
         request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
     )
