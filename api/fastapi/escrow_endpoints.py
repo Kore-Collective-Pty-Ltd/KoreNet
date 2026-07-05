@@ -26,6 +26,65 @@ ESCROW_CONTRACT_DEPLOY_TIMEOUT_S = float(
     os.getenv("ESCROW_CONTRACT_DEPLOY_TIMEOUT_S", "15")
 )
 
+# PNR preflight gate (Slice E). Money-movement / custody endpoints are refused
+# fail-closed unless GO-LIVE state == 'Armed' and the kill-switch is not armed.
+# Matches the runbook-executor / MCP-server contract (AGENTS.md).
+PNR_PREFLIGHT_URL = os.getenv("PNR_PREFLIGHT_URL", "").strip()
+PNR_PREFLIGHT_DISABLED = os.getenv("PNR_PREFLIGHT_DISABLED", "").strip() == "true"
+PNR_PREFLIGHT_TIMEOUT_S = float(os.getenv("PNR_PREFLIGHT_TIMEOUT_S", "8"))
+
+
+async def _pnr_preflight_or_raise() -> Dict[str, Any]:
+    """Fail-closed PNR preflight for money-movement / custody escrow endpoints.
+
+    Refuses (raises HTTPException) unless GO-LIVE ``state == 'Armed'`` AND the
+    kill-switch is NOT armed. Fail-CLOSED in every degenerate case: an unset
+    ``PNR_PREFLIGHT_URL`` without an explicit ``PNR_PREFLIGHT_DISABLED='true'``,
+    an unreachable / non-200 PNR module, or a malformed body all refuse. Never
+    fabricates an Armed verdict.
+    """
+    if PNR_PREFLIGHT_DISABLED:
+        return {"gated": False, "reason": "pnr_preflight_disabled"}
+    if not PNR_PREFLIGHT_URL:
+        raise HTTPException(
+            status_code=503,
+            detail="PNR preflight is not configured (PNR_PREFLIGHT_URL) and not "
+            "explicitly disabled; refusing escrow money movement (fail-closed)",
+        )
+    import aiohttp
+
+    url = PNR_PREFLIGHT_URL.rstrip("/") + "/api/v1/pnr/go-live/status"
+    try:
+        timeout = aiohttp.ClientTimeout(total=PNR_PREFLIGHT_TIMEOUT_S)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url) as resp:
+                st = resp.status
+                data = await resp.json(content_type=None)
+    except HTTPException:
+        raise
+    except Exception as exc:  # network / timeout / decode
+        raise HTTPException(
+            status_code=502,
+            detail=f"PNR preflight unreachable; refusing escrow money movement: {exc}",
+        ) from exc
+    if st != 200:
+        raise HTTPException(
+            status_code=502,
+            detail=f"PNR preflight non-200 (HTTP {st}); refusing (fail-closed)",
+        )
+    data = data or {}
+    state = str(data.get("state") or "")
+    kill = bool(data.get("killSwitchArmed"))
+    if state != "Armed" or kill:
+        raise HTTPException(
+            status_code=423,
+            detail=(
+                f"PNR gate closed (state={state or 'unknown'}, "
+                f"killSwitchArmed={kill}); escrow money movement refused (fail-closed)"
+            ),
+        )
+    return {"gated": True, "state": state, "killSwitchArmed": kill}
+
 
 async def _deploy_escrow_contract(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Deploy an escrow smart contract via the configured on-chain deploy service.
@@ -357,6 +416,8 @@ async def create_escrow_contract(
     Step 3: Generate escrow smart contract
     Creates escrow contract with unique ID and on-chain anchor
     """
+    # PNR preflight gate (Slice E): fail-closed unless GO-LIVE Armed + kill-switch off.
+    await _pnr_preflight_or_raise()
 
     logger.info(f"Creating escrow contract {request.escrowId} for {request.koreId}")
 
@@ -397,6 +458,8 @@ async def reserve_treasury_funds(
     Step 4: Reserve funds in treasury ledger
     Marks funds as "Escrow-Pending" and generates treasury hold ID
     """
+    # PNR preflight gate (Slice E): fail-closed unless GO-LIVE Armed + kill-switch off.
+    await _pnr_preflight_or_raise()
 
     logger.info(
         f"Reserving {request.amount} {request.currency} from {request.sourceVault}"
@@ -468,6 +531,8 @@ async def swift_dispatch(
     Step 6: Treasury operator queue & SWIFT dispatch
     Sends to treasury operator queue with dual sign-off
     """
+    # PNR preflight gate (Slice E): fail-closed unless GO-LIVE Armed + kill-switch off.
+    await _pnr_preflight_or_raise()
 
     logger.info(f"Dispatching SWIFT message for {request.koreId}")
 
@@ -534,6 +599,8 @@ async def multisig_release(
     Step 8: Multisig release flow
     Executes multisig release after bank confirmation
     """
+    # PNR preflight gate (Slice E): fail-closed unless GO-LIVE Armed + kill-switch off.
+    await _pnr_preflight_or_raise()
 
     logger.info(f"Executing multisig release for {request.escrowId}")
 
@@ -564,6 +631,8 @@ async def vault_release_workflow(
     Post-payment release workflow
     Releases funds, dissolves pairings, syncs master vault, broadcasts to ULL
     """
+    # PNR preflight gate (Slice E): fail-closed unless GO-LIVE Armed + kill-switch off.
+    await _pnr_preflight_or_raise()
 
     logger.info(f"Executing vault release workflow for {request.vaultId}")
 

@@ -25,6 +25,13 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 KORECHAIN_ANCHOR_URL = os.getenv("KORECHAIN_ANCHOR_URL", "").strip()
 KORECHAIN_ANCHOR_TIMEOUT_S = float(os.getenv("KORECHAIN_ANCHOR_TIMEOUT_S", "10"))
 
+# PNR preflight gate (Slice E). Money-movement settlement is refused fail-closed
+# unless GO-LIVE state == 'Armed' and the kill-switch is not armed. Matches the
+# runbook-executor / MCP-server contract (AGENTS.md "PNR Preflight Gate").
+PNR_PREFLIGHT_URL = os.getenv("PNR_PREFLIGHT_URL", "").strip()
+PNR_PREFLIGHT_DISABLED = os.getenv("PNR_PREFLIGHT_DISABLED", "").strip() == "true"
+PNR_PREFLIGHT_TIMEOUT_S = float(os.getenv("PNR_PREFLIGHT_TIMEOUT_S", "8"))
+
 
 def _require_lick(body: str, ts: Optional[str], sig: Optional[str]) -> None:
     """Fail-closed LICK gate. No headers / no key / bad signature => reject.
@@ -92,6 +99,58 @@ async def _anchor_to_korechain(payload: Dict[str, Any]) -> Dict[str, Any]:
             detail="KoreChain did not confirm the settlement anchor (fail-closed)",
         )
     return {"anchor_hash": str(anchor_hash), "confirmed": True, "raw": data}
+
+
+async def _pnr_preflight_or_raise() -> Dict[str, Any]:
+    """Fail-closed PNR preflight for money-movement settlement (AGENTS.md Slice E).
+
+    Refuses (raises HTTPException) unless GO-LIVE ``state == 'Armed'`` AND the
+    kill-switch is NOT armed. Fail-CLOSED in every degenerate case: an unset
+    ``PNR_PREFLIGHT_URL`` without an explicit ``PNR_PREFLIGHT_DISABLED='true'``,
+    an unreachable / non-200 PNR module, or a malformed body all refuse the
+    money movement. Never fabricates an Armed verdict.
+    """
+    if PNR_PREFLIGHT_DISABLED:
+        return {"gated": False, "reason": "pnr_preflight_disabled"}
+    if not PNR_PREFLIGHT_URL:
+        raise HTTPException(
+            status_code=503,
+            detail="PNR preflight is not configured (PNR_PREFLIGHT_URL) and not "
+            "explicitly disabled; refusing money movement (fail-closed)",
+        )
+    import aiohttp
+
+    url = PNR_PREFLIGHT_URL.rstrip("/") + "/api/v1/pnr/go-live/status"
+    try:
+        timeout = aiohttp.ClientTimeout(total=PNR_PREFLIGHT_TIMEOUT_S)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url) as resp:
+                status = resp.status
+                data = await resp.json(content_type=None)
+    except HTTPException:
+        raise
+    except Exception as exc:  # network / timeout / decode
+        raise HTTPException(
+            status_code=502,
+            detail=f"PNR preflight unreachable; refusing money movement: {exc}",
+        ) from exc
+    if status != 200:
+        raise HTTPException(
+            status_code=502,
+            detail=f"PNR preflight non-200 (HTTP {status}); refusing (fail-closed)",
+        )
+    data = data or {}
+    state = str(data.get("state") or "")
+    kill = bool(data.get("killSwitchArmed"))
+    if state != "Armed" or kill:
+        raise HTTPException(
+            status_code=423,
+            detail=(
+                f"PNR gate closed (state={state or 'unknown'}, "
+                f"killSwitchArmed={kill}); money movement refused (fail-closed)"
+            ),
+        )
+    return {"gated": True, "state": state, "killSwitchArmed": kill}
 
 
 class EscrowSettlementRequest(BaseModel):
@@ -187,6 +246,7 @@ async def execute_escrow_settlement(
     # Anchor to the real KoreChain anchor service. No local-hash fabrication:
     # if the anchor is not confirmed, this raises (fail-closed) and no SETTLED
     # status is ever returned.
+    await _pnr_preflight_or_raise()
     anchor = await _anchor_to_korechain(
         {
             "escrowId": escrow_id,
@@ -502,6 +562,7 @@ async def force_mt910_confirmation(
     # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
     # NEVER presented as a blockchain anchor, and SETTLED/SPENDABLE is only
     # returned when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    await _pnr_preflight_or_raise()
     anchor = await _anchor_to_korechain(
         {
             "executionId": request.execution_id,
@@ -595,6 +656,7 @@ async def force_credit_settlement(
     # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
     # NEVER presented as a blockchain anchor, and the credit is only reported
     # POSTED/SPENDABLE when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    await _pnr_preflight_or_raise()
     anchor = await _anchor_to_korechain(
         {
             "executionId": request.execution_id,
@@ -672,6 +734,7 @@ async def release_escrow(
     # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
     # NEVER presented as a blockchain anchor, and RELEASED/CREDITED/SPENDABLE is
     # only returned when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    await _pnr_preflight_or_raise()
     anchor = await _anchor_to_korechain(
         {
             "executionId": execution_id,
