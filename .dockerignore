@@ -33,6 +33,7 @@ agent-transcripts
 *.py
 !korenet_infrastructure/
 !korenet_infrastructure/**
+!korenet_infrastructure/**/*.py
 !korenet_mtls_config.py
 _*.txt
 _*.json
