@@ -98,6 +98,50 @@ agents:
     delegatesTo: benjii-prime
     status: registered
 
+# Build / deploy / worker-swarm tier: the engineering support agents that sit
+# BEHIND the ops teams (Frontliners, HardKore Team, KoreHQ, The Commander, Bunny),
+# supporting and developing on their behalf. Build and deploy are state-changing:
+# every build->deploy hand-off is a GATED runbook (confirmation phrase + PNR
+# preflight); nothing rolls to the live cluster silently or self-armed. Delegated to
+# the real engineering authorities that already hold devin-mcp + deploy authority.
+supportTier:
+  supports: [frontliners, hardkore-team, korehq, the-commander, bunny]
+  delegatedAuthorities: [copilot-prime, bob-the-builder, bryan-fury, emperor-satoshi, livinci-codex]
+  agents:
+    - name: BuilderAgent
+      slug: builder-agent
+      role: build container images + artifacts (ACR), run tests/lint, produce candidate tags
+      surface: [acr-build, tests, lint]
+      writes: shadow                       # produces tagged candidates; does not deploy
+      status: registered
+
+    - name: DeployerAgent
+      slug: deployer-agent
+      role: apply manifests + drive rollouts to AKS via GATED runbooks only
+      surface: [kubectl-apply, rollout, rollback]
+      writes: gated                        # every deploy = confirmation phrase + PNR preflight
+      runbooks: [RB-DEPLOY-ROLLOUT, RB-DEPLOY-ROLLBACK]
+      status: registered
+
+    - name: WorkerSwarm
+      slug: worker-swarm
+      role: horizontally-scaled shadow-mode worker pool executing decomposed build/dev/diag tasks
+      surface: [ingest, diagnostics, codegen-shadow]
+      scaling: horizontal                  # pool of identical workers behind the ops teams
+      writes: shadow                        # read/shadow by default; any commit step returned gated
+      koreId: compulsory                    # every task record carries a valid KoreID
+      status: registered
+
+  swarmContract:
+    # A swarm is many identical workers; the contract binds the whole pool, not
+    # per-worker exceptions. Caps are inherited from sharedContract and cannot be
+    # lifted by scaling out.
+    identicalWorkers: true
+    perWorkerGateOverride: forbidden
+    buildToDeployHandoff: gated             # BuilderAgent -> DeployerAgent hand-off is a gated runbook
+    selfArming: forbidden
+    killSwitch: supreme-fail-closed
+
 # Live-fleet wiring that is GATED (not applied by this source-of-truth file):
 #   - fleet-registry.json entries (botId, LICK HMAC key, JWT bundle) per agent
 #   - Teams tenant app registration/publish per agent
