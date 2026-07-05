@@ -28,6 +28,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 import benjii_prime as bp
+import fabric_bind as fb
 import koreid
 import korechain as kc
 import liquidity_engine as liq
@@ -187,6 +188,13 @@ ZULU = vz.VectorZulu(require_signature=False)
 # KoreChain — GENESIS-07 rooted, hash-chained ledger (CHAIN_ENGINE).
 # Durable when KORECHAIN_PATH points at a persistent volume; else in-memory.
 CHAIN = KoreChain(path=os.getenv("KORECHAIN_PATH") or None)
+
+# Fabric write-through binding (fabric-proxy-mcp): authoritative outputs are
+# mirrored through the Fabric internal API write gate (doctrine: writes route
+# through Fabric with full audit trail). Tightly bound alongside VectorMesh +
+# KoreChain; configured via FABRIC_PROXY_URL. Best-effort - a Fabric-plane hiccup
+# is reported (NO_SILENT_FAILURES) but never blocks Benjii's sovereign-memory path.
+FABRIC = fb.FabricBinding(source=SERVICE)
 
 
 # ---------------------------------------------------------------- VectorMesh persistence
@@ -401,6 +409,31 @@ def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         return {"error": str(exc)}
 
 
+def _fabric_mirror(
+    entity: str, payload: Dict[str, Any], correlation_id: str
+) -> Dict[str, Any]:
+    """Mirror an authoritative output through the Fabric write gate (best-effort).
+
+    Tightly binds Benjii Prime's authoritative writes to Fabric alongside
+    VectorMesh + KoreChain. Never blocks the primary path: a Fabric failure is
+    reported to the event sink (NO_SILENT_FAILURES) and returned, not raised.
+    """
+    if not FABRIC.configured:
+        return {"ok": False, "error": "FABRIC_PROXY_URL not configured"}
+    res = FABRIC.execute(
+        entity, "upsert", payload, correlation_id=correlation_id, required=False
+    )
+    _event_sink(
+        {
+            "eventType": "fabric.mirrored" if res.get("ok") else "fabric.mirror.failed",
+            "entity": entity,
+            "correlationId": correlation_id,
+            **({} if res.get("ok") else {"reason": res.get("error")}),
+        }
+    )
+    return res
+
+
 # Named, JSON-safe field transforms for the translate endpoint.
 _TRANSFORMS = {
     "none": None,
@@ -579,6 +612,15 @@ def approve_ml(req: MlDeployReq) -> Dict[str, Any]:
             "model_version": ap.model_version,
         },
     )
+    result["fabric"] = _fabric_mirror(
+        "ml_approval",
+        {
+            "koreId": ap.kore_id,
+            "approved": ap.approved,
+            "modelVersion": ap.model_version,
+        },
+        ap.kore_id,
+    )
     return result
 
 
@@ -603,6 +645,11 @@ def aggregate(req: AggregateReq) -> Dict[str, Any]:
     result["anchor"] = _anchor(
         agg.kore_id,
         {"kind": "decision", "choice": agg.choice, "weight": str(agg.weight)},
+    )
+    result["fabric"] = _fabric_mirror(
+        "decision",
+        {"koreId": agg.kore_id, "choice": agg.choice, "weight": str(agg.weight)},
+        agg.kore_id,
     )
     return result
 
@@ -778,6 +825,16 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
             "steps": len(plan),
             "gated": gated,
         },
+    )
+    result["fabric"] = _fabric_mirror(
+        "orchestration_plan",
+        {
+            "planId": plan_id,
+            "objective": req.objective,
+            "steps": len(plan),
+            "gated": gated,
+        },
+        correlation_id,
     )
     return result
 

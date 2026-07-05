@@ -10,7 +10,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # force the doctrine modules to re-copy when their contents change.
 ARG CACHEBUST=0
 # Canonical doctrine modules (single source of truth).
-COPY shared/koreid.py shared/benjii_prime.py shared/vectorzulu.py shared/vectormesh.py shared/quest_security.py shared/korechain.py shared/liquidity_engine.py shared/quest_diagnostics.py shared/payment_validator.py /app/
+COPY shared/koreid.py shared/benjii_prime.py shared/vectorzulu.py shared/vectormesh.py shared/quest_security.py shared/korechain.py shared/liquidity_engine.py shared/quest_diagnostics.py shared/payment_validator.py shared/fabric_bind.py /app/
 COPY benjii-prime/app.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
