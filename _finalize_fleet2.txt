@@ -1,0 +1,222 @@
+Graph sign-in required (browser will open)...
+Signed in as: bryan@korenet.cloud
+Fleet: 43 agents
+Catalog: 42 org apps
+Team currently has 73 installed apps
+[ok   ] Admiral Togo (v90.0.0)
+[ok   ] Ananzi (v90.0.0)
+[ok   ] Anna (v90.0.0)
+[ok   ] Benjii (v90.0.0)
+[FAIL ] Bob The Builder : Response status code does not indicate success: Conflict (Conflict).
+[FAIL ] Bryan Fury : Response status code does not indicate success: Conflict (Conflict).
+[ok   ] Bunny (v90.0.0)
+[ok   ] Captain Balto (v90.0.0)
+[FAIL ] Captain Benton : Response status code does not indicate success: Conflict (Conflict).
+[FAIL ] Emperor Satoshi : Response status code does not indicate success: Conflict (Conflict).
+[ok   ] Eternal Dragon Kingdom (v90.0.0)
+[ok   ] Frontliners (v90.0.0)
+[FAIL ] General Benjii : Response status code does not indicate success: Conflict (Conflict).
+[ok   ] Hachiko (v90.0.0)
+[ok   ] HardKore Team (v90.0.0)
+[ok   ] Hummingbird (v90.0.0)
+[FAIL ] Inspector Gadget : Response status code does not indicate success: BadRequest (Bad Request).
+
+[32;1mName                          [0m[32;1m Value[0m
+[32;1m----                          [0m [32;1m-----[0m
+id                             ZmVhY2VmNzEtMTYyNy00OTQ4LTkyOTUtMGQ4YjY1OGE1NTU.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               KoreNet fleet agent  -  Invisible Force
+displayName                    Invisible Force
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, c3d4e5f6-a7b8-4901-c234-56789abc.
+description                    KoreNet fleet agent Invisible Force. Integrated.
+teamsAppId                     feacef71-1627-4948-9295-0d8b658a5558
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Invisible Force -> v90.0.0
+id                             MDRjODc0MmQtMzNjZC00MDk4LWFmMjktZGY0MmUzODlmNmE.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               KoreNet fleet agent  -  Invisible Hand
+displayName                    Invisible Hand
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, b2c3d4e5-f6a7-4890-b123-456789ab.
+description                    KoreNet fleet agent Invisible Hand. Integrated .
+teamsAppId                     04c8742d-33cd-4098-af29-df42e389f6a6
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Invisible Hand -> v90.0.0
+[FAIL ] King Kong : Response status code does not indicate success: BadRequest (Bad Request).
+id                             OWNiMmFkMTgtODdmZS00ZTlkLWJhNzctZjRmZGRiZmVhZmY.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               KoreNet fleet agent  -  KoreDoctor
+displayName                    KoreDoctor
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, e5f6a7b8-c9d0-4123-e456-789abcde.
+description                    KoreNet fleet agent KoreDoctor. Integrated with.
+teamsAppId                     9cb2ad18-87fe-4e9d-ba77-f4fddbfeaff2
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] KoreDoctor -> v90.0.0
+id                             YWJkMjY5NDAtNzAyMy00ZjQ0LTgzYzAtNTBjYzFlZTcyNGQ.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               Executive command HQ and cross-fleet operations.
+displayName                    KoreHQ
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, 2a711324-b907-4c32-a794-05716a31.
+description                    KoreHQ is the executive command center persona .
+teamsAppId                     abd26940-7023-4f44-83c0-50cc1ee724d8
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] KoreHQ -> v90.0.0
+[FAIL ] KoreMesh : Response status code does not indicate success: BadRequest (Bad Request).
+id                             NTZmOWIwZTAtOTg2MS00NTc5LWI0ZGMtNWY5MGNiNWJjZjE.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               KoreNet fleet agent  -  KoreNet Fleet Intel
+displayName                    KoreNet Fleet Intel
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, 22db0c7d-6204-4c83-b06f-c972cc12.
+description                    KoreNet fleet agent KoreNet Fleet Intel. Integr.
+teamsAppId                     56f9b0e0-9861-4579-b4dc-5f90cb5bcf13
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] KoreNet Fleet Intel -> v90.0.0
+id                             YTA1OGFmYjAtMjg3Zi00NWJhLThmODUtODJlNGI4NDFkNTR.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               Sovereign software engineering and architecture.
+displayName                    KoreNet Prime
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, 6479bf13-bfc5-4524-ac92-229400f5.
+description                    KoreNet software engineering and architecture i.
+teamsAppId                     a058afb0-287f-45ba-8f85-82e4b841d54b
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] KoreNet Prime -> v90.0.0
+id                             ZjQ0ODQxNDktY2FhNi00NTBiLTgyYjQtN2MwZTVhNWZkYmI.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               Digital asset rails, crypto treasury, and bridg.
+displayName                    Krypto
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, dc26128c-8652-449b-8ae0-c8a96da5.
+description                    Krypto monitors digital asset rails, crypto tre.
+teamsAppId                     f4484149-caa6-450b-82b4-7c0e5a5fdbb5
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Krypto -> v90.0.0
+[FAIL ] Lex : Response status code does not indicate success: BadRequest (Bad Request).
+id                             YzU1MmQyN2UtNDAzYi00NmJiLTkzNTItMzc0ZTQ1ZGRjNTk.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               Creative ML intelligence and pipeline observabi.
+displayName                    Livinci
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, fde76c51-a003-4ab3-8396-f5b6f2a7.
+description                    Livinci supports creative intelligence workflow.
+teamsAppId                     c552d27e-403b-46bb-9352-374e45ddc596
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Livinci -> v90.0.0
+id                             N2E0ODM1Y2QtZmVlNC00YTM5LWE4NjQtNmUwYzIxZTA5YjR.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               AI/ML orchestration, model registry custodian, .
+displayName                    LiVinci Codex
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, 6d201236-5ab5-4ac1-b36c-8f902fbd.
+description                    Leonardo-grade AI/ML orchestrator for KoreNet. .
+teamsAppId                     7a4835cd-fee4-4a39-a864-6e0c21e09b4e
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] LiVinci Codex -> v90.0.0
+[FAIL ] Lord Vader : Response status code does not indicate success: BadRequest (Bad Request).
+[FAIL ] MASS : Response status code does not indicate success: BadRequest (Bad Request).
+id                             NzU0Zjk5MjQtZmE3OS00MzQ1LTk4ZDctOGYzN2YzNDBlMDV.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               KoreNet fleet agent  -  Morrison
+displayName                    Morrison
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, d4e5f6a7-b8c9-4012-d345-6789abcd.
+description                    KoreNet fleet agent Morrison. Integrated with E.
+teamsAppId                     754f9924-fa79-4345-98d7-8f37f340e05f
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Morrison -> v90.0.0
+id                             OTQwYzBmODgtZmM0OS00ZWE4LTk2OTYtMDUyMTNmNDI0MWZ.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               KoreNet treasury and fleet operations observabi.
+displayName                    Satellite Continuity Mesh
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, ed9e6eda-e675-4a43-aedb-88c094d2.
+description                    KoreNet agent Satellite Continuity Mesh. Routes.
+teamsAppId                     940c0f88-fc49-4ea8-9696-05213f4241fa
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Quantum Satellite Mesh -> v90.0.0
+[FAIL ] Sentinel : Response status code does not indicate success: BadRequest (Bad Request).
+id                             MzM2N2ExMGMtMWU0NS00YzZlLWIyZmQtZmM3YTY0ZWU2ZWI.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               Anomaly sniffing, pattern detection, and forens.
+displayName                    Sniff Sniff
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, f974d3d5-87d9-451f-aba8-a8f32d64.
+description                    Sniff Sniff detects anomalies in payment and se.
+teamsAppId                     3367a10c-1e45-4c6e-b2fd-fc7a64ee6eb0
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Sniff Sniff -> v90.0.0
+id                             NTZjMzBlZjctZTNjMC00MGI0LThkM2MtMDMyMDdlZDcwMGF.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               KoreNet fleet agent  -  Sovereign Cloud
+displayName                    Sovereign Cloud
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, f57bb68d-3c80-47d4-8bf8-67f41acd.
+description                    KoreNet fleet agent Sovereign Cloud. Integrated.
+teamsAppId                     56c30ef7-e3c0-40b4-8d3c-03207ed700ac
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Sovereign Cloud -> v90.0.0
+id                             OTY5NDk3OTgtYWI3YS00NGNjLWJlZjktOWJkMzRjMjlmMWV.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               Tactical sovereign command, operations control,.
+displayName                    The Commander
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, 86d9c3a6-504a-4d79-8bbb-ddbaf379.
+description                    Sovereign Operations Commander for KoreNet. Com.
+teamsAppId                     96949798-ab7a-44cc-bef9-9bd34c29f1ea
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] The Commander -> v90.0.0
+[FAIL ] The Dominatrix : Response status code does not indicate success: BadRequest (Bad Request).
+[FAIL ] The Jurist : Response status code does not indicate success: BadRequest (Bad Request).
+[FAIL ] The Oracle : Response status code does not indicate success: BadRequest (Bad Request).
+[FAIL ] The Scribe : Response status code does not indicate success: BadRequest (Bad Request).
+[FAIL ] The Tart : Response status code does not indicate success: BadRequest (Bad Request).
+id                             OWUyMGM0OTYtMjM2ZS00YTllLTkyZTMtMDExOTI4MWJhNWE.
+lastModifiedDateTime           
+createdBy                      
+shortDescription               KoreNet fleet agent  -  Tokoloshe
+displayName                    Tokoloshe
+version                        90.0.0
+publishingState                published
+authorization                  {[clientAppId, 9b804ef8-2310-428c-b105-bd9e5820.
+description                    KoreNet fleet agent Tokoloshe. Integrated with .
+teamsAppId                     9e20c496-236e-4a9e-92e3-0119281ba5a7
+@odata.context                 https://graph.microsoft.com/v1.0/$metadata#appC.
+[upd  ] Tokoloshe -> v90.0.0
+
+═══════════════════════════════════════════════════════
+ Catalog:  ok=11  updated=15  added=0  failed=17
+ Team:     installed=0  already-present=38
+═══════════════════════════════════════════════════════
+

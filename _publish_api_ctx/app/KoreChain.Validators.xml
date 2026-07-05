@@ -1,0 +1,134 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreChain.Validators</name>
+    </assembly>
+    <members>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.CreateTransaction(KoreChain.Validators.Controllers.CreateTransactionRequest)">
+            <summary>
+            Create Transaction.
+            </summary>
+            <param name="request">The request payload.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.ValidateTransaction(System.String)">
+            <summary>
+            Validate Transaction.
+            </summary>
+            <param name="txHash">The txHash parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.GetHealth">
+            <summary>
+            Get Health.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.GetNodeStatus">
+            <summary>
+            Get Node Status.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.SendRawTransaction(KoreChain.Validators.Controllers.SendRawTransactionRequest)">
+            <summary>
+            Send Raw Transaction.
+            </summary>
+            <param name="request">The request payload.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="T:KoreChain.Validators.Services.IChainValidatorService">
+            <summary>
+            Chain validator service — validates transactions, blocks, and cross-chain
+            attestations across KoreChain mainnets and supported EVM/Cosmos bridges.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.ISmartContractBridgeService">
+            <summary>
+            Smart contract interaction bridge — deploys, calls, and monitors
+            smart contracts on KoreChain and EVM-compatible mainnets.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.IAtomicSwapService">
+            <summary>
+            Atomic swap coordinator — manages on-chain atomic swaps between
+            KoreNet participants across heterogeneous chains.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.IKoreBridgeService">
+            <summary>
+            KoreBridge — universal bridge between KoreChain, EVM chains, and
+            Cosmos IBC-compatible networks. Handles message relay and asset wrapping.
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>
