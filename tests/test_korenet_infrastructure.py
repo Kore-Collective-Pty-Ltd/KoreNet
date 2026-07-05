@@ -7289,7 +7289,9 @@ class TestVaultManager:
     def test_release_funds(self):
         from korenet_infrastructure.services.vault_manager import VaultManager
 
-        mgr = VaultManager()
+        # Inject a real-style anchor (a wired KoreChain client would return a
+        # confirmed on-chain reference); never a local-hash fabrication.
+        mgr = VaultManager(anchor_fn=lambda op, payload: f"KORECHAIN-TX-{op}")
         vault = mgr.create_vault(
             name="Treasury", owner_bic="SBZAZAJJ", initial_balance=50000.0
         )
@@ -7301,9 +7303,32 @@ class TestVaultManager:
         )
         assert op.operation_type == "FUND_RELEASE"
         assert op.amount == 10.0
-        assert op.blockchain_anchor  # SHA256 anchor
+        assert op.blockchain_anchor == "KORECHAIN-TX-RELEASE"
         updated = mgr.get_vault(vault.vault_id)
         assert updated.balance == 49990.0
+
+    def test_release_funds_fail_closed_without_korechain(self):
+        import pytest
+
+        from korenet_infrastructure.services.vault_manager import (
+            KoreChainAnchorError,
+            VaultManager,
+        )
+
+        # Default anchor is fail-closed: with no KORECHAIN_ANCHOR_URL wired, a
+        # release must be REFUSED (no fabricated anchor) and the balance untouched.
+        mgr = VaultManager()
+        vault = mgr.create_vault(
+            name="Treasury", owner_bic="SBZAZAJJ", initial_balance=50000.0
+        )
+        with pytest.raises(KoreChainAnchorError):
+            mgr.release_funds(
+                vault_id=vault.vault_id,
+                kore_id="KID-TEST-001",
+                uetr="UETR-001",
+                amount=10.0,
+            )
+        assert mgr.get_vault(vault.vault_id).balance == 50000.0
 
     def test_add_pairing(self):
         from korenet_infrastructure.services.vault_manager import VaultManager
@@ -7319,7 +7344,7 @@ class TestVaultManager:
     def test_dissolve_pairings(self):
         from korenet_infrastructure.services.vault_manager import VaultManager
 
-        mgr = VaultManager()
+        mgr = VaultManager(anchor_fn=lambda op, payload: f"KORECHAIN-TX-{op}")
         vault = mgr.create_vault(name="Settlement", owner_bic="CABLZAJJ")
         mgr.add_pairing(vault_id=vault.vault_id, account_id="ACC-001")
         mgr.add_pairing(vault_id=vault.vault_id, account_id="ACC-002")
