@@ -2498,6 +2498,17 @@ def create_app(
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
     app.include_router(fleet_heartbeat_router)
 
+    # Certificate compliance — read-only license-activation gating view over the
+    # KoreNet Live Certificate Registry. GET routes are pure reads (no events);
+    # POST /enforce runs the enforcement pass and stays behind auth.
+    from korenet_infrastructure.api.certificate_compliance_router import (
+        bind_certificate_auth_dependency,
+        certificate_compliance_router,
+    )
+
+    bind_certificate_auth_dependency(auth_mw.require_auth)
+    app.include_router(certificate_compliance_router)
+
     # KoreNet Tools settlement observability (anonymous; ingress mTLS is the
     # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
     # mcp-korenet / mcp-settlement observability servers (previously 404).
