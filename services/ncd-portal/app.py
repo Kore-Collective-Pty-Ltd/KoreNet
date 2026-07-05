@@ -754,7 +754,149 @@ def generate_cusip(issuer_prefix):
     return cusip8 + str(check)
 
 
-def _isin_check_digit(country_and_nsin: str) -> int:
+# CINS (CUSIP International Numbering System) — like CUSIP but for non-US securities.
+# First character is a letter identifying the country; followed by 7 alphanumeric
+# digits; final character is a standard CUSIP check digit.
+# Country-letter mapping per ANNA / DTCC: https://www.cusip.com/identifiers.html
+_CINS_COUNTRY_LETTERS: dict[str, str] = {
+    "AT": "A",  # Austria
+    "BE": "B",  # Belgium
+    "CA": "C",  # Canada (CDN)
+    "DE": "D",  # Germany
+    "ES": "E",  # Spain
+    "FR": "F",  # France
+    "GB": "G",  # Great Britain
+    "H": "H",   # direct letter H (Switzerland)
+    "CH": "H",  # Switzerland
+    "IT": "I",  # Italy
+    "JP": "J",  # Japan
+    "DK": "K",  # Denmark
+    "LU": "L",  # Luxembourg
+    "MX": "M",  # Mexico
+    "NL": "N",  # Netherlands
+    "AU": "O",  # Australia / New Zealand
+    "NZ": "O",
+    "PT": "P",  # Portugal
+    "SE": "Q",  # Sweden
+    "NO": "R",  # Norway
+    "ZA": "S",  # South Africa
+    "FI": "T",  # Finland
+    "U": "U",   # direct
+    "V": "V",
+    "W": "W",
+    "X": "X",
+    "Y": "Y",   # Asia-Pacific catch-all
+    "SG": "Y",
+    "HK": "Y",
+}
+
+
+def _cins_check_digit(cins8: str) -> int:
+    """Compute the check digit for the first 8 characters of a CINS."""
+    values = []
+    for i, ch in enumerate(cins8):
+        if ch.isdigit():
+            v = int(ch)
+        elif ch == "*":
+            v = 36
+        elif ch == "@":
+            v = 37
+        elif ch == "#":
+            v = 38
+        elif ch.isalpha():
+            v = ord(ch.upper()) - ord("A") + 10
+        else:
+            v = 0
+        if i % 2 == 1:
+            v *= 2
+        values.append(v // 10 + v % 10)
+    return (10 - (sum(values) % 10)) % 10
+
+
+def generate_cins(country: str) -> str:
+    """
+    Generate a syntactically valid 9-character CINS for the given country.
+
+    Args:
+        country: ISO-3166 two-letter country code (e.g. "ZA", "GB") OR a
+                 single CINS country letter (e.g. "S").
+
+    Returns:
+        A 9-character string: country-letter + 7 alphanumeric + check digit.
+
+    Raises:
+        ValueError: if the country code cannot be mapped to a CINS letter.
+    """
+    c = (country or "").strip().upper()
+    if len(c) == 1 and c.isalpha():
+        letter = c
+    elif c in _CINS_COUNTRY_LETTERS:
+        letter = _CINS_COUNTRY_LETTERS[c]
+    else:
+        raise ValueError(f"CINS country letter unknown for country code {country!r}")
+
+    # 7 random alphanumeric characters (A-Z, 0-9)
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    body = "".join(alphabet[uuid.uuid4().int % len(alphabet)] for _ in range(7))
+    cins8 = letter + body
+    check = _cins_check_digit(cins8)
+    return cins8 + str(check)
+
+
+def validate_cins(cins: str) -> bool:
+    """
+    Return True if *cins* is a structurally valid 9-character CINS.
+
+    Rules:
+    - Exactly 9 characters.
+    - First character is an uppercase letter (A-Z).
+    - Characters 2-8 are alphanumeric (A-Z, 0-9).
+    - Check digit (character 9) matches the CUSIP/CINS check-digit algorithm.
+    """
+    if not cins or len(cins) != 9:
+        return False
+    cins = cins.upper()
+    if not cins[0].isalpha():
+        return False
+    if not all(ch.isalnum() for ch in cins[1:8]):
+        return False
+    expected = _cins_check_digit(cins[:8])
+    try:
+        return int(cins[8]) == expected
+    except (ValueError, IndexError):
+        return False
+
+
+def validate_cusip(cusip: str) -> bool:
+    """Return True if *cusip* is a structurally valid 9-character CUSIP."""
+    if not cusip or len(cusip) != 9:
+        return False
+    cusip = cusip.upper()
+    if not all(ch.isalnum() or ch in ("*", "@", "#") for ch in cusip):
+        return False
+    values = []
+    for i, ch in enumerate(cusip[:8]):
+        if ch.isdigit():
+            v = int(ch)
+        elif ch == "*":
+            v = 36
+        elif ch == "@":
+            v = 37
+        elif ch == "#":
+            v = 38
+        else:
+            v = ord(ch) - ord("A") + 10
+        if i % 2 == 1:
+            v *= 2
+        values.append(v // 10 + v % 10)
+    expected = (10 - (sum(values) % 10)) % 10
+    try:
+        return int(cusip[8]) == expected
+    except ValueError:
+        return False
+
+
+
     """Compute ISIN check digit using the Luhn double-add-double algorithm."""
     digits = ""
     for ch in country_and_nsin:
@@ -3036,7 +3178,7 @@ async function handleCisUpload(input) {
     const result = await resp.json();
     if (result.success) {
       document.getElementById('cisRefInput').value = result.cis_ref;
-      statusEl.textContent = '\u2713 ' + result.original_name;
+      statusEl.textContent = '\\u2713 ' + result.original_name;
       statusEl.style.color = '#3fb950';
     } else {
       statusEl.textContent = 'Upload failed';
@@ -3650,6 +3792,30 @@ async function reissueInstrument(encodedId) {
     if (btn) { btn.disabled = false; btn.textContent = '\u21BA Reissue'; }
   }
 }
+async function repairInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  if (!confirm('Repair instrument ' + ncdId + '?\\n\\nThis will rebuild the instrument pack with corrected data, preserving the existing ISIN, CUSIP, UETR and NCD ID.')) return;
+  var btn = document.querySelector('[data-ncd-id="' + ncdId + '"] .repair-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Repairing...'; }
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/repair', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+    });
+    var result = await resp.json();
+    if (result.success && (result.final_pack_pdf || result.zip_filename)) {
+      loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
+    } else {
+      alert('Repair failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Repair failed: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Repair'; }
+  }
+}
 var _editingNcdId = null;
 var _editingInstrument = null;
 function _editSafeVal(raw) {
@@ -3744,8 +3910,7 @@ async function editLookupCrmBeneficiary() {
       var label = (b.legal_name || b.trading_name || b.name || 'Entity')
         + (b.registration_number ? ' · Reg ' + b.registration_number : '')
         + (b.beneficiary_type ? ' · ' + b.beneficiary_type : '');
-      html += '<button type="button" class="act-btn" style="text-align:left;justify-content:flex-start" onclick="applyCrmBeneficiaryToEdit(_crmEditResults['
-        + idx + '])">' + escHtml(label) + '</button>';
+      html += '<button type="button" class="act-btn" style="text-align:left;justify-content:flex-start" onclick="applyCrmBeneficiaryToEdit(_crmEditResults[' + idx + '])">' + escHtml(label) + '</button>';
     });
     html += '</div>';
     if (box) box.innerHTML = html;
