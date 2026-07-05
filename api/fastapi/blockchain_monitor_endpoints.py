@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -13,6 +13,23 @@ class SovereignPayload(BaseModel):
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+
+def _backend_required(operation: str):
+    """Fail-closed: no live chain-monitor / indexer / RPC backend is wired, so
+    the dashboard refuses to fabricate a successful state change or auth. These
+    operations return 503 until a real backend is connected - no simulated
+    success, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "blockchain_monitor_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live blockchain monitor / indexer "
+                "backend. This endpoint will not fabricate success (fail-closed)."
+            ),
+        },
+    )
 
 router = APIRouter(prefix="/api/blockchain-monitor", tags=["Blockchain Monitor"])
 
@@ -43,8 +60,10 @@ async def chains():
 
 @router.get("/chains/{chain_id}")
 async def chain_detail(chain_id: str):
+    # No RPC tip source is wired: report UNKNOWN rather than asserting SYNCED at
+    # height 0 (no fabricated chain health).
     return _ok(service="BlockchainMonitor", chainId=chain_id,
-               state="SYNCED", blockHeight=0, lastBlockAt=None, tps=0)
+               state="UNKNOWN", blockHeight=0, lastBlockAt=None, tps=0)
 
 @router.get("/chains/{chain_id}/blocks")
 async def chain_blocks(chain_id: str):
@@ -66,8 +85,10 @@ async def alerts():
 
 @router.get("/nodes/status")
 async def nodes_status():
+    # No node inventory is wired: with zero known nodes we cannot assert
+    # all-synced (that would be a fabricated health claim).
     return _ok(service="BlockchainMonitor", btcNodes=0, ethNodes=0,
-               koreNodes=0, allSynced=True)
+               koreNodes=0, allSynced=False)
 
 @router.get("/bridges/status")
 async def bridges_status():
@@ -80,16 +101,16 @@ async def smart_contracts_monitor():
 
 @router.post("/alert/{alert_id}/acknowledge")
 async def alert_acknowledge(alert_id: str, body: SovereignPayload):
-    return _ok(acknowledged=True, alertId=alert_id, service="BlockchainMonitor")
+    _backend_required(f"alert.acknowledge:{alert_id}")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="BlockchainMonitor")
+    _backend_required("lick.authenticate")
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="BlockchainMonitor")
+    _backend_required("gfo.execute")
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["SentinelDashboard", "KoreAudit", "KoreChain", "KoreDEX", "AtomicSettlement"], service="BlockchainMonitor")
+    _backend_required("cross-integration.sync")

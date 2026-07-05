@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -13,6 +13,24 @@ class SovereignPayload(BaseModel):
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+
+def _backend_required(operation: str):
+    """Fail-closed: this dashboard has no wired atomic-settlement backend, so it
+    refuses to fabricate a successful state change. State-change operations
+    return 503 until a real HTLC/DVP/cross-chain executor is connected - there
+    is no simulated success and no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "atomic_settlement_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live atomic-settlement backend "
+                "(HTLC / DvP / cross-chain executor). This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+        },
+    )
 
 router = APIRouter(prefix="/api/atomic-settlement", tags=["Atomic Settlement"])
 
@@ -66,7 +84,9 @@ async def htlc_active():
 
 @router.get("/finality/status")
 async def finality_status():
-    return _ok(service="AtomicSettlement", finalityState="DETERMINISTIC",
+    # No chain finality source is wired: report UNKNOWN rather than asserting
+    # DETERMINISTIC finality over an empty map (no fabricated assurance).
+    return _ok(service="AtomicSettlement", finalityState="UNKNOWN",
                avgFinalityMs=0, chainFinalityMap={})
 
 @router.get("/corridors/atomic")
@@ -75,20 +95,20 @@ async def corridors_atomic():
 
 @router.post("/swap/initiate")
 async def swap_initiate(body: SovereignPayload):
-    return _ok(swapInitiated=True, swapId="SWAP-001", service="AtomicSettlement")
+    _backend_required("swap.initiate")
 
 @router.post("/swap/{swap_id}/complete")
 async def swap_complete(swap_id: str, body: SovereignPayload):
-    return _ok(completed=True, swapId=swap_id, service="AtomicSettlement")
+    _backend_required(f"swap.complete:{swap_id}")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="AtomicSettlement")
+    _backend_required("lick.authenticate")
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="AtomicSettlement")
+    _backend_required("gfo.execute")
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["SettlementsDashboard", "DEXDashboard", "KoreChain", "KoreBridge", "LedgerDashboard"], service="AtomicSettlement")
+    _backend_required("cross-integration.sync")
