@@ -17,10 +17,37 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-router = APIRouter(tags=["QUEST & Sovereign"])
+
+async def _fail_closed() -> None:
+    """Router-level fail-closed gate for the entire QUEST/Sovereign surface.
+
+    Every route in this module previously fabricated success - settlement
+    finality, ledger immutability, nostro/vostro reconciliation, chain
+    sovereignty, and even bank-wire initiation (/v1/gba/bank/wire) - with no
+    wired orchestration/ledger/rail backend. That is a NO_SIMULATIONS /
+    NO_FAKES violation on money-movement and settlement-finality paths.
+
+    Until a real backend is connected, every route refuses (503) rather than
+    returning fabricated success. No simulation, no local fallback.
+    """
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "quest_sovereign_backend_not_wired",
+            "message": (
+                "QUEST/Sovereign orchestration endpoints have no live backend. "
+                "They will not fabricate settlement finality, ledger "
+                "immutability, reconciliation, chain sovereignty, or bank-wire "
+                "success (fail-closed)."
+            ),
+        },
+    )
+
+
+router = APIRouter(tags=["QUEST & Sovereign"], dependencies=[Depends(_fail_closed)])
 
 VERSION = "7.7.7"
 
