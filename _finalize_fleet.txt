@@ -1,0 +1,22 @@
+Graph sign-in required (browser will open)...
+Signed in as: bryan@korenet.cloud
+Fleet: 43 agents
+Catalog: 42 org apps
+Team currently has 73 installed apps
+[ok   ] Admiral Togo (v90.0.0)
+  [install FAIL] Admiral Togo : Response status code does not indicate success: BadRequest (Bad Request).
+[ok   ] Ananzi (v90.0.0)
+  [install FAIL] Ananzi : Response status code does not indicate success: BadRequest (Bad Request).
+[ok   ] Anna (v90.0.0)
+  [install FAIL] Anna : Response status code does not indicate success: BadRequest (Bad Request).
+[ok   ] Benjii (v90.0.0)
+  [install FAIL] Benjii : Response status code does not indicate success: BadRequest (Bad Request).
+[FAIL ] Bob The Builder : Response status code does not indicate success: Conflict (Conflict).
+[FAIL ] Bryan Fury : Response status code does not indicate success: Conflict (Conflict).
+[ok   ] Bunny (v90.0.0)
+  [install FAIL] Bunny : Response status code does not indicate success: BadRequest (Bad Request).
+[ok   ] Captain Balto (v90.0.0)
+  [install FAIL] Captain Balto : Response status code does not indicate success: BadRequest (Bad Request).
+[FAIL ] Captain Benton : Response status code does not indicate success: Conflict (Conflict).
+[add  ] Emperor Satoshi -> 187eee7e-f2b4-4eed-a76b-c983e1580dbc
+  [install FAIL] Emperor Satoshi : Response status code does not indicate success: BadRequest (Bad Request).
