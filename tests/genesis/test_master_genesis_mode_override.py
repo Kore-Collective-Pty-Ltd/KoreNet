@@ -57,6 +57,11 @@ _PHASE_METHOD_MAP = {
     "broadcast_reconciliation": "run_phase_broadcast_reconciliation",
     "global_ledger_sync": "run_phase_global_ledger_sync",
     "post_verification": "run_phase_post_verification",
+    "block07_sovereign_genesis": "run_phase_block07_sovereign_genesis",
+    "celestial_transcendental_genesis": "run_phase_celestial_transcendental_genesis",
+    "banks_regulators_genesis": "run_phase_banks_regulators_genesis",
+    "accounts_genesis": "run_phase_accounts_genesis",
+    "korenation_kors_gbcc_sentinel_genesis": "run_phase_korenation_kors_gbcc_sentinel_genesis",
 }
 
 
