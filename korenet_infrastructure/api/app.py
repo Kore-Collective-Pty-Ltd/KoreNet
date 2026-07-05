@@ -349,7 +349,9 @@ class HealthResponse(BaseModel):
 # ── Application factory ──────────────────────────────────────────────
 
 from korenet_infrastructure.api.engines_router import router as engines_router
-from korenet_infrastructure.api.project_office_router import router as project_office_router
+from korenet_infrastructure.api.project_office_router import (
+    router as project_office_router,
+)
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
@@ -2087,7 +2089,11 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
         import yaml
 
         data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
-        slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
+        slugs = [
+            entry.get("slug")
+            for entry in data.get("stubManifests", [])
+            if entry.get("slug")
+        ]
         return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
@@ -2249,7 +2255,9 @@ def _agent_manifest_registry() -> Dict[str, Any]:
         "productionAgentCount": len(production_agents),
         "stubAgentCount": len(stub_folders),
         "stubFolders": sorted(stub_folders),
-        "healthyCount": sum(1 for agent in production_agents if agent["health"]["healthy"]),
+        "healthyCount": sum(
+            1 for agent in production_agents if agent["health"]["healthy"]
+        ),
         "unhealthyCount": sum(
             1 for agent in production_agents if not agent["health"]["healthy"]
         ),
@@ -2403,7 +2411,9 @@ def create_app(
 
     # Feature 8: Authentication & Authorization
     auth_engine = KoreNetAuth(
-        secret_key=os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT__SecretKey") or "",
+        secret_key=os.environ.get("KORENET_JWT_SECRET")
+        or os.environ.get("JWT__SecretKey")
+        or "",
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():
@@ -2423,12 +2433,14 @@ def create_app(
 
     try:
         os.makedirs(paypack_output_dir, exist_ok=True)
-    except OSError:
-        pass
+    except OSError as _e:
+        logger.warning(
+            "paypack output dir create failed (%s): %s", paypack_output_dir, _e
+        )
     try:
         os.makedirs(docs_output_dir, exist_ok=True)
-    except OSError:
-        pass
+    except OSError as _e:
+        logger.warning("docs output dir create failed (%s): %s", docs_output_dir, _e)
 
     # Feature 1: Auth middleware enforcement
     auth_mw = AuthMiddleware(auth_engine=auth_engine)
@@ -3537,12 +3549,16 @@ def create_app(
         if tracker:
             return tracker.to_dict()
 
-        bank_api = os.getenv("KORENET_BANK_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+        bank_api = os.getenv(
+            "KORENET_BANK_API_URL", "https://bank-api.korenet.cloud"
+        ).rstrip("/")
         try:
             import httpx
 
             with httpx.Client(timeout=15.0) as client:
-                resp = client.get(f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr})
+                resp = client.get(
+                    f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr}
+                )
             if resp.status_code == 200:
                 data = resp.json()
                 gpi = data.get("gpiStatus") or data.get("status") or "ACSP"
@@ -3569,8 +3585,8 @@ def create_app(
                     "beneficiaryAccount": data.get("beneficiaryAccount"),
                     "gpiStatusDescription": data.get("gpiStatusDescription"),
                 }
-        except Exception:
-            pass
+        except Exception as _e:
+            logger.warning("UETR tracker lookup failed for %s: %s", uetr, _e)
 
         raise HTTPException(status_code=404, detail=f"Tracker not found: {uetr}")
 
@@ -3610,10 +3626,10 @@ def create_app(
         import uuid as _uuid
         from datetime import datetime, timezone
 
-        corr_id     = body.get("correlationId", str(_uuid.uuid4()))
-        initiator   = body.get("initiator", {})
+        corr_id = body.get("correlationId", str(_uuid.uuid4()))
+        initiator = body.get("initiator", {})
         counterparty = body.get("counterparty", {})
-        lick_seal   = body.get("lickSeal", "")
+        lick_seal = body.get("lickSeal", "")
 
         if not lick_seal or lick_seal == "LICK_KEY_NOT_SET":
             raise HTTPException(
@@ -3625,15 +3641,15 @@ def create_app(
         kore_id = f"RMA-{cp_bic[:8]}-{corr_id[:8]}".upper()
 
         return {
-            "koreId":          kore_id,
-            "correlationId":   corr_id,
-            "status":          "SUBMITTED",
-            "rmaType":         body.get("rmaType", "GRANT"),
-            "initiatorBic":    initiator.get("bic", "FIRNZAJJ"),
+            "koreId": kore_id,
+            "correlationId": corr_id,
+            "status": "SUBMITTED",
+            "rmaType": body.get("rmaType", "GRANT"),
+            "initiatorBic": initiator.get("bic", "FIRNZAJJ"),
             "counterpartyBic": cp_bic,
-            "messageClasses":  body.get("messageClasses", []),
-            "lickSeal":        lick_seal,
-            "submittedAt":     datetime.now(timezone.utc).isoformat(),
+            "messageClasses": body.get("messageClasses", []),
+            "lickSeal": lick_seal,
+            "submittedAt": datetime.now(timezone.utc).isoformat(),
             "note": (
                 "RMA submission accepted by KoreNet SWIFT gateway. "
                 "Counterparty must accept before live SWIFT traffic can flow."
@@ -3648,11 +3664,11 @@ def create_app(
     def swift_rma_status(kore_id: str) -> Dict[str, Any]:
         """Get the status of a previously submitted SWIFT RMA request."""
         return {
-            "koreId":    kore_id,
-            "status":    "PENDING_COUNTERPARTY_ACCEPTANCE",
-            "updatedAt": __import__("datetime").datetime.now(
-                __import__("datetime").timezone.utc
-            ).isoformat(),
+            "koreId": kore_id,
+            "status": "PENDING_COUNTERPARTY_ACCEPTANCE",
+            "updatedAt": __import__("datetime")
+            .datetime.now(__import__("datetime").timezone.utc)
+            .isoformat(),
         }
 
     # ── Monitoring & Alerting endpoints ────────────────────────
@@ -70026,7 +70042,9 @@ async def fleet_governance_agents(request: Request):
     agents = _get_fleet().list_agents() or []
     manifest = _agent_manifest_registry()
     manifest_index = {
-        str(a.get("agentId") or ""): a for a in manifest.get("agents", []) if isinstance(a, dict)
+        str(a.get("agentId") or ""): a
+        for a in manifest.get("agents", [])
+        if isinstance(a, dict)
     }
 
     rows = []
@@ -70034,9 +70052,16 @@ async def fleet_governance_agents(request: Request):
         agent_id = str(agent.get("agentId") or agent.get("id") or "")
         status = str(agent.get("status") or "unknown")
         manifest_entry = manifest_index.get(agent_id, {})
-        health = manifest_entry.get("health", {}) if isinstance(manifest_entry, dict) else {}
-        manifest_healthy = bool(health.get("healthy", False)) if isinstance(health, dict) else False
-        routable = status.lower() in {"active", "healthy", "running", "online"} and manifest_healthy
+        health = (
+            manifest_entry.get("health", {}) if isinstance(manifest_entry, dict) else {}
+        )
+        manifest_healthy = (
+            bool(health.get("healthy", False)) if isinstance(health, dict) else False
+        )
+        routable = (
+            status.lower() in {"active", "healthy", "running", "online"}
+            and manifest_healthy
+        )
         rows.append(
             {
                 "agentId": agent_id,
@@ -70292,7 +70317,7 @@ async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dic
 
 @app.post("/api/v1/graph/adaptive-cards")
 async def fleet_graph_adaptive_card(
-    payload: Dict[str, Any] = Body(default_factory=dict)
+    payload: Dict[str, Any] = Body(default_factory=dict),
 ):
     """Declare Graph-backed Adaptive Card posting for rich two-way agent responses."""
     card = payload.get("card")
