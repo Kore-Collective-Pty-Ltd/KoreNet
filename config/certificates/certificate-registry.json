@@ -351,7 +351,6 @@
     "legal_approval_granted": false,
     "legal_authority": "QUANTUM_LEGAL",
     "chain_valid": null,
-    "pem_bundle": "-----BEGIN CERTIFICATE-----\n<leaf PEM here>\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\n<issuing CA PEM here>\n-----END CERTIFICATE-----",
     "correlation_id": "CERT-VAL-000000000001"
   }
 }

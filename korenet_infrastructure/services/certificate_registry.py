@@ -384,14 +384,25 @@ class CertificateRegistryValidator:
             )
 
         # Rule 3 — INVALID_CHAIN_BLOCK. Cryptographically verify the chain when
-        # PEM material is present; otherwise fall back to the attested boolean.
+        # PEM material is present. When no PEM is available there is nothing to
+        # verify, so we fail closed: the chain passes only on an explicit
+        # attested ``chain_valid: true``. An unset (null) or false attestation
+        # blocks — no trust-by-absence.
         chain_result = verify_chain(cert, self._now)
-        if chain_result.verified is None:
-            chain_invalid = cert.get("chain_valid") is False
-            chain_reason = "attested chain_valid=false"
-        else:
-            chain_invalid = chain_result.verified is False
+        if chain_result.verified is True:
+            chain_invalid = False
+            chain_reason = None
+        elif chain_result.verified is False:
+            chain_invalid = True
             chain_reason = chain_result.reason or "chain signature verification failed"
+        else:
+            attested = cert.get("chain_valid") is True
+            chain_invalid = not attested
+            chain_reason = (
+                "attested chain_valid=false"
+                if cert.get("chain_valid") is False
+                else "chain unverifiable: no PEM material and chain_valid not attested true"
+            )
         if chain_invalid:
             self._emit(
                 self._routing.get("invalid_certificate_chain"),
