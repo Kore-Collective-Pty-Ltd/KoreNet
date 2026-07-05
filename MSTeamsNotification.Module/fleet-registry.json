@@ -1,7 +1,7 @@
 {
   "generatedAt": null,
   "version": "80.0.0",
-  "agentCount": 43,
+  "agentCount": 44,
   "agents": [
     {
       "folder": "admiral-togo",
@@ -61,6 +61,24 @@
       ],
       "gtCode": "GT-L0-BENJII-20260509-E3B4C5D6",
       "lickHmacKeyRef": "agents/benjii/lick-hmac-key"
+    },
+    {
+      "folder": "benjii-prime",
+      "botId": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
+      "shortName": "Benjii Prime",
+      "accentColor": "#0B1E3B",
+      "errorTopics": [
+        "korenet-settlement-errors",
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "settlement.route.decided",
+        "settlement.state.changed",
+        "prime.orchestration.cycle"
+      ],
+      "gtCode": "GT-L0-BENJII-PRIME-20260705-9F2C1A8E",
+      "lickHmacKeyRef": "agents/benjii-prime/lick-hmac-key"
     },
     {
       "folder": "bob-the-builder",
