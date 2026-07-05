@@ -241,6 +241,13 @@ WRITE : msgraph_postTeamsMessage        (operational alerts only)
 WRITE : github_commentOnIssue           (gated — scribe / runbook agents only)
 WRITE : runbooks_execute                (gated — requires confirmation phrase)
 
+# Devin autonomous engineering (MCP). Session spawn / drive is a state-changing
+# action, so createSession/postMessage are gated to the agents listed under
+# "Authorized Devin Automation Agents" below; getSession is read-only.
+READ  : devin_getSession                 (read-only session status; authorized agents)
+WRITE : devin_createSession              (gated — spawns an autonomous engineering session)
+WRITE : devin_postMessage                (gated — drives an active session)
+
 # Microsoft Graph 2-way (Slice B). Gated to subscription-manager agents; see
 # `Authorized Graph Subscription Managers` below. Inbound notifications land
 # on the `korenet-graph-events` Service Bus topic and are consumed via the
@@ -452,6 +459,49 @@ consumers needing schema or data context for SITREP, audit, or code generation:
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
+
+---
+
+## Devin Automation MCP Tools
+
+The `devin-mcp` server (`https://mcp-devin.korenet.cloud/mcp`) exposes Devin
+autonomous software-engineering sessions (multi-step build / test / refactor)
+over MCP. It is registered as a first-class integration in the Quantum Sovereign
+Mesh (`liveIntegrations.devin` in the topology) and watched by the watchdog MCP
+registry (`infra/mcp-watchdog/mcp-servers.json`). Devin operates on the
+`Kore-Collective-Pty-Ltd/KoreNet` repository; agents call `getDevinAccess`
+(DEVIN_API_KEY sourced from Key Vault, never inline) before spawning a session.
+
+Devin is bound across the full sovereign integration surface it can be driven
+over — GitHub, PostgreSQL, Entra, M365, Copilot/Foundry, Teams, the mesh +
+Microsoft Fabric, KoreNet, KoreNation, GBCC, KORS, KoreOps, Watchdog, Sentinel,
+GBA, the fleet, and SignalR — read/observe everywhere; irreversible action stays
+gated.
+
+### Tool posture
+
+- `devin_getSession` — READ. Session status/inspection; mesh-visible to all fleet
+  agents via `liveIntegrations.meshVisibility`.
+- `devin_createSession` / `devin_postMessage` — WRITE, **gated**. Spawning or
+  driving an autonomous session is a state-changing action and never bypasses
+  the state-change gate (confirmation phrase + PNR preflight for any
+  money-movement-adjacent runbook the session would trigger).
+
+### Authorized Devin Automation Agents
+
+The gated `devin_createSession` / `devin_postMessage` tools are restricted to the
+engineering-authority agents that already declare `devin-mcp` in their
+`.agent.md`:
+
+- Sovereign Cloud
+- Copilot Prime
+- Bob The Builder
+- Bryan Fury
+- Emperor Satoshi
+- LiVinci Codex
+
+Any other agent that needs Devin session tools must add `devin-mcp` to its own
+`.agent.md` in a separate PR with reviewer sign-off.
 
 ---
 
