@@ -1,0 +1,8 @@
+[recovery/api-master-sovereign 58ebca959f] feat(observability): korenet-tools settlement router (FastAPI) + MCP mTLS client
+ 8 files changed, 71941 insertions(+), 13 deletions(-)
+ delete mode 100644 _c.txt
+ create mode 100644 deploy/korenet-api/.heartbeat-overlay/Dockerfile
+ create mode 100644 deploy/korenet-api/.heartbeat-overlay/app.py
+ create mode 100644 deploy/korenet-api/.heartbeat-overlay/fleet_heartbeat_router.py
+ create mode 100644 korenet_infrastructure/api/korenet_tools_router.py
+58ebca959f feat(observability): korenet-tools settlement router (FastAPI) + MCP mTLS client
