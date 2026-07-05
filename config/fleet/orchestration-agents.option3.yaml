@@ -151,7 +151,8 @@ supportTier:
       role: apply manifests + drive rollouts to AKS via GATED runbooks only
       surface: [kubectl-apply, rollout, rollback]
       writes: gated                        # every deploy = confirmation phrase + PNR preflight
-      runbooks: [RB-DEPLOY-ROLLOUT, RB-DEPLOY-ROLLBACK]
+      plannedRunbooks: [RB-DEPLOY-ROLLOUT, RB-DEPLOY-ROLLBACK]  # NOT yet registered in runbook-executor
+      runbookStatus: not-yet-registered    # deploy runbooks must be registered before use; no live capability claimed
       status: registered
 
     - name: WorkerSwarm
