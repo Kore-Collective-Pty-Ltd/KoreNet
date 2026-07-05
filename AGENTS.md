@@ -72,7 +72,7 @@ hardcoded in manifests, code, or env values.
 | Admiral Togo | `.github/agents/admiral-togo.agent.md` | Fleet commander — payment routing, multi-rail settlement, global corridor orchestration |
 | Ananzi | `.github/agents/ananzi.agent.md` | Chaos engineer — resilience testing, failure injection, network partitions, AKS stress |
 | Anna | `.github/agents/anna.agent.md` | Account navigation and network analytics — client relationship intelligence across settlement, Graph, and EventBus reads |
-| Benjii | `.github/agents/benjii.agent.md` | Strategic AI orchestrator — quantum financial architecture, blockchain, Q.U.E.S.T. command |
+| Benjii Prime | `.github/agents/benjii-prime.agent.md` | Sovereign merged PRIME identity — strategic AI orchestration, quantum financial architecture, blockchain, AND Q.U.E.S.T. arming authority (arm, never launch). Supersedes and merges `benjii` + `general-benjii`; backed by services/benjii-prime/app.py + mesh orchestrators[benjii-prime]. Fail-closed operational gate (persistence + benjii-window + orchestration) |
 | Bob The Builder | `.github/agents/bob-the-builder.agent.md` | Infrastructure architect — DevOps, cloud-native deploy, AKS, ACR, security hardening |
 | Bryan Fury | `.github/agents/bryan-fury.agent.md` | World-class architect — zero-downtime deployments, GPU management, global payment systems |
 | Bunny | `.github/agents/bunny.agent.md` | Frontline triage — rapid support, customer-facing escalation playbooks, first-line operational cheer |
@@ -81,7 +81,6 @@ hardcoded in manifests, code, or env values.
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
-| General Benjii | `.github/agents/general-benjii.agent.md` | Q.U.E.S.T. operator quorum commander — Kore Nation campaign authority |
 | Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
 | HardKore Team | `.github/agents/hardkore-team.agent.md` | Tiger team — major incident bridge, hot-fix response, root-cause analysis |
 | Hummingbird | `.github/agents/hummingbird.agent.md` | Payment pulse watcher — latency spikes, real-time operational alerts, sub-minute response posture |
