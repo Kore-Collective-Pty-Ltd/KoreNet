@@ -49,8 +49,19 @@ spec:
           name: http
           protocol: TCP
         env:
+        # Banking BFF routes (/api/banking/*) are served by the .NET KoreNet.API,
+        # reachable via the korenet-api-dotnet-bridge ExternalName. The FastAPI
+        # (korenet-api) does NOT expose /api/banking/* and returns 404.
         - name: KORENET_API_URL
-          value: "http://korenet-api.default.svc.cluster.local:8080"
+          value: "http://korenet-api-dotnet-bridge:8080"
+        # The shared korenet-secrets envFrom injects AUTH_SESSION_COOKIE_SAMESITE=Lax,
+        # which drops the Flask session/OAuth-state cookie on the cross-site return
+        # from login.microsoftonline.com (successful callback then bounce back to
+        # /auth/login). This explicit env overrides that secret value. SameSite=None
+        # is valid because korenet_auth.py forces SESSION_COOKIE_SECURE=True and the
+        # ingress terminates HTTPS.
+        - name: AUTH_SESSION_COOKIE_SAMESITE
+          value: "None"
         - name: BANKING_PUBLIC_API_URL
           value: "https://bank-api.korenet.cloud"
         - name: BANKING_MODULE_URL

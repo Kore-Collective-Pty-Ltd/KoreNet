@@ -59,6 +59,14 @@ spec:
           env:
             - name: KORENET_API_URL
               value: "http://korenet-api.default.svc.cluster.local:8080"
+            # The shared korenet-secrets envFrom injects AUTH_SESSION_COOKIE_SAMESITE=Lax,
+            # which drops the Flask session/OAuth-state cookie on the cross-site return
+            # from login.microsoftonline.com (successful callback then bounce back to
+            # /auth/login). This explicit env overrides that secret value. SameSite=None
+            # is valid because korenet_auth.py forces SESSION_COOKIE_SECURE=True and the
+            # ingress terminates HTTPS.
+            - name: AUTH_SESSION_COOKIE_SAMESITE
+              value: "None"
             - name: NCD_PORTAL_URL
               value: "http://ncd-portal.default.svc.cluster.local:8080"
             - name: NCD_PORTAL_PUBLIC_URL
