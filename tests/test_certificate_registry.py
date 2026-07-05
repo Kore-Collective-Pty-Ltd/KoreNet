@@ -177,6 +177,30 @@ def test_invalid_chain_blocks_and_routes_to_vault_errors():
     assert inv[0]["teams_channel"] == "Vault Errors"
 
 
+def test_no_pem_and_unattested_chain_fails_closed():
+    """No PEM to verify + chain_valid unset (None) must block (no trust-by-absence)."""
+    reg = _base_registry()
+    reg["certificate_inventory"].append(_cert(chain_valid=None))
+    cap = _Capture()
+    report = CertificateRegistryValidator(reg, publish_fn=cap, now=NOW).validate()
+
+    lic = report.licenses[0]
+    assert lic.compliance_status == COMPLIANCE_BLOCKED
+    assert lic.requirements[0].status == STATUS_INVALID_CHAIN
+    inv = cap.by_type("CERTIFICATE_INVALID_CHAIN")
+    assert inv and "unverifiable" in inv[0]["reason"]
+
+
+def test_no_pem_but_explicitly_attested_chain_valid_passes():
+    """No PEM but chain_valid=true attested → chain check passes."""
+    reg = _base_registry()
+    reg["certificate_inventory"].append(_cert(chain_valid=True))
+    report = CertificateRegistryValidator(
+        reg, publish_fn=_Capture(), now=NOW
+    ).validate()
+    assert report.licenses[0].compliance_status == COMPLIANCE_COMPLIANT
+
+
 # ---------------------------------------------------------------------------
 # Rule 4 — LEGAL_OVERRIDE_REQUIRED
 # ---------------------------------------------------------------------------
