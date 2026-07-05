@@ -433,6 +433,7 @@ def _configured_service_keys(primary: str = "") -> list[str]:
         "CRM_API_KEY",
         "CRM_SERVICE_SECRET",
         "PAYROLL_CRM_API_KEY",
+        "CRM_PAYROLL_SERVICE_KEY",
     ):
         value = os.environ.get(env_name, "").strip()
         if value and value not in keys:
@@ -844,7 +845,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         session.permanent = True
         session["user"] = identity
-        next_url = body.get("next", "/")
+        next_url = _safe_ui_next_url(body.get("next", "/"))
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
