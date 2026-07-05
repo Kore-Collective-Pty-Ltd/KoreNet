@@ -130,6 +130,11 @@ class ITTProcessFlow:
         # Each returns a truthy result or a dict {'delivered'|'released': bool, ...}.
         self.transport = config.get("transport")
         self.escrow_oracle = config.get("escrow_oracle")
+        # compliance_provider(transaction_data) -> real KYC/AML/sanctions screening
+        # returning {'kyc_status','aml_status','sanctions_check','risk_score'}.
+        # When absent, create_compliance_snapshot fails closed (never fabricates
+        # a VERIFIED/CLEAR/PASSED result).
+        self.compliance_provider = config.get("compliance_provider")
 
     def generate_kore_id(self) -> str:
         """Generate a unique Kore transaction ID"""
@@ -155,15 +160,42 @@ class ITTProcessFlow:
             ),
         )
 
-    def create_compliance_snapshot(self) -> ComplianceSnapshot:
-        """Create a compliance snapshot"""
-        return ComplianceSnapshot(
-            kyc_status="VERIFIED",
-            aml_status="CLEAR",
-            sanctions_check="PASSED",
-            risk_score=25,
-            last_updated=datetime.now(timezone.utc).isoformat() + "Z",
-        )
+    def create_compliance_snapshot(
+        self, transaction_data: Optional[Dict[str, Any]] = None
+    ) -> ComplianceSnapshot:
+        """Create a compliance snapshot from a REAL screening provider.
+
+        FAIL-CLOSED: if no real ``config['compliance_provider']`` is wired this
+        raises rather than fabricating KYC=VERIFIED / AML=CLEAR /
+        sanctions=PASSED. The snapshot reflects exactly what the provider
+        returns (no forcing to a clear result), and a provider error propagates
+        (never a silent pass).
+        """
+        if not callable(self.compliance_provider):
+            raise RuntimeError(
+                "No real compliance provider configured (config['compliance_provider']); "
+                "refusing to fabricate KYC/AML/sanctions screening (fail-closed)"
+            )
+
+        result = self.compliance_provider(transaction_data or {})
+        if not isinstance(result, dict):
+            raise RuntimeError(
+                "compliance_provider must return a dict with kyc_status/aml_status/"
+                "sanctions_check/risk_score (fail-closed)"
+            )
+        try:
+            return ComplianceSnapshot(
+                kyc_status=str(result["kyc_status"]),
+                aml_status=str(result["aml_status"]),
+                sanctions_check=str(result["sanctions_check"]),
+                risk_score=int(result["risk_score"]),
+                last_updated=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        except (KeyError, TypeError, ValueError) as e:
+            raise RuntimeError(
+                f"compliance_provider returned an incomplete/invalid screening result: {e} "
+                "(fail-closed)"
+            )
 
     def create_routing_info(
         self, source_bank: str, destination_bank: str, corridor: str
@@ -187,7 +219,7 @@ class ITTProcessFlow:
         vault_snapshot = self.create_vault_snapshot(
             "korevaulteastus2", transaction_data.get("amount", "1000000000000000000000")
         )
-        compliance_snapshot = self.create_compliance_snapshot()
+        compliance_snapshot = self.create_compliance_snapshot(transaction_data)
         routing_info = self.create_routing_info(
             transaction_data.get("source_bank", "KoreVault"),
             transaction_data.get("destination_bank", "HSBC_HK"),
@@ -252,6 +284,21 @@ class ITTProcessFlow:
             },
         }
 
+        # Compliance attestation is DERIVED from the real screening snapshot,
+        # never hardcoded. compliance_verified is only true when the provider
+        # actually returned a clear KYC + AML + sanctions result.
+        _cs = dit.compliance_snapshot
+        _compliance_verified = (
+            _cs.kyc_status.upper() == "VERIFIED"
+            and _cs.aml_status.upper() == "CLEAR"
+            and _cs.sanctions_check.upper() == "PASSED"
+        )
+        _risk_assessment = (
+            "LOW"
+            if _cs.risk_score < 34
+            else "MEDIUM" if _cs.risk_score < 67 else "HIGH"
+        )
+
         attestations = {
             "vault_attestation": {
                 "vault": dit.vault_snapshot.vault,
@@ -261,8 +308,8 @@ class ITTProcessFlow:
                 "signature": dit.signature,
             },
             "compliance_attestation": {
-                "compliance_verified": True,
-                "risk_assessment": "LOW",
+                "compliance_verified": _compliance_verified,
+                "risk_assessment": _risk_assessment,
                 "attestation_time": dit.compliance_snapshot.last_updated,
                 "signature": "0x"
                 + hashlib.sha256(f"{dit.kore_id}_compliance".encode()).hexdigest(),
