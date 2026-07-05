@@ -6801,6 +6801,113 @@ def api_sovereign_certify(ncd_id):
     )
 
 
+@app.route("/api/nexus/quantum-sovereign/<path:ncd_id>", methods=["POST", "GET"])
+def api_nexus_quantum_sovereign(ncd_id):
+    """
+    NEXUS Quantum Sovereign Audit for a specific NCD instrument.
+
+    Runs a fresh NEXUS Quantum Sovereign Audit (hash-chained, LICK-sealed)
+    across all NCD broadcast targets for the requested instrument.
+    Returns audit_complete=True only when every target verifies and the
+    top-level NEXUS seal holds; fail-closed on missing LICK key.
+
+    GET  — read last stored nexus_quantum_sovereign block (no new audit).
+    POST — run a fresh audit and persist the result.
+    """
+    from sovereign_refresh import nexus_quantum_sovereign_audit
+
+    with _registry_lock:
+        instruments = _load_registry()
+
+    m = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not m:
+        return jsonify({"error": "instrument_not_found", "ncd_id": ncd_id}), 404
+
+    if request.method == "GET":
+        existing = m.get("nexus_quantum_sovereign")
+        if existing:
+            return jsonify({
+                "ncd_id": ncd_id,
+                "nexus_quantum_sovereign": existing,
+                "source": "stored",
+            })
+        return jsonify({
+            "ncd_id": ncd_id,
+            "nexus_quantum_sovereign": None,
+            "source": "not_yet_audited",
+            "hint": "POST to run a fresh audit",
+        })
+
+    # POST — run fresh audit and persist
+    audit = nexus_quantum_sovereign_audit(m)
+    m["nexus_quantum_sovereign"]  = audit
+    m["nexus_audit_id"]           = audit["audit_id"]
+    m["nexus_audit_complete"]     = audit["audit_complete"]
+    m["nexus_quantum_anchor"]     = audit["quantum_anchor"]
+    m["nexus_sovereign_tier"]     = audit["sovereign_tier"]
+
+    updated = [m if i.get("ncd_id") == ncd_id else i for i in instruments]
+    with _registry_lock:
+        _save_registry(updated)
+
+    return jsonify({
+        "ncd_id":                 ncd_id,
+        "nexus_quantum_sovereign": audit,
+        "audit_persisted":        True,
+    })
+
+
+@app.route("/api/nexus/quantum-sovereign", methods=["POST"])
+def api_nexus_quantum_sovereign_bulk():
+    """
+    NEXUS Quantum Sovereign Bulk Audit — runs the audit across ALL instruments
+    that have been certified and have an ISIN.  Persists each result.
+    Returns a summary with per-instrument audit_complete verdicts.
+    """
+    from sovereign_refresh import nexus_quantum_sovereign_audit
+
+    with _registry_lock:
+        instruments = _load_registry()
+
+    summary = []
+    updated_instruments = []
+    for m in instruments:
+        if not (m.get("sovereign_certified") and m.get("isin")):
+            updated_instruments.append(m)
+            summary.append({"ncd_id": m.get("ncd_id"), "skipped": True,
+                             "reason": "not_certified_or_no_isin"})
+            continue
+        audit = nexus_quantum_sovereign_audit(m)
+        m["nexus_quantum_sovereign"]  = audit
+        m["nexus_audit_id"]           = audit["audit_id"]
+        m["nexus_audit_complete"]     = audit["audit_complete"]
+        m["nexus_quantum_anchor"]     = audit["quantum_anchor"]
+        m["nexus_sovereign_tier"]     = audit["sovereign_tier"]
+        updated_instruments.append(m)
+        summary.append({
+            "ncd_id":          m.get("ncd_id"),
+            "audit_id":        audit["audit_id"],
+            "audit_complete":  audit["audit_complete"],
+            "targets_verified": audit["targets_verified"],
+            "targets_total":   audit["targets_total"],
+            "lick_sealed":     audit["lick_sealed"],
+            "sovereign_tier":  audit["sovereign_tier"],
+        })
+
+    with _registry_lock:
+        _save_registry(updated_instruments)
+
+    audited    = sum(1 for s in summary if not s.get("skipped"))
+    complete   = sum(1 for s in summary if s.get("audit_complete"))
+    return jsonify({
+        "nexus_quantum_sovereign_bulk_audit": True,
+        "instruments_audited":  audited,
+        "audits_complete":      complete,
+        "audits_incomplete":    audited - complete,
+        "summary":              summary,
+    })
+
+
 @app.route("/api/sovereign/certify-all", methods=["POST"])
 def api_sovereign_certify_all():
     """Certify all active instruments with full sovereign stack (exchange flags + global publish)."""
