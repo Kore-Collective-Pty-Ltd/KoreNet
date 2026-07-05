@@ -73,6 +73,8 @@ spec:
               value: "genesis"
             - name: KORECHAIN_PATH
               value: "/data/korechain.jsonl"
+            - name: VECTORMESH_PATH
+              value: "/data/vectormesh.snapshot.json"
           volumeMounts:
             - name: korechain-data
               mountPath: /data
