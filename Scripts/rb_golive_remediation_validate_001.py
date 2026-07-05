@@ -34,9 +34,13 @@ The six steps evaluated (all READ):
     6. Final Readiness         — aggregate verdict (this emission).
 
 Parameters (KORENET_RUNBOOK_PARAMETERS JSON object):
-    apiBase            : optional base URL for read endpoints
+    apiBase            : optional base URL for settlement read endpoints
                          (default http://korenet-api.default.svc.cluster.local).
-    authToken          : optional bearer token for the read endpoints.
+    pnrBase            : optional base URL for /api/v1/pnr/go-live/status
+                         (default: PNR_PREFLIGHT_URL env, else apiBase).
+    authToken          : optional bearer token for the settlement endpoints.
+    pnrToken           : optional bearer token for PNR ops status
+                         (default: PNR_PREFLIGHT_TOKEN / SENTINEL_BEARER env).
     crmStatusUrl       : optional URL returning {"ok": true, ...} for Step 1.
     oracleStatusUrl    : optional URL returning {"ok": true, ...} for Step 3.
     shadowStatusUrl    : optional URL returning {"ok": true, ...} for Step 5.
@@ -129,11 +133,36 @@ class RunbookContext:
         ).rstrip("/")
 
     @property
+    def pnr_base(self) -> str:
+        # PNR go-live status is served by the PNR ops service (koreops-pnr), NOT
+        # the settlement API. Prefer an explicit param, then the executor's own
+        # PNR_PREFLIGHT_URL (the same endpoint its preflight authenticates to),
+        # then fall back to api_base.
+        return str(
+            self._param("pnrBase", "pnr_base")
+            or os.environ.get("PNR_PREFLIGHT_URL")
+            or self.api_base
+        ).rstrip("/")
+
+    @property
     def auth_token(self) -> str:
+        # Settlement / general read token.
         return str(
             self._param("authToken", "auth_token")
             or os.environ.get("KORENET_API_TOKEN")
             or ""
+        ).strip()
+
+    @property
+    def pnr_token(self) -> str:
+        # PNR ops read token (SENTINEL_BEARER / sentinel.admin JWT). Reuses the
+        # executor's own PNR preflight token so the readiness check reads PNR
+        # status the same authenticated way the executor's preflight does.
+        return str(
+            self._param("pnrToken", "pnr_token")
+            or os.environ.get("PNR_PREFLIGHT_TOKEN")
+            or os.environ.get("SENTINEL_BEARER")
+            or self.auth_token
         ).strip()
 
 
@@ -233,7 +262,7 @@ def _optional_ok_check(
 def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
     """Read live signals and grade the six remediation steps. Fail-closed."""
     pnr, pnr_err = http_get_json(
-        f"{ctx.api_base}/api/v1/pnr/go-live/status", ctx.auth_token
+        f"{ctx.pnr_base}/api/v1/pnr/go-live/status", ctx.pnr_token
     )
     recon, recon_err = http_get_json(
         f"{ctx.api_base}/api/v1/korenet/settlement/reconciliation", ctx.auth_token
