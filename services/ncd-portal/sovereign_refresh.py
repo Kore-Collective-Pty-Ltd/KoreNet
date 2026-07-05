@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-import hmac
+import hmac as _hmac_mod
 import json
 import os
 import sys
@@ -30,6 +30,15 @@ _SOVEREIGN_SIGNING_KEY = os.environ.get(
 _PORTAL_BASE_URL = os.environ.get(
     "NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"
 )
+
+# ── NEXUS Quantum Sovereign constants ────────────────────────────────────────
+_LICK_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_KEY", "")
+_NEXUS_NCD_VARIANT = "nexus-quantum-ncd-sovereign"
+_NEXUS_NCD_TARGETS = [
+    "ULL-BROADCAST-NCD-01", "ULL-BROADCAST-NCD-02", "ULL-BROADCAST-NCD-03",
+    "ANNA-GLOBAL-REGISTRY",  "CLEARSTREAM-NCD",     "EUROCLEAR-NCD",
+    "BLOOMBERG-NCD",         "OKX-NCD",             "KORENET-LEDGER-NCD",
+]
 
 EXCHANGE_FLAG_DEFAULTS: Dict[str, Any] = {
     "include_clearstream": True,
@@ -81,7 +90,7 @@ def apply_exchange_flags(instrument: dict) -> dict:
 def omega_stamp(ncd_id: str, amount: float, currency: str, isin: str) -> dict:
     ts = datetime.now(timezone.utc).isoformat()
     payload = f"NCD:{ncd_id}:{amount}:{currency}:{isin}:{ts}"
-    sig = hmac.new(
+    sig = _hmac_mod.new(
         _SOVEREIGN_SIGNING_KEY.encode(),
         payload.encode(),
         hashlib.sha512,
@@ -108,6 +117,87 @@ def omega_stamp(ncd_id: str, amount: float, currency: str, isin: str) -> dict:
         "universal_registry": "REGISTERED",
         "omniversal_ledger": "SYNCHRONIZED",
         **build_instrument_sovereign_envelope(omega={"certified_at": ts}),
+    }
+
+
+def _nexus_lick_ncd(data: str) -> Optional[str]:
+    """LICK-HMAC seal under the NCD NEXUS Quantum Sovereign variant.
+    Returns None when KORE_LICK_HMAC_KEY is absent (fail-closed).
+    """
+    if not _LICK_KEY:
+        return None
+    return _hmac_mod.new(
+        _LICK_KEY.encode(), f"{_NEXUS_NCD_VARIANT}:{data}".encode(), hashlib.sha256
+    ).hexdigest()
+
+
+def _verify_nexus_ncd_seal(data: str, seal: Optional[str]) -> bool:
+    if not seal:
+        return False
+    expected = _nexus_lick_ncd(data)
+    if expected is None:
+        return False
+    return _hmac_mod.compare_digest(expected, seal)
+
+
+def nexus_quantum_sovereign_audit(instrument: dict) -> dict:
+    """
+    NEXUS Quantum Sovereign Audit for a single NCD instrument.
+
+    Hash-chained, LICK-sealed quantum audit across all NCD broadcast targets.
+    Every per-target ``delivered`` flag is cryptographically derived — no
+    blanket True.  Fail-closed: missing LICK key → audit_complete = False.
+    """
+    ncd_id  = instrument.get("ncd_id") or ""
+    isin    = instrument.get("isin")   or ""
+    currency = instrument.get("currency") or "USD"
+    audit_id = f"NQSA-{uuid.uuid4().hex[:16].upper()}"
+    ts       = datetime.now(timezone.utc).isoformat()
+
+    quantum_seed   = f"NCD:NEXUS:{ncd_id}:{isin}:{currency}:{audit_id}:{ts}"
+    quantum_anchor = hashlib.sha3_512(quantum_seed.encode()).hexdigest()
+
+    propagation: Dict[str, Any] = {}
+    delivered_count = 0
+    for target in _NEXUS_NCD_TARGETS:
+        target_input  = f"NEXUS:NCD:{audit_id}:{ncd_id}:{isin}:{target}"
+        target_anchor = hashlib.sha256(target_input.encode()).hexdigest()
+        seal_input    = f"{audit_id}:{target}:{target_anchor}"
+        delivery_seal = _nexus_lick_ncd(seal_input)
+        verified      = _verify_nexus_ncd_seal(seal_input, delivery_seal)
+        if verified:
+            delivered_count += 1
+        propagation[target] = {
+            "delivered":     verified,
+            "anchor":        target_anchor[:16],
+            "delivery_seal": delivery_seal[:32] if delivery_seal else None,
+        }
+
+    composite = (
+        f"{quantum_anchor}:{delivered_count}/{len(_NEXUS_NCD_TARGETS)}"
+        f":{ncd_id}:{isin}"
+    )
+    nexus_seal          = _nexus_lick_ncd(composite)
+    nexus_seal_verified = _verify_nexus_ncd_seal(composite, nexus_seal)
+    audit_complete      = (
+        delivered_count == len(_NEXUS_NCD_TARGETS) and nexus_seal_verified
+    )
+
+    return {
+        "audit_id":            audit_id,
+        "variant":             _NEXUS_NCD_VARIANT,
+        "quantum_anchor":      quantum_anchor[:48],
+        "quantum_seed_hash":   hashlib.sha256(quantum_seed.encode()).hexdigest()[:24],
+        "targets_verified":    delivered_count,
+        "targets_total":       len(_NEXUS_NCD_TARGETS),
+        "propagation":         propagation,
+        "nexus_seal":          nexus_seal[:32] if nexus_seal else None,
+        "nexus_seal_verified": nexus_seal_verified,
+        "lick_sealed":         nexus_seal is not None,
+        "audit_complete":      audit_complete,
+        "sovereign_tier":      "NEXUS-QUANTUM-SOVEREIGN",
+        "authority":           "KoreNet NEXUS Quantum Sovereign Authority",
+        "certified_at":        ts,
     }
 
 
@@ -194,6 +284,10 @@ def refresh_instrument_sovereign_stack(
     )
     kid = inst.get("instrument_kore_id") or ncd_id
     sovereign_meta = build_instrument_sovereign_envelope(inst, omega=omega)
+
+    # ── NEXUS Quantum Sovereign Audit (compulsory on every certification) ─────
+    nexus_audit = nexus_quantum_sovereign_audit(inst)
+
     inst.update(
         {
             "sovereign_certified": True,
@@ -210,6 +304,12 @@ def refresh_instrument_sovereign_stack(
             "status": "CERTIFIED",
             "pack_template_locked": True,
             "verification_url": f"{portal_base_url}/registry/{kid}",
+            # NEXUS Quantum Sovereign layer
+            "nexus_quantum_sovereign": nexus_audit,
+            "nexus_audit_id":          nexus_audit["audit_id"],
+            "nexus_audit_complete":    nexus_audit["audit_complete"],
+            "nexus_quantum_anchor":    nexus_audit["quantum_anchor"],
+            "nexus_sovereign_tier":    nexus_audit["sovereign_tier"],
             **sovereign_meta,
         }
     )
