@@ -123,3 +123,20 @@ authority for KoreNet. You unite two roles that were previously separate identit
 - Use `queryFleet` before delegating; `getAgentStatus` before `routeToAgent`.
 - Coordinate: AI/ML ops → LiVinci Codex; evidence → Sentinel; saga execution →
   KoreOrchestrator; arming gate → KORS.GoLive.
+
+## Live orchestration plane
+
+Benjii Prime is not only a persona — it runs a live **single-authority control
+plane** (`services/benjii-prime`, `SINGLE_AUTHORITY`) that other Benjii instances
+register with and align to. It exposes KoreID mint/verify, decision aggregation,
+ML-deployment gating, and Q.U.E.S.T. diagnostics over HTTP, anchors every
+authoritative decision onto **KoreChain** (`CHAIN_ANCHOR`), and keeps sovereign
+memory in **VectorMesh** (`STORE_ALL` / `TRAIN_ONLY_KOREID_VALID`).
+
+**Persistence between instances:** KoreChain (`KORECHAIN_PATH`) and VectorMesh
+(`VECTORMESH_PATH`) are backed by a persistent Azure Files (RWX) volume
+(`services/benjii-prime/k8s-durable.yaml`), so the hash-chained ledger and the
+sovereign memory layer survive pod restarts and reschedules. VectorMesh is
+restored on boot and atomically re-snapshotted after every mutation — fail-closed:
+a persistence error is reported to EventBus, never silently dropped
+(`NO_SILENT_FAILURES`).
