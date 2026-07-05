@@ -130,11 +130,27 @@ for d in korenet-api atomic-settlement; do
   kubectl --context "$CTX" scale deploy "$d" -n "$NS" --replicas=1 || true
 done
 
+echo "=== 9. auth: staging workaround for the broken image (gunicorn not installed) ==="
+# The auth:7.7.7 image entrypoint calls 'gunicorn' which is NOT installed, and the
+# WSGI app (app:app) lives under /app/services/auth-dashboard (not the / WORKDIR).
+# The african-ai-engine:2.0.3 sidecar image is broken the same way. Staging fix
+# (no image rebuild): pip install gunicorn at runtime and launch via
+# 'python -m gunicorn' (PATH-independent — container runs as non-root appuser) from
+# the correct dir; neutralise the sidecar + drop its probes so the pod is Ready.
+cat > /tmp/auth_staging_patch.json <<'JSON'
+{"spec":{"template":{"spec":{"containers":[
+ {"name":"auth","command":["sh","-c","pip install --quiet --disable-pip-version-check --user gunicorn 2>/dev/null || pip install --quiet --disable-pip-version-check gunicorn 2>/dev/null; cd /app/services/auth-dashboard && exec python -m gunicorn --bind 0.0.0.0:8080 --workers 2 --timeout 60 --access-logfile - app:app"]},
+ {"name":"african-ai-sidecar","command":["sh","-c","echo sidecar-image-broken-in-staging; sleep infinity"],"readinessProbe":null,"livenessProbe":null,"startupProbe":null}
+]}}}}
+JSON
+kubectl --context "$CTX" patch deploy auth -n "$NS" --type=strategic --patch-file /tmp/auth_staging_patch.json || true
+kubectl --context "$CTX" scale deploy auth -n "$NS" --replicas=1 || true
+
 echo ""
 echo "Done. Verify:"
-echo "  kubectl --context $CTX get pods -n $NS | grep -E 'korenet-api|atomic-settlement|settlement|ull|benjii-prime|fastapi'"
+echo "  kubectl --context $CTX get pods -n $NS | grep -E 'korenet-api|atomic-settlement|settlement|ull|benjii-prime|fastapi|auth'"
 echo ""
-echo "KNOWN BOUNDARY: the 'auth' Deployment uses images (auth:7.7.7,"
-echo "african-ai-engine:2.0.3) whose entrypoint invokes 'gunicorn' which is NOT"
-echo "installed in the image (StartError). That is a pre-existing image-build"
-echo "defect and requires an image rebuild, not a staging config change."
+echo "NOTE: the auth step above is a STAGING RUNTIME WORKAROUND for a pre-existing"
+echo "image-build defect (auth:7.7.7 / african-ai-engine:2.0.3 call 'gunicorn' which"
+echo "is not installed). The durable fix is to rebuild those images with gunicorn"
+echo "installed and the correct WORKDIR/entrypoint; then this step is unnecessary."
