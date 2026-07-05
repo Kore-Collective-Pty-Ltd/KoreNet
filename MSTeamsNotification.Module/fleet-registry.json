@@ -1,7 +1,7 @@
 {
   "generatedAt": null,
   "version": "80.0.0",
-  "agentCount": 44,
+  "agentCount": 45,
   "agents": [
     {
       "folder": "admiral-togo",
@@ -336,6 +336,23 @@
       ],
       "gtCode": "GT-L0-KING-KONG-20260509-5A2E6F7D",
       "lickHmacKeyRef": "agents/king-kong/lick-hmac-key"
+    },
+    {
+      "folder": "kore-ops-01",
+      "botId": "9c4f1e7a-6b82-4d3f-a1e5-7f2c9b8d4e60",
+      "shortName": "KORE-OPS-01",
+      "accentColor": "#0E5F4F",
+      "errorTopics": [
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "ops.receipt.validated",
+        "compliance.dualapproval.enforced",
+        "audit.trace.recorded"
+      ],
+      "gtCode": "GT-L0-KORE-OPS-01-20260704-7F2C9B8D",
+      "lickHmacKeyRef": "agents/kore-ops-01/lick-hmac-key"
     },
     {
       "folder": "koredoctor",

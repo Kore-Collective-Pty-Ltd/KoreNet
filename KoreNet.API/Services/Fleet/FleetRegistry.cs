@@ -47,6 +47,7 @@ namespace KoreNet.API.Services.Fleet
             new("c3d4e5f6-a7b8-4901-c234-56789abcde02", "invisible-force", "Invisible Force", new[]{"korenet-compliance-errors","korenet-infrastructure-errors"}, new[]{"policy.enforcement.applied"}),
             new("b2c3d4e5-f6a7-4890-b123-456789abcd01", "invisible-hand", "Invisible Hand", new[]{"korenet-settlement-errors","korenet-payment-errors"}, new[]{"liquidity.snapshot.published","market.stability.event"}),
             new("2d8aff90-9a6d-4392-96d9-64a1a1a90f5e", "king-kong", "King Kong", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"settlement.state.changed","liquidity.reservation.created"}),
+            new("9c4f1e7a-6b82-4d3f-a1e5-7f2c9b8d4e60", "kore-ops-01", "KORE-OPS-01", new[]{"korenet-compliance-errors","korenet-infrastructure-errors"}, new[]{"ops.receipt.validated","compliance.dualapproval.enforced","audit.trace.recorded"}),
             new("e5f6a7b8-c9d0-4123-e456-789abcdef104", "koredoctor", "KoreDoctor", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("2a711324-b907-4c32-a794-05716a312528", "korehq", "KoreHQ", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("bc9df930-089b-42ac-8eff-587c4005fcc9", "koremesh", "KoreMesh", new[]{"korenet-infrastructure-errors"}, new[]{"liquidity.snapshot.published"}),

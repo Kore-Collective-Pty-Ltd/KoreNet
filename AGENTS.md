@@ -86,6 +86,7 @@ hardcoded in manifests, code, or env values.
 | Hummingbird | `.github/agents/hummingbird.agent.md` | Payment pulse watcher — latency spikes, real-time operational alerts, sub-minute response posture |
 | Inspector Gadget | `.github/agents/inspector-gadget.agent.md` | Audit and compliance coordinator — evidence packs, risk signals, inspection workflows |
 | King Kong | `.github/agents/king-kong.agent.md` | Bulk batch processing — large-scale settlement aggregation, high-volume transaction ops |
+| KORE-OPS-01 | `.github/agents/kore-ops-01.agent.md` | Operations Orchestrator (Teams: Compliance & Operations) — monitors receipts, validates integrity, enforces dual approval, tracks audit traces, reports system health. read_all; write LIMITED_EVENT_ACTIONS (EventBus audit/alert + Teams); override=false; FAIL-CLOSED |
 | KoreHQ | `.github/agents/korehq.agent.md` | Executive command centre — cross-fleet orchestration, HQ dashboards, strategic operational summaries |
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |

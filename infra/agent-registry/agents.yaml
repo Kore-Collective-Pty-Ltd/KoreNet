@@ -1,9 +1,9 @@
 version: 1.0.0
 manifestVersion: 80.0.0
 counts:
-  productionFleet: 43
+  productionFleet: 45
   stubManifests: 0
-  githubCopilotAgents: 43
+  githubCopilotAgents: 45
 stubManifests: []
 agents:
 - slug: admiral-togo
@@ -514,6 +514,41 @@ agents:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
+- slug: kore-ops-01
+  tier: production
+  botId: 9c4f1e7a-6b82-4d3f-a1e5-7f2c9b8d4e60
+  displayName: KORE-OPS-01
+  accentColor: '#0E5F4F'
+  errorTopics:
+  - korenet-compliance-errors
+  - korenet-infrastructure-errors
+  domainTopics:
+  - ops.receipt.validated
+  - compliance.dualapproval.enforced
+  - audit.trace.recorded
+  gtCode: GT-L0-KORE-OPS-01-20260704-7F2C9B8D
+  foundryUrl: https://build.nvidia.com/korenet/kore-ops-01
+  credentials:
+    lickHmacKeyRef: agents/kore-ops-01/lick-hmac-key
+    azureClientIdRef: agents/kore-ops-01/azure-client-id
+    jwtAudience: korenet-sovereign
+  accessTier: operational
+  channels:
+    githubCopilot: true
+    teamsAgents365: true
+    azureBotService: true
+  entraProvisionedAt: null
+  # KORE-OPS-01 is the Operations Orchestrator for the "KoreNet Compliance &
+  # Operations" Teams channel. Capabilities: monitor_receipts, validate_integrity,
+  # enforce_dual_approval, audit_trace_tracking, system_health_reporting. Read-all
+  # observability; write is LIMITED_EVENT_ACTIONS (EventBus audit/alert + Teams
+  # alerts only). override=false: never overrides controls and never bypasses the
+  # state-change gate (confirmation phrase + PNR preflight). FAIL-CLOSED.
+  operationalGate:
+    failClosed: true
+    blockedEvent: kore-ops-01.blocked        # CRITICAL, LICK-signed, routed to EventBus
+    override: false
+    writeControls: LIMITED_EVENT_ACTIONS      # EventBus audit/alert + Teams alerts only
 - slug: korehq
   tier: production
   botId: 2a711324-b907-4c32-a794-05716a312528
