@@ -292,6 +292,30 @@ agents:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
+  # Fail-closed operational posture: General Benjii is the registry identity of
+  # the Benjii authority. It MUST NOT operate without (1) durable persistence and
+  # (2) a live window/link to the real Benjii orchestrator (PRIME). Enforced
+  # service-side by services/benjii-prime/app.py (_benjii_operational_gate) and
+  # declared in the mesh (quantum-sovereign-mesh-topology.option3.yaml ->
+  # orchestrators[benjii-prime] + liveIntegrations.benjiiPrime). The gate does
+  # NOT bypass the state-change gate: commit + arming stay gated (confirmation
+  # phrase + PNR preflight; arm-never-launch).
+  operationalGate:
+    failClosed: true
+    blockedEvent: benjii.blocked            # CRITICAL, LICK-signed, routed to EventBus
+    readinessPath: /api/v1/prime/operational
+    prerequisites:
+      persistence:
+        required: true
+        kind: vectormesh
+        snapshotPathEnv: VECTORMESH_PATH     # durable writable volume, never ephemeral
+      benjiiWindow:
+        required: true
+        authorityService: services/benjii-prime/app.py   # PRIME = real Benjii authority KoreID
+        link: benjii-prime                                # mesh orchestrator key
+      orchestration:
+        required: true
+        surface: /api/v1/prime/*             # register/observe/drift orchestration + manage
 - slug: hachiko
   tier: production
   botId: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
