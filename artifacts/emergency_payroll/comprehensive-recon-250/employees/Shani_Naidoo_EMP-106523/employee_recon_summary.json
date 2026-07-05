@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-106523",
+  "fullName": "Shani Naidoo",
+  "folder": "Shani_Naidoo_EMP-106523",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 789050.0,
+  "netPay": 591787.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-106523-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "680555.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-106523-5AE5505F",
+    "bankReference": "BK-REF-B23345568D7F",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-106523-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-106523-3C82E27E",
+      "CLT-STAT-106523-2E5B8D38"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-106523-3C82E27E"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-106523-2E5B8D38"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-106523-CPR-202606",
+    "korechainAnchor": "b1bf3104f508fb751e53ad6e69e179ab375143a2cde9b778d4d1dabb0579a617",
+    "uetr": "cba2df18-91d5-377d-a89f-b50e460d33e8",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-106523",
+    "amount": 591787.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-106523",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 789050.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-14183A333F13",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "cba2df18-91d5-377d-a89f-b50e460d33e8"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-106523",
+    "fullName": "Shani Naidoo",
+    "currency": "ZAR",
+    "grossAmount": 789050.0,
+    "netPay": 591787.5,
+    "settledAmount": 591787.5,
+    "availableM1": 591787.5,
+    "expectedM1": 591787.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 591787.5,
+      "beneficiaryBankCredit": 591787.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 591787.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-106523",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-106523-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-106523-3C82E27E",
+      "CLT-STAT-106523-2E5B8D38"
+    ],
+    "bankReference": "BK-REF-B23345568D7F",
+    "bankConfirmationId": "CLCONF-106523-5AE5505F",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-14183A333F13",
+    "uetr": "cba2df18-91d5-377d-a89f-b50e460d33e8",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

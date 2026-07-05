@@ -47,7 +47,7 @@ def main():
     # NCD configurations
     ncds = [
         {
-            "company": "KoreChain.io",
+            "company": "korechain.cloud",
             "slug": "korechain_io",
             "isin": "KYA7A49F6703",
             "principal": "USD 500,000,000"

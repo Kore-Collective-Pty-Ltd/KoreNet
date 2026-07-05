@@ -56,6 +56,8 @@ app.Use(async (context, next) =>
 app.UseStaticFiles();
 app.UseRouting();
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/ready");
 
 var krptIngestKey = Environment.GetEnvironmentVariable("SENTINEL_KRPT_INGEST_KEY")
     ?? builder.Configuration["Sentinel:KrptIngestKey"];

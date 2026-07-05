@@ -4,7 +4,6 @@ metadata:
   name: treasury-ingress
   namespace: korenet
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
@@ -18,7 +17,7 @@ spec:
   tls:
   - hosts:
     - koretreasury.korenet.cloud
-    secretName: koretreasury-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: koretreasury.korenet.cloud
     http:

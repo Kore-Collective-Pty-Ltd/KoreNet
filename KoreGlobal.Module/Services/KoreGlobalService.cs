@@ -45,6 +45,7 @@ public class KoreGlobalService : IKoreGlobalService
         }
 
         _logger.LogInformation("Post {PostId} status: broadcasting", postId);
+        _postStore[postId] = new PostInfo(postId, "broadcasting", auditId);
         return new RouteResult(postId, "broadcasting");
     }
 
@@ -61,6 +62,7 @@ public class KoreGlobalService : IKoreGlobalService
         }
 
         _logger.LogInformation("Broadcast accepted for post {PostId}", postId);
+        _postStore[postId] = new PostInfo(postId, "accepted", auditSignature);
         return new BroadcastResult(postId, "accepted");
     }
 
@@ -68,6 +70,11 @@ public class KoreGlobalService : IKoreGlobalService
     {
         return Task.FromResult<IEnumerable<RouteInfo>>(_routes.Values.ToArray());
     }
+
+    private static readonly ConcurrentDictionary<string, PostInfo> _postStore = new();
+
+    public Task<PostInfo?> GetPostAsync(string postId)
+        => Task.FromResult(_postStore.TryGetValue(postId, out var p) ? p : null);
 
     private Task ProcessFlowAsync(string flow, string token, string postId)
     {

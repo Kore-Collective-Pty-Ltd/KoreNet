@@ -1,0 +1,145 @@
+# KoreNet Autonomous Operator Activation Runbook
+# Fail-closed. Requires confirmation phrase + PNR preflight.
+# Approved: Bryan Maiden | Requested: Guy Vandal
+
+runbookId: rb-autonomous-operator-activate-v1
+title: Activate KoreNet Autonomous Operator Role
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: rb-autonomous-operator-activate-v1"
+
+description: |
+  Activates the KoreNet Autonomous Operator role with full governance enforcement.
+  Enables real-time monitoring, self-healing execution, and controlled system
+  stabilization across Trade Platform, CRM, NCD, and all KoreNet automations.
+
+preconditions:
+  - pnr_preflight_armed: true
+  - eventbus_connectivity: verified
+  - teams_integration: active
+  - approval_workflow: confirmed
+
+activation:
+  role: korenet-autonomous-operator
+  configPath: config/roles/autonomous-operator.yaml
+
+phases:
+  phase0:
+    name: Pre-activation verification
+    steps:
+      - verify_eventbus_connectivity
+      - verify_teams_integration
+      - verify_pnr_preflight
+      - verify_observability_endpoints
+    failMode: ABORT
+
+  phase1:
+    name: Role assignment and EventBus permissions
+    steps:
+      - assign_role_korenet_autonomous_operator
+      - grant_eventbus_send_receive
+      - configure_topic_routing
+    topics:
+      - korenet-payment-errors
+      - korenet-infrastructure-errors
+      - korenet-compliance-errors
+      - audit-events
+    failMode: ROLLBACK
+
+  phase2:
+    name: Orchestrator access and self-healing activation
+    steps:
+      - enable_orchestrator_control
+      - activate_self_healing_engine
+      - register_recovery_flows
+    systems:
+      - trade_platform
+      - crm
+      - ncd
+      - korenet_automations
+    failMode: ROLLBACK
+
+  phase3:
+    name: Governance enforcement activation
+    steps:
+      - enable_audit_enforcement
+      - activate_teams_approval_workflow
+      - configure_error_routing
+      - verify_no_silent_changes_policy
+    governance:
+      audit:
+        - all_actions_emit_eventbus_events
+        - no_silent_changes_permitted
+      error_routing:
+        - all_errors_to_proper_topics
+        - teams_notifications_for_critical
+      approval_control:
+        trigger: new_software_integration_or_upgrade_outside_scope
+        workflow: teams_yes_no_approval
+    failMode: ABORT
+
+  phase4:
+    name: Post-activation verification
+    steps:
+      - emit_activation_complete_event
+      - verify_monitoring_active
+      - send_teams_confirmation
+      - log_activation_evidence
+    failMode: LOG_AND_CONTINUE
+
+permissions_granted:
+  runbooks:
+    - create
+    - modify
+    - execute
+  orchestrators:
+    - control_routing_logic
+    - trigger_recovery_flows
+  eventbus:
+    actions:
+      - send
+      - receive
+      - topic_routing
+    topics:
+      - korenet-payment-errors
+      - korenet-infrastructure-errors
+      - korenet-compliance-errors
+      - audit-events
+  deployment:
+    - korenet_deploy_execution
+    - patch_application
+  observability:
+    - full_error_visibility
+    - event_tracking
+    - system_health_monitoring
+
+governance_enforcement:
+  audit:
+    - all_actions_must_emit_eventbus_events
+    - no_silent_changes_permitted
+  error_routing:
+    - all_errors_routed_to_proper_eventbus_topics
+    - teams_notifications_active_for_all_critical_events
+  approval_control:
+    trigger: any_new_software_integration_or_upgrade_outside_current_scope
+    workflow:
+      - send_teams_notification_to_approver
+      - include_request_summary
+      - require_response_YES_or_NO
+    enforcement:
+      - NO_deployment_without_approval
+      - YES_proceed_with_controlled_deployment
+
+expected_outcomes:
+  - all_systems_continuously_monitored
+  - errors_automatically_detected_and_resolved
+  - platform_stability_maintained
+  - upgrades_controlled_and_approved
+
+auditTopic: audit-events
+errorTopic: korenet-infrastructure-errors
+teamsChannel: korenet-approvals
+
+signatories:
+  - Bryan Maiden (Approver)
+  - Guy Vandal (Requester)

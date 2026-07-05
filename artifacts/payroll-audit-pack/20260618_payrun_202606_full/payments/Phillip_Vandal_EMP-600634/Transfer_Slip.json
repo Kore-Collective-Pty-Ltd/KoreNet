@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-D3F88FBB",
+  "bankSide": "sender",
+  "uetr": "ba82bcef-b4a6-4154-b044-5a90f8d75931",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-600634",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "0009809",
+  "beneficiaryAccountNumber": "0009809",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "45116.00",
+  "currency": "CAD",
+  "beneficiaryName": "Phillip Vandal",
+  "transactionRef": "EFT-EMP-600634-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-D3F88FBB",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "511cc0bb55504fda400d32b9a01a2c71bc2a2f296c82452ee959038fc574c7b2",
+    "lickVersion": "V6"
+  }
+}

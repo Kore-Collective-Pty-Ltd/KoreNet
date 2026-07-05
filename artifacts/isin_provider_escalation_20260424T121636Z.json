@@ -978,7 +978,7 @@
   {
     "isin": "KYA7A49F6703",
     "instrument_type": "NCD",
-    "issuer": "KoreChain.io Ltd",
+    "issuer": "korechain.cloud Ltd",
     "holder": "Kore Collective Pty Ltd",
     "deposit_reference": "CLR-KORECHAINIO-20260201",
     "bloomberg": "",
@@ -987,9 +987,9 @@
     "oin": "",
     "escalation_required": "YES",
     "missing_identifiers": "bloomberg|euroclear|oin",
-    "subject": "Searchability escalation: KYA7A49F6703 NCD KoreChain.io Ltd",
+    "subject": "Searchability escalation: KYA7A49F6703 NCD korechain.cloud Ltd",
     "cc": "SCBOPS|REQUESTOR",
-    "body": "Please investigate searchability for instrument KYA7A49F6703.\nInstrument type: NCD\nIssuer: KoreChain.io Ltd\nHolder: Kore Collective Pty Ltd\nDeposit reference: CLR-KORECHAINIO-20260201\nBloomberg: MISSING\nEuroclear: MISSING\nClearstream: CLR-KORECHAINIO-20260201\nOIN: MISSING\nSCBOPS is copied on our side. Add the requestor to cc before sending."
+    "body": "Please investigate searchability for instrument KYA7A49F6703.\nInstrument type: NCD\nIssuer: korechain.cloud Ltd\nHolder: Kore Collective Pty Ltd\nDeposit reference: CLR-KORECHAINIO-20260201\nBloomberg: MISSING\nEuroclear: MISSING\nClearstream: CLR-KORECHAINIO-20260201\nOIN: MISSING\nSCBOPS is copied on our side. Add the requestor to cc before sending."
   },
   {
     "isin": "XSBA9F7468D8",

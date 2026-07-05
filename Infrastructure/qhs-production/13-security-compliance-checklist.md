@@ -31,7 +31,7 @@
 - [ ] **HSM Connectivity Verified**
   ```bash
   # Test HSM connection
-  curl -k https://hsm.korenet.tech:12345/health
+  curl -k https://hsm.korenet.cloud:12345/health
   # Expected: HTTP 200 with HSM status
   ```
   
@@ -88,7 +88,7 @@
 - [ ] **AML Monitoring**
   ```bash
   # Test AML screening engine
-  curl -k -X POST https://api.qhs.korenet.tech/compliance/v1/aml-screen \
+  curl -k -X POST https://api.qhs.korenet.cloud/compliance/v1/aml-screen \
     -H "Content-Type: application/json" \
     -d '{
       "customer_id": "TEST_CUSTOMER_001",
@@ -122,7 +122,7 @@
 - [ ] **Screening Validation**
   ```bash
   # Test OFAC screening
-  curl -k -X POST https://api.qhs.korenet.tech/compliance/v1/ofac-screen \
+  curl -k -X POST https://api.qhs.korenet.cloud/compliance/v1/ofac-screen \
     -H "Content-Type: application/json" \
     -d '{
       "entity_name": "Test Entity",
@@ -156,7 +156,7 @@
 - [ ] **Filing Validation**
   ```bash
   # Test UCC auto-filing system
-  curl -k -X POST https://api.qhs.korenet.tech/compliance/v1/ucc-file \
+  curl -k -X POST https://api.qhs.korenet.cloud/compliance/v1/ucc-file \
     -H "Content-Type: application/json" \
     -d '{
       "filing_type": "UCC-1",
@@ -359,19 +359,19 @@ kubectl exec -n qhs deployment/qhs-api -- /app/compliance/nist-pqc-check.sh
 
 # OFAC Screening Test
 echo "Testing OFAC screening engine..."
-curl -k -X POST https://api.qhs.korenet.tech/compliance/v1/ofac-screen \
+curl -k -X POST https://api.qhs.korenet.cloud/compliance/v1/ofac-screen \
   -H "Content-Type: application/json" \
   -d '{"entity_name": "Test Entity", "country": "US"}' | jq .
 
 # UCC Filing System Test
 echo "Testing UCC auto-filing system..."
-curl -k -X POST https://api.qhs.korenet.tech/compliance/v1/ucc-test \
+curl -k -X POST https://api.qhs.korenet.cloud/compliance/v1/ucc-test \
   -H "Content-Type: application/json" \
   -d '{"test_mode": true}' | jq .
 
 # HSM Connectivity
 echo "Checking HSM connectivity..."
-curl -k https://hsm.korenet.tech:12345/health
+curl -k https://hsm.korenet.cloud:12345/health
 
 # Certificate Expiry Check
 echo "Checking certificate expiry..."
@@ -390,7 +390,7 @@ echo "Date: $(date)"
 
 # Vulnerability Scan
 echo "Running vulnerability scan..."
-trivy image registry.korenet.tech/qhs/qhs-api:latest
+trivy image registry.korenet.cloud/qhs/qhs-api:latest
 
 # Access Review
 echo "Generating access review report..."

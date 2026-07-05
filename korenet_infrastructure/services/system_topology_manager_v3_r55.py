@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemTopologyItemV3R55:
@@ -19,7 +21,7 @@ class SystemTopologyItemV3R55:
 
 class SystemTopologyManagerV3R55:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemTopologyItemV3R55] = {}
+        self._items = ScaffoldPersistedDict('system_topology_manager_v3_r55', SystemTopologyItemV3R55, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemTopologyItemV3R55:
         item = SystemTopologyItemV3R55(**{k: v for k, v in kwargs.items() if hasattr(SystemTopologyItemV3R55, k)})

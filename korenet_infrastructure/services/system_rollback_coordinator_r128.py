@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemRollbackCoordinatorR128Item:
@@ -19,7 +21,7 @@ class SystemRollbackCoordinatorR128Item:
 
 class SystemRollbackCoordinatorR128:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemRollbackCoordinatorR128Item] = {}
+        self._items = ScaffoldPersistedDict('system_rollback_coordinator_r128', SystemRollbackCoordinatorR128Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemRollbackCoordinatorR128Item:
         item = SystemRollbackCoordinatorR128Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemRollbackCoordinatorR128Item)}})

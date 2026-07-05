@@ -1,0 +1,9 @@
+{
+  "manifestId": "sovereign-liquidity-manifest-v1",
+  "rootHash": "a600ad15f8772a25acade3378cd03ad4d27c82141df8ca941c71ec2eeab55bba",
+  "algorithm": "HMAC-SHA256",
+  "sealed_at": "2026-06-18T10:34:22Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "lickSignatureHex": "218c988819e92ef18515ab751cf0490674b2a181ca38bbac1e036ae0595ea98c",
+  "evidencePath": "/workspace/evidence/sovereign-liquidity/audit-manifest-v1-c538987af3db.json"
+}

@@ -1,0 +1,26 @@
+{
+  "period": "2026-06",
+  "scope": "WHOLE_RUN",
+  "crmRefresh": true,
+  "ceoApproval": true,
+  "cfoApproval": true,
+  "statutoryFirst": true,
+  "liveRailEnabled": true,
+  "liveRail": true,
+  "sarsRemittance": true,
+  "labourRemittance": true,
+  "emp201PrnRequired": true,
+  "refreshSource": "CRM",
+  "operatorRequestedLabel": "payroll-statutory-crm-refresh-20260619135238",
+  "executionIntentObject": {
+    "runbookId": "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1",
+    "operatorConfirmation": "CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1",
+    "intent": "Refresh CRM roster and execute statutory-first payroll remittance to SARS and Department of Employment and Labour with CEO and CFO approvals",
+    "requestedScope": "WHOLE_RUN",
+    "statutoryFirst": true,
+    "crmRefresh": true,
+    "ceoApproval": true,
+    "cfoApproval": true,
+    "requestedAt": "2026-06-19T11:52:38.9373921Z"
+  }
+}

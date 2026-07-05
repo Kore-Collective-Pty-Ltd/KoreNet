@@ -185,7 +185,7 @@ def _generate_pacs008_xml(uetr: UETRRecord, vault: SovereignTreasuryVault) -> st
       <IntrBkSttlmAmt Ccy="USD">{vault.grant_usd:.2f}</IntrBkSttlmAmt>
       <IntrBkSttlmDt>{value_date}</IntrBkSttlmDt>
       <InstdAmt Ccy="{vault.currency}">{vault.grant_local:.2f}</InstdAmt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <Dbtr>
         <Nm>KoreNation Sovereign Treasury</Nm>
         <PstlAdr>
@@ -260,10 +260,11 @@ SOVEREIGN NATION OF {vault.country_name.upper()}
 :70:WELCOME TO KORENATION
 SOVEREIGN GRANT 50B USD
 {vault.country_name.upper()}
-:71A:SHA
+:71A:OUR
 :72:/UETR/{uetr.uetr_dashed}
 /UETRC/{uetr.uetr_compact}
 /REF/WELCOME TO KORENATION
+:86:/KORE/{ref}/VAL/{value_date}/CHGS/OUR/RMT/WELCOME TO KORENATION SOVEREIGN GRANT {vault.country_name.upper()}
 -}}
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
 

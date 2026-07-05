@@ -1,5 +1,5 @@
 global:
-  registry: korenetsaacr.azurecr.io
+  registry: korenetsacr.azurecr.io
   namespace: korenet
   imagePullSecrets:
     - name: acr-pull-secret

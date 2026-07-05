@@ -22,5 +22,28 @@ namespace KoreNet.API.Helpers
             controller.HttpContext.RequestServices
                 .GetRequiredService<IProductionEndpointResolver>()
                 .ResolveAsync(operation, LiveHealthResponses.ServiceName(controller), request, ct);
+
+        public static Task<IActionResult> GfoExecuteAsync(
+            ControllerBase controller,
+            object? request = null,
+            CancellationToken ct = default) =>
+            ResolveAsync(controller, "gfo/execute", request, ct);
+
+        public static Task<IActionResult> CrossIntegrationSyncAsync(
+            ControllerBase controller,
+            object? request = null,
+            CancellationToken ct = default) =>
+            ResolveAsync(controller, "cross-integration/sync", request, ct);
+
+        public static Task<IActionResult> OrchestratorExecuteAsync(
+            ControllerBase controller,
+            object? request = null,
+            CancellationToken ct = default) =>
+            ResolveAsync(controller, "orchestrator/execute", request, ct);
+
+        public static Task<IActionResult> CrossIntegrationStatusAsync(
+            ControllerBase controller,
+            CancellationToken ct = default) =>
+            ResolveAsync(controller, "payment/cross-integration/status", null, ct);
     }
 }

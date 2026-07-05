@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "0169c578d0337eda312c107d46aa3d0beb40707aca7021c69f55c106ee1b0ba4",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: TRUSUS33_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "PAIR-TRUSUS33",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "TRUSUS33_CORRIDOR"
+  },
+  "lick_signature_hex": "3c919cfb0f8c93bc4d5dbea5c753cd76cd877f393369351c72896ee815371886"
+}

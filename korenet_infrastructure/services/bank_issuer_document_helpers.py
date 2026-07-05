@@ -1,6 +1,7 @@
 """Shared bank-profile headers for bank-issued TXT documents."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 from datetime import datetime, timezone
 from typing import Optional

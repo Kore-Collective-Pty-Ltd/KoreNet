@@ -8,11 +8,11 @@
     "partialBankCreditCount": 1,
     "withCustomerId": 232
   },
-  "timestamp": "2026-06-14T02:43:15.318828+00:00",
-  "configMap": {
-    "configMapDeleted": true,
-    "configMapCreated": true,
-    "rolloutTriggered": true,
-    "createOutput": "configmap/portal-visibility-settlements created"
-  }
-}
+  "timestamp": "2026-06-15T10:17:42.705124+00:00",
+  "visibilityPromotion": {
+    "correlationId": "OMEGA777-ETERNAL-4BE4EA821411",
+    "steps": [
+      {
+        "step": "global_lift_blanket",
+        "httpStatus": 200,
+        "bod

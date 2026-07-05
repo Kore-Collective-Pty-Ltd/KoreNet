@@ -14,7 +14,6 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/enable-http2: 'true'
@@ -57,7 +56,7 @@ env:
   - name: ASPNETCORE_URLS
     value: http://+:8008;http://+:5008
   - name: KoreChain__Endpoint
-    value: https://api.korenet.cloud
+    value: https://api.korechain.cloud
   - name: KoreChain__Network
     value: KoreChain
   - name: KoreChain__Transport

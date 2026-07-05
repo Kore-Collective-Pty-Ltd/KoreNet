@@ -9,13 +9,12 @@ grafana:
     enabled: true
     ingressClassName: nginx
     annotations:
-      cert-manager.io/cluster-issuer: letsencrypt-prod
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:
       - grafana.korenet.cloud
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - grafana.korenet.cloud
   datasources:
@@ -65,13 +64,12 @@ prometheus:
       enabled: true
       ingressClassName: nginx
       annotations:
-        cert-manager.io/cluster-issuer: letsencrypt-prod
         nginx.ingress.kubernetes.io/ssl-redirect: "true"
         nginx.ingress.kubernetes.io/enable-http2: "true"
       hosts:
         - prometheus.korenet.cloud
       tls:
-        - secretName: wildcardcloudcert
+        - secretName: wildcardcloudcert-fullchain
           hosts:
             - prometheus.korenet.cloud
     extraScrapeConfigs: |
@@ -186,11 +184,10 @@ jaeger:
       enabled: true
       ingressClassName: nginx
       annotations:
-        cert-manager.io/cluster-issuer: letsencrypt-prod
         nginx.ingress.kubernetes.io/ssl-redirect: "true"
       hosts:
         - jaeger.korenet.cloud
       tls:
-        - secretName: wildcardcloudcert
+        - secretName: wildcardcloudcert-fullchain
           hosts:
             - jaeger.korenet.cloud

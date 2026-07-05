@@ -1,0 +1,38 @@
+[
+  {
+    "path": "evidence\\customer-visible-go-live\\emergency_payroll\\EPR-RB-20260619004730-3DB4C69A\\payments\\Adriaan_Van_Eeden_EMP-515044\\payment_record.json",
+    "beneficiaryId": "EMP-515044",
+    "beneficiaryName": "Adriaan Van Eeden",
+    "amount": 812200.0,
+    "currency": "ZAR",
+    "status": "REJECTED",
+    "rail": "SAMOS_RTGS",
+    "bankAck": "",
+    "eftReference": "PASA-BATCH-EPR-RB-20260619004730-3DB4C69A-EMP-515044",
+    "runbookId": "EPR-RB-20260619004730-3DB4C69A",
+    "destinationBank": "CAPITEC",
+    "destinationBankRaw": "Capitec",
+    "destinationAccount": "1611053941",
+    "sourceBank": "FNB",
+    "sourceBic": "FIRNZAJJ",
+    "sourceAccount": "62792142095"
+  },
+  {
+    "path": "evidence\\customer-visible-go-live\\emergency_payroll\\EPR-RB-20260619004730-3DB4C69A\\payments\\Swinny_Maudi_Mogale_EMP-826071\\payment_record.json",
+    "beneficiaryId": "EMP-826071",
+    "beneficiaryName": "Swinny Maudi Mogale",
+    "amount": 801240.0,
+    "currency": "ZAR",
+    "status": "REJECTED",
+    "rail": "SAMOS_RTGS",
+    "bankAck": "",
+    "eftReference": "PASA-BATCH-EPR-RB-20260619004730-3DB4C69A-EMP-826071",
+    "runbookId": "EPR-RB-20260619004730-3DB4C69A",
+    "destinationBank": "CAPITEC",
+    "destinationBankRaw": "Capitec",
+    "destinationAccount": "1277553317",
+    "sourceBank": "FNB",
+    "sourceBic": "FIRNZAJJ",
+    "sourceAccount": "62792142095"
+  }
+]

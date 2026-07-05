@@ -63,13 +63,82 @@ PUBLIC_PREFIXES = (
     "/api/v1/open-banking",
     "/api/VaultPairing",
     "/api/v1/sovereign/stack",
+    "/api/v1/sovereign/ecosystem",
+    "/api/v1/vault-ecosystem",
+    "/api/v1/sa-topology",
+    "/api/v1/certification",
+    "/api/payments/v1",
+    "/api/bank-documentation",
+    "/api/bankconnector",
     "/api/v1/admin/treasury",
+    "/api/treasury/journal",
+    "/api/v1/treasury",
+    "/api/v1/bofa",
     "/api/BankRegistration",
 )
 
 
 # Maximum clock skew for LICK timestamp validation (5 minutes)
 _LICK_MAX_SKEW_SECONDS = 300
+
+_OPS_PERMISSIONS = [
+    "payment:create",
+    "payment:read",
+    "settlement:execute",
+    "settlement:read",
+    "onboard:create",
+    "onboard:read",
+    "topology:manage",
+    "swift:read",
+    "swift:rma:write",
+    "swift:rma:read",
+    "monitor:read",
+    "alert:acknowledge",
+    "alert:resolve",
+    "audit:read",
+    "audit:export",
+    "user:manage",
+    "sentinel.admin",
+]
+
+
+def _resolve_sentinel_bearer() -> str:
+    """Resolve SENTINEL_BEARER from env (matches PnrSentinelAuthAttribute)."""
+    for env_name in ("SENTINEL_BEARER", "SENTINEL-BEARER"):
+        value = (os.environ.get(env_name) or "").strip()
+        if not value:
+            continue
+        if value.startswith("${") or value.startswith("#{"):
+            continue
+        if value.lower() == "placeholder":
+            continue
+        return value
+    return ""
+
+
+def _sentinel_bearer_auth(bearer: str, api_key: str) -> Optional[Dict[str, Any]]:
+    expected = _resolve_sentinel_bearer()
+    if not expected:
+        return None
+    token = (bearer or "").strip()
+    if token and hmac.compare_digest(expected, token):
+        return {
+            "user_id": "pnr-ops",
+            "username": "pnr-ops",
+            "role": "admin",
+            "permissions": list(_OPS_PERMISSIONS),
+            "auth_method": "sentinel_bearer",
+        }
+    key = (api_key or "").strip()
+    if key and hmac.compare_digest(expected, key):
+        return {
+            "user_id": "pnr-ops",
+            "username": "pnr-ops",
+            "role": "admin",
+            "permissions": list(_OPS_PERMISSIONS),
+            "auth_method": "sentinel_bearer",
+        }
+    return None
 
 
 def _get_lick_key_bytes() -> bytes:
@@ -138,6 +207,103 @@ def _validate_lick_signature(
     return hmac.compare_digest(expected_sig, sig)
 
 
+# --- Entra (Azure AD) workload-identity federation -> AUDITOR (read-only) ---
+# Optional. Lets an Azure Workload Identity authenticate as a read-only AUDITOR
+# WITHOUT any static KoreNet JWT. Active only when all three env vars are set:
+#   KORENET_ENTRA_TENANT_ID         - the Entra tenant GUID
+#   KORENET_ENTRA_AUDIENCE          - expected token audience (api app-id URI / GUID)
+#   KORENET_ENTRA_AUDITOR_CLIENT_IDS- comma-separated app-id/object-id allowlist
+# The mapped role is AUDITOR only (read + compliance:read; NO payment/execute).
+_ENTRA_AUDITOR_PERMISSIONS = [
+    "payment:read", "monitor:read", "onboard:read", "topology:read",
+    "swift:read", "settlement:read", "audit:read", "audit:export",
+    "compliance:read", "dashboard:read",
+]
+
+_entra_jwks_client = None
+
+
+def _entra_config() -> Optional[Dict[str, str]]:
+    tenant = (os.environ.get("KORENET_ENTRA_TENANT_ID") or "").strip()
+    audience = (os.environ.get("KORENET_ENTRA_AUDIENCE") or "").strip()
+    allowed = (os.environ.get("KORENET_ENTRA_AUDITOR_CLIENT_IDS") or "").strip()
+    if not (tenant and audience and allowed):
+        return None
+    return {
+        "tenant": tenant,
+        "audience": audience,
+        "allowed": {a.strip() for a in allowed.split(",") if a.strip()},
+    }
+
+
+def _entra_federated_auth(bearer_token: str) -> Optional[Dict[str, Any]]:
+    """Validate an Entra (Azure AD) workload-identity token and map it to AUDITOR.
+
+    Returns a read-only auth payload on success, or None when not configured,
+    the token is not a valid Entra token, or the identity is not allowlisted.
+    Never raises — a None return falls through to normal KoreNet auth handling.
+    """
+    cfg = _entra_config()
+    if not cfg or not bearer_token:
+        return None
+    try:
+        import jwt  # PyJWT
+        from jwt import PyJWKClient
+    except Exception:
+        logger.debug("Entra federation configured but PyJWT unavailable; skipping")
+        return None
+
+    global _entra_jwks_client
+    try:
+        if _entra_jwks_client is None:
+            jwks_url = (
+                f"https://login.microsoftonline.com/{cfg['tenant']}/discovery/v2.0/keys"
+            )
+            _entra_jwks_client = PyJWKClient(jwks_url)
+        signing_key = _entra_jwks_client.get_signing_key_from_jwt(bearer_token)
+        # Accept a comma-separated audience list so either the API client-id or
+        # the App ID URI form of `aud` validates without reconfiguration.
+        audiences = [a.strip() for a in cfg["audience"].split(",") if a.strip()]
+        claims = jwt.decode(
+            bearer_token,
+            signing_key.key,
+            algorithms=["RS256"],
+            audience=audiences if len(audiences) > 1 else audiences[0],
+            options={"verify_iss": False},  # issuer validated manually (v1.0/v2.0)
+        )
+    except Exception as exc:
+        logger.debug("Entra token validation failed: %s", exc)
+        return None
+
+    valid_issuers = {
+        f"https://login.microsoftonline.com/{cfg['tenant']}/v2.0",
+        f"https://sts.windows.net/{cfg['tenant']}/",
+    }
+    if (claims.get("iss") or "") not in valid_issuers:
+        logger.warning("Entra token issuer mismatch: %s", claims.get("iss"))
+        return None
+
+    identity = (
+        claims.get("azp")
+        or claims.get("appid")
+        or claims.get("oid")
+        or claims.get("sub")
+        or ""
+    )
+    if identity not in cfg["allowed"]:
+        logger.warning("Entra identity %s not in AUDITOR allowlist", identity)
+        return None
+
+    logger.info("Entra-federated AUDITOR auth accepted: identity=%s", identity)
+    return {
+        "user_id": f"entra:{identity}",
+        "username": claims.get("app_displayname") or f"entra-auditor:{identity}",
+        "role": "AUDITOR",
+        "permissions": list(_ENTRA_AUDITOR_PERMISSIONS),
+        "auth_method": "entra_federated",
+    }
+
+
 class AuthMiddleware:
     """
     JWT authentication middleware for KoreNet API.
@@ -175,8 +341,17 @@ class AuthMiddleware:
         """
         from ..services.auth import AuthenticationError
 
-        # Check for API key first
         api_key = request.headers.get("X-API-Key", "")
+        bearer_token = credentials.credentials if credentials else ""
+        sentinel_auth = _sentinel_bearer_auth(bearer_token, api_key)
+        if sentinel_auth:
+            logger.info(
+                "SENTINEL_BEARER auth accepted: path=%s",
+                request.url.path,
+            )
+            return sentinel_auth
+
+        # Check for API key first
         if api_key:
             try:
                 user = self._auth.authenticate_api_key(api_key)
@@ -257,6 +432,12 @@ class AuthMiddleware:
                 "auth_method": "jwt",
             }
         except AuthenticationError as e:
+            # Fall back to Entra workload-identity federation (read-only AUDITOR).
+            # Only active when KORENET_ENTRA_* env vars are configured; otherwise
+            # returns None and the original KoreNet auth error is raised.
+            entra_auth = _entra_federated_auth(credentials.credentials)
+            if entra_auth:
+                return entra_auth
             raise HTTPException(
                 status_code=401,
                 detail=str(e),

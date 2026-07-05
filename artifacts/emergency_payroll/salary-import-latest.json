@@ -1,0 +1,352 @@
+{
+  "ok": true,
+  "batchId": "IMP-20260620-6F6FAA02",
+  "correlationId": "iban-import-20260619",
+  "importedCount": 19,
+  "pendingSecondaryNote": "Run again with --secondary when 4 additional employees arrive",
+  "probe": {
+    "newEmployeeCount": 18,
+    "priorRunbook": "EPR-RB-20260607211128-BCB3D24B",
+    "headcountGap": {
+      "expectedFleetTotal": 250,
+      "expectedNewEmployees": 18,
+      "fleetTotalShortfall": 0,
+      "newEmployeeShortfall": 0
+    },
+    "pendingSecondaryConfigCount": 1
+  },
+  "headcountGap": {
+    "expectedFleetTotal": 250,
+    "expectedNewEmployees": 18,
+    "fleetTotalShortfall": 0,
+    "newEmployeeShortfall": 0
+  },
+  "roster": {
+    "ok": true,
+    "rosterPath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\emergency_payroll\\roster-new-employees.json",
+    "employeeCount": 18,
+    "employees": [
+      {
+        "beneficiaryId": "EMP-294392",
+        "destinationAccountHolder": "Tressia Ann Harman",
+        "amount": 30000.0,
+        "currency": "USD",
+        "country": "ZA",
+        "department": "Operations",
+        "position": "Employee",
+        "email": "",
+        "destinationAccountNumber": "",
+        "rail": "Pacs008"
+      },
+      {
+        "beneficiaryId": "EMP-826071",
+        "destinationAccountHolder": "Swinny Maudi Mogale",
+        "amount": 801240.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "department": "Operations",
+        "position": "Employee",
+        "email": "",
+        "destinationAccountNumber": "",
+        "rail": "Eft"
+      },
+      {
+        "beneficiaryId": "EMP-929401",
+        "destinationAccountHolder": "Brittny Anderson",
+        "amount": 30000.0,
+        "currency": "USD",
+        "country": "ZA",
+        "department": "Operations",
+        "position": "Employee",
+        "email": "",
+        "destinationAccountNumber": "",
+        "rail": "Pacs008"
+      },
+      {
+        "beneficiaryId": "EMP-518155",
+        "destinationAccountHolder": "Rian Van Der Walt",
+        "amount": 801500.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "department": "Operations",
+        "position": "Employee",
+        "email": "rian.van.der.walt@korenet.cloud",
+        "destinationAccountNumber": "63123763898",
+        "rail": "Eft"
+      },
+      {
+        "beneficiaryId": "EMP-120067",
+        "name": "Mogau Mathe",
+        "amount": 48800.0,
+        "currency": "USD",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-159585",
+        "name": "MP BESTER",
+        "amount": 812235.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-167835",
+        "name": "Tzaphah P P Mathe",
+        "amount": 801500.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-315487",
+        "name": "BONGIWE BC MBONGWE",
+        "amount": 802020.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-387890",
+        "name": "N.M Kamoto",
+        "amount": 803350.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-409804",
+        "name": "Sarah Puckett",
+        "amount": 49899.0,
+        "currency": "USD",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-451950",
+        "name": "SYLVESTER C JEWELL",
+        "amount": 823240.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-484554",
+        "name": "Nathaniel Kofi Kwei Smith",
+        "amount": 802350.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-515044",
+        "name": "Adriaan Van Eeden",
+        "amount": 812200.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-618936",
+        "name": "Steve Tshupo",
+        "amount": 801500.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-642619",
+        "name": "Mosebjadi M M Mathe",
+        "amount": 801500.0,
+        "currency": "USD",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-669744",
+        "name": "W Bozeman",
+        "amount": 43624.0,
+        "currency": "EUR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-923811",
+        "name": "Sharon Mashinya",
+        "amount": 801500.0,
+        "currency": "ZAR",
+        "source": "crm"
+      },
+      {
+        "beneficiaryId": "EMP-940133",
+        "name": "DS Mathe",
+        "amount": 801500.0,
+        "currency": "ZAR",
+        "source": "crm"
+      }
+    ]
+  },
+  "registryPath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\emergency_payroll\\imported-salaries-registry.json",
+  "employees": [
+    {
+      "beneficiaryId": "EMP-120067",
+      "destinationAccountHolder": "Mogau Mathe",
+      "amount": 48800.0,
+      "currency": "USD",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-159585",
+      "destinationAccountHolder": "MP BESTER",
+      "amount": 812235.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-167835",
+      "destinationAccountHolder": "Tzaphah P P Mathe",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-315487",
+      "destinationAccountHolder": "BONGIWE BC MBONGWE",
+      "amount": 802020.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-387890",
+      "destinationAccountHolder": "N.M Kamoto",
+      "amount": 803350.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-409804",
+      "destinationAccountHolder": "Sarah Puckett",
+      "amount": 49899.0,
+      "currency": "USD",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-451950",
+      "destinationAccountHolder": "SYLVESTER C JEWELL",
+      "amount": 823240.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-484554",
+      "destinationAccountHolder": "Nathaniel Kofi Kwei Smith",
+      "amount": 802350.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-515044",
+      "destinationAccountHolder": "Adriaan Van Eeden",
+      "amount": 812200.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-518155",
+      "destinationAccountHolder": "Rian Van Der Walt",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-618936",
+      "destinationAccountHolder": "Steve Tshupo",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-642619",
+      "destinationAccountHolder": "Mosebjadi M M Mathe",
+      "amount": 801500.0,
+      "currency": "USD",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-669744",
+      "destinationAccountHolder": "W Bozeman",
+      "amount": 43624.0,
+      "currency": "EUR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-826071",
+      "destinationAccountHolder": "Swinny Maudi Mogale",
+      "amount": 801240.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-923811",
+      "destinationAccountHolder": "Sharon Mashinya",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-929401",
+      "destinationAccountHolder": "Brittny Anderson",
+      "amount": 30000.0,
+      "currency": "USD",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-940133",
+      "destinationAccountHolder": "DS Mathe",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-294392",
+      "destinationAccountHolder": "Tressia Ann Harman",
+      "amount": 30000.0,
+      "currency": "USD",
+      "country": "ZA",
+      "source": "probe",
+      "importStatus": "SECONDARY_PENDING"
+    },
+    {
+      "beneficiaryId": "EMP-753139",
+      "destinationAccountHolder": "Abigail C Bozeman",
+      "amount": 65500.0,
+      "currency": "USD",
+      "country": "US",
+      "source": "pending_secondary_config",
+      "importStatus": "IMPORTED"
+    }
+  ],
+  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\payroll-salary-import\\import-iban-imp.json"
+}

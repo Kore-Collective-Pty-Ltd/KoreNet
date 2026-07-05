@@ -1,5 +1,6 @@
 """APICanaryDeploymentManager - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class APICanaryDeploymentManagerItem:
 class APICanaryDeploymentManager:
     """Manages canary deployments with traffic splitting and rollback"""
     def __init__(self) -> None:
-        self._items: Dict[str, APICanaryDeploymentManagerItem] = {}
+        self._items = ScaffoldPersistedDict('api_canary_deployment_manager_r208', APICanaryDeploymentManagerItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> APICanaryDeploymentManagerItem:

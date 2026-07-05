@@ -1,0 +1,28 @@
+{
+  "run_id": "147bfe5f-74bf-4cc3-a462-0275b1bab610",
+  "mode": "SOVEREIGN",
+  "transfers_count": 1,
+  "phases_completed": [
+    "TREASURY_INIT",
+    "TRANSFER_VALIDATION",
+    "KRPT_SIGN",
+    "RAIL_DISPATCH",
+    "SETTLEMENT_CONFIRM",
+    "OPS_LEDGER",
+    "UV_SEAL",
+    "BROADCAST"
+  ],
+  "phases_failed": [],
+  "rails": [
+    "SAMOS_RTGS",
+    "SWIFT_GPI",
+    "SEPA_INSTANT",
+    "FASTER_PAY",
+    "BLOCKCHAIN",
+    "SOVEREIGN_NET",
+    "KOREPAY",
+    "NMD_INSTANT"
+  ],
+  "state_root": "f7859a333526b283e9c84cf1897918f5fa439b2da5691593b8f2f069d86aad47",
+  "lick_signature_sha256": "13bb9accb583a02b0304951a221aef878e6de3040120de628dc2192f575ec02a"
+}

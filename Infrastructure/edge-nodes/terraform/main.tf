@@ -321,7 +321,7 @@ resource "azurerm_kubernetes_cluster" "edge_aks" {
     node_labels = {
       "korenet.cloud/role"      = "edge-node"
       "korenet.cloud/bank"      = each.value.bank_code
-      "korenet.cloud/tier"      = each.value.tier
+      "korenet.io/tier"      = each.value.tier
     }
   }
 

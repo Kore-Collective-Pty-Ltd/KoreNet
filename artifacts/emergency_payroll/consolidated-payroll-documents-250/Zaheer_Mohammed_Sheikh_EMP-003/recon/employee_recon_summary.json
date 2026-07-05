@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-003",
+  "fullName": "Zaheer Mohammed Sheikh",
+  "folder": "Zaheer_Mohammed_Sheikh_EMP-003",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "IBAN_AMD",
+  "bankAck": null,
+  "grossAmount": 215500.0,
+  "netPay": 168090.0,
+  "currency": "GBP",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-003-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "193303.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-003-F17E6E2B",
+    "bankReference": "BK-REF-D1A14282FC7C",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-003-GBP",
+    "creditLineTokens": [
+      "CLT-DISB-MP-003-EB89C86F",
+      "CLT-STAT-MP-003-9AA34020"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-MP-003-EB89C86F"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-MP-003-9AA34020"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-003-CPR-202606",
+    "korechainAnchor": "aa94764a40b9ee8498dce078e4003ab4084cf87ab3e78ad78dbfdf3fa937debf",
+    "uetr": "ef11cd78-36b5-ec36-6d7b-f38a29191c0a",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-003",
+    "amount": 168090.0,
+    "currency": "GBP",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-003",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 215500.0,
+    "currency": "GBP",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-DD382396914C",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "ef11cd78-36b5-ec36-6d7b-f38a29191c0a"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-003",
+    "fullName": "Zaheer Mohammed Sheikh",
+    "currency": "GBP",
+    "grossAmount": 215500.0,
+    "netPay": 168090.0,
+    "settledAmount": 168090.0,
+    "availableM1": 168090.0,
+    "expectedM1": 168090.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "IBAN_AMD",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 168090.0,
+      "beneficiaryBankCredit": 168090.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 168090.0,
+      "m1ReducedBy": 0.0,
+      "currency": "GBP",
+      "employeeId": "EMP-003",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-003-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-MP-003-EB89C86F",
+      "CLT-STAT-MP-003-9AA34020"
+    ],
+    "bankReference": "BK-REF-D1A14282FC7C",
+    "bankConfirmationId": "CLCONF-MP-003-F17E6E2B",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-DD382396914C",
+    "uetr": "ef11cd78-36b5-ec36-6d7b-f38a29191c0a",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

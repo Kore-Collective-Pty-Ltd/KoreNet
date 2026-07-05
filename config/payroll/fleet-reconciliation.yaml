@@ -1,0 +1,18 @@
+# Full payroll fleet reconciliation settings
+version: "1.0.0"
+updatedAt: 2026-06-18T00:00:00Z
+
+usdCorrespondent: morgan-stanley
+morganStanleyAccountsActivated: true
+morganStanleySwift: MSNYUS33
+
+sources:
+  baselineLastRun: artifacts/emergency_payroll/last-run.json
+  importedSalariesRegistry: artifacts/emergency_payroll/imported-salaries-registry.json
+  packIndexGlob: artifacts/emergency_payroll/new_employee_packs/*/NEW_EMPLOYEE_PACK_INDEX.json
+  beneficiaryBankCredits: config/portal/beneficiary_bank_credits.json
+  m1Policy: evidence/customer-visible-go-live/m1-token-policy-v1.json
+
+outputs:
+  fullFleetReport: artifacts/emergency_payroll/full_fleet_reconciliation/FULL_PAYROLL_RECON_REPORT.json
+  fullFleetSummary: artifacts/emergency_payroll/full_fleet_reconciliation/FULL_PAYROLL_RECON_SUMMARY.json

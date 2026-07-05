@@ -51,6 +51,8 @@ public class MT103BuilderService : IMT103BuilderService
                 ? _koreIdService.GenerateKoreId(KoreIdType.Transaction)
                 : request.KoreId;
 
+            var uetr = Guid.NewGuid().ToString();
+
             var certificateSection = _complianceService.GetMt103CertificateSection();
 
             var field20 = $":20:{request.TransactionReference}";

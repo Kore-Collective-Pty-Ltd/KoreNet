@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-488431",
+  "fullName": "Naledi Bolita",
+  "folder": "Naledi_Bolita_EMP-488431",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-96C4A933A8AB",
+  "grossAmount": 825820.0,
+  "netPay": 619365.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-488431-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712269.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-488431-A008F41D",
+    "bankReference": "BK-REF-6F77A8679335",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-488431-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-488431-346FF948",
+      "CLT-STAT-488431-B3928FF0"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-488431-346FF948"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-488431-B3928FF0"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-488431-CPR-202606",
+    "korechainAnchor": "1fc5ebe09e0b81312ea860e212fb6930a044184f23ab116f92ce5a4b240e4aa4",
+    "uetr": "dbadff6f-4a93-8638-0d18-5c3ae9017cd8",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-488431",
+    "amount": 619365.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-488431",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 825820.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-96C4A933A8AB"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-B1F401A612C2",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "dbadff6f-4a93-8638-0d18-5c3ae9017cd8"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-488431",
+    "fullName": "Naledi Bolita",
+    "currency": "ZAR",
+    "grossAmount": 825820.0,
+    "netPay": 619365.0,
+    "settledAmount": 619365.0,
+    "availableM1": 619365.0,
+    "expectedM1": 619365.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 619365.0,
+      "beneficiaryBankCredit": 619365.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 619365.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-488431",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-488431-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-488431-346FF948",
+      "CLT-STAT-488431-B3928FF0"
+    ],
+    "bankReference": "BK-REF-6F77A8679335",
+    "bankConfirmationId": "CLCONF-488431-A008F41D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-B1F401A612C2",
+    "uetr": "dbadff6f-4a93-8638-0d18-5c3ae9017cd8",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

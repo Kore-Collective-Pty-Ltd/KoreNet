@@ -1,0 +1,31 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-00E2CC84",
+  "bankSide": "sender",
+  "uetr": "abf45619-85a2-4da1-80ff-a4f94b260299",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-484172",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "NL71ABNA0136213278",
+  "beneficiaryAccountNumber": "NL71ABNA0136213278",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25120.00",
+  "currency": "EUR",
+  "beneficiaryName": "Kate Maiden",
+  "transactionRef": "EFT-EMP-484172-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:53Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-00E2CC84",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c2707885a187d645800db71db0282132b321976e11071e710aafef874d208b47",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>EFT-EMP-484172-202606</MsgId>\n\n      <CreDtTm>2026-06-18T17:17:53</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>25120.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>EFT-EMP-484172-202606</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-484172</EndToEndId>\n\n        <UETR>abf45619-85a2-4da1-80ff-a4f94b260299</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"EUR\">25120.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>ABNANL2AXXX</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\n\n      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>\n      <Cdtr><Nm>Kate Maiden</Nm></Cdtr>\n\n      <CdtrAcct><Id><IBAN>NL71ABNA0136213278</IBAN></Id></CdtrAcct>\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

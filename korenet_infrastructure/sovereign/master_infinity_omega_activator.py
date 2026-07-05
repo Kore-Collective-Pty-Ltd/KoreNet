@@ -272,7 +272,7 @@ class MasterInfinityOmegaActivator:
         try:
             from korenet_infrastructure.sovereign.infinity_vortex import InfinityVortex
             vortex = InfinityVortex(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
-            tasks["InfinityVortex"] = lambda: vortex.activate_vortex("MASTER-BOOT")
+            tasks["InfinityVortex"] = vortex.activate_vortex
         except ImportError as e:
             logger.warning("Optional sovereign module InfinityVortex unavailable: %s", e)
 
@@ -294,7 +294,7 @@ class MasterInfinityOmegaActivator:
         try:
             from korenet_infrastructure.sovereign.apex_sovereign_orchestrator import ApexSovereignOrchestrator
             apex = ApexSovereignOrchestrator(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
-            tasks["ApexSovereignOrchestrator"] = lambda: apex.activate()
+            tasks["ApexSovereignOrchestrator"] = apex.run_apex_sweep
         except ImportError as e:
             logger.warning("Optional sovereign module ApexSovereignOrchestrator unavailable: %s", e)
 

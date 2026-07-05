@@ -1,5 +1,6 @@
 """PaymentOmega777NedbankSealR222 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentOmega777NedbankSealR222Item:
 class PaymentOmega777NedbankSealR222:
     """Omega777 triple-sealed settlement for Nedbank with cryptographic proof"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentOmega777NedbankSealR222Item] = {}
+        self._items = ScaffoldPersistedDict('payment_omega777_ned_seal_r222', PaymentOmega777NedbankSealR222Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentOmega777NedbankSealR222Item:

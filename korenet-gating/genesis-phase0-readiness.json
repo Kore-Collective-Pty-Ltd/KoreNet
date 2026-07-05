@@ -25,7 +25,7 @@
     "aksNamespace": "korenet",
     "keyVaultSecrets": "koreconfigsa",
     "keyVaultCertificates": "korenet-kv",
-    "serviceBusNamespace": "korenet-bond-servicebus",
+    "serviceBusNamespace": "korenet-servicebus",
     "acr": "korenetsacr.azurecr.io",
     "logAnalyticsWorkspace": "workspace-korenetprodzNC4",
     "containerAppsEnv": "production"
@@ -42,7 +42,7 @@
       "name": "EventBus",
       "description": "Azure Service Bus topic plane",
       "status": "CONFIRMED",
-      "evidence": "All 8 topics + 13 subscriptions Active on korenet-bond-servicebus. Verified via servicebus_topic_details returning 200 for all topics. sentinel-events provisioned with 4 subscriptions (approval-orchestrator, freeze-control, reconciliation-router, control-plane). quest-decision-log (2 subs), quest-campaign-events (1), korenet-payment-errors (1), korenet-settlement-errors (1), korenet-compliance-errors (1), korenet-infrastructure-errors (2), korenet-vault-errors (1).",
+      "evidence": "All 8 topics + 13 subscriptions Active on korenet-servicebus. Verified via servicebus_topic_details returning 200 for all topics. sentinel-events provisioned with 4 subscriptions (approval-orchestrator, freeze-control, reconciliation-router, control-plane). quest-decision-log (2 subs), quest-campaign-events (1), korenet-payment-errors (1), korenet-settlement-errors (1), korenet-compliance-errors (1), korenet-infrastructure-errors (2), korenet-vault-errors (1).",
       "resolvedAt": "2026-05-10T00:00:00Z",
       "action": "None — RESOLVED. Control plane managed identities Bicep in deployment."
     },
@@ -89,7 +89,7 @@
   "requiredActionsBeforePhase1": [
     {
       "priority": 1,
-      "action": "COMPLETE — All 8 Service Bus topics + 13 subscriptions Active on korenet-bond-servicebus",
+      "action": "COMPLETE — All 8 Service Bus topics + 13 subscriptions Active on korenet-servicebus",
       "status": "RESOLVED",
       "resolvedAt": "2026-05-10T00:00:00Z",
       "runbook": "RB-SB-TOPICS-PROVISION-001"

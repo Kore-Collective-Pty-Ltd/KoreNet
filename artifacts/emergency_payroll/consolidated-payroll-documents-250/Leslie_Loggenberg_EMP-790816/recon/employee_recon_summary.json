@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-790816",
+  "fullName": "Leslie Loggenberg",
+  "folder": "Leslie_Loggenberg_EMP-790816",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-B5BA1094A8D8",
+  "grossAmount": 416890.0,
+  "netPay": 312667.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-790816-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "359567.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-790816-1F6A4C43",
+    "bankReference": "BK-REF-EEBD1AF50DC5",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-790816-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-790816-68F5CAF9",
+      "CLT-STAT-790816-E5E08618"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-790816-68F5CAF9"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-790816-E5E08618"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-790816-CPR-202606",
+    "korechainAnchor": "571c7a6df6baa41e076f036ee97b2de44403f5a0c321d5626bc650429dd684dd",
+    "uetr": "e5dcdd14-dbec-10b2-8bc6-559071eded7d",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-790816",
+    "amount": 312667.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-790816",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 416890.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-B5BA1094A8D8"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-FEA2793001E7",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "e5dcdd14-dbec-10b2-8bc6-559071eded7d"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-790816",
+    "fullName": "Leslie Loggenberg",
+    "currency": "ZAR",
+    "grossAmount": 416890.0,
+    "netPay": 312667.5,
+    "settledAmount": 312667.5,
+    "availableM1": 312667.5,
+    "expectedM1": 312667.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 312667.5,
+      "beneficiaryBankCredit": 312667.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 312667.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-790816",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-790816-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-790816-68F5CAF9",
+      "CLT-STAT-790816-E5E08618"
+    ],
+    "bankReference": "BK-REF-EEBD1AF50DC5",
+    "bankConfirmationId": "CLCONF-790816-1F6A4C43",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-FEA2793001E7",
+    "uetr": "e5dcdd14-dbec-10b2-8bc6-559071eded7d",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

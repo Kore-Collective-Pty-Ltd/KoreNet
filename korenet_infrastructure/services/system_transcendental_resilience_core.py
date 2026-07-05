@@ -1,5 +1,6 @@
 """SystemTranscendentalResilienceCore - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class SystemTranscendentalResilienceCoreItem:
 class SystemTranscendentalResilienceCore:
     """Core resilience engine with formal fault-tolerance guarantees"""
     def __init__(self) -> None:
-        self._items: Dict[str, SystemTranscendentalResilienceCoreItem] = {}
+        self._items = ScaffoldPersistedDict('system_transcendental_resilience_core', SystemTranscendentalResilienceCoreItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> SystemTranscendentalResilienceCoreItem:

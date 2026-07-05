@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-554665",
+  "fullName": "Rokiah Binte Ahamed",
+  "folder": "Rokiah_Binte_Ahamed_EMP-554665",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-E142AA4D418A",
+  "grossAmount": 49800.0,
+  "netPay": 38844.0,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-554665-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44670.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-554665-ABF934BF",
+    "bankReference": "BK-REF-7A7AD360B809",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-554665-USD",
+    "creditLineTokens": [
+      "CLT-DISB-554665-6AFA083A",
+      "CLT-STAT-554665-3238C01A"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-554665-6AFA083A"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-554665-3238C01A"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-554665-CPR-202606",
+    "korechainAnchor": "1dd27f69c67386b29a33aab0e51e89f13525347335e2c967d2b99096232b8fc2",
+    "uetr": "d31ccb75-0bd2-06fa-705a-717cadfadc91",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-554665",
+    "amount": 38844.0,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-554665",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 49800.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-E142AA4D418A"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-C508361DC3C4",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "d31ccb75-0bd2-06fa-705a-717cadfadc91"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-554665",
+    "fullName": "Rokiah Binte Ahamed",
+    "currency": "USD",
+    "grossAmount": 49800.0,
+    "netPay": 38844.0,
+    "settledAmount": 38844.0,
+    "availableM1": 38844.0,
+    "expectedM1": 38844.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38844.0,
+      "beneficiaryBankCredit": 38844.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 38844.0,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-554665",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-554665-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-554665-6AFA083A",
+      "CLT-STAT-554665-3238C01A"
+    ],
+    "bankReference": "BK-REF-7A7AD360B809",
+    "bankConfirmationId": "CLCONF-554665-ABF934BF",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-C508361DC3C4",
+    "uetr": "d31ccb75-0bd2-06fa-705a-717cadfadc91",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

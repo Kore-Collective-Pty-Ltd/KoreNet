@@ -1,6 +1,6 @@
 replicaCount: 2
 zeroTrust:
-  enabled: false
+  enabled: true
 # Live SWIFT GPI tracker for RailSync (SwiftGpiExternalTracker). When disabled or
 # secret missing, tracker returns NOT_CONFIGURED — no simulated ACSC.
 swiftGpi:
@@ -203,26 +203,53 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: KORENET_FASTAPI_UPSTREAM
-    value: http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000
+    value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+  - name: UnifiedApi__FastApiUpstreamEnabled
+    value: 'true'
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
     value: 'true'
   - name: Fleet__GovernanceProbeKey
     value: sovereign-fleet-readiness
+  - name: SOVEREIGN_STACK_MODE
+    value: ETERNAL_GODMODE
+  - name: OMEGA777_ENABLED
+    value: 'true'
+  - name: OMEGA_ULTRA_ENABLED
+    value: 'true'
+  - name: SUPREME_SATOSHI_ENABLED
+    value: 'true'
+  - name: ETERNAL_LIFE_ENABLED
+    value: 'true'
+  - name: PNR_PREFLIGHT_URL
+    value: https://pnr.korenet.cloud
+  - name: LIFE_BRIDGE_INTEGRATION_MODE
+    value: live
+  - name: LIFE_BRIDGE_URL
+    value: https://api.korenet.cloud/api/v1/LifeBridge
+  - name: SOVEREIGN_STACK_LIVE_PROBES
+    value: 'true'
+  - name: KORENET_GODMODE_TOGGLE
+    value: 'ON'
+  - name: KORENET_SOVEREIGN_AUTHORITY
+    value: ASSERTED
   - name: SENTINEL_BEARER
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-BEARER
+        optional: true
   - name: SENTINEL_API_KEY
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-SHARED-KEY
+        optional: true
   - name: SentinelServices__Bearer
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-BEARER
+        optional: true
   - name: Fleet__ExpectedAgentCount
     value: '43'
   - name: Fleet__HeartbeatStaleSeconds
@@ -288,22 +315,6 @@ env:
   # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING â€” the same
   # secret key used by kores2siban (for its ConnectionStrings__Redis env) and
   # blockchain-monitor (for its REDIS_CONNECTION_STRING env).
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: REDIS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience
@@ -317,15 +328,17 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-bond-servicebus.servicebus.windows.net
-  - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: korenet-bond-servicebus.servicebus.windows.net
-  - name: AZURE_SERVICEBUS_FQDN
-    value: korenet-bond-servicebus.servicebus.windows.net
-  - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
-    value: korenet-bond-servicebus.servicebus.windows.net
-  - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
+  # Service Bus FQDN env vars intentionally removed. ServiceBusClientFactory uses
+  # FQDN + DefaultAzureCredential whenever an FQDN is set, but the pod's configured
+  # AZURE_CLIENT_ID is the AKS KeyVault-CSI managed identity
+  # (azurekeyvaultsecretsprovider-akskoreneet, 71ab2b92-...) which has NO Service Bus
+  # data-plane role and cannot use a client secret (AADSTS7000232). With the FQDN
+  # unset the factory falls back to the valid SAS connection string
+  # (AZURE_SERVICEBUS_CONNECTION_STRING from korenet-secrets), which fixes the
+  # MessagingAdapters health check that was failing the KORS go-live gate.
+  # Restore FQDN only after a dedicated workload-identity MI with the
+  # 'Azure Service Bus Data Owner' role is federated to the korenet-api ServiceAccount.
   - name: MessageBus__Port
     value: '5671'
   - name: PolicyEngine__Enabled
@@ -523,15 +536,13 @@ env:
   - name: UV_ENDPOINT
     value: http://uv.korenet.svc:80
   - name: VISIBILITY_API_ENDPOINT
-    value: http://127.0.0.1:8080/visibility-metrics
+    value: https://api.korenet.cloud/visibility-metrics
   - name: COMPLIANCE_API_ENDPOINT
-    value: http://127.0.0.1:8080/api/v1/compliance
+    value: https://api.korenet.cloud/api/v1/compliance
   - name: FNB_ISO20022_LIVE
     value: 'true'
   - name: FnbApi__Iso20022Live
     value: 'true'
-  - name: FnbApi__BaseUrl
-    value: https://api.fnb.co.za
   - name: FnbApi__ConnectBaseUrl
     value: https://api.fnbconnect.co.za
   - name: FnbApi__IntegrationBaseUrl
@@ -556,6 +567,21 @@ env:
     value: /payments/history
   - name: FNB_API_BASE
     value: https://api.fnb.co.za
+  - name: PAYSHAP_BANKSERVAFRICA_URL
+    value: https://payshap.bankservafrica.com/api
+  - name: PayShap__BankservAfricaUrl
+    value: https://payshap.bankservafrica.com/api
+  # PAYSHAP_API_BASE_URL / PayShap__ApiBaseUrl are injected by the deployment
+  # template from the PayShap Key Vault CSI secret (secret-provider-payshap.yaml)
+  # when payshapBankCredentials.useKeyVaultCsi + baseUrlKey are set. Defining
+  # them here as literals as well produced a duplicate-env entry that blocked
+  # ArgoCD sync, so the literal copies are removed (secret-backed value wins).
+  - name: BankConnector__BaseUrl
+    value: https://payshap.bankservafrica.com/api
+  - name: PASA_SYNTHETIC_ENABLED
+    value: 'false'
+  - name: Pasa__SyntheticEnabled
+    value: 'false'
   - name: FnbApi__Iso20022Scope
     value: cross_border_payment iso20022
   - name: FnbApi__Iso20022InitiatePath
@@ -566,8 +592,6 @@ env:
     value: 'true'
   - name: StandardBankApi__Iso20022Live
     value: 'true'
-  - name: StandardBankApi__BaseUrl
-    value: https://api.standardbank.co.za/open-banking/v3.1
   - name: StandardBankApi__AuthUrl
     value: https://identity.standardbank.co.za/oauth2/token
   - name: StandardBankApi__EdgeBaseUrl
@@ -660,6 +684,8 @@ env:
     value: http://koreexchange.korenet.svc:80
   - name: GBCC_ENDPOINT
     value: http://gbcc.korenet.svc:80
+  - name: GBCCOPSDASHBOARD_ENDPOINT
+    value: http://gbcc.korenet.svc.cluster.local:80
   - name: QUANTUM_HANDSHAKE_ENDPOINT
     value: http://quantum-handshake.korenet.svc:80
   - name: GLOBALPASSPORT_ENDPOINT
@@ -680,7 +706,7 @@ secretRefs:
 # FNB Open Banking OAuth — synced from Azure Key Vault (koreconfigsa / sovereign stack)
 fnbBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-fnb-credentials
@@ -693,7 +719,7 @@ fnbBankCredentials:
   fallbackClientSecretKey: bank-fnb-client-secret
 standardBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-standardbank-credentials
@@ -706,6 +732,43 @@ standardBankCredentials:
   fallbackClientIdKey: bank-standardbank-client-id
   fallbackClientSecretKey: bank-standardbank-client-secret
   fallbackApiKeyKey: bank-standardbank-api-key
+citibankBankCredentials:
+  enabled: true
+  useKeyVaultCsi: false
+  keyVaultName: koreconfigsa
+  tenantId: ''
+  secretName: korenet-api-citibank-credentials
+  optional: true
+  clientIdKey: CITIBANK-CLIENT-ID
+  clientSecretKey: CITIBANK-CLIENT-SECRET
+  apiKeyKey: CITIBANK-API-KEY
+  fallbackApiKeyKey: CITI-FEDWIRE-API-KEY
+  baseUrlKey: CITIBANK-API-BASE-URL
+  authUrlKey: CITIBANK-AUTH-URL
+  operatorApprovalKey: CITIBANK-OPERATOR-APPROVAL-SECRET
+  fallbackSecretName: korenet-secrets
+  fallbackClientIdKey: CITIBANK_CLIENT_ID
+  fallbackClientSecretKey: CITIBANK_CLIENT_SECRET
+  fallbackApiKeyEnvKey: CITIBANK_API_KEY
+  fallbackBaseUrlKey: CITIBANK_API_BASE_URL
+  fallbackAuthUrlKey: CITIBANK_AUTH_URL
+  fallbackOperatorApprovalKey: CITIBANK_OPERATOR_APPROVAL_SECRET
+payshapBankCredentials:
+  enabled: true
+  useKeyVaultCsi: false
+  keyVaultName: koreconfigsa
+  tenantId: ''
+  secretName: korenet-api-payshap-credentials
+  optional: true
+  apiKeyKey: PAYSHAP-API-KEY
+  apiSecretKey: PAYSHAP-API-SECRET
+  bankBicKey: PAYSHAP-BANK-BIC
+  baseUrlKey: PAYSHAP-API-BASE-URL
+  fallbackSecretName: korenet-secrets
+  fallbackApiKeyKey: PAYSHAP_API_KEY
+  fallbackApiSecretKey: PAYSHAP_API_SECRET
+  fallbackBankBicKey: PAYSHAP_BANK_BIC
+  fallbackBaseUrlKey: PAYSHAP_API_BASE_URL
 regionalEdgeRouting:
   enabled: true
   mountPath: /config/edge-routing

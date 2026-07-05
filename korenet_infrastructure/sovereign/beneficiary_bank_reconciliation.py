@@ -209,3 +209,73 @@ def reconcile_runbook(
     report_path = runbook_dir / "beneficiary_bank_reconciliation_report.json"
     report_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
+
+
+def reconcile_from_last_run(
+    last_run_path: Path,
+    *,
+    credits_path: Path | None = None,
+) -> dict[str, Any]:
+    """Fallback reconciliation when per-payment EPR folders are absent."""
+    if not last_run_path.is_file():
+        return {"skipped": True, "reason": "last-run.json missing"}
+
+    raw = json.loads(last_run_path.read_text(encoding="utf-8"))
+    employees = raw.get("4_employee_payment_summary") or []
+    credits_registry = load_beneficiary_bank_credits(credits_path) if credits_path else {}
+    rows: list[dict[str, Any]] = []
+    partial_count = 0
+
+    for emp in employees:
+        if str(emp.get("status", "")).upper() != "SETTLED":
+            continue
+        emp_id = str(emp.get("beneficiary_id") or emp.get("employeeId") or "").strip()
+        if not emp_id:
+            continue
+        payment_record = {
+            "beneficiaryId": emp_id,
+            "amount": emp.get("amount"),
+            "currency": emp.get("currency"),
+            "status": emp.get("status"),
+            "railPayload": {
+                "amount": emp.get("amount"),
+                "currency": emp.get("currency"),
+                "rail": emp.get("rail"),
+            },
+        }
+        override = credits_registry.get(emp_id)
+        row = reconcile_beneficiary_bank_credit(payment_record=payment_record, override=override)
+        rows.append(row)
+        if row.get("status") == "PARTIAL_BANK_CREDIT":
+            partial_count += 1
+
+    runbook_id = str(raw.get("runbookId") or "EPR-LAST-RUN")
+    summary = {
+        "runbookId": runbook_id,
+        "source": "last-run.json",
+        "employeeCount": len(rows),
+        "partialBankCreditCount": partial_count,
+        "fullBankCreditCount": sum(1 for r in rows if r.get("status") == "FULL_BANK_CREDIT"),
+        "totalSettled": float(
+            sum(Decimal(str(r.get("settledAmount") or 0)) for r in rows).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        ),
+        "totalBeneficiaryBankCredit": float(
+            sum(Decimal(str(r.get("beneficiaryBankCredit") or 0)) for r in rows).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        ),
+        "totalOutstanding": float(
+            sum(Decimal(str(r.get("outstandingBalance") or 0)) for r in rows).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        ),
+        "totalAvailableM1": float(
+            sum(Decimal(str(r.get("availableM1") or 0)) for r in rows).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        ),
+        "rows": rows,
+    }
+    return summary

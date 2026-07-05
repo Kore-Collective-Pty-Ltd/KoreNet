@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "713c2b0fbdc7fb92b879daa62a7de481c5b1be5ad08a41533755a5bc3d357f66",
+  "evidence": {
+    "ack_reference": "MT199-ACK-A2825A685F71",
+    "acknowledged_by": "Bryan Maiden CEO",
+    "channel": "standard-bank-zar",
+    "detail": "corridor ACK from PAYROLL_CORRIDOR_BANK_ACK",
+    "source": "ENV"
+  },
+  "lick_signature_hex": "4a0ab3a899954972d5ce565f515bd524af9cae148b2416c6df803681f0b6889d"
+}

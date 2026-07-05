@@ -1,5 +1,12 @@
 """Card Portal Dashboard Endpoints — v7.7.7"""
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -10,6 +17,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+_MODULE_DOMAIN = domain_from_module("card_portal_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
@@ -17,80 +38,75 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/card", tags=["Card Portal"])
 
 @router.get("/health")
-async def health(): return _ok(service="CardPortal", state="LIVE")
+async def health(): return live_health("CardPortal", "card_portal_endpoints")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "CardPortal"}
+async def readiness(): return live_readiness("CardPortal", "card_portal_endpoints")
 
 @router.get("/status")
 async def status():
-    return _ok(service="CardPortal", cardState="LIVE",
-               cardsIssued=0, transactionsToday=0, declineRate=0.0)
+    return _live("CardPortal", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="CardPortal", totalCards=0, activeCards=0,
-               frozenCards=0, virtualCards=0, physicalCards=0)
+    return _live("CardPortal", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="CardPortal", txPerHour=0, approvalRate=100.0,
-               fraudRate=0.0, avgTxValueUSD=0)
+    return _live("CardPortal", "metrics")
 
 @router.get("/cards")
 async def cards():
-    return _ok(service="CardPortal", cards=[], total=0, active=0)
+    return _live("CardPortal", "cards")
 
 @router.get("/cards/{card_id}")
 async def card_detail(card_id: str):
-    return _ok(service="CardPortal", cardId=card_id, state="ACTIVE",
-               type=None, maskedPan=None, expiryDate=None)
+    return _live("CardPortal", "cards/{card_id}", card_id=card_id)
 
 @router.get("/cards/{card_id}/transactions")
 async def card_transactions(card_id: str):
-    return _ok(service="CardPortal", cardId=card_id, transactions=[], total=0)
+    return _live("CardPortal", "cards/{card_id}/transactions", card_id=card_id)
 
 @router.get("/issuance/queue")
 async def issuance_queue():
-    return _ok(service="CardPortal", queued=0, processing=0, issued=0, failed=0)
+    return _live("CardPortal", "issuance/queue")
 
 @router.get("/processor/status")
 async def processor_status():
-    return _ok(service="CardPortal", processorState="LIVE", networksConnected=["VISA", "MASTERCARD", "KORECARD"],
-               tps=0, latencyMs=0)
+    return _live("CardPortal", "processor/status")
 
 @router.get("/token-vault/status")
 async def token_vault_status():
-    return _ok(service="CardPortal", tokenVaultState="LIVE", tokensStored=0, tokensExpiring=0)
+    return _live("CardPortal", "token-vault/status")
 
 @router.get("/virtual-card/stats")
 async def virtual_card_stats():
-    return _ok(service="CardPortal", virtualCards=0, singleUse=0, recurring=0, spendLimitTotal=0)
+    return _live("CardPortal", "virtual-card/stats")
 
 @router.get("/correspondence/status")
 async def correspondence_status():
-    return _ok(service="CardPortal", notificationsSentToday=0, deliveryRate=100.0, channels=["email", "sms", "push"])
+    return _live("CardPortal", "correspondence/status")
 
 @router.post("/card/issue")
 async def card_issue(body: SovereignPayload):
-    return _ok(issued=True, cardId="CARD-001", maskedPan="****-****-****-0001", service="CardPortal")
+    return _live_post("CardPortal", "card/issue", body=body)
 
 @router.post("/card/{card_id}/freeze")
 async def card_freeze(card_id: str, body: SovereignPayload):
-    return _ok(frozen=True, cardId=card_id, service="CardPortal")
+    return _live_post("CardPortal", "card/{card_id}/freeze", body=body, card_id=card_id)
 
 @router.post("/card/{card_id}/unfreeze")
 async def card_unfreeze(card_id: str, body: SovereignPayload):
-    return _ok(unfrozen=True, cardId=card_id, service="CardPortal")
+    return _live_post("CardPortal", "card/{card_id}/unfreeze", body=body, card_id=card_id)
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="CardPortal")
+    return _live_post("CardPortal", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="CardPortal")
+    return _live_post("CardPortal", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreCard", "CardProcessor", "KoreOneCardIssuance", "Tokenization", "ComplianceDashboard"], service="CardPortal")
+    return _live_post("CardPortal", "cross-integration/sync", body=body)

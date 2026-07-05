@@ -1,5 +1,12 @@
 """Bonds Dashboard Endpoints — v7.7.7"""
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -10,6 +17,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+_MODULE_DOMAIN = domain_from_module("bonds_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
@@ -17,79 +38,71 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/bonds", tags=["Bonds Dashboard"])
 
 @router.get("/health")
-async def health(): return _ok(service="BondsDashboard", state="LIVE")
+async def health(): return live_health("BondsDashboard", "bonds_dashboard_endpoints")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "BondsDashboard"}
+async def readiness(): return live_readiness("BondsDashboard", "bonds_dashboard_endpoints")
 
 @router.get("/status")
 async def status():
-    return _ok(service="BondsDashboard", bondsState="LIVE",
-               issuancesActive=0, totalFaceValueUSD=0, couponsPayableToday=0)
+    return _live("BondsDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="BondsDashboard", totalIssuances=0, totalFaceValue=0,
-               sovereignBonds=0, corporateBonds=0, greenBonds=0, acquisitionBonds=0)
+    return _live("BondsDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="BondsDashboard", yieldAvg=0.0, durationAvg=0.0,
-               creditRating="AAA", defaultRate=0.0)
+    return _live("BondsDashboard", "metrics")
 
 @router.get("/issuances")
 async def issuances():
-    return _ok(service="BondsDashboard", issuances=[], total=0, active=0, matured=0)
+    return _live("BondsDashboard", "issuances")
 
 @router.get("/issuances/{isin}")
 async def issuance_detail(isin: str):
-    return _ok(service="BondsDashboard", isin=isin, name=None, type=None,
-               faceValue=0, couponRate=0.0, maturityDate=None, state="ACTIVE")
+    return _live("BondsDashboard", "issuances/{isin}", isin=isin)
 
 @router.get("/green")
 async def green_bonds():
-    return _ok(service="BondsDashboard", greenBonds=[], total=0,
-               sustainabilityScore=100.0, carbonOffset=0)
+    return _live("BondsDashboard", "green")
 
 @router.get("/acquisition")
 async def acquisition_bonds():
-    return _ok(service="BondsDashboard", acquisitionBonds=[], total=0, faceValueUSD=0)
+    return _live("BondsDashboard", "acquisition")
 
 @router.get("/sustainable-gold")
 async def sustainable_gold():
-    return _ok(service="BondsDashboard", sustainableGoldBonds=[], total=0,
-               goldBackedUSD=0, sustainabilityScore=100.0)
+    return _live("BondsDashboard", "sustainable-gold")
 
 @router.get("/coupons/schedule")
 async def coupons_schedule():
-    return _ok(service="BondsDashboard", schedule=[], nextCouponDate=None,
-               totalPayableUSD=0)
+    return _live("BondsDashboard", "coupons/schedule")
 
 @router.get("/certifications")
 async def certifications():
-    return _ok(service="BondsDashboard", certifications=[], total=0,
-               issuedToday=0, standards=["Form-43-101", "ISO-14001", "GreenBond"])
+    return _live("BondsDashboard", "certifications")
 
 @router.get("/secondary-market")
 async def secondary_market():
-    return _ok(service="BondsDashboard", listings=[], volume24hUSD=0, avgYield=0.0)
+    return _live("BondsDashboard", "secondary-market")
 
 @router.post("/issuance/create")
 async def issuance_create(body: SovereignPayload):
-    return _ok(created=True, isin="ISIN-001", service="BondsDashboard")
+    return _live_post("BondsDashboard", "issuance/create", body=body)
 
 @router.post("/coupon/pay")
 async def coupon_pay(body: SovereignPayload):
-    return _ok(couponPaid=True, isin=None, amount=0, service="BondsDashboard")
+    return _live_post("BondsDashboard", "coupon/pay", body=body)
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="BondsDashboard")
+    return _live_post("BondsDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="BondsDashboard")
+    return _live_post("BondsDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["TreasuryDashboard", "Tokenization", "KoreAudit", "ComplianceDashboard", "SmartContracts"], service="BondsDashboard")
+    return _live_post("BondsDashboard", "cross-integration/sync", body=body)

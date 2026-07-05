@@ -3,6 +3,7 @@ API Rate Analytics - Round 13 Feature 7.
 Per-endpoint rate tracking with trend analysis.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

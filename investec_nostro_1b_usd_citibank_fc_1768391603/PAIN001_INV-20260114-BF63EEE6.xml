@@ -63,7 +63,7 @@
           <Nm>Investec Bank Limited</Nm>
         </FinInstnId>
       </DbtrAgt>
-      <ChrgBr>OUR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <CdtTrfTxInf>
         <PmtId>
           <InstrId>PID-P-7C1925015BAB</InstrId>
@@ -79,7 +79,7 @@
         <Amt>
           <InstdAmt Ccy="USD">1000000000.00</InstdAmt>
         </Amt>
-        <ChrgBr>OUR</ChrgBr>
+        <ChrgBr>DEBT</ChrgBr>
         <IntrmyAgt1>
           <FinInstnId>
             <BICFI>IVESZAJJXXX</BICFI>

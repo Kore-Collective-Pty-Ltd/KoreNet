@@ -3,6 +3,7 @@ Multi-Region Config Sync - Round 14 Feature 2.
 Cross-region configuration replication with conflict resolution.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

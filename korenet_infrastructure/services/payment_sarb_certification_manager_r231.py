@@ -1,5 +1,6 @@
 """PaymentSARBCertificationManagerR231 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentSARBCertificationManagerR231Item:
 class PaymentSARBCertificationManagerR231:
     """Manages SARB certification lifecycle from application to approval"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentSARBCertificationManagerR231Item] = {}
+        self._items = ScaffoldPersistedDict('payment_sarb_certification_manager_r231', PaymentSARBCertificationManagerR231Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentSARBCertificationManagerR231Item:

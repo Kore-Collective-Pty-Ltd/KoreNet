@@ -1,0 +1,605 @@
+{
+  "launcher": "launch_benjii_parallel_fleet_orchestration",
+  "correlationId": "BENJII-FLEET-20260619-GLOBAL",
+  "quorumAuthority": "general-benjii",
+  "startedAtUtc": "2026-06-19T18:36:23Z",
+  "bootstrap": {
+    "bootstrapAtUtc": "2026-06-19T18:36:20Z",
+    "sentinelBearer": "kubectl:pnr-ops-auth",
+    "load_pnr_env_from_koreconfigsa": "attempted",
+    "load_fcmo_env": "attempted",
+    "sentinelBearerPresent": true
+  },
+  "taskCount": 20,
+  "logDir": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL",
+  "results": [
+    {
+      "task": "benjii_sovereign_launch",
+      "ok": true,
+      "exitCode": 0,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\benjii_sovereign_launch.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:31Z",
+      "detail": {
+        "command_id": "BENJII-CMD-EE34B9C791EB42E7",
+        "version": "7.7.7",
+        "commanded_by": "BENJII_SOVEREIGN_LAUNCH",
+        "status": "BENJII_PARTIALLY_DEGRADED",
+        "concurrent_workers": 50,
+        "total_tasks": 40,
+        "tasks_completed": 40,
+        "tasks_successful": 7,
+        "tasks_degraded": 33,
+        "personas_armed": 5,
+        "orchestrators_live": 1,
+        "nations_sovereign": 54,
+        "quest_activated": false,
+        "mass_armed": false,
+        "all_systems_live": false,
+        "kill_switch_active": false,
+        "task_results": [
+          {
+            "task": "ARM_GBCC_AUTONOMOUS",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.062399994931183755,
+            "error": "'GBCCAutonomous' object has no attribute 'arm'",
+            "timestamp": "2026-06-19T18:36:30.806484+00:00",
+            "seal_hash": "09821143d7a6013dad8c3be63ff2dcd97be7cd350554c37040d420e63b69ba8c"
+          },
+          {
+            "task": "ARM_KORS_AUTONOMOUS",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.05999999848427251,
+            "error": "'KorsAutonomous' object has no attribute 'arm'",
+            "timestamp": "2026-06-19T18:36:30.806993+00:00",
+            "seal_hash": "2e1a5df8c7541fa641e995199b45d592c02377c7abb00701db51dd9761639b47"
+          },
+          {
+            "task": "ARM_SENTINEL_AUTONOMOUS",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.03609999839682132,
+            "error": "'SentinelAutonomous' object has no attribute 'arm'",
+            "timestamp": "2026-06-19T18:36:30.807100+00:00",
+            "seal_hash": "bb32babe027a2ef92953e5a6e9670a8706b6b7d346d39f0af2a8542103034356"
+          },
+          {
+            "task": "ARM_KORS_WATCHDOG_SENTINEL",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.06379999831551686,
+            "error": "'KORSWatchdogSentinel' object has no attribute 'arm'",
+            "timestamp": "2026-06-19T18:36:30.833073+00:00",
+            "seal_hash": "fb97249a241f6625652062a622180cc1e8d17c2985c2f8ef914bc05d28cb158a"
+          },
+          {
+            "task": "ARM_GBA_GLOBAL_BANKING_AUTOMATON",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 1.6193999981624074,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.832798+00:00",
+            "seal_hash": "66759e94aa62a7842bda4f86f274da5df594b283e5cec46a1389f9d3e9f2ae41"
+          },
+          {
+            "task": "INITIALIZE_GODMODE_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.13589999434771016,
+            "error": "LICK_HMAC_KEY env var is required (fail-closed).",
+            "timestamp": "2026-06-19T18:36:30.833177+00:00",
+            "seal_hash": "3d0e4006a5eab0285a36a66289ec586ceb1304ac3d60d285c6b944110d2a8abd"
+          },
+          {
+            "task": "RUN_TOPOLOGY_VALIDATION",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.058999998145736754,
+            "error": "'TopologyValidationOrchestrator' object has no attribute 'validate_all'",
+            "timestamp": "2026-06-19T18:36:30.879239+00:00",
+            "seal_hash": "956cd4bf6025920a278e076bf37f6875385b61c14f52ec20a6b0b3e5bdcba64e"
+          },
+          {
+            "task": "RUN_GENESIS_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.12799999967683107,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.880313+00:00",
+            "seal_hash": "f4a5cb0573f18348dba1434bae1dd60059898bcdb6cc2523edfb9608f1818083"
+          },
+          {
+            "task": "RUN_LEDGER_FINALITY",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.22760000138077885,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.879651+00:00",
+            "seal_hash": "5eff5b92e6a94ddd5a9a36c526656faea308814bb14fcb9285c4c373c86d0b63"
+          },
+          {
+            "task": "RUN_ULL_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.2089000045089051,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.879350+00:00",
+            "seal_hash": "96005b27662aafcd367e22c2a8935a6f31cf81f8ca1123e8a9e695c8b72aef08"
+          },
+          {
+            "task": "RUN_NOSTRO_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 1.6090999997686595,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.881304+00:00",
+            "seal_hash": "d391470c1c7fdf94e341066fd65cf9bbb2fed3d0cbdbad9489413dbc7d18db2a"
+          },
+          {
+            "task": "RUN_UETR_UV_SYNC",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 1.2343000053078867,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.880822+00:00",
+            "seal_hash": "acb9476c8fbbbcc8c1060791a0d249d0bf02e294d7af1f3916b7969a070ae90e"
+          },
+          {
+            "task": "RUN_CORRIDOR_MESH_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 1.4844999968772754,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.880978+00:00",
+            "seal_hash": "f31c0f722b83aeefd8fdb3d09e6e0855b27c4fda778650205d62ebd2e1aa0fec"
+          },
+          {
+            "task": "RUN_HYDRATION_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 2.3306000002776273,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.881625+00:00",
+            "seal_hash": "c52e28d29ee9f805df37876e5406b76cf5f1c0992b0865d8156c42de157230ea"
+          },
+          {
+            "task": "RUN_CORRIDOR_TOGGLE_RAIL",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 2.3383000007015653,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.881494+00:00",
+            "seal_hash": "75018f3d59018b106571b33db85bed83bb256af0ef2a188ffd823d09fd9e010a"
+          },
+          {
+            "task": "RUN_PASA_RAILS_CROSSING",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 2.225100004579872,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.882131+00:00",
+            "seal_hash": "e754cd0e520e57d1cc53ed6828e54dae058d8b61038c6e27a248f90fe1796d3d"
+          },
+          {
+            "task": "RUN_PAYSHAP_ENGINE",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 2.8843999971286394,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.883076+00:00",
+            "seal_hash": "7a5fe0759d94a44434d87c392138ffbb5181c903e401571c71f5036d235374b7"
+          },
+          {
+            "task": "RUN_INFINITY_OMEGA_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.13480000052368268,
+            "error": "LICK_HMAC_KEY env var is required (fail-closed).",
+            "timestamp": "2026-06-19T18:36:30.883269+00:00",
+            "seal_hash": "6f4889d8cc3fb294bb02feb669278508d400f7303849cdf28c2ed8f7d2968ae1"
+          },
+          {
+            "task": "RUN_INVESTEC_NODE_VAULT",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 2.525299998524133,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.882953+00:00",
+            "seal_hash": "9fe8284b1ab96b2a0baf20177f6943b05474b965eac72a8309455e4f0c94edb8"
+          },
+          {
+            "task": "RUN_ACCOUNT_UNITY_VIEW",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 2.864800000679679,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.884628+00:00",
+            "seal_hash": "fca8e4cd00199c0cb70d721847582846b8a055612a2cacb6c36150c32851a214"
+          },
+          {
+            "task": "RUN_GLOBAL_LEDGER_REPAIR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 3.114099999947939,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.884774+00:00",
+            "seal_hash": "503b979db4098b2b6f3fd58d9b547eaa417043815e90c75f2dbb934b972df297"
+          },
+          {
+            "task": "RUN_SETTLEMENT_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 3.5014999957638793,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.884917+00:00",
+            "seal_hash": "e7464648a7f1b441315580eafe562247a09669963f1d90d4d5dc65be0126d237"
+          },
+          {
+            "task": "RUN_MASTER_ORCHESTRATOR_PRODUCTION",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.12400000559864566,
+            "error": "LICK_HMAC_KEY env var is required (fail-closed).",
+            "timestamp": "2026-06-19T18:36:30.885087+00:00",
+            "seal_hash": "60b2a485a2109534d0b3125993a5e38da83f54d23779178c0a538bd8b9df49ce"
+          },
+          {
+            "task": "RUN_QUANTUM_SOVEREIGN_LAUNCHER",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.11490000179037452,
+            "error": "LICK_HMAC_KEY env var is required (fail-closed).",
+            "timestamp": "2026-06-19T18:36:30.884392+00:00",
+            "seal_hash": "84e77f5b792228881393dcc468ff0543065d27e18642d09bfd05742ba7a5f975"
+          },
+          {
+            "task": "RUN_PRODUCTION_ACTIVATION_LAUNCHER",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 0.12870000500697643,
+            "error": "LICK_HMAC_KEY env var is required (fail-closed).",
+            "timestamp": "2026-06-19T18:36:30.886842+00:00",
+            "seal_hash": "91d4aa14ac51f95fe09f94babb7e85f9f9a9963e9a7e8e8df46ffb20a275a2c5"
+          },
+          {
+            "task": "RUN_BRIDGE_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 124.71450000157347,
+            "error": "bridge_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.894072+00:00",
+            "seal_hash": "cbc61a43224f402cf23c4cd6185324a71550b2e0b36e1c55a7667b9ee3ae7ccd"
+          },
+          {
+            "task": "RUN_COMPREHENSIVE_BRIDGE_VAULT_ORCHESTRATOR",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 30.119700000796,
+            "error": "'ComprehensiveBridgeVaultOrchestrator' object has no attribute 'orchestrate_all'",
+            "timestamp": "2026-06-19T18:36:30.887168+00:00",
+            "seal_hash": "1e63d4ed626017974915e315ec2217fd26afd5442875ec2daad34740ffefbccc"
+          },
+          {
+            "task": "RUN_PERPETUAL_LEDGER_DEPLOYMENT",
+            "status": "PERPETUAL_LEDGER_STARTED",
+            "api_status_code": 0,
+            "api_ok": true,
+            "duration_ms": 72.1724999966682,
+            "error": null,
+            "timestamp": "2026-06-19T18:36:30.887332+00:00",
+            "seal_hash": "cf2733bd5095077f8ad55cb93f694c561988f32ff8c3090a5edf6691cff14cbb"
+          },
+          {
+            "task": "ARM_ADMIRAL_TOGO",
+            "status": "ADMIRAL_TOGO_ARMED",
+            "api_status_code": 0,
+            "api_ok": true,
+            "duration_ms": 1.6812999965623021,
+            "error": null,
+            "timestamp": "2026-06-19T18:36:30.886004+00:00",
+            "seal_hash": "f10679474f42e819b2b613cbc988e991182627711ae6a41b9e4f7c22d26364c8"
+          },
+          {
+            "task": "ARM_CAPTAIN_BENTON",
+            "status": "CAPTAIN_BENTON_ARMED",
+            "api_status_code": 0,
+            "api_ok": true,
+            "duration_ms": 21.16290000412846,
+            "error": null,
+            "timestamp": "2026-06-19T18:36:30.894126+00:00",
+            "seal_hash": "3feb59e1e967f7951a4a0f4a2321d1b4753a2a9da4f50e1eed3c3c24ca4525f5"
+          },
+          {
+            "task": "ARM_LORD_VADER",
+            "status": "LORD_VADER_ARMED",
+            "api_status_code": 0,
+            "api_ok": true,
+            "duration_ms": 5.0832999986596406,
+            "error": null,
+            "timestamp": "2026-06-19T18:36:30.891444+00:00",
+            "seal_hash": "62a747ce7a607d79c2522116eb741f928fe0b014394bd1084d7ca8bf5b7374d5"
+          },
+          {
+            "task": "ARM_HACHIKO",
+            "status": "HACHIKO_ARMED",
+            "api_status_code": 0,
+            "api_ok": true,
+            "duration_ms": 1.2123999986215495,
+            "error": null,
+            "timestamp": "2026-06-19T18:36:30.890125+00:00",
+            "seal_hash": "97bad84dbecb44f86cae1b6b96c095b1bc9d83a143cf10dd197b61f7386b50e2"
+          },
+          {
+            "task": "ARM_BRYAN_FURY",
+            "status": "BRYAN_FURY_ARMED",
+            "api_status_code": 0,
+            "api_ok": true,
+            "duration_ms": 2.364200001466088,
+            "error": null,
+            "timestamp": "2026-06-19T18:36:30.890352+00:00",
+            "seal_hash": "eedb53014b8c1ff3104e0202d37d0d071a32e9354235046811cda1b89771a217"
+          },
+          {
+            "task": "ACTIVATE_QUEST_ENGINE",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 224.0553999945405,
+            "error": "quest_engine._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.890542+00:00",
+            "seal_hash": "3d6922b8b90e78818e1559e11074741c40b294d7dbb7642fdfcb925e861740a0"
+          },
+          {
+            "task": "ARM_AGENT_FLEET_MANAGER",
+            "status": "AGENT_FLEET_ARMED",
+            "api_status_code": 0,
+            "api_ok": true,
+            "duration_ms": 5.282300000544637,
+            "error": null,
+            "timestamp": "2026-06-19T18:36:30.888463+00:00",
+            "seal_hash": "8211841663f008da2211873deeafcce8e636eafdf562fdf7b5df322ef27b4481"
+          },
+          {
+            "task": "BROADCAST_SOVEREIGN_DECLARATION",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 14.87759999872651,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.892559+00:00",
+            "seal_hash": "6bfaf7065a151ae5135523ad3a8c2d782320ff4f6683bce14528a525c8720858"
+          },
+          {
+            "task": "BROADCAST_ULL_NODES",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 14.335100000607781,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.894360+00:00",
+            "seal_hash": "f118a285529290fc8ced17afa226e87ca1fdc6d344bb8dac3b2e1e243d7db7dd"
+          },
+          {
+            "task": "PUSH_TEAMS_SERVICE_BUS",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 14.930299999832641,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.892770+00:00",
+            "seal_hash": "c08500b797717182ef6343e9a15303cc61bdcf238c696d49d12f0271fc2b21e6"
+          },
+          {
+            "task": "RUN_BROADCAST_RECONCILIATION",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 7.226699999591801,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.908319+00:00",
+            "seal_hash": "ce14111bd90c1c978f4315a5508149a47bfefcd57acddcd61531b87c4bdc5574"
+          },
+          {
+            "task": "ASSERT_FULL_SOVEREIGNTY",
+            "status": "ERROR",
+            "api_status_code": 0,
+            "api_ok": false,
+            "duration_ms": 6.51829999696929,
+            "error": "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY.",
+            "timestamp": "2026-06-19T18:36:30.908167+00:00",
+            "seal_hash": "bdc39e718988c6c6198fa04984d8f07d99735aaa314fe7f407f9409ab5061f57"
+          }
+        ],
+        "timestamp": "2026-06-19T18:36:30.805684+00:00",
+        "finalized_at": "2026-06-19T18:36:31.116618+00:00",
+        "seal_hash": "46243f37b84fe86841afaff73c5bf2d077352d769aa7139093c6b820dad8e449"
+      }
+    },
+    {
+      "task": "crypto_blockchain_omniversal",
+      "ok": true,
+      "exitCode": 0,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\crypto_blockchain_omniversal.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:34Z"
+    },
+    {
+      "task": "customer_visible_fcmo_golive",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\customer_visible_fcmo_golive.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:38:02Z"
+    },
+    {
+      "task": "e2e_production_orchestrator",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\e2e_production_orchestrator.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:39:19Z"
+    },
+    {
+      "task": "full_sovereign_enforcement_v777",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\full_sovereign_enforcement_v777.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:23Z"
+    },
+    {
+      "task": "global_activations",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\global_activations.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:49:03Z"
+    },
+    {
+      "task": "global_forced_orchestration",
+      "ok": true,
+      "exitCode": 0,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\global_forced_orchestration.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:37:44Z"
+    },
+    {
+      "task": "godmode_autonomous",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\godmode_autonomous.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:23Z"
+    },
+    {
+      "task": "mass_extended_godmode",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\mass_extended_godmode.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:34Z"
+    },
+    {
+      "task": "master_vault_hydrate_topology",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\master_vault_hydrate_topology.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:23Z"
+    },
+    {
+      "task": "omega_ultra_ecosystem",
+      "ok": true,
+      "exitCode": 0,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\omega_ultra_ecosystem.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:23Z"
+    },
+    {
+      "task": "omniversal_parallel",
+      "ok": true,
+      "exitCode": 0,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\omniversal_parallel.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:23Z"
+    },
+    {
+      "task": "payroll_rerun_pending",
+      "ok": false,
+      "exitCode": -1,
+      "timedOut": true,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\payroll_rerun_pending.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T20:36:24Z"
+    },
+    {
+      "task": "portal_ecosystem_max_evolution",
+      "ok": true,
+      "exitCode": 0,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\portal_ecosystem_max_evolution.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:38:15Z"
+    },
+    {
+      "task": "remaining_production_runbooks",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\remaining_production_runbooks.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:37:57Z"
+    },
+    {
+      "task": "sovereign_full_stack_golive",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\sovereign_full_stack_golive.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:51:28Z"
+    },
+    {
+      "task": "sync_rails_uetr_uv",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\sync_rails_uetr_uv.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:38Z"
+    },
+    {
+      "task": "topology_unify",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\topology_unify.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:36:23Z"
+    },
+    {
+      "task": "uetr_uv_koreid_unification",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\uetr_uv_koreid_unification.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:40:12Z"
+    },
+    {
+      "task": "unified_ecosystem_master",
+      "ok": false,
+      "exitCode": 1,
+      "log": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\unified_ecosystem_master\\parallel-fleet-BENJII-FLEET-20260619-GLOBAL\\unified_ecosystem_master.log",
+      "startedAtUtc": "2026-06-19T18:36:23Z",
+      "finishedAtUtc": "2026-06-19T18:38:22Z"
+    }
+  ],
+  "finishedAtUtc": "2026-06-19T20:36:24Z",
+  "okCount": 6,
+  "failCount": 14,
+  "overallStatus": "PARTIAL"
+}

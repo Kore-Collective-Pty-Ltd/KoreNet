@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-52A7124E",
+  "bankSide": "sender",
+  "uetr": "22d20ffb-8741-4844-91c6-24c3ff8e60a7",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-623879",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1289039356",
+  "beneficiaryAccountNumber": "1289039356",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798600.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Lungile John Fisanti",
+  "transactionRef": "EFT-EMP-623879-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:18Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-52A7124E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1fdacd1a2c4f251fde4c75421989394cc89276cf1bcff221f03f21138e4a9185",
+    "lickVersion": "V6"
+  }
+}

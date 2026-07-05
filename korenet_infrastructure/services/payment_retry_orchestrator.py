@@ -3,6 +3,7 @@ Payment Retry Orchestrator - Round 16 Feature 7.
 Intelligent retry logic with backoff and rail failover.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

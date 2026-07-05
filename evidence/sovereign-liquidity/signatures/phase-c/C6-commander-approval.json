@@ -1,15 +1,24 @@
 {
-  "status": "PENDING",
-  "notes": "Template — sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
   "artifactRef": "pool-risk-params-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "b821289d82dd9d703a9343a283bad1f624e2550c883ea12a55e2d5e8fc9b4a01",
+  "signerId": "bm2026",
   "checkpointId": "C6",
   "role": "Commander",
-  "signerName": null,
+  "signerName": "Bryan Wayne Maiden",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-C6-bm2026",
   "phase": "phase-c",
-  "timestamp": null,
-  "correlationId": null
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Treasurer",
+      "Commander"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }

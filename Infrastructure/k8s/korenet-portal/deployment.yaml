@@ -5,7 +5,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-portal
-    korenet.cloud/component: tenant-portal
+    korenet.io/component: tenant-portal
 spec:
   replicas: 2
   revisionHistoryLimit: 5
@@ -21,7 +21,7 @@ spec:
     metadata:
       labels:
         app: korenet-portal
-        korenet.cloud/component: tenant-portal
+        korenet.io/component: tenant-portal
     spec:
       imagePullSecrets:
         - name: acr-pull-secret
@@ -36,7 +36,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: portal
-          image: korenetsaacr.azurecr.io/korenet-portal:7.7.7
+          image: korenetsacr.azurecr.io/korenet-portal:08cff35917
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -47,6 +47,12 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-session
                   key: KORENET_SESSION_SECRET
+            - name: KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-operators
+                  key: PHILIP_PASSWORD
+                  optional: true
           readinessProbe:
             httpGet:
               path: /healthz

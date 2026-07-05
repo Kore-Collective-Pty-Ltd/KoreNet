@@ -1,0 +1,3 @@
+level=INFO msg="warning: destination for bitcoin-service.ingress.hosts is a table. Ignoring non-table value ([map[host:btc.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"
+level=INFO msg="warning: destination for payment-reconciliation.ingress.hosts is a table. Ignoring non-table value ([map[host:reconciliation.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"
+level=INFO msg="warning: destination for korevault-credit-reconciliation.ingress.hosts is a table. Ignoring non-table value ([map[host:credit-recon.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"

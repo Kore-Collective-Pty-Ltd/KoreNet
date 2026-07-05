@@ -1,0 +1,24 @@
+WARNING: Packing source code into tar to upload...
+WARNING: Excluding '.copilot/deploy-staging/adminportal/AdminPortal/.gitignore' based on default ignore rules
+WARNING: Excluding '.git' based on default ignore rules
+WARNING: Excluding '.github/modernize/java-upgrade/.gitignore' based on default ignore rules
+WARNING: Excluding '.gitignore' based on default ignore rules
+WARNING: Excluding '.pytest_cache/.gitignore' based on default ignore rules
+WARNING: Excluding 'AdminPortal/.gitignore' based on default ignore rules
+WARNING: Excluding 'BitcoinService.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'CryptoHostService.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'Documentation/citi-onboarding/.gitignore' based on default ignore rules
+WARNING: Excluding 'frontend/.gitignore' based on default ignore rules
+WARNING: Excluding 'infra/agent-registry/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/banks/terraform/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/config/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/helm/KoreNet-umbrella/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/korechain-anchoring/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/terraform/.gitignore' based on default ignore rules
+WARNING: Excluding 'korenet_portal/.gitignore' based on default ignore rules
+WARNING: Excluding 'PaymentReconciliation.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'Scripts/.gitignore' based on default ignore rules
+WARNING: Excluding 'Sentinel/Mobile/.gitignore' based on default ignore rules
+WARNING: Excluding 'tests/mocks/citiconnect/.gitignore' based on default ignore rules
+WARNING: Excluding 'universal_lick/.gitignore' based on default ignore rules
+WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_b9ba2403a5784cbf9595b16b08859164.tar.gz'...

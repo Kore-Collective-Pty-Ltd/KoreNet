@@ -2,62 +2,12 @@ namespace NvidiaAIFoundry.Integration.Module.Services;
 
 public interface INvidiaAIFoundryIntegrationService
 {
-    // Health
     Task<HealthCheckResult> GetHealthAsync();
-    
-    // Model Catalog
-    Task<IEnumerable<NIMModel>> ListAvailableModelsAsync(ModelCatalogQuery query);
-    Task<NIMModel> GetModelAsync(string modelId);
-    Task<IEnumerable<ModelVersion>> GetModelVersionsAsync(string modelId);
-    
-    // NIM Deployment
-    Task<DeploymentResult> DeployNIMAsync(DeployNIMRequest request);
-    Task<DeploymentInfo> GetDeploymentAsync(string deploymentId);
-    Task<IEnumerable<DeploymentInfo>> ListDeploymentsAsync();
-    Task<bool> UpdateDeploymentAsync(string deploymentId, DeploymentUpdate update);
-    Task<bool> DeleteDeploymentAsync(string deploymentId);
-    Task<DeploymentStatus> GetDeploymentStatusAsync(string deploymentId);
-    
-    // Inference
-    Task<InferenceResult> RunInferenceAsync(InferenceRequest request);
-    Task<BatchInferenceResult> RunBatchInferenceAsync(BatchInferenceRequest request);
-    Task<StreamingSession> StartStreamingInferenceAsync(StreamingInferenceRequest request);
-    
-    // LLM Operations
-    Task<ChatCompletionResult> ChatCompletionAsync(ChatCompletionRequest request);
-    Task<TextCompletionResult> TextCompletionAsync(TextCompletionRequest request);
-    Task<EmbeddingResult> GenerateEmbeddingsAsync(EmbeddingRequest request);
-    
-    // Vision Operations
-    Task<ImageAnalysisResult> AnalyzeImageAsync(ImageAnalysisRequest request);
-    Task<ImageGenerationResult> GenerateImageAsync(ImageGenerationRequest request);
-    Task<VideoAnalysisResult> AnalyzeVideoAsync(VideoAnalysisRequest request);
-    
-    // Speech Operations
-    Task<SpeechToTextResult> TranscribeAudioAsync(SpeechToTextRequest request);
-    Task<TextToSpeechResult> SynthesizeSpeechAsync(TextToSpeechRequest request);
-    
-    // RAG Operations
-    Task<RAGResult> QueryWithRAGAsync(RAGQueryRequest request);
-    Task<IndexResult> CreateVectorIndexAsync(CreateIndexRequest request);
-    Task<bool> AddDocumentsToIndexAsync(string indexId, IEnumerable<DocumentInput> documents);
-    Task<IEnumerable<IndexInfo>> ListIndexesAsync();
-    
-    // Fine-tuning
-    Task<FineTuneJobResult> StartFineTuningAsync(FineTuneRequest request);
-    Task<FineTuneJobStatus> GetFineTuneStatusAsync(string jobId);
-    Task<bool> CancelFineTuneJobAsync(string jobId);
-    Task<IEnumerable<FineTuneJobInfo>> ListFineTuneJobsAsync();
-    
-    // GPU Resources
-    Task<GPUResourceInfo> GetGPUResourcesAsync(string deploymentId);
-    Task<IEnumerable<GPUClusterInfo>> ListGPUClustersAsync();
-    Task<bool> ScaleDeploymentAsync(string deploymentId, ScaleRequest request);
-    
-    // Metrics & Monitoring
-    Task<NIMMetrics> GetMetricsAsync(MetricsRequest request);
-    Task<IEnumerable<InferenceLog>> GetInferenceLogsAsync(LogQueryRequest query);
+    Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
 }
+
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResult(bool Success, string Message, Dictionary<string, object> Data);
 
 // Model Catalog Types
 public record ModelCatalogQuery(string? Category = null, string? Task = null, string? Framework = null, int Limit = 50);

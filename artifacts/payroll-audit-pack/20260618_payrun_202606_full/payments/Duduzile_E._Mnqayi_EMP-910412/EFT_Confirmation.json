@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-5320EA87",
+  "bankSide": "sender",
+  "uetr": "eedc2d13-ba85-4451-9032-915056f7d2c6",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-910412",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62180673595",
+  "beneficiaryAccountNumber": "62180673595",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801999.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Duduzile E. Mnqayi",
+  "transactionRef": "EFT-EMP-910412-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:40Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-5320EA87",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a065c87110635d02031c8f521b97e17a047cfea3287ebb257b9d890860f18621",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

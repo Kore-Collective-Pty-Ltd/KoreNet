@@ -1,5 +1,6 @@
 """API Request Deduplicator - Round 25 Feature 4"""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

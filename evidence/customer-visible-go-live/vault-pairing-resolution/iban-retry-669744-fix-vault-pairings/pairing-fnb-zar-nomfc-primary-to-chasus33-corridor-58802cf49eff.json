@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "58802cf49effed495c1121751b8e288025e6126bd394408785699c36b6f48c66",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: CHASUS33_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+    "source": "activated.hubToCorridors",
+    "status": "FAILED",
+    "timestamp_utc": "2026-06-20T11:57:43Z",
+    "to_vault_id": "CHASUS33_CORRIDOR"
+  },
+  "lick_signature_hex": "b78b9695b755b7e0012de3bb34509dfe38d4d290c9bbeec910f29e95f86350fa"
+}

@@ -131,29 +131,29 @@ async function handleToolCall(name, args) {
       const params = new URLSearchParams();
       params.set('window', args.window || 'TODAY');
       if (args.corridor) params.set('corridor', args.corridor);
-      const data = await apiGet(`/settlement/totals?${params.toString()}`, correlationId);
+      const data = await apiGet(`/api/v1/korenet/settlement/totals?${params.toString()}`, correlationId);
       return { correlationId, timestamp: ts, window: args.window || 'TODAY', corridor: args.corridor || 'ALL', data };
     }
     case 'korenet.getPendingSettlements': {
       const params = new URLSearchParams();
       params.set('limit', String(args.limit || 50));
       if (args.corridor) params.set('corridor', args.corridor);
-      const data = await apiGet(`/settlement/pending?${params.toString()}`, correlationId);
+      const data = await apiGet(`/api/v1/korenet/settlement/pending?${params.toString()}`, correlationId);
       return { correlationId, timestamp: ts, data };
     }
     case 'korenet.getReconciliationSummary': {
       const date = args.date || ts.substring(0, 10);
-      const data = await apiGet(`/reconciliation/summary?date=${encodeURIComponent(date)}`, correlationId);
+      const data = await apiGet(`/api/v1/korenet/settlement/reconciliation?date=${encodeURIComponent(date)}`, correlationId);
       return { correlationId, timestamp: ts, date, data };
     }
     case 'korenet.getExceptionSummary': {
       const severity = args.severity || 'ALL';
-      const data = await apiGet(`/exceptions/summary?severity=${encodeURIComponent(severity)}`, correlationId);
+      const data = await apiGet(`/api/v1/korenet/settlement/exceptions?severity=${encodeURIComponent(severity)}`, correlationId);
       return { correlationId, timestamp: ts, severity, data };
     }
     case 'korenet.getSlaStatus': {
       const window = args.window || 'TODAY';
-      const data = await apiGet(`/sla/status?window=${encodeURIComponent(window)}`, correlationId);
+      const data = await apiGet(`/api/v1/korenet/settlement/sla?window=${encodeURIComponent(window)}`, correlationId);
       return { correlationId, timestamp: ts, window, data };
     }
     default:

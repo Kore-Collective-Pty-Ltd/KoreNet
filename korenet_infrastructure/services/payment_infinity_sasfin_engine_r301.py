@@ -2,6 +2,7 @@
 Production-grade, fully integrated with KoreNet infrastructure.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -42,7 +43,7 @@ class PaymentInfinitySasfinEngineR301:
     """Production Infinity Engine for Sasfin Bank Limited."""
 
     def __init__(self) -> None:
-        self._records: List[PaymentInfinitySasfinEngineR301Record] = []
+        self._records = ScaffoldPersistedRecords('payment_infinity_sasfin_engine_r301', PaymentInfinitySasfinEngineR301Record, id_field='record_id')
         self._initialized = False
         self._service_id = f"SVC-{uuid.uuid4().hex[:8].upper()}"
         self._initialize()
@@ -56,13 +57,13 @@ class PaymentInfinitySasfinEngineR301:
         return record
 
     def get(self, record_id: str) -> Optional[PaymentInfinitySasfinEngineR301Record]:
-        for r in self._records:
+        for r in self._records.list_all():
             if r.record_id == record_id:
                 return r
         return None
 
     def list_all(self) -> List[PaymentInfinitySasfinEngineR301Record]:
-        return list(self._records)
+        return self._records.list_all()
 
     def get_dashboard(self) -> Dict[str, Any]:
         return {

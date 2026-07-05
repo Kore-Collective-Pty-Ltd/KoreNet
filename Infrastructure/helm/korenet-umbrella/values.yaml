@@ -482,12 +482,22 @@ tokenization:
   enabled: true
 lickcli:
   enabled: true
+  # Global imageTag 20260429-live1 was never published to the lickcli repo
+  # (ImagePullBackOff: not found). Override with a known-good published tag.
+  # (SOV-FIX-IMGTAG-20260624)
+  image:
+    repository: korenetsacr.azurecr.io/lickcli
+    tag: "77.7.11"
 onofframp:
   enabled: true
 ucc:
   enabled: true
 ull:
-  enabled: true
+  # Disabled in the umbrella: the running ull workload is owned by its own
+  # standalone release (selector app.kubernetes.io/instance=ull) and the ULL
+  # API is managed by the kip-ull ArgoCD app. The umbrella copy never applied
+  # (immutable selector conflict) and only kept the app OutOfSync.
+  enabled: false
   replicaCount: 1
   fullnameOverride: ull
   image:
@@ -762,7 +772,10 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.41"
+    # 77.7.41 was never published to ACR (ImagePullBackOff: not found). Pin to
+    # the known-good published tag that the serving pod already runs.
+    # (SOV-FIX-IMGTAG-20260624)
+    tag: "sso-20260623a"
   autoscaling:
     enabled: false
   service:
@@ -1433,7 +1446,11 @@ ual:
 
 # UMA - Universal Money Address Protocol for Lightning Network payments
 uma:
-  enabled: true
+  # Disabled in the umbrella: the running uma workload is owned by its own
+  # standalone release (selector app.kubernetes.io/instance=uma). The umbrella
+  # copy never applied (immutable selector conflict) and only kept the app
+  # OutOfSync.
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/uma
@@ -3259,7 +3276,7 @@ kore-praetor:
     tag: "77.7.39"
   serviceAccount:
     create: false
-    name: "Korenet-deploy"
+    name: "korenet-deploy"
   replicaCount: 1
   service:
     type: ClusterIP
@@ -3299,7 +3316,7 @@ kore-aegis:
     tag: "77.7.39"
   serviceAccount:
     create: false
-    name: "Korenet-deploy"
+    name: "korenet-deploy"
   replicaCount: 1
   service:
     type: ClusterIP
@@ -3339,7 +3356,7 @@ kore-diplomat:
     tag: "77.7.39"
   serviceAccount:
     create: false
-    name: "Korenet-deploy"
+    name: "korenet-deploy"
   replicaCount: 1
   service:
     type: ClusterIP
@@ -3379,7 +3396,7 @@ kore-veritas:
     tag: "77.7.39"
   serviceAccount:
     create: false
-    name: "Korenet-deploy"
+    name: "korenet-deploy"
   replicaCount: 1
   service:
     type: ClusterIP
@@ -3406,3 +3423,53 @@ kore-veritas:
     limits:
       cpu: "1"
       memory: 1Gi
+
+teams-approval-integration:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/teams-approval-integration
+    tag: "7.7.7"
+    pullPolicy: Always
+  serviceAccount:
+    create: false
+    name: "korenet-deploy"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: teams-approval.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - teams-approval.korenet.cloud
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 80
+  env:
+    - name: PRODUCTION_MODE
+      value: "true"
+    - name: GOVERNANCE_EMAIL
+      value: "bryan@korenet.cloud"
+    - name: LICK_ENABLED
+      value: "true"
+    - name: EVENTBUS_ENABLED
+      value: "true"

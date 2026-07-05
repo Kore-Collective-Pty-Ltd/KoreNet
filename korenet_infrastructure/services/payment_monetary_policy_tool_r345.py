@@ -1,5 +1,6 @@
 """MonetaryPolicyToolR345 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class MonetaryPolicyToolR345:
     """Monetary policy implementation toolkit"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, MonetaryPolicyToolR345Item] = {}
+        self._items = ScaffoldPersistedDict('payment_monetary_policy_tool_r345', MonetaryPolicyToolR345Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

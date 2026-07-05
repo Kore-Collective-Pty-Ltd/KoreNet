@@ -14,6 +14,7 @@ system_topology_manager_v3_r55 (CRUD datastores), but makes live API calls.
 """
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import hmac

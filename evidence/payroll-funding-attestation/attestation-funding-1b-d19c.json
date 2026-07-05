@@ -1,0 +1,93 @@
+{
+  "correlationId": "funding-1b-d19c",
+  "attestedAt": "2026-06-18T18:06:57Z",
+  "minimums": {
+    "EUR": 1000000000,
+    "GBP": 1000000000,
+    "USD": 1000000000,
+    "ZAR": 1000000000
+  },
+  "attested": {
+    "EUR": 1000000000,
+    "GBP": 1000000000,
+    "USD": 1000000000,
+    "ZAR": 1000000000
+  },
+  "vaults": {
+    "EUR": "DEUTDEFF_CORRIDOR",
+    "GBP": "LOYDGB2L_CORRIDOR",
+    "USD": "CITIUS33_USD_CORRIDOR",
+    "ZAR": "FNB_ZAR_NOMFC_PRIMARY"
+  },
+  "currencies": [
+    {
+      "currency": "EUR",
+      "minimum": 1000000000,
+      "attested": 1000000000,
+      "vaultId": "DEUTDEFF_CORRIDOR",
+      "ok": true,
+      "detail": "Attested EUR 1,000,000,000 >= minimum 1,000,000,000",
+      "envKeys": {
+        "vault": "PAYROLL_VAULT_BALANCE_EUR",
+        "ledger": "KORELEDGER_BALANCE_EUR"
+      }
+    },
+    {
+      "currency": "GBP",
+      "minimum": 1000000000,
+      "attested": 1000000000,
+      "vaultId": "LOYDGB2L_CORRIDOR",
+      "ok": true,
+      "detail": "Attested GBP 1,000,000,000 >= minimum 1,000,000,000",
+      "envKeys": {
+        "vault": "PAYROLL_VAULT_BALANCE_GBP",
+        "ledger": "KORELEDGER_BALANCE_GBP"
+      }
+    },
+    {
+      "currency": "USD",
+      "minimum": 1000000000,
+      "attested": 1000000000,
+      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "ok": true,
+      "detail": "Attested USD 1,000,000,000 >= minimum 1,000,000,000",
+      "envKeys": {
+        "vault": "PAYROLL_VAULT_BALANCE_USD",
+        "ledger": "KORELEDGER_BALANCE_USD"
+      }
+    },
+    {
+      "currency": "ZAR",
+      "minimum": 1000000000,
+      "attested": 1000000000,
+      "vaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "ok": true,
+      "detail": "Attested ZAR 1,000,000,000 >= minimum 1,000,000,000",
+      "envKeys": {
+        "vault": "PAYROLL_VAULT_BALANCE_ZAR",
+        "ledger": "KORELEDGER_BALANCE_ZAR",
+        "bankLedger": "STD_BANK_LEDGER_BALANCE_ZAR"
+      }
+    }
+  ],
+  "envUpdates": {
+    "PAYROLL_VAULT_BALANCE_EUR": "1000000000",
+    "KORELEDGER_BALANCE_EUR": "1000000000",
+    "PAYROLL_VAULT_BALANCE_GBP": "1000000000",
+    "KORELEDGER_BALANCE_GBP": "1000000000",
+    "PAYROLL_VAULT_BALANCE_USD": "1000000000",
+    "KORELEDGER_BALANCE_USD": "1000000000",
+    "PAYROLL_VAULT_BALANCE_ZAR": "1000000000",
+    "KORELEDGER_BALANCE_ZAR": "1000000000",
+    "STD_BANK_LEDGER_BALANCE_ZAR": "1000000000",
+    "PAYROLL_FUNDING_ATTESTED": "true",
+    "PAYROLL_FUNDING_ATTESTED_AT": "2026-06-18T18:06:57Z"
+  },
+  "ok": true,
+  "lick": {
+    "lickAnchored": true,
+    "canonicalSha256": "c30b1e7637e623752e4d525cae303e25b128950b27f71720afe50891f293bf76",
+    "lickSignatureHex": "ff3741accacf3cd09aa545ea9d095d0d5faa416213c5b4505cde813ae2a2b98d",
+    "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-funding-attestation-funding-1b-d19c-c30b1e7637e6.json"
+  }
+}

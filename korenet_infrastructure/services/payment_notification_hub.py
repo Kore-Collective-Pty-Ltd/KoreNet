@@ -3,6 +3,7 @@ Payment Notification Hub - Round 17 Feature 6.
 Centralized notification dispatch (email, SMS, push, webhook).
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

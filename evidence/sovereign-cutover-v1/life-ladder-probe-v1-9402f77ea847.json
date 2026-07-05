@@ -1,0 +1,79 @@
+{
+  "canonical_sha256": "9402f77ea8479e35b31dd92345e1de7a93333658bb574525a948e055f1e8925f",
+  "evidence": {
+    "allGreen": true,
+    "armedForCutover": true,
+    "blockingFindings": [],
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "evidencePath": "/workspace/evidence/sovereign-cutover-v1/life-ladder-probe-v1-9402f77ea847.json",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "GREEN",
+      "I": "GREEN",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20260617-69CECC5A",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "fleet_agents_active": 15,
+          "fleet_agents_total": 15,
+          "governance_detail": "{\"success\":true,\"dryRun\":true,\"correlationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"health\":{\"overallStatus\":\"HEALTHY\",\"routableCount\":15,\"totalCount\":15},\"agentSummary\":[{\"agentId\":\"AGT-2E2E7E4E5129\",\"name\":\"Sovereign Vault Agent\",\"status\":\"ACTIVE\",\"routable\":true,\"manifestHealthy\":false,\"operationalFleet\":true},{\"agentId\":\"AGT-BEE9B3898BA8\",\"name\":\"NCD Registry Agent\",\"status\":\"ACTIVE\",\"routable\":true,\"manifestHealthy\":false,\"operationalFleet\":true},{\"agentId\":\"AGT-A9A03A5CAE01\",\"name\":\"UETR",
+          "governance_fail_closed": false,
+          "governance_http_code": 200,
+          "governance_overall_status": "HEALTHY",
+          "governance_success": true,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 43,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-06-17T16:17:00Z"
+  },
+  "lick_signature_hex": "25cba65e58180c2ccf44f00867d12a89b10e7ec7c63facaac94eb08f3af68658"
+}

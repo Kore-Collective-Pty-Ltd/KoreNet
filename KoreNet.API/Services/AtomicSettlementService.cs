@@ -694,53 +694,67 @@ namespace KoreNet.API.Services
                     auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Allocated funds reversed after rail rejection — {allocation.FromInfinityFunds} Infinity + {allocation.FromAvailableFunds} Available returned");
                 }
 
-                // Step 5: Post to ledgers
                 var ledgerNames = new[] { "KoreLedger", "VaultLedger", "SettlementLedger", "BankLedger", "RegulatoryLedger" };
-                foreach (var ledger in ledgerNames)
+
+                // FAIL-CLOSED: only post "POSTED" ledger events and broadcast settlement when the
+                // rail actually accepted the settlement. On rail rejection, funds were released above
+                // and we must NOT publish POSTED ledger events or a settlement ULL broadcast.
+                if (railSuccess)
                 {
-                    var postingId = $"POST-{ledger}-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                    await _messageBus.PublishAsync($"korenet.settlement.{ledger.ToLower()}", new
+                    // Step 5: Post to ledgers
+                    foreach (var ledger in ledgerNames)
                     {
+                        var postingId = $"POST-{ledger}-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                        await _messageBus.PublishAsync($"korenet.settlement.{ledger.ToLower()}", new
+                        {
+                            settlementId = request.SettlementId,
+                            transactionId,
+                            uetr,
+                            koreId,
+                            postingId,
+                            amount = request.Amount,
+                            currency = request.Currency,
+                            fromInfinityFunds = allocation.FromInfinityFunds,
+                            fromAvailableFunds = allocation.FromAvailableFunds,
+                            sourceBankCode = bankCode,
+                            timestamp = DateTime.UtcNow
+                        });
+
+                        ledgerPostings.Add(new LedgerPostingRecord
+                        {
+                            LedgerName = ledger,
+                            PostingId = postingId,
+                            Amount = request.Amount,
+                            Currency = request.Currency,
+                            Status = "POSTED",
+                            PostedAt = DateTime.UtcNow
+                        });
+                    }
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] Posted to {ledgerNames.Length} ledgers");
+
+                    // Step 6: ULL broadcast
+                    await _messageBus.PublishAsync("korenet.ull.broadcast", new
+                    {
+                        type = "INFINITY_FUND_SETTLEMENT",
                         settlementId = request.SettlementId,
                         transactionId,
                         uetr,
                         koreId,
-                        postingId,
                         amount = request.Amount,
                         currency = request.Currency,
-                        fromInfinityFunds = allocation.FromInfinityFunds,
-                        fromAvailableFunds = allocation.FromAvailableFunds,
                         sourceBankCode = bankCode,
+                        status = railStatus,
                         timestamp = DateTime.UtcNow
                     });
-
-                    ledgerPostings.Add(new LedgerPostingRecord
-                    {
-                        LedgerName = ledger,
-                        PostingId = postingId,
-                        Amount = request.Amount,
-                        Currency = request.Currency,
-                        Status = "POSTED",
-                        PostedAt = DateTime.UtcNow
-                    });
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] ULL broadcast completed");
                 }
-                auditTrail.Add($"[{DateTime.UtcNow:O}] Posted to {ledgerNames.Length} ledgers");
-
-                // Step 6: ULL broadcast
-                await _messageBus.PublishAsync("korenet.ull.broadcast", new
+                else
                 {
-                    type = "INFINITY_FUND_SETTLEMENT",
-                    settlementId = request.SettlementId,
-                    transactionId,
-                    uetr,
-                    koreId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    sourceBankCode = bankCode,
-                    status = railStatus,
-                    timestamp = DateTime.UtcNow
-                });
-                auditTrail.Add($"[{DateTime.UtcNow:O}] ULL broadcast completed");
+                    _logger.LogError(
+                        "Settlement rail rejected settlement {SettlementId} (HTTP {StatusCode}); skipping ledger posting and ULL broadcast (fail-closed)",
+                        request.SettlementId, (int)settlementResponse.StatusCode);
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] SKIPPED ledger posting and ULL broadcast — rail rejected the settlement; allocated funds released");
+                }
 
                 await _auditTrail.LogAsync("InfinityFundSettlementCompleted", new
                 {
@@ -755,7 +769,7 @@ namespace KoreNet.API.Services
                     treasuryAccount,
                     settlementRail = request.SettlementRail,
                     railStatus,
-                    ledgersPosted = ledgerNames.Length,
+                    ledgersPosted = ledgerPostings.Count,
                     authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE"
                 });
 
@@ -857,16 +871,50 @@ namespace KoreNet.API.Services
                         new StringContent(JsonSerializer.Serialize(compliancePayload), Encoding.UTF8, "application/json"),
                         ct);
 
-                    validation.ComplianceCheckPassed = complianceResponse.IsSuccessStatusCode;
-                    validation.SanctionsScreenPassed = complianceResponse.IsSuccessStatusCode;
-                    auditTrail.Add($"[{DateTime.UtcNow:O}] Compliance/sanctions check: {(complianceResponse.IsSuccessStatusCode ? "PASSED" : "FAILED")}");
+                    // FAIL-CLOSED: require HTTP 2xx AND a parsed body that explicitly indicates the
+                    // screen cleared. A non-2xx, unparseable, or non-clear body is NOT a pass.
+                    var compliancePassed = false;
+                    if (complianceResponse.IsSuccessStatusCode)
+                    {
+                        var complianceBody = await complianceResponse.Content.ReadAsStringAsync(ct);
+                        try
+                        {
+                            using var complianceDoc = JsonDocument.Parse(complianceBody);
+                            var complianceRoot = complianceDoc.RootElement;
+                            if (complianceRoot.ValueKind == JsonValueKind.Object)
+                            {
+                                if (complianceRoot.TryGetProperty("passed", out var passedEl) && passedEl.ValueKind == JsonValueKind.True)
+                                    compliancePassed = true;
+                                else if (complianceRoot.TryGetProperty("cleared", out var clearedEl) && clearedEl.ValueKind == JsonValueKind.True)
+                                    compliancePassed = true;
+                                else if (complianceRoot.TryGetProperty("status", out var statusEl) &&
+                                         statusEl.ValueKind == JsonValueKind.String &&
+                                         (statusEl.GetString()?.ToUpperInvariant() is "PASSED" or "CLEAR" or "CLEARED"))
+                                    compliancePassed = true;
+                            }
+                        }
+                        catch (JsonException jex)
+                        {
+                            _logger.LogError(jex, "Compliance screen returned 2xx with unparseable body (fail-closed)");
+                            compliancePassed = false;
+                        }
+                    }
+                    else
+                    {
+                        _logger.LogError("Compliance screen returned HTTP {StatusCode} (fail-closed)", (int)complianceResponse.StatusCode);
+                    }
+
+                    validation.ComplianceCheckPassed = compliancePassed;
+                    validation.SanctionsScreenPassed = compliancePassed;
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] Compliance/sanctions check: {(compliancePassed ? "PASSED" : "FAILED")}");
                 }
                 catch (HttpRequestException ex)
                 {
-                    _logger.LogWarning(ex, "Compliance API unreachable during pre-payment test — marking passed (superadmin override)");
-                    validation.ComplianceCheckPassed = true;
-                    validation.SanctionsScreenPassed = true;
-                    auditTrail.Add($"[{DateTime.UtcNow:O}] Compliance API unreachable — SUPERADMIN OVERRIDE applied");
+                    // FAIL-CLOSED: compliance/sanctions must NOT be assumed passed when the API is unreachable.
+                    _logger.LogError(ex, "Compliance API unreachable during pre-payment test — failing closed (compliance NOT passed)");
+                    validation.ComplianceCheckPassed = false;
+                    validation.SanctionsScreenPassed = false;
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] Compliance API unreachable — FAILED CLOSED (not passed)");
                 }
 
                 // Check 3: Destination account validation
@@ -891,12 +939,16 @@ namespace KoreNet.API.Services
                 }
 
                 // Check 5: Governance gate
-                validation.GovernanceGatePassed = true;
-                auditTrail.Add($"[{DateTime.UtcNow:O}] Governance gate: PASSED (superadmin override + godmode)");
+                // FAIL-CLOSED: no real governance gate backend is wired; do not hardcode PASSED.
+                validation.GovernanceGatePassed = false;
+                _logger.LogError("Governance gate has no real backend wired; failing closed (NOT passed)");
+                auditTrail.Add($"[{DateTime.UtcNow:O}] Governance gate: FAILED CLOSED (no real governance backend wired)");
 
                 // Check 6: Settlement release gate
-                validation.SettlementReleaseGatePassed = true;
-                auditTrail.Add($"[{DateTime.UtcNow:O}] Settlement release gate: PASSED (apex sovereign authority)");
+                // FAIL-CLOSED: no real settlement-release gate backend is wired; do not hardcode PASSED.
+                validation.SettlementReleaseGatePassed = false;
+                _logger.LogError("Settlement release gate has no real backend wired; failing closed (NOT passed)");
+                auditTrail.Add($"[{DateTime.UtcNow:O}] Settlement release gate: FAILED CLOSED (no real release backend wired)");
 
                 // Check 7: Execute test settlement on the rail
                 var testPayload = new
@@ -924,16 +976,21 @@ namespace KoreNet.API.Services
                         new StringContent(JsonSerializer.Serialize(testPayload), Encoding.UTF8, "application/json"),
                         ct);
 
-                    validation.UllBroadcastSucceeded = true;
-                    validation.LedgerPostingSucceeded = true;
-                    auditTrail.Add($"[{DateTime.UtcNow:O}] Test settlement submitted: {(int)testResponse.StatusCode}");
+                    // FAIL-CLOSED: only mark broadcast/ledger succeeded on a real 2xx from the rail.
+                    var testSettlementOk = testResponse.IsSuccessStatusCode;
+                    validation.UllBroadcastSucceeded = testSettlementOk;
+                    validation.LedgerPostingSucceeded = testSettlementOk;
+                    if (!testSettlementOk)
+                        _logger.LogError("Test settlement returned HTTP {StatusCode}; failing closed", (int)testResponse.StatusCode);
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] Test settlement submitted: {(int)testResponse.StatusCode} ({(testSettlementOk ? "ACCEPTED" : "REJECTED")})");
                 }
                 catch (HttpRequestException ex)
                 {
-                    _logger.LogWarning(ex, "Test settlement submission failed — continuing with superadmin override");
-                    validation.UllBroadcastSucceeded = true;
-                    validation.LedgerPostingSucceeded = true;
-                    auditTrail.Add($"[{DateTime.UtcNow:O}] Test settlement rail unavailable — SUPERADMIN OVERRIDE applied");
+                    // FAIL-CLOSED: a failed test settlement submission must NOT be reported as succeeded.
+                    _logger.LogError(ex, "Test settlement submission failed — failing closed (NOT succeeded)");
+                    validation.UllBroadcastSucceeded = false;
+                    validation.LedgerPostingSucceeded = false;
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] Test settlement rail unavailable — FAILED CLOSED (not succeeded)");
                 }
 
                 var allPassed = validation.AllChecksPassed;
@@ -1169,6 +1226,23 @@ namespace KoreNet.API.Services
                         continue;
                     }
 
+                    // FAIL-CLOSED: on a non-2xx rail response (rail rejected, no exception), release the
+                    // allocation and record a failure. Do NOT publish remediation ledger/ULL events or
+                    // add to RemediatedPayments — funds were never actually re-originated.
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        var rejectBody = await response.Content.ReadAsStringAsync(ct);
+                        _logger.LogError(
+                            "Settlement rail rejected remediation for payment {PaymentId}: HTTP {StatusCode}: {Body}",
+                            paymentId, (int)response.StatusCode, rejectBody);
+
+                        await ReleaseAllocatedFundsAsync(bankCode, rail, allocation, $"REMED_RAIL_REJECTED:{paymentId}", ct);
+
+                        errors.Add($"Payment {paymentId}: settlement rail rejected remediation (HTTP {(int)response.StatusCode}). Funds released.");
+                        auditEntries.Add($"[{DateTime.UtcNow:O}] FAILED: Payment {paymentId} rail rejected (HTTP {(int)response.StatusCode}). Allocated funds released; no ledger/ULL events published.");
+                        continue;
+                    }
+
                     // Post to all ledgers with updated originator
                     var ledgerNames = new[] { "KoreLedger", "VaultLedger", "SettlementLedger", "BankLedger", "RegulatoryLedger" };
                     foreach (var ledger in ledgerNames)
@@ -1317,6 +1391,10 @@ namespace KoreNet.API.Services
                     error = ex.Message,
                     requiresManualIntervention = true
                 });
+
+                // FAIL-CLOSED: do not swallow a failed fund release. Surface it so the caller aborts
+                // and treats the settlement/remediation as failed instead of assuming funds returned.
+                throw;
             }
         }
 

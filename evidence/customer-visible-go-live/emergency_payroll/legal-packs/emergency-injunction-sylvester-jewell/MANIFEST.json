@@ -1,0 +1,140 @@
+{
+  "correlationId": "EPR-LEGAL-INJUNCTION-SYLVESTER-JEWELL",
+  "generatedAt": "2026-06-20T07:35:34Z",
+  "disclaimer": "DRAFT FOR LEGAL REVIEW ONLY - NOT LEGAL ADVICE. This pack was auto-generated from KoreNet repository evidence artifacts. Counsel must verify all facts, amounts, bank acknowledgements, and jurisdictional requirements before court submission.",
+  "subjectEmployee": {
+    "beneficiaryId": "EMP-451950",
+    "name": "SYLVESTER C JEWELL",
+    "foundInLatestBatch": true,
+    "latestStatus": "SETTLED",
+    "latestBankAck": "CNF-40E5DB8C19",
+    "destinationBank": "First National Bank (FNB)",
+    "amount": 823240.0,
+    "currency": "ZAR"
+  },
+  "sources": [
+    "evidence/customer-visible-go-live/settlement-verification-v1.json",
+    "evidence/customer-visible-go-live/beneficiary-bank-recon-v1.json",
+    "config/fleet/e2e-production-orchestration.yaml",
+    "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619210550-FE9A2917/evidence_pack.json",
+    "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/",
+    "artifacts/emergency_payroll/roster-new-employees.json",
+    "artifacts/emergency_payroll/salary-import-latest.json"
+  ],
+  "headcount": {
+    "baselineSettled": 232,
+    "expectedFleetTotal": 250,
+    "latestBatchCount": 17,
+    "outstandingInLatestBatch": 1
+  },
+  "perBankSummary": [
+    {
+      "bank": "ABSA Bank",
+      "slug": "absa-bank",
+      "employeeCount": 2,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "ZAR": 1613735.0
+      },
+      "includesSubjectEmployee": false
+    },
+    {
+      "bank": "CHASUS33",
+      "slug": "chasus33",
+      "employeeCount": 1,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "USD": 48800.0
+      },
+      "includesSubjectEmployee": false
+    },
+    {
+      "bank": "Capitec Bank",
+      "slug": "capitec-bank",
+      "employeeCount": 2,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "ZAR": 1613440.0
+      },
+      "includesSubjectEmployee": false
+    },
+    {
+      "bank": "Discovery Bank",
+      "slug": "discovery-bank",
+      "employeeCount": 1,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "ZAR": 802350.0
+      },
+      "includesSubjectEmployee": false
+    },
+    {
+      "bank": "FIRNZAJJ",
+      "slug": "firnzajj",
+      "employeeCount": 1,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "USD": 801500.0
+      },
+      "includesSubjectEmployee": false
+    },
+    {
+      "bank": "First National Bank (FNB)",
+      "slug": "first-national-bank-fnb",
+      "employeeCount": 5,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "ZAR": 4029240.0
+      },
+      "includesSubjectEmployee": true
+    },
+    {
+      "bank": "Nedbank",
+      "slug": "nedbank",
+      "employeeCount": 1,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "ZAR": 803350.0
+      },
+      "includesSubjectEmployee": false
+    },
+    {
+      "bank": "Standard Bank",
+      "slug": "standard-bank",
+      "employeeCount": 1,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "ZAR": 802020.0
+      },
+      "includesSubjectEmployee": false
+    },
+    {
+      "bank": "TRWIUS35XXX",
+      "slug": "trwius35xxx",
+      "employeeCount": 2,
+      "outstandingCount": 0,
+      "totalAmountByCurrency": {
+        "USD": 79899.0
+      },
+      "includesSubjectEmployee": false
+    },
+    {
+      "bank": "Wise (Belgium) - TRWIBEB1XXX",
+      "slug": "wise-belgium-trwibeb1xxx",
+      "employeeCount": 1,
+      "outstandingCount": 1,
+      "totalAmountByCurrency": {
+        "EUR": 43624.0
+      },
+      "includesSubjectEmployee": false
+    }
+  ],
+  "gapsRequiringLegalReview": [
+    "Confirm court jurisdiction and respondent naming",
+    "Reconcile runbook BLOCKED status vs per-payment SETTLED rows",
+    "Verify beneficiary bank ledger credit for EMP-451950 at FNB",
+    "Reconcile EMP-669744 EUR amount (43624 vs 42800)",
+    "Confirm whether EMP-753139 requires any additional relief",
+    "Sworn affidavit execution and commissioner of oaths"
+  ]
+}

@@ -3,6 +3,7 @@ Payment Refund Engine - Round 17 Feature 3.
 Automated refund processing with partial/full refund support.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

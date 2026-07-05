@@ -1,0 +1,179 @@
+# Azure DevOps pipeline: build + deploy the KoreNet NCD and CRM portals.
+#
+# This is the Azure DevOps equivalent of the GitHub Actions
+# .github/workflows/deploy-ncd-portal.yml + deploy-crm-portal.yml. It exists so
+# the portals can be shipped through Azure DevOps (separate billing/parallelism
+# from GitHub Actions).
+#
+# PREREQUISITES (one-time, set up in your Azure DevOps project):
+#   1. An ARM service connection (Workload Identity / OIDC) to subscription
+#      5ebb02ce-71f3-409b-91d3-e33bd7352b03 with AcrPush on 'korenetsacr' and
+#      Azure Kubernetes Service Cluster User + RBAC writer on 'akskoreneet'.
+#      Put its name in the 'azureServiceConnection' variable below.
+#   2. An 'Environment' named 'korenet-production' (auto-created on first run;
+#      add approvals there if you want a manual gate before deploy).
+#   3. Microsoft-hosted parallelism granted, OR replace the `pool:` blocks with
+#      your self-hosted agent pool: `pool: { name: '<your-pool>' }`.
+#
+# The portal Dockerfiles need files the repo-root .dockerignore deliberately
+# excludes (*.py, services/shared, Tools/), so each image is built from a lean
+# staging context assembled in the Build stage (mirrors the local deploy).
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - services/ncd-portal/**
+      - services/crm-portal/**
+      - services/shared/**
+      - korenet_infrastructure/**
+      - azure-pipelines-portals.yml
+
+pr: none
+
+variables:
+  - name: azureServiceConnection
+    value: 'korenet-azure'          # <-- name of your ARM service connection
+  - name: ACR_NAME
+    value: 'korenetsacr'
+  - name: ACR_LOGIN_SERVER
+    value: 'korenetsacr.azurecr.io'
+  - name: AKS_RESOURCE_GROUP
+    value: 'korenetprod'
+  - name: AKS_CLUSTER_NAME
+    value: 'akskoreneet'
+  - name: NAMESPACE
+    value: 'default'
+  - name: NCD_IMAGE
+    value: 'korenet/ncd-portal'
+  - name: CRM_IMAGE
+    value: 'crm-portal'
+  - name: IMAGE_TAG
+    value: '$(Build.SourceVersion)'
+
+stages:
+  - stage: Build
+    displayName: 'Build + push portal images to ACR'
+    jobs:
+      - job: BuildPortals
+        displayName: 'az acr build (lean contexts)'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - script: |
+              set -euo pipefail
+              rm -rf .acrctx-ncd .acrctx-crm
+
+              # ---- NCD lean context ----
+              mkdir -p .acrctx-ncd/services .acrctx-ncd/config \
+                       .acrctx-ncd/korenet_infrastructure/persistence .acrctx-ncd/assets
+              cp -r services/ncd-portal .acrctx-ncd/services/
+              cp -r services/shared     .acrctx-ncd/services/
+              cp -r config/banks        .acrctx-ncd/config/banks
+              cp -r registries          .acrctx-ncd/registries
+              cp -r Tools               .acrctx-ncd/Tools
+              cp korenet_infrastructure/__init__.py \
+                 korenet_infrastructure/uetr.py \
+                 .acrctx-ncd/korenet_infrastructure/
+              cp korenet_infrastructure/persistence/identifier_schema.py \
+                 korenet_infrastructure/persistence/sync_ledger_schema.py \
+                 .acrctx-ncd/korenet_infrastructure/persistence/
+              cp assets/korenation_crest.png assets/korenation_seal.png .acrctx-ncd/assets/
+
+              # ---- CRM lean context ----
+              mkdir -p .acrctx-crm/services .acrctx-crm/korenet_infrastructure/sovereign
+              cp -r services/crm-portal .acrctx-crm/services/
+              cp -r services/shared     .acrctx-crm/services/
+              cp korenet_infrastructure/__init__.py .acrctx-crm/korenet_infrastructure/
+              cp korenet_infrastructure/sovereign/payroll_letter_fx.py \
+                 .acrctx-crm/korenet_infrastructure/sovereign/
+
+              echo "NCD context: $(du -sh .acrctx-ncd | cut -f1)"
+              echo "CRM context: $(du -sh .acrctx-crm | cut -f1)"
+            displayName: 'Assemble lean build contexts'
+
+          - task: AzureCLI@2
+            displayName: 'Build + push NCD portal'
+            inputs:
+              azureSubscription: '$(azureServiceConnection)'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                set -euo pipefail
+                az acr build \
+                  --registry "$(ACR_NAME)" \
+                  --image "$(NCD_IMAGE):$(IMAGE_TAG)" \
+                  --image "$(NCD_IMAGE):latest" \
+                  --file services/ncd-portal/Dockerfile \
+                  .acrctx-ncd
+
+          - task: AzureCLI@2
+            displayName: 'Build + push CRM portal'
+            inputs:
+              azureSubscription: '$(azureServiceConnection)'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                set -euo pipefail
+                az acr build \
+                  --registry "$(ACR_NAME)" \
+                  --image "$(CRM_IMAGE):$(IMAGE_TAG)" \
+                  --image "$(CRM_IMAGE):latest" \
+                  --file services/crm-portal/Dockerfile \
+                  .acrctx-crm
+
+  - stage: Deploy
+    displayName: 'Deploy portals to AKS'
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - deployment: DeployPortals
+        displayName: 'kubectl set image + rollout'
+        pool:
+          vmImage: 'ubuntu-latest'
+        environment: 'korenet-production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  displayName: 'Get AKS credentials'
+                  inputs:
+                    azureSubscription: '$(azureServiceConnection)'
+                    scriptType: 'bash'
+                    scriptLocation: 'inlineScript'
+                    inlineScript: |
+                      set -euo pipefail
+                      az aks get-credentials \
+                        --resource-group "$(AKS_RESOURCE_GROUP)" \
+                        --name "$(AKS_CLUSTER_NAME)" \
+                        --overwrite-existing
+
+                - script: |
+                    set -euo pipefail
+                    kubectl set image statefulset/ncd-portal \
+                      ncd-portal="$(ACR_LOGIN_SERVER)/$(NCD_IMAGE):$(IMAGE_TAG)" \
+                      -n "$(NAMESPACE)"
+                    kubectl rollout status statefulset/ncd-portal -n "$(NAMESPACE)" --timeout=300s
+
+                    kubectl set image deployment/crm-portal \
+                      crm-portal="$(ACR_LOGIN_SERVER)/$(CRM_IMAGE):$(IMAGE_TAG)" \
+                      -n "$(NAMESPACE)"
+                    kubectl rollout status deployment/crm-portal -n "$(NAMESPACE)" --timeout=180s
+                  displayName: 'Roll out NCD + CRM'
+
+                - script: |
+                    set -euo pipefail
+                    NCD="$(kubectl get pods -n "$(NAMESPACE)" -l app=ncd-portal -o jsonpath='{.items[0].metadata.name}')"
+                    kubectl exec -n "$(NAMESPACE)" "$NCD" -c ncd-portal -- \
+                      python3 -c "from korenet_infrastructure.uetr import new_uetr; print('UETR_OK', new_uetr())"
+
+                    CRM="$(kubectl get pods -n "$(NAMESPACE)" -l app=crm-portal -o jsonpath='{.items[0].metadata.name}')"
+                    kubectl exec -n "$(NAMESPACE)" "$CRM" -- \
+                      curl -fsS -o /dev/null -w "crm-health=%{http_code}\n" http://localhost:8080/health
+                  displayName: 'Verify UETR import + CRM health'

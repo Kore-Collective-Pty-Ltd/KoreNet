@@ -1,0 +1,190 @@
+{
+  "runId": "NEP-202606-39C1D81F",
+  "correlationId": "riaan-docs-d19c",
+  "period": "2026-06",
+  "generatedAtUtc": "2026-06-18T19:30:14Z",
+  "employeeCount": 1,
+  "okCount": 1,
+  "outputRoot": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-39C1D81F",
+  "packs": [
+    {
+      "beneficiaryId": "EMP-518155",
+      "fullName": "Rian Van Der Walt",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "ok": true,
+      "error": "",
+      "folder": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-39C1D81F/EMP-518155_Rian_Van_Der_Walt",
+      "zipPath": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-39C1D81F/EMP-518155_Rian_Van_Der_Walt.zip",
+      "pdfFiles": [
+        "Employment_Contract_Rian_Van_Der_Walt.pdf",
+        "Payslip_Rian_Van_Der_Walt.pdf",
+        "EMP201_Declaration_Rian_Van_Der_Walt.pdf",
+        "Proof_of_Submission_SARS_Rian_Van_Der_Walt.pdf",
+        "Proof_of_Submission_Labour_Rian_Van_Der_Walt.pdf",
+        "Finality_Certificate_Rian_Van_Der_Walt.pdf",
+        "Proof_of_Credit_Line_Issued_Rian_Van_Der_Walt.pdf",
+        "Credit_Line_Bank_Confirmation_Rian_Van_Der_Walt.pdf",
+        "Pay_Pack_Rian_Van_Der_Walt.pdf"
+      ],
+      "prn": "PRN-202606-11B12BA8",
+      "finalitySettled": true,
+      "certificateId": "FIN-CERT-A97475763962",
+      "creditLineId": "CL-EMP-518155-39C1D81F"
+    }
+  ],
+  "finalitySettlement": {
+    "ok": true,
+    "settledCount": 1,
+    "total": 1,
+    "runId": "NEP-202606-39C1D81F",
+    "correlationId": "riaan-docs-d19c",
+    "results": [
+      {
+        "ok": true,
+        "finality": {
+          "beneficiaryId": "EMP-518155",
+          "fullName": "Rian Van Der Walt",
+          "amount": "801500.0",
+          "netPay": "801500.0",
+          "currency": "ZAR",
+          "status": "SETTLED",
+          "settlementFinality": "IRREVOCABLE",
+          "postingRef": "PAY-EMP-518155-NEP-202606-39C1D81F",
+          "uetr": "83fbb14a-456f-c4d0-a0db-1dad9893b4b7",
+          "korechainAnchor": "640a89ae4c2ad1e353ac2529977a8af1129289acbf466188b2acbe96e1ad8925",
+          "ledgerId": "KORE-PAYROLL-202606",
+          "coreStatus": "SETTLED",
+          "koreStatus": "ANCHORED",
+          "isFinal": true,
+          "certificateId": "FIN-CERT-A97475763962",
+          "sealedAt": "2026-06-18T19:30:14Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "a5c649fb6ffb021379e0411ad4197c70a385a2388f2403ec02251898cfd587a6",
+            "lickSignatureHex": "e628bac8df506d43e73f5fd1c16cd0bd40a4370fd0cf07a6dfbe6c6cd32fd38e",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-finality-EMP-518155-NEP-202606-39C1D81F-a5c649fb6ffb.json"
+          }
+        },
+        "creditLine": {
+          "creditLineId": "CL-EMP-518155-39C1D81F",
+          "beneficiaryId": "EMP-518155",
+          "bankId": "FNB_ZA",
+          "bankName": "First National Bank",
+          "bankSwift": "FIRNZAJJ",
+          "creditLimit": "921725.00",
+          "currency": "ZAR",
+          "coverageRatio": "115.0%",
+          "tokenIds": [
+            "CLT-DISB-518155-3869B629",
+            "CLT-STAT-518155-631E5775"
+          ],
+          "issuedAt": "2026-06-18T19:30:14Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "dd939823888e7fe669d907d569ec1024c80b8549ad2e437e85633078fbbbeaca",
+            "lickSignatureHex": "24c9b6c65a95de1f2f3209dee314b3f75ccc5d9c06afe80e0a5c315441a462ea",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-EMP-518155-NEP-202606-39C1D81F-dd939823888e.json"
+          },
+          "bankConfirmation": {
+            "confirmationId": "CLCONF-518155-9E675203",
+            "bankReference": "BK-REF-5533FEE28D18",
+            "creditLineId": "CL-EMP-518155-39C1D81F",
+            "beneficiaryId": "EMP-518155",
+            "bankId": "FNB_ZA",
+            "bankName": "First National Bank",
+            "bankSwift": "FIRNZAJJ",
+            "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+            "status": "CREDIT_LINE_CONFIRMED",
+            "instrumentReference": {
+              "uetr": "83fbb14a-456f-c4d0-a0db-1dad9893b4b7",
+              "postingRef": "PAY-EMP-518155-NEP-202606-39C1D81F",
+              "runId": "NEP-202606-39C1D81F"
+            },
+            "tokenIds": [
+              "CLT-DISB-518155-3869B629",
+              "CLT-STAT-518155-631E5775"
+            ],
+            "creditLimit": "921725.00",
+            "currency": "ZAR",
+            "correlationId": "riaan-docs-d19c",
+            "confirmedAt": "2026-06-18T19:30:14Z",
+            "sovereignSeal": {
+              "sealId": "SEAL-CLCONF-518155-9E675203",
+              "authority": "KoreNet Sovereign Authority",
+              "status": "STAMPED_AND_SEALED",
+              "sealHash": "d35e83fcb2820350d769669b6e438eaf0e5ea1fff4fd33fd6cf641dcfd274338",
+              "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+            },
+            "lick": {
+              "lickAnchored": true,
+              "canonicalSha256": "d35e83fcb2820350d769669b6e438eaf0e5ea1fff4fd33fd6cf641dcfd274338",
+              "lickSignatureHex": "f952c8bd3785e2aeff6823d2a70709287d56903f1e5ae41ec5fa4fde2da471cb",
+              "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-518155-NEP-202606-39C1D81F-d35e83fcb282.json"
+            }
+          }
+        },
+        "bankConfirmation": {
+          "confirmationId": "CLCONF-518155-9E675203",
+          "bankReference": "BK-REF-5533FEE28D18",
+          "creditLineId": "CL-EMP-518155-39C1D81F",
+          "beneficiaryId": "EMP-518155",
+          "bankId": "FNB_ZA",
+          "bankName": "First National Bank",
+          "bankSwift": "FIRNZAJJ",
+          "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+          "status": "CREDIT_LINE_CONFIRMED",
+          "instrumentReference": {
+            "uetr": "83fbb14a-456f-c4d0-a0db-1dad9893b4b7",
+            "postingRef": "PAY-EMP-518155-NEP-202606-39C1D81F",
+            "runId": "NEP-202606-39C1D81F"
+          },
+          "tokenIds": [
+            "CLT-DISB-518155-3869B629",
+            "CLT-STAT-518155-631E5775"
+          ],
+          "creditLimit": "921725.00",
+          "currency": "ZAR",
+          "correlationId": "riaan-docs-d19c",
+          "confirmedAt": "2026-06-18T19:30:14Z",
+          "sovereignSeal": {
+            "sealId": "SEAL-CLCONF-518155-9E675203",
+            "authority": "KoreNet Sovereign Authority",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "d35e83fcb2820350d769669b6e438eaf0e5ea1fff4fd33fd6cf641dcfd274338",
+            "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+          },
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "d35e83fcb2820350d769669b6e438eaf0e5ea1fff4fd33fd6cf641dcfd274338",
+            "lickSignatureHex": "f952c8bd3785e2aeff6823d2a70709287d56903f1e5ae41ec5fa4fde2da471cb",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-518155-NEP-202606-39C1D81F-d35e83fcb282.json"
+          }
+        },
+        "bank": {
+          "bankId": "FNB_ZA",
+          "name": "First National Bank",
+          "legal": "FirstRand Bank Limited (trading as FNB)",
+          "swift": "FIRNZAJJ",
+          "regulator": "South African Reserve Bank / PASA"
+        }
+      }
+    ]
+  },
+  "fullFleetReconciliation": {
+    "ok": true,
+    "employeeCount": 241,
+    "baselineSettledCount": 232,
+    "newlyImportedCount": 9,
+    "matchedCount": 241,
+    "reportPath": "/workspace/artifacts/emergency_payroll/full_fleet_reconciliation/FULL_PAYROLL_RECON_REPORT.json"
+  },
+  "m1TokenReconciliation": {
+    "ok": true,
+    "employeeCount": 241,
+    "baselineSettledCount": 232,
+    "newlyImportedCount": 9,
+    "matchedCount": 241,
+    "reportPath": "/workspace/artifacts/emergency_payroll/full_fleet_reconciliation/FULL_PAYROLL_RECON_REPORT.json"
+  }
+}

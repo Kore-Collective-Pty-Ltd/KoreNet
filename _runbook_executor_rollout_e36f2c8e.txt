@@ -1,0 +1,26 @@
+[invokeRunbook] endpoint https://mcp-runbook-executor.korenet.cloud/mcp failed after retry.
+{
+  "status": "ERROR",
+  "error": {
+    "name": "Error",
+    "message": "Streamable HTTP error: Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32001,\"message\":\"Session not found\"},\"id\":null}",
+    "code": 404
+  },
+  "innerExceptionChain": []
+}
+Trying fallback endpoint.
+[invokeRunbook] failed.
+{
+  "status": "ERROR",
+  "error": {
+    "name": "TypeError",
+    "message": "fetch failed"
+  },
+  "innerExceptionChain": [
+    {
+      "name": "AggregateError",
+      "message": "",
+      "code": "ECONNREFUSED"
+    }
+  ]
+}

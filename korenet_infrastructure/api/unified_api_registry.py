@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import logging
+import os
 from pathlib import Path
 from typing import Iterable, List, Optional
 
@@ -13,6 +14,13 @@ from fastapi.routing import APIRoute
 logger = logging.getLogger("KoreNet.UnifiedAPI")
 
 _FASTAPI_DIR = Path(__file__).resolve().parents[2] / "api" / "fastapi"
+
+
+def _is_production() -> bool:
+    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    if env in ("production", "prod"):
+        return True
+    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
 
 
 def discover_external_router_modules() -> List[str]:
@@ -45,12 +53,10 @@ def load_external_router(module_name: str) -> Optional[APIRouter]:
             raise AttributeError(f"{module_name} does not expose 'router'")
         return router
     except Exception as exc:  # noqa: BLE001
-        logger.warning(
-            "Could not load external FastAPI router '%s' from %s: %s",
-            module_name,
-            module_path,
-            exc,
-        )
+        msg = f"Could not load external FastAPI router '{module_name}' from {module_path}: {exc}"
+        if _is_production():
+            raise RuntimeError(msg) from exc
+        logger.warning(msg)
         return None
 
 

@@ -6,7 +6,7 @@
   "isin": "KYA7A49F6703",
   "coreledger_isin": "CLBK2026020161C4F9",
   "issuer": {
-    "bank_name": "KoreChain.io Ltd",
+    "bank_name": "korechain.cloud Ltd",
     "swift": "KORCKYKY",
     "address": "PO Box 309, Ugland House, George Town, Grand Cayman, KY1-1104, Cayman Islands",
     "jurisdiction": "Cayman Islands"

@@ -30,7 +30,6 @@ korenetApi:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
@@ -120,7 +119,6 @@ fabricData:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
@@ -164,7 +162,6 @@ treasury:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:
@@ -293,7 +290,6 @@ sentinel:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:
@@ -455,7 +451,6 @@ genesis:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
@@ -503,7 +498,6 @@ posting:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:
@@ -546,7 +540,6 @@ activation:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:
@@ -584,7 +577,6 @@ recognition:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:
@@ -638,7 +630,6 @@ artifacts:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:
@@ -685,7 +676,6 @@ forensics:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:

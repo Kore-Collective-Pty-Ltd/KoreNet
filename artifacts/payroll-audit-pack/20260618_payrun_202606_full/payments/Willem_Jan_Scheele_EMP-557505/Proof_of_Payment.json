@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-CABE7399",
+  "bankSide": "sender",
+  "uetr": "e489e709-9b33-4d00-b744-edeb77d8144d",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-557505",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "NL11REVO7199925689",
+  "beneficiaryAccountNumber": "NL11REVO7199925689",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52765.00",
+  "currency": "EUR",
+  "beneficiaryName": "Willem Jan Scheele",
+  "transactionRef": "EFT-EMP-557505-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:13Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-CABE7399",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "574f6f6f9e546fb31d32ace61b0c2d2c5df04952c9ce6f88b317f870bb6d1c57",
+    "lickVersion": "V6"
+  }
+}

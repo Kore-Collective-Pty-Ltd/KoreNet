@@ -39,7 +39,7 @@ SWIFT MT103 MESSAGE
 {4:
 :20:KORE-TXN-500K-FI
 :23B:CRED
-:32A:251001USD500000,00
+:32A:260625USD500000,00
 :50K:/INVESTEC-NOSTRO-MARJORIE
 KORE COLLECTIVE PTY LTD
 REG: 2020/118214/07
@@ -52,8 +52,9 @@ JP Morgan Chase, NY
 New York, NY 10017, United States
 :70:Technology Services / Operational Funding
 REF: KORE-TXN-500K-FIDELITY-5D5BD849
-:71A:SHA
+:71A:OUR
 :72:/ACK/REQUEST ACKNOWLEDGMENT
+:86:/KORE/KORE-TXN-500K-FI/VAL/260625/CHGS/OUR/RMT/TECHNOLOGY SERVICES / OPERATIONAL FUNDING
 -}
 
 MESSAGE DETAILS
@@ -87,7 +88,7 @@ SECTION 2: PACS.008 ISO 20022 CONFIRMATION
       <CreDtTm>2025-10-01T15:09:21.473854+00:00</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <TtlIntrBkSttlmAmt Ccy="USD">500000.00</TtlIntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-10-01</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
@@ -96,7 +97,7 @@ SECTION 2: PACS.008 ISO 20022 CONFIRMATION
         <UETR>d7d57fa2-16c3-4564-a233-2500c0953611</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="USD">500000.00</IntrBkSttlmAmt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <Dbtr>
         <Nm>KORE COLLECTIVE PTY LTD</Nm>
       </Dbtr>

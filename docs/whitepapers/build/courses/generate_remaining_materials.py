@@ -98,6 +98,7 @@ def bloom_cycle(unit: Unit) -> list[str]:
         "engineer": ["Analyse", "Evaluate", "Analyse", "Evaluate", "Create"],
         "architect": ["Evaluate", "Create", "Evaluate", "Create", "Evaluate"],
         "sovereign-auditor": ["Evaluate", "Create", "Evaluate", "Create", "Evaluate"],
+        "svc-charter": ["Evaluate", "Create", "Judge", "Create", "Evaluate"],
         "orientation": ["Understand", "Apply", "Understand", "Apply", "Evaluate"],
     }
     return mapping[unit.level_key]

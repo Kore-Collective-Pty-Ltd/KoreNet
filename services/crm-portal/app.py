@@ -101,6 +101,11 @@ try:
 except Exception:
     pass
 
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
+_apex_cp = register_apex_elite(app, "crm")
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _crm_pg_dsn_from_env() -> Optional[str]:
@@ -541,6 +546,8 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
 DO $$ BEGIN
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS swift_code TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS routing_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS beneficiary_account_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS sort_code TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS legal_name TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS trading_name TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registration_number TEXT;
@@ -968,6 +975,50 @@ CREATE TABLE IF NOT EXISTS crm_card_loads (
     notes           TEXT,
     loaded_at       TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Case & Incident management (Ops / Treasury Ops / Support / Development desks)
+CREATE TABLE IF NOT EXISTS crm_cases (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    reference       TEXT UNIQUE NOT NULL,
+    kind            TEXT NOT NULL DEFAULT 'CASE',      -- CASE | INCIDENT
+    desk            TEXT NOT NULL DEFAULT 'SUPPORT',   -- OPS | TREASURY_OPS | SUPPORT | DEV
+    subject         TEXT NOT NULL,
+    description     TEXT,
+    category        TEXT,
+    priority        TEXT NOT NULL DEFAULT 'MEDIUM',    -- LOW|MEDIUM|HIGH|URGENT|CRITICAL
+    severity        TEXT,                              -- SEV1..SEV4 (incidents)
+    status          TEXT NOT NULL DEFAULT 'OPEN',      -- OPEN|IN_PROGRESS|ON_HOLD|RESOLVED|CLOSED|CANCELLED
+    contact_id      UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
+    requester_email TEXT,
+    requester_name  TEXT,
+    assignee_email  TEXT,
+    desk_email      TEXT,
+    correlation_id  TEXT,
+    source          TEXT DEFAULT 'PORTAL',
+    tags            TEXT[],
+    sla_due_at      TIMESTAMPTZ,
+    resolved_at     TIMESTAMPTZ,
+    closed_at       TIMESTAMPTZ,
+    created_by      TEXT DEFAULT 'system',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_cases_desk_status_ix ON crm_cases (desk, status);
+CREATE INDEX IF NOT EXISTS crm_cases_kind_ix ON crm_cases (kind);
+CREATE INDEX IF NOT EXISTS crm_cases_created_ix ON crm_cases (created_at DESC);
+CREATE INDEX IF NOT EXISTS crm_cases_assignee_ix ON crm_cases (assignee_email);
+
+-- Immutable per-case event timeline (audit, comments, workflow transitions)
+CREATE TABLE IF NOT EXISTS crm_case_events (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    case_id     UUID NOT NULL REFERENCES crm_cases(id) ON DELETE CASCADE,
+    event_type  TEXT NOT NULL,   -- CREATED|COMMENT|STATUS_CHANGE|ASSIGNMENT|DESK_CHANGE|ESCALATION|CLOSED|REOPENED|EMAIL
+    body        TEXT,
+    meta        JSONB,
+    actor       TEXT DEFAULT 'system',
+    created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_case_events_case_ix ON crm_case_events (case_id, created_at);
 
 -- Seed default pipeline stages if empty
 INSERT INTO crm_pipeline_stages (name, position, stage_type, pipeline_name)
@@ -2327,6 +2378,731 @@ def create_contact():
     return jsonify(run_async(_q())), 201
 
 
+# ===================================================================================
+# Case & Incident Management  --  Ops / Treasury Ops / Support / Development desks
+# Fully wired: desk routing, assignment/reassignment, status workflow, escalation,
+# institutional messaging (Graph email to desk mailboxes), EventBus publishing
+# (Azure Service Bus), optional Teams webhook, and an immutable event timeline.
+# ===================================================================================
+
+CASE_DESKS = {
+    "OPS": {
+        "label": "Operations Desk",
+        "email": os.environ.get("CRM_OPS_DESK_EMAIL", "acbops@korenet.cloud"),
+        "team": "Fleet Ops",
+    },
+    "TREASURY_OPS": {
+        "label": "Treasury / Liquidity Ops Desk",
+        "email": os.environ.get("CRM_TREASURY_OPS_DESK_EMAIL", "acbliquidityops@korenet.cloud"),
+        "team": "Treasury Ops",
+    },
+    "SUPPORT": {
+        "label": "Support Desk",
+        "email": os.environ.get("CRM_SUPPORT_DESK_EMAIL", "support@korenet.cloud"),
+        "team": "Support",
+    },
+    "DEV": {
+        "label": "Development Desk",
+        "email": os.environ.get("CRM_DEV_DESK_EMAIL", "development@korenet.cloud"),
+        "team": "Development",
+    },
+    "GBCC": {
+        "label": "GBCC Desk",
+        "email": os.environ.get("CRM_GBCC_DESK_EMAIL", "gbcc@korenet.cloud"),
+        "team": "GBCC",
+    },
+}
+
+_DESK_ALIASES = {
+    "OPS": "OPS", "OPERATIONS": "OPS", "FLEET": "OPS", "FLEETOPS": "OPS", "INCIDENT": "OPS",
+    "TREASURY": "TREASURY_OPS", "TREASURY_OPS": "TREASURY_OPS", "TREASURYOPS": "TREASURY_OPS",
+    "LIQUIDITY": "TREASURY_OPS", "LIQUIDITY_OPS": "TREASURY_OPS", "LIQUIDITYOPS": "TREASURY_OPS",
+    "SUPPORT": "SUPPORT", "HELP": "SUPPORT", "HELPDESK": "SUPPORT", "CS": "SUPPORT",
+    "DEV": "DEV", "DEVELOPMENT": "DEV", "ENGINEERING": "DEV", "ENG": "DEV",
+    "GBCC": "GBCC", "GLOBALBANK": "GBCC", "CLEARING": "GBCC", "CORRESPONDENT": "GBCC",
+}
+
+_CATEGORY_DESK = {
+    "PAYMENT": "TREASURY_OPS", "PAYMENTS": "TREASURY_OPS", "SETTLEMENT": "TREASURY_OPS",
+    "RECON": "TREASURY_OPS", "RECONCILIATION": "TREASURY_OPS", "LIQUIDITY": "TREASURY_OPS",
+    "TREASURY": "TREASURY_OPS", "NOSTRO": "TREASURY_OPS", "VAULT": "TREASURY_OPS",
+    "FX": "TREASURY_OPS", "SWIFT": "TREASURY_OPS",
+    "INCIDENT": "OPS", "OUTAGE": "OPS", "INFRA": "OPS", "INFRASTRUCTURE": "OPS",
+    "OPERATIONS": "OPS", "SLA": "OPS", "MONITORING": "OPS", "NETWORK": "OPS",
+    "BUG": "DEV", "DEFECT": "DEV", "FEATURE": "DEV", "DEPLOY": "DEV", "DEPLOYMENT": "DEV",
+    "DEVELOPMENT": "DEV", "API": "DEV", "INTEGRATION": "DEV", "ENHANCEMENT": "DEV",
+    "SUPPORT": "SUPPORT", "ACCOUNT": "SUPPORT", "ONBOARDING": "SUPPORT", "KYC": "SUPPORT",
+    "BILLING": "SUPPORT", "QUERY": "SUPPORT", "GENERAL": "SUPPORT",
+    "GBCC": "GBCC", "CLEARING": "GBCC", "CORRESPONDENT": "GBCC", "GLOBALBANK": "GBCC",
+}
+
+_CASE_STATUSES = ("OPEN", "IN_PROGRESS", "ON_HOLD", "RESOLVED", "CLOSED", "CANCELLED")
+_CASE_PRIORITIES = ("LOW", "MEDIUM", "HIGH", "URGENT", "CRITICAL")
+_PRIORITY_ORDER = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "URGENT": 3, "CRITICAL": 4}
+_PRIORITY_BY_ORDER = {v: k for k, v in _PRIORITY_ORDER.items()}
+
+
+def _normalize_desk(value):
+    if not value:
+        return None
+    return _DESK_ALIASES.get(str(value).strip().upper())
+
+
+def _desk_email(desk):
+    return CASE_DESKS.get(desk, CASE_DESKS["SUPPORT"])["email"]
+
+
+def _desk_label(desk):
+    return CASE_DESKS.get(desk, CASE_DESKS["SUPPORT"])["label"]
+
+
+def _route_desk(desk, category, kind):
+    """Explicit desk wins; else route by category; else by kind; else Support."""
+    norm = _normalize_desk(desk)
+    if norm:
+        return norm
+    if category:
+        mapped = _CATEGORY_DESK.get(str(category).strip().upper())
+        if mapped:
+            return mapped
+    if str(kind).upper() == "INCIDENT":
+        return "OPS"
+    return "SUPPORT"
+
+
+def _sla_hours(priority, severity=None):
+    if severity:
+        return {"SEV1": 1, "SEV2": 4, "SEV3": 24, "SEV4": 72}.get(str(severity).upper(), 24)
+    return {"CRITICAL": 1, "URGENT": 2, "HIGH": 8, "MEDIUM": 24, "LOW": 72}.get(
+        str(priority).upper(), 24
+    )
+
+
+def _gen_case_reference(kind):
+    prefix = "INC" if str(kind).upper() == "INCIDENT" else "CASE"
+    return f"{prefix}-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+
+
+def _acting_user_email():
+    try:
+        from flask import g, session
+
+        user = getattr(g, "_auth_user", None) or session.get("user")
+        if isinstance(user, dict):
+            return user.get("email") or user.get("upn") or user.get("name") or "system"
+    except Exception:
+        pass
+    return "system"
+
+
+async def _add_case_event(conn, case_id, event_type, body, actor, meta=None):
+    await conn.execute(
+        """INSERT INTO crm_case_events (case_id, event_type, body, actor, meta)
+           VALUES ($1,$2,$3,$4,$5::jsonb)""",
+        case_id, event_type, body, actor, json.dumps(meta or {}, default=str),
+    )
+
+
+async def _resolve_case_row(conn, cid):
+    try:
+        return await conn.fetchrow("SELECT * FROM crm_cases WHERE id=$1", uuid.UUID(str(cid)))
+    except (ValueError, AttributeError, TypeError):
+        return await conn.fetchrow("SELECT * FROM crm_cases WHERE reference=$1", str(cid))
+
+
+def _case_email_html(case, event, actor, note=None):
+    rows = [
+        ("Reference", case.get("reference")),
+        ("Type", case.get("kind")),
+        ("Desk", _desk_label(case.get("desk"))),
+        ("Status", case.get("status")),
+        ("Priority", case.get("priority")),
+        ("Severity", case.get("severity") or "-"),
+        ("Assignee", case.get("assignee_email") or "unassigned"),
+        ("Requester", case.get("requester_email") or "-"),
+        ("Correlation", case.get("correlation_id") or "-"),
+        ("By", actor),
+    ]
+    tr = "".join(
+        f"<tr><td style='padding:4px 10px;color:#555;font-weight:bold'>{k}</td>"
+        f"<td style='padding:4px 10px'>{v}</td></tr>"
+        for k, v in rows
+    )
+    note_html = f"<p style='margin:10px 0'><b>Note:</b> {note}</p>" if note else ""
+    return (
+        "<html><body style='font-family:Arial,sans-serif'>"
+        f"<h2 style='color:#003366'>{case.get('kind')} {event} &mdash; {case.get('subject','')}</h2>"
+        f"{note_html}"
+        f"<table style='border-collapse:collapse'>{tr}</table>"
+        f"<p style='margin-top:10px'>{(case.get('description') or '')}</p>"
+        "<hr/><p style='font-size:11px;color:#888'>KoreNet CRM &middot; automated desk workflow notification</p>"
+        "</body></html>"
+    )
+
+
+def _notify_desk_email(case, event, actor, note=None):
+    try:
+        if str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower() not in ("1", "true", "yes", "on"):
+            return
+        to = case.get("desk_email") or _desk_email(case.get("desk"))
+        if not to:
+            return
+        token = _get_graph_token()
+        if not token:
+            log.info("CRM case notify: no Graph token, skipping email for %s", case.get("reference"))
+            return
+        sender = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        recipients = [{"emailAddress": {"address": to}}]
+        cc = []
+        assignee = case.get("assignee_email")
+        if assignee and assignee != to:
+            cc.append({"emailAddress": {"address": assignee}})
+        subject = f"[{case.get('kind')} {case.get('reference')}] {event} - {case.get('subject','')}"
+        payload = {
+            "message": {
+                "subject": subject,
+                "body": {"contentType": "HTML", "content": _case_email_html(case, event, actor, note)},
+                "toRecipients": recipients,
+                "ccRecipients": cc,
+            },
+            "saveToSentItems": True,
+        }
+        _graph_post(f"/users/{sender}/sendMail", payload, token)
+    except Exception as exc:
+        log.warning("CRM case desk email skipped for %s: %s", case.get("reference"), exc)
+
+
+def _notify_case_teams(case, event, actor, note=None):
+    webhook = (os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()
+    if not webhook:
+        return
+    try:
+        text = (
+            f"**{case.get('kind')} {case.get('reference')}** {event} on {_desk_label(case.get('desk'))}\n"
+            f"Subject: {case.get('subject')}\n"
+            f"Status: {case.get('status')} | Priority: {case.get('priority')} | "
+            f"Assignee: {case.get('assignee_email') or 'unassigned'}\n"
+            f"By: {actor}" + (f"\nNote: {note}" if note else "")
+        )
+        requests.post(webhook, json={"text": text}, timeout=8)
+    except Exception as exc:
+        log.warning("CRM case Teams notify skipped: %s", exc)
+
+
+def _publish_case_eventbus(payload, subject):
+    conn = (
+        os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
+        or os.getenv("AZURE_SERVICE_BUS_CONNECTION_STRING")
+        or os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING")
+        or os.getenv("SERVICEBUS_CONNECTION_STRING")
+    )
+    if not conn or "${" in conn:
+        return
+    topic = os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events")
+    try:
+        from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+        client = ServiceBusClient.from_connection_string(conn)
+        with client:
+            sender = client.get_topic_sender(topic_name=topic)
+            with sender:
+                sender.send_messages(
+                    ServiceBusMessage(
+                        body=json.dumps(payload, sort_keys=True, default=str),
+                        content_type="application/json",
+                        subject=subject,
+                    )
+                )
+    except Exception as exc:
+        log.warning("CRM case eventbus publish skipped (%s): %s", subject, exc)
+
+
+def _run_case_workflow(case, event, actor, note=None):
+    """Fire all institutional side-effects for a case transition: structured log,
+    EventBus publish, desk email, Teams. Best-effort and never raises."""
+    payload = {
+        "type": f"crm.case.{event.lower()}",
+        "reference": case.get("reference"),
+        "kind": case.get("kind"),
+        "desk": case.get("desk"),
+        "deskTeam": CASE_DESKS.get(case.get("desk"), {}).get("team"),
+        "deskEmail": case.get("desk_email"),
+        "status": case.get("status"),
+        "priority": case.get("priority"),
+        "severity": case.get("severity"),
+        "assignee": case.get("assignee_email"),
+        "subject": case.get("subject"),
+        "correlationId": case.get("correlation_id"),
+        "actor": actor,
+        "note": note,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    try:
+        log.info("crm.case.workflow %s", json.dumps(payload, default=str))
+    except Exception:
+        pass
+    _publish_case_eventbus(payload, subject=f"crm.case.{event.lower()}")
+    _notify_desk_email(case, event, actor, note)
+    _notify_case_teams(case, event, actor, note)
+
+
+def _cases_list(kind_filter=None):
+    desk = _normalize_desk(request.args.get("desk"))
+    status = (request.args.get("status") or "").upper()
+    priority = (request.args.get("priority") or "").upper()
+    assignee = request.args.get("assignee")
+    q = request.args.get("q", "")
+    overdue = str(request.args.get("overdue", "")).lower() in ("1", "true", "yes")
+    page = max(1, int(request.args.get("page", 1)))
+    page_size = min(200, int(request.args.get("limit") or request.args.get("page_size", "50")))
+    offset = (page - 1) * page_size
+    kind_arg = (request.args.get("kind") or kind_filter or "").upper()
+
+    async def _q():
+        clauses = ["1=1"]
+        params = []
+        i = 1
+        if kind_arg in ("CASE", "INCIDENT"):
+            clauses.append(f"kind = ${i}"); params.append(kind_arg); i += 1
+        if desk:
+            clauses.append(f"desk = ${i}"); params.append(desk); i += 1
+        if status in _CASE_STATUSES:
+            clauses.append(f"status = ${i}"); params.append(status); i += 1
+        if priority in _CASE_PRIORITIES:
+            clauses.append(f"priority = ${i}"); params.append(priority); i += 1
+        if assignee:
+            clauses.append(f"assignee_email = ${i}"); params.append(assignee); i += 1
+        if overdue:
+            clauses.append("status NOT IN ('RESOLVED','CLOSED','CANCELLED') AND sla_due_at < NOW()")
+        if q:
+            clauses.append(f"(reference ILIKE ${i} OR subject ILIKE ${i} OR description ILIKE ${i})")
+            params.append(f"%{q}%"); i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_cases WHERE {where}", *params)
+            rows = await conn.fetch(
+                f"SELECT * FROM crm_cases WHERE {where} ORDER BY "
+                f"CASE status WHEN 'OPEN' THEN 0 WHEN 'IN_PROGRESS' THEN 1 WHEN 'ON_HOLD' THEN 2 "
+                f"ELSE 3 END, created_at DESC LIMIT ${i} OFFSET ${i+1}",
+                *params, page_size, offset,
+            )
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "cases": data}
+
+    return jsonify(run_async(_q()))
+
+
+def _cases_create(default_kind):
+    body = request.get_json(force=True) or {}
+    subject = (body.get("subject") or "").strip()
+    if not subject:
+        return _err("subject is required")
+    kind = (body.get("kind") or default_kind or "CASE").strip().upper()
+    if kind not in ("CASE", "INCIDENT"):
+        kind = default_kind
+    category = body.get("category")
+    desk = _route_desk(body.get("desk"), category, kind)
+    priority = (body.get("priority") or ("HIGH" if kind == "INCIDENT" else "MEDIUM")).upper()
+    if priority not in _CASE_PRIORITIES:
+        priority = "MEDIUM"
+    severity = (body.get("severity") or None)
+    if severity:
+        severity = str(severity).upper()
+    ref = _gen_case_reference(kind)
+    sla_hours = _sla_hours(priority, severity)
+    desk_email = _desk_email(desk)
+    actor = _acting_user_email()
+    tags = body.get("tags") if isinstance(body.get("tags"), list) else None
+    contact_uuid = None
+    if body.get("contact_id"):
+        try:
+            contact_uuid = uuid.UUID(str(body["contact_id"]))
+        except Exception:
+            contact_uuid = None
+    correlation_id = body.get("correlation_id") or f"crm-{kind.lower()}-{uuid.uuid4()}"
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_cases
+                   (reference, kind, desk, subject, description, category, priority, severity,
+                    status, contact_id, requester_email, requester_name, assignee_email,
+                    desk_email, correlation_id, source, tags, sla_due_at, created_by)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12,$13,$14,$15,$16,
+                           NOW() + ($17 || ' hours')::interval, $18)
+                   RETURNING *""",
+                ref, kind, desk, subject, body.get("description"), category, priority, severity,
+                contact_uuid, body.get("requester_email") or body.get("contact_email"),
+                body.get("requester_name"), body.get("assignee_email"), desk_email,
+                correlation_id, body.get("source", "PORTAL"), tags, str(sla_hours), actor,
+            )
+            await _add_case_event(
+                conn, row["id"], "CREATED",
+                f"{kind.title()} opened on {_desk_label(desk)}", actor,
+                {"desk": desk, "priority": priority, "severity": severity, "slaHours": sla_hours},
+            )
+        return dict(row)
+
+    data = run_async(_q())
+    _run_case_workflow(data, "CREATED", actor, note=subject)
+    return jsonify(_serialize_row(data)), 201
+
+
+def _case_get(cid):
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await _resolve_case_row(conn, cid)
+            if not row:
+                return None
+            data = _serialize_row(row)
+            events = await conn.fetch(
+                "SELECT * FROM crm_case_events WHERE case_id=$1 ORDER BY created_at ASC", row["id"]
+            )
+            data["events"] = _rows_to_list(events)
+        return data
+
+    result = run_async(_q())
+    if not result:
+        return _err("Case not found", 404)
+    return jsonify(result)
+
+
+def _case_patch(cid):
+    body = request.get_json(force=True) or {}
+    actor = _acting_user_email()
+    sets, params, i = [], [], 1
+    updatable = {
+        "subject": str, "description": str, "category": str,
+        "priority": lambda v: str(v).upper(), "severity": lambda v: str(v).upper(),
+        "requester_email": str, "requester_name": str,
+    }
+    for field, conv in updatable.items():
+        if field in body and body[field] is not None:
+            sets.append(f"{field} = ${i}"); params.append(conv(body[field])); i += 1
+    if "tags" in body and isinstance(body["tags"], list):
+        sets.append(f"tags = ${i}"); params.append(body["tags"]); i += 1
+    if not sets:
+        return _err("no updatable fields supplied")
+    sets.append("updated_at = NOW()")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            existing = await _resolve_case_row(conn, cid)
+            if not existing:
+                return None
+            row = await conn.fetchrow(
+                f"UPDATE crm_cases SET {', '.join(sets)} WHERE id=${i} RETURNING *",
+                *params, existing["id"],
+            )
+            await _add_case_event(conn, row["id"], "COMMENT",
+                                  "Case fields updated", actor, {"fields": list(updatable.keys())})
+        return dict(row)
+
+    data = run_async(_q())
+    if not data:
+        return _err("Case not found", 404)
+    _run_case_workflow(data, "UPDATED", actor)
+    return jsonify(_serialize_row(data))
+
+
+def _case_comment(cid):
+    body = request.get_json(force=True) or {}
+    text = (body.get("body") or body.get("comment") or "").strip()
+    if not text:
+        return _err("body is required")
+    actor = _acting_user_email()
+    notify = str(body.get("notify", "")).lower() in ("1", "true", "yes", "on")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            existing = await _resolve_case_row(conn, cid)
+            if not existing:
+                return None
+            await _add_case_event(conn, existing["id"], "COMMENT", text, actor, {})
+            await conn.execute("UPDATE crm_cases SET updated_at=NOW() WHERE id=$1", existing["id"])
+            row = await conn.fetchrow("SELECT * FROM crm_cases WHERE id=$1", existing["id"])
+        return dict(row)
+
+    data = run_async(_q())
+    if not data:
+        return _err("Case not found", 404)
+    if notify:
+        _run_case_workflow(data, "COMMENT", actor, note=text)
+    return jsonify(_serialize_row(data))
+
+
+def _case_assign(cid):
+    body = request.get_json(force=True) or {}
+    actor = _acting_user_email()
+    new_assignee = body.get("assignee_email") or body.get("assignee")
+    new_desk = _normalize_desk(body.get("desk"))
+    if not new_assignee and not new_desk:
+        return _err("assignee_email or desk is required")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            existing = await _resolve_case_row(conn, cid)
+            if not existing:
+                return None
+            desk = new_desk or existing["desk"]
+            desk_email = _desk_email(desk)
+            assignee = new_assignee if new_assignee is not None else existing["assignee_email"]
+            status = existing["status"]
+            if status == "OPEN" and assignee:
+                status = "IN_PROGRESS"
+            row = await conn.fetchrow(
+                """UPDATE crm_cases SET assignee_email=$1, desk=$2, desk_email=$3,
+                   status=$4, updated_at=NOW() WHERE id=$5 RETURNING *""",
+                assignee, desk, desk_email, status, existing["id"],
+            )
+            evt = "DESK_CHANGE" if new_desk and new_desk != existing["desk"] else "ASSIGNMENT"
+            await _add_case_event(
+                conn, row["id"], evt,
+                f"Assigned to {assignee or 'unassigned'} on {_desk_label(desk)}", actor,
+                {"assignee": assignee, "desk": desk, "previousDesk": existing["desk"]},
+            )
+        return dict(row)
+
+    data = run_async(_q())
+    if not data:
+        return _err("Case not found", 404)
+    _run_case_workflow(data, "ASSIGNED", actor,
+                       note=f"Assigned to {data.get('assignee_email') or 'desk queue'}")
+    return jsonify(_serialize_row(data))
+
+
+def _case_status(cid):
+    body = request.get_json(force=True) or {}
+    new_status = (body.get("status") or "").upper()
+    if new_status not in _CASE_STATUSES:
+        return _err(f"status must be one of {', '.join(_CASE_STATUSES)}")
+    actor = _acting_user_email()
+    note = body.get("note") or body.get("resolution")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            existing = await _resolve_case_row(conn, cid)
+            if not existing:
+                return None
+            prev = existing["status"]
+            resolved_set = "resolved_at = NOW()," if new_status == "RESOLVED" else ""
+            closed_set = "closed_at = NOW()," if new_status in ("CLOSED", "CANCELLED") else ""
+            reopen_clear = "resolved_at = NULL, closed_at = NULL," if new_status in ("OPEN", "IN_PROGRESS") else ""
+            row = await conn.fetchrow(
+                f"UPDATE crm_cases SET status=$1, {resolved_set} {closed_set} {reopen_clear} "
+                f"updated_at=NOW() WHERE id=$2 RETURNING *",
+                new_status, existing["id"],
+            )
+            evt = "REOPENED" if prev in ("RESOLVED", "CLOSED", "CANCELLED") and new_status in ("OPEN", "IN_PROGRESS") else (
+                "CLOSED" if new_status in ("CLOSED", "CANCELLED") else "STATUS_CHANGE")
+            await _add_case_event(
+                conn, row["id"], evt, f"Status {prev} -> {new_status}" + (f": {note}" if note else ""),
+                actor, {"from": prev, "to": new_status},
+            )
+        return dict(row)
+
+    data = run_async(_q())
+    if not data:
+        return _err("Case not found", 404)
+    _run_case_workflow(data, data["status"], actor, note=note)
+    return jsonify(_serialize_row(data))
+
+
+def _case_escalate(cid):
+    body = request.get_json(force=True) or {}
+    actor = _acting_user_email()
+    to_desk = _normalize_desk(body.get("desk"))
+    note = body.get("note")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            existing = await _resolve_case_row(conn, cid)
+            if not existing:
+                return None
+            cur_order = _PRIORITY_ORDER.get(existing["priority"], 1)
+            new_priority = _PRIORITY_BY_ORDER.get(min(cur_order + 1, 4), "CRITICAL")
+            desk = to_desk or existing["desk"]
+            desk_email = _desk_email(desk)
+            # tighten SLA to the escalated priority
+            sla_hours = _sla_hours(new_priority, existing["severity"])
+            row = await conn.fetchrow(
+                """UPDATE crm_cases SET priority=$1, desk=$2, desk_email=$3,
+                   sla_due_at = NOW() + ($4 || ' hours')::interval,
+                   status = CASE WHEN status IN ('RESOLVED','CLOSED','CANCELLED') THEN status ELSE 'IN_PROGRESS' END,
+                   updated_at=NOW() WHERE id=$5 RETURNING *""",
+                new_priority, desk, desk_email, str(sla_hours), existing["id"],
+            )
+            await _add_case_event(
+                conn, row["id"], "ESCALATION",
+                f"Escalated to {new_priority} on {_desk_label(desk)}" + (f": {note}" if note else ""),
+                actor, {"priority": new_priority, "desk": desk},
+            )
+        return dict(row)
+
+    data = run_async(_q())
+    if not data:
+        return _err("Case not found", 404)
+    _run_case_workflow(data, "ESCALATED", actor, note=note)
+    return jsonify(_serialize_row(data))
+
+
+def _case_close(cid):
+    body = request.get_json(force=True) or {}
+    actor = _acting_user_email()
+    note = body.get("note") or body.get("resolution")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            existing = await _resolve_case_row(conn, cid)
+            if not existing:
+                return None
+            row = await conn.fetchrow(
+                """UPDATE crm_cases SET status='CLOSED', closed_at=NOW(),
+                   resolved_at = COALESCE(resolved_at, NOW()), updated_at=NOW()
+                   WHERE id=$1 RETURNING *""",
+                existing["id"],
+            )
+            await _add_case_event(conn, row["id"], "CLOSED",
+                                  "Case closed" + (f": {note}" if note else ""), actor, {})
+        return dict(row)
+
+    data = run_async(_q())
+    if not data:
+        return _err("Case not found", 404)
+    _run_case_workflow(data, "CLOSED", actor, note=note)
+    return jsonify(_serialize_row(data))
+
+
+# ── Desk + case/incident routes ────────────────────────────────────────────────
+@app.route("/api/desks", methods=["GET"])
+def api_desks():
+    return jsonify({"desks": [{"code": k, **v} for k, v in CASE_DESKS.items()]})
+
+
+@app.route("/api/desks/summary", methods=["GET"])
+def api_desks_summary():
+    async def _q():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch("SELECT desk, status, COUNT(*) AS n FROM crm_cases GROUP BY desk, status")
+            overdue = await conn.fetch(
+                "SELECT desk, COUNT(*) AS n FROM crm_cases "
+                "WHERE status NOT IN ('RESOLVED','CLOSED','CANCELLED') AND sla_due_at < NOW() GROUP BY desk"
+            )
+        return _rows_to_list(rows), _rows_to_list(overdue)
+
+    rows, overdue = run_async(_q())
+    summary = {
+        k: {"label": v["label"], "email": v["email"], "team": v["team"],
+            "total": 0, "open": 0, "in_progress": 0, "on_hold": 0,
+            "resolved": 0, "closed": 0, "cancelled": 0, "overdue": 0}
+        for k, v in CASE_DESKS.items()
+    }
+    for r in rows:
+        d = r.get("desk")
+        if d not in summary:
+            continue
+        summary[d]["total"] += r["n"]
+        key = str(r.get("status", "")).lower()
+        if key in summary[d]:
+            summary[d][key] += r["n"]
+    for r in overdue:
+        if r.get("desk") in summary:
+            summary[r["desk"]]["overdue"] = r["n"]
+    return jsonify({"desks": summary})
+
+
+@app.route("/api/cases/config", methods=["GET"])
+def api_cases_config():
+    """Read-only view of desk registry + case-management config knobs (no secrets)."""
+    return jsonify({
+        "desks": [{"code": k, **v} for k, v in CASE_DESKS.items()],
+        "config": {
+            "eventbus_topic": os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events"),
+            "email_notify": str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower()
+            in ("1", "true", "yes", "on"),
+            "teams_webhook_configured": bool((os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()),
+            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "graph_configured": bool((os.environ.get("AZURE_CLIENT_ID") or "").strip()),
+            "statuses": list(_CASE_STATUSES),
+            "priorities": list(_CASE_PRIORITIES),
+        },
+    })
+
+
+@app.route("/api/registries/koreid", methods=["GET"])
+def api_registry_koreid():
+    """Read-only KoreID registry lookup (KID-TXN / UETR / TRN)."""
+    return jsonify(_registry_koreid_lookup((request.args.get("q") or "").strip()))
+
+
+@app.route("/api/registries/skr", methods=["GET"])
+def api_registry_skr():
+    """Read-only SKR registry lookup (safe-keeping receipts)."""
+    return jsonify(_registry_skr_lookup((request.args.get("q") or "").strip()))
+
+
+@app.route("/api/cases", methods=["GET"])
+def api_cases_list():
+    return _cases_list()
+
+
+@app.route("/api/cases", methods=["POST"])
+def api_cases_create():
+    return _cases_create("CASE")
+
+
+@app.route("/api/incidents", methods=["GET"])
+def api_incidents_list():
+    return _cases_list("INCIDENT")
+
+
+@app.route("/api/incidents", methods=["POST"])
+def api_incidents_create():
+    return _cases_create("INCIDENT")
+
+
+@app.route("/api/cases/<cid>", methods=["GET"])
+@app.route("/api/incidents/<cid>", methods=["GET"])
+def api_case_get(cid):
+    return _case_get(cid)
+
+
+@app.route("/api/cases/<cid>", methods=["PATCH"])
+@app.route("/api/incidents/<cid>", methods=["PATCH"])
+def api_case_patch(cid):
+    return _case_patch(cid)
+
+
+@app.route("/api/cases/<cid>/comment", methods=["POST"])
+@app.route("/api/incidents/<cid>/comment", methods=["POST"])
+def api_case_comment(cid):
+    return _case_comment(cid)
+
+
+@app.route("/api/cases/<cid>/assign", methods=["POST"])
+@app.route("/api/incidents/<cid>/assign", methods=["POST"])
+def api_case_assign(cid):
+    return _case_assign(cid)
+
+
+@app.route("/api/cases/<cid>/status", methods=["POST"])
+@app.route("/api/incidents/<cid>/status", methods=["POST"])
+def api_case_status(cid):
+    return _case_status(cid)
+
+
+@app.route("/api/cases/<cid>/escalate", methods=["POST"])
+@app.route("/api/incidents/<cid>/escalate", methods=["POST"])
+def api_case_escalate(cid):
+    return _case_escalate(cid)
+
+
+@app.route("/api/cases/<cid>/close", methods=["POST"])
+@app.route("/api/incidents/<cid>/close", methods=["POST"])
+def api_case_close(cid):
+    return _case_close(cid)
+
+
 @app.route("/api/contacts/<contact_id>", methods=["GET"])
 def get_contact(contact_id):
     async def _q():
@@ -3367,6 +4143,57 @@ def list_instruments():
     return jsonify(run_async(_q()))
 
 
+def _crm_assert_identifiers_searchable(
+    instrument_id: str, isin: str, cusip: str, cins: str
+) -> Optional[str]:
+    """Fail-gate CRM instrument identifiers.
+
+    Validates ISIN/CUSIP/CINS format and — when the cross-service ledger is
+    configured — persists them as searchable. Returns a human-readable error
+    string (the caller turns it into a 400) or ``None`` on success. No silent
+    swallow: a searchability failure is returned as an error, not ignored.
+    """
+    import sys as _s
+    from pathlib import Path as _P
+
+    _repo = _P(__file__).resolve().parents[2]
+    if str(_repo) not in _s.path:
+        _s.path.insert(0, str(_repo))
+    from korenet_infrastructure.persistence.identifier_schema import (
+        isin_validation_error,
+        upsert_instrument_identifiers,
+        validate_cins_format,
+        validate_cusip_format,
+    )
+
+    errors: List[str] = []
+    if isin:
+        err = isin_validation_error(isin)
+        if err:
+            errors.append(f"ISIN: {err}")
+    if cusip and not validate_cusip_format(cusip):
+        errors.append(f"CUSIP '{cusip}' is not a valid 9-character CUSIP")
+    if cins and not validate_cins_format(cins):
+        errors.append(f"CINS '{cins}' is not a valid 9-character CINS")
+    if errors:
+        return "Identifier validation failed — " + "; ".join(errors)
+
+    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        return None
+    if not (isin or cusip or cins):
+        return None
+
+    try:
+        upsert_instrument_identifiers(
+            {"ncd_id": instrument_id, "isin": isin, "cusip": cusip, "cins": cins},
+            service_name="crm-portal",
+            strict=True,
+        )
+    except Exception as exc:  # noqa: BLE001 - surfaced as 400, never swallowed
+        return f"Searchable-identifier persistence failed: {exc}"
+    return None
+
+
 @app.route("/api/instruments", methods=["POST"])
 def create_instrument():
     body = request.get_json(force=True) or {}
@@ -3380,14 +4207,42 @@ def create_instrument():
     except ValueError as exc:
         return _err(str(exc))
 
+    isin = (body.get("isin") or "").strip().upper()
+    cusip = (body.get("cusip") or "").strip().upper()
+    cins = (body.get("cins") or "").strip().upper()
+
+    instrument_id = f"INS-{uuid.uuid4().hex[:8].upper()}"
+
+    # Fail-gate identifier validity + cross-service searchability before insert.
+    id_error = _crm_assert_identifiers_searchable(instrument_id, isin, cusip, cins)
+    if id_error:
+        return _err(id_error)
+
     async def _q():
-        instrument_id = f"INS-{uuid.uuid4().hex[:8].upper()}"
         async with _pool.acquire() as conn:
+            # Uniqueness gate: an ISIN/CUSIP/CINS may not collide with an
+            # existing, non-cancelled instrument.
+            for col, val in (("isin", isin), ("cusip", cusip), ("cins", cins)):
+                if not val:
+                    continue
+                dup = await conn.fetchval(
+                    f"SELECT 1 FROM crm_instruments "
+                    f"WHERE upper({col}) = $1 AND COALESCE(status,'') <> 'CANCELLED' "
+                    f"LIMIT 1",
+                    val,
+                )
+                if dup:
+                    return {
+                        "__id_conflict__": (
+                            f"{col.upper()} {val} is already registered to another "
+                            "instrument and cannot be reused"
+                        )
+                    }
             row = await conn.fetchrow(
                 """INSERT INTO crm_instruments
                    (instrument_id, name, instrument_type, issuer_entity_id, beneficiary_id,
-                    currency, face_value, maturity_date, isin, status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *""",
+                    currency, face_value, maturity_date, isin, cusip, cins, status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *""",
                 instrument_id,
                 name,
                 instrument_type,
@@ -3400,12 +4255,17 @@ def create_instrument():
                 body.get("currency", "ZAR"),
                 body.get("face_value"),
                 maturity_date,
-                body.get("isin"),
+                isin or None,
+                cusip or None,
+                cins or None,
                 body.get("status", "ACTIVE"),
             )
         return _serialize_row(row)
 
-    return jsonify(run_async(_q())), 201
+    result = run_async(_q())
+    if isinstance(result, dict) and result.get("__id_conflict__"):
+        return _err(result["__id_conflict__"])
+    return jsonify(result), 201
 
 
 @app.route("/api/instruments/<instrument_id>/cancel", methods=["POST"])
@@ -3978,6 +4838,15 @@ def update_payment(payment_id):
 @app.route("/api/pipelines/stages", methods=["GET"])
 def list_pipeline_stages():
     pipeline_name = request.args.get("pipeline", "DEFAULT")
+    api_data = _crm_korenet_get("/api/v1/crm/pipelines/stages")
+    if api_data.get("stages"):
+        stages = api_data.get("stages") or api_data.get("data") or []
+        if pipeline_name and pipeline_name != "DEFAULT":
+            stages = [
+                s for s in stages
+                if (s.get("pipeline_name") or "DEFAULT") == pipeline_name
+            ]
+        return jsonify({"stages": stages, "data": stages, "source": "korenet-api"})
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -3995,9 +4864,24 @@ def list_deals():
     stage_id = request.args.get("stage_id", "")
     status = request.args.get("status", "")
     owner = request.args.get("owner", "")
+    instrument_id = request.args.get("instrument_id", "") or request.args.get("ncd_id", "")
     page = max(1, int(request.args.get("page", 1)))
     _limit = request.args.get("limit") or request.args.get("page_size", "500")
     page_size = min(500, int(_limit))
+
+    qs = f"page={page}&page_size={page_size}"
+    if stage_id:
+        qs += f"&stage_id={stage_id}"
+    if status:
+        qs += f"&status={status}"
+    if owner:
+        qs += f"&owner={owner}"
+    if instrument_id:
+        qs += f"&instrument_id={instrument_id}"
+    api_data = _crm_korenet_get(f"/api/v1/crm/pipelines/deals?{qs}")
+    if api_data.get("deals") or api_data.get("data"):
+        return jsonify(api_data)
+
     offset = (page - 1) * page_size
 
     async def _q():
@@ -4085,7 +4969,9 @@ def create_deal():
             )
         return _serialize_row(row)
 
-    return jsonify(run_async(_q())), 201
+    result = run_async(_q())
+    _crm_push_pipeline_deal_to_api(result)
+    return jsonify(result), 201
 
 
 @app.route("/api/pipelines/deals/<deal_id>", methods=["PATCH"])
@@ -4123,6 +5009,7 @@ def update_deal(deal_id):
     result = run_async(_q())
     if not result:
         return _err("Deal not found", 404)
+    _crm_patch_pipeline_deal_to_api(deal_id, updates)
     return jsonify(result)
 
 
@@ -4242,9 +5129,24 @@ def list_essl():
     lifecycle_stage = request.args.get("lifecycle_stage", "")
     status = request.args.get("status", "")
     beneficiary_id = request.args.get("beneficiary_id", "")
+    instrument_id = request.args.get("instrument_id", "") or request.args.get("ncd_id", "")
     page = max(1, int(request.args.get("page", 1)))
     _limit = request.args.get("limit") or request.args.get("page_size", "50")
     page_size = min(200, int(_limit))
+
+    qs = f"page={page}&page_size={page_size}"
+    if lifecycle_stage:
+        qs += f"&lifecycle_stage={lifecycle_stage}"
+    if status:
+        qs += f"&status={status}"
+    if beneficiary_id:
+        qs += f"&beneficiary_id={beneficiary_id}"
+    if instrument_id:
+        qs += f"&instrument_id={instrument_id}"
+    api_data = _crm_korenet_get(f"/api/v1/crm/essl?{qs}")
+    if api_data.get("records") or api_data.get("data"):
+        return jsonify(api_data)
+
     offset = (page - 1) * page_size
 
     async def _q():
@@ -4342,7 +5244,9 @@ def create_essl():
         return _serialize_row(row)
 
     try:
-        return jsonify(run_async(_q())), 201
+        result = run_async(_q())
+        _crm_push_essl_to_api(result)
+        return jsonify(result), 201
     except ValueError as e:
         return _err(str(e), 404)
 
@@ -4373,6 +5277,7 @@ def update_essl(essl_id):
     result = run_async(_q())
     if not result:
         return _err("ESSL record not found", 404)
+    _crm_patch_essl_to_api(essl_id, updates)
     return jsonify(result)
 
 
@@ -16731,6 +17636,10 @@ _NCD_PORTAL_URL = os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080")
 _NCD_PORTAL_PUBLIC_URL = os.environ.get(
     "NCD_PORTAL_PUBLIC_URL", "http://ncd-portal:8080"
 )
+# Read-only identifier-registry sources (KoreID + SKR). Internal cluster DNS.
+# These are looked up read-only; CRM never issues/mints identifiers here.
+_KOREID_PORTAL_URL = os.environ.get("KOREID_PORTAL_URL", "http://koreid-deals")
+_SKR_ISSUANCE_URL = os.environ.get("SKR_ISSUANCE_URL", "http://skr-issuance")
 _NCD_SERVICE_KEY = _env_first(
     "KORENET_SERVICE_SECRET",
     "KORENET_SERVICE_KEY",
@@ -16923,6 +17832,78 @@ def _crm_korenet_post(path: str, payload: dict, timeout: int = 8) -> dict:
     return {}
 
 
+def _crm_korenet_patch(path: str, payload: dict, timeout: int = 8) -> dict:
+    try:
+        headers = {**_crm_korenet_auth_headers(), "Content-Type": "application/json"}
+        resp = requests.patch(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        if resp.ok:
+            return resp.json()
+        log.warning("korenet-api PATCH %s -> HTTP %d", path, resp.status_code)
+    except Exception as exc:
+        log.error("korenet-api PATCH %s error: %s", path, exc)
+    return {}
+
+
+def _crm_push_pipeline_deal_to_api(deal_row: dict) -> None:
+    if not deal_row:
+        return
+    payload = {
+        "id": str(deal_row.get("id", "")),
+        "deal_ref": deal_row.get("deal_ref"),
+        "title": deal_row.get("title"),
+        "stage_id": str(deal_row.get("stage_id", "")),
+        "contact_id": str(deal_row.get("contact_id") or "") or None,
+        "beneficiary_id": str(deal_row.get("beneficiary_id") or "") or None,
+        "value": float(deal_row.get("value") or 0),
+        "currency": deal_row.get("currency"),
+        "probability": deal_row.get("probability"),
+        "expected_close": deal_row.get("expected_close"),
+        "owner_m365_id": deal_row.get("owner_m365_id"),
+        "status": deal_row.get("status"),
+        "notes": deal_row.get("notes"),
+        "instrument_id": deal_row.get("instrument_id"),
+        "ncd_id": deal_row.get("ncd_id"),
+    }
+    _crm_korenet_post("/api/v1/crm/pipelines/deals", payload)
+
+
+def _crm_push_essl_to_api(essl_row: dict) -> None:
+    if not essl_row:
+        return
+    payload = {
+        "id": str(essl_row.get("id", "")),
+        "essl_ref": essl_row.get("essl_ref"),
+        "beneficiary_id": str(essl_row.get("beneficiary_id", "")),
+        "instrument_id": str(essl_row.get("instrument_id") or "") or None,
+        "ncd_id": essl_row.get("ncd_id"),
+        "corridor_id": str(essl_row.get("corridor_id") or "") or None,
+        "lifecycle_stage": essl_row.get("lifecycle_stage"),
+        "settlement_type": essl_row.get("settlement_type"),
+        "trade_date": essl_row.get("trade_date"),
+        "settlement_date": essl_row.get("settlement_date"),
+        "amount": float(essl_row.get("amount") or 0) if essl_row.get("amount") is not None else None,
+        "currency": essl_row.get("currency"),
+        "counterparty_bic": essl_row.get("counterparty_bic"),
+        "csd_reference": essl_row.get("csd_reference"),
+        "status": essl_row.get("status"),
+    }
+    _crm_korenet_post("/api/v1/crm/essl", payload)
+
+
+def _crm_patch_pipeline_deal_to_api(deal_id: str, updates: dict) -> None:
+    if not deal_id or not updates:
+        return
+    _crm_korenet_patch(f"/api/v1/crm/pipelines/deals/{deal_id}", updates)
+
+
+def _crm_patch_essl_to_api(essl_id: str, updates: dict) -> None:
+    if not essl_id or not updates:
+        return
+    _crm_korenet_patch(f"/api/v1/crm/essl/{essl_id}", updates)
+
+
 def _crm_ncd_headers() -> dict[str, str]:
     if not _NCD_SERVICE_KEY:
         return {}
@@ -16942,6 +17923,96 @@ def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
     except Exception:
         pass
     return {}
+
+
+# ── Read-only identifier registries (KoreID / SKR) ─────────────────────────────
+# These proxy READ-ONLY lookups to the platform's authoritative services. They
+# NEVER mint/issue identifiers and NEVER fabricate records: if the upstream
+# service is unreachable, the caller is told so and an empty result is returned.
+from urllib.parse import quote as _urlquote  # noqa: E402
+
+
+def _registry_probe_get(base: str, paths: list, params: Optional[dict], timeout: int = 6) -> dict:
+    """Try candidate read-only GET paths on an internal service.
+
+    Returns {connected: reachable-at-all, ok: 2xx-with-json, data, status}.
+    """
+    result = {"connected": False, "ok": False, "data": None, "status": None}
+    if not base:
+        return result
+    for path in paths:
+        try:
+            resp = requests.get(
+                f"{base}{path}", headers=_crm_ncd_headers(), params=params, timeout=timeout
+            )
+            result["connected"] = True
+            result["status"] = resp.status_code
+            if resp.ok:
+                try:
+                    result["data"] = resp.json()
+                except Exception:
+                    result["data"] = None
+                result["ok"] = True
+                return result
+        except Exception as exc:
+            log.info("registry probe %s%s unreachable: %s", base, path, exc)
+            continue
+    return result
+
+
+def _registry_koreid_lookup(q: str) -> dict:
+    out = {
+        "registry": "KoreID", "source": _KOREID_PORTAL_URL, "query": q,
+        "connected": False, "results": [], "note": "",
+    }
+    if not q:
+        out["note"] = "Enter a KoreID, UETR or TRN to look up."
+        return out
+    probe = _registry_probe_get(
+        _KOREID_PORTAL_URL,
+        ["/api/lookup", f"/api/lookup/{_urlquote(q)}"],
+        {"q": q, "id": q},
+    )
+    out["connected"] = probe["connected"]
+    data = probe["data"]
+    if isinstance(data, dict):
+        rec = data.get("result") or data.get("transaction") or data
+        if isinstance(rec, dict) and rec:
+            out["results"] = [rec]
+    elif isinstance(data, list):
+        out["results"] = [r for r in data if isinstance(r, dict)]
+    if not out["connected"]:
+        out["note"] = "KoreID service not reachable from CRM — no records shown (nothing fabricated)."
+    elif not out["results"]:
+        out["note"] = "No KoreID record found for that identifier."
+    return out
+
+
+def _registry_skr_lookup(q: str) -> dict:
+    out = {
+        "registry": "SKR", "source": _SKR_ISSUANCE_URL, "query": q,
+        "connected": False, "results": [], "note": "",
+    }
+    paths = ["/api/skr", "/api/receipts"]
+    if q:
+        paths.append(f"/api/skr/{_urlquote(q)}")
+    probe = _registry_probe_get(_SKR_ISSUANCE_URL, paths, ({"q": q} if q else None))
+    out["connected"] = probe["connected"]
+    data = probe["data"]
+    items: list = []
+    if isinstance(data, dict):
+        items = (
+            data.get("results") or data.get("receipts") or data.get("items")
+            or ([data] if data else [])
+        )
+    elif isinstance(data, list):
+        items = data
+    out["results"] = [r for r in items if isinstance(r, dict)]
+    if not out["connected"]:
+        out["note"] = "SKR issuance service not reachable from CRM — no records shown (nothing fabricated)."
+    elif not out["results"]:
+        out["note"] = "No SKR records returned." + ("" if q else " Provide a reference to narrow the search.")
+    return out
 
 
 def _crm_ncd_registry_fallback_path() -> str:
@@ -16975,6 +18046,25 @@ def _crm_fetch_ncd_instruments() -> list:
         except Exception as exc:  # noqa: BLE001
             log.warning("ncd-sync: fallback registry read failed: %s", exc)
     return []
+
+
+def _parse_numeric_field(value: Any, *, default: float = 0.0) -> float:
+    """Parse amount/coupon fields that may include percent signs or commas."""
+    if value is None:
+        return default
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value).strip().replace(",", "")
+    if not text:
+        return default
+    if text.endswith("%"):
+        text = text[:-1].strip()
+    elif "%" in text:
+        text = text.replace("%", "").strip()
+    try:
+        return float(text)
+    except ValueError:
+        return default
 
 
 async def _crm_upsert_ncd_instruments(items: list) -> tuple[int, list]:
@@ -17035,8 +18125,8 @@ async def _crm_upsert_ncd_instruments(items: list) -> tuple[int, list]:
                     name,
                     item.get("isin"),
                     item.get("currency"),
-                    float(item.get("amount") or item.get("face_value") or 0),
-                    float(item.get("coupon_rate") or 0),
+                    _parse_numeric_field(item.get("amount") or item.get("face_value"), default=0.0),
+                    _parse_numeric_field(item.get("coupon_rate"), default=0.0),
                     _md,
                     item.get("bank_name") or item.get("issuer"),
                     item.get("cusip"),
@@ -17058,6 +18148,37 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
     if not items:
         return {"ok": False, "error": "no NCD instruments available", "upserted": 0}
     upserted, errors = run_async(_crm_upsert_ncd_instruments(items), timeout=300.0)
+    _crm_korenet_post(
+        "/api/v1/crm/sync/ncd-instruments",
+        {
+            "source": "crm-portal",
+            "instrumentIds": [
+                str(i.get("ncd_id") or i.get("isin") or "")
+                for i in items
+                if i.get("ncd_id") or i.get("isin")
+            ],
+        },
+    )
+    essl_items = []
+    for item in items:
+        ben = item.get("crm_beneficiary_id") or item.get("beneficiary_id")
+        ncd_id = item.get("ncd_id") or item.get("isin")
+        if not ben or not ncd_id:
+            continue
+        essl_items.append(
+            {
+                "ncdId": str(ncd_id),
+                "instrumentId": str(ncd_id),
+                "beneficiaryId": str(ben),
+                "amount": item.get("amount") or item.get("face_value"),
+                "currency": item.get("currency"),
+            }
+        )
+    if essl_items:
+        _crm_korenet_post(
+            "/api/v1/crm/sync/essl-from-ncd-instruments",
+            {"instruments": essl_items},
+        )
     _crm_audit_log(
         "NCD_INSTRUMENTS_SYNCED",
         "crm-portal",

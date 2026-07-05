@@ -609,9 +609,9 @@ Euroclear: MISSING
 Clearstream: CLR-KORECONX-20260201
 OIN: MISSING
 SCBOPS is copied on our side. Add the requestor to cc before sending."
-KYA7A49F6703,NCD,KoreChain.io Ltd,Kore Collective Pty Ltd,CLR-KORECHAINIO-20260201,,,CLR-KORECHAINIO-20260201,,YES,bloomberg|euroclear|oin,Searchability escalation: KYA7A49F6703 NCD KoreChain.io Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument KYA7A49F6703.
+KYA7A49F6703,NCD,korechain.cloud Ltd,Kore Collective Pty Ltd,CLR-KORECHAINIO-20260201,,,CLR-KORECHAINIO-20260201,,YES,bloomberg|euroclear|oin,Searchability escalation: KYA7A49F6703 NCD korechain.cloud Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument KYA7A49F6703.
 Instrument type: NCD
-Issuer: KoreChain.io Ltd
+Issuer: korechain.cloud Ltd
 Holder: Kore Collective Pty Ltd
 Deposit reference: CLR-KORECHAINIO-20260201
 Bloomberg: MISSING

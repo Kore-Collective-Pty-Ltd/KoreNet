@@ -174,7 +174,7 @@ namespace KoreNet.API.Onboarding.Plugins
 
         public List<string> GetProvisioningTargets() => new()
         {
-            "{country}.korenation.cloud", "admin.{country}.korenation.cloud"
+            "{country}.korenet.cloud", "admin.{country}.korenet.cloud"
         };
 
         public List<string> GetDefaultCapabilities() => new()
@@ -201,7 +201,7 @@ namespace KoreNet.API.Onboarding.Plugins
             ["dashboard_type"] = "sovereign_comprehensive"
         };
 
-        public string GetDirectoryEndpoint() => "nation.korenation.cloud";
+        public string GetDirectoryEndpoint() => "nation.korenet.cloud";
     }
 
     public sealed class KingdomPlugin : IEntityTypePlugin
@@ -231,7 +231,7 @@ namespace KoreNet.API.Onboarding.Plugins
 
         public List<string> GetProvisioningTargets() => new()
         {
-            "{kingdom}.korenation.cloud", "admin.{kingdom}.korenation.cloud"
+            "{kingdom}.korenet.cloud", "admin.{kingdom}.korenet.cloud"
         };
 
         public List<string> GetDefaultCapabilities() => new()
@@ -263,7 +263,7 @@ namespace KoreNet.API.Onboarding.Plugins
             ["separate_royal_audit_stream"] = true
         };
 
-        public string GetDirectoryEndpoint() => "nation.korenation.cloud";
+        public string GetDirectoryEndpoint() => "nation.korenet.cloud";
     }
 
     public sealed class EntityPlugin : IEntityTypePlugin
@@ -291,7 +291,7 @@ namespace KoreNet.API.Onboarding.Plugins
 
         public List<string> GetProvisioningTargets() => new()
         {
-            "{entity}.kore.cloud", "admin.{entity}.kore.cloud"
+            "{entity}.korenet.cloud", "admin.{entity}.korenet.cloud"
         };
 
         public List<string> GetDefaultCapabilities() => new()
@@ -313,6 +313,6 @@ namespace KoreNet.API.Onboarding.Plugins
             ["dashboard_type"] = "entity_standard"
         };
 
-        public string GetDirectoryEndpoint() => "entities.kore.cloud/directory";
+        public string GetDirectoryEndpoint() => "entities.korenet.cloud/directory";
     }
 }

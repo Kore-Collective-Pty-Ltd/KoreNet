@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class APIMetricsV2R69Item:
@@ -19,7 +21,7 @@ class APIMetricsV2R69Item:
 
 class APIMetricsV2R69:
     def __init__(self) -> None:
-        self._items: Dict[str, APIMetricsV2R69Item] = {}
+        self._items = ScaffoldPersistedDict('api_metrics_v2_r69', APIMetricsV2R69Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIMetricsV2R69Item:
         item = APIMetricsV2R69Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APIMetricsV2R69Item)}})

@@ -1,0 +1,31 @@
+{
+  "canonical_sha256": "3713cafee738359645545aa14a141b906f7d1aba69ebed0cfac457818e3c6308",
+  "evidence": {
+    "addressRegistryRef": "contracts/address-registry-v1.json",
+    "contracts": [],
+    "correlationId": "sl-commit-prep-20260615",
+    "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\contracts-manifest-v1-d99b6ab557e0.json",
+    "lickSignatureHex": "42566bd83703ea9b06eda598c08a1723c94b6218982f32054f56ec07ebfad00b",
+    "note": "Populate after Phase B",
+    "policyVersion": "1.0.0",
+    "sovereignStack": {
+      "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+      "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure",
+      "modules": [
+        "KoreBridge",
+        "KoreVault",
+        "KoreOracle",
+        "KoreChain",
+        "PNR",
+        "Sentinel",
+        "ULL",
+        "KoreSwiftNet"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T00:57:56Z",
+    "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+  },
+  "lick_signature_hex": "57616545c6ce2e46b8b94b6c06298aff23aec4eb04da871d586b51e5b60c64b1"
+}

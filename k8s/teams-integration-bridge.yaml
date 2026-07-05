@@ -12,7 +12,7 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/name: teams-integration-bridge
-    korenet.cloud/component: comms-bridge
+    korenet.io/component: comms-bridge
 spec:
   ports:
     - name: http
