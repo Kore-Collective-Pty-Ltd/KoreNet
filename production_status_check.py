@@ -38,19 +38,68 @@ async def check_production_status():
     try:
         print("🆔 KOREID DISPLAY FORMAT SERVICE")
         print("-" * 40)
-        from symbolic.core.koreid_display_service import service
+        from symbolic.core.koreid_display_service import (
+            get_kore_id_display_service,
+            build_display_number,
+            verify_display_number,
+            KoreIdDisplayError,
+        )
 
+        service = await get_kore_id_display_service()
         koreid_status = await service.get_service_status()
         print(f"✅ Status: {koreid_status['status'].upper()}")
         print(f"✅ Version: {koreid_status['version']}")
-        print(f"✅ Total Generated: {koreid_status['total_generated']}")
-        print(f"✅ Total Validated: {koreid_status['total_validated']}")
-        print(
-            f"✅ Success Rate: {koreid_status['successful_validations']}/{koreid_status['total_validated']}"
-        )
         print(f"✅ Format Pattern: {koreid_status['display_format_pattern']}")
         print(f"✅ Type Codes: {len(koreid_status['supported_type_codes'])} supported")
         print(f"✅ IMMUTABLE: All KoreIDs use frozen dataclasses")
+
+        # Actually EXERCISE the structured display-number generator (parent+child
+        # network/chain lineage) and verify it round-trips + checksums. Fail-closed:
+        # koreid_service stays False unless this real functional probe passes.
+        probe = build_display_number(
+            current_id_type="a1",
+            parent_id_type="b2",
+            parent_treasury="3",
+            parent_network="1f4e5",
+            currency_iso_numeric=840,  # USD
+            current_network="03e80015",
+            current_treasury="4",
+            parent_monthly_seq=0x0348,
+            current_monthly_seq=0x0154,
+            nonce="abc",
+        )
+        if not verify_display_number(probe):
+            raise RuntimeError(f"structured KoreID failed self-verification: {probe}")
+        lineage = await service.parse_structured_display_id(probe)
+        if (
+            lineage["parent_network"] != "1f4e5"
+            or lineage["current_network"] != "03e80015"
+        ):
+            raise RuntimeError("parent/child network lineage did not round-trip")
+
+        # Fail-closed contract: tampering must be rejected, malformed input must raise.
+        if verify_display_number(probe[:-4] + "ffff"):
+            raise RuntimeError("tampered KoreID incorrectly verified as valid")
+        try:
+            build_display_number(
+                current_id_type="a1",
+                parent_id_type="b2",
+                parent_treasury="3",
+                parent_network="zzzzz",  # not hex -> must raise
+                currency_iso_numeric=840,
+                current_network="03e80015",
+                current_treasury="4",
+                parent_monthly_seq=1,
+                current_monthly_seq=1,
+            )
+        except KoreIdDisplayError:
+            pass
+        else:
+            raise RuntimeError("malformed KoreID input did not fail closed")
+
+        print(
+            f"✅ Structured probe: {probe} (verified, lineage round-trips, fail-closed)"
+        )
 
         status["koreid_service"] = True
         status["systems_operational"] += 1
