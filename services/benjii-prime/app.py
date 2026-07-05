@@ -24,10 +24,11 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 import benjii_prime as bp
+import benjii_prime_runtime as bpr
 import fabric_bind as fb
 import koreid
 import korechain as kc
@@ -1560,3 +1561,118 @@ def scenario_kill_switch(req: KillSwitchScenarioReq) -> Dict[str, Any]:
         "events_emitted": events_emitted,
         "note": "skip_approval=False — approval present, gate OPEN",
     }
+
+
+# ============================================================================
+# Benjii Prime RUNTIME LOOP — the final end-state control surface.
+# ----------------------------------------------------------------------------
+# Wires the policy-governed, event-driven runtime (services/shared/benjii_*.py)
+# over this same FastAPI so the deployable Benjii Prime control plane exposes:
+#   * the full command intake (Teams/Graph/command bridge),
+#   * the simulation suite,
+#   * the approval queue + break-glass control,
+#   * deployment-readiness / release / canary / rollback planning,
+#   * observability (health, metrics, audit).
+# The runtime uses Azure Service Bus when SERVICE_BUS_NAMESPACE_FQDN is set,
+# else an in-process event bus (dev/staging). All flows are fail-closed and
+# fully audited (NO_SILENT_FAILURES).
+# ============================================================================
+RUNTIME = bpr.build_runtime(health_provider=lambda: {"service": SERVICE, "version": VERSION})
+
+
+class CommandRequest(BaseModel):
+    command: str = Field(..., description="A CommandClass value, e.g. RUN_FULL_SIMULATION_SUITE")
+    params: Dict[str, Any] = Field(default_factory=dict)
+    correlationId: Optional[str] = None
+    requestedBy: Optional[str] = None
+
+
+@app.post("/api/v1/runtime/command")
+def runtime_command(req: CommandRequest) -> Dict[str, Any]:
+    """Single entry point for every inbound command (the command bridge).
+
+    Runs one command through the canonical flow: Normalize -> Brain -> Policy ->
+    Approval -> Break-Glass -> Execute -> Audit -> EventBus -> Notify -> Metrics.
+    """
+    payload: Dict[str, Any] = {"command": req.command, "params": req.params}
+    if req.correlationId:
+        payload["correlationId"] = req.correlationId
+    if req.requestedBy:
+        payload["requestedBy"] = req.requestedBy
+    return RUNTIME.handle_command(payload)
+
+
+@app.get("/api/v1/runtime/health")
+def runtime_health() -> Dict[str, Any]:
+    """Runtime readiness: environment, safe-mode, break-glass, audit integrity."""
+    return RUNTIME.health()
+
+
+@app.get("/api/v1/runtime/metrics")
+def runtime_metrics() -> Dict[str, Any]:
+    """Structured metrics snapshot (policy blocks, approvals pending, etc.)."""
+    return RUNTIME.loop.metrics_snapshot()
+
+
+@app.get("/metrics")
+def prometheus_metrics() -> Response:
+    """Prometheus text-exposition of the runtime metrics."""
+    snap = RUNTIME.loop.metrics_snapshot()
+    lines = []
+    for name, value in snap.items():
+        lines.append(f"# TYPE {name} gauge")
+        lines.append(f"{name} {value}")
+    return Response("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4")
+
+
+@app.get("/api/v1/runtime/policy/actions")
+def runtime_policy_actions() -> Dict[str, Any]:
+    """The known-action registry (everything else is default-denied)."""
+    return {
+        "environment": RUNTIME.policy.environment.value,
+        "safeMode": RUNTIME.policy.safe_mode,
+        "knownActions": RUNTIME.policy.known_actions(),
+    }
+
+
+@app.get("/api/v1/runtime/approvals")
+def runtime_approvals() -> Dict[str, Any]:
+    """Pending approval queue snapshot."""
+    RUNTIME.loop.sweep_expired_approvals()
+    return {"pending": [s.to_dict() for s in RUNTIME.approvals.pending()]}
+
+
+@app.get("/api/v1/runtime/breakglass")
+def runtime_breakglass() -> Dict[str, Any]:
+    """Current break-glass state (active/expiry/who/why)."""
+    return RUNTIME.break_glass.state().to_dict()
+
+
+@app.get("/api/v1/runtime/audit")
+def runtime_audit(correlationId: Optional[str] = None, limit: int = 200) -> Dict[str, Any]:
+    """Append-only audit trail (hash-chained, tamper-evident)."""
+    return {
+        "intact": RUNTIME.audit.validate(),
+        "count": len(RUNTIME.audit),
+        "records": RUNTIME.audit.records(correlation_id=correlationId, limit=limit),
+    }
+
+
+@app.post("/api/v1/runtime/simulation/{phase}")
+def runtime_simulation_phase(phase: str) -> Dict[str, Any]:
+    """Run a single simulation phase directly (EXTREME_LIMITS/REAL_WORLD_BEHAVIOR/FINANCIAL_CLOSE)."""
+    from benjii_runtime_domain import SimulationPhase
+
+    try:
+        p = SimulationPhase(phase.upper())
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"unknown simulation phase '{phase}'")
+    return RUNTIME.simulation.run_phase(p).to_dict()
+
+
+@app.post("/api/v1/runtime/release/readiness")
+def runtime_readiness(body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Produce a deployment-readiness report for the AKS package."""
+    packaging = (body or {}).get("packaging")
+    return RUNTIME.planner.validate_readiness(packaging).to_dict()
+
