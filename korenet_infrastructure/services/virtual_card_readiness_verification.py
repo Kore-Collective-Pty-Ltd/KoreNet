@@ -6,6 +6,7 @@ compliance-attested. Does NOT issue cards, move funds, collect biometrics/IDs,
 or guarantee merchant acceptance.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import json

@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: National Bank Of Kenya
+# Subdomain: national-bank-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: national-bank-kenya
+  name: "National Bank Of Kenya"
+  type: "Commercial Bank"
+  subdomain: national-bank-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        NBKEKENX
+  branch_code:       "000360"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://national-bank-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "na_c7a0c9c0a19ddd944abf59cd71e9650f"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://national-bank-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/national-bank-kenya-client.crt
+  client_key:         certificates/national-bank-kenya-client.key
+  client_bundle_pem:  certificates/national-bank-kenya-client.pem
+  client_bundle_pfx:  certificates/national-bank-kenya-client.pfx
+  client_fullchain:   certificates/national-bank-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "71:26:29:D9:17:B0:CD:75:09:F2:E9:2B:C8:8B:32:42:0A:5D:1B:E2:80:44:91:FB:8A:6B:C1:65:DE:D0:83:C9"
+  sha1_fingerprint:   "1E:D0:01:08:41:8F:1F:43:52:FF:1D:D8:10:8E:63:A8:42:05:CA:CF"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = National Bank Of Kenya, CN = national-bank-kenya.korenet.cloud, emailAddress = ops@national-bank-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: NATIONAL_BANK_KENYA_JWT_SECRET
+  bearer_token_env: NATIONAL_BANK_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

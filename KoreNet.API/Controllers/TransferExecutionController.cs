@@ -17,7 +17,11 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/transfers")]
-    [AllowAnonymous]
+    // HARDENED (go-live): money-moving endpoints (execute / post / credit /
+    // postToCustomerAndGL) now require authentication. Read-only tracking GETs
+    // are explicitly re-opened with [AllowAnonymous] below so customer status
+    // lookups keep working without exposing value-moving routes anonymously.
+    [Authorize]
     public class TransferExecutionController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
@@ -113,6 +117,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = ex.Message });
             }
         }
+        [AllowAnonymous]
         [HttpGet("status")]
         public async Task<IActionResult> GetTransferStatus([FromQuery] string? uetr, [FromQuery] string? koreId, [FromQuery] string? trn, CancellationToken ct)
         {
@@ -293,6 +298,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
+        [AllowAnonymous]
         [HttpGet("track")]
         public async Task<IActionResult> TrackTransfer([FromQuery] string? uetr, [FromQuery] string? trn, CancellationToken ct)
         {

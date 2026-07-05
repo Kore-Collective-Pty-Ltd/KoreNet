@@ -24,8 +24,8 @@ creditLines:
     accountId: SOV-CHASUS33-595097828
     currency: USD
     creditLineType: OVERDRAFT
-    creditLineAmount: 1000000000
-    overdraftLimit: 100000000
+    creditLineAmount: 25000000000
+    overdraftLimit: 25000000000
     pairingId: PAIR-CHASUS33
     vaultId: CHASUS33_CORRIDOR
     status: ACTIVE

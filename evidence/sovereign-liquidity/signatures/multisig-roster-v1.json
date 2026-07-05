@@ -1,1 +1,46 @@
-{"quorum":"2-of-3","roles":["Commander","Operator","Treasurer"],"signers":[]}
+{
+  "status": "SEALED",
+  "policyVersion": "1.0.0",
+  "quorum": "2-of-3",
+  "sameRoleDoubleSignProhibited": true,
+  "roles": [
+    "Commander",
+    "Operator",
+    "Treasurer"
+  ],
+  "roster": [
+    {
+      "role": "Commander",
+      "signerId": "bm2026",
+      "signerName": "Bryan Wayne Maiden",
+      "organisation": "KoreNation",
+      "keyCeremonyRef": "A8-commander"
+    },
+    {
+      "role": "Operator",
+      "signerId": "ml2026",
+      "signerName": "Millicent E Bozeman",
+      "organisation": "Kore Nation",
+      "keyCeremonyRef": "A8-operator"
+    },
+    {
+      "role": "Treasurer",
+      "signerId": "gv2026",
+      "signerName": "Guy R Vandal",
+      "organisation": "Kore Nation",
+      "keyCeremonyRef": "A8-treasurer"
+    }
+  ],
+  "phaseQuorumRef": "signatures/phase-quorum-v1.json",
+  "keyCeremonyRef": "signatures/key-ceremony-log-v1.json",
+  "signers": [
+    "bm2026",
+    "ml2026",
+    "gv2026"
+  ],
+  "quorumState": "SEALED",
+  "finalizedAt": "2026-06-15T01:15:10Z",
+  "correlationId": "sl-quorum-finalize-20260615",
+  "sealedAt": "2026-06-18T10:34:22Z",
+  "lickSignatureHex": "24d46291b69fb24671e384ff6d417b1f001b3c75ca7fb9804f2e63e08a14fc7c"
+}

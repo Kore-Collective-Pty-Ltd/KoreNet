@@ -1,0 +1,70 @@
+{
+  "canonical_sha256": "5dfac9cd257560bdd1adbc83e4295a4ea9db83cd92d094b5f0c17960c6bd8879",
+  "evidence": {
+    "alieApiBase": "https://alie.korenet.cloud/api/v1",
+    "alieModule": "Common.Fabric.ALIE",
+    "correlationId": "sl-prod-deploy-20260615-d9af5c4c",
+    "healthBody": {
+      "detail": "Not Found"
+    },
+    "healthDetail": "{\"detail\":\"Not Found\"}",
+    "healthOk": false,
+    "healthStatus": 404,
+    "healthUrl": "https://alie.korenet.cloud/api/v1/telemetry/health",
+    "note": "ALIE live registration skipped (--skip-alie-live)",
+    "objective": {
+      "constraints": {
+        "counterparty_limits": {
+          "max_single_counterparty_pct": 25
+        },
+        "jurisdiction": "ZA",
+        "liquidity_lockups": []
+      },
+      "currency": "USD",
+      "data_sources": {
+        "bridge_escrow": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+        "korechain_rpc": "https://rpc.korenet.cloud",
+        "koreoracle": "https://koreoracle.korenet.cloud",
+        "treasury_safe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      "entity": "KoreNet Sovereign Liquidity Pool",
+      "execution": {
+        "dry_run_default": true,
+        "max_trades_per_cycle": 20,
+        "mode": "sovereign_governed",
+        "slippage_tolerance_pct": 0.5
+      },
+      "monitoring": {
+        "predictive_enabled": true,
+        "rail_intelligence_enabled": true,
+        "sovereign_enabled": true,
+        "telemetry_enabled": true
+      },
+      "objective_id": "OBJ-SLQR-20260615",
+      "risk_policy": {
+        "concentration_cap_pct": 30.0,
+        "drawdown_halt_pct": 10.0,
+        "var_limit_pct": 5.0
+      },
+      "schema_version": "1.0.0",
+      "targets": {
+        "max_idle": 50000000.0,
+        "minimum_buffer": 5000000.0,
+        "optimal_range": {
+          "high": 25000000.0,
+          "low": 10000000.0
+        }
+      }
+    },
+    "objectiveId": "OBJ-SLQR-20260615",
+    "objectiveRegistered": false,
+    "objectiveValidatedLocally": true,
+    "phase": "phase4-alie",
+    "policyVersion": "1.0.0",
+    "runbookId": "sovereign-liquidity-production-deploy-v1",
+    "skippedLive": true,
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T03:08:02Z"
+  },
+  "lick_signature_hex": "0487645fb66039c713495716a2e02b8be624486f3fb3563fb1f19b8d32eb3199"
+}

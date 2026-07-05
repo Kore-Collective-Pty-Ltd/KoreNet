@@ -99,8 +99,8 @@ SIGNATORIES = [
 # Corporate NCD configurations
 CORPORATE_NCDS = [
     {
-        "company_name": "KoreChain.io",
-        "legal_name": "KoreChain.io Ltd",
+        "company_name": "korechain.cloud",
+        "legal_name": "korechain.cloud Ltd",
         "registration_number": "CORP-KY-KORECHAIN-001",
         "address": "PO Box 309, Ugland House, George Town, Grand Cayman, KY1-1104, Cayman Islands",
         "country_code": "KY",

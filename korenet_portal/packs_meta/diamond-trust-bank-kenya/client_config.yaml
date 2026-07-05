@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Diamond Trust Bank Kenya Limited
+# Subdomain: diamond-trust-bank-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: diamond-trust-bank-kenya
+  name: "Diamond Trust Bank Kenya Limited"
+  type: "Commercial Bank"
+  subdomain: diamond-trust-bank-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        DTKEKENA
+  branch_code:       "000160"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://diamond-trust-bank-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "di_11bc2b34d296739bf7ef28692ce473a0"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://diamond-trust-bank-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/diamond-trust-bank-kenya-client.crt
+  client_key:         certificates/diamond-trust-bank-kenya-client.key
+  client_bundle_pem:  certificates/diamond-trust-bank-kenya-client.pem
+  client_bundle_pfx:  certificates/diamond-trust-bank-kenya-client.pfx
+  client_fullchain:   certificates/diamond-trust-bank-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "DE:57:FA:72:39:92:E8:1B:10:7E:75:7A:68:93:ED:73:7E:16:D2:0E:57:9F:8D:F5:B3:D2:EA:BC:09:63:25:90"
+  sha1_fingerprint:   "BC:5A:C0:3E:67:45:E1:0D:ED:5F:59:28:B6:BD:DE:49:BB:A6:2B:50"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Diamond Trust Bank Kenya Limited, CN = diamond-trust-bank-kenya.korenet.cloud, emailAddress = ops@diamond-trust-bank-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: DIAMOND_TRUST_BANK_KENYA_JWT_SECRET
+  bearer_token_env: DIAMOND_TRUST_BANK_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

@@ -1,5 +1,6 @@
 """CanaryDeploymentR315 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class CanaryDeploymentR315:
     """Canary deployment and progressive rollout"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, CanaryDeploymentR315Item] = {}
+        self._items = ScaffoldPersistedDict('system_canary_deployment_r315', CanaryDeploymentR315Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

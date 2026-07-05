@@ -1,10 +1,13 @@
+using GBCC.TransactionFlow.Services;
+using KORS.GoLive.Module.Models;
+using KORS.GoLive.Module.Services;
 using KoreNet.Genesis;
 using KoreNet.Genesis.Models;
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
 using KoreNet.Sentinel.Enums;
 using KoreNet.Sentinel.Services;
-using GBCC.TransactionFlow.Services;
 using Microsoft.Extensions.Logging;
+using System.Linq;
 
 namespace KoreNet.API.Services;
 
@@ -21,6 +24,10 @@ public sealed class GovernanceStatusProvider : IGovernanceStatusProvider
     private readonly IGbccAuthorityService _gbccAuthorityService;
     private readonly IGbccPipelineOrchestrator _gbccPipelineOrchestrator;
     private readonly IGenesisAnchorRepository _genesisAnchorRepository;
+    private readonly ISystemValidationService? _korsValidation;
+    private readonly IPermanentMonitoringService? _korsMonitoring;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<GovernanceStatusProvider> _logger;
 
     public GovernanceStatusProvider(
@@ -28,12 +35,20 @@ public sealed class GovernanceStatusProvider : IGovernanceStatusProvider
         IGbccAuthorityService gbccAuthorityService,
         IGbccPipelineOrchestrator gbccPipelineOrchestrator,
         IGenesisAnchorRepository genesisAnchorRepository,
-        ILogger<GovernanceStatusProvider> logger)
+        IHttpClientFactory httpClientFactory,
+        IConfiguration configuration,
+        ILogger<GovernanceStatusProvider> logger,
+        ISystemValidationService? korsValidation = null,
+        IPermanentMonitoringService? korsMonitoring = null)
     {
         _sentinelModeService = sentinelModeService;
         _gbccAuthorityService = gbccAuthorityService;
         _gbccPipelineOrchestrator = gbccPipelineOrchestrator;
         _genesisAnchorRepository = genesisAnchorRepository;
+        _httpClientFactory = httpClientFactory;
+        _configuration = configuration;
+        _korsValidation = korsValidation;
+        _korsMonitoring = korsMonitoring;
         _logger = logger;
     }
 
@@ -143,24 +158,72 @@ public sealed class GovernanceStatusProvider : IGovernanceStatusProvider
     {
         _logger.LogInformation("GOVERNANCE_STATUS: Querying KORS state");
 
-        // KORS armed state is derived from whether the GoLive orchestrator's dependencies
-        // are all registered and the system validation service is operational.
-        // Since we're running inside the DI container and KORS services are registered,
-        // verify by checking that the Sentinel (which KORS depends on) is armed,
-        // and that the GBCC authority (which KORS monitors) is operational.
         var sentinelState = await GetSentinelStateAsync(ct);
-        var sentinelArmed = sentinelState.IsArmed;
+        var validationHealthy = false;
+        var monitoringActive = false;
+        var pnrHealthy = false;
+        string? validationDetail = null;
 
-        // KORS requires Sentinel to be armed as a prerequisite
-        var isArmed = sentinelArmed;
+        if (_korsValidation != null)
+        {
+            try
+            {
+                var validation = await _korsValidation.ValidateAllSystemsAsync(ct);
+                validationHealthy = validation.AllHealthy;
+                validationDetail = validation.HaltReason
+                    ?? $"ComponentsHealthy={validation.Components.Count(c => c.Value.IsHealthy)}/{validation.Components.Count}";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GOVERNANCE_STATUS: KORS system validation probe failed");
+                validationDetail = ex.Message;
+            }
+        }
+        else
+        {
+            validationDetail = "ISystemValidationService not registered";
+        }
 
-        // KORS is autonomous when Sentinel is autonomous AND KORS monitoring services are active
-        var isAutonomous = sentinelState.IsAutonomous;
+        if (_korsMonitoring != null)
+        {
+            try
+            {
+                var settlementLoop = await _korsMonitoring.GetLoopStateAsync(MonitorTypes.SETTLEMENT_ACTIVITY, ct);
+                monitoringActive = settlementLoop.IsActive;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GOVERNANCE_STATUS: KORS monitoring loop probe failed");
+            }
+        }
 
-        var detail = $"SentinelArmed={sentinelArmed}, " +
-                     $"SentinelAutonomous={sentinelState.IsAutonomous}, " +
-                     $"GoLiveOrchestratorRegistered=true, " +
-                     $"MonitoringServicesActive=true";
+        try
+        {
+            var pnrUrl = _configuration["Fleet:ControlPlanes:kors-pnr:Url"]
+                ?? _configuration["KoreOps:PnrHealthUrl"]
+                ?? "https://pnr.korenet.cloud/health";
+            var client = _httpClientFactory.CreateClient("FleetHealth");
+            using var response = await client.GetAsync(pnrUrl, ct);
+            pnrHealthy = response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "GOVERNANCE_STATUS: KoreOps PNR health probe failed");
+        }
+
+        var isArmed = sentinelState.IsArmed
+            && (_korsValidation == null || validationHealthy)
+            && pnrHealthy;
+
+        var isAutonomous = isArmed
+            && sentinelState.IsAutonomous
+            && monitoringActive;
+
+        var detail = $"SentinelArmed={sentinelState.IsArmed}, " +
+                     $"ValidationHealthy={validationHealthy}, " +
+                     $"PnrHealthy={pnrHealthy}, " +
+                     $"MonitoringActive={monitoringActive}, " +
+                     $"ValidationDetail={validationDetail}";
 
         _logger.LogInformation(
             "GOVERNANCE_STATUS: KORS — Armed={Armed}, Autonomous={Autonomous}",
@@ -222,7 +285,21 @@ public sealed class GovernanceStatusProvider : IGovernanceStatusProvider
     {
         _logger.LogInformation("GOVERNANCE_STATUS: Querying Genesis sealed state from IGenesisAnchorRepository");
 
-        var currentEpoch = await _genesisAnchorRepository.GetCurrentEpochAsync(ct);
+        GenesisAnchorRecord? currentEpoch;
+        try
+        {
+            currentEpoch = await _genesisAnchorRepository.GetCurrentEpochAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "GOVERNANCE_STATUS: Genesis repository probe failed");
+            return new GenesisSealedState(
+                IsSealed: false,
+                EpochId: null,
+                SealHash: null,
+                SealedAtUtc: null,
+                Detail: $"Genesis repository unavailable: {ex.Message}");
+        }
 
         if (currentEpoch == null)
         {

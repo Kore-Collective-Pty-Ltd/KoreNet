@@ -76,6 +76,8 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
+            - name: AUTH_BYPASS_PATHS
+              value: "/health,/health/ready,/api/apex/integration-status"
           resources:
             requests:
               memory: "128Mi"
@@ -132,37 +134,3 @@ spec:
       targetPort: 8080
       protocol: TCP
   type: ClusterIP
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: superadmin-dashboard
-  namespace: default
-  annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
-      more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
-      more_set_headers "X-XSS-Protection: 1; mode=block";
-spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - superadmin.korenet.cloud
-      secretName: wildcardcloudcert
-  rules:
-    - host: superadmin.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: superadmin-dashboard
-                port:
-                  number: 8080

@@ -37,7 +37,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       contents: read
       packages: write
@@ -116,7 +116,7 @@ jobs:
 
   deploy-infrastructure:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
     permissions:
       id-token: write
@@ -145,7 +145,7 @@ jobs:
 
   deploy-aks:
     needs: [build, deploy-infrastructure]
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
     permissions:
       id-token: write

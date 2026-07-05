@@ -200,6 +200,8 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Starting polling for UETR: {UETR}, MaxAttempts: {MaxAttempts}, Interval: {Interval}s", 
                 uetr, maxAttempts, intervalSeconds);
 
+            Exception? lastError = null;
+
             for (int attempt = 1; attempt <= maxAttempts; attempt++)
             {
                 try
@@ -233,8 +235,15 @@ namespace KoreNet.API.Services
                         await Task.Delay(TimeSpan.FromSeconds(intervalSeconds));
                     }
                 }
+                catch (InvalidOperationException)
+                {
+                    // FAIL-CLOSED: a hard configuration error (e.g. missing GPI API key) will not
+                    // resolve by retrying. Surface it immediately rather than polling to a silent timeout.
+                    throw;
+                }
                 catch (Exception ex)
                 {
+                    lastError = ex;
                     _logger.LogError(ex, "Error polling payment status for UETR: {UETR}, attempt {Attempt}", uetr, attempt);
                 }
             }
@@ -247,6 +256,15 @@ namespace KoreNet.API.Services
                 maxAttempts,
                 totalTime = maxAttempts * intervalSeconds
             });
+
+            // FAIL-CLOSED: if polling hit hard errors, surface the last one instead of silently
+            // swallowing it and returning a possibly-null final probe.
+            if (lastError != null)
+            {
+                throw new InvalidOperationException(
+                    $"SWIFT GPI polling for UETR {uetr} failed after {maxAttempts} attempts: {lastError.Message}",
+                    lastError);
+            }
 
             return await TrackPaymentAsync(uetr);
         }

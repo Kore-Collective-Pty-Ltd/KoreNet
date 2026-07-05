@@ -8,7 +8,7 @@
 
 CERTIFICATE DETAILS
 -------------------
-Issuer:             KoreChain.io Ltd
+Issuer:             korechain.cloud Ltd
 NCD Number:         NCD-KORECHAINIO-20260201192615-A92626E5
 ISIN:               KYA7A49F6703
 Holder:             Kore Collective Pty Ltd
@@ -20,7 +20,7 @@ Interest Rate:      0.00% per annum (Zero Coupon)
 
 ================================================================================
 
-KoreChain.io Ltd, a company duly incorporated and existing under the laws 
+korechain.cloud Ltd, a company duly incorporated and existing under the laws 
 of the Cayman Islands, with its registered office at PO Box 309, Ugland House, George Town, Grand Cayman, KY1-1104, Cayman Islands 
 (the "Issuer"), hereby issues and promises to pay to Kore Collective Pty Ltd or to the 
 Bearer of this Negotiable Certificate of Deposit (the "Certificate" or "NCD") 
@@ -86,7 +86,7 @@ jurisdiction of the courts of England and Wales.
 Any Call Notice or other notice to be given hereunder shall be effective upon 
 delivery to the Issuer at:
 
-    KoreChain.io Ltd
+    korechain.cloud Ltd
     PO Box 309, Ugland House, George Town, Grand Cayman, KY1-1104, Cayman Islands
     Treasury Operations - NCD Desk
     SWIFT: KORCKYKY
@@ -111,7 +111,7 @@ endorsement and delivery, subject to applicable law.
                               SIGNATURE PAGE
 ================================================================================
 
-Signed on behalf of KoreChain.io Ltd
+Signed on behalf of korechain.cloud Ltd
 
 _________________________              _________________________
 Name: BW Maiden                        Name: General Benjii

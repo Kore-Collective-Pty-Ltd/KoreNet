@@ -509,6 +509,14 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
+            if (!Guid.TryParse(vaultId, out var parsedId))
+                throw new KeyNotFoundException($"Callable vault '{vaultId}' was not found.");
+
+            var allVaults = await GetAllVaultsAsync();
+            var matchedVault = allVaults.FirstOrDefault(v => v.Id == parsedId);
+            if (matchedVault == null)
+                throw new KeyNotFoundException($"Callable vault '{vaultId}' was not found.");
+
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
                 Action = "GetCallableVault",
@@ -524,17 +532,34 @@ public class VaultManagementService : IVaultManagementService
 
             return new CallableVault
             {
-                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : Guid.NewGuid(),
-                Name = "Mock Callable Vault",
-                Owner = "mock@korenet.vip",
-                Balance = 1000000m,
+                Id = matchedVault.Id,
+                Name = matchedVault.Name,
+                Owner = matchedVault.Owner,
+                Balance = matchedVault.Balance,
                 Currency = "USD",
-                IsCallable = true,
-                CallableAmount = 1000000m,
+                IsCallable = matchedVault.IsRingfenced,
+                CallableAmount = matchedVault.IsRingfenced ? matchedVault.Balance : 0m,
                 CallableDate = DateTime.UtcNow.AddDays(1),
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = matchedVault.CreatedAt,
                 Status = "active"
             };
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Callable vault lookup failed for {VaultId}", vaultId);
+            await _auditLogService.LogActivityAsync(new ActivityLogEntry
+            {
+                Action = "GetCallableVault",
+                ResourceId = vaultId,
+                UserId = "system",
+                Success = false,
+                Type = "VaultOperation",
+                Description = ex.Message,
+                Component = "VaultManagementService",
+                ComplianceLevel = "FIPS_140_3",
+                IsImmutable = true
+            });
+            throw;
         }
         catch (Exception ex)
         {

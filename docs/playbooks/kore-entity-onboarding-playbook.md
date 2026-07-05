@@ -27,8 +27,8 @@ This playbook defines the end-to-end onboarding process for internal ecosystem e
 
 ### 2.1 Entry Points
 
-- **External Portal**: `entities.kore.cloud/apply`
-- **Internal Admin**: `admin.kore.cloud/entities/onboard`
+- **External Portal**: `entities.korenet.cloud/apply`
+- **Internal Admin**: `admin.korenet.cloud/entities/onboard`
 
 ### 2.2 Application Routes
 
@@ -190,9 +190,9 @@ Applications are routed to class-specific review queues:
 ### 6.1 Tenant Creation
 
 On validation approval:
-1. Create entity tenant: `{entity-slug}.kore.cloud`
-2. Create admin tenant: `admin.{entity-slug}.kore.cloud`
-3. Register in entity directory at `entities.kore.cloud`
+1. Create entity tenant: `{entity-slug}.korenet.cloud`
+2. Create admin tenant: `admin.{entity-slug}.korenet.cloud`
+3. Register in entity directory at `entities.korenet.cloud`
 4. Assign KoreID (ENT type) via centralized KoreIdService
 
 ### 6.2 Identity and Access Model

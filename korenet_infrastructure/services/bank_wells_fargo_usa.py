@@ -11,6 +11,7 @@ FDIC: 3511   OCC Charter: 1   LEI: PBLD0EJDB5FWOLXP3B76
 Authorized: BW Maiden Governor (SUPERADMIN)   Entity: Kore Collective Pty Ltd
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import secrets

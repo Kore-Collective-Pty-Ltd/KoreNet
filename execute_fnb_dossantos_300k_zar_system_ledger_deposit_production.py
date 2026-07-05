@@ -45,14 +45,27 @@ from requests.exceptions import RequestException
 REPO = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO))
 
-from generate_fnb_dossantos_300k_zar_ledger_deposit_pack import (  # noqa: E402
-    AMOUNT,
-    BEN,
-    SYS,
-    assert_uetr_v4,
-    make_ids,
-    write_pack,
-)
+# The dossantos 300k-deposit pack generator is only needed by this script's own
+# standalone deposit flow. Other modules (e.g. the payroll BankBridge) import
+# only ``api_post`` from here, so guard this import to keep the module importable
+# in images that do not bundle the pack generator (fail-closed at call site).
+try:
+    from generate_fnb_dossantos_300k_zar_ledger_deposit_pack import (  # noqa: E402
+        AMOUNT,
+        BEN,
+        SYS,
+        assert_uetr_v4,
+        make_ids,
+        write_pack,
+    )
+except ModuleNotFoundError:  # noqa: WPS440 - generator not present in all images
+    AMOUNT = None  # type: ignore[assignment]
+    BEN = None  # type: ignore[assignment]
+    SYS = None  # type: ignore[assignment]
+    assert_uetr_v4 = None  # type: ignore[assignment]
+    make_ids = None  # type: ignore[assignment]
+    write_pack = None  # type: ignore[assignment]
+
 
 from kore_lick_key_shim import fetch_lick_hmac_key_from_azure, get_azure_credential  # noqa: E402
 

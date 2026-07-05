@@ -140,8 +140,10 @@ namespace KoreNet.Recognition.Engines
                     Currency = request.Currency,
                     MappingStatus = "ACTIVE",
                     CreatedAt = DateTime.UtcNow,
-                    SyncStatus = "SYNCED",
-                    LastSyncAt = DateTime.UtcNow,
+                    // FAIL-CLOSED: the mapping is only held in-memory here; no confirmed external
+                    // ledger sync has occurred, so do not claim SYNCED.
+                    SyncStatus = "PENDING",
+                    LastSyncAt = null,
                     Metadata = request.Metadata ?? new Dictionary<string, string>()
                 };
 
@@ -241,8 +243,9 @@ namespace KoreNet.Recognition.Engines
                 if (!string.IsNullOrEmpty(request.MappingStatus))
                     existingMapping.MappingStatus = request.MappingStatus;
 
-                existingMapping.LastSyncAt = DateTime.UtcNow;
-                existingMapping.SyncStatus = "SYNCED";
+                // FAIL-CLOSED: an in-memory update is not a confirmed external ledger sync; mark the
+                // mapping as needing re-sync rather than claiming SYNCED.
+                existingMapping.SyncStatus = "PENDING";
 
                 if (request.Metadata != null)
                 {

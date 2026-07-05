@@ -19,7 +19,7 @@ metadata:
   name: qhs-global-routing
 spec:
   hosts:
-  - api.qhs.korenet.tech
+  - api.qhs.korenet.cloud
   http:
   - match:
     - headers:
@@ -27,7 +27,7 @@ spec:
           exact: us-east
     route:
     - destination:
-        host: qhs-api-us-east.korenet.tech
+        host: qhs-api-us-east.korenet.cloud
         port:
           number: 443
       weight: 100
@@ -37,18 +37,18 @@ spec:
           exact: eu-west
     route:
     - destination:
-        host: qhs-api-eu-west.korenet.tech
+        host: qhs-api-eu-west.korenet.cloud
         port:
           number: 443
       weight: 100
   - route:  # Default routing with health-based failover
     - destination:
-        host: qhs-api-us-east.korenet.tech
+        host: qhs-api-us-east.korenet.cloud
         port:
           number: 443
       weight: 70
     - destination:
-        host: qhs-api-eu-west.korenet.tech
+        host: qhs-api-eu-west.korenet.cloud
         port:
           number: 443
       weight: 30
@@ -324,7 +324,7 @@ rotate_certificates() {
         log "Certificate expires in $DAYS_UNTIL_EXPIRY days, initiating renewal"
         
         # Generate new certificate request
-        openssl req -new -key /tmp/qhs.key -out /tmp/qhs.csr -subj "/CN=api.qhs.korenet.tech"
+        openssl req -new -key /tmp/qhs.key -out /tmp/qhs.csr -subj "/CN=api.qhs.korenet.cloud"
         
         # Submit to CA (implementation depends on CA)
         # This is a placeholder - actual implementation varies by CA
@@ -375,12 +375,12 @@ metadata:
 data:
   yubihsm_pkcs11.conf: |
     # YubiHSM PKCS#11 Configuration
-    connector = yhsm://hsm.korenet.tech:12345
+    connector = yhsm://hsm.korenet.cloud:12345
     debug
     
   yubihsm2.conf: |
     # YubiHSM2 Configuration
-    connector = yhsm://hsm.korenet.tech:12345
+    connector = yhsm://hsm.korenet.cloud:12345
     
 ---
 # HSM integration deployment

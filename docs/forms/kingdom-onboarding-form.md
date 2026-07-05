@@ -275,13 +275,13 @@ I, the undersigned, on behalf of the Crown, declare that:
 ## SECTION M: SUBMISSION
 
 **Submission Method**:
-- [ ] Online Portal: https://nations.korenation.cloud/apply
+- [ ] Online Portal: https://nations.korenet.cloud/apply
 - [ ] API: POST /api/nation/apply/kingdom (mTLS + signed payload)
 - [ ] Hardcopy submission to KoreNation Operations
 
 **Tracking Token** (assigned on submission): ________________________________
 
-**Status URL**: https://nations.korenation.cloud/status/{tracking-token}
+**Status URL**: https://nations.korenet.cloud/status/{tracking-token}
 
 ---
 

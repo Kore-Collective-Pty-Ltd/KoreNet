@@ -1,5 +1,6 @@
 """APILoadTestOrchestrator - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class APILoadTestOrchestratorItem:
 class APILoadTestOrchestrator:
     """Orchestrates API load tests with configurable scenarios and reporting"""
     def __init__(self) -> None:
-        self._items: Dict[str, APILoadTestOrchestratorItem] = {}
+        self._items = ScaffoldPersistedDict('api_load_test_orchestrator_r207', APILoadTestOrchestratorItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> APILoadTestOrchestratorItem:

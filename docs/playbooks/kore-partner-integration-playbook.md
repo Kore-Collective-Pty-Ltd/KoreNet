@@ -516,7 +516,7 @@ Generated credentials contain:
 | Platform | Endpoint Pattern |
 |----------|-----------------|
 | KoreNet | `api.korenet.cloud/partner/{partnerId}` |
-| KoreNation | `api.korenation.cloud/partner/{partnerId}` |
+| KoreNation | `api.korenet.cloud/partner/{partnerId}` |
 
 Partners targeting both platforms receive both endpoint sets with independent routing rules.
 

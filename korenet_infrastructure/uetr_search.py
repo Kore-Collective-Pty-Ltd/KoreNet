@@ -494,3 +494,60 @@ async def validate_topology_sync(service_name: str) -> dict:
             "ledgerSync": ledger_sync,
         },
     }
+
+
+async def search_by_uetr_with_failover(uetr: str, source: str = "engines_router") -> UetrSearchResult:
+    """Multi-tier UETR search: PG -> UV service -> bank-api -> evidence failover."""
+    from korenet_infrastructure.persistence.uetr_uv_koreid_store import search_uetr_with_failover
+
+    row = await search_uetr_with_failover(uetr, source=source)
+    return UetrSearchResult(
+        success=row.success,
+        uetr=row.uetr,
+        kore_id=row.kore_id or None,
+        core_status=row.core_status or None,
+        kore_status=row.kore_status or None,
+        source=source,
+        additional_data={**row.additional, "failoverTier": row.tier, "uvState": row.uv_state},
+    )
+
+
+async def search_by_uv(uetr: str, source: str = "engines_router") -> dict:
+    """Resolve UV ladder state for a UETR with failover tiers."""
+    from korenet_infrastructure.persistence.uetr_uv_koreid_store import search_uv_by_uetr
+
+    result = await search_uv_by_uetr(uetr, source=source)
+    return result.to_dict()
+
+
+async def persist_uetr_uv_bundle(
+    *,
+    uetr: str,
+    kore_id: str,
+    service_name: str = "korenet-api",
+    uv_state: str = "SPENDABLE",
+    core_status: str = "SETTLED",
+    kore_status: str = "SYNCED",
+    correlation_id: str = "",
+    amount: Optional[float] = None,
+    currency: str = "ZAR",
+    beneficiary_name: str = "",
+    beneficiary_account: str = "",
+) -> dict:
+    """Persist UETR + UV + KoreID linkage with PG primary and evidence failover."""
+    from korenet_infrastructure.persistence.uetr_uv_koreid_store import persist_payment_bundle
+
+    result = await persist_payment_bundle(
+        uetr=uetr,
+        kore_id=kore_id,
+        service_name=service_name,
+        uv_state=uv_state,
+        core_status=core_status,
+        kore_status=kore_status,
+        correlation_id=correlation_id,
+        amount=amount,
+        currency=currency,
+        beneficiary_name=beneficiary_name,
+        beneficiary_account=beneficiary_account,
+    )
+    return result.to_dict()

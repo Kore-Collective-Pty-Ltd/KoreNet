@@ -44,30 +44,36 @@ builder.Services.AddSingleton<IVisibilityConnector, HttpVisibilityConnector>(sp 
     var logger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<HttpVisibilityConnector>>();
     return new HttpVisibilityConnector(httpClientFactory.CreateClient(nameof(HttpVisibilityConnector)), config, logger);
 });
-builder.Services.AddSingleton<IVisibilityConnector, NoOpVisibilityConnector>();
+var omniviewProduction = string.Equals(
+    Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+    "Production",
+    StringComparison.OrdinalIgnoreCase);
+if (!omniviewProduction)
+{
+    builder.Services.AddSingleton<IVisibilityConnector, NoOpVisibilityConnector>();
+}
 builder.Services.AddSingleton<IVisibilityConnectorRegistry, VisibilityConnectorRegistry>();
 builder.Services.AddSingleton<IVisibilityExecutionEngine, VisibilityExecutionEngine>();
 
 // Register KRPT Event Publisher based on configuration
-// Priority: ServiceBus > LogOnly > NoOp
+// Priority: ServiceBus > LogOnly > NoOp (dev only)
 var serviceBusConnection = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_CONNECTION")
-    ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusConnection");
+    ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusConnection")
+    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 var serviceBusEntity = Environment.GetEnvironmentVariable("KRPT_SERVICEBUS_ENTITY")
     ?? builder.Configuration.GetValue<string>("KRPT:ServiceBusEntity");
 
 if (!string.IsNullOrWhiteSpace(serviceBusConnection))
 {
-    // Service Bus connection configured - use real publisher
     builder.Services.AddSingleton<IKrptEventPublisher, ServiceBusKrptEventPublisher>();
 }
-else if (string.Equals(serviceBusEntity, "LOG_ONLY", StringComparison.OrdinalIgnoreCase))
+else if (string.Equals(serviceBusEntity, "LOG_ONLY", StringComparison.OrdinalIgnoreCase) || omniviewProduction)
 {
-    // LOG_ONLY mode - log triggers without sending to Service Bus
     builder.Services.AddSingleton<IKrptEventPublisher, LogOnlyKrptEventPublisher>();
 }
 else
 {
-    // No configuration - use no-op publisher (default for local dev)
     builder.Services.AddSingleton<IKrptEventPublisher, NoOpKrptEventPublisher>();
 }
 

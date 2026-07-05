@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "195474a2e04cf583ea7641041b14d3f4d3897ff96a186fb2fef2e8d0debe4d6d",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: EBILAEAD_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+    "source": "activated.hubToCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "EBILAEAD_CORRIDOR"
+  },
+  "lick_signature_hex": "7c71ec4a0ab5ce1e56c4e5a6ce9be5f14eac625926194f09f46311adbce2b34d"
+}

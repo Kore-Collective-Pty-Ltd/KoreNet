@@ -218,7 +218,7 @@ namespace MLG.AnomalyHunt.Module.Tests
 
             var result = await _detector.AnalyzeTransactionAsync(transaction);
 
-            Assert.False(result.MatchedConditions.Any(c => c.ConditionId == "SILENT_CREDIT_REJECT_C3"));
+            Assert.DoesNotContain(result.MatchedConditions, c => c.ConditionId == "SILENT_CREDIT_REJECT_C3");
         }
 
         [Fact]
@@ -422,7 +422,7 @@ namespace MLG.AnomalyHunt.Module.Tests
             var result = await _detector.AnalyzeTransactionAsync(transaction);
 
             Assert.False(result.IsAnomaly);
-            Assert.False(result.MatchedConditions.Any(c => c.ConditionId == "SILENT_CREDIT_REJECT_C2"));
+            Assert.DoesNotContain(result.MatchedConditions, c => c.ConditionId == "SILENT_CREDIT_REJECT_C2");
         }
 
         [Fact]
@@ -489,7 +489,7 @@ namespace MLG.AnomalyHunt.Module.Tests
 
             var result = await _detector.AnalyzeTransactionAsync(transaction);
 
-            Assert.False(result.MatchedConditions.Any(c => c.ConditionId == "SILENT_CREDIT_REJECT_C2"));
+            Assert.DoesNotContain(result.MatchedConditions, c => c.ConditionId == "SILENT_CREDIT_REJECT_C2");
         }
 
         public void Dispose()

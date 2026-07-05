@@ -23,20 +23,40 @@ public sealed class UnifiedApiRolloutPolicy
         };
 
         var path = candidates.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p));
-        _waves = path is null ? Array.Empty<UnifiedApiWave>() : Load(path);
+        if (path is null)
+        {
+            _waves = Array.Empty<UnifiedApiWave>();
+            FastApiUpstreamEnabled = configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", true);
+            return;
+        }
+
+        var document = LoadDocument(path);
+        _waves = document?.Waves ?? Array.Empty<UnifiedApiWave>();
+        FastApiUpstreamEnabled = document?.Gateway?.FastApiUpstreamEnabled
+            ?? configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", true);
     }
+
+    /// <summary>
+    /// When false, KoreNet.API serves all traffic natively; YARP FastAPI catch-all is disabled.
+    /// </summary>
+    public bool FastApiUpstreamEnabled { get; }
 
     public IReadOnlyList<UnifiedApiWave> Waves => _waves;
 
     public bool ShouldForwardToFastApi(string path, string method, JsonElement? body = null)
     {
-        if (string.IsNullOrWhiteSpace(path))
+        if (!FastApiUpstreamEnabled || string.IsNullOrWhiteSpace(path))
         {
             return false;
         }
 
         foreach (var wave in _waves.Where(w => w.Armed))
         {
+            if (IsDotnetPrimary(wave, path))
+            {
+                continue;
+            }
+
             foreach (var route in wave.FastapiPrimary)
             {
                 if (!PathMatches(route.Prefix, path))
@@ -62,6 +82,19 @@ public sealed class UnifiedApiRolloutPolicy
                     continue;
                 }
 
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsDotnetPrimary(UnifiedApiWave wave, string path)
+    {
+        foreach (var route in wave.DotnetPrimary)
+        {
+            if (PathMatches(route.Prefix, path))
+            {
                 return true;
             }
         }
@@ -112,7 +145,7 @@ public sealed class UnifiedApiRolloutPolicy
         return false;
     }
 
-    private static IReadOnlyList<UnifiedApiWave> Load(string path)
+    private static UnifiedApiRolloutDocument? LoadDocument(string path)
     {
         var yaml = File.ReadAllText(path);
         var deserializer = new DeserializerBuilder()
@@ -120,14 +153,22 @@ public sealed class UnifiedApiRolloutPolicy
             .IgnoreUnmatchedProperties()
             .Build();
 
-        var document = deserializer.Deserialize<UnifiedApiRolloutDocument>(yaml);
-        return document?.Waves ?? new List<UnifiedApiWave>();
+        return deserializer.Deserialize<UnifiedApiRolloutDocument>(yaml);
     }
 }
 
 public sealed class UnifiedApiRolloutDocument
 {
+    public UnifiedApiRolloutGateway Gateway { get; set; } = new();
     public List<UnifiedApiWave> Waves { get; set; } = new();
+}
+
+public sealed class UnifiedApiRolloutGateway
+{
+    public string DotnetHost { get; set; } = "KoreNet.API";
+    public bool FastApiUpstreamEnabled { get; set; } = true;
+    public string FastApiUpstreamEnv { get; set; } = "KORENET_FASTAPI_UPSTREAM";
+    public string YarpCatchall { get; set; } = "/api/{**catch-all}";
 }
 
 public sealed class UnifiedApiWave
@@ -137,6 +178,7 @@ public sealed class UnifiedApiWave
     public bool Armed { get; set; }
     public string Notes { get; set; } = string.Empty;
     public List<UnifiedApiRouteRule> FastapiPrimary { get; set; } = new();
+    public List<UnifiedApiRouteRule> DotnetPrimary { get; set; } = new();
     public List<UnifiedApiDotnetShadow> DotnetShadows { get; set; } = new();
 }
 

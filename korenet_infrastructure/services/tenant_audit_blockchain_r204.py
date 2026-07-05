@@ -1,5 +1,6 @@
 """TenantAuditBlockchain - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class TenantAuditBlockchainItem:
 class TenantAuditBlockchain:
     """Immutable audit trail using blockchain-style hash chains"""
     def __init__(self) -> None:
-        self._items: Dict[str, TenantAuditBlockchainItem] = {}
+        self._items = ScaffoldPersistedDict('tenant_audit_blockchain_r204', TenantAuditBlockchainItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> TenantAuditBlockchainItem:

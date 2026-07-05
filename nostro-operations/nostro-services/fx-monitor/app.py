@@ -7,6 +7,7 @@ Uses Azure ServiceBus for queue messaging
 
 import os
 import sys
+import time
 import json
 import logging
 from datetime import datetime
@@ -204,14 +205,14 @@ class FXMonitorService:
             f"Processed {processed} messages, released {self.released_count} transactions"
         )
 
-    def run(self):
+    def run(self) -> bool:
         """Main execution"""
         logger.info("Starting FX monitor service")
 
         client = self.connect_servicebus()
         if not client:
-            logger.warning("No ServiceBus client available, exiting")
-            sys.exit(0)  # Exit cleanly for development
+            logger.warning("No ServiceBus client available")
+            return True
 
         try:
             # Receive messages from ServiceBus queue
@@ -224,15 +225,26 @@ class FXMonitorService:
                 self.process_messages()
             else:
                 logger.info("No messages in queue")
+
+            return True
                 
         except Exception as e:
             logger.exception(f"FX monitoring failed: {e}")
-            sys.exit(1)
+            return False
         finally:
             if self.servicebus_client:
                 self.servicebus_client.close()
 
 
 if __name__ == "__main__":
-    service = FXMonitorService()
-    service.run()
+    run_once = os.getenv("RUN_ONCE", "").strip().lower() in ("1", "true", "yes")
+    interval_seconds = int(os.getenv("FX_MONITOR_INTERVAL_SECONDS", "300"))
+
+    while True:
+        service = FXMonitorService()
+        ok = service.run()
+        if run_once:
+            sys.exit(0 if ok else 1)
+
+        logger.info("Sleeping %s seconds before next FX monitor cycle", interval_seconds)
+        time.sleep(interval_seconds)

@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Bank Of Botswana
+# Subdomain: bank-botswana.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: bank-botswana
+  name: "Bank Of Botswana"
+  type: "Central Bank"
+  subdomain: bank-botswana.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        BBOTBWGA
+  branch_code:       "000001"
+  jurisdiction:      BOB
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: BWP
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://bank-botswana.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ba_a1f72c311f141bd17546e2103d297deb"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://bank-botswana.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/bank-botswana-client.crt
+  client_key:         certificates/bank-botswana-client.key
+  client_bundle_pem:  certificates/bank-botswana-client.pem
+  client_bundle_pfx:  certificates/bank-botswana-client.pfx
+  client_fullchain:   certificates/bank-botswana-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "DB:55:17:D8:C1:00:3C:6C:77:EF:0A:F6:4C:5B:CC:17:7A:55:FF:26:53:5F:0B:29:5E:4F:E0:A1:6C:58:10:BE"
+  sha1_fingerprint:   "57:8B:16:35:D4:22:DD:A0:5E:4E:CC:86:40:25:6F:18:9E:AF:AC:9D"
+  subject_dn:         "BW, ST = Gaborone, L = Gaborone, O = KoreNet Rails, OU = Bank Of Botswana, CN = bank-botswana.korenet.cloud, emailAddress = ops@bank-botswana.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: BANK_BOTSWANA_JWT_SECRET
+  bearer_token_env: BANK_BOTSWANA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: A
+  signatories_required: 4

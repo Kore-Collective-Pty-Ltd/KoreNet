@@ -4,6 +4,7 @@ Net offsetting payments between counterparties.
 """
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import logging
 import os

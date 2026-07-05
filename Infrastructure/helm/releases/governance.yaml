@@ -13,8 +13,7 @@ config:
 ingress:
   enabled: true
   className: nginx
-  annotations:
-    cert-manager.io/cluster-issuer: akv-issuer
+  annotations: null
   hosts:
   - host: governance.korenet.cloud
     paths:

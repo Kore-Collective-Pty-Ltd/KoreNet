@@ -241,5 +241,22 @@ data:
       "sovereign.block07.complete": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
       "sovereign.genesis.complete": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
       "sovereign.goLive.armed": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
-      "sovereign.goLive.sealed": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2"
+      "sovereign.goLive.sealed": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+      "royal-vault-events": "19:e29753a6966945ef85a8b9215aef0226@thread.tacv2",
+      "corporate-vault-events": "19:cbd4ba49d2f44c9f9be73e59078c6085@thread.tacv2",
+      "sovereign-vault-events": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+      "royal.treasury.settled": "19:e29753a6966945ef85a8b9215aef0226@thread.tacv2",
+      "institution-bpm-events": "19:d71d4e15578942218e9aa3a43acd90f7@thread.tacv2",
+      "institution.sarb.inbound": "19:64ffc7044df24c69944c9eb8941a0fd4@thread.tacv2",
+      "institution.sarb.outbound": "19:64ffc7044df24c69944c9eb8941a0fd4@thread.tacv2",
+      "global-infinity-mesh-events": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
+      "infinity-vortex-events": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
+      "global-mesh-events": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
+      "quantum-satellite-mesh-events": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
+      "grpc-events": "19:09345dd70d104c2bb221649c52cf5d39@thread.tacv2",
+      "korenet-infrastructure-events": "19:21db37a4d9e749bdb86f7e4dc5d1a8d0@thread.tacv2",
+      "ull-events": "19:21db37a4d9e749bdb86f7e4dc5d1a8d0@thread.tacv2",
+      "omega777-mesh-events": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
+      "quest-decision-log": "19:3264294989c140b380b9c15b49a2d9b0@thread.tacv2",
+      "sovereign.operation.executed": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2"
     }

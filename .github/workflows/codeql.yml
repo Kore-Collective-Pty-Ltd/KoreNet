@@ -13,26 +13,11 @@
 name: "CodeQL Advanced"
 
 on:
-  push:
-    branches: [ "main" ]
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.txt'
-      - 'docs/**'
-      - '.github/ISSUE_TEMPLATE/**'
-      - 'Infrastructure/helm/**/templates/**'
-      - 'infrastructure/helm/**/templates/**'
-  pull_request:
-    branches: [ "main" ]
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.txt'
-      - 'docs/**'
-      - '.github/ISSUE_TEMPLATE/**'
-      - 'Infrastructure/helm/**/templates/**'
-      - 'infrastructure/helm/**/templates/**'
-  schedule:
-    - cron: '20 23 * * 0'
+  # Auto-triggers disabled while the org-level GitHub Actions billing
+  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
+  # Re-enable by restoring the original triggers once the spending limit
+  # is increased. The workflow can still be invoked manually via the
+  # Actions tab while disabled.
   workflow_dispatch:
 jobs:
   analyze:
@@ -80,10 +65,11 @@ jobs:
 
   analyze-scheduled-full:
     # Weekly full-matrix pass — includes java-kotlin which is excluded from
-    # the PR/push matrix above. Only runs on the cron schedule.
-    if: github.event_name == 'schedule'
+    # the PR/push matrix above. Triggered by either the cron schedule (when
+    # re-enabled) or by manual `workflow_dispatch` from the Actions tab.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     name: Analyze (${{ matrix.language }}, weekly)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       security-events: write
       packages: read

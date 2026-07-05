@@ -145,7 +145,7 @@
       "subscriptionCount": 4,
       "subscriptions": ["approval-orchestrator", "freeze-control", "reconciliation-router", "control-plane"],
       "verifiedAt": "2026-05-10T00:00:00Z",
-      "note": "Provisioned and Active on korenet-bond-servicebus. servicebus_topic_details: subscriptionCount=4, status=Active."
+      "note": "Provisioned and Active on korenet-servicebus. servicebus_topic_details: subscriptionCount=4, status=Active."
     },
     "quest-decision-log": {
       "status": "CONFIRMED",

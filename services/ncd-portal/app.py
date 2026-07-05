@@ -99,7 +99,7 @@ if os.name == "nt":
     )
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
+register_auth(app, service_name="NCD Portal - ncd.korenet.cloud")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
@@ -109,6 +109,38 @@ try:
     _obs.init_app(app)
 except Exception:
     pass
+
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
+_apex_cp = register_apex_elite(app, "ncd")
+
+
+@app.errorhandler(Exception)
+def _handle_uncaught_error(exc):
+    """Surface uncaught errors as structured JSON — never a silent/opaque 500.
+
+    HTTP errors (404/400/etc.) keep their own status; everything else is logged
+    at error level and returned to the caller as {success: false, error: ...}
+    so failures (e.g. identifier persistence) are visible, not swallowed.
+    """
+    from werkzeug.exceptions import HTTPException
+
+    if isinstance(exc, HTTPException):
+        return exc
+    logging.error(
+        json.dumps(
+            {
+                "event": "unhandled_request_error",
+                "severity": "HIGH",
+                "path": getattr(request, "path", ""),
+                "method": getattr(request, "method", ""),
+                "error": str(exc),
+                "type": type(exc).__name__,
+            }
+        )
+    )
+    return jsonify({"success": False, "error": str(exc)}), 500
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -938,14 +970,17 @@ def generate_isin(country_code="FR"):
     if not cc.isalpha() or cc in {"SP", "XX", "ZZ"}:
         cc = "FR"
     candidate = f"{cc}0000000000"
-    for _attempt in range(50):
+    for _attempt in range(200):
         nsin = "".join([str(uuid.uuid4().int % 10) for _ in range(9)])
         base = cc + nsin
         check = _isin_check_digit(base)
         candidate = cc + nsin + str(check)
         if validate_isin_format(candidate) and _isin_is_unique(candidate):
             return candidate
-    return candidate
+    raise RuntimeError(
+        "Unable to generate a valid, unique ISIN after 200 attempts "
+        f"(country={cc}); refusing to return a non-searchable identifier"
+    )
 
 
 # SWIFT/BIC format: 4-alpha bank code + 2-alpha country + 2-alphanum location
@@ -2345,8 +2380,75 @@ os.makedirs(_PACKS_DIR, exist_ok=True)
 os.makedirs(os.path.join(_PACKS_DIR, "cis_uploads"), exist_ok=True)
 
 
+def _pg_registry_enabled() -> bool:
+    """True when the shared Postgres dashboard DB is the registry source of truth.
+
+    Enabled whenever ``KORENET_PG_CONNECTION_STRING`` is configured, unless
+    explicitly disabled with ``KORENET_NCD_PG_REGISTRY=0``. When enabled, every
+    NCD pod reads/writes the single shared Postgres DB instead of its per-pod
+    PVC ``ncd_registry.json``.
+    """
+    if os.environ.get("KORENET_NCD_PG_REGISTRY", "").strip() == "0":
+        return False
+    return bool(os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip())
+
+
 def _load_registry() -> list:
-    """Load registry from file; return empty list if absent or corrupt."""
+    """Load the instrument registry.
+
+    Postgres (shared dashboard DB) is authoritative when configured; otherwise
+    the legacy PVC file is used. On a Postgres read failure we RAISE rather than
+    return an empty list — an empty list would look like total data loss and, on
+    a subsequent ``_save_registry``, would prune every instrument.
+    """
+    if _pg_registry_enabled():
+        try:
+            from korenet_infrastructure.persistence import ncd_dashboard_store
+
+            docs = ncd_dashboard_store.load_registry()
+            # One-time safe cutover: if Postgres is empty but the legacy PVC
+            # file still holds instruments, seed PG from the file so enabling
+            # the shared DB can never present as data loss, regardless of
+            # whether the explicit migration was run first. Idempotent: once PG
+            # has rows this branch never fires again.
+            if not docs and os.path.exists(_REGISTRY_FILE):
+                try:
+                    with open(_REGISTRY_FILE, "r", encoding="utf-8") as _f:
+                        file_docs = json.load(_f)
+                    if isinstance(file_docs, list) and file_docs:
+                        ncd_dashboard_store.save_registry(file_docs)
+                        logging.info(
+                            json.dumps(
+                                {
+                                    "event": "registry_pg_autoseed",
+                                    "severity": "INFO",
+                                    "count": len(file_docs),
+                                }
+                            )
+                        )
+                        return file_docs
+                except Exception as seed_exc:  # seeding is best-effort
+                    logging.error(
+                        json.dumps(
+                            {
+                                "event": "registry_pg_autoseed_failed",
+                                "severity": "MEDIUM",
+                                "error": str(seed_exc),
+                            }
+                        )
+                    )
+            return docs
+        except Exception as exc:
+            logging.error(
+                json.dumps(
+                    {
+                        "event": "registry_load_failed_pg",
+                        "severity": "HIGH",
+                        "error": str(exc),
+                    }
+                )
+            )
+            raise RuntimeError(f"Registry load from Postgres failed: {exc}") from exc
     try:
         if os.path.exists(_REGISTRY_FILE):
             with open(_REGISTRY_FILE, "r", encoding="utf-8") as _f:
@@ -2367,31 +2469,76 @@ def _load_registry() -> list:
 
 
 def _persist_instrument_identifiers(instrument: dict) -> None:
-    """Best-effort sync of UETR/ISIN/CUSIP/CINS into korenet_persistence."""
+    """Sync UETR/ISIN/CUSIP/CINS into korenet_persistence (searchable ledger).
+
+    Fail-closed: when the PG connection string is configured, any failure to
+    persist is raised, never silently swallowed (AGENTS.md: "Do not silently
+    suppress errors"). The connect_timeout in psycopg2_connect bounds the wait
+    so this surfaces quickly instead of hanging the save.
+    """
     if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        # Identifier sync is a deliberately-gated feature; no connection string
+        # means it is not wired in this environment. This is config, not error.
         return
     try:
         from korenet_infrastructure.persistence.identifier_schema import (
             upsert_instrument_identifiers,
         )
 
-        upsert_instrument_identifiers(instrument)
+        result = upsert_instrument_identifiers(instrument)
     except Exception as _ex:
-        logging.warning(
+        logging.error(
             json.dumps(
                 {
-                    "event": "identifier_persist_skipped",
+                    "event": "identifier_persist_failed",
+                    "severity": "HIGH",
                     "ncd_id": instrument.get("ncd_id"),
                     "error": str(_ex),
                 }
             )
         )
+        raise RuntimeError(
+            f"Identifier persistence failed for {instrument.get('ncd_id')}: {_ex}"
+        ) from _ex
+    if isinstance(result, dict) and not result.get("persisted", True):
+        # The only non-error "not persisted" reason is an instrument with no
+        # identifiers to sync; anything else is surfaced.
+        reason = str(result.get("reason", ""))
+        if "no identifiers" not in reason.lower():
+            logging.error(
+                json.dumps(
+                    {
+                        "event": "identifier_persist_failed",
+                        "severity": "HIGH",
+                        "ncd_id": instrument.get("ncd_id"),
+                        "reason": reason,
+                    }
+                )
+            )
+            raise RuntimeError(
+                f"Identifier persistence not completed for "
+                f"{instrument.get('ncd_id')}: {reason}"
+            )
 
 
 def _save_registry(instruments: list) -> None:
     try:
-        with open(_REGISTRY_FILE, "w") as _f:
-            json.dump(instruments, _f, indent=2, default=str)
+        if _pg_registry_enabled():
+            # Postgres (shared dashboard DB) is authoritative. Persist there
+            # first so all pods see the write immediately, then keep a
+            # best-effort local file snapshot (never read as source of truth
+            # when PG is enabled) so a node can still inspect last-known state.
+            from korenet_infrastructure.persistence import ncd_dashboard_store
+
+            ncd_dashboard_store.save_registry(instruments)
+            try:
+                with open(_REGISTRY_FILE, "w") as _f:
+                    json.dump(instruments, _f, indent=2, default=str)
+            except Exception:  # snapshot only — failure here is non-fatal
+                pass
+        else:
+            with open(_REGISTRY_FILE, "w") as _f:
+                json.dump(instruments, _f, indent=2, default=str)
         for _inst in instruments:
             if isinstance(_inst, dict) and _inst.get("ncd_id"):
                 _persist_instrument_identifiers(_inst)
@@ -2646,19 +2793,52 @@ def _import_from_isin_registry_file() -> dict:
             apply_exchange_flags_fn=apply_exchange_flags,
         )
         repair_stats = repair_duplicate_ncd_ids(existing)
-        if merge_stats.get("added") or repair_stats.get("fixed"):
+        if merge_stats.get("added") or merge_stats.get("enriched") or repair_stats.get("fixed"):
             _save_registry(existing)
 
     return {
         "ok": True,
         "action": "merged",
         "added": merge_stats.get("added", 0),
+        "enriched": merge_stats.get("enriched", 0),
         "skipped_present": merge_stats.get("skipped_present", 0),
         "skipped_invalid": merge_stats.get("skipped_invalid", 0),
         "duplicate_ncd_ids_repaired": repair_stats.get("fixed", 0),
         "before": before,
         "total_in_registry": len(existing),
         "backup_total": backup_total,
+    }
+
+
+def _restore_signed_isins() -> dict:
+    """Restore ISINs superseded by sovereign refresh back to the signed identifier."""
+    from instrument_import import restore_signed_isins
+
+    isin_registry_path = os.path.join(
+        _REPO_DATA_ROOT, "registries", "isin_registry.json"
+    )
+    source_records: dict = {}
+    if os.path.exists(isin_registry_path):
+        with open(isin_registry_path, "r", encoding="utf-8") as _f:
+            isin_data = json.load(_f)
+        source_records = isin_data.get("isins", {}) or {}
+
+    with _registry_lock:
+        instruments = _load_registry()
+        before = len(instruments)
+        stats = restore_signed_isins(
+            instruments,
+            isin_records=source_records,
+            portal_base_url=_PORTAL_BASE_URL,
+        )
+        if stats.get("changed"):
+            _save_registry(instruments)
+
+    return {
+        "ok": True,
+        "action": "restored",
+        "before": before,
+        **stats,
     }
 
 
@@ -2693,6 +2873,13 @@ def _build_migration_orchestrator() -> PortalMigrationOrchestrator:
             order=20,
             description="Any pod: seed empty PVC registry from registries/isin_registry.json",
             run=_import_from_isin_registry_file,
+            requires_leader=False,
+        ),
+        MigrationStep(
+            step_id="restore_signed_isins",
+            order=25,
+            description="Revert auto-generated ISINs to the originally signed identifier",
+            run=_restore_signed_isins,
             requires_leader=False,
         ),
         MigrationStep(
@@ -7415,6 +7602,93 @@ def api_crm_summary():
             "reachable": bool(data),
         }
     )
+
+
+@app.route("/api/crm/pipelines/deals")
+def api_crm_pipeline_deals():
+    """Pipeline deals for an NCD instrument — live KoreNet API."""
+    from urllib.parse import quote
+
+    ncd_id = request.args.get("ncd_id", "") or request.args.get("instrument_id", "")
+    qs = request.query_string.decode("utf-8")
+    path = "/api/v1/crm/pipelines/deals"
+    if qs:
+        path = f"{path}?{qs}"
+    data = _korenet_api_get(path)
+    if not data.get("deals") and ncd_id:
+        data = _korenet_api_get(
+            f"/api/v1/crm/pipelines/deals?instrument_id={quote(ncd_id)}"
+        )
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "deals": data.get("deals", data.get("data", [])),
+            "total": data.get("total", 0),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/pipelines/stages")
+def api_crm_pipeline_stages():
+    """Pipeline stages from live KoreNet API."""
+    pipeline = request.args.get("pipeline", "DEFAULT")
+    data = _korenet_api_get(f"/api/v1/crm/pipelines/stages?pipeline={pipeline}")
+    return jsonify(
+        {
+            "pipeline": pipeline,
+            "stages": data.get("stages", data.get("data", [])),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/essl")
+def api_crm_essl():
+    """ESSL settlement records for CRM/NCD — live KoreNet API."""
+    from urllib.parse import quote
+
+    ncd_id = request.args.get("ncd_id", "") or request.args.get("instrument_id", "")
+    qs = request.query_string.decode("utf-8")
+    path = "/api/v1/crm/essl"
+    if qs:
+        path = f"{path}?{qs}"
+    data = _korenet_api_get(path)
+    if not data.get("records") and ncd_id:
+        data = _korenet_api_get(
+            f"/api/v1/crm/essl?instrument_id={quote(ncd_id)}"
+        )
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "records": data.get("records", data.get("data", [])),
+            "total": data.get("total", 0),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/essl/sync-from-instrument", methods=["POST"])
+def api_crm_essl_sync_from_instrument():
+    """Create ESSL lifecycle record for an NCD instrument via KoreNet API."""
+    body = request.get_json(force=True) or {}
+    ncd_id = body.get("ncd_id") or body.get("instrument_id")
+    beneficiary_id = body.get("beneficiary_id") or body.get("crm_beneficiary_id")
+    if not ncd_id or not beneficiary_id:
+        return jsonify({"error": "ncd_id and beneficiary_id required"}), 400
+    payload = {
+        "instruments": [
+            {
+                "ncdId": str(ncd_id),
+                "instrumentId": str(ncd_id),
+                "beneficiaryId": str(beneficiary_id),
+                "amount": body.get("amount"),
+                "currency": body.get("currency"),
+            }
+        ]
+    }
+    data = _korenet_api_post("/api/v1/crm/sync/essl-from-ncd-instruments", payload)
+    return jsonify({"success": True, **data, "source": "korenet-api"})
 
 
 # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•

@@ -1,0 +1,75 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korechain-besu
+    korenet.cloud/zero-trust: enabled
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
+    nginx.ingress.kubernetes.io/auth-snippet: |-
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  creationTimestamp: "2026-04-22T01:39:48Z"
+  generation: 9
+  labels:
+    app.kubernetes.io/component: evm-execution
+    app.kubernetes.io/instance: korenet-akskoreneet
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: korechain-besu
+    app.kubernetes.io/version: 25.5.0
+    helm.sh/chart: korechain-besu-7.7.7
+    korenet.io/chain: korechain
+    korenet.io/chain-id: "7777"
+  name: korechain-besu
+  namespace: korenet
+  resourceVersion: "833854679"
+  uid: 88b9793b-f138-4370-a3c9-8693eea9665f
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: rpc.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korechain-besu
+            port:
+              number: 8545
+        path: /
+        pathType: Prefix
+  - host: korechain-rpc.kore.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korechain-besu
+            port:
+              number: 8545
+        path: /
+        pathType: Prefix
+  - host: ws.rpc.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korechain-besu
+            port:
+              number: 8545
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - rpc.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135

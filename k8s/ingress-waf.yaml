@@ -33,7 +33,7 @@ spec:
   tls:
   - hosts:
     - api.korenet.local
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: api.korenet.local
     http:

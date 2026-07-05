@@ -1,5 +1,6 @@
 """OCREngineR336 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class OCREngineR336:
     """Optical character recognition for documents"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, OCREngineR336Item] = {}
+        self._items = ScaffoldPersistedDict('system_ocr_engine_r336', OCREngineR336Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

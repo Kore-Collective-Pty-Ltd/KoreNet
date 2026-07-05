@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Security
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
@@ -229,6 +229,55 @@ async def sovereign_stack_health() -> dict[str, Any]:
     from korenet_infrastructure.services.sovereign_stack_orchestrator import stack_health
 
     return stack_health()
+
+
+@bank_documentation_router.post("/payroll-audit-pack/generate", dependencies=_auth_deps())
+async def bank_doc_payroll_audit_pack(body: Dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+    from korenet_infrastructure.services.evidence_pack_service import execute_payroll_audit_pack
+
+    result = execute_payroll_audit_pack(
+        period=body.get("period"),
+        roster_source=str(body.get("rosterSource") or body.get("roster_source") or "merge"),
+        limit=int(body.get("limit") or 0),
+        output_dir=body.get("outputDir") or body.get("output_dir"),
+        skip_paypack=bool(body.get("skipPaypack") or body.get("skip_paypack")),
+        correlation_id=body.get("correlationId") or body.get("correlation_id"),
+    )
+    if not result.get("success"):
+        raise HTTPException(status_code=503, detail=result)
+    return result
+
+
+@bank_documentation_router.post("/deal-finality-pack/generate", dependencies=_auth_deps())
+async def bank_doc_deal_finality_pack(body: Dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+    from korenet_infrastructure.services.evidence_pack_service import execute_deal_finality_pack
+
+    result = execute_deal_finality_pack(
+        limit=int(body.get("limit") or 0),
+        output_dir=body.get("outputDir") or body.get("output_dir"),
+        since=body.get("since"),
+        until=body.get("until"),
+        skip_history=bool(body.get("skipHistory") or body.get("skip_history")),
+        skip_crm=bool(body.get("skipCrm") or body.get("skip_crm")),
+        correlation_id=body.get("correlationId") or body.get("correlation_id"),
+    )
+    if not result.get("success"):
+        raise HTTPException(status_code=503, detail=result)
+    return result
+
+
+@bank_documentation_router.post("/employment-contracts/generate", dependencies=_auth_deps())
+async def bank_doc_employment_contracts(body: Dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+    from korenet_infrastructure.services.evidence_pack_service import execute_employment_contracts
+
+    result = execute_employment_contracts(
+        execute=bool(body.get("execute", True)),
+        output_dir=body.get("outputDir") or body.get("output_dir"),
+        correlation_id=body.get("correlationId") or body.get("correlation_id"),
+    )
+    if not result.get("success"):
+        raise HTTPException(status_code=503, detail=result)
+    return result
 
 
 @bank_documentation_router.post("/orchestrate", dependencies=_auth_deps())

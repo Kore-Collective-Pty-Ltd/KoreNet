@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Citibank Uganda Limited
+# Subdomain: citibank-uganda.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: citibank-uganda
+  name: "Citibank Uganda Limited"
+  type: "Commercial Bank"
+  subdomain: citibank-uganda.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        CITIUGKA
+  branch_code:       "000080"
+  jurisdiction:      BOU
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: UGX
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://citibank-uganda.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ci_3786c383ddd197dbc0f7b6f638718483"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://citibank-uganda.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/citibank-uganda-client.crt
+  client_key:         certificates/citibank-uganda-client.key
+  client_bundle_pem:  certificates/citibank-uganda-client.pem
+  client_bundle_pfx:  certificates/citibank-uganda-client.pfx
+  client_fullchain:   certificates/citibank-uganda-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "B0:CA:17:F0:63:BD:DF:C8:E7:8B:93:90:0D:0F:56:78:1D:85:40:35:61:9E:A1:8A:F7:01:46:16:B5:8F:A4:7F"
+  sha1_fingerprint:   "64:93:B8:65:0A:C9:8C:F3:91:20:FF:85:15:C4:73:5C:2C:96:08:D3"
+  subject_dn:         "UG, ST = Kampala, L = Kampala, O = KoreNet Rails, OU = Citibank Uganda Limited, CN = citibank-uganda.korenet.cloud, emailAddress = ops@citibank-uganda.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: CITIBANK_UGANDA_JWT_SECRET
+  bearer_token_env: CITIBANK_UGANDA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

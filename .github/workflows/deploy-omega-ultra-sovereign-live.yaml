@@ -55,7 +55,7 @@ env:
 jobs:
   deploy-live:
     name: Omega Ultra Live Deploy
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: production
     steps:
       - name: Checkout

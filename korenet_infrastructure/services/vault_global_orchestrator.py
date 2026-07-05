@@ -13,6 +13,7 @@ Extends the concepts in vault_manager.py to the global/cloud API layer.
 """
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import hmac

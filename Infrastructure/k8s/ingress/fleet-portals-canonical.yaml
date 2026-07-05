@@ -30,7 +30,7 @@ spec:
         - superadmin.korenet.cloud
         - exchange.korenet.cloud
         - dex.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
     - host: portal.korenet.cloud
       http:

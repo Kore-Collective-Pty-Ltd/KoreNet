@@ -17,7 +17,7 @@ SECTION 1: SWIFT MT103 CONFIRMATION
 --------------------------------------------------------------------------------
 :20:KORE-TXN-133M-SARB-F75C9108
 :23B:CRED
-:32A:251005ZAR133000000.00
+:32A:260625ZAR133000000.00
 :50K:/63065703960
 SOUTH AFRICAN RESERVE BANK
 PRETORIA, SOUTH AFRICA
@@ -239,3 +239,4 @@ Verification QR Code: QR-72A2D2496DA64B0D
 ================================================================================
               END OF COMPREHENSIVE RELEASE DOCUMENTATION
 ================================================================================
+:86:/KORE/KORE-TXN-133M-SARB-F75C9108/VAL/260625/CHGS/OUR/RMT/KORE-TXN-133M-SARB-F75C9108

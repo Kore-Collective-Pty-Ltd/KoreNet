@@ -5,6 +5,13 @@ Covers:
   - api/ops-dashboard     OpsDashboardController  (real-time operational monitoring)
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -18,6 +25,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+
+_MODULE_DOMAIN = domain_from_module("ops_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -37,155 +58,122 @@ ops_dashboard_router = APIRouter(prefix="/api/ops-dashboard", tags=["Ops Dashboa
 
 @ops_dashboard_router.get("/health")
 async def ops_dashboard_health():
-    return _ok(service="OpsDashboard", state="LIVE")
+    return live_health("OpsDashboard", "ops-dashboard")
 
 
 @ops_dashboard_router.get("/readiness")
 async def ops_dashboard_readiness():
-    return {"ready": True, "service": "OpsDashboard"}
+    return live_readiness("OpsDashboard", "ops-dashboard")
 
 
 @ops_dashboard_router.get("/status")
 async def ops_dashboard_status():
-    return _ok(
-        service="OpsDashboard",
-        operationalState="LIVE",
-        alertsActive=0,
-        incidentsOpen=0,
-        slaBreaches=0,
-    )
+    return _live("OpsDashboard", "status")
 
 
 @ops_dashboard_router.get("/overview")
 async def ops_dashboard_overview():
-    return _ok(
-        service="OpsDashboard",
-        fleetHealthy=True,
-        transactionsProcessedToday=0,
-        settlementsCompletedToday=0,
-        corridorsActive=0,
-        banksOnline=0,
-    )
+    return _live("OpsDashboard", "overview")
 
 
 @ops_dashboard_router.get("/metrics")
 async def ops_dashboard_metrics():
-    return _ok(
-        service="OpsDashboard",
-        transactionThroughput=0,
-        settlementLatencyMs=0,
-        errorRate=0.0,
-        uptimePercent=100.0,
-    )
+    return _live("OpsDashboard", "metrics")
 
 
 @ops_dashboard_router.get("/fleet/status")
 async def ops_dashboard_fleet_status():
-    return _ok(service="OpsDashboard", podsRunning=0, podsHealthy=0, podsDegraded=0)
+    return _live("OpsDashboard", "fleet/status")
 
 
 @ops_dashboard_router.get("/transactions/live")
 async def ops_dashboard_transactions_live():
-    return _ok(service="OpsDashboard", transactions=[], count=0, live=True)
+    return _live("OpsDashboard", "transactions/live")
 
 
 @ops_dashboard_router.get("/transactions/queue")
 async def ops_dashboard_transactions_queue():
-    return _ok(service="OpsDashboard", queue=[], depth=0, oldestAgeSeconds=0)
+    return _live("OpsDashboard", "transactions/queue")
 
 
 @ops_dashboard_router.get("/alerts")
 async def ops_dashboard_alerts():
-    return _ok(service="OpsDashboard", alerts=[], total=0, criticalCount=0)
+    return _live("OpsDashboard", "alerts")
 
 
 @ops_dashboard_router.post("/alerts/{alert_id}/acknowledge")
 async def ops_dashboard_alert_acknowledge(alert_id: str, body: SovereignPayload):
-    return _ok(alertId=alert_id, acknowledged=True, service="OpsDashboard")
+    return _live_post("OpsDashboard", "alerts/{alert_id}/acknowledge", body=body, alert_id=alert_id)
 
 
 @ops_dashboard_router.post("/alerts/{alert_id}/resolve")
 async def ops_dashboard_alert_resolve(alert_id: str, body: SovereignPayload):
-    return _ok(alertId=alert_id, resolved=True, service="OpsDashboard")
+    return _live_post("OpsDashboard", "alerts/{alert_id}/resolve", body=body, alert_id=alert_id)
 
 
 @ops_dashboard_router.get("/sla/overview")
 async def ops_dashboard_sla_overview():
-    return _ok(
-        service="OpsDashboard",
-        slaTarget="99.9%",
-        slaActual="100.0%",
-        breachesActive=0,
-        pendingEscalations=0,
-    )
+    return _live("OpsDashboard", "sla/overview")
 
 
 @ops_dashboard_router.get("/corridors")
 async def ops_dashboard_corridors():
-    return _ok(service="OpsDashboard", corridors=[], totalActive=0)
+    return _live("OpsDashboard", "corridors")
 
 
 @ops_dashboard_router.get("/corridors/{corridor_id}")
 async def ops_dashboard_corridor(corridor_id: str):
-    return _ok(corridorId=corridor_id, state="ACTIVE", service="OpsDashboard")
+    return _live("OpsDashboard", "corridors/{corridor_id}", corridor_id=corridor_id)
 
 
 @ops_dashboard_router.get("/banks")
 async def ops_dashboard_banks():
-    return _ok(service="OpsDashboard", banks=[], totalConnected=0)
+    return _live("OpsDashboard", "banks")
 
 
 @ops_dashboard_router.get("/banks/{bank_code}")
 async def ops_dashboard_bank(bank_code: str):
-    return _ok(bankCode=bank_code.upper(), state="CONNECTED", service="OpsDashboard")
+    return _live("OpsDashboard", "banks/{bank_code}", bank_code=bank_code)
 
 
 @ops_dashboard_router.post("/incident/create")
 async def ops_dashboard_incident_create(body: SovereignPayload):
-    return _ok(
-        incidentId=f"INC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        created=True,
-        service="OpsDashboard",
-    )
+    return _live_post("OpsDashboard", "incident/create", body=body)
 
 
 @ops_dashboard_router.get("/incidents")
 async def ops_dashboard_incidents():
-    return _ok(service="OpsDashboard", incidents=[], total=0, openCount=0)
+    return _live("OpsDashboard", "incidents")
 
 
 @ops_dashboard_router.post("/incidents/{incident_id}/resolve")
 async def ops_dashboard_incident_resolve(incident_id: str, body: SovereignPayload):
-    return _ok(incidentId=incident_id, resolved=True, service="OpsDashboard")
+    return _live_post("OpsDashboard", "incidents/{incident_id}/resolve", body=body, incident_id=incident_id)
 
 
 @ops_dashboard_router.post("/lick/authenticate")
 async def ops_dashboard_lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="OpsDashboard")
+    return _live_post("OpsDashboard", "lick/authenticate", body=body)
 
 
 @ops_dashboard_router.post("/uv/visibility")
 async def ops_dashboard_uv_visibility(body: SovereignPayload):
-    return _ok(visible=True, uvVerified=True, service="OpsDashboard")
+    return _live_post("OpsDashboard", "uv/visibility", body=body)
 
 
 @ops_dashboard_router.post("/gfo/execute")
 async def ops_dashboard_gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="OpsDashboard")
+    return _live_post("OpsDashboard", "gfo/execute", body=body)
 
 
 @ops_dashboard_router.post("/cross-integration/sync")
 async def ops_dashboard_cross_integration_sync(body: SovereignPayload):
-    return _ok(
-        synced=True,
-        targets=["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault"],
-        service="OpsDashboard",
-    )
+    return _live_post("OpsDashboard", "cross-integration/sync", body=body)
 
 
 @ops_dashboard_router.post("/orchestrator/execute")
 async def ops_dashboard_orchestrator_execute(body: SovereignPayload):
-    return _ok(executed=True, workflow="complete", escrowContract=True, koreRouter=True, service="OpsDashboard")
+    return _live_post("OpsDashboard", "orchestrator/execute", body=body)
 
 
 # ---------------------------------------------------------------------------

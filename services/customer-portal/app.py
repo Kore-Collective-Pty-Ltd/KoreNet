@@ -73,6 +73,13 @@ try:
 except Exception:
     pass
 
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+    _apex_cp = register_apex_elite(app, "customer")
+except Exception:  # pragma: no cover
+    pass
+
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 CORS(
     app,
@@ -1620,3 +1627,4 @@ def add_security_headers(response):
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8080))
     app.run(host="0.0.0.0", port=port, debug=False)
+                                                                                                                                                                                                                                                                                       

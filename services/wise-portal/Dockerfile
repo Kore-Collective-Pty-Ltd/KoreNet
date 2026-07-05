@@ -6,6 +6,7 @@ COPY wise-portal/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY wise-portal/app.py .
+COPY wise-portal/korenet_auth.py .
 COPY shared /app/shared
 
 RUN useradd -m -u 1000 appuser

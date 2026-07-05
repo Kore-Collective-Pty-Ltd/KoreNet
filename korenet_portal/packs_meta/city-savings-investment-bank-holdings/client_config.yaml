@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: City Savings And Investment Bank Holdings Ltd.
+# Subdomain: city-savings-investment-bank-holdings.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: city-savings-investment-bank-holdings
+  name: "City Savings And Investment Bank Holdings Ltd."
+  type: "Commercial Bank"
+  subdomain: city-savings-investment-bank-holdings.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        CSIHNAN1
+  branch_code:       "000050"
+  jurisdiction:      BON
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: NAD
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://city-savings-investment-bank-holdings.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ci_2c504b68ec5bdb276da488dcacedeca9"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://city-savings-investment-bank-holdings.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/city-savings-investment-bank-holdings-client.crt
+  client_key:         certificates/city-savings-investment-bank-holdings-client.key
+  client_bundle_pem:  certificates/city-savings-investment-bank-holdings-client.pem
+  client_bundle_pfx:  certificates/city-savings-investment-bank-holdings-client.pfx
+  client_fullchain:   certificates/city-savings-investment-bank-holdings-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "4A:1B:8D:35:7E:A3:21:97:B3:0C:9F:60:01:7D:8A:9C:5E:27:B6:77:04:38:3F:F8:81:04:4C:2B:9B:65:42:B2"
+  sha1_fingerprint:   "C4:85:E0:B4:14:9B:E4:70:4D:44:05:43:3C:D1:5E:35:AE:C1:56:14"
+  subject_dn:         "NA, ST = Windhoek, L = Windhoek, O = KoreNet Rails, OU = City Savings And Investment Bank Holdings Ltd., CN = city-savings-investment-bank-holdings.korenet.cloud, emailAddress = ops@city-savings-investment-bank-holdings.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: CITY_SAVINGS_INVESTMENT_BANK_HOLDINGS_JWT_SECRET
+  bearer_token_env: CITY_SAVINGS_INVESTMENT_BANK_HOLDINGS_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

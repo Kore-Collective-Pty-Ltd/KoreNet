@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class PaymentSettlementWindowMgrR64Item:
@@ -19,7 +21,7 @@ class PaymentSettlementWindowMgrR64Item:
 
 class PaymentSettlementWindowMgrR64:
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentSettlementWindowMgrR64Item] = {}
+        self._items = ScaffoldPersistedDict('payment_settlement_window_mgr_r64', PaymentSettlementWindowMgrR64Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentSettlementWindowMgrR64Item:
         item = PaymentSettlementWindowMgrR64Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentSettlementWindowMgrR64Item)}})

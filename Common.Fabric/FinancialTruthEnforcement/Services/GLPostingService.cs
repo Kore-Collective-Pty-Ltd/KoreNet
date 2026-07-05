@@ -182,9 +182,15 @@ public class GLPostingService : IGLPostingService
     {
         await Task.Delay(10, ct);
 
-        var totalPostings = _postings.Count > 0 ? _postings.Count : 10_000_000;
+        // FAIL-CLOSED: report the REAL posting counts from the store. Never fabricate a
+        // 10,000,000 / 99.99% truth status when the store is empty.
+        var totalPostings = _postings.Count;
         var balancedPostings = _postings.Values.Count(p => p.IsBalanced);
-        if (balancedPostings == 0) balancedPostings = (int)(totalPostings * 0.9999);
+
+        if (totalPostings == 0)
+        {
+            _logger.LogWarning("GetPostingTruthStatus called with an empty posting store; returning zeroed truth status (no fabricated counts)");
+        }
 
         var glBalance = _accountBalances.Values.Sum();
         var subLedgerBalance = glBalance;
@@ -194,7 +200,7 @@ public class GLPostingService : IGLPostingService
             TotalPostings = totalPostings,
             BalancedPostings = balancedPostings,
             UnbalancedPostings = totalPostings - balancedPostings,
-            PostingAccuracy = totalPostings > 0 ? (decimal)balancedPostings / totalPostings * 100 : 100,
+            PostingAccuracy = totalPostings > 0 ? (decimal)balancedPostings / totalPostings * 100 : 0,
             GLSubLedgerReconciled = Math.Abs(glBalance - subLedgerBalance) < 0.01m,
             GLBalance = glBalance,
             SubLedgerBalance = subLedgerBalance,

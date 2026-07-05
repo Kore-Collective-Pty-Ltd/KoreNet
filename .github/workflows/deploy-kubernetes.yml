@@ -1,11 +1,13 @@
 name: Deploy to Kubernetes
 
 on:
-  workflow_run:
-    workflows: ["KoreNet Build, Push & Deploy"]
-    types:
-      - completed
-    branches: [ main ]
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  workflow_run:
+#    workflows: ["KoreNet Build, Push & Deploy"]
+#    types:
+#      - completed
+#    branches: [ main ]
   workflow_dispatch:
     inputs:
       image_tag:
@@ -31,7 +33,7 @@ env:
 jobs:
   deploy-kubernetes:
     if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     strategy:
       matrix:
         include:

@@ -1,0 +1,183 @@
+# KoreNet Autonomous Operator Access — runbook definition
+# Fail-closed. No payment execution. Requires PNR Armed + confirmation phrase.
+
+runbookId: rb-autonomous-operator-access-v1
+title: KoreNet Autonomous Operator Access Grant
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: rb-autonomous-operator-access-v1"
+
+description: >
+  Grants Autonomous Operator access for continuous monitoring, maintenance,
+  and stabilization of Trade Platform, CRM, NCD, and connected automations.
+  All actions logged via EventBus. Teams notifications for errors.
+  New software/integrations require YES/NO approval via Teams.
+
+accessScope:
+  runbookExecution:
+    create: true
+    modify: true
+    trigger: true
+    note: "All executions gated by Confirmation Gate Protocol and PNR Preflight"
+
+  orchestratorControl:
+    routing: true
+    recovery: true
+    retry: true
+    cancel: true
+    note: "Routing and recovery logic via orchestration-service"
+
+  eventBusAccess:
+    send: true
+    receive: true
+    topicRouting: true
+    topics:
+      - korenet-payment-errors
+      - korenet-settlement-errors
+      - korenet-compliance-errors
+      - korenet-infrastructure-errors
+      - korenet-vault-errors
+      - korenet-operator-events
+      - settlement-events
+      - compliance-events
+      - control-plane-events
+      - agent-fleet-events
+      - teams-events
+
+  patchDeployment:
+    enabled: true
+    method: "Azure DevOps pipeline (korenet-api-go-live-deploy)"
+    fallback: "Scripts/manual-rollout-korenet-api.sh"
+    note: "Blue-green deployment with health checks and rollback"
+
+  systemHealthVisibility:
+    errorChannels: true
+    healthProbes: true
+    fleetHeartbeats: true
+    settlementTotals: true
+    reconciliation: true
+    slaStatus: true
+
+  selfHealingWorkflows:
+    enabled: true
+    errorDetection: true
+    automatedRecovery: true
+    fixMonitoring: true
+    escalation: true
+
+governance:
+  logging:
+    allActionsLoggedViaEventBus: true
+    topic: korenet-operator-events
+    lickSigned: true
+
+  errorRouting:
+    payment: korenet-payment-errors
+    settlement: korenet-settlement-errors
+    compliance: korenet-compliance-errors
+    infra: korenet-infrastructure-errors
+    vault: korenet-vault-errors
+    operator: korenet-operator-events
+
+  teamsNotifications:
+    active: true
+    errorAlerts: true
+    selfHealingUpdates: true
+    approvalRequests: true
+
+  approvalControl:
+    requiredFor:
+      - new_software
+      - new_integrations
+      - upgrades_outside_scope
+    method: "Teams notification with YES/NO response"
+    approver: "Bryan"
+    note: "Full transparency and controlled expansion"
+
+monitoredSystems:
+  - name: Trade Platform
+    healthEndpoint: https://api.korenet.cloud/api/v1/health
+    domain: TRADE_PLATFORM
+
+  - name: CRM Portal
+    healthEndpoint: https://crm.korenet.cloud/health
+    domain: CRM
+
+  - name: NCD Portal
+    healthEndpoint: https://ncd.korenet.cloud/health
+    domain: NCD
+
+  - name: Settlement Engine
+    healthEndpoint: https://api.korenet.cloud/api/v1/settlement/health
+    domain: SETTLEMENT
+
+  - name: Orchestration Service
+    healthEndpoint: https://orchestrator.korenet.cloud/health
+    domain: ORCHESTRATOR
+
+  - name: Vault
+    healthEndpoint: https://korevault.korenet.cloud/health
+    domain: VAULT
+
+  - name: EventBus
+    healthEndpoint: https://eventbus.korenet.cloud/health
+    domain: EVENTBUS
+
+  - name: Sentinel
+    healthEndpoint: https://sentinel.korenet.cloud/health
+    domain: INFRASTRUCTURE
+
+selfHealingActions:
+  - errorPattern: ORCHESTRATION_FAILED
+    runbookId: rb-orchestration-auto-retry-v1
+    maxRetries: 3
+    backoffSeconds: 5.0
+
+  - errorPattern: SETTLEMENT_TIMEOUT
+    runbookId: rb-settlement-timeout-recovery-v1
+    maxRetries: 2
+    backoffSeconds: 10.0
+
+  - errorPattern: EVENTBUS_PUBLISH_FAILURE
+    runbookId: rb-eventbus-reconnect-v1
+    maxRetries: 5
+    backoffSeconds: 3.0
+
+  - errorPattern: HEALTH_PROBE_FAILED
+    runbookId: rb-service-restart-v1
+    maxRetries: 2
+    backoffSeconds: 15.0
+
+  - errorPattern: CRM_SYNC_ERROR
+    runbookId: rb-crm-resync-v1
+    maxRetries: 3
+    backoffSeconds: 5.0
+
+  - errorPattern: NCD_VALIDATION_FAILURE
+    runbookId: rb-ncd-revalidate-v1
+    maxRetries: 2
+    backoffSeconds: 5.0
+
+  - errorPattern: TRADE_EXECUTION_STALL
+    runbookId: rb-trade-unstall-v1
+    maxRetries: 3
+    backoffSeconds: 10.0
+
+  - errorPattern: VAULT_SYNC_DRIFT
+    runbookId: rb-vault-resync-v1
+    maxRetries: 2
+    backoffSeconds: 10.0
+
+environment:
+  KORENET_API_BASE: https://api.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  KIP_SKIP_LIVE_HANDSHAKE: "1"
+  auditTopic: korenet-operator-events
+
+constraints:
+  - "Never execute, approve, or reverse payments or settlements directly"
+  - "All mutations routed through Fabric proxy"
+  - "Runbook execution requires exact confirmation phrase"
+  - "PNR preflight must pass before any state change"
+  - "No secrets or PII in logs"
+  - "Fail closed on ambiguous health signals"

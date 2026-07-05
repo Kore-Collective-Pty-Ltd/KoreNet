@@ -18,7 +18,7 @@ Single perpetually-running orchestrator that integrates and unifies:
   13. ISIN/CUSIP/CINS Validation — ISO 6166 / ANNA registry compliance checks
 
 All cycles run in parallel asyncio tasks on a configurable cadence.
-Each cycle publishes events to korenet-bond-servicebus and logs LICK-signed
+Each cycle publishes events to korenet-servicebus and logs LICK-signed
 evidence records.
 
 Environment variables consumed:

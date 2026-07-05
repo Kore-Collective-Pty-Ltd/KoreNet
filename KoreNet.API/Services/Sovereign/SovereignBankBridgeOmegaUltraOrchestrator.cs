@@ -224,26 +224,56 @@ public sealed class SovereignBankBridgeOmegaUltraOrchestrator : ISovereignBankBr
                 await _auditTrail.LogAsync("OmniFinal.ENHANCE", new { koreId, uetr, swift, correlationId });
                 return (swift.Length >= 8, new { enhanced = true, swift }, 200);
             case "ORCHESTRATE":
+            {
                 var existing = await _settlementRepo.GetByPaymentIdAsync(koreId);
                 await _uvService.BroadcastOperationAsync("OMNIFINAL_ORCHESTRATE", new Dictionary<string, object>
                 {
                     ["koreId"] = koreId, ["uetr"] = uetr,
                 });
-                return (true, new { settlementPresent = existing != null, status = "OMNIFINAL_ORCHESTRATE_COMPLETE" }, 200);
+                // FAIL-CLOSED: an audit/broadcast is not settlement. Only mark complete when the
+                // settlement actually exists, is GL-posted, has a reference, and is SETTLED.
+                var orchestrateVerified = IsSettlementVerified(existing);
+                return (orchestrateVerified, new
+                {
+                    settlementPresent = existing != null,
+                    glPosted = existing?.GlPosted,
+                    settlementStatus = existing?.Status,
+                    status = orchestrateVerified ? "OMNIFINAL_ORCHESTRATE_COMPLETE" : "OMNIFINAL_ORCHESTRATE_UNVERIFIED",
+                }, orchestrateVerified ? 200 : 422);
+            }
             case "INTEGRATE":
+            {
                 await _uvService.BroadcastOperationAsync("OMNIFINAL_INTEGRATE", new Dictionary<string, object>
                 {
                     ["koreId"] = koreId, ["uetr"] = uetr, ["module"] = "BankBridge",
                 });
-                return (true, new { integrated = true }, 200);
+                // FAIL-CLOSED: require verified settlement/GL state before reporting integrated.
+                var integrateSettlement = await _settlementRepo.GetByPaymentIdAsync(koreId);
+                var integrateVerified = IsSettlementVerified(integrateSettlement);
+                return (integrateVerified, new
+                {
+                    integrated = integrateVerified,
+                    glPosted = integrateSettlement?.GlPosted,
+                    settlementStatus = integrateSettlement?.Status,
+                }, integrateVerified ? 200 : 422);
+            }
             case "CROSS_INTEGRATE":
+            {
                 await _auditTrail.LogAsync("OmniFinal.CROSS_INTEGRATE", new { koreId, uetr, swift, correlationId });
-                return (true, new { crossIntegrated = true }, 200);
+                // FAIL-CLOSED: require verified settlement/GL state before reporting cross-integrated.
+                var crossSettlement = await _settlementRepo.GetByPaymentIdAsync(koreId);
+                var crossVerified = IsSettlementVerified(crossSettlement);
+                return (crossVerified, new
+                {
+                    crossIntegrated = crossVerified,
+                    glPosted = crossSettlement?.GlPosted,
+                    settlementStatus = crossSettlement?.Status,
+                }, crossVerified ? 200 : 422);
+            }
             case "VALIDATE":
+            {
                 var settlement = await _settlementRepo.GetByPaymentIdAsync(koreId);
-                var valid = settlement != null && settlement.GlPosted
-                    && !string.IsNullOrWhiteSpace(settlement.SettlementReference)
-                    && string.Equals(settlement.Status, "SETTLED", StringComparison.OrdinalIgnoreCase);
+                var valid = IsSettlementVerified(settlement);
                 return (valid, new
                 {
                     settlementFound = settlement != null,
@@ -251,14 +281,34 @@ public sealed class SovereignBankBridgeOmegaUltraOrchestrator : ISovereignBankBr
                     settlementReference = settlement?.SettlementReference,
                     settlementStatus = settlement?.Status,
                 }, valid ? 200 : 422);
+            }
             case "MONITOR":
+            {
                 var broadcast = await _ullBroadcastService.BroadcastComplianceStatusAsync(koreId, ct);
                 var compliance = await _uvService.GetComplianceVisibilityAsync(ct);
-                return (true, new { broadcastId = broadcast?.BroadcastId.ToString(), complianceScore = compliance.OverallComplianceScore }, 200);
+                // FAIL-CLOSED: monitoring an unsettled payment is not completion; require verified state.
+                var monitorSettlement = await _settlementRepo.GetByPaymentIdAsync(koreId);
+                var monitorVerified = IsSettlementVerified(monitorSettlement);
+                return (monitorVerified, new
+                {
+                    broadcastId = broadcast?.BroadcastId.ToString(),
+                    complianceScore = compliance.OverallComplianceScore,
+                    glPosted = monitorSettlement?.GlPosted,
+                    settlementStatus = monitorSettlement?.Status,
+                }, monitorVerified ? 200 : 422);
+            }
             default:
                 return (false, new { error = "Unknown phase" }, 400);
         }
     }
+
+    // FAIL-CLOSED verification: a phase is only "complete" when the settlement is real, GL-posted,
+    // has a settlement reference, and is in SETTLED status.
+    private static bool IsSettlementVerified(Fabric.Data.Entities.SettlementTransactionEntity? settlement) =>
+        settlement != null
+        && settlement.GlPosted
+        && !string.IsNullOrWhiteSpace(settlement.SettlementReference)
+        && string.Equals(settlement.Status, "SETTLED", StringComparison.OrdinalIgnoreCase);
 
     private string ResolveInternalApiBase()
     {

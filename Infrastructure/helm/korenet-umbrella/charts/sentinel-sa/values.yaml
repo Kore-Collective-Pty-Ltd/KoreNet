@@ -29,6 +29,10 @@ env:
         key: UNIVERSAL_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
+  - name: KORENET_API_URL
+    value: http://korenet-api.korenet.svc:80
+  - name: KORENET_API_TIMEOUT_SECONDS
+    value: '5'
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

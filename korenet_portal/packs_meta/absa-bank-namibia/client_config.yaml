@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Absa Bank Namibia Limited
+# Subdomain: absa-bank-namibia.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: absa-bank-namibia
+  name: "Absa Bank Namibia Limited"
+  type: "Commercial Bank"
+  subdomain: absa-bank-namibia.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        ABSANAN1
+  branch_code:       "000020"
+  jurisdiction:      BON
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: NAD
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://absa-bank-namibia.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ab_feed321b3cd3acc7466fa458004a544d"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://absa-bank-namibia.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/absa-bank-namibia-client.crt
+  client_key:         certificates/absa-bank-namibia-client.key
+  client_bundle_pem:  certificates/absa-bank-namibia-client.pem
+  client_bundle_pfx:  certificates/absa-bank-namibia-client.pfx
+  client_fullchain:   certificates/absa-bank-namibia-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "AA:60:CA:73:27:ED:A4:33:0B:63:45:E8:BF:82:07:A4:00:58:01:00:3A:61:95:F3:27:9F:0B:60:9C:98:CC:EB"
+  sha1_fingerprint:   "6F:43:5D:58:D1:65:94:BF:3C:2B:92:B2:44:82:82:80:B3:1C:9E:54"
+  subject_dn:         "NA, ST = Windhoek, L = Windhoek, O = KoreNet Rails, OU = Absa Bank Namibia Limited, CN = absa-bank-namibia.korenet.cloud, emailAddress = ops@absa-bank-namibia.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: ABSA_BANK_NAMIBIA_JWT_SECRET
+  bearer_token_env: ABSA_BANK_NAMIBIA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

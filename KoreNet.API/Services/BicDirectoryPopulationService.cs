@@ -45,7 +45,11 @@ public class BicDirectoryPopulationService : IHostedService
         // ═══════════════════════════════════════════════════════════════
         var configSection = _configuration.GetSection("BicDirectoryPopulation");
         var enabled = configSection.GetValue<bool>("Enabled", false);
-        var dryRun = configSection.GetValue<bool>("DryRun", true);
+        var dryRun = configSection.GetValue<bool>("DryRun",
+            !string.Equals(
+                Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                "Production",
+                StringComparison.OrdinalIgnoreCase));
         var productionMode = configSection.GetValue<bool>("ProductionMode", false);
 
         if (!enabled)

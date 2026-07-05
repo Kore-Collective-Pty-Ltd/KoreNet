@@ -35,9 +35,9 @@ public class SniffSniffService : ISniffSniffService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("PRODUCTION: Processing trace request {RequestId}", request.RequestId);
-        await _auditTrail.LogAsync("SniffSniff.Process", new { request.RequestId, timestamp = DateTime.UtcNow });
-        return new ServiceResult(true, request.RequestId, "Processed successfully", DateTime.UtcNow);
+        _logger.LogInformation("PRODUCTION: Processing trace request {Operation}", request.Operation);
+        await _auditTrail.LogAsync("SniffSniff.Process", new { request.Operation, timestamp = DateTime.UtcNow });
+        return new ServiceResult(true, "Processed successfully", new Dictionary<string, object>());
     }
 
     public Task<HealthCheckResult> GetHealthAsync()

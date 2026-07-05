@@ -26,7 +26,7 @@ This playbook covers the end-to-end onboarding process for **Country** entities 
 ```mermaid
 graph TB
     subgraph External
-        A[nations.korenation.cloud] -->|Public Intake| B[Application Portal]
+        A[nations.korenet.cloud] -->|Public Intake| B[Application Portal]
         C[Applicant Nation] -->|Submit| A
     end
     subgraph KoreNation Control Plane
@@ -36,8 +36,8 @@ graph TB
         F --> G[Nation Tenant]
     end
     subgraph Nation Tenant
-        G --> H[nation.korenation.cloud/country]
-        G --> I[admin.country.korenation.cloud]
+        G --> H[nation.korenet.cloud/country]
+        G --> I[admin.country.korenet.cloud]
         G --> J[IAM / RBAC]
         G --> K[Modules & Capabilities]
     end
@@ -88,7 +88,7 @@ graph LR
 ```mermaid
 sequenceDiagram
     participant Applicant
-    participant Portal as nations.korenation.cloud
+    participant Portal as nations.korenet.cloud
     participant VE as Verification Engine
     participant Admin as Admin Console
     participant GovReviewer as GovOps Reviewer
@@ -131,7 +131,7 @@ graph TD
 ## 6. External Intake
 
 ### Application Portal
-- **URL**: `https://nations.korenation.cloud/apply`
+- **URL**: `https://nations.korenet.cloud/apply`
 - **Entity Selection**: Country
 - **Required Fields**:
   - Legal name, short name, jurisdiction, capital
@@ -176,13 +176,13 @@ The verification engine performs the following checks:
 On validation, the provisioning orchestrator creates:
 
 1. **Nation Tenant**
-   - Portal: `{nation}.korenation.cloud`
-   - Admin Portal: `admin.{nation}.korenation.cloud`
-   - Registry entry in `nation.korenation.cloud` directory
+   - Portal: `{nation}.korenet.cloud`
+   - Admin Portal: `admin.{nation}.korenet.cloud`
+   - Registry entry in `nation.korenet.cloud` directory
 
 2. **Onboarding Sites**
-   - Nation onboarding: `nation.korenation.cloud/{nation}/onboarding`
-   - User onboarding: `nation.korenation.cloud/{nation}/users/onboarding`
+   - Nation onboarding: `nation.korenet.cloud/{nation}/onboarding`
+   - User onboarding: `nation.korenet.cloud/{nation}/users/onboarding`
 
 ---
 

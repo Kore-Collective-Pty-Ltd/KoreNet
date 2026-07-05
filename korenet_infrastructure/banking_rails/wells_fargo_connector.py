@@ -152,9 +152,9 @@ class WellsFargoConnector(BankingRailConnector):
             )
             return True
         except Exception as exc:
-            logger.warning(
-                "Wells Fargo external auth unavailable (%s) — activating sovereign override", exc
-            )
+            from .sovereign_override_gate import require_live_oauth_or_raise
+
+            require_live_oauth_or_raise("Wells Fargo", exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
             self._connectivity_status = "SOVEREIGN_CONNECTED"

@@ -13,7 +13,7 @@ NCDS — Bank Batch (NEW):
   6. Citibank N.A.                 USD 2,600,000,000,000
 
 NCDS — Priority Batch (existing, included via copy):
-  Goldman Sachs 500B USD / KoreChain.io 500M / KoreConX 500M / Kore.ai 2.5B / KoreLynx 500M
+  Goldman Sachs 500B USD / korechain.cloud 500M / KoreConX 500M / Kore.ai 2.5B / KoreLynx 500M
 
 TREASURIES (T-Bills):
   1. Goldman Sachs T-Bill          USD  25,000,000,000   (Empresa Durese S.A.)
@@ -1676,11 +1676,11 @@ def build_all_bonds():
         "issuer_swift": "ABORJJXX",
         "issuer_jurisdiction": "South Africa",
         "issuer_address": "70 Kruger St, President Park AH, Midrand, 1685, South Africa",
-        "beneficiary": "KoreChain.io Ltd / KoreConX Inc.",
+        "beneficiary": "korechain.cloud Ltd / KoreConX Inc.",
         "beneficiary_reg": "KoreChain — Cayman Islands | KoreConX — United States",
         "beneficiary_jurisdiction": "Cayman Islands / United States",
         "beneficiary_address": "George Town, Cayman Islands / New York, NY, USA",
-        "purpose": "Acquisition Bond — KoreChain.io x KoreConX Strategic Partnership",
+        "purpose": "Acquisition Bond — korechain.cloud x KoreConX Strategic Partnership",
     }
     acq.update(_bond_ids("KCHKCONX225K"))
     instruments.append(

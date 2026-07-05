@@ -20,7 +20,7 @@ public sealed class KoreAuditGrpcService : KoreAuditServiceBase
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public override async Task<AuditResponse> Audit(AuditRequest request, ServerCallContext context)
+    public override async Task<AuditResponse> Audit(Protos.AuditRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
@@ -91,7 +91,7 @@ public sealed class KoreAuditGrpcService : KoreAuditServiceBase
         try
         {
             var result = await _service.VerifySignatureAsync(request.AuditId, request.Signature);
-            return new VerifySignatureResponse { IsValid = result };
+            return new VerifySignatureResponse { Valid = result };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)

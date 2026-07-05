@@ -44814,7 +44814,7 @@
     {
       "file": "ACQUISITION_BOND_README.md",
       "keyword": "production",
-      "snippet": "onex $225M Joint Acquisition Surety Bond  ## Overview  This is a comprehensive, production-grade surety bond system for the joint acquisition of KoreChain.io and KoreCone"
+      "snippet": "onex $225M Joint Acquisition Surety Bond  ## Overview  This is a comprehensive, production-grade surety bond system for the joint acquisition of korechain.cloud and KoreCone"
     },
     {
       "file": "ACQUISITION_BOND_README.md",
@@ -53339,7 +53339,7 @@
     {
       "file": "Infrastructure/qhs-production/README.md",
       "keyword": "production",
-      "snippet": "rm@korenet.tech  ### \ud83d\udcc4 License & Usage  This deployment package is designed for production use with the KoreNet Quantum Financial System. Ensure all regulatory approvals "
+      "snippet": "rm@korenet.cloud  ### \ud83d\udcc4 License & Usage  This deployment package is designed for production use with the KoreNet Quantum Financial System. Ensure all regulatory approvals "
     },
     {
       "file": "Infrastructure/qhs-production/README.md",
