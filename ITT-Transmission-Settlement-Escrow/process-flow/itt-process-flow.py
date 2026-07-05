@@ -3,8 +3,8 @@
 ITT Transmission & Settlement Process Flow
 KoreNet Integration for Post-BlockSync to Settlement
 
-This module implements the complete ITT (International Trade Transmission) 
-process flow from post-blocksync through transmission to settlement and 
+This module implements the complete ITT (International Trade Transmission)
+process flow from post-blocksync through transmission to settlement and
 smart contract release.
 """
 
@@ -123,6 +123,13 @@ class ITTProcessFlow:
         self.escrow_contract_address = config.get("escrow_contract_address")
         self.oracle_address = config.get("oracle_address")
         self.admin_address = config.get("admin_address")
+        # Real integrations are INJECTED (never simulated). When absent, the
+        # settlement/escrow steps fail closed rather than fabricating success.
+        #   transport(packet)          -> real BankBridge/SWIFT send
+        #   escrow_oracle(kore_id, ref)-> real smart-contract escrow release
+        # Each returns a truthy result or a dict {'delivered'|'released': bool, ...}.
+        self.transport = config.get("transport")
+        self.escrow_oracle = config.get("escrow_oracle")
 
     def generate_kore_id(self) -> str:
         """Generate a unique Kore transaction ID"""
@@ -200,7 +207,8 @@ class ITTProcessFlow:
             compliance_snapshot=compliance_snapshot,
             routing_info=routing_info,
             issued_at=datetime.now(timezone.utc).isoformat() + "Z",
-            expires_at=(datetime.now(timezone.utc) + timedelta(hours=12)).isoformat() + "Z",
+            expires_at=(datetime.now(timezone.utc) + timedelta(hours=12)).isoformat()
+            + "Z",
             signature=signature,
             signer=self.config.get(
                 "vault_address", "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6"
@@ -277,16 +285,41 @@ class ITTProcessFlow:
         return packet
 
     def transmit_packet(self, packet: DispatchPacket) -> bool:
-        """Transmit packet via BankBridge/SWIFT"""
+        """Transmit packet via a real BankBridge/SWIFT transport.
+
+        FAIL-CLOSED: if no real transport callable is wired (``config['transport']``)
+        this refuses to fabricate a transmission and returns ``False`` (marking the
+        transaction FAILED) instead of sleeping and reporting a fake success. The
+        transaction is only marked TRANSMITTING when the real transport confirms
+        delivery.
+        """
+        kore_id = packet.header["koreId"]
+
+        if not callable(self.transport):
+            logger.error(
+                "No real BankBridge/SWIFT transport configured (config['transport']); "
+                f"refusing to fabricate transmission for koreId: {kore_id} (fail-closed)"
+            )
+            if kore_id in self.active_transactions:
+                self.active_transactions[kore_id]["status"] = ProcessStatus.FAILED.value
+            return False
+
         try:
-            # In production, this would integrate with BankBridge/SWIFT
-            logger.info(f"Transmitting packet for koreId: {packet.header['koreId']}")
+            logger.info(f"Transmitting packet for koreId: {kore_id}")
+            result = self.transport(packet)
+            delivered = (
+                bool(result.get("delivered"))
+                if isinstance(result, dict)
+                else bool(result)
+            )
+            if not delivered:
+                logger.error(f"Transport reported non-delivery for koreId: {kore_id}")
+                if kore_id in self.active_transactions:
+                    self.active_transactions[kore_id][
+                        "status"
+                    ] = ProcessStatus.FAILED.value
+                return False
 
-            # Simulate transmission delay
-            time.sleep(1)
-
-            # Update transaction status
-            kore_id = packet.header["koreId"]
             if kore_id in self.active_transactions:
                 self.active_transactions[kore_id][
                     "status"
@@ -294,6 +327,10 @@ class ITTProcessFlow:
                 self.active_transactions[kore_id]["transmitted_at"] = (
                     datetime.now(timezone.utc).isoformat() + "Z"
                 )
+                if isinstance(result, dict) and result.get("transport_ref"):
+                    self.active_transactions[kore_id]["transport_ref"] = result[
+                        "transport_ref"
+                    ]
 
             logger.info(f"Packet transmitted successfully for koreId: {kore_id}")
             return True
@@ -302,6 +339,8 @@ class ITTProcessFlow:
             logger.error(
                 f"Transmission failed for koreId: {packet.header['koreId']} - {str(e)}"
             )
+            if kore_id in self.active_transactions:
+                self.active_transactions[kore_id]["status"] = ProcessStatus.FAILED.value
             return False
 
     def process_settlement_callback(
@@ -338,13 +377,34 @@ class ITTProcessFlow:
         return callback
 
     def trigger_escrow_release(self, kore_id: str, settlement_ref: str) -> bool:
-        """Trigger escrow contract release via oracle"""
-        try:
-            # In production, this would call the smart contract via oracle
-            logger.info(f"Triggering escrow release for koreId: {kore_id}")
+        """Trigger escrow contract release via a real oracle.
 
-            # Simulate oracle call
-            time.sleep(0.5)
+        FAIL-CLOSED: if no real escrow oracle callable is wired
+        (``config['escrow_oracle']``) this refuses to fabricate a release and
+        returns ``False`` instead of sleeping and reporting a fake success. The
+        transaction is only marked ESCROW_RELEASED when the real oracle confirms
+        the on-chain release.
+        """
+        if not callable(self.escrow_oracle):
+            logger.error(
+                "No real escrow oracle configured (config['escrow_oracle']); refusing "
+                f"to fabricate escrow release for koreId: {kore_id} (fail-closed)"
+            )
+            return False
+
+        try:
+            logger.info(f"Triggering escrow release for koreId: {kore_id}")
+            result = self.escrow_oracle(kore_id, settlement_ref)
+            released = (
+                bool(result.get("released"))
+                if isinstance(result, dict)
+                else bool(result)
+            )
+            if not released:
+                logger.error(
+                    f"Escrow oracle reported non-release for koreId: {kore_id}"
+                )
+                return False
 
             # Update transaction status
             if kore_id in self.active_transactions:
@@ -354,6 +414,10 @@ class ITTProcessFlow:
                 self.active_transactions[kore_id]["escrow_released_at"] = (
                     datetime.now(timezone.utc).isoformat() + "Z"
                 )
+                if isinstance(result, dict) and result.get("release_tx"):
+                    self.active_transactions[kore_id]["escrow_release_tx"] = result[
+                        "release_tx"
+                    ]
 
             logger.info(f"Escrow released successfully for koreId: {kore_id}")
             return True
@@ -406,7 +470,12 @@ class ITTProcessFlow:
 
 # Example usage and testing
 if __name__ == "__main__":
-    # Configuration
+    # Configuration. NOTE: no 'transport' / 'escrow_oracle' callables are wired
+    # here, so transmit/escrow steps FAIL CLOSED (start_itt_process raises
+    # "Transmission failed") rather than fabricating success. In production,
+    # inject real integrations, e.g.:
+    #   config['transport']     = bankbridge_swift_send   # -> {'delivered': bool, 'transport_ref': ...}
+    #   config['escrow_oracle'] = escrow_contract_release # -> {'released': bool, 'release_tx': ...}
     config = {
         "escrow_contract_address": "0x1234567890123456789012345678901234567890",
         "oracle_address": "0x0987654321098765432109876543210987654321",
