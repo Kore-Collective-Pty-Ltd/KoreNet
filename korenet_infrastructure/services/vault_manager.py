@@ -419,16 +419,22 @@ class VaultManager:
         if not vault:
             raise ValueError(f"Vault not found: {vault_id}")
 
-        reinstated_count = 0
-        for pairing in vault.pairings:
-            if not pairing.is_active:
-                pairing.is_active = True
-                pairing.dissolved_at = ""
-                reinstated_count += 1
+        to_reinstate = [p for p in vault.pairings if not p.is_active]
+        reinstated_count = len(to_reinstate)
 
-        anchor = _blockchain_anchor(
-            f"REINSTATE:{vault_id}:{kore_id}:{reinstated_count}"
+        # Anchor first (fail-closed): do not mutate pairings unless anchored.
+        anchor = self._anchor_fn(
+            "REINSTATE",
+            {
+                "vault_id": vault_id,
+                "kore_id": kore_id,
+                "reinstated_count": reinstated_count,
+            },
         )
+
+        for pairing in to_reinstate:
+            pairing.is_active = True
+            pairing.dissolved_at = ""
 
         operation = VaultOperation(
             operation_type=OperationType.REINSTATE_PAIRINGS.value,
@@ -464,13 +470,16 @@ class VaultManager:
             raise ValueError(f"Vault not found: {vault_id}")
 
         sync_targets = targets or self._sync_targets
+
+        # Anchor first (fail-closed): no fabricated blockchain anchor.
+        anchor = self._anchor_fn(
+            "SYNC",
+            {"vault_id": vault_id, "kore_id": kore_id, "targets": sync_targets},
+        )
+
         sync_results: Dict[str, str] = {}
         for target in sync_targets:
             sync_results[target] = "SYNCED"
-
-        anchor = _blockchain_anchor(
-            f"SYNC:{vault_id}:{kore_id}:{','.join(sync_targets)}"
-        )
 
         operation = VaultOperation(
             operation_type=OperationType.MASTER_SYNC.value,
@@ -497,6 +506,10 @@ class VaultManager:
         vault = self._vaults.get(vault_id)
         if not vault:
             return None
+
+        # Anchor first (fail-closed): do not change state unless anchored.
+        anchor = self._anchor_fn("LOCK", {"vault_id": vault_id, "reason": reason})
+
         vault.status = VaultStatus.LOCKED
         vault.metadata["lock_reason"] = reason
         vault.metadata["locked_at"] = datetime.now(timezone.utc).isoformat()
@@ -505,7 +518,7 @@ class VaultManager:
             operation_type=OperationType.VAULT_LOCK.value,
             vault_id=vault_id,
             details={"reason": reason},
-            blockchain_anchor=_blockchain_anchor(f"LOCK:{vault_id}:{reason}"),
+            blockchain_anchor=anchor,
         )
         vault.operations.append(operation)
         self._operations.append(operation)
@@ -517,6 +530,9 @@ class VaultManager:
         if not vault:
             return None
         if vault.status == VaultStatus.LOCKED:
+            # Anchor first (fail-closed): do not change state unless anchored.
+            anchor = self._anchor_fn("UNLOCK", {"vault_id": vault_id})
+
             vault.status = VaultStatus.ACTIVE
             vault.metadata.pop("lock_reason", None)
             vault.metadata.pop("locked_at", None)
@@ -524,7 +540,7 @@ class VaultManager:
             operation = VaultOperation(
                 operation_type=OperationType.VAULT_UNLOCK.value,
                 vault_id=vault_id,
-                blockchain_anchor=_blockchain_anchor(f"UNLOCK:{vault_id}"),
+                blockchain_anchor=anchor,
             )
             vault.operations.append(operation)
             self._operations.append(operation)
@@ -539,6 +555,18 @@ class VaultManager:
             return None
         if vault.status not in (VaultStatus.ACTIVE, VaultStatus.CREATED):
             return None
+
+        # Anchor first (fail-closed): do not credit the vault unless anchored.
+        anchor = self._anchor_fn(
+            "DEPOSIT",
+            {
+                "vault_id": vault_id,
+                "amount": amount,
+                "currency": currency,
+                "reference": reference,
+            },
+        )
+
         vault.balance += amount
         vault.total_received += amount
 
@@ -552,9 +580,7 @@ class VaultManager:
                 "reference": reference,
                 "balance_after": vault.balance,
             },
-            blockchain_anchor=_blockchain_anchor(
-                f"DEPOSIT:{vault_id}:{amount}:{reference}"
-            ),
+            blockchain_anchor=anchor,
         )
         vault.operations.append(operation)
         self._operations.append(operation)

@@ -57,9 +57,9 @@ _TEST_SECURITY_ENV = {
     "KORENET_ADMIN_PASSWORD": "test-admin-password-not-a-secret",
     "KORENET_JWT_SECRET": "test-jwt-secret-not-a-secret",
     "GODMODE_JWT_SECRET": "test-godmode-jwt-secret-not-a-secret",
-    "LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret",
-    "KORE_LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret",
-    "UNIVERSAL_LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret",
+    "LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret0",
+    "KORE_LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret0",
+    "UNIVERSAL_LICK_HMAC_KEY": "test-lick-hmac-key-not-a-secret0",
     "LICK_HMAC_SECRET": "test-lick-hmac-key-not-a-secret",
     "KORENET_LICK_KEY": "test-lick-hmac-key-not-a-secret",
     # korenet_portal SessionMiddleware: drop Secure flag so HTTP TestClient
@@ -102,6 +102,52 @@ def add_repo_root_to_path():
     """Fixture to ensure repo root is in path during test execution."""
     if repo_root not in sys.path:
         sys.path.insert(0, repo_root)
+    yield
+
+
+@pytest.fixture(autouse=True)
+def _ensure_bootstrap_admin_credential():
+    """Guarantee a deterministic API bootstrap-admin credential per test.
+
+    The bank-documentation / bank-connector / trade-finance suites log in as
+    ``admin`` against the *singleton* FastAPI app via a module-scoped fixture.
+    That app's in-memory auth store is created once (at import) while
+    ``KORENET_ADMIN_PASSWORD`` may drift as the large suite runs (other tests
+    legitimately monkeypatch or ``os.environ.update`` security env vars). If the
+    drift is not restored, an unrelated test can leave the admin credential and
+    the login-time env value out of sync and cause spurious 401s.
+
+    This fixture runs at *setup* (before each test body and before any per-test
+    monkeypatch), so it only re-establishes the canonical baseline and never
+    fights a test's own intentional overrides. Tests that build their own
+    ``create_app()`` instance (e.g. the metrobank router suite) are unaffected
+    because this only re-synchronises the shared singleton's bootstrap admin.
+    """
+    canonical = _TEST_SECURITY_ENV["KORENET_ADMIN_PASSWORD"]
+    os.environ["KORENET_ADMIN_PASSWORD"] = canonical
+
+    app_mod = sys.modules.get("korenet_infrastructure.api.app")
+    engine = getattr(
+        getattr(getattr(app_mod, "app", None), "state", None), "auth_engine", None
+    )
+    if engine is not None:
+        import secrets as _secrets
+
+        from korenet_infrastructure.services.auth import Role, _hash_password
+
+        admin = engine.get_user_by_username("admin")
+        if admin is None:
+            engine.create_user(
+                username="admin",
+                password=canonical,
+                email="admin@korenet.cloud",
+                role=Role.ADMIN,
+            )
+        else:
+            if not admin.password_salt:
+                admin.password_salt = _secrets.token_hex(16)
+            admin.password_hash = _hash_password(canonical, admin.password_salt)
+            admin.is_active = True
     yield
 
 

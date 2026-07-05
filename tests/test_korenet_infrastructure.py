@@ -7355,7 +7355,7 @@ class TestVaultManager:
     def test_master_sync(self):
         from korenet_infrastructure.services.vault_manager import VaultManager
 
-        mgr = VaultManager()
+        mgr = VaultManager(anchor_fn=lambda op, payload: f"KORECHAIN-TX-{op}")
         vault = mgr.create_vault(name="Master", owner_bic="SBZAZAJJ")
         op = mgr.master_sync(vault_id=vault.vault_id, kore_id="KID-TEST-003")
         assert op.operation_type == "MASTER_SYNC"
@@ -7366,7 +7366,7 @@ class TestVaultManager:
             VaultStatus,
         )
 
-        mgr = VaultManager()
+        mgr = VaultManager(anchor_fn=lambda op, payload: f"KORECHAIN-TX-{op}")
         vault = mgr.create_vault(name="Test", owner_bic="SBZAZAJJ")
         mgr.lock_vault(vault.vault_id, reason="maintenance")
         locked = mgr.get_vault(vault.vault_id)
