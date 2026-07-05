@@ -213,6 +213,8 @@ _DEFAULT_BYPASS = {
     "/robots.txt",
     "/static",
     "/auth",
+    "/login",
+    "/login/",
     "/ai-chat/widget.css",
     "/ai-chat/widget.js",
     "/ai-chat/api/personas",
