@@ -495,6 +495,7 @@ engineering-authority agents that already declare `devin-mcp` in their
 
 - Sovereign Cloud
 - Copilot Prime
+- Benjii Prime
 - Bob The Builder
 - Bryan Fury
 - Emperor Satoshi
