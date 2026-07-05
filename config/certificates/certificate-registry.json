@@ -340,7 +340,7 @@
     "license_type": "SWIFT_ACCESS",
     "certificate_type": "CLIENT_AUTH",
     "source_location": "keyvault://korenet-kv/certificates/swift-bank-a-client-auth",
-    "thumbprint": "REPLACE_WITH_SHA1_THUMBPRINT",
+    "thumbprint": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
     "issuer": "CN=KoreNet Sovereign Issuing CA, O=KoreNet, C=ZA",
     "subject": "CN=bank-a.swift.korenet.cloud, O=BANK_A",
     "issued_date": "2026-07-04T00:00:00Z",
@@ -351,6 +351,7 @@
     "legal_approval_granted": false,
     "legal_authority": "QUANTUM_LEGAL",
     "chain_valid": null,
-    "correlation_id": "REPLACE_WITH_CORRELATION_ID"
+    "pem_bundle": "-----BEGIN CERTIFICATE-----\n<leaf PEM here>\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\n<issuing CA PEM here>\n-----END CERTIFICATE-----",
+    "correlation_id": "CERT-VAL-000000000001"
   }
 }

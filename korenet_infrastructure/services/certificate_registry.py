@@ -30,6 +30,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional
 
+from korenet_infrastructure.services.certificate_chain import verify_chain
+
 logger = logging.getLogger("korenet.certificate_registry")
 
 SOURCE = "certificate-registry-engine"
@@ -359,8 +361,16 @@ class CertificateRegistryValidator:
                 cert_type, cert_id, STATUS_REVOKED, True, "certificate revoked"
             )
 
-        # Rule 3 — INVALID_CHAIN_BLOCK (chain_valid == False; None = not yet validated is allowed)
-        if cert.get("chain_valid") is False:
+        # Rule 3 — INVALID_CHAIN_BLOCK. Cryptographically verify the chain when
+        # PEM material is present; otherwise fall back to the attested boolean.
+        chain_result = verify_chain(cert, self._now)
+        if chain_result.verified is None:
+            chain_invalid = cert.get("chain_valid") is False
+            chain_reason = "attested chain_valid=false"
+        else:
+            chain_invalid = chain_result.verified is False
+            chain_reason = chain_result.reason or "chain signature verification failed"
+        if chain_invalid:
             self._emit(
                 self._routing.get("invalid_certificate_chain"),
                 "CERTIFICATE_INVALID_CHAIN",
@@ -370,6 +380,7 @@ class CertificateRegistryValidator:
                     "entity": entity,
                     "license_type": license_type,
                     "certificate_type": cert_type,
+                    "reason": chain_reason,
                 },
             )
             return RequirementResult(
@@ -377,7 +388,7 @@ class CertificateRegistryValidator:
                 cert_id,
                 STATUS_INVALID_CHAIN,
                 self._block_on_invalid_chain,
-                "certificate chain validation failed",
+                f"certificate chain validation failed: {chain_reason}",
             )
 
         # Rule 2 — EXPIRED_CERTIFICATE_BLOCK
