@@ -212,6 +212,37 @@ orchestrators:
     module: Tools/runbook-executor
     mcp: runbook-mcp
     role: gated state-change executor (confirmation phrase + PNR preflight)
+  - key: benjii-prime
+    path: services/benjii-prime/app.py
+    role: sovereign strategic orchestration authority for the fleet (plan / decompose /
+      sequence / delegate / drive across every KoreNet domain + all fleet agents)
+    authorityService: services/benjii-prime/app.py   # PRIME = BenjiiPrime authority KoreID
+    # Fail-closed operational gate: HTTP 503 + CRITICAL benjii.blocked event (no
+    # silent failure) unless ALL THREE prerequisites hold on every non-open request.
+    operationalGate:
+      enforced: true
+      failClosed: true
+      readinessPath: /api/v1/prime/operational
+      blockedEvent: benjii.blocked      # CRITICAL, LICK-signed, routed to EventBus
+      prerequisites:
+        persistence: VECTORMESH_PATH on a durable writable volume (memory survives restarts)
+        benjiiWindow: PRIME initialized with a valid authority KoreID (line to the real Benjii)
+        orchestration: PRIME exposes register_instance / instances / drifted_instances
+    # Ecosystem wiring (all read/observe + plan/orchestrate; irreversible commit
+    # and arming remain gated — arm-never-launch, confirmation phrase + PNR preflight).
+    ecosystem:
+      persistence: vectormesh          # VectorMesh snapshot memory (durable)
+      identity: koreid                 # KoreID authority + per-instance registration
+      learning: vectorzulu             # VectorZulu experiential learning surface
+      security: quest-security         # Q.U.E.S.T. security envelope
+      diagnostics: quest-diagnostics   # Q.U.E.S.T. Part-3 real-time layer validation
+      anchoring: korechain             # KoreChain evidence anchoring
+      liquidity: liquidity-engine      # read-only liquidity visibility
+      paymentPolicy: payment-validator # shadow-mode payment validation (no execution)
+      eventing: [sentinel-events, korenet-infrastructure-errors]
+      fleetRouting: all-fleet-agents   # delegates via queryFleet / routeToAgent with correlationId
+    boundary: fully autonomous in planning + multi-agent orchestration; NEVER autonomous
+      in the irreversible commit or the arming trigger (non-removable MACHINE LAW caps)
 
 # ---------------------------------------------------------------------------
 # Fleet agents: inheritance + posture (agents are NOT re-declared here;
@@ -323,6 +354,22 @@ liveIntegrations:
     mcp: postgres-mcp
     tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
     credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
+  benjiiPrime:
+    role: sovereign strategic orchestrator (fail-closed; persistence + window + orchestration required)
+    service: services/benjii-prime/app.py
+    persistence:
+      kind: vectormesh
+      snapshotPathEnv: VECTORMESH_PATH   # durable writable volume, never ephemeral
+      required: true                     # gate refuses fail-closed if unset/unwritable
+    benjiiWindow:
+      authority: PRIME (BenjiiPrime)     # live line to the real Benjii authority KoreID
+      required: true
+    orchestration:
+      surface: /api/v1/prime/*           # register/observe/drift orchestration + manage
+      capabilities: [register_instance, instances, drifted_instances]
+      required: true
+    credentialSource: key-vault          # LICK/JWT/KoreID refs, never inline
+    stateChangeGate: inherits            # commit + arming stay gated (phrase + PNR preflight)
 
 # ---------------------------------------------------------------------------
 # Deployment posture (declares HOW, gated; does not perform deployment)
