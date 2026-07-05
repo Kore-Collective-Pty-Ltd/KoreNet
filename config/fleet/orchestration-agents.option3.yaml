@@ -1,0 +1,109 @@
+version: 1
+mode: option3
+updatedAt: 2026-07-05T00:00:00Z
+description: >-
+  Orchestration worker agents driven by Benjii Prime. Each consumes a real domain
+  topic (provisioned on korenet-servicebus), is bound to the ecosystem meshes, is
+  subject to COMPULSORY KoreID via the Benjii Prime ingest cycle, and inherits the
+  non-removable MACHINE LAW gates (commit = confirmation phrase + PNR preflight;
+  arm != launch; supreme kill-switch; visible/auditable/revokable). No agent has
+  ungated or self-arming execution on any plane.
+
+orchestrator:
+  authority: benjii-prime
+  plane: services/benjii-prime            # single-authority control plane
+  ingestGate: /api/v1/prime/ingest-cycle  # compulsory KoreID; non-KoreID quarantined + alerted
+  planner: /api/v1/prime/orchestrate      # shadow-mode; commit/arm steps returned gated
+
+# Ecosystem planes every agent is wired to (real subsystems only).
+meshBindings:
+  - nexus-quantum-sovereign-mesh-fabric   # cross-integration fabric + NEXUS Quantum Global Audit
+  - fabric-proxy-mcp                       # mandatory write/execute gate (writes through Fabric)
+  - koremesh                               # network/service mesh + inter-agent routing
+  - globalmesh                             # global data/infra mesh
+  - vectormesh                             # sovereign memory (compulsory-KoreID training corpus)
+  - korechain                              # GENESIS-07 hash-chained decision ledger
+
+sharedContract:
+  koreId: compulsory                       # every record must carry a valid KoreID
+  onNonKoreId: quarantine-and-alert        # koreid.policy.violation -> korenet-compliance-errors
+  stateChangeGate:
+    commit: "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+    pnrPreflight: required
+    armIsNotLaunch: true
+    killSwitch: supreme-fail-closed
+    removable: false                       # not liftable by any agent or instruction
+  observability:
+    correlationIdRequired: true
+    structuredJsonLogs: true
+    lickSigned: true
+    serviceBusErrorRouting: true
+
+agents:
+  - name: LiquidityOracleAgent
+    slug: liquidity-oracle-agent
+    role: liquidity + proof-of-reserves oracle intelligence
+    domainTopics: [liquidity.snapshot]
+    consumes: [koreoracle_getPriceFeed, koreoracle_getMarketData, ull_getLiquiditySnapshot]
+    status: registered
+
+  - name: LiquidityAgent
+    slug: liquidity-agent
+    role: liquidity management + rebalancing proposals (gated commit)
+    domainTopics: [liquidity.snapshot]
+    consumes: [ull_getMetrics, ull_getSystemStatus]
+    status: registered
+
+  - name: CorridorAgent
+    slug: corridor-agent
+    role: corridor scoring + route decisioning
+    domainTopics: [corridor.scored]
+    consumes: [settlement_getReconciliation, koreoracle_getCrossRate]
+    runbooks: [RB-CORRIDOR-RESCORE-001]     # recalculate corridor scoring (gated)
+    status: registered
+
+  - name: ChainIndexAgent
+    slug: chain-index-agent
+    role: on-chain indexing + settlement finality visibility
+    domainTopics: [chain.tx.indexed]
+    consumes: [koreoracle_getBlockchainData, koreoracle_getGasPrice]
+    status: registered
+
+  - name: SettlementReconciliationAgent
+    slug: settlement-reconciliation-agent
+    role: settlement reconciliation + nostro break detection
+    domainTopics: [bank.transaction.visible]
+    consumes: [settlement_getReconciliation, settlement_getExceptions, korenet_getReconciliationSummary]
+    status: registered
+
+  - name: TopologyAgent
+    slug: topology-agent
+    role: fleet + service topology awareness and route-graph maintenance
+    domainTopics: [corridor.scored]
+    consumes: [korenet_getFleetTopology, korenet_getAgentHeartbeats]
+    status: registered
+
+  - name: HydrationAgent
+    slug: hydration-agent
+    role: data hydration into VectorMesh via the compulsory-KoreID ingest cycle
+    domainTopics: [liquidity.snapshot, corridor.scored, chain.tx.indexed, bank.transaction.visible]
+    consumes: [/api/v1/prime/ingest-cycle]
+    status: registered
+
+  - name: Orchestrator
+    slug: orchestrator
+    role: cross-agent orchestration coordinator (delegates to Benjii Prime authority)
+    domainTopics: []
+    consumes: [/api/v1/prime/orchestrate]
+    delegatesTo: benjii-prime
+    status: registered
+
+# Live-fleet wiring that is GATED (not applied by this source-of-truth file):
+#   - fleet-registry.json entries (botId, LICK HMAC key, JWT bundle) per agent
+#   - Teams tenant app registration/publish per agent
+#   These revoke/mint sovereign identities on the multi-tenant catalog and require
+#   explicit human authorization (confirmation gate).
+gatedLiveWiring:
+  - fleet-registry-entries
+  - lick-jwt-identity-bundles
+  - teams-tenant-registration
