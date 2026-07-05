@@ -36,13 +36,35 @@ logger = logging.getLogger("korenet.certificate_registry")
 
 SOURCE = "certificate-registry-engine"
 
-# Default location of the registry config (workspace-relative).
-_DEFAULT_REGISTRY_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    "config",
-    "certificates",
-    "certificate-registry.json",
-)
+
+def _resolve_registry_path() -> str:
+    """Resolve the registry config location across dev and in-image layouts.
+
+    Order: ``KORENET_CERT_REGISTRY_PATH`` env override → repo-root
+    ``config/certificates/`` (local/dev) → package-bundled
+    ``korenet_infrastructure/config/certificates/`` (shipped in the container
+    image). Falls back to the repo-root path so the loader fails closed with a
+    clear message when the registry is genuinely absent.
+    """
+    override = os.environ.get("KORENET_CERT_REGISTRY_PATH")
+    if override:
+        return override
+    here = os.path.abspath(__file__)
+    pkg_dir = os.path.dirname(os.path.dirname(here))  # korenet_infrastructure/
+    repo_root = os.path.dirname(pkg_dir)  # repo root (or /app in-image)
+    rel = os.path.join("config", "certificates", "certificate-registry.json")
+    candidates = [
+        os.path.join(repo_root, rel),
+        os.path.join(pkg_dir, rel),
+    ]
+    for candidate in candidates:
+        if os.path.exists(candidate):
+            return candidate
+    return candidates[0]
+
+
+# Default location of the registry config (resolved across dev / in-image).
+_DEFAULT_REGISTRY_PATH = _resolve_registry_path()
 
 # How far ahead of expiry a certificate is considered EXPIRING_SOON (rule 5).
 _EXPIRING_SOON_DAYS = int(os.environ.get("KORENET_CERT_EXPIRING_SOON_DAYS", "30"))
@@ -243,7 +265,7 @@ class CertificateRegistryValidator:
         **kwargs: Any,
     ) -> "CertificateRegistryValidator":
         """Load the registry JSON from disk (fail-closed on any read error)."""
-        registry_path = path or _DEFAULT_REGISTRY_PATH
+        registry_path = path or _resolve_registry_path()
         try:
             with open(registry_path, "r", encoding="utf-8") as fh:
                 registry = json.load(fh)
