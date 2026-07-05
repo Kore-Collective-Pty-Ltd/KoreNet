@@ -52,6 +52,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -150,7 +151,9 @@ def load_context() -> RunbookContext:
         if not isinstance(parameters, dict):
             raise ValueError("KORENET_RUNBOOK_PARAMETERS must decode to a JSON object")
     except Exception as exc:
-        raise RuntimeError(f"Invalid KORENET_RUNBOOK_PARAMETERS payload: {exc}") from exc
+        raise RuntimeError(
+            f"Invalid KORENET_RUNBOOK_PARAMETERS payload: {exc}"
+        ) from exc
 
     if not runbook_id:
         raise RuntimeError("Missing KORENET_RUNBOOK_ID")
@@ -175,7 +178,9 @@ def load_context() -> RunbookContext:
     )
 
 
-def http_get_json(url: str, token: str = "") -> tuple[dict[str, Any] | None, str | None]:
+def http_get_json(
+    url: str, token: str = ""
+) -> tuple[dict[str, Any] | None, str | None]:
     """Best-effort GET returning (json_or_none, error_or_none). Never raises."""
     req = urllib.request.Request(url, method="GET")
     req.add_header("Accept", "application/json")
@@ -203,7 +208,9 @@ def _step(name: str, status: str, detail: str, source: str) -> dict[str, Any]:
     return {"step": name, "status": status, "detail": detail, "source": source}
 
 
-def _optional_ok_check(ctx: RunbookContext, url: Any, name: str) -> dict[str, Any] | None:
+def _optional_ok_check(
+    ctx: RunbookContext, url: Any, name: str
+) -> dict[str, Any] | None:
     """Evaluate an optional {"ok": true} status URL. None if no URL supplied."""
     if not url:
         return None
@@ -214,14 +221,20 @@ def _optional_ok_check(ctx: RunbookContext, url: Any, name: str) -> dict[str, An
     return _step(
         name,
         "PASS" if ok else "FAIL",
-        "status endpoint reported ok" if ok else f"status endpoint reported not-ok: {data}",
+        (
+            "status endpoint reported ok"
+            if ok
+            else f"status endpoint reported not-ok: {data}"
+        ),
         str(url),
     )
 
 
 def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
     """Read live signals and grade the six remediation steps. Fail-closed."""
-    pnr, pnr_err = http_get_json(f"{ctx.api_base}/api/v1/pnr/go-live/status", ctx.auth_token)
+    pnr, pnr_err = http_get_json(
+        f"{ctx.api_base}/api/v1/pnr/go-live/status", ctx.auth_token
+    )
     recon, recon_err = http_get_json(
         f"{ctx.api_base}/api/v1/korenet/settlement/reconciliation", ctx.auth_token
     )
@@ -237,15 +250,22 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
     if crm_step is None:
         if pnr_err is not None:
             crm_step = _step(
-                "1-force-crm-anchor", "UNVERIFIED",
+                "1-force-crm-anchor",
+                "UNVERIFIED",
                 f"PNR status unreadable ({pnr_err}); no crmStatusUrl supplied",
                 "pnr.go-live.status",
             )
         elif parse_bool((pnr or {}).get("crmAnchored"), False):
-            crm_step = _step("1-force-crm-anchor", "PASS", "PNR status reports crmAnchored=true", "pnr.go-live.status")
+            crm_step = _step(
+                "1-force-crm-anchor",
+                "PASS",
+                "PNR status reports crmAnchored=true",
+                "pnr.go-live.status",
+            )
         else:
             crm_step = _step(
-                "1-force-crm-anchor", "UNVERIFIED",
+                "1-force-crm-anchor",
+                "UNVERIFIED",
                 "PNR status does not expose crmAnchored=true and no crmStatusUrl supplied",
                 "pnr.go-live.status",
             )
@@ -253,14 +273,19 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
 
     # STEP 2 — Replay Events (no unresolved gaps / reconciliation breaks).
     if recon_err is not None or exc_err is not None:
-        steps.append(_step(
-            "2-replay-events", "UNVERIFIED",
-            f"reconciliation ({recon_err}) / exceptions ({exc_err}) not readable",
-            "settlement.reconciliation+exceptions",
-        ))
+        steps.append(
+            _step(
+                "2-replay-events",
+                "UNVERIFIED",
+                f"reconciliation ({recon_err}) / exceptions ({exc_err}) not readable",
+                "settlement.reconciliation+exceptions",
+            )
+        )
     else:
         breaks = (recon or {}).get("breaks", (recon or {}).get("mismatches"))
-        open_exceptions = (exceptions or {}).get("open", (exceptions or {}).get("count"))
+        open_exceptions = (exceptions or {}).get(
+            "open", (exceptions or {}).get("count")
+        )
         try:
             breaks_n = int(breaks) if breaks is not None else 0
         except (TypeError, ValueError):
@@ -270,50 +295,118 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
         except (TypeError, ValueError):
             exc_n = 0
         if breaks_n == 0 and exc_n == 0:
-            steps.append(_step("2-replay-events", "PASS", "0 reconciliation breaks, 0 open exceptions", "settlement.reconciliation+exceptions"))
+            steps.append(
+                _step(
+                    "2-replay-events",
+                    "PASS",
+                    "0 reconciliation breaks, 0 open exceptions",
+                    "settlement.reconciliation+exceptions",
+                )
+            )
         else:
-            steps.append(_step(
-                "2-replay-events", "FAIL",
-                f"{breaks_n} reconciliation break(s), {exc_n} open exception(s) — replay/recover before GO-LIVE",
-                "settlement.reconciliation+exceptions",
-            ))
+            steps.append(
+                _step(
+                    "2-replay-events",
+                    "FAIL",
+                    f"{breaks_n} reconciliation break(s), {exc_n} open exception(s) — replay/recover before GO-LIVE",
+                    "settlement.reconciliation+exceptions",
+                )
+            )
 
     # STEP 3 — Enable Oracle (proof-of-reserves attached to liquidity).
     oracle_override = ctx._param("oracleStatusUrl", "oracle_status_url")
     oracle_step = _optional_ok_check(ctx, oracle_override, "3-enable-oracle")
     if oracle_step is None:
         if pnr_err is not None:
-            oracle_step = _step("3-enable-oracle", "UNVERIFIED", f"PNR status unreadable ({pnr_err}); no oracleStatusUrl supplied", "pnr.go-live.status")
+            oracle_step = _step(
+                "3-enable-oracle",
+                "UNVERIFIED",
+                f"PNR status unreadable ({pnr_err}); no oracleStatusUrl supplied",
+                "pnr.go-live.status",
+            )
         elif parse_bool((pnr or {}).get("oracleProofAttached"), False):
-            oracle_step = _step("3-enable-oracle", "PASS", "PNR status reports oracleProofAttached=true", "pnr.go-live.status")
+            oracle_step = _step(
+                "3-enable-oracle",
+                "PASS",
+                "PNR status reports oracleProofAttached=true",
+                "pnr.go-live.status",
+            )
         else:
-            oracle_step = _step("3-enable-oracle", "UNVERIFIED", "no proof-of-reserves signal and no oracleStatusUrl supplied", "pnr.go-live.status")
+            oracle_step = _step(
+                "3-enable-oracle",
+                "UNVERIFIED",
+                "no proof-of-reserves signal and no oracleStatusUrl supplied",
+                "pnr.go-live.status",
+            )
     steps.append(oracle_step)
 
     # STEP 4 — Lock Execution (PNR gate present + fail-closed).
     if pnr_err is not None:
-        steps.append(_step("4-lock-execution", "UNVERIFIED", f"PNR go-live status not readable ({pnr_err})", "pnr.go-live.status"))
+        steps.append(
+            _step(
+                "4-lock-execution",
+                "UNVERIFIED",
+                f"PNR go-live status not readable ({pnr_err})",
+                "pnr.go-live.status",
+            )
+        )
     else:
         pnr_obj = pnr or {}
         has_state = "state" in pnr_obj
         has_kill = "killSwitchArmed" in pnr_obj
         if not (has_state and has_kill):
-            steps.append(_step("4-lock-execution", "FAIL", "PNR status missing state/killSwitchArmed — execution lock not fail-closed", "pnr.go-live.status"))
+            steps.append(
+                _step(
+                    "4-lock-execution",
+                    "FAIL",
+                    "PNR status missing state/killSwitchArmed — execution lock not fail-closed",
+                    "pnr.go-live.status",
+                )
+            )
         elif parse_bool(pnr_obj.get("killSwitchArmed"), False):
-            steps.append(_step("4-lock-execution", "FAIL", "kill-switch is ARMED — execution is globally blocked (not ready)", "pnr.go-live.status"))
+            steps.append(
+                _step(
+                    "4-lock-execution",
+                    "FAIL",
+                    "kill-switch is ARMED — execution is globally blocked (not ready)",
+                    "pnr.go-live.status",
+                )
+            )
         else:
-            steps.append(_step("4-lock-execution", "PASS", f"execution gate present, state={pnr_obj.get('state')!r}, kill-switch disarmed", "pnr.go-live.status"))
+            steps.append(
+                _step(
+                    "4-lock-execution",
+                    "PASS",
+                    f"execution gate present, state={pnr_obj.get('state')!r}, kill-switch disarmed",
+                    "pnr.go-live.status",
+                )
+            )
 
     # STEP 5 — Shadow Validation (human-vs-agent attestation passed).
     shadow_override = ctx._param("shadowStatusUrl", "shadow_status_url")
     shadow_step = _optional_ok_check(ctx, shadow_override, "5-shadow-validation")
     if shadow_step is None:
         if pnr_err is not None:
-            shadow_step = _step("5-shadow-validation", "UNVERIFIED", f"PNR status unreadable ({pnr_err}); no shadowStatusUrl supplied", "pnr.go-live.status")
+            shadow_step = _step(
+                "5-shadow-validation",
+                "UNVERIFIED",
+                f"PNR status unreadable ({pnr_err}); no shadowStatusUrl supplied",
+                "pnr.go-live.status",
+            )
         elif parse_bool((pnr or {}).get("shadowAttestationValid"), False):
-            shadow_step = _step("5-shadow-validation", "PASS", "PNR status reports shadowAttestationValid=true", "pnr.go-live.status")
+            shadow_step = _step(
+                "5-shadow-validation",
+                "PASS",
+                "PNR status reports shadowAttestationValid=true",
+                "pnr.go-live.status",
+            )
         else:
-            shadow_step = _step("5-shadow-validation", "UNVERIFIED", "no shadow attestation signal and no shadowStatusUrl supplied", "pnr.go-live.status")
+            shadow_step = _step(
+                "5-shadow-validation",
+                "UNVERIFIED",
+                "no shadow attestation signal and no shadowStatusUrl supplied",
+                "pnr.go-live.status",
+            )
     steps.append(shadow_step)
 
     return steps
@@ -377,6 +470,32 @@ def publish_verdict(ctx: RunbookContext, verdict: dict[str, Any]) -> dict[str, A
     }
 
 
+def resolve_evidence_dir(context: RunbookContext) -> Path:
+    """Return the first writable evidence directory, preferring the sovereign
+    evidence tree. Falls back to KORENET_EVIDENCE_DIR then a temp dir so a
+    read-only /app (non-root container) never fails the readiness check; the
+    actual path used is recorded in the execution summary.
+    """
+    leaf = Path("golive_remediation") / context.runbook_id
+    candidates: list[Path] = []
+    env_dir = os.environ.get("KORENET_EVIDENCE_DIR", "").strip()
+    if env_dir:
+        candidates.append(Path(env_dir) / leaf)
+    candidates.append(context.repo_root / "deployments" / "sovereign_evidence" / leaf)
+    candidates.append(Path(tempfile.gettempdir()) / "korenet_evidence" / leaf)
+
+    for candidate in candidates:
+        try:
+            candidate.mkdir(parents=True, exist_ok=True)
+            probe = candidate / ".write_test"
+            probe.write_text("ok", encoding="utf-8")
+            probe.unlink()
+            return candidate
+        except OSError:
+            continue
+    raise RuntimeError("no writable evidence directory available")
+
+
 def main() -> int:
     context = load_context()
     steps = evaluate_steps(context)
@@ -394,14 +513,7 @@ def main() -> int:
         mode = "PUBLISHED"
         publish_result = publish_verdict(context, verdict)
 
-    evidence_root = (
-        context.repo_root
-        / "deployments"
-        / "sovereign_evidence"
-        / "golive_remediation"
-        / context.runbook_id
-    )
-    evidence_root.mkdir(parents=True, exist_ok=True)
+    evidence_root = resolve_evidence_dir(context)
 
     payload = {
         "runbookId": context.runbook_id,
@@ -417,6 +529,7 @@ def main() -> int:
         "failing": verdict["failing"],
         "unverified": verdict["unverified"],
         "publish": publish_result,
+        "evidencePath": str(evidence_root),
         "steps": steps,
     }
 
