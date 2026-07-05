@@ -21,6 +21,21 @@ for key in list(sys.modules.keys()):
 if repo_root not in sys.path:
     sys.path.insert(0, repo_root)
 
+# pywin32 ships a `scripts` namespace package under win32/scripts that shadows
+# our local scripts/ package (which is a regular package with __init__.py).
+# Boot-strap the local package explicitly so it wins over the namespace package.
+_scripts_init = os.path.join(repo_root, "scripts", "__init__.py")
+if os.path.isfile(_scripts_init):
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location(
+        "scripts", _scripts_init,
+        submodule_search_locations=[os.path.join(repo_root, "scripts")],
+    )
+    _mod = _ilu.module_from_spec(_spec)
+    sys.modules["scripts"] = _mod
+    _spec.loader.exec_module(_mod)
+    del _spec, _mod, _ilu
+
 # ---------------------------------------------------------------------------
 # Non-secret TEST values for the fail-closed security guards.
 #
