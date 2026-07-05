@@ -12,19 +12,23 @@ Features:
 - Vault balance reconciliation
 """
 
-import hashlib
+import json
 import logging
+import os
+import urllib.error
+import urllib.request
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger("KoreNet.VaultManager")
 
 
 class VaultStatus(Enum):
     """Vault lifecycle status."""
+
     CREATED = "CREATED"
     ACTIVE = "ACTIVE"
     LOCKED = "LOCKED"
@@ -34,6 +38,7 @@ class VaultStatus(Enum):
 
 class OperationType(Enum):
     """Types of vault operations."""
+
     FUND_RELEASE = "FUND_RELEASE"
     DISSOLVE_PAIRINGS = "DISSOLVE_PAIRINGS"
     REINSTATE_PAIRINGS = "REINSTATE_PAIRINGS"
@@ -46,12 +51,15 @@ class OperationType(Enum):
 @dataclass
 class VaultPairing:
     """A pairing between a vault and an account."""
+
     pairing_id: str = field(default_factory=lambda: f"VP-{uuid.uuid4()}")
     vault_id: str = ""
     account_id: str = ""
     account_type: str = "SETTLEMENT"
     is_active: bool = True
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     dissolved_at: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
@@ -69,6 +77,7 @@ class VaultPairing:
 @dataclass
 class VaultOperation:
     """Record of a vault operation with blockchain anchor."""
+
     operation_id: str = field(default_factory=lambda: f"VOP-{uuid.uuid4()}")
     operation_type: str = ""
     vault_id: str = ""
@@ -79,7 +88,9 @@ class VaultOperation:
     status: str = "COMPLETED"
     details: Dict[str, Any] = field(default_factory=dict)
     blockchain_anchor: str = ""
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -100,6 +111,7 @@ class VaultOperation:
 @dataclass
 class Vault:
     """A managed vault with balance tracking."""
+
     vault_id: str = field(default_factory=lambda: f"VLT-{uuid.uuid4()}")
     name: str = ""
     owner_bic: str = ""
@@ -110,7 +122,9 @@ class Vault:
     total_received: float = 0.0
     pairings: List[VaultPairing] = field(default_factory=list)
     operations: List[VaultOperation] = field(default_factory=list)
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     metadata: Dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -129,9 +143,55 @@ class Vault:
         }
 
 
-def _blockchain_anchor(data: str) -> str:
-    """Generate a blockchain anchor hash for an operation."""
-    return hashlib.sha256(data.encode()).hexdigest()[:16]
+KORECHAIN_ANCHOR_URL = os.getenv("KORECHAIN_ANCHOR_URL", "").strip()
+KORECHAIN_ANCHOR_TIMEOUT_S = float(os.getenv("KORECHAIN_ANCHOR_TIMEOUT_S", "10"))
+
+
+class KoreChainAnchorError(RuntimeError):
+    """Raised when a vault operation cannot be anchored to KoreChain (fail-closed)."""
+
+
+def _anchor_to_korechain(operation: str, payload: Dict[str, Any]) -> str:
+    """Anchor a vault operation to KoreChain via the configured anchor service.
+
+    FAIL-CLOSED: raises :class:`KoreChainAnchorError` when ``KORECHAIN_ANCHOR_URL``
+    is not configured, the anchor service is unreachable/errors, or it does not
+    confirm the anchor. A local hash is NEVER presented as a blockchain anchor.
+    Returns the confirmed on-chain anchor reference.
+    """
+    if not KORECHAIN_ANCHOR_URL:
+        raise KoreChainAnchorError(
+            "KoreChain anchoring is not configured (KORECHAIN_ANCHOR_URL); refusing "
+            f"to fabricate a blockchain anchor for {operation} (fail-closed)"
+        )
+    body = json.dumps({"operation": operation, **payload}, sort_keys=True).encode(
+        "utf-8"
+    )
+    req = urllib.request.Request(
+        KORECHAIN_ANCHOR_URL,
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=KORECHAIN_ANCHOR_TIMEOUT_S) as resp:
+            status = getattr(resp, "status", None) or resp.getcode()
+            data = json.loads(resp.read().decode("utf-8") or "{}")
+    except Exception as e:  # unreachable / timeout / non-JSON / HTTP error
+        raise KoreChainAnchorError(
+            f"KoreChain anchor service unreachable for {operation}: {e} (fail-closed)"
+        )
+    if not (200 <= int(status) < 300):
+        raise KoreChainAnchorError(
+            f"KoreChain anchor service returned {status} for {operation} (fail-closed)"
+        )
+    anchor_ref = data.get("anchorRef") or data.get("txHash") or data.get("anchor")
+    confirmed = bool(data.get("confirmed") or data.get("anchored"))
+    if not (confirmed and anchor_ref):
+        raise KoreChainAnchorError(
+            f"KoreChain did not confirm the anchor for {operation} (fail-closed)"
+        )
+    return str(anchor_ref)
 
 
 class VaultManager:
@@ -142,10 +202,19 @@ class VaultManager:
     and master vault synchronization with full audit trail.
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        anchor_fn: Optional[Callable[[str, Dict[str, Any]], str]] = None,
+    ) -> None:
         self._vaults: Dict[str, Vault] = {}
         self._operations: List[VaultOperation] = []
         self._sync_targets = ["MasterVault", "BALKC", "CoreLedger", "FabricDB"]
+        # Real KoreChain anchor function (fail-closed by default). Injectable so a
+        # caller/test can supply a real anchor client; it is NEVER a local-hash
+        # fabrication.
+        self._anchor_fn: Callable[[str, Dict[str, Any]], str] = (
+            anchor_fn or _anchor_to_korechain
+        )
         logger.info("VaultManager initialized")
 
     def create_vault(
@@ -165,8 +234,13 @@ class VaultManager:
             status=VaultStatus.ACTIVE,
         )
         self._vaults[vault.vault_id] = vault
-        logger.info("Vault created: %s owner=%s balance=%.2f %s",
-                     vault.vault_id, owner_bic, initial_balance, currency)
+        logger.info(
+            "Vault created: %s owner=%s balance=%.2f %s",
+            vault.vault_id,
+            owner_bic,
+            initial_balance,
+            currency,
+        )
         return vault
 
     def get_vault(self, vault_id: str) -> Optional[Vault]:
@@ -205,12 +279,22 @@ class VaultManager:
                 f"Insufficient balance: {vault.balance} < {amount} {currency}"
             )
 
+        # Anchor to KoreChain FIRST (fail-closed): if the operation cannot be
+        # anchored, the release is refused BEFORE any balance is deducted - no
+        # partial state and no fabricated blockchain anchor.
+        anchor = self._anchor_fn(
+            "RELEASE",
+            {
+                "vault_id": vault_id,
+                "kore_id": kore_id,
+                "uetr": uetr,
+                "amount": amount,
+                "currency": currency,
+            },
+        )
+
         vault.balance -= amount
         vault.total_released += amount
-
-        anchor = _blockchain_anchor(
-            f"RELEASE:{vault_id}:{kore_id}:{uetr}:{amount}"
-        )
 
         operation = VaultOperation(
             operation_type=OperationType.FUND_RELEASE.value,
@@ -229,8 +313,14 @@ class VaultManager:
         vault.operations.append(operation)
         self._operations.append(operation)
 
-        logger.info("Fund release: vault=%s kore_id=%s amount=%.2f %s anchor=%s",
-                     vault_id, kore_id, amount, currency, anchor)
+        logger.info(
+            "Fund release: vault=%s kore_id=%s amount=%.2f %s anchor=%s",
+            vault_id,
+            kore_id,
+            amount,
+            currency,
+            anchor,
+        )
         return operation
 
     def add_pairing(
@@ -250,8 +340,12 @@ class VaultManager:
             account_type=account_type,
         )
         vault.pairings.append(pairing)
-        logger.info("Pairing added: vault=%s account=%s type=%s",
-                     vault_id, account_id, account_type)
+        logger.info(
+            "Pairing added: vault=%s account=%s type=%s",
+            vault_id,
+            account_id,
+            account_type,
+        )
         return pairing
 
     def dissolve_pairings(
@@ -270,16 +364,26 @@ class VaultManager:
             raise ValueError(f"Vault not found: {vault_id}")
 
         preserved = set(preserved_accounts or [])
-        dissolved_count = 0
-        for pairing in vault.pairings:
-            if pairing.is_active and pairing.account_id not in preserved:
-                pairing.is_active = False
-                pairing.dissolved_at = datetime.now(timezone.utc).isoformat()
-                dissolved_count += 1
+        to_dissolve = [
+            p for p in vault.pairings if p.is_active and p.account_id not in preserved
+        ]
+        dissolved_count = len(to_dissolve)
 
-        anchor = _blockchain_anchor(
-            f"DISSOLVE:{vault_id}:{kore_id}:{dissolved_count}"
+        # Anchor first (fail-closed): do not mutate pairings unless the operation
+        # is anchored to KoreChain (no fabricated blockchain anchor).
+        anchor = self._anchor_fn(
+            "DISSOLVE",
+            {
+                "vault_id": vault_id,
+                "kore_id": kore_id,
+                "dissolved_count": dissolved_count,
+            },
         )
+
+        now = datetime.now(timezone.utc).isoformat()
+        for pairing in to_dissolve:
+            pairing.is_active = False
+            pairing.dissolved_at = now
 
         operation = VaultOperation(
             operation_type=OperationType.DISSOLVE_PAIRINGS.value,
@@ -288,15 +392,21 @@ class VaultManager:
             details={
                 "dissolved_count": dissolved_count,
                 "preserved_accounts": list(preserved),
-                "active_pairings_remaining": sum(1 for p in vault.pairings if p.is_active),
+                "active_pairings_remaining": sum(
+                    1 for p in vault.pairings if p.is_active
+                ),
             },
             blockchain_anchor=anchor,
         )
         vault.operations.append(operation)
         self._operations.append(operation)
 
-        logger.info("Pairings dissolved: vault=%s dissolved=%d preserved=%d",
-                     vault_id, dissolved_count, len(preserved))
+        logger.info(
+            "Pairings dissolved: vault=%s dissolved=%d preserved=%d",
+            vault_id,
+            dissolved_count,
+            len(preserved),
+        )
         return operation
 
     def reinstate_pairings(
@@ -333,8 +443,9 @@ class VaultManager:
         vault.operations.append(operation)
         self._operations.append(operation)
 
-        logger.info("Pairings reinstated: vault=%s reinstated=%d",
-                     vault_id, reinstated_count)
+        logger.info(
+            "Pairings reinstated: vault=%s reinstated=%d", vault_id, reinstated_count
+        )
         return operation
 
     def master_sync(
@@ -376,8 +487,9 @@ class VaultManager:
         vault.operations.append(operation)
         self._operations.append(operation)
 
-        logger.info("Master sync: vault=%s targets=%s anchor=%s",
-                     vault_id, sync_targets, anchor)
+        logger.info(
+            "Master sync: vault=%s targets=%s anchor=%s", vault_id, sync_targets, anchor
+        )
         return operation
 
     def lock_vault(self, vault_id: str, reason: str = "") -> Optional[Vault]:
@@ -418,8 +530,9 @@ class VaultManager:
             self._operations.append(operation)
         return vault
 
-    def deposit(self, vault_id: str, amount: float, currency: str = "ZAR",
-                reference: str = "") -> Optional[Vault]:
+    def deposit(
+        self, vault_id: str, amount: float, currency: str = "ZAR", reference: str = ""
+    ) -> Optional[Vault]:
         """Deposit funds into a vault."""
         vault = self._vaults.get(vault_id)
         if not vault:
@@ -447,9 +560,12 @@ class VaultManager:
         self._operations.append(operation)
         return vault
 
-    def get_operations(self, vault_id: Optional[str] = None,
-                       operation_type: Optional[str] = None,
-                       limit: int = 100) -> List[VaultOperation]:
+    def get_operations(
+        self,
+        vault_id: Optional[str] = None,
+        operation_type: Optional[str] = None,
+        limit: int = 100,
+    ) -> List[VaultOperation]:
         """Get vault operations with optional filtering."""
         ops = self._operations[:]
         if vault_id:
@@ -481,8 +597,7 @@ class VaultManager:
             "total_operations": len(self._operations),
             "operations_by_type": op_counts,
             "total_pairings": sum(
-                sum(1 for p in v.pairings if p.is_active)
-                for v in self._vaults.values()
+                sum(1 for p in v.pairings if p.is_active) for v in self._vaults.values()
             ),
         }
 
