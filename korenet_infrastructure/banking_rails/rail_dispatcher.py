@@ -175,13 +175,32 @@ class RailDispatcher:
         self._default_credentials = credentials
         results: Dict[str, Any] = {}
 
+        def _safe_connect(
+            connector: Any, creds: Dict[str, Any], bank_label: str
+        ) -> bool:
+            # A single rail's auth/mTLS failure marks that rail disconnected
+            # (fail-closed for its OWN use) but must NEVER abort initialization of
+            # every other rail or the whole API surface (9k+ routes). Mirrors the
+            # pre-existing Citibank fail-gate below.
+            try:
+                return bool(connector.connect(creds))
+            except Exception as exc:  # noqa: BLE001 - isolate per-rail failures
+                logger.critical(
+                    "FAIL-GATE [RailDispatcher]: %s rail unavailable during init - %s",
+                    bank_label,
+                    exc,
+                )
+                return False
+
         # Initialize Standard Bank (sovereign treasury)
         sb_connector = StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS)
         sb_creds = {**credentials}
         sb_creds["lick_variants"] = lick_variants
         sb_creds["uv_variants"] = uv_variants
         sb_creds["channel"] = credentials.get("channel", "API_GATEWAY")
-        sb_connected = sb_connector.connect(sb_creds)
+        sb_connected = _safe_connect(
+            sb_connector, sb_creds, "Standard Bank of South Africa"
+        )
         self._connectors["SBZAZAJJ"] = sb_connector
         results["SBZAZAJJ"] = {
             "bank": "Standard Bank of South Africa",
@@ -192,7 +211,9 @@ class RailDispatcher:
 
         # Initialize Capitec
         capitec_connector = CapitecConnector(rail_type=BankingRailType.SAMOS_RTGS)
-        capitec_connected = capitec_connector.connect(credentials)
+        capitec_connected = _safe_connect(
+            capitec_connector, credentials, "Capitec Bank"
+        )
         self._connectors["CABLZAJJ"] = capitec_connector
         results["CABLZAJJ"] = {
             "bank": "Capitec Bank",
@@ -210,7 +231,7 @@ class RailDispatcher:
                 bic=bic,
                 rail_type=BankingRailType.SAMOS_RTGS,
             )
-            connected = connector.connect(credentials)
+            connected = _safe_connect(connector, credentials, info["name"])
             self._connectors[bic] = connector
             results[bic] = {
                 "bank": info["name"],
@@ -220,7 +241,9 @@ class RailDispatcher:
 
         # Initialize Stanlib
         stanlib_connector = StanlibConnector(rail_type=BankingRailType.SAMOS_RTGS)
-        stanlib_connected = stanlib_connector.connect(credentials)
+        stanlib_connected = _safe_connect(
+            stanlib_connector, credentials, "Stanlib Asset Management"
+        )
         self._connectors["SANLZAJJ"] = stanlib_connector
         results["SANLZAJJ"] = {
             "bank": "Stanlib Asset Management",
@@ -230,7 +253,7 @@ class RailDispatcher:
 
         # Initialize Wells Fargo (US)
         wf_connector = WellsFargoConnector(rail_type=BankingRailType.FEDWIRE)
-        wf_connected = wf_connector.connect(credentials)
+        wf_connected = _safe_connect(wf_connector, credentials, "Wells Fargo Bank")
         self._connectors["WFBIUS6SXXX"] = wf_connector
         results["WFBIUS6SXXX"] = {
             "bank": "Wells Fargo Bank",
@@ -240,7 +263,7 @@ class RailDispatcher:
 
         # Initialize Bank of America (US)
         bofa_connector = BofaConnector(rail_type=BankingRailType.FEDWIRE)
-        bofa_connected = bofa_connector.connect(credentials)
+        bofa_connected = _safe_connect(bofa_connector, credentials, "Bank of America")
         self._connectors["BOFAUS3NXXX"] = bofa_connector
         results["BOFAUS3NXXX"] = {
             "bank": "Bank of America",
@@ -284,7 +307,9 @@ class RailDispatcher:
                 currency=intl_info["currency"],
                 rail_type=BankingRailType.SWIFT_GPI,
             )
-            intl_connected = intl_connector.connect(credentials)
+            intl_connected = _safe_connect(
+                intl_connector, credentials, intl_info["name"]
+            )
             self._connectors[intl_bic] = intl_connector
             results[intl_bic] = {
                 "bank": intl_info["name"],
@@ -295,7 +320,9 @@ class RailDispatcher:
 
         # Initialize ZIG Rail (Zimbabwe Gold)
         zig_connector = ZIGRailConnector()
-        zig_connected = zig_connector.connect(credentials)
+        zig_connected = _safe_connect(
+            zig_connector, credentials, "Reserve Bank of Zimbabwe (ZIG Rail)"
+        )
         self._connectors["RBZWZWHAXXX"] = zig_connector
         results["RBZWZWHAXXX"] = {
             "bank": "Reserve Bank of Zimbabwe (ZIG Rail)",
@@ -305,7 +332,9 @@ class RailDispatcher:
 
         # Initialize Euroclear
         euroclear_connector = EuroclearConnector()
-        euroclear_connected = euroclear_connector.connect(credentials)
+        euroclear_connected = _safe_connect(
+            euroclear_connector, credentials, "Euroclear Bank"
+        )
         self._connectors["MGTCBEBEECL"] = euroclear_connector
         results["MGTCBEBEECL"] = {
             "bank": "Euroclear Bank",
@@ -315,7 +344,9 @@ class RailDispatcher:
 
         # Initialize Clearstream
         clearstream_connector = ClearstreamConnector()
-        clearstream_connected = clearstream_connector.connect(credentials)
+        clearstream_connected = _safe_connect(
+            clearstream_connector, credentials, "Clearstream Banking"
+        )
         self._connectors["DAKVDEFFXXX"] = clearstream_connector
         results["DAKVDEFFXXX"] = {
             "bank": "Clearstream Banking",
@@ -325,7 +356,9 @@ class RailDispatcher:
 
         # Initialize Investec
         investec_connector = InvestecConnector()
-        investec_connected = investec_connector.connect(credentials)
+        investec_connected = _safe_connect(
+            investec_connector, credentials, "Investec Bank"
+        )
         self._connectors["IVESZAJJXXX"] = investec_connector
         results["IVESZAJJXXX"] = {
             "bank": "Investec Bank",
@@ -335,7 +368,7 @@ class RailDispatcher:
 
         # Initialize ABSA
         absa_connector = ABSAConnector()
-        absa_connected = absa_connector.connect(credentials)
+        absa_connected = _safe_connect(absa_connector, credentials, "ABSA Bank")
         self._connectors["ABSAZAJJXXX"] = absa_connector
         results["ABSAZAJJXXX"] = {
             "bank": "ABSA Bank",
@@ -345,7 +378,9 @@ class RailDispatcher:
 
         # Initialize FNB
         fnb_connector = FNBConnector()
-        fnb_connected = fnb_connector.connect(credentials)
+        fnb_connected = _safe_connect(
+            fnb_connector, credentials, "First National Bank (FNB)"
+        )
         self._connectors["FIRNZAJJXXX"] = fnb_connector
         results["FIRNZAJJXXX"] = {
             "bank": "First National Bank (FNB)",
@@ -356,7 +391,7 @@ class RailDispatcher:
         # Initialize shared SWIFT connector
         SWIFTConnectorCls = _get_swift_connector_class()
         self._swift_connector = SWIFTConnectorCls()
-        self._swift_connector.connect(credentials or {})
+        _safe_connect(self._swift_connector, credentials or {}, "SWIFT")
 
         self._initialized = True
         logger.info(
