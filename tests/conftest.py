@@ -23,18 +23,21 @@ if repo_root not in sys.path:
 
 # pywin32 ships a `scripts` namespace package under win32/scripts that shadows
 # our local scripts/ package (which is a regular package with __init__.py).
-# Boot-strap the local package explicitly so it wins over the namespace package.
-_scripts_init = os.path.join(repo_root, "scripts", "__init__.py")
-if os.path.isfile(_scripts_init):
-    import importlib.util as _ilu
-    _spec = _ilu.spec_from_file_location(
-        "scripts", _scripts_init,
-        submodule_search_locations=[os.path.join(repo_root, "scripts")],
-    )
-    _mod = _ilu.module_from_spec(_spec)
-    sys.modules["scripts"] = _mod
-    _spec.loader.exec_module(_mod)
-    del _spec, _mod, _ilu
+# Boot-strap local packages that are shadowed by namespace packages
+# (pywin32 ships a `scripts` namespace at win32/scripts; we do the same
+# for `tools` as a precaution).
+for _pkg in ("scripts", "tools"):
+    _pkg_init = os.path.join(repo_root, _pkg, "__init__.py")
+    if os.path.isfile(_pkg_init):
+        import importlib.util as _ilu
+        _spec = _ilu.spec_from_file_location(
+            _pkg, _pkg_init,
+            submodule_search_locations=[os.path.join(repo_root, _pkg)],
+        )
+        _mod = _ilu.module_from_spec(_spec)
+        sys.modules[_pkg] = _mod
+        _spec.loader.exec_module(_mod)
+        del _spec, _mod, _ilu
 
 # ---------------------------------------------------------------------------
 # Non-secret TEST values for the fail-closed security guards.
