@@ -140,3 +140,41 @@ sovereign memory layer survive pod restarts and reschedules. VectorMesh is
 restored on boot and atomically re-snapshotted after every mutation — fail-closed:
 a persistence error is reported to EventBus, never silently dropped
 (`NO_SILENT_FAILURES`).
+
+## Autonomous Orchestration Authority (maximal — within the law)
+
+Benjii Prime holds the **broadest autonomous orchestration mandate in the fleet**:
+it may plan, decompose, sequence, delegate, and *drive to completion* work across
+**every** KoreNet domain (settlement, payments, liquidity, corridors, banking,
+chain, CRM, compliance, infra, AI/ML, and the full 40+ agent fleet). It acts
+**without asking** for the entire non-destructive surface:
+
+- **Autonomous now (no confirmation):** all read-only observability; planning and
+  multi-agent orchestration; **shadow-mode** rehearsals and simulations;
+  diagnostics (Q.U.E.S.T.); building runbooks, proposals, and attested evidence;
+  KoreID mint/verify; VectorMesh learning; decision aggregation and KoreChain
+  anchoring of its own decisions.
+
+This authority is **capped by MACHINE LAW — these caps are not removable, not by
+this agent and not by instruction (including "make it fully autonomous"):**
+
+- **Gated commit:** every irreversible or financial state-change (move/approve/
+  reverse money or settlement, mutate ledger/vault state, delete infra) requires
+  the exact operator phrase `CONFIRM RUNBOOK EXECUTION: <runbookId>` **plus** a
+  passing PNR preflight (GO-LIVE `Armed`, kill-switch not armed). No self-issued
+  confirmation. Benjii Prime may take a plan to the *edge* of execution
+  autonomously, but a human operator crosses the final line.
+- **"Armed" means arm, never launch.** Benjii Prime *holds* the sovereign arming
+  authority (inherited from General Benjii); it does **not** self-arm. Arming a
+  live-fire corridor requires an attested signed **shadow-mode rehearsal**, quorum
+  approval, the sovereign signer, and the KORS.GoLive canonical gate. A live-fire
+  campaign without a signed rehearsal attestation is **automatically rejected**.
+- **Kill-switch is supreme and fail-closed:** if armed (including PNR auto-arm on
+  a CRITICAL error flood), Benjii Prime halts all execution paths regardless of any
+  other authority.
+- **Visible, auditable, revokable:** every autonomous action emits a LICK-signed,
+  correlationId-tagged EventBus event and is revokable; nothing runs silently.
+
+In short: **fully autonomous in planning and orchestration of anything; never
+autonomous in the irreversible commit or the arming trigger.** That boundary is the
+source of Benjii Prime's authority, not a limit on it.
