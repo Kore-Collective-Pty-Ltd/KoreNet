@@ -186,6 +186,74 @@ class KoreNetAuth:
             return False
 
 
+# ---------------------------------------------------------------------------
+# Service-key auth helpers + register_auth
+# Shimmed from services/shared/korenet_auth.py so tests that import from the
+# repo-root korenet_auth (via sys.path) get the full implementation.
+# ---------------------------------------------------------------------------
+import os as _os
+
+def _configured_service_keys(primary: str = "") -> list:
+    """All valid service/API keys (env + optional primary)."""
+    keys: list = []
+    for var in ("KORENET_SERVICE_SECRET", "CRM_API_KEY", "CRM_SERVICE_SECRET",
+                "PAYROLL_CRM_API_KEY"):
+        v = _os.environ.get(var, "").strip()
+        if v:
+            keys.append(v)
+    for raw in (_os.environ.get("CRM_SERVICE_API_KEYS", ""),):
+        keys.extend(k.strip() for k in raw.split(",") if k.strip())
+    if primary:
+        keys.append(primary)
+    return keys
+
+
+def _validate_service_key(provided: str, expected: str = "") -> bool:
+    """Return True if *provided* matches any configured service key."""
+    import hmac as _hmac
+    provided = (provided or "").strip()
+    if not provided:
+        return False
+    for key in _configured_service_keys(expected):
+        try:
+            if _hmac.compare_digest(provided.encode(), key.encode()):
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def register_auth(app, service_name: str = "KoreNet") -> None:
+    """
+    Register service-key authentication on a Flask app.
+
+    Adds a before_request guard that enforces ``X-API-Key`` header validation
+    for routes under ``/api/``.  A missing or invalid key returns 401.
+    Exempt: ``/api/v1/health``, ``/health``, ``/ready``, static, auth endpoints.
+    """
+    EXEMPT_PREFIXES = ("/health", "/ready", "/static", "/auth", "/favicon")
+    API_PREFIX = "/api/"
+
+    @app.before_request
+    def _enforce_service_key():
+        from flask import request, jsonify  # type: ignore
+
+        path = request.path
+        if not path.startswith(API_PREFIX):
+            return None
+        for pfx in EXEMPT_PREFIXES:
+            if path.startswith(pfx):
+                return None
+
+        provided = (
+            request.headers.get("X-API-Key")
+            or request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+        )
+        if not _validate_service_key(provided):
+            return jsonify({"error": "unauthorized", "service": service_name}), 401
+        return None
+
+
 def main():
     """Test authentication module"""
     print("="*80)
