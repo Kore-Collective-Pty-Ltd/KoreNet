@@ -728,7 +728,7 @@ function createMcpServer(): McpServer {
     async () => {
       const correlationId = uuidv4();
       try {
-        const data = await oracleGet<unknown>('/api/v1/health', correlationId);
+        const data = await oracleGet<unknown>(KORE_ORACLE_HEALTH_PATH, correlationId);
         log(correlationId, 'LOW', 'koreoracle.getHealth');
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
