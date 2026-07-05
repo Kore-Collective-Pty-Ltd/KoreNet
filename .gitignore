@@ -260,3 +260,10 @@ bank_docs_output/
 KoreNetMobileApp/korenet-release.keystore
 *.keystore
 _keytool_path.txt
+
+# Secret-leaking local kubectl / env dumps (never track — contain live env vars)
+deployments.json
+_deployments_all.json
+_tmp_koreapi_env*.json
+_alldeploys*.json
+_def_deploys*.txt
