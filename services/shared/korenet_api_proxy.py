@@ -48,3 +48,49 @@ def payment_initiate_payload(data: Dict[str, Any]) -> Dict[str, Any]:
     return {"amount": data.get("amount"), "currency": data.get("currency", "USD"), "rail": data.get("rail", "SWIFT"),
             "beneficiaryAccount": data.get("beneficiaryAccount") or data.get("destination"),
             "sourceVaultId": data.get("sourceVaultId") or data.get("source"), "reference": data.get("reference")}
+
+
+# ── FastAPI async proxy helpers ───────────────────────────────────────────────
+
+_PROXY_DISABLED = os.environ.get("KORENET_API_PROXY_DISABLED", "").strip().lower() in (
+    "1", "true", "yes", "on",
+)
+
+
+def raise_proxy_disabled() -> None:
+    """Raise RuntimeError if the outbound proxy is explicitly disabled."""
+    if _PROXY_DISABLED:
+        raise RuntimeError(
+            "KORENET_API_PROXY_DISABLED is set — outbound proxy to KoreNet.API is disabled"
+        )
+
+
+async def proxy_to_korenet_api(
+    method: str,
+    path: str,
+    body: Optional[Dict[str, Any]] = None,
+    *,
+    timeout: int = 60,
+) -> Any:
+    """
+    Async proxy a request to the live KoreNet.API endpoint.
+
+    Compatible with FastAPI routes.  Returns the upstream JSON as a dict on
+    success.  Raises ``RuntimeError`` when the proxy is disabled or the
+    upstream is unreachable.
+    """
+    raise_proxy_disabled()
+    import httpx  # optional dep — only required when proxy is actually used
+
+    url = api_v1(path)
+    headers = service_headers()
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        try:
+            resp = await client.request(method.upper(), url, json=body, headers=headers)
+        except httpx.RequestError as exc:
+            raise RuntimeError(f"Upstream KoreNet.API unreachable: {exc}") from exc
+    if not resp.is_success:
+        raise RuntimeError(
+            f"Upstream KoreNet.API returned {resp.status_code} for {method.upper()} {url}"
+        )
+    return resp.json()
