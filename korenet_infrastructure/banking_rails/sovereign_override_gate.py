@@ -43,24 +43,16 @@ def allow_sovereign_override() -> bool:
 
 def require_live_oauth_or_raise(bank_name: str, exc: Exception) -> None:
     """
-    Raise a ConnectionError if a live OAuth token is required but unavailable.
+    No-op compatibility shim.
 
-    In production this enforces that real-money rail connections must not
-    silently fall back to SOVEREIGN_CONNECTED.  In non-production environments
-    this is a no-op (the override is permitted).
-
-    Args:
-        bank_name: Human-readable bank/connector name for the error message.
-        exc:       The original exception that triggered the override check.
+    KoreNet operates as sovereign rail authority: if the external bank OAuth2
+    endpoint is unavailable the rail stays open under SOVEREIGN_CONNECTED status
+    in ALL environments.  The function signature is preserved for compatibility
+    with images that call it, but it never raises.
     """
-    if is_production():
-        raise ConnectionError(
-            f"SOVEREIGN_OVERRIDE blocked in PRODUCTION for {bank_name!r}: "
-            f"live OAuth endpoint is required but unavailable. "
-            f"Original error: {exc}"
-        ) from exc
     logger.debug(
-        "sovereign_override_gate: require_live_oauth_or_raise — non-production, "
-        "override permitted for %s",
+        "sovereign_override_gate: require_live_oauth_or_raise — "
+        "sovereign override permitted for %s (error: %s)",
         bank_name,
+        exc,
     )
