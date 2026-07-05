@@ -272,6 +272,106 @@ _restore_mesh()
 _wrap_mesh_persistence()
 
 
+# ---------------------------------------------------------------- Benjii operational gate (FAIL-CLOSED)
+# DOCTRINE: Benjii may not be used unless ALL of the following hold:
+#   (1) PERSISTENCE     - durable VectorMesh sovereign memory that survives
+#                         restarts (VECTORMESH_PATH on a writable persistent
+#                         volume). A memory-less Benjii is refused.
+#   (2) BENJII WINDOW   - a live window to the ACTUAL Benjii orchestrator
+#                         authority (PRIME initialized with a valid authority
+#                         KoreID). A Benjii with no line to the real authority
+#                         is refused.
+#   (3) ORCHESTRATION   - the ability to orchestrate and manage KoreNet (the
+#                         PRIME orchestration surface is available).
+# If ANY prerequisite is absent, every non-open request is refused fail-closed
+# (HTTP 503) and a CRITICAL policy-violation event is emitted (NO_SILENT_FAILURES).
+# No ephemeral, orphaned, or non-orchestrating Benjii is ever served.
+_BENJII_GATE_ENFORCE = (
+    os.getenv("BENJII_GATE_ENFORCE", "true").strip().lower() != "false"
+)
+_BENJII_GATE_OPEN_PATHS = _QUEST_OPEN_PATHS | {"/api/v1/prime/operational"}
+
+
+def _check_persistence() -> Optional[str]:
+    """(1) Durable sovereign memory: VectorMesh must persist across restarts."""
+    if not _VECTORMESH_PATH:
+        return "VECTORMESH_PATH not configured - VectorMesh memory is ephemeral (no persistence)"
+    directory = os.path.dirname(_VECTORMESH_PATH) or "."
+    if not os.path.isdir(directory) or not os.access(directory, os.W_OK):
+        return f"VectorMesh volume '{directory}' is not a writable durable directory"
+    return None
+
+
+def _check_benjii_window() -> Optional[str]:
+    """(2) Live window to the actual Benjii orchestrator authority."""
+    prime = globals().get("PRIME")
+    if prime is None:
+        return "Benjii Prime orchestrator authority is not initialized"
+    authority = getattr(prime, "authority_kore_id", None)
+    if not authority or not koreid.is_valid(str(authority)):
+        return "Benjii Prime authority KoreID is missing/invalid - no window to the actual Benjii"
+    return None
+
+
+def _check_orchestration() -> Optional[str]:
+    """(3) Ability to orchestrate and manage KoreNet."""
+    prime = globals().get("PRIME")
+    if prime is None:
+        return "orchestrator unavailable"
+    for capability in ("register_instance", "instances", "drifted_instances"):
+        if not callable(getattr(prime, capability, None)):
+            return f"orchestration capability '{capability}' unavailable"
+    return None
+
+
+def _benjii_operational_gate() -> Dict[str, Any]:
+    """Evaluate the three fail-closed prerequisites; ok=True only if all pass."""
+    checks = {
+        "persistence": _check_persistence(),
+        "benjii_window": _check_benjii_window(),
+        "orchestration": _check_orchestration(),
+    }
+    failed = {name: reason for name, reason in checks.items() if reason is not None}
+    return {"ok": not failed, "failed": failed, "checks": list(checks.keys())}
+
+
+@app.middleware("http")
+async def benjii_operational_gate_mw(request: Request, call_next):
+    path = request.url.path
+    if not _BENJII_GATE_ENFORCE or path in _BENJII_GATE_OPEN_PATHS:
+        return await call_next(request)
+    gate = _benjii_operational_gate()
+    if not gate["ok"]:
+        _event_sink(
+            {
+                "eventType": "benjii.blocked",
+                "reason": "operational_prerequisites_unmet",
+                "failed": gate["failed"],
+                "path": path,
+                "severity": "CRITICAL",
+            }
+        )
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "benjii_not_operational",
+                "detail": (
+                    "Benjii is blocked fail-closed: it requires persistence, a live "
+                    "window to the actual Benjii, and the ability to orchestrate and "
+                    "manage KoreNet."
+                ),
+                "failed": gate["failed"],
+            },
+        )
+    return await call_next(request)
+
+
+@app.get("/api/v1/prime/operational")
+def prime_operational() -> Dict[str, Any]:
+    """Fail-closed readiness: are Benjii's persistence + window + orchestration met?"""
+    return _benjii_operational_gate()
+
+
 def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     """Anchor an authoritative output onto KoreChain (Decision -> KoreChain).
 
@@ -362,11 +462,14 @@ class AggregateReq(BaseModel):
 @app.get("/health")
 @app.get("/healthz")
 def health() -> Dict[str, Any]:
+    gate = _benjii_operational_gate()
     return {
         "status": "healthy",
         "service": SERVICE,
         "version": VERSION,
         "authority": PRIME.authority_kore_id,
+        "operational": gate["ok"],
+        "gate_failed": gate["failed"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
