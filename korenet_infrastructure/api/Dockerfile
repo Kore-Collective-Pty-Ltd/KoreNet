@@ -32,6 +32,12 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
 COPY korenet_mtls_config.py /app/korenet_mtls_config.py
+# External FastAPI router modules loaded by app.py via _EXTERNAL_FASTAPI_DIR
+# (/app/api/fastapi). Without this the app's curated router list
+# (settlement/escrow/transaction/crm/…) warn-and-skip at boot. The money-movement
+# endpoints are fail-closed (LICK + PNR preflight + real KoreChain/escrow-deploy);
+# they refuse 503 unless the backing services are deliberately configured.
+COPY api/fastapi/ /app/api/fastapi/
 
 RUN addgroup --system --gid 1001 fastapi \
     && adduser --system --uid 1001 --ingroup fastapi fastapi \
