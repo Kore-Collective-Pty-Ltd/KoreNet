@@ -1,8 +1,8 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
   "manifestVersion": "1.28",
-  "version": "90.0.1",
-  "id": "da6cb234-2328-4d83-9a63-c2ac82417cb3",
+  "version": "90.2.0",
+  "id": "0eab3129-0e56-4630-b44a-da468574a311",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -92,10 +92,6 @@
           "type": "Application"
         },
         {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
           "name": "TeamsActivity.Send.Group",
           "type": "Application"
         },
@@ -108,19 +104,7 @@
           "type": "Delegated"
         },
         {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
           "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "Sites.ReadWrite.All.Group",
-          "type": "Application"
-        },
-        {
-          "name": "Files.Read.Group",
           "type": "Delegated"
         }
       ]
