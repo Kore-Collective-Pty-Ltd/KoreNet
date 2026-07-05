@@ -39,6 +39,37 @@ sharedContract:
     lickSigned: true
     serviceBusErrorRouting: true
 
+# Uniform quantum-sovereign identity posture (inherited from AGENTS.md fleet.posture).
+# Every agent below presents the SAME identity surface. This is an identity/auth
+# contract ONLY - it NEVER bypasses the state-change gate (removable:false above).
+# All credentials are Key Vault / Workload Identity references - never inline.
+sovereignPosture:
+  sovereigntyTier: quantum-sovereign        # uniform; hard floor master-sovereign
+  mtls: { required: true, minTls: v1.3, clientCertRef: keyvault:agents/<slug>/mtls-cert }
+  jwt:  { issuer: https://auth.korenet.cloud, audience: korenet-fleet, alg: RS256, signingKeyRef: keyvault:fleet/jwt-signing-key }
+  lick: { header: X-Kore-LICK-Signature, algo: HMAC-SHA256, keyRef: keyvault:agents/<slug>/lick-hmac-key }
+  authority: superadmin                      # identity claim only
+  bypassesStateChangeGate: false             # NEVER lifts the commit/arm gate
+
+# Per-agent eSIM: each agent gets its OWN sovereign eSIM + passport, bound to the
+# real KoreNet eSIM layer (KoreNet.API IeSIMFleetService / SovereignPassport,
+# SM-DP+ / SM-DS). EID is derived deterministically from the agent botId, matching
+# eSIMFleetService.DeriveEID. Live SM-DP+ profile download/enable (ProvisionAgentAsync)
+# and the botId mint are GATED live operations - declared here, not executed.
+esimContract:
+  perAgent: true                             # one eSIM per agent (no shared profiles)
+  layer: korenet-esim                        # IeSIMFleetService (SM-DP+/SM-DS)
+  eidDerivation: "sha256(botId + 'korenet-esim-v1')[:32]"   # == eSIMFleetService.DeriveEID
+  defaultConnectivityTier: "Tier 1"          # orchestration/build/deploy = operational-critical
+  sovereignPassport:
+    sovereignTier: quantum-sovereign
+    lickKeyRef: keyvault:agents/<slug>/lick-hmac-key
+    mtlsCertRef: keyvault:agents/<slug>/mtls-cert
+    koreIdRequired: true                     # passport carries the agent KoreID
+  satelliteFallback: quantum-satellite-mesh  # LEO/GEO out-of-band via Quantum Satellite Mesh
+  provisioning: gated                        # SM-DP+ profile download/enable requires authorization
+  liveProvisioningIsGated: true
+
 agents:
   - name: LiquidityOracleAgent
     slug: liquidity-oracle-agent
@@ -151,3 +182,5 @@ gatedLiveWiring:
   - fleet-registry-entries
   - lick-jwt-identity-bundles
   - teams-tenant-registration
+  - esim-smdp-profile-provisioning        # ProvisionAgentAsync / SM-DP+ download+enable
+  - botid-mint                            # botId mint drives EID derivation
