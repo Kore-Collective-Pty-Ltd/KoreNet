@@ -499,8 +499,21 @@ async def force_mt910_confirmation(
         "message_id", f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     )
 
-    anchor_data = f"{request.execution_id}:{request.transaction.get('kore_id')}:{request.transaction.get('uetr')}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
+    # NEVER presented as a blockchain anchor, and SETTLED/SPENDABLE is only
+    # returned when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    anchor = await _anchor_to_korechain(
+        {
+            "executionId": request.execution_id,
+            "koreId": request.transaction.get("kore_id"),
+            "uetr": request.transaction.get("uetr"),
+            "amount": request.transaction.get("amount"),
+            "currency": request.transaction.get("currency"),
+            "settlementType": "MT910_FORCE",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    blockchain_anchor = anchor["anchor_hash"]
 
     ops_confirmation = {
         "confirmation_id": f"OPS-CONF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
@@ -579,8 +592,21 @@ async def force_credit_settlement(
 
     credit_reference = f"CR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
 
-    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
+    # NEVER presented as a blockchain anchor, and the credit is only reported
+    # POSTED/SPENDABLE when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    anchor = await _anchor_to_korechain(
+        {
+            "executionId": request.execution_id,
+            "koreId": request.kore_id,
+            "uetr": request.uetr,
+            "amount": request.amount,
+            "currency": request.currency,
+            "settlementType": "FORCE_CREDIT",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    blockchain_anchor = anchor["anchor_hash"]
 
     logger.info(
         f"Force Credit Executed: {credit_reference} | "
@@ -643,8 +669,21 @@ async def release_escrow(
 
     release_id = f"ESC-REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
 
-    anchor_data = f"{execution_id}:{transaction.get('kore_id', 'UNKNOWN')}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
+    # NEVER presented as a blockchain anchor, and RELEASED/CREDITED/SPENDABLE is
+    # only returned when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    anchor = await _anchor_to_korechain(
+        {
+            "executionId": execution_id,
+            "releaseId": release_id,
+            "koreId": transaction.get("kore_id"),
+            "amount": transaction.get("amount"),
+            "currency": transaction.get("currency"),
+            "settlementType": "ESCROW_RELEASE",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    blockchain_anchor = anchor["anchor_hash"]
 
     logger.info(
         f"Escrow Release Executed: {release_id} | "
