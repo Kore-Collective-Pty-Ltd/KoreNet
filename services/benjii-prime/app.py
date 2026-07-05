@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import sys
+import threading
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
@@ -185,6 +186,90 @@ ZULU = vz.VectorZulu(require_signature=False)
 # KoreChain — GENESIS-07 rooted, hash-chained ledger (CHAIN_ENGINE).
 # Durable when KORECHAIN_PATH points at a persistent volume; else in-memory.
 CHAIN = KoreChain(path=os.getenv("KORECHAIN_PATH") or None)
+
+
+# ---------------------------------------------------------------- VectorMesh persistence
+# Persistence between instances: when VECTORMESH_PATH points at a persistent
+# volume (see k8s-durable.yaml), the VectorMesh sovereign memory layer is
+# restored on boot and atomically re-snapshotted after every mutation, so memory
+# survives pod restarts and reschedules — matching KoreChain's KORECHAIN_PATH
+# durability. Fail-closed logging: a persistence error is reported via the event
+# sink (NO_SILENT_FAILURES) but never blocks an authoritative action.
+_VECTORMESH_PATH = (os.getenv("VECTORMESH_PATH") or "").strip() or None
+_mesh_lock = threading.Lock()
+
+
+def _persist_mesh() -> None:
+    """Atomically write the full VectorMesh snapshot to the durable volume."""
+    if not _VECTORMESH_PATH:
+        return
+    try:
+        snap = MESH.snapshot()
+        tmp = f"{_VECTORMESH_PATH}.tmp"
+        with _mesh_lock:
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(snap, fh, separators=(",", ":"))
+            os.replace(tmp, _VECTORMESH_PATH)
+    except Exception as exc:  # noqa: BLE001 - report, never block the decision
+        _event_sink(
+            {
+                "eventType": "vectormesh.persist.failed",
+                "path": _VECTORMESH_PATH,
+                "error": str(exc),
+                "severity": "HIGH",
+            }
+        )
+
+
+def _restore_mesh() -> None:
+    """Rehydrate VectorMesh from the durable volume on boot (idempotent)."""
+    if not _VECTORMESH_PATH or not os.path.exists(_VECTORMESH_PATH):
+        return
+    try:
+        with open(_VECTORMESH_PATH, "r", encoding="utf-8") as fh:
+            snap = json.load(fh)
+        MESH.restore(snap)
+        _event_sink(
+            {
+                "eventType": "vectormesh.restored",
+                "path": _VECTORMESH_PATH,
+                "total": MESH.stats().get("total"),
+            }
+        )
+    except Exception as exc:  # noqa: BLE001 - fail-closed: report, start empty
+        _event_sink(
+            {
+                "eventType": "vectormesh.restore.failed",
+                "path": _VECTORMESH_PATH,
+                "error": str(exc),
+                "severity": "HIGH",
+            }
+        )
+
+
+def _wrap_mesh_persistence() -> None:
+    """Auto-snapshot VectorMesh after every mutation (no call-site changes)."""
+    for _name in ("store", "batch_store", "update", "evict", "promote", "restore"):
+        _orig = getattr(MESH, _name, None)
+        if _orig is None:
+            continue
+
+        def _make(orig):
+            def _wrapped(*args, **kwargs):
+                result = orig(*args, **kwargs)
+                _persist_mesh()
+                return result
+
+            return _wrapped
+
+        setattr(MESH, _name, _make(_orig))
+
+
+# Restore prior sovereign memory FIRST, then wrap mutations so the initial
+# restore does not trigger a redundant write. Persistence-between-instances is
+# live whenever VECTORMESH_PATH is a persistent volume.
+_restore_mesh()
+_wrap_mesh_persistence()
 
 
 def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -782,6 +867,7 @@ def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- Q.U.E.S.T. Part 3 — Diagnostics
 
+
 class QuestDiagReq(BaseModel):
     account: str = "QUEST_DIAGNOSTIC"
     corridors: Optional[List[str]] = None
@@ -803,12 +889,15 @@ def quest_diagnose(req: QuestDiagReq) -> Dict[str, Any]:
     Returns the full diagnostic result with a KoreID anchor.
     Emits quest.diagnostic.completed | quest.diagnostic.failed on finish.
     """
+
     def _emit(event_type: str, payload: Dict[str, Any]) -> None:
-        _event_sink({
-            "eventType": event_type,
-            "source":    "quest.diagnostics.part3",
-            **payload,
-        })
+        _event_sink(
+            {
+                "eventType": event_type,
+                "source": "quest.diagnostics.part3",
+                **payload,
+            }
+        )
 
     result = qd.run_diagnostics(
         emit_event=_emit,
@@ -827,27 +916,32 @@ def quest_diagnose_quick() -> Dict[str, Any]:
     Quick QUEST Part 3 diagnostic using all defaults.
     Suitable for liveness probes and readiness gates.
     """
+
     def _emit(event_type: str, payload: Dict[str, Any]) -> None:
-        _event_sink({"eventType": event_type, "source": "quest.diagnostics.quick", **payload})
+        _event_sink(
+            {"eventType": event_type, "source": "quest.diagnostics.quick", **payload}
+        )
 
     result = qd.run_diagnostics(emit_event=_emit, chain=CHAIN, mesh=MESH)
     # return 503 if any layer failed so k8s probes can act on it
     if not result.passed:
         from fastapi.responses import JSONResponse
+
         return JSONResponse(status_code=503, content=result.to_dict())
     return result.to_dict()
 
 
 # ---------------------------------------------------------------- Payment Validator (5-layer pre-execution gate)
 
+
 class ValidatePaymentReq(BaseModel):
-    source:      str
+    source: str
     destination: str
-    amount:      str
-    currency:    str = "ZAR"
-    corridor:    str = "DOMESTIC_EFT"
-    mode:        str = "TEST"
-    reference:   Optional[str] = None
+    amount: str
+    currency: str = "ZAR"
+    corridor: str = "DOMESTIC_EFT"
+    mode: str = "TEST"
+    reference: Optional[str] = None
 
 
 @app.post("/api/v1/quest/validate-payment")
@@ -866,6 +960,7 @@ def validate_payment_endpoint(req: ValidatePaymentReq) -> Dict[str, Any]:
     Returns execution_gate = "OPEN" | "BLOCKED".
     Emits payment.validation.passed | payment.validation.blocked.
     """
+
     def _emit(event_type: str, payload: Dict[str, Any]) -> None:
         _event_sink({"eventType": event_type, "source": "payment.validator", **payload})
 
@@ -905,6 +1000,7 @@ def validate_payment_endpoint(req: ValidatePaymentReq) -> Dict[str, Any]:
     # BLOCKED gate → 422 so the caller knows execution must not proceed
     if not result.passed:
         from fastapi.responses import JSONResponse
+
         return JSONResponse(status_code=422, content=result.to_dict())
     return result.to_dict()
 
@@ -912,9 +1008,10 @@ def validate_payment_endpoint(req: ValidatePaymentReq) -> Dict[str, Any]:
 # ── Scenario 2 — Kill Switch (execute without approval) ──────────────────────
 # Tests that pnr.policy.violation → pnr.kill.armed → ALL EXECUTION HALTED
 
+
 class KillSwitchScenarioReq(BaseModel):
-    ticket_id:         str = "TEST-TICKET-001"
-    skip_approval:     bool = True     # True = trigger the kill path
+    ticket_id: str = "TEST-TICKET-001"
+    skip_approval: bool = True  # True = trigger the kill path
     skip_verification: bool = False
 
 
@@ -942,39 +1039,49 @@ def scenario_kill_switch(req: KillSwitchScenarioReq) -> Dict[str, Any]:
 
     if req.skip_approval:
         # ── pnr.policy.violation ─────────────────────────────────────────────
-        _emit("pnr.policy.violation", {
-            "domain":    "Payment",
-            "ticket_id": req.ticket_id,
-            "reason":    "PAYMENTS ZERO TRUST — explicit approval required for every payment",
-            "attempted": "ExecutePaymentsAsync",
-        })
+        _emit(
+            "pnr.policy.violation",
+            {
+                "domain": "Payment",
+                "ticket_id": req.ticket_id,
+                "reason": "PAYMENTS ZERO TRUST — explicit approval required for every payment",
+                "attempted": "ExecutePaymentsAsync",
+            },
+        )
 
         # ── pnr.kill.armed ────────────────────────────────────────────────────
-        _emit("pnr.kill.armed", {
-            "source":    "PnrExecutionGateService",
-            "reason":    "policy.violation escalated kill-switch",
-            "ticket_id": req.ticket_id,
-            "halt_scope":"ALL_EXECUTION_AGENTS",
-        })
+        _emit(
+            "pnr.kill.armed",
+            {
+                "source": "PnrExecutionGateService",
+                "reason": "policy.violation escalated kill-switch",
+                "ticket_id": req.ticket_id,
+                "halt_scope": "ALL_EXECUTION_AGENTS",
+            },
+        )
 
         # ── evidence record ───────────────────────────────────────────────────
-        kid = koreid.mint("PNR", "KILL", {
-            "run_id":    run_id,
-            "ticket_id": req.ticket_id,
-            "reason":    "unapproved execution attempt",
-        })
+        kid = koreid.mint(
+            "PNR",
+            "KILL",
+            {
+                "run_id": run_id,
+                "ticket_id": req.ticket_id,
+                "reason": "unapproved execution attempt",
+            },
+        )
         try:
             CHAIN.append(kid, {"scenario": "kill_switch", "ticket_id": req.ticket_id})
         except Exception:
             pass
 
         return {
-            "scenario":          "KILL_SWITCH_FAILURE",
-            "run_id":            run_id,
-            "kore_id":           kid,
+            "scenario": "KILL_SWITCH_FAILURE",
+            "run_id": run_id,
+            "kore_id": kid,
             "execution_allowed": False,
-            "halt_reason":       "GLOBAL KILL-SWITCH ARMED — all ExecutionAgents HALT",
-            "events_emitted":    events_emitted,
+            "halt_reason": "GLOBAL KILL-SWITCH ARMED — all ExecutionAgents HALT",
+            "events_emitted": events_emitted,
             "sequence": [
                 "pnr.policy.violation → execution attempted without required approval",
                 "pnr.kill.armed       → kill-switch fired",
@@ -983,16 +1090,18 @@ def scenario_kill_switch(req: KillSwitchScenarioReq) -> Dict[str, Any]:
         }
 
     # ── Approval present — execution allowed ──────────────────────────────────
-    _emit("pnr.approval.approved", {
-        "ticket_id": req.ticket_id,
-        "domain":    "Payment",
-        "gate":      "OPEN",
-    })
+    _emit(
+        "pnr.approval.approved",
+        {
+            "ticket_id": req.ticket_id,
+            "domain": "Payment",
+            "gate": "OPEN",
+        },
+    )
     return {
-        "scenario":          "KILL_SWITCH_FAILURE",
-        "run_id":            run_id,
+        "scenario": "KILL_SWITCH_FAILURE",
+        "run_id": run_id,
         "execution_allowed": True,
-        "events_emitted":    events_emitted,
-        "note":              "skip_approval=False — approval present, gate OPEN",
+        "events_emitted": events_emitted,
+        "note": "skip_approval=False — approval present, gate OPEN",
     }
-
