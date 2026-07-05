@@ -78,6 +78,16 @@ spec:
             - secretRef:
                 name: korenet-secrets
                 optional: false
+          env:
+            # Orchestration governance (no standalone isolated orchestrator):
+            # this subordinate surface routes through Benjii Prime (authority)
+            # with persistence via PRIME. Enforced fail-closed in orchestrator.py.
+            - name: ORCHESTRATION_AUTHORITY
+              value: "benjii-prime"
+            - name: ORCHESTRATION_AUTHORITY_URL
+              value: "http://benjii-prime.default.svc.cluster.local:8000"
+            - name: ORCHESTRATION_PERSISTENCE
+              value: "via-benjii-prime"
           resources:
             requests:
               cpu: "100m"
