@@ -898,6 +898,125 @@ def mesh_store(req: MeshStoreReq) -> Dict[str, Any]:
     }
 
 
+# ------------------------------------------- full ingest -> KoreID -> train cycle
+# Compulsory KoreID on ALL data, uniform for EVERY fleet agent. Benjii Prime is
+# the single ingest authority: each record is stored (STORE_ALL for audit) and
+# verified. Valid KoreID -> verified training set (TRAIN_ONLY_KOREID_VALID);
+# missing/invalid KoreID -> quarantined AND alerted (koreid.policy.violation to
+# the compliance surface). Non-KoreID data is NEVER silently trained on.
+class IngestItemIn(BaseModel):
+    kore_id: Optional[str] = None
+    payload: Any
+    vector: Optional[List[float]] = None
+    agent: Optional[str] = None  # originating fleet agent (per-agent breakdown)
+    namespace: str = "default"
+
+
+class IngestCycleReq(BaseModel):
+    items: List[IngestItemIn]
+    correlation_id: Optional[str] = None
+
+
+@app.post("/api/v1/prime/ingest-cycle")
+def ingest_cycle(req: IngestCycleReq) -> Dict[str, Any]:
+    """Full ML ingest -> KoreID-validate -> train cycle with compulsory KoreID.
+
+    Applies uniformly to EVERY agent's data. Valid KoreID lands in the training
+    set; a missing/invalid KoreID is quarantined and alerted
+    (koreid.policy.violation) - never silently trained on. Mesh is persisted
+    (between instances), the cycle is KoreChain-anchored and Fabric-mirrored.
+    """
+    correlation_id = req.correlation_id or datetime.now(timezone.utc).strftime(
+        "COR-%Y%m%dT%H%M%S%fZ"
+    )
+    trained: List[Dict[str, Any]] = []
+    quarantined: List[Dict[str, Any]] = []
+    per_agent: Dict[str, Dict[str, int]] = {}
+    alerts = 0
+
+    for i, item in enumerate(req.items):
+        agent = (item.agent or "unknown").strip() or "unknown"
+        bucket = per_agent.setdefault(agent, {"trained": 0, "quarantined": 0})
+        kid = (item.kore_id or "").strip()
+        # Compulsory KoreID: a missing id is stored for audit but can never verify.
+        rec = MESH.store(
+            kid or "MISSING", item.payload, item.vector, namespace=item.namespace
+        )
+        entry = {
+            "index": i,
+            "agent": agent,
+            "kore_id": rec.kore_id,
+            "verified": rec.verified,
+            "reason": rec.reason,
+        }
+        if rec.verified:
+            trained.append(entry)
+            bucket["trained"] += 1
+        else:
+            quarantined.append(entry)
+            bucket["quarantined"] += 1
+            alerts += 1
+            # ALERT on non-KoreID / invalid-KoreID data (fleet-wide compliance).
+            _event_sink(
+                {
+                    "eventType": "koreid.policy.violation",
+                    "severity": "HIGH",
+                    "topic": "korenet-compliance-errors",
+                    "correlationId": correlation_id,
+                    "agent": agent,
+                    "koreId": rec.kore_id,
+                    "reason": rec.reason or "missing_or_invalid_koreid",
+                    "detail": "compulsory KoreID violated - data quarantined, not trained",
+                }
+            )
+
+    _persist_mesh()  # durable after the batch mutation (persistence between instances)
+    result = {
+        "correlationId": correlation_id,
+        "ingested": len(req.items),
+        "trained": len(trained),
+        "quarantined": len(quarantined),
+        "alerts": alerts,
+        "compulsoryKoreId": True,
+        "trainSetTotal": len(MESH.training_set()),
+        "quarantineTotal": len(MESH.quarantined()),
+        "perAgent": per_agent,
+        "meshStats": MESH.stats(),
+        "trainedRecords": trained,
+        "quarantinedRecords": quarantined,
+    }
+    _event_sink(
+        {
+            "eventType": "benjii.ingest.cycle",
+            "correlationId": correlation_id,
+            "ingested": len(req.items),
+            "trained": len(trained),
+            "quarantined": len(quarantined),
+            "alerts": alerts,
+        }
+    )
+    result["anchor"] = _anchor(
+        PRIME.authority_kore_id,
+        {
+            "kind": "ingest_cycle",
+            "ingested": len(req.items),
+            "trained": len(trained),
+            "quarantined": len(quarantined),
+        },
+    )
+    result["fabric"] = _fabric_mirror(
+        "ingest_cycle",
+        {
+            "ingested": len(req.items),
+            "trained": len(trained),
+            "quarantined": len(quarantined),
+            "alerts": alerts,
+        },
+        correlation_id,
+    )
+    return result
+
+
 @app.get("/api/v1/mesh/records")
 def mesh_records(verified_only: bool = True) -> List[Dict[str, Any]]:
     return [
