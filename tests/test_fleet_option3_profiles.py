@@ -123,3 +123,23 @@ def test_orchestration_esim_matches_csharp_derive_eid() -> None:
     # Live identity/eSIM provisioning stays gated.
     gated = set(manifest["gatedLiveWiring"])
     assert {"esim-smdp-profile-provisioning", "botid-mint"} <= gated
+
+
+def test_deployer_agent_does_not_claim_unregistered_runbooks() -> None:
+    """DeployerAgent must not advertise deploy runbooks as live capability.
+
+    RB-DEPLOY-ROLLOUT / RB-DEPLOY-ROLLBACK are not registered in the
+    runbook-executor, so they are declared as plannedRunbooks with an explicit
+    not-yet-registered status - no fabricated live deploy capability.
+    """
+    manifest = _read_yaml(ORCH_AGENTS_PATH)
+    deployer = next(
+        a for a in manifest["supportTier"]["agents"] if a["name"] == "DeployerAgent"
+    )
+    # Must NOT present them as live/registered runbooks.
+    assert "runbooks" not in deployer
+    assert deployer["runbookStatus"] == "not-yet-registered"
+    assert set(deployer["plannedRunbooks"]) == {
+        "RB-DEPLOY-ROLLOUT",
+        "RB-DEPLOY-ROLLBACK",
+    }
