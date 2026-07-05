@@ -1,4 +1,4 @@
-﻿---
+---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -60,7 +60,7 @@ spec:
               app: orchestration-service
       containers:
         - name: orchestration-service
-          image: korenetsacr.azurecr.io/orchestration-service:latest
+          image: korenetsacr.azurecr.io/orchestration-service:20260705-orchgov
           imagePullPolicy: Always
           ports:
             - name: http
