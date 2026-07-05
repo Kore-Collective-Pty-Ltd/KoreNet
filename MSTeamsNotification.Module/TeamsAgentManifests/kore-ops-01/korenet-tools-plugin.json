@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as KORE-OPS-01 (agentId: 9c4f1e7a-6b82-4d3f-a1e5-7f2c9b8d4e60). Set agentId='9c4f1e7a-6b82-4d3f-a1e5-7f2c9b8d4e60' and senderAgentId='9c4f1e7a-6b82-4d3f-a1e5-7f2c9b8d4e60' on API calls. Error topics (publish errors here): korenet-compliance-errors, korenet-infrastructure-errors. Domain topics (receive events on): ops.receipt.validated, compliance.dualapproval.enforced, audit.trace.recorded. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as KORE-OPS-01 (agentId: d7ca2d9d-134c-4c6a-813d-9f0678caeb97). Set agentId='d7ca2d9d-134c-4c6a-813d-9f0678caeb97' and senderAgentId='d7ca2d9d-134c-4c6a-813d-9f0678caeb97' on API calls. Error topics (publish errors here): korenet-compliance-errors, korenet-infrastructure-errors. Domain topics (receive events on): ops.receipt.validated, compliance.dualapproval.enforced, audit.trace.recorded. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",

@@ -86,8 +86,6 @@ agents:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
-  # Merged into the sovereign PRIME identity. Retained for backward-compatible
-  # bot provisioning; the canonical Benjii authority is now `benjii-prime`.
   supersededBy: benjii-prime
 - slug: bob-the-builder
   tier: production
@@ -296,30 +294,22 @@ agents:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
-  # Fail-closed operational posture: General Benjii is the registry identity of
-  # the Benjii authority. It MUST NOT operate without (1) durable persistence and
-  # (2) a live window/link to the real Benjii orchestrator (PRIME). Enforced
-  # service-side by services/benjii-prime/app.py (_benjii_operational_gate) and
-  # declared in the mesh (quantum-sovereign-mesh-topology.option3.yaml ->
-  # orchestrators[benjii-prime] + liveIntegrations.benjiiPrime). The gate does
-  # NOT bypass the state-change gate: commit + arming stay gated (confirmation
-  # phrase + PNR preflight; arm-never-launch).
   operationalGate:
     failClosed: true
-    blockedEvent: benjii.blocked            # CRITICAL, LICK-signed, routed to EventBus
+    blockedEvent: benjii.blocked
     readinessPath: /api/v1/prime/operational
     prerequisites:
       persistence:
         required: true
         kind: vectormesh
-        snapshotPathEnv: VECTORMESH_PATH     # durable writable volume, never ephemeral
+        snapshotPathEnv: VECTORMESH_PATH
       benjiiWindow:
         required: true
-        authorityService: services/benjii-prime/app.py   # PRIME = real Benjii authority KoreID
-        link: benjii-prime                                # mesh orchestrator key
+        authorityService: services/benjii-prime/app.py
+        link: benjii-prime
       orchestration:
         required: true
-        surface: /api/v1/prime/*             # register/observe/drift orchestration + manage
+        surface: /api/v1/prime/*
 - slug: benjii-prime
   tier: production
   botId: 0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35
@@ -345,34 +335,25 @@ agents:
     teamsAgents365: true
     azureBotService: true
   entraProvisionedAt: null
-  # Benjii Prime is the sovereign merged PRIME identity that SUPERSEDES and MERGES
-  # `benjii` (strategic AI orchestrator / quantum financial architect) and
-  # `general-benjii` (Q.U.E.S.T. operator-quorum commander). It is the canonical
-  # Benjii authority: strategic orchestration + Q.U.E.S.T. arming authority (arm,
-  # never launch; arming requires attested shadow-mode rehearsal). Backed by
-  # services/benjii-prime/app.py and the mesh (orchestrators[benjii-prime] +
-  # liveIntegrations.benjiiPrime). Carries the SAME fail-closed operational gate as
-  # the Benjii authority (persistence + benjii-window + orchestration) and NEVER
-  # bypasses the state-change gate (confirmation phrase + PNR preflight).
   supersedes:
   - benjii
   - general-benjii
   operationalGate:
     failClosed: true
-    blockedEvent: benjii.blocked            # CRITICAL, LICK-signed, routed to EventBus
+    blockedEvent: benjii.blocked
     readinessPath: /api/v1/prime/operational
     prerequisites:
       persistence:
         required: true
         kind: vectormesh
-        snapshotPathEnv: VECTORMESH_PATH     # durable writable volume, never ephemeral
+        snapshotPathEnv: VECTORMESH_PATH
       benjiiWindow:
         required: true
-        authorityService: services/benjii-prime/app.py   # PRIME = real Benjii authority KoreID
-        link: benjii-prime                                # mesh orchestrator key
+        authorityService: services/benjii-prime/app.py
+        link: benjii-prime
       orchestration:
         required: true
-        surface: /api/v1/prime/*             # register/observe/drift orchestration + manage
+        surface: /api/v1/prime/*
 - slug: hachiko
   tier: production
   botId: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
@@ -516,7 +497,7 @@ agents:
     azureBotService: true
 - slug: kore-ops-01
   tier: production
-  botId: 9c4f1e7a-6b82-4d3f-a1e5-7f2c9b8d4e60
+  botId: d7ca2d9d-134c-4c6a-813d-9f0678caeb97
   displayName: KORE-OPS-01
   accentColor: '#0E5F4F'
   errorTopics:
@@ -537,18 +518,12 @@ agents:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
-  entraProvisionedAt: null
-  # KORE-OPS-01 is the Operations Orchestrator for the "KoreNet Compliance &
-  # Operations" Teams channel. Capabilities: monitor_receipts, validate_integrity,
-  # enforce_dual_approval, audit_trace_tracking, system_health_reporting. Read-all
-  # observability; write is LIMITED_EVENT_ACTIONS (EventBus audit/alert + Teams
-  # alerts only). override=false: never overrides controls and never bypasses the
-  # state-change gate (confirmation phrase + PNR preflight). FAIL-CLOSED.
+  entraProvisionedAt: '2026-07-05T08:23:19.689744Z'
   operationalGate:
     failClosed: true
-    blockedEvent: kore-ops-01.blocked        # CRITICAL, LICK-signed, routed to EventBus
+    blockedEvent: kore-ops-01.blocked
     override: false
-    writeControls: LIMITED_EVENT_ACTIONS      # EventBus audit/alert + Teams alerts only
+    writeControls: LIMITED_EVENT_ACTIONS
 - slug: korehq
   tier: production
   botId: 2a711324-b907-4c32-a794-05716a312528
