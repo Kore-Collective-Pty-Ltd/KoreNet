@@ -4,7 +4,7 @@ metadata:
   name: {{ include "korenet-edge.fullname" . }}
   labels:
     {{- include "korenet-edge.labels" . | nindent 4 }}
-    korenet.cloud/component: edge-node
+    korenet.io/component: edge-node
     korenet.cloud/bank: {{ .Values.bank.code | quote }}
 spec:
   {{- if not .Values.autoscaling.enabled }}

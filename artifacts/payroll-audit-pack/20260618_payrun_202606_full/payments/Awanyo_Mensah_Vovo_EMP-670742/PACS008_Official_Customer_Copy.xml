@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>EFT-EMP-670742-202606</MsgId>
+
+      <CreDtTm>2026-06-18T17:18:39</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>52350.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>EFT-EMP-670742-202606</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-670742</EndToEndId>
+
+        <UETR>4421cdaf-c472-4aaf-ab04-4d6cb16813bf</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="USD">52350.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>ECOCTGTG</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>
+
+      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Awanyo Mensah Vovo</Nm></Cdtr>
+
+      <CdtrAcct><Id><IBAN>TG53TG0550170814001843100140</IBAN></Id></CdtrAcct>
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

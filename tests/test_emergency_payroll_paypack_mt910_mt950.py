@@ -15,7 +15,6 @@ from korenet_infrastructure.sovereign.emergency_payroll_paypack import (
     write_payment_folder,
 )
 
-
 @pytest.fixture
 def minimal_emp():
     return {
@@ -91,7 +90,7 @@ def test_write_payment_folder_includes_mt910_mt950_artifacts(
         primary_account="62792142095",
         primary_vault="vault-fnb-payroll",
         corridor_vault="vault-sbz-corridor",
-        env={"PAYROLL_LIVE_BANK_DOCS": "0"},
+        env={"PAYROLL_LIVE_BANK_DOCS": "0", "KORE_LICK_HMAC_KEY": "test-lick-key"},
     )
     folder = Path(folder_path)
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
@@ -104,3 +103,48 @@ def test_write_payment_folder_includes_mt910_mt950_artifacts(
     assert (folder / "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.json").is_file()
     assert (folder / "MT950_Payroll_Statement_STAMPED_SEALED.json").is_file()
     assert (folder / "MT950_Payroll_Statement_FIN.txt").is_file()
+
+
+def test_write_payment_folder_includes_per_employee_evidence_pdfs(
+    tmp_path, minimal_emp, minimal_result
+):
+    payments_root = tmp_path / "payments"
+    folder_path = write_payment_folder(
+        payments_root=payments_root,
+        folder_name="Test_Employee_EMP-MT910-001",
+        emp=minimal_emp,
+        pay={
+            "status": "SETTLED",
+            "eft_reference": "EFT-MT910-001",
+            "bank_ack": "ACK-OK",
+            "rail": "SAMOS_RTGS",
+        },
+        result=minimal_result,
+        primary_entity="Kore Collective (Pty) Ltd",
+        primary_account="62792142095",
+        primary_vault="vault-fnb-payroll",
+        corridor_vault="vault-sbz-corridor",
+        env={"PAYROLL_LIVE_BANK_DOCS": "0", "KORE_LICK_HMAC_KEY": "test-lick-key"},
+    )
+    folder = Path(folder_path)
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    evidence = manifest.get("employeeEvidence") or {}
+    assert evidence.get("creditLineConfirmation", "").endswith(".pdf")
+    assert evidence.get("m1TokenConfirmation", "").endswith(".pdf")
+    assert evidence.get("finalityCertificateSettlement", "").endswith(".pdf")
+    assert evidence.get("tokenReconciliation", "").endswith(".pdf")
+    assert evidence.get("nostroReconciliation", "").endswith(".pdf")
+    assert evidence.get("ledgerReconciliation", "").endswith(".pdf")
+    payslip = manifest.get("payslip") or ""
+    assert "Test_Employee" in payslip
+    assert "EMP-MT910-001" in payslip
+    assert (folder / payslip).is_file()
+    for key in (
+        "creditLineConfirmation",
+        "m1TokenConfirmation",
+        "finalityCertificateSettlement",
+        "tokenReconciliation",
+    ):
+        fname = evidence.get(key)
+        if fname:
+            assert (folder / fname).is_file(), f"missing {key}: {fname}"

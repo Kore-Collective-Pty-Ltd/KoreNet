@@ -654,8 +654,7 @@ korenet-api:
 
     tls:
 
-      - secretName: wildcardcloudcert
-
+      - secretName: wildcardcloudcert-fullchain
         hosts:
 
           - api.korenet.cloud
@@ -714,8 +713,7 @@ globalmeshDashboard:
 
     tls:
 
-      - secretName: wildcardcloudcert
-
+      - secretName: wildcardcloudcert-fullchain
         hosts:
 
           - "globalmesh.korenet.cloud"
@@ -1351,8 +1349,7 @@ paylockx-monitor:
 
     tls:
 
-      - secretName: paylockx-monitor-tls
-
+      - secretName: wildcardcloudcert-fullchain
         hosts:
 
           - monitor.korenet.cloud
@@ -2189,8 +2186,7 @@ korevault-module:
 
     tls:
 
-      - secretName: wildcardcloudcert
-
+      - secretName: wildcardcloudcert-fullchain
         hosts:
 
           - vault.korenet.cloud
@@ -2427,8 +2423,7 @@ stripe-webhook:
 
     tls:
 
-      - secretName: wildcardcloudcert
-
+      - secretName: wildcardcloudcert-fullchain
         hosts:
 
           - stripe.korenet.cloud

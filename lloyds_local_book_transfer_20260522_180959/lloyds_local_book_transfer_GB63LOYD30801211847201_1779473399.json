@@ -6,7 +6,7 @@
     "currency": "EUR",
     "amount": 70000000.0,
     "amountFormatted": "EUR 70,000,000.00",
-    "reference": "Lloyds Internal Book Transfer \u2014 Operational to GB63LOYD30801211847201",
+    "reference": "Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201",
     "transferType": "LOCAL_BOOK_TRANSFER",
     "settlementType": "T+0",
     "rail": "LLOYDS_INTERNAL_BOOK",
@@ -187,7 +187,7 @@
   },
   "journalEntry": {
     "settlementPrimitive": "JOURNAL_ENTRY",
-    "primitiveDescription": "Lloyd's intrabank GL posting voucher \u2014 single book entry: DR operational account / CR beneficiary account",
+    "primitiveDescription": "Lloyd's intrabank GL posting voucher — single book entry: DR operational account / CR beneficiary account",
     "postingReference": "IBT-20260522-F9AD0CF887",
     "transferId": "LBT-LLOYDS-20260522-732373A8",
     "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
@@ -199,7 +199,7 @@
     "rail": "LLOYDS_INTERNAL_BOOK",
     "settlementType": "T+0",
     "chargeBearer": "OUR",
-    "narrative": "Lloyds Internal Book Transfer \u2014 Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7",
+    "narrative": "Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7",
     "debit": {
       "leg": "DR",
       "accountId": "LLOYDS-OPS-ESCROW-001",
@@ -211,7 +211,7 @@
       "currency": "EUR",
       "amount": 70000000.0,
       "amountFormatted": "EUR 70,000,000.00",
-      "narrative": "Outgoing intrabank book transfer to GB63LOYD30801211847201 - Lloyds Internal Book Transfer \u2014 Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7"
+      "narrative": "Outgoing intrabank book transfer to GB63LOYD30801211847201 - Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7"
     },
     "credit": {
       "leg": "CR",
@@ -224,7 +224,7 @@
       "currency": "EUR",
       "amount": 70000000.0,
       "amountFormatted": "EUR 70,000,000.00",
-      "narrative": "Incoming intrabank book transfer from LLOYDS-OPS-ESCROW-001 - Lloyds Internal Book Transfer \u2014 Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7"
+      "narrative": "Incoming intrabank book transfer from LLOYDS-OPS-ESCROW-001 - Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7"
     },
     "postedBy": "Lloyds Wholesale Payment Hub - Internal Book Transfer Service",
     "regulatoryFramework": "FCA / PRA (UK) | PSR 2017",
@@ -260,7 +260,7 @@
     "creditAccount": "GB63LOYD30801211847201",
     "creditAccountNumber": "11847201",
     "creditAccountHolder": "Kore Collective Pty Ltd",
-    "narrative": "Lloyds Internal Book Transfer \u2014 Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7",
+    "narrative": "Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7",
     "settlementType": "T+0",
     "rail": "LLOYDS_INTERNAL_BOOK",
     "statementNarrationDebit": "BOOK TFR TO 11847201 EUR 70,000,000.00 REF IBT-20260522-F9AD0CF887",
@@ -899,12 +899,12 @@
   },
   "swiftAuditArtifacts": {
     "emitted": true,
-    "role": "audit-only \u2014 SWIFT FIN messages are not dispatched for an intrabank LOYDGB2L \u2192 LOYDGB2L book transfer; the GL journal entry is the sole settlement primitive",
+    "role": "audit-only — SWIFT FIN messages are not dispatched for an intrabank LOYDGB2L → LOYDGB2L book transfer; the GL journal entry is the sole settlement primitive",
     "mt103Anchor": "0x3b0a9273de36d4f5ce2228173abbe1dab376d2ffca06040586aebfc586832843",
     "pacs008Anchor": "0x16b6ba573305df59ece8b58a1a203011a27ff89bfdec7eee881627b7773a4f80"
   },
-  "mt103Message": "{1:F01LOYDGB2LXXXX0000000000}{2:O1030000260522LOYDGB2LXXXX00000000000000N}{3:{108:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4}}{4:\n:20:LBT-LLOYDS-20260522-732373A8\n:23B:CRED\n:32A:260522EUR70000000,00\n:33B:EUR70000000,00\n:50K:/LLOYDS-OPS-ESCROW-001\nKoreNet Sovereign Lloyds Vault\nKore Collective Pty Ltd\nRegistration: 2020/118214/07\n:52A:LOYDGB2L\n:53A:LOYDGB2L\n:57A:LOYDGB2L\n:59:/GB63LOYD30801211847201\nKore Collective Pty Ltd\n25 Gresham Street, London EC2V 7HN, United Kingdom\nSort Code: 30-80-12\n:70:/RFB/Lloyds Internal Book Transfer \u2014 Operational to GB63LOYD30801211847201\nKoreID: 22052601/ec38d364-5f44-4274-9390-e280ae5e7d25\nLOCAL BOOK TRANSFER - T+0 SETTLEMENT\n:71A:OUR\n:72:/ACC/LLOYDS BANK PLC\n/BNF/Kore Collective Pty Ltd\n/ACK/REQUEST ACKNOWLEDGMENT\n:77B:/ORDERRES/GB//Kore Collective Pty Ltd\n/BENEFRES/GB//London\n-}{5:{MAC:00000000}{CHK:35A024A0}}",
-  "pacs008Message": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PACS008-LBT-20260522-A89C8C70</MsgId>\n      <CreDtTm>2026-05-22T18:10:00.542561+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"EUR\">70000000.00</TtlIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-05-22</IntrBkSttlmDt>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>INSTR-LBT-20260522181000-1FFCC8</InstrId>\n        <EndToEndId>22052601/ec38d364-5f44-4274-9390-e280ae5e7d25</EndToEndId>\n        <UETR>7e0dca1d-8a3a-4626-ace3-2f41a17b31b4</UETR>\n        <TxId>LBT-LLOYDS-20260522-732373A8</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <InstrPrty>HIGH</InstrPrty>\n        <SvcLvl>\n          <Cd>URGP</Cd>\n        </SvcLvl>\n        <LclInstrm>\n          <Cd>BOOK</Cd>\n        </LclInstrm>\n        <CtgyPurp>\n          <Cd>CASH</Cd>\n        </CtgyPurp>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"EUR\">70000000.00</IntrBkSttlmAmt>\n      <InstdAmt Ccy=\"EUR\">70000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>Kore Collective Pty Ltd</Nm>\n        <PstlAdr>\n          <Ctry>GB</Ctry>\n          <AdrLine>70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa</AdrLine>\n        </PstlAdr>\n        <Id>\n          <OrgId>\n            <Othr>\n              <Id>2020/118214/07</Id>\n            </Othr>\n          </OrgId>\n        </Id>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>LLOYDS-OPS-ESCROW-001</Id>\n          </Othr>\n        </Id>\n        <Nm>Kore Collective Pty Ltd - Lloyds Operational Escrow</Nm>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Kore Collective Pty Ltd</Nm>\n        <PstlAdr>\n          <Ctry>GB</Ctry>\n          <AdrLine>25 Gresham Street, London EC2V 7HN, United Kingdom</AdrLine>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <IBAN>GB63LOYD30801211847201</IBAN>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Lloyds Internal Book Transfer \u2014 Operational to GB63LOYD30801211847201 \u2014 KoreID: 22052601/ec38d364-5f44-4274-9390-e280ae5e7d25</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "mt103Message": "{1:F01LOYDGB2LXXXX0000000000}{2:O1030000260522LOYDGB2LXXXX00000000000000N}{3:{108:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4}}{4:\n:20:LBT-LLOYDS-20260522-732373A8\n:23B:CRED\n:32A:260625EUR70000000,00\n:33B:EUR70000000,00\n:50K:/LLOYDS-OPS-ESCROW-001\nKoreNet Sovereign Lloyds Vault\nKore Collective Pty Ltd\nRegistration: 2020/118214/07\n:52A:LOYDGB2L\n:53A:LOYDGB2L\n:57A:LOYDGB2L\n:59:/GB63LOYD30801211847201\nKore Collective Pty Ltd\n25 Gresham Street, London EC2V 7HN, United Kingdom\nSort Code: 30-80-12\n:70:/RFB/Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201\nKoreID: 22052601/ec38d364-5f44-4274-9390-e280ae5e7d25\nLOCAL BOOK TRANSFER - T+0 SETTLEMENT\n:71A:OUR\n:72:/ACC/LLOYDS BANK PLC\n/BNF/Kore Collective Pty Ltd\n/ACK/REQUEST ACKNOWLEDGMENT\n:77B:/ORDERRES/GB//Kore Collective Pty Ltd\n/BENEFRES/GB//London\n:86:/KORE/LBT-LLOYDS-20260522-732373A8/VAL/260625/CHGS/OUR/RMT//RFB/LLOYDS INTERNAL BOOK TRANSFER — OPERATIONAL TO GB63LOYD30801211847201\n-}{5:{MAC:00000000}{CHK:35A024A0}}",
+  "pacs008Message": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PACS008-LBT-20260522-A89C8C70</MsgId>\n      <CreDtTm>2026-05-22T18:10:00.542561+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"EUR\">70000000.00</TtlIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>INSTR-LBT-20260522181000-1FFCC8</InstrId>\n        <EndToEndId>22052601/ec38d364-5f44-4274-9390-e280ae5e7d25</EndToEndId>\n        <UETR>7e0dca1d-8a3a-4626-ace3-2f41a17b31b4</UETR>\n        <TxId>LBT-LLOYDS-20260522-732373A8</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <InstrPrty>HIGH</InstrPrty>\n        <SvcLvl>\n          <Cd>URGP</Cd>\n        </SvcLvl>\n        <LclInstrm>\n          <Cd>BOOK</Cd>\n        </LclInstrm>\n        <CtgyPurp>\n          <Cd>CASH</Cd>\n        </CtgyPurp>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"EUR\">70000000.00</IntrBkSttlmAmt>\n      <InstdAmt Ccy=\"EUR\">70000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>Kore Collective Pty Ltd</Nm>\n        <PstlAdr>\n          <Ctry>GB</Ctry>\n          <AdrLine>70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa</AdrLine>\n        </PstlAdr>\n        <Id>\n          <OrgId>\n            <Othr>\n              <Id>2020/118214/07</Id>\n            </Othr>\n          </OrgId>\n        </Id>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>LLOYDS-OPS-ESCROW-001</Id>\n          </Othr>\n        </Id>\n        <Nm>Kore Collective Pty Ltd - Lloyds Operational Escrow</Nm>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Kore Collective Pty Ltd</Nm>\n        <PstlAdr>\n          <Ctry>GB</Ctry>\n          <AdrLine>25 Gresham Street, London EC2V 7HN, United Kingdom</AdrLine>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <IBAN>GB63LOYD30801211847201</IBAN>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 — KoreID: 22052601/ec38d364-5f44-4274-9390-e280ae5e7d25</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
   "digitalSignatures": {
     "primarySignatory": {
       "name": "BW Maiden",

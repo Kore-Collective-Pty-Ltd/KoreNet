@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-726869",
+  "fullName": "Steve Crawford",
+  "folder": "Steve_Crawford_EMP-726869",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-D9F8614F206F",
+  "grossAmount": 821395.0,
+  "netPay": 616046.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-726869-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708453.19",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-726869-55EE68FD",
+    "bankReference": "BK-REF-DE16F94B9FC8",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-726869-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-726869-2BCB2136",
+      "CLT-STAT-726869-04A37233"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-726869-2BCB2136"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-726869-04A37233"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-726869-CPR-202606",
+    "korechainAnchor": "8629403c55c8f168c211913fa466779310b60e523ce0d53467eb549f90212ae4",
+    "uetr": "5cbf1b5c-2a95-0f29-bd89-4f95d18b01c2",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-726869",
+    "amount": 616046.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-726869",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 821395.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-D9F8614F206F"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-48D380200DCF",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "5cbf1b5c-2a95-0f29-bd89-4f95d18b01c2"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-726869",
+    "fullName": "Steve Crawford",
+    "currency": "ZAR",
+    "grossAmount": 821395.0,
+    "netPay": 616046.25,
+    "settledAmount": 616046.25,
+    "availableM1": 616046.25,
+    "expectedM1": 616046.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 616046.25,
+      "beneficiaryBankCredit": 616046.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 616046.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-726869",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-726869-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-726869-2BCB2136",
+      "CLT-STAT-726869-04A37233"
+    ],
+    "bankReference": "BK-REF-DE16F94B9FC8",
+    "bankConfirmationId": "CLCONF-726869-55EE68FD",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-48D380200DCF",
+    "uetr": "5cbf1b5c-2a95-0f29-bd89-4f95d18b01c2",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

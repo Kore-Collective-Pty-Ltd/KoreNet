@@ -1,4 +1,4 @@
-// Bicep template for $225M KoreChain.io + KoreConex Acquisition Surety Bond Infrastructure
+// Bicep template for $225M korechain.cloud + KoreConex Acquisition Surety Bond Infrastructure
 // Deploys to services.korenet.cloud under KoreGovernance
 
 @description('Location for all resources')
@@ -178,7 +178,7 @@ resource logAnalyticsWorkspace 'Microsoft.OperationalInsights/workspaces@2022-10
 
 // Service Bus Namespace for Sentinel monitoring
 resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' = {
-  name: 'korenet-bond-servicebus'
+  name: 'korenet-servicebus'
   location: location
   sku: {
     name: 'Standard'

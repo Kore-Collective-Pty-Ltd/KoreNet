@@ -187,3 +187,32 @@ waveAssignments:
   telemetry-analytics:
     primaryProfiles: [zero-trust, api-first]
     services: [korenow, korevalues, korepulse]
+
+  sovereign-ecosystem:
+    purpose: Full-stack vault/payments/sovereign/portal cross-integration with live probes
+    services:
+      - vaults
+      - payments
+      - korechain
+      - korebridge
+      - omega777
+      - banking
+    probes:
+      vaultEcosystem:
+        host: https://api.korenet.cloud
+        path: /api/v1/vault-ecosystem/health
+        acceptedStatusCodes: [200]
+      sovereignEcosystem:
+        host: https://api.korenet.cloud
+        path: /api/v1/sovereign/ecosystem/health
+        acceptedStatusCodes: [200]
+      paymentsHealth:
+        host: https://api.korenet.cloud
+        path: /api/payments/v1/health
+        acceptedStatusCodes: [200]
+    rollout:
+      blocksWaveCompletionOnFailure: false
+      failureCategory: infrastructure
+      notes:
+        - Uses live HTTP probes; degraded external fleet does not block FastAPI deploy
+        - dataPolicy LIVE_SOURCES_ONLY_NO_MOCKS enforced in orchestrator responses

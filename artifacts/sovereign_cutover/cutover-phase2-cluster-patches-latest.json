@@ -55,7 +55,7 @@
         "findings": [],
         "metrics": {
           "governance_http_code": 200,
-          "governance_detail": "{\"correlationId\":\"SOV-CUTOVER-20260607224247\",\"causationId\":\"SOV-CUTOVER-20260607224247\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-bond-servicebus\",\"health\":{\"correlationId\":\"SOV-CUTOVER-20260607224247\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET https://teams-bot.korenet.cloud/health ? 200\"},{\"name\":\"korenet-api\",\"healthy\":true,\"",
+          "governance_detail": "{\"correlationId\":\"SOV-CUTOVER-20260607224247\",\"causationId\":\"SOV-CUTOVER-20260607224247\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus\",\"health\":{\"correlationId\":\"SOV-CUTOVER-20260607224247\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET https://teams-bot.korenet.cloud/health ? 200\"},{\"name\":\"korenet-api\",\"healthy\":true,\"",
           "governance_success": true,
           "governance_fail_closed": false,
           "governance_overall_status": "HEALTHY",

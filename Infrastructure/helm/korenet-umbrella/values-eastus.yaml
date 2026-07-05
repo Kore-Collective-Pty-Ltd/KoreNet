@@ -66,9 +66,11 @@ bitcoin-node:
 
     enabled: true
 
-    size: "16384Gi"
+    size: "16Ti"
 
-    storageClass: "managed-premium"
+    # Must match the live PVC storage class (managed-csi-premium); part of the
+    # immutable volumeClaimTemplates, so a mismatch fails ArgoCD apply.
+    storageClass: "managed-csi-premium"
 
     accessMode: ReadWriteOnce
 

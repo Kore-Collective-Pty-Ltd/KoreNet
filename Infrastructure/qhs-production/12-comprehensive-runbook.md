@@ -41,22 +41,22 @@ kubectl describe secret qhs-sovereign-certs -n qhs
 openssl x509 -in /path/to/cert.pem -noout -dates
 
 # Validate HSM connectivity
-curl -k https://hsm.korenet.tech:12345/health
+curl -k https://hsm.korenet.cloud:12345/health
 ```
 
 #### 3. Network & DNS Validation
 ```bash
 # Test DNS resolution
-dig api.qhs.korenet.tech
-dig freedom.qhs.korenet.tech
-dig qhs.korenet.tech
+dig api.qhs.korenet.cloud
+dig freedom.qhs.korenet.cloud
+dig qhs.korenet.cloud
 
 # Verify ingress controller
 kubectl get ingress -n qhs
 kubectl describe ingress qhs-ingress -n qhs
 
 # Test external connectivity
-curl -k https://api.qhs.korenet.tech/health
+curl -k https://api.qhs.korenet.cloud/health
 ```
 
 ### Go-Live Execution (T-0)
@@ -110,7 +110,7 @@ kubectl get pods,svc,ingress -n qhs
 #### Functional Testing
 ```bash
 # Test QPM transfer functionality
-curl -k -X POST https://api.qhs.korenet.tech/qpm/v3/transfer \
+curl -k -X POST https://api.qhs.korenet.cloud/qpm/v3/transfer \
   -H "Content-Type: application/quantum-json" \
   -H "X-KoreID: QID-INST-QPM-ACCESS" \
   -d '{
@@ -126,7 +126,7 @@ curl -k -X POST https://api.qhs.korenet.tech/qpm/v3/transfer \
   }'
 
 # Test E2E infrastructure
-curl -k -X POST https://freedom.qhs.korenet.tech/e2e/v1/begin \
+curl -k -X POST https://freedom.qhs.korenet.cloud/e2e/v1/begin \
   -H "Content-Type: application/quantum-freedom" \
   -d '{
     "entry": {
@@ -145,7 +145,7 @@ curl -k -X POST https://freedom.qhs.korenet.tech/e2e/v1/begin \
 # Check quantum lock latency
 for i in {1..10}; do
   start=$(date +%s%N)
-  curl -k -s https://api.qhs.korenet.tech/qpm/v3/quantum-lock/test \
+  curl -k -s https://api.qhs.korenet.cloud/qpm/v3/quantum-lock/test \
     -X POST -d '{"test": true}' > /dev/null
   end=$(date +%s%N)
   latency=$(( (end - start) / 1000 ))
@@ -211,8 +211,8 @@ kubectl scale deployment qpm --replicas=1 -n qhs
 sleep 30
 
 # 2. Deploy previous version
-kubectl set image deployment/qhs-api qhs-api=registry.korenet.tech/qhs/qhs-api:PREVIOUS_VERSION -n qhs
-kubectl set image deployment/qpm qpm=registry.korenet.tech/qhs/qpm:PREVIOUS_VERSION -n qhs
+kubectl set image deployment/qhs-api qhs-api=registry.korenet.cloud/qhs/qhs-api:PREVIOUS_VERSION -n qhs
+kubectl set image deployment/qpm qpm=registry.korenet.cloud/qhs/qpm:PREVIOUS_VERSION -n qhs
 
 # 3. Scale back up
 kubectl scale deployment qhs-api --replicas=3 -n qhs
@@ -233,7 +233,7 @@ kubectl rollout status deployment/qpm -n qhs
 ```bash
 # Automated health check script (run every 30 seconds)
 #!/bin/bash
-PRIMARY_HEALTH=$(curl -s -o /dev/null -w "%{http_code}" https://api.qhs.korenet.tech/health)
+PRIMARY_HEALTH=$(curl -s -o /dev/null -w "%{http_code}" https://api.qhs.korenet.cloud/health)
 if [ "$PRIMARY_HEALTH" != "200" ]; then
   echo "PRIMARY REGION DOWN - INITIATING FAILOVER"
   ./initiate-dr-failover.sh
@@ -253,11 +253,11 @@ kubectl get pods -n qhs
 terraform apply -var="kubernetes_external_ip=DR_REGION_IP" -auto-approve
 
 # 4. Verify DR services
-curl -k https://api.qhs.korenet.tech/health
+curl -k https://api.qhs.korenet.cloud/health
 
 # 5. Notify stakeholders
 echo "DR ACTIVATED: QHS services now running from secondary region" | \
-  mail -s "QHS DR ACTIVATION" platform@korenet.tech
+  mail -s "QHS DR ACTIVATION" platform@korenet.cloud
 ```
 
 #### Data Synchronization
@@ -312,7 +312,7 @@ kubectl exec -n qhs deployment/qhs-api -- /app/compliance/nist-pqc-check.sh
 #### OFAC/FATF Screening Validation
 ```bash
 # Test screening engine
-curl -k -X POST https://api.qhs.korenet.tech/compliance/v1/ofac-screen \
+curl -k -X POST https://api.qhs.korenet.cloud/compliance/v1/ofac-screen \
   -H "Content-Type: application/json" \
   -d '{
     "screening_request": {
@@ -352,7 +352,7 @@ jq '.ucc_filing_operational == true' $REPORT_FILE
 jq '.fatf_compliance == true' $REPORT_FILE
 
 # Submit to compliance team
-mail -s "QHS Weekly Compliance Report" -a $REPORT_FILE compliance@korenet.tech < /dev/null
+mail -s "QHS Weekly Compliance Report" -a $REPORT_FILE compliance@korenet.cloud < /dev/null
 ```
 
 ### Audit Trail Verification
@@ -461,7 +461,7 @@ kubectl get hpa -n qhs
 kubectl describe hpa qhs-api-hpa -n qhs
 
 # Review metrics
-curl -k https://api.qhs.korenet.tech/metrics | grep qhs_
+curl -k https://api.qhs.korenet.cloud/metrics | grep qhs_
 ```
 
 #### 4. Compliance Engine Failures
@@ -470,7 +470,7 @@ curl -k https://api.qhs.korenet.tech/metrics | grep qhs_
 kubectl logs -n qhs deployment/qhs-api | grep -i compliance
 
 # Test individual compliance components
-curl -k -X POST https://api.qhs.korenet.tech/compliance/v1/health
+curl -k -X POST https://api.qhs.korenet.cloud/compliance/v1/health
 
 # Verify external compliance endpoints
 curl -k https://ecb-qseal.europa.eu/qhs/health
@@ -501,34 +501,34 @@ env:
 ### Escalation Matrix
 
 #### Level 1 - Platform Team (0-15 minutes)
-- **Primary**: platform@korenet.tech
+- **Primary**: platform@korenet.cloud
 - **Phone**: +1-555-PLATFORM
 - **Teams**: #qhs-platform-alerts
 
 #### Level 2 - Engineering Leadership (15-30 minutes)
-- **CTO**: cto@korenet.tech
-- **Engineering Manager**: engineering@korenet.tech
+- **CTO**: cto@korenet.cloud
+- **Engineering Manager**: engineering@korenet.cloud
 - **Phone**: +1-555-ENGINEER
 
 #### Level 3 - Executive Team (30+ minutes)
-- **CEO**: ceo@korenet.tech
-- **COO**: coo@korenet.tech
+- **CEO**: ceo@korenet.cloud
+- **COO**: coo@korenet.cloud
 - **Phone**: +1-555-EXECUTIVE
 
 ### Specialized Teams
 
 #### Security Team
-- **Email**: security@korenet.tech
+- **Email**: security@korenet.cloud
 - **Phone**: +1-555-SECURITY
 - **Teams**: #qhs-security-incidents
 
 #### Compliance Team
-- **Email**: compliance@korenet.tech
+- **Email**: compliance@korenet.cloud
 - **Phone**: +1-555-COMPLIANCE
 - **Teams**: #qhs-compliance
 
 #### Finance Team (Settlement Issues)
-- **Email**: finance@korenet.tech
+- **Email**: finance@korenet.cloud
 - **Phone**: +1-555-FINANCE
 - **Teams**: #qhs-finance
 

@@ -88,7 +88,7 @@ namespace KoreNet.API.Controllers.NationOnboarding
                             Success = true,
                             ApplicationId = existing.ApplicationId,
                             TrackingToken = existing.TrackingToken,
-                            TrackingUrl = $"https://nations.korenation.cloud/status/{existing.TrackingToken}",
+                            TrackingUrl = $"https://nations.korenet.cloud/status/{existing.TrackingToken}",
                             Status = existing.State,
                             EntityType = "country",
                             Message = "Application already submitted (idempotent response)"
@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers.NationOnboarding
                     Success = true,
                     ApplicationId = applicationId,
                     TrackingToken = trackingToken,
-                    TrackingUrl = $"https://nations.korenation.cloud/status/{trackingToken}",
+                    TrackingUrl = $"https://nations.korenet.cloud/status/{trackingToken}",
                     Status = NationApplicationStates.Submitted,
                     EntityType = "country",
                     ValidationSummary = new NationValidationSummary
@@ -232,7 +232,7 @@ namespace KoreNet.API.Controllers.NationOnboarding
                             Success = true,
                             ApplicationId = existing.ApplicationId,
                             TrackingToken = existing.TrackingToken,
-                            TrackingUrl = $"https://nations.korenation.cloud/status/{existing.TrackingToken}",
+                            TrackingUrl = $"https://nations.korenet.cloud/status/{existing.TrackingToken}",
                             Status = existing.State,
                             EntityType = "kingdom",
                             Message = "Application already submitted (idempotent response)"
@@ -328,7 +328,7 @@ namespace KoreNet.API.Controllers.NationOnboarding
                     Success = true,
                     ApplicationId = applicationId,
                     TrackingToken = trackingToken,
-                    TrackingUrl = $"https://nations.korenation.cloud/status/{trackingToken}",
+                    TrackingUrl = $"https://nations.korenet.cloud/status/{trackingToken}",
                     Status = NationApplicationStates.Submitted,
                     EntityType = "kingdom",
                     ValidationSummary = new NationValidationSummary

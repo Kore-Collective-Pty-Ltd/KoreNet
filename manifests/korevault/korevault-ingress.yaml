@@ -4,7 +4,6 @@ metadata:
   name: korevault-ingress
   namespace: production
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/client-max-body-size: "50m"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -24,7 +23,7 @@ spec:
   tls:
   - hosts:
     - vault.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: vault.korenet.cloud
     http:

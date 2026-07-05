@@ -6,29 +6,27 @@ namespace FlashMint.Module.Services;
 /// </summary>
 public interface IFlashMintService
 {
-    // ── Flash Mint ────────────────────────────────────────────────────────────
-    Task<FlashMintResultDto>      ExecuteFlashMintAsync(FlashMintRequestDto request, CancellationToken ct = default);
-    Task<FlashMintStatusDto>      GetFlashMintStatusAsync(string operationId, string correlationId, CancellationToken ct = default);
-    Task<FlashMintLimitsDto>      GetFlashMintLimitsAsync(string assetSymbol, string chainId, string correlationId, CancellationToken ct = default);
-
-    // ── Flash Loan ────────────────────────────────────────────────────────────
-    Task<FlashLoanResultDto>      ExecuteFlashLoanAsync(FlashLoanRequestDto request, CancellationToken ct = default);
-    Task<FlashLoanStatusDto>      GetFlashLoanStatusAsync(string loanId, string correlationId, CancellationToken ct = default);
-    Task<IReadOnlyList<FlashLoanPoolDto>> GetAvailablePoolsAsync(string chainId, string correlationId, CancellationToken ct = default);
-    Task<FlashLoanPoolDto>        GetPoolAsync(string poolId, string correlationId, CancellationToken ct = default);
-
-    // ── Fee Calculation ───────────────────────────────────────────────────────
-    Task<FlashFeeQuoteDto>        QuoteFlashMintFeeAsync(string assetSymbol, decimal amount, string chainId, string correlationId, CancellationToken ct = default);
-    Task<FlashFeeQuoteDto>        QuoteFlashLoanFeeAsync(string assetSymbol, decimal amount, string poolId, string correlationId, CancellationToken ct = default);
-
-    // ── Arbitrage Bundles ─────────────────────────────────────────────────────
-    Task<ArbBundleResultDto>      ExecuteArbitrageBundleAsync(ArbBundleRequestDto request, CancellationToken ct = default);
-    Task<ArbBundleResultDto>      SimulateArbitrageBundleAsync(ArbBundleRequestDto request, CancellationToken ct = default);
-
-    // ── Statistics ────────────────────────────────────────────────────────────
-    Task<FlashMintStatsDto>       GetProtocolStatsAsync(string chainId, string correlationId, CancellationToken ct = default);
-    Task<IReadOnlyList<FlashMintResultDto>> GetHistoryAsync(string walletAddress, DateTimeOffset from, DateTimeOffset to, string correlationId, CancellationToken ct = default);
+    Task<FlashResult> ExecuteFlashMintAsync(FlashMintRequest request, CancellationToken ct = default);
+    Task<FlashResult> GetFlashMintStatusAsync(string operationId, CancellationToken ct = default);
+    Task<List<FlashMintRecord>> GetFlashMintHistoryAsync(string? chain, int limit = 100, CancellationToken ct = default);
+    Task<FlashMintConfig> GetFlashMintConfigAsync(string chain, CancellationToken ct = default);
+    Task<bool> GetHealthAsync();
 }
+
+public record FlashMintRequest(
+    string Chain, string TokenAddress, decimal Amount, string RecipientAddress,
+    string? CallbackContract = null, string? CallbackData = null, string? LickSignature = null);
+
+public record FlashResult(
+    bool Success, string OperationId, string Status, string? TxHash,
+    decimal Amount, string Chain, DateTime ExecutedAt, string? ErrorMessage);
+
+public record FlashMintRecord(
+    string OperationId, string Chain, string TokenAddress, decimal Amount,
+    string Recipient, string Status, string? TxHash, DateTime ExecutedAt);
+
+public record FlashMintConfig(
+    string Chain, decimal MaxMintAmount, decimal FeeRate, List<string> SupportedAssets);
 
 // ── DTOs ─────────────────────────────────────────────────────────────────────
 

@@ -3163,9 +3163,9 @@
                     "app.kubernetes.io/name": "celestial-quantum-orchestrator",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "celestial-quantum-orchestrator-7.7.7",
-                    "korenet.cloud/component": "celestial-quantum-orchestrator",
+                    "korenet.io/component": "celestial-quantum-orchestrator",
                     "korenet.cloud/edition": "genesis-celestial-quantum",
-                    "korenet.cloud/tier": "orchestration"
+                    "korenet.io/tier": "orchestration"
                 },
                 "name": "cqo",
                 "namespace": "default",
@@ -3233,9 +3233,9 @@
                     "app.kubernetes.io/name": "celestial-quantum-orchestrator",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "celestial-quantum-orchestrator-7.7.7",
-                    "korenet.cloud/component": "celestial-quantum-orchestrator",
+                    "korenet.io/component": "celestial-quantum-orchestrator",
                     "korenet.cloud/edition": "genesis-celestial-quantum",
-                    "korenet.cloud/tier": "orchestration"
+                    "korenet.io/tier": "orchestration"
                 },
                 "name": "cqo-grpc",
                 "namespace": "default",
@@ -11968,8 +11968,8 @@
                     "app.kubernetes.io/name": "benjii-frontend",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "benjii-frontend-7.7.7",
-                    "korenet.cloud/component": "benjii-frontend",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "benjii-frontend",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-benjii-frontend",
                 "namespace": "default",
@@ -16343,7 +16343,7 @@
                     "app.kubernetes.io/part-of": "korenet",
                     "app.kubernetes.io/version": "7.7.7",
                     "genesis.korenet.cloud/mode": "sovereign",
-                    "genesis.korenet.cloud/version": "7.7.7",
+                    "genesis.korenet.io/version": "7.7.7",
                     "helm.sh/chart": "jpm-genesis-7.7.7"
                 },
                 "name": "korenet-jpm-genesis",
@@ -16414,7 +16414,7 @@
                     "app.kubernetes.io/part-of": "korenet",
                     "app.kubernetes.io/version": "7.7.7",
                     "genesis.korenet.cloud/mode": "sovereign",
-                    "genesis.korenet.cloud/version": "7.7.7",
+                    "genesis.korenet.io/version": "7.7.7",
                     "helm.sh/chart": "jpm-genesis-7.7.7"
                 },
                 "name": "korenet-jpm-genesis-grpc",
@@ -23040,7 +23040,7 @@
             "kind": "Ingress",
             "metadata": {
                 "annotations": {
-                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"Ingress\",\"metadata\":{\"annotations\":{\"meta.helm.sh/release-name\":\"korenet\",\"meta.helm.sh/release-namespace\":\"default\",\"nginx.ingress.kubernetes.io/backend-protocol\":\"HTTP\",\"nginx.ingress.kubernetes.io/enable-http2\":\"true\",\"nginx.ingress.kubernetes.io/force-ssl-redirect\":\"true\",\"nginx.ingress.kubernetes.io/ssl-redirect\":\"true\"},\"creationTimestamp\":\"2026-04-16T14:44:53Z\",\"generation\":3,\"labels\":{\"app.kubernetes.io/instance\":\"korenet\",\"app.kubernetes.io/managed-by\":\"Helm\",\"app.kubernetes.io/name\":\"sentinel\",\"app.kubernetes.io/version\":\"7.7.7\",\"helm.sh/chart\":\"sentinel-7.7.7\",\"korenet.cloud/component\":\"sentinel\",\"korenet.cloud/tier\":\"omega-ultra-sovereign\"},\"name\":\"korenet-sentinel\",\"namespace\":\"default\",\"resourceVersion\":\"651693938\",\"uid\":\"7f695e14-bdb0-402a-98e9-1478fde294d0\"},\"spec\":{\"ingressClassName\":\"nginx\",\"rules\":[{\"host\":\"sentinel.korenet.cloud\",\"http\":{\"paths\":[{\"backend\":{\"service\":{\"name\":\"korenet-sentinel\",\"port\":{\"number\":80}}},\"path\":\"/\",\"pathType\":\"Prefix\"}]}}],\"tls\":[{\"hosts\":[\"sentinel.korenet.cloud\"],\"secretName\":\"korenet-api-wildcard-tls\"}]},\"status\":{\"loadBalancer\":{\"ingress\":[{\"ip\":\"172.191.98.135\"}]}}}\n",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"Ingress\",\"metadata\":{\"annotations\":{\"meta.helm.sh/release-name\":\"korenet\",\"meta.helm.sh/release-namespace\":\"default\",\"nginx.ingress.kubernetes.io/backend-protocol\":\"HTTP\",\"nginx.ingress.kubernetes.io/enable-http2\":\"true\",\"nginx.ingress.kubernetes.io/force-ssl-redirect\":\"true\",\"nginx.ingress.kubernetes.io/ssl-redirect\":\"true\"},\"creationTimestamp\":\"2026-04-16T14:44:53Z\",\"generation\":3,\"labels\":{\"app.kubernetes.io/instance\":\"korenet\",\"app.kubernetes.io/managed-by\":\"Helm\",\"app.kubernetes.io/name\":\"sentinel\",\"app.kubernetes.io/version\":\"7.7.7\",\"helm.sh/chart\":\"sentinel-7.7.7\",\"korenet.io/component\":\"sentinel\",\"korenet.io/tier\":\"omega-ultra-sovereign\"},\"name\":\"korenet-sentinel\",\"namespace\":\"default\",\"resourceVersion\":\"651693938\",\"uid\":\"7f695e14-bdb0-402a-98e9-1478fde294d0\"},\"spec\":{\"ingressClassName\":\"nginx\",\"rules\":[{\"host\":\"sentinel.korenet.cloud\",\"http\":{\"paths\":[{\"backend\":{\"service\":{\"name\":\"korenet-sentinel\",\"port\":{\"number\":80}}},\"path\":\"/\",\"pathType\":\"Prefix\"}]}}],\"tls\":[{\"hosts\":[\"sentinel.korenet.cloud\"],\"secretName\":\"korenet-api-wildcard-tls\"}]},\"status\":{\"loadBalancer\":{\"ingress\":[{\"ip\":\"172.191.98.135\"}]}}}\n",
                     "meta.helm.sh/release-name": "korenet",
                     "meta.helm.sh/release-namespace": "default",
                     "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
@@ -23056,8 +23056,8 @@
                     "app.kubernetes.io/name": "sentinel",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "sentinel-7.7.7",
-                    "korenet.cloud/component": "sentinel",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "sentinel",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-sentinel",
                 "namespace": "default",
@@ -23214,8 +23214,8 @@
                     "app.kubernetes.io/name": "sentinel",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "sentinel-7.7.7",
-                    "korenet.cloud/component": "sentinel",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "sentinel",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-sentinel-grpc",
                 "namespace": "default",
@@ -23419,8 +23419,8 @@
                     "app.kubernetes.io/name": "settlement-authority",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "settlement-authority-7.7.7",
-                    "korenet.cloud/component": "settlement-authority",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "settlement-authority",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-settlement-authority",
                 "namespace": "default",
@@ -23488,8 +23488,8 @@
                     "app.kubernetes.io/name": "settlement-authority",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "settlement-authority-7.7.7",
-                    "korenet.cloud/component": "settlement-authority",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "settlement-authority",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-settlement-authority-grpc",
                 "namespace": "default",
@@ -24554,8 +24554,8 @@
                     "app.kubernetes.io/name": "superadmin-dashboard",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "superadmin-dashboard-7.7.7",
-                    "korenet.cloud/component": "superadmin-dashboard",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "superadmin-dashboard",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-superadmin-dashboard",
                 "namespace": "default",
@@ -24623,8 +24623,8 @@
                     "app.kubernetes.io/name": "superadmin-dashboard",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "superadmin-dashboard-7.7.7",
-                    "korenet.cloud/component": "superadmin-dashboard",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "superadmin-dashboard",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-superadmin-dashboard-grpc",
                 "namespace": "default",
@@ -38828,9 +38828,9 @@
                     "app.kubernetes.io/name": "celestial-quantum-orchestrator",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "celestial-quantum-orchestrator-7.7.7",
-                    "korenet.cloud/component": "celestial-quantum-orchestrator",
+                    "korenet.io/component": "celestial-quantum-orchestrator",
                     "korenet.cloud/edition": "genesis-celestial-quantum",
-                    "korenet.cloud/tier": "orchestration"
+                    "korenet.io/tier": "orchestration"
                 },
                 "name": "cqo",
                 "namespace": "korenet",
@@ -38897,9 +38897,9 @@
                     "app.kubernetes.io/name": "celestial-quantum-orchestrator",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "celestial-quantum-orchestrator-7.7.7",
-                    "korenet.cloud/component": "celestial-quantum-orchestrator",
+                    "korenet.io/component": "celestial-quantum-orchestrator",
                     "korenet.cloud/edition": "genesis-celestial-quantum",
-                    "korenet.cloud/tier": "orchestration"
+                    "korenet.io/tier": "orchestration"
                 },
                 "name": "cqo-grpc",
                 "namespace": "korenet",
@@ -42852,8 +42852,8 @@
                     "app.kubernetes.io/name": "benjii-frontend",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "benjii-frontend-7.7.7",
-                    "korenet.cloud/component": "benjii-frontend",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "benjii-frontend",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-akskoreneet-benjii-frontend",
                 "namespace": "korenet",
@@ -47388,7 +47388,7 @@
                     "app.kubernetes.io/part-of": "korenet",
                     "app.kubernetes.io/version": "7.7.7",
                     "genesis.korenet.cloud/mode": "sovereign",
-                    "genesis.korenet.cloud/version": "7.7.7",
+                    "genesis.korenet.io/version": "7.7.7",
                     "helm.sh/chart": "jpm-genesis-7.7.7"
                 },
                 "name": "korenet-akskoreneet-jpm-genesis",
@@ -47458,7 +47458,7 @@
                     "app.kubernetes.io/part-of": "korenet",
                     "app.kubernetes.io/version": "7.7.7",
                     "genesis.korenet.cloud/mode": "sovereign",
-                    "genesis.korenet.cloud/version": "7.7.7",
+                    "genesis.korenet.io/version": "7.7.7",
                     "helm.sh/chart": "jpm-genesis-7.7.7"
                 },
                 "name": "korenet-akskoreneet-jpm-genesis-grpc",
@@ -48338,7 +48338,7 @@
                     "app.kubernetes.io/part-of": "korenet-umbrella",
                     "app.kubernetes.io/version": "27.0",
                     "helm.sh/chart": "korebtc-node-1.0.0",
-                    "korenet.cloud/chain": "korebtc",
+                    "korenet.io/chain": "korebtc",
                     "korenet.cloud/sovereign": "true"
                 },
                 "name": "korenet-akskoreneet-korebtc-node",
@@ -54953,8 +54953,8 @@
                     "app.kubernetes.io/name": "sentinel",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "sentinel-7.7.7",
-                    "korenet.cloud/component": "sentinel",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "sentinel",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-akskoreneet-sentinel",
                 "namespace": "korenet",
@@ -55110,8 +55110,8 @@
                     "app.kubernetes.io/name": "sentinel",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "sentinel-7.7.7",
-                    "korenet.cloud/component": "sentinel",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "sentinel",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-akskoreneet-sentinel-grpc",
                 "namespace": "korenet",
@@ -55312,8 +55312,8 @@
                     "app.kubernetes.io/name": "settlement-authority",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "settlement-authority-7.7.7",
-                    "korenet.cloud/component": "settlement-authority",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "settlement-authority",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-akskoreneet-settlement-authority",
                 "namespace": "korenet",
@@ -55380,8 +55380,8 @@
                     "app.kubernetes.io/name": "settlement-authority",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "settlement-authority-7.7.7",
-                    "korenet.cloud/component": "settlement-authority",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "settlement-authority",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-akskoreneet-settlement-authority-grpc",
                 "namespace": "korenet",
@@ -56432,8 +56432,8 @@
                     "app.kubernetes.io/name": "superadmin-dashboard",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "superadmin-dashboard-7.7.7",
-                    "korenet.cloud/component": "superadmin-dashboard",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "superadmin-dashboard",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-akskoreneet-superadmin-dashboard",
                 "namespace": "korenet",
@@ -56500,8 +56500,8 @@
                     "app.kubernetes.io/name": "superadmin-dashboard",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "superadmin-dashboard-7.7.7",
-                    "korenet.cloud/component": "superadmin-dashboard",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "superadmin-dashboard",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-akskoreneet-superadmin-dashboard-grpc",
                 "namespace": "korenet",

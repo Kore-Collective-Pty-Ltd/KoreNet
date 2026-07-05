@@ -115,16 +115,43 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
         return Task.FromResult(new List<CoreBankingTransaction>());
     }
 
-    public Task<LedgerStateResult?> GetLedgerStateAsync(
+    public async Task<LedgerStateResult?> GetLedgerStateAsync(
         string accountId,
         DateTime? asOfDate,
         CancellationToken ct = default)
     {
+        // Real balance sourced from the KoreNet vault ledger (no stub / no mock).
+        try
+        {
+            var vaults = await _vaultHandler.GetAllVaultsAsync();
+            var vault = vaults.FirstOrDefault(v =>
+                v.VaultId.Equals(accountId, StringComparison.OrdinalIgnoreCase));
+            if (vault != null)
+            {
+                var balance = (decimal)vault.Balance;
+                return new LedgerStateResult(
+                    true,
+                    vault.VaultId,
+                    balance,
+                    balance,
+                    balance,
+                    0m,
+                    vault.Currency,
+                    asOfDate ?? DateTime.UtcNow,
+                    DateTime.UtcNow);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Vault balance lookup failed for connector ledger state {AccountId}", accountId);
+        }
+
         var account = _fabricCatalog.FindAccount(accountId);
         if (account == null)
-            return Task.FromResult<LedgerStateResult?>(null);
+            return null;
 
-        return Task.FromResult<LedgerStateResult?>(new LedgerStateResult(
+        // CoreLedger-configured account with no paired vault balance source.
+        return new LedgerStateResult(
             true,
             account.AccountId,
             0,
@@ -133,7 +160,7 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
             null,
             account.Currency,
             asOfDate ?? DateTime.UtcNow,
-            DateTime.UtcNow));
+            DateTime.UtcNow);
     }
 
     private static string DetermineAccountType(string vaultName)

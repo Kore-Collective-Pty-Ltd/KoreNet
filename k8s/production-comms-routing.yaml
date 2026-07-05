@@ -65,7 +65,7 @@ spec:
   tls:
     - hosts:
         - teams.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: teams.korenet.cloud
       http:
@@ -95,7 +95,7 @@ spec:
   tls:
     - hosts:
         - teams-bot.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: teams-bot.korenet.cloud
       http:
@@ -125,7 +125,7 @@ spec:
   tls:
     - hosts:
         - koreops.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: koreops.korenet.cloud
       http:

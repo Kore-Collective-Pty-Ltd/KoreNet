@@ -19,8 +19,19 @@ tools:
     tool: search
   # -- atomic-settlement-mcp (all tools) --
   - mcp: atomic-settlement-mcp
+  # -- azure-mcp (all tools) --
+  - mcp: azure-mcp
   # -- control-plane-mcp (all tools) --
   - mcp: control-plane-mcp
+  # -- devin-mcp --
+  - mcp: devin-mcp
+    tool: devin.createSession
+  - mcp: devin-mcp
+    tool: devin.getSession
+  - mcp: devin-mcp
+    tool: devin.postMessage
+  # -- docker (all tools) --
+  - mcp: docker
   # -- escrow-smart-contracts-mcp (all tools) --
   - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
@@ -79,10 +90,16 @@ tools:
     tool: korenet_getSlaStatus
   # -- koreoracle-mcp (all tools) --
   - mcp: koreoracle-mcp
+  # -- kubernetes (all tools) --
+  - mcp: kubernetes
   # -- memory (all tools) --
   - mcp: memory
+  # -- microsoft-sentinel (all tools) --
+  - mcp: microsoft-sentinel
   # -- payments-mcp (all tools) --
   - mcp: payments-mcp
+  # -- playwright (all tools) --
+  - mcp: playwright
   # -- postgres-mcp --
   - mcp: postgres-mcp
     tool: postgres.query
@@ -99,6 +116,11 @@ tools:
     tool: redis.set
   - mcp: redis-mcp
     tool: redis.publish
+  # -- runbook-mcp --
+  - mcp: runbook-mcp
+    tool: runbooks.execute
+  - mcp: runbook-mcp
+    tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
   # -- settlement-mcp (all tools) --

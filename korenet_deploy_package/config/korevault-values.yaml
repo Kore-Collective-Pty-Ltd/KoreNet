@@ -160,8 +160,6 @@ ingress:
 
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
 
-    cert-manager.io/cluster-issuer: "azure-sp-issuer"
-
   hosts:
 
     - host: vault.korenet.cloud
@@ -174,8 +172,7 @@ ingress:
 
   tls:
 
-    - secretName: wildcardcloudcert
-
+    - secretName: wildcardcloudcert-fullchain
       hosts:
 
         - vault.korenet.cloud

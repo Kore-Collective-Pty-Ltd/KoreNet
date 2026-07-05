@@ -94,13 +94,13 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
                 };
             }
 
-            var complianceResult = new ComplianceCheckResult
+            var complianceResult = new KoreS2SIBAN.Module.Models.ComplianceCheckResult
             {
                 Passed = validationResult.SanctionsCleared,
                 SanctionsScreeningPassed = validationResult.SanctionsCleared,
                 AmlCheckPassed = true,
                 KycVerified = true,
-                ComplianceCertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}"
+                ComplianceCertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}"
             };
 
             if (!complianceResult.Passed)

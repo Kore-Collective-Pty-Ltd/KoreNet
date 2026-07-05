@@ -17,7 +17,7 @@ podAnnotations:
   prometheus.io/port: '8080'
 podLabels:
   app.kubernetes.io/component: superadmin-dashboard
-  korenet.cloud/tier: omega-ultra-sovereign
+  korenet.io/tier: omega-ultra-sovereign
   korenet.cloud/military-grade: 'true'
 podSecurityContext:
   fsGroup: 1000
@@ -352,16 +352,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: KORENET_SERVICE_SECRET
-  - name: KORENET_JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret-key
-  - name: AUTH_SESSION_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret-key
   - name: Sentinel__Endpoint
     value: http://sentinel.default.svc.cluster.local:8080
   - name: KoreOrchestrator__Endpoint

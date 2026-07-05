@@ -3,6 +3,7 @@ Fitch Connect API: https://www.fitchconnect.com/api
 Requires: API Key, Secret Key from Fitch Solutions
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import os
 import uuid
 import hashlib

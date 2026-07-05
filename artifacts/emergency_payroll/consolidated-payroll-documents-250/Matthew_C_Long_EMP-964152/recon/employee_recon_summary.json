@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-964152",
+  "fullName": "Matthew C Long",
+  "folder": "Matthew_C_Long_EMP-964152",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-A384D555654C",
+  "grossAmount": 144626.44,
+  "netPay": 112808.62,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-964152-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "129729.91",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-964152-CA49CF0B",
+    "bankReference": "BK-REF-5B85B96AA3CD",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-964152-USD",
+    "creditLineTokens": [
+      "CLT-DISB-964152-74F86160",
+      "CLT-STAT-964152-C97AE7AF"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-964152-74F86160"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-964152-C97AE7AF"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-964152-CPR-202606",
+    "korechainAnchor": "ddd084a55d90689140fd3eea1e2b07d28c9ff48483cb0a09b6774b51ff7fc573",
+    "uetr": "da1f4d5a-930e-aef5-8a9d-7e159a32cd4b",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-964152",
+    "amount": 112808.62,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-964152",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 144626.44,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-A384D555654C"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-6C6CF3EE81AB",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "da1f4d5a-930e-aef5-8a9d-7e159a32cd4b"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-964152",
+    "fullName": "Matthew C Long",
+    "currency": "USD",
+    "grossAmount": 144626.44,
+    "netPay": 112808.62,
+    "settledAmount": 112808.62,
+    "availableM1": 112808.62,
+    "expectedM1": 112808.62,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 112808.62,
+      "beneficiaryBankCredit": 112808.62,
+      "outstandingBalance": 0.0,
+      "availableM1": 112808.62,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-964152",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-964152-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-964152-74F86160",
+      "CLT-STAT-964152-C97AE7AF"
+    ],
+    "bankReference": "BK-REF-5B85B96AA3CD",
+    "bankConfirmationId": "CLCONF-964152-CA49CF0B",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-6C6CF3EE81AB",
+    "uetr": "da1f4d5a-930e-aef5-8a9d-7e159a32cd4b",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

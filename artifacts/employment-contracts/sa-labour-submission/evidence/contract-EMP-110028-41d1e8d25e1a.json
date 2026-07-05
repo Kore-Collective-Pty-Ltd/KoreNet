@@ -1,0 +1,51 @@
+{
+  "canonical_sha256": "41d1e8d25e1ad3f50c0dd4b96cac61ccb3a6016871debfebbe31e9b88dac2b26",
+  "evidence": {
+    "contractDateUtc": "2026-06-18T17:14:04Z",
+    "contractId": "EMP-CONTRACT-EMP-110028-20260618",
+    "correlationId": "SCRIBE-EMP-CONTRACTS-88c18b9e-7ff2-4a8b-9334-b7e94b62733d",
+    "employee": {
+      "employeeId": "EMP-110028",
+      "fullName": "Deon Nico Strydom",
+      "position": "Operations Staff",
+      "department": "Operations",
+      "email": "strydomd@live.co.za",
+      "physicalAddress": "As per employee records",
+      "startDate": "01/01/2024",
+      "status": "ACTIVE"
+    },
+    "employer": {
+      "legalName": "Kore Collective (Pty) Ltd",
+      "registrationNumber": "2020/118214/07",
+      "physicalAddress": "KoreNet Sovereign Operations Centre, Johannesburg, Gauteng, South Africa",
+      "representative": "Bryan Maiden",
+      "representativeTitle": "Chief Executive Officer"
+    },
+    "jurisdiction": "ZA",
+    "runbookId": "RB-PAYROLL-EMPLOYMENT-CONTRACTS-SA-LABOUR-V1",
+    "scribeAgent": "the-scribe",
+    "submissionTarget": "Department of Employment and Labour (South Africa)",
+    "terms": {
+      "employmentType": "Permanent full-time",
+      "workingHours": "45 hours per week per Basic Conditions of Employment Act 75 of 1997",
+      "placeOfWork": "Remote / KoreNet sovereign operations - South Africa primary",
+      "probation": "3 months unless otherwise specified in writing",
+      "noticePeriod": "1 month written notice unless otherwise agreed in writing",
+      "annualLeave": "21 consecutive days per annual leave cycle (BCEA minimum)",
+      "sickLeave": "30 days over 36-month cycle (BCEA minimum for 5-day week)",
+      "remuneration": {
+        "amount": 756500.0,
+        "currency": "ZAR",
+        "frequency": "Monthly",
+        "note": "Net remuneration per CRM payroll register; benefits per enrolled schemes."
+      }
+    },
+    "signatures": {
+      "canonical_sha256": "41d1e8d25e1ad3f50c0dd4b96cac61ccb3a6016871debfebbe31e9b88dac2b26",
+      "document_lick_hex": "9fb9037c66399272080931d1753378d24b3a0d16e145a913837675fe8ef122c3",
+      "employer_lick_hex": "08b5edae55183832c040d17c36f9d649c69ac8eb5273f61fe70feec6b20ce66f",
+      "employee_lick_hex": "945beb22f7b34d27a9b61b672362740809ff61f201b07f862819c6e7fe077db9"
+    }
+  },
+  "lick_signature_hex": "9fb9037c66399272080931d1753378d24b3a0d16e145a913837675fe8ef122c3"
+}

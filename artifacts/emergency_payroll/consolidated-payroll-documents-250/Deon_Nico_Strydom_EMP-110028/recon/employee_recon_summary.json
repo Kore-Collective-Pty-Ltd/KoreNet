@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-110028",
+  "fullName": "Deon Nico Strydom",
+  "folder": "Deon_Nico_Strydom_EMP-110028",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 756500.0,
+  "netPay": 567375.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-110028-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "652481.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-110028-FC9AE073",
+    "bankReference": "BK-REF-C6FC63F80A0D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-110028-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-110028-893A3494",
+      "CLT-STAT-110028-E9130E35"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-110028-893A3494"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-110028-E9130E35"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-110028-CPR-202606",
+    "korechainAnchor": "c5bd72a0af27aef4b09350f27cd34ea48101a9891ee3324752d625bdd011824d",
+    "uetr": "71a1c526-f420-ea03-cbab-ffd71c19b1c4",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-110028",
+    "amount": 567375.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-110028",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 756500.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-08DA63022615",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "71a1c526-f420-ea03-cbab-ffd71c19b1c4"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-110028",
+    "fullName": "Deon Nico Strydom",
+    "currency": "ZAR",
+    "grossAmount": 756500.0,
+    "netPay": 567375.0,
+    "settledAmount": 567375.0,
+    "availableM1": 567375.0,
+    "expectedM1": 567375.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 567375.0,
+      "beneficiaryBankCredit": 567375.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 567375.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-110028",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-110028-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-110028-893A3494",
+      "CLT-STAT-110028-E9130E35"
+    ],
+    "bankReference": "BK-REF-C6FC63F80A0D",
+    "bankConfirmationId": "CLCONF-110028-FC9AE073",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-08DA63022615",
+    "uetr": "71a1c526-f420-ea03-cbab-ffd71c19b1c4",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

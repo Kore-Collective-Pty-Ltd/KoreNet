@@ -44,6 +44,7 @@ class ParallelTier(str, Enum):
     PARALLEL_30 = "PARALLEL_30"
     PARALLEL_40 = "PARALLEL_40"
     PARALLEL_50 = "PARALLEL_50"
+    PARALLEL_250 = "PARALLEL_250"
 
 
 TIER_CONCURRENCY = {
@@ -52,6 +53,7 @@ TIER_CONCURRENCY = {
     ParallelTier.PARALLEL_30: 30,
     ParallelTier.PARALLEL_40: 40,
     ParallelTier.PARALLEL_50: 50,
+    ParallelTier.PARALLEL_250: 250,
 }
 
 

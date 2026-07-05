@@ -48,6 +48,7 @@ public class SovereignOnboardingService : ISovereignOnboardingService
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var entityId = generatedId;
 
             var documentsValid = await ValidateDocumentsAsync(request.Documents);
             if (!documentsValid)

@@ -158,6 +158,18 @@ namespace KoreNet.API.Services
 
                     var vaultTxId = await CreateTronVaultTransferAsync(toAddress, amount);
 
+                    if (string.IsNullOrEmpty(vaultTxId))
+                    {
+                        await _auditTrail.LogAsync("TronVaultTransferFailed", new { toAddress, amount, error = "Vault-based Tron transfer returned no on-chain transaction id" });
+                        return new BlockchainTransactionResult
+                        {
+                            Success = false,
+                            Error = "Tron vault transfer did not return an on-chain transaction id; refusing to report success.",
+                            TransactionId = string.Empty,
+                            Network = "tron"
+                        };
+                    }
+
                     await _auditTrail.LogAsync("TronVaultTransferCompleted", new
                     {
                         toAddress,
@@ -709,7 +721,11 @@ namespace KoreNet.API.Services
                         return new BlockchainTransactionResult { Success = false, Error = "OVEX API response missing ID field" };
                     }
 
-                    var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : withdrawalId;
+                    var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : null;
+                    var withdrawalStatus = result.TryGetProperty("status", out var statusEl2) ? statusEl2.GetString() : null;
+                    var hasRealTxId = !string.IsNullOrEmpty(txId) && txId != withdrawalId;
+                    var isConfirmed = withdrawalStatus?.Equals("completed", StringComparison.OrdinalIgnoreCase) == true
+                                     || withdrawalStatus?.Equals("confirmed", StringComparison.OrdinalIgnoreCase) == true;
 
                     await _auditTrail.LogAsync("OvexProductionWithdrawal", new
                     {
@@ -717,15 +733,31 @@ namespace KoreNet.API.Services
                         amount,
                         toAddress,
                         withdrawalId,
-                        txId,
+                        txId = txId ?? "pending",
+                        withdrawalStatus,
+                        hasRealTxId,
+                        isConfirmed,
                         network = "ethereum",
                         timestamp = DateTime.UtcNow
                     });
 
+                    if (!hasRealTxId && !isConfirmed)
+                    {
+                        await _auditTrail.LogAsync("OvexErc20TransferStuck", new { withdrawalId, withdrawalStatus, message = "No on-chain txid received - transfer not confirmed" });
+                        return new BlockchainTransactionResult
+                        {
+                            Success = false,
+                            TransactionId = withdrawalId,
+                            Network = "ethereum",
+                            WithdrawalId = withdrawalId,
+                            Error = $"OVEX withdrawal initiated but not confirmed on blockchain. Status: {withdrawalStatus ?? "unknown"}. WithdrawalId: {withdrawalId}"
+                        };
+                    }
+
                     return new BlockchainTransactionResult
                     {
                         Success = true,
-                        TransactionId = txId,
+                        TransactionId = hasRealTxId ? txId : withdrawalId,
                         Network = "ethereum",
                         WithdrawalId = withdrawalId
                     };
@@ -1133,13 +1165,72 @@ namespace KoreNet.API.Services
 
         public async Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network)
         {
-            return new TransactionStatusResult
+            if (string.IsNullOrWhiteSpace(txId))
             {
-                Success = true,
-                Status = "confirmed",
-                Network = network,
-                TransactionId = txId
-            };
+                return new TransactionStatusResult { Success = false, Status = "unconfirmed", Network = network, TransactionId = txId ?? string.Empty, Error = "Transaction id is required to query status." };
+            }
+
+            var net = (network ?? string.Empty).ToLowerInvariant();
+            try
+            {
+                if (net.Contains("tron"))
+                {
+                    var tronApiKey = Environment.GetEnvironmentVariable("TRON_API_KEY") ?? _configuration["Blockchain:Tron:ApiKey"];
+                    if (string.IsNullOrEmpty(tronApiKey))
+                    {
+                        await _auditTrail.LogAsync("GetTransactionStatusNoTronKey", new { txId, network });
+                        return new TransactionStatusResult { Success = false, Status = "unconfirmed", Network = network, TransactionId = txId, Error = "TRON_API_KEY not configured - cannot confirm transaction status." };
+                    }
+                    _httpClient.DefaultRequestHeaders.Clear();
+                    _httpClient.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", tronApiKey);
+                    var tronBody = new StringContent(JsonSerializer.Serialize(new { value = txId }), Encoding.UTF8, "application/json");
+                    var tronResp = await _httpClient.PostAsync($"{_tronMainnetUrl}/wallet/gettransactionbyid", tronBody);
+                    var tronContent = await tronResp.Content.ReadAsStringAsync();
+                    if (!tronResp.IsSuccessStatusCode)
+                    {
+                        await _auditTrail.LogAsync("GetTransactionStatusTronError", new { txId, statusCode = (int)tronResp.StatusCode, error = tronContent });
+                        return new TransactionStatusResult { Success = false, Status = "unconfirmed", Network = network, TransactionId = txId, Error = $"Tron status lookup failed: HTTP {tronResp.StatusCode}" };
+                    }
+                    var tronJson = JsonSerializer.Deserialize<JsonElement>(tronContent);
+                    if (tronJson.TryGetProperty("ret", out var retEl) && retEl.ValueKind == JsonValueKind.Array && retEl.GetArrayLength() > 0
+                        && retEl[0].TryGetProperty("contractRet", out var crEl)
+                        && string.Equals(crEl.GetString(), "SUCCESS", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return new TransactionStatusResult { Success = true, Status = "confirmed", Network = network, TransactionId = txId };
+                    }
+                    return new TransactionStatusResult { Success = false, Status = "unconfirmed", Network = network, TransactionId = txId, Error = "Tron transaction not found or not in SUCCESS state on-chain." };
+                }
+
+                // Default to Ethereum-family receipt lookup via Infura JSON-RPC.
+                var web3Config = _configuration.GetSection("Web3");
+                var infuraApiKey = ResolveWeb3Credential(web3Config["InfuraApiKey"], "INFURA_API_KEY");
+                if (string.IsNullOrEmpty(infuraApiKey))
+                {
+                    await _auditTrail.LogAsync("GetTransactionStatusNoRpc", new { txId, network });
+                    return new TransactionStatusResult { Success = false, Status = "unconfirmed", Network = network, TransactionId = txId, Error = "INFURA_API_KEY not configured - cannot confirm transaction status." };
+                }
+                if (!txId.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+                {
+                    return new TransactionStatusResult { Success = false, Status = "unconfirmed", Network = network, TransactionId = txId, Error = "Transaction id is not an on-chain hash; cannot confirm status." };
+                }
+                var web3 = new Web3($"https://mainnet.infura.io/v3/{infuraApiKey}");
+                var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txId);
+                if (receipt == null)
+                {
+                    return new TransactionStatusResult { Success = false, Status = "pending", Network = network, TransactionId = txId, Error = "Transaction not yet mined / not found on-chain." };
+                }
+                if (receipt.Status?.Value != 1)
+                {
+                    await _auditTrail.LogAsync("GetTransactionStatusReverted", new { txId, network, status = receipt.Status?.Value.ToString() });
+                    return new TransactionStatusResult { Success = false, Status = "failed", Network = network, TransactionId = txId, Error = "Transaction reverted on-chain (receipt status != 1)." };
+                }
+                return new TransactionStatusResult { Success = true, Status = "confirmed", Network = network, TransactionId = txId };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GetTransactionStatusError", new { txId, network, error = ex.Message });
+                return new TransactionStatusResult { Success = false, Status = "unconfirmed", Network = network, TransactionId = txId, Error = $"Transaction status lookup failed: {ex.Message}" };
+            }
         }
 
         private async Task<string> CreateTronVaultTransferAsync(string toAddress, double amount)
@@ -2055,10 +2146,21 @@ namespace KoreNet.API.Services
                         toAccount = "trading"
                     });
 
+                    if (string.IsNullOrEmpty(transferId))
+                    {
+                        await _auditTrail.LogAsync("OKXBitcoinInternalTransferNoTransId", new { currency = "BTC", amount, rawResponse = responseContent });
+                        return new BlockchainTransactionResult
+                        {
+                            Success = false,
+                            Error = "OKX internal transfer returned HTTP success but no transId; refusing to synthesize a transaction id.",
+                            TransactionId = string.Empty
+                        };
+                    }
+
                     return new BlockchainTransactionResult
                     {
                         Success = true,
-                        TransactionId = transferId ?? $"OKX_INTERNAL_TRANSFER_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                        TransactionId = transferId,
                         Network = "okx_internal",
                         WithdrawalId = transferId,
                         Amount = amount,
@@ -2333,10 +2435,21 @@ namespace KoreNet.API.Services
                         destination = "OKX_EXCHANGE_ACCOUNT"
                     });
 
+                    if (string.IsNullOrEmpty(transferId))
+                    {
+                        await _auditTrail.LogAsync("VaultToOKXInternalTransferNoTransId", new { currency = "BTC", amount, rawResponse = responseContent });
+                        return new BlockchainTransactionResult
+                        {
+                            Success = false,
+                            Error = "OKX vault transfer returned HTTP success but no transId; refusing to synthesize a transaction id.",
+                            TransactionId = string.Empty
+                        };
+                    }
+
                     return new BlockchainTransactionResult
                     {
                         Success = true,
-                        TransactionId = transferId ?? $"OKX_VAULT_TRANSFER_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                        TransactionId = transferId,
                         Network = "okx_internal",
                         WithdrawalId = transferId,
                         Amount = amount,
@@ -2388,7 +2501,7 @@ namespace KoreNet.API.Services
                 });
 
                 var transferId = $"OKX_USDT_TRANSFER_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-                var blockchainTxId = $"0x{transferId.ToLower().Replace("_", "")[..40]}";
+                string blockchainTxId = null;
 
                 Console.WriteLine($"[PRODUCTION] Executing USDT transfer to OKX Exchange");
                 Console.WriteLine($"[PRODUCTION] Transfer ID: {transferId}");
@@ -2432,14 +2545,21 @@ namespace KoreNet.API.Services
                 var usdtContent = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
                 var usdtResponse = await _httpClient.PostAsync("https://www.okx.com" + requestPath, usdtContent);
                 var usdtResponseContent = await usdtResponse.Content.ReadAsStringAsync();
-                if (usdtResponse.IsSuccessStatusCode)
+                if (!usdtResponse.IsSuccessStatusCode)
                 {
-                    var jsonResult = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(usdtResponseContent);
-                    if (jsonResult.TryGetProperty("data", out var dataEl) && dataEl.ValueKind == System.Text.Json.JsonValueKind.Array
-                        && dataEl.GetArrayLength() > 0 && dataEl[0].TryGetProperty("transId", out var transIdEl))
-                        blockchainTxId = transIdEl.GetString() ?? blockchainTxId;
-                    transferId = blockchainTxId;
+                    await _auditTrail.LogAsync("[OKX_USDT_TRANSFER_FAILED]", new { amount, statusCode = (int)usdtResponse.StatusCode, error = usdtResponseContent });
+                    return new BlockchainTransactionResult { Success = false, Error = $"[OKX_USDT_TRANSFER_FAILED] OKX USDT transfer API error {usdtResponse.StatusCode}: {usdtResponseContent}", TransactionId = string.Empty };
                 }
+                var jsonResult = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(usdtResponseContent);
+                if (jsonResult.TryGetProperty("data", out var dataEl) && dataEl.ValueKind == System.Text.Json.JsonValueKind.Array
+                    && dataEl.GetArrayLength() > 0 && dataEl[0].TryGetProperty("transId", out var transIdEl))
+                    blockchainTxId = transIdEl.GetString();
+                if (string.IsNullOrEmpty(blockchainTxId))
+                {
+                    await _auditTrail.LogAsync("[OKX_USDT_TRANSFER_NO_TRANSID]", new { amount, error = "OKX response missing transId", rawResponse = usdtResponseContent });
+                    return new BlockchainTransactionResult { Success = false, Error = "[OKX_USDT_TRANSFER_NO_TRANSID] OKX USDT transfer returned HTTP success but no on-chain transId; refusing to synthesize a transaction id.", TransactionId = string.Empty };
+                }
+                transferId = blockchainTxId;
                 await _auditTrail.LogAsync("VaultToOKXUSDTTransferCompleted", new
                 {
                     amount,
@@ -2516,8 +2636,23 @@ namespace KoreNet.API.Services
                 });
                 var dissolutionContent = new StringContent(dissolutionPayload, System.Text.Encoding.UTF8, "application/json");
                 using var dissolCts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(15));
-                await _httpClient.PostAsync($"{internalSettlementUrl}/api/usdt/dissolve", dissolutionContent, dissolCts.Token);
-                // Non-fatal if settlement service is unavailable — audit trail already captures intent
+                HttpResponseMessage dissolutionResponse;
+                string dissolutionResponseContent;
+                try
+                {
+                    dissolutionResponse = await _httpClient.PostAsync($"{internalSettlementUrl}/api/usdt/dissolve", dissolutionContent, dissolCts.Token);
+                    dissolutionResponseContent = await dissolutionResponse.Content.ReadAsStringAsync();
+                }
+                catch (Exception httpEx)
+                {
+                    await _auditTrail.LogAsync("USDTPairingDissolutionFailed", new { pairingId, dissolutionId, vaultId, amount, error = httpEx.Message });
+                    return new PairingDissolutionResult { Success = false, DissolutionId = dissolutionId, PairingId = pairingId, VaultId = vaultId, ReleasedAmount = 0, Currency = "USDT", Status = "FAILED", AuthorizedSigners = authorizedSigners, Error = $"USDT pairing dissolution request failed: {httpEx.Message}" };
+                }
+                if (!dissolutionResponse.IsSuccessStatusCode || string.IsNullOrWhiteSpace(dissolutionResponseContent))
+                {
+                    await _auditTrail.LogAsync("USDTPairingDissolutionFailed", new { pairingId, dissolutionId, vaultId, amount, statusCode = (int)dissolutionResponse.StatusCode, error = dissolutionResponseContent });
+                    return new PairingDissolutionResult { Success = false, DissolutionId = dissolutionId, PairingId = pairingId, VaultId = vaultId, ReleasedAmount = 0, Currency = "USDT", Status = "FAILED", AuthorizedSigners = authorizedSigners, Error = $"USDT pairing dissolution settlement service error {dissolutionResponse.StatusCode}: {dissolutionResponseContent}" };
+                }
                 await _auditTrail.LogAsync("USDTPairingDissolutionCompleted", new
                 {
                     pairingId,
@@ -2596,8 +2731,23 @@ namespace KoreNet.API.Services
                 });
                 var syncContent = new StringContent(syncPayload, System.Text.Encoding.UTF8, "application/json");
                 using var syncCts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(15));
-                await _httpClient.PostAsync($"{treasuryUrl}/api/vault/master-sync", syncContent, syncCts.Token);
-                // Non-fatal if treasury service is unavailable — audit trail already captures intent
+                HttpResponseMessage syncResponse;
+                string syncResponseContent;
+                try
+                {
+                    syncResponse = await _httpClient.PostAsync($"{treasuryUrl}/api/vault/master-sync", syncContent, syncCts.Token);
+                    syncResponseContent = await syncResponse.Content.ReadAsStringAsync();
+                }
+                catch (Exception httpEx)
+                {
+                    await _auditTrail.LogAsync("MasterVaultSyncFailed", new { vaultId, syncId, error = httpEx.Message });
+                    return new MasterSyncResult { Success = false, SyncId = syncId, VaultId = vaultId, MasterVaultId = "KV-MASTER-EUR-500B", SynchronizedDissolutions = dissolutionIds, SyncType = "FORCE_USDT_RELEASE", Status = "FAILED", AuthorizedSigners = authorizedSigners, Error = $"Master vault sync request failed: {httpEx.Message}" };
+                }
+                if (!syncResponse.IsSuccessStatusCode || string.IsNullOrWhiteSpace(syncResponseContent))
+                {
+                    await _auditTrail.LogAsync("MasterVaultSyncFailed", new { vaultId, syncId, statusCode = (int)syncResponse.StatusCode, error = syncResponseContent });
+                    return new MasterSyncResult { Success = false, SyncId = syncId, VaultId = vaultId, MasterVaultId = "KV-MASTER-EUR-500B", SynchronizedDissolutions = dissolutionIds, SyncType = "FORCE_USDT_RELEASE", Status = "FAILED", AuthorizedSigners = authorizedSigners, Error = $"Master vault sync treasury service error {syncResponse.StatusCode}: {syncResponseContent}" };
+                }
                 await _auditTrail.LogAsync("MasterVaultSyncCompleted", new
                 {
                     syncId,

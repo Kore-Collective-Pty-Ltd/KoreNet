@@ -1,5 +1,6 @@
 """Omega777 Seal for STANLIB (R302)."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import uuid
@@ -23,8 +24,7 @@ class PaymentOmega777StanlibSealR302:
     """STANLIB Omega777 Seal."""
 
     def __init__(self) -> None:
-        self._records: list[Record] = []
-
+        self._records = ScaffoldPersistedRecords('payment_omega777_stanlib_seal_r302', Record, id_field='record_id')
     def create(self, **kwargs) -> Record:
         rec = Record()
         self._records.append(rec)

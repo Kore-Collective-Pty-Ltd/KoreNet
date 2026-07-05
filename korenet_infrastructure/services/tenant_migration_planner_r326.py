@@ -1,5 +1,6 @@
 """MigrationPlannerR326 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class MigrationPlannerR326:
     """System migration planning toolkit"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, MigrationPlannerR326Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_migration_planner_r326', MigrationPlannerR326Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

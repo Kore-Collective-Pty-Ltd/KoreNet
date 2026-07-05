@@ -96,7 +96,6 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -108,7 +107,7 @@ spec:
   tls:
   - hosts:
     - external-integration.korenet.cloud
-    secretName: external-integration-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: external-integration.korenet.cloud
     http:

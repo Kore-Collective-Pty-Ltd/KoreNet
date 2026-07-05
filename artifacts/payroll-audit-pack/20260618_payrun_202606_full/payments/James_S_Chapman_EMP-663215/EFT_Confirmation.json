@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-525C5926",
+  "bankSide": "sender",
+  "uetr": "9acf067e-b26a-4d35-830b-f8119f99ab22",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-663215",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1594754495",
+  "beneficiaryAccountNumber": "1594754495",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "875650.00",
+  "currency": "ZAR",
+  "beneficiaryName": "James S Chapman",
+  "transactionRef": "EFT-EMP-663215-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:38Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-525C5926",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "8c6f004533655fa7764e16d1c6d829680049f4e3e4648a890213627f94eb5348",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

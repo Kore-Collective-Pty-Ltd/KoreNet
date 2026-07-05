@@ -3,6 +3,7 @@ Multi-Currency Wallet - Round 12 Feature 2.
 Per-tenant multi-currency wallet with balance tracking and transfers.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

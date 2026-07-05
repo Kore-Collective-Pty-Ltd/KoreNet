@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-762056",
+  "fullName": "Thembelani S Mbolekwana",
+  "folder": "Thembelani_S_Mbolekwana_EMP-762056",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-2DF53A441100",
+  "grossAmount": 810999.0,
+  "netPay": 608249.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-762056-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-762056-2959BC08",
+    "bankReference": "BK-REF-CEE3BD3A44F1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-762056-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-762056-146A942F",
+      "CLT-STAT-762056-5621305D"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-762056-146A942F"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-762056-5621305D"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-762056-CPR-202606",
+    "korechainAnchor": "163e0afdf470771598303573156a560f5568625d6f47ee3cff896a7fe5cb4030",
+    "uetr": "c5844433-e486-3334-43ee-daa1475fb15a",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-762056",
+    "amount": 608249.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-762056",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 810999.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-2DF53A441100"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-38C2A8108A69",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "c5844433-e486-3334-43ee-daa1475fb15a"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-762056",
+    "fullName": "Thembelani S Mbolekwana",
+    "currency": "ZAR",
+    "grossAmount": 810999.0,
+    "netPay": 608249.25,
+    "settledAmount": 608249.25,
+    "availableM1": 608249.25,
+    "expectedM1": 608249.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 608249.25,
+      "beneficiaryBankCredit": 608249.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 608249.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-762056",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-762056-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-762056-146A942F",
+      "CLT-STAT-762056-5621305D"
+    ],
+    "bankReference": "BK-REF-CEE3BD3A44F1",
+    "bankConfirmationId": "CLCONF-762056-2959BC08",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-38C2A8108A69",
+    "uetr": "c5844433-e486-3334-43ee-daa1475fb15a",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

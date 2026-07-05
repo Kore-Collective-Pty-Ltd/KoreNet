@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-7602E2CF",
+  "bankSide": "sender",
+  "uetr": "31da160e-204f-4998-8569-bb68bbf72f34",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-844692",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10255914920",
+  "beneficiaryAccountNumber": "10255914920",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "734344.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nene  Reginald",
+  "transactionRef": "EFT-EMP-844692-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:23Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-7602E2CF",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "506e1b09dbbad0bc8db9ceefe5f6fe00c984f1fd61c04ff6cfe9678741b7bc53",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

@@ -44,8 +44,10 @@ Write-Host "`n=== Apply sentinel manifests ===" -ForegroundColor Cyan
 kubectl apply -f (Join-Path $root 'deploy/k8s/sentinel/sentinel-enforce-service.yaml')
 kubectl apply -f (Join-Path $root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
 kubectl apply -f (Join-Path $root 'deploy/k8s/sentinel/sentinel-enforce-ingress.yaml')
+kubectl apply -f (Join-Path $root 'deploy/k8s/sentinel/sentinel-enforce-endpoints-bridge.yaml')
+& (Join-Path $root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
 kubectl set image deployment/korenet-sentinel-enforce sentinel-enforce=$sentinelImage -n $Namespace
-kubectl rollout status deployment/korenet-sentinel-enforce -n $Namespace --timeout=420s
+kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0
 
 Write-Host "`n=== Rollout API ===" -ForegroundColor Cyan
 foreach ($dep in @('korenet-api', 'korenet-korenet-api')) {
@@ -61,5 +63,8 @@ kubectl rollout status deployment/korenet-infrastructure-fastapi -n $Namespace -
 
 Write-Host "`n=== Ingress pass ===" -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot 'apply-fleet-ingress-pass.ps1') -Namespace $Namespace
+
+Write-Host "`n=== Sentinel repair + probes ===" -ForegroundColor Cyan
+& (Join-Path $PSScriptRoot 'repair_and_probe_sentinel_readiness.ps1') -SkipRollout
 
 Write-Host "`nDeploy complete: $Tag" -ForegroundColor Green

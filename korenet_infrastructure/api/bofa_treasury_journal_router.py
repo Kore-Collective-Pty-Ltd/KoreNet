@@ -1,4 +1,4 @@
-"""BoFA treasury journal entry API routes (real implementation — no stubs)."""
+"""BoFA treasury journal entry API routes (real implementation - no stubs)."""
 
 from __future__ import annotations
 
@@ -76,3 +76,4 @@ router = APIRouter()
 router.include_router(v1_treasury_router)
 router.include_router(treasury_log_router)
 router.include_router(v1_bofa_router)
+

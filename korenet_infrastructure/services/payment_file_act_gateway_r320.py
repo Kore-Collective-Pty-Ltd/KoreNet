@@ -1,5 +1,6 @@
 """FileActGatewayR320 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class FileActGatewayR320:
     """SWIFT FileAct gateway for bulk file transfer"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, FileActGatewayR320Item] = {}
+        self._items = ScaffoldPersistedDict('payment_file_act_gateway_r320', FileActGatewayR320Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

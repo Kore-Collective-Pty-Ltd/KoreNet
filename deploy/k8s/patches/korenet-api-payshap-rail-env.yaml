@@ -1,0 +1,69 @@
+# Strategic merge patch: wire PayShap/PASA rail backend env on KoreNet.API.
+# Apply: kubectl patch deployment korenet-korenet-api -n default --patch-file deploy/k8s/patches/korenet-api-payshap-rail-env.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-korenet-api
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-api
+          env:
+            - name: PAYSHAP_BANKSERVAFRICA_URL
+              value: https://payshap.bankservafrica.com/api
+            - name: PayShap__BankservAfricaUrl
+              value: https://payshap.bankservafrica.com/api
+            - name: PAYSHAP_API_BASE_URL
+              value: https://payshap.bankservafrica.com/api
+            - name: PayShap__ApiBaseUrl
+              value: https://payshap.bankservafrica.com/api
+            - name: BankConnector__BaseUrl
+              value: https://payshap.bankservafrica.com/api
+            - name: PASA_SYNTHETIC_ENABLED
+              value: "false"
+            - name: Pasa__SyntheticEnabled
+              value: "false"
+            - name: FNB_API_BASE
+              value: https://api.fnb.co.za
+            - name: FnbApi__RtcLive
+              value: "true"
+            - name: FnbApi__RtcBaseUrl
+              value: https://api.fnbconnect.co.za
+            - name: PAYSHAP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PAYSHAP_API_KEY
+                  optional: true
+            - name: PayShap__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PAYSHAP_API_KEY
+                  optional: true
+            - name: PAYSHAP_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PAYSHAP_API_SECRET
+                  optional: true
+            - name: PayShap__ApiSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PAYSHAP_API_SECRET
+                  optional: true
+            - name: PAYSHAP_BANK_BIC
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PAYSHAP_BANK_BIC
+                  optional: true
+            - name: PayShap__BankBic
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PAYSHAP_BANK_BIC
+                  optional: true

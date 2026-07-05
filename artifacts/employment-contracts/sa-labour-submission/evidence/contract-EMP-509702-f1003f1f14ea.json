@@ -1,0 +1,51 @@
+{
+  "canonical_sha256": "f1003f1f14ea2d82ab92f041110037df2a8bda8932b102b613301fb8df296252",
+  "evidence": {
+    "contractDateUtc": "2026-06-18T17:14:04Z",
+    "contractId": "EMP-CONTRACT-EMP-509702-20260618",
+    "correlationId": "SCRIBE-EMP-CONTRACTS-88c18b9e-7ff2-4a8b-9334-b7e94b62733d",
+    "employee": {
+      "employeeId": "EMP-509702",
+      "fullName": "Antonia Maria van den Bedem (Lois)",
+      "position": "Operations Staff",
+      "department": "Operations",
+      "email": "antonia.maria.van.den.bedem.lois@korenet.cloud",
+      "physicalAddress": "As per employee records",
+      "startDate": "01/01/2024",
+      "status": "ACTIVE"
+    },
+    "employer": {
+      "legalName": "Kore Collective (Pty) Ltd",
+      "registrationNumber": "2020/118214/07",
+      "physicalAddress": "KoreNet Sovereign Operations Centre, Johannesburg, Gauteng, South Africa",
+      "representative": "Bryan Maiden",
+      "representativeTitle": "Chief Executive Officer"
+    },
+    "jurisdiction": "INTL",
+    "runbookId": "RB-PAYROLL-EMPLOYMENT-CONTRACTS-SA-LABOUR-V1",
+    "scribeAgent": "the-scribe",
+    "submissionTarget": "Department of Employment and Labour (South Africa)",
+    "terms": {
+      "employmentType": "Permanent full-time",
+      "workingHours": "45 hours per week per Basic Conditions of Employment Act 75 of 1997",
+      "placeOfWork": "Remote / KoreNet sovereign operations - South Africa primary",
+      "probation": "3 months unless otherwise specified in writing",
+      "noticePeriod": "1 month written notice unless otherwise agreed in writing",
+      "annualLeave": "21 consecutive days per annual leave cycle (BCEA minimum)",
+      "sickLeave": "30 days over 36-month cycle (BCEA minimum for 5-day week)",
+      "remuneration": {
+        "amount": 25212.0,
+        "currency": "EUR",
+        "frequency": "Monthly",
+        "note": "Net remuneration per CRM payroll register; benefits per enrolled schemes."
+      }
+    },
+    "signatures": {
+      "canonical_sha256": "f1003f1f14ea2d82ab92f041110037df2a8bda8932b102b613301fb8df296252",
+      "document_lick_hex": "e64563551409cb862cb76662db3cea255a2ec463aabdebbede046edec38b511a",
+      "employer_lick_hex": "bd294e15f3655384f5e36f2a1b596a72b6c5bc120b96a9ef7cb45a5712764458",
+      "employee_lick_hex": "d1424898d089454729955e063e3ed9c042e0501dc57190dcc7b23de176034788"
+    }
+  },
+  "lick_signature_hex": "e64563551409cb862cb76662db3cea255a2ec463aabdebbede046edec38b511a"
+}

@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-4F8270D5",
+  "bankSide": "sender",
+  "uetr": "8985ff77-8259-4346-800d-d272d153636a",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-919906",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "218003146",
+  "beneficiaryAccountNumber": "218003146",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "815560.00",
+  "currency": "ZAR",
+  "beneficiaryName": "L Shabalala",
+  "transactionRef": "EFT-EMP-919906-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-4F8270D5",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d1fcffa84e937cddbe08af15cb53cff829436051e4a8fea81d1197992e79f0d5",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-001",
+  "fullName": "Bryan Wayne Maiden",
+  "folder": "Bryan_Wayne_Maiden_EMP-001",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 9530500.0,
+  "netPay": 7147875.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-001-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "8220056.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-001-C5A2F272",
+    "bankReference": "BK-REF-9DCD211A9492",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-001-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-MP-001-B433DC73",
+      "CLT-STAT-MP-001-B673206D"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-MP-001-B433DC73"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-MP-001-B673206D"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-001-CPR-202606",
+    "korechainAnchor": "212aa2398c244b8a58a8bafb79d300ac5e81e0db4dc0b5902b41915fc278fc88",
+    "uetr": "8f8ab5e1-b935-92bc-cfeb-53245277091a",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-001",
+    "amount": 7147875.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-001",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 9530500.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-4D3A3B90CE60",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "8f8ab5e1-b935-92bc-cfeb-53245277091a"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-001",
+    "fullName": "Bryan Wayne Maiden",
+    "currency": "ZAR",
+    "grossAmount": 9530500.0,
+    "netPay": 7147875.0,
+    "settledAmount": 7147875.0,
+    "availableM1": 7147875.0,
+    "expectedM1": 7147875.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 7147875.0,
+      "beneficiaryBankCredit": 7147875.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 7147875.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-001",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-001-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-MP-001-B433DC73",
+      "CLT-STAT-MP-001-B673206D"
+    ],
+    "bankReference": "BK-REF-9DCD211A9492",
+    "bankConfirmationId": "CLCONF-MP-001-C5A2F272",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-4D3A3B90CE60",
+    "uetr": "8f8ab5e1-b935-92bc-cfeb-53245277091a",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

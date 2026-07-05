@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-547711",
+  "fullName": "Dr. Thele L N Moema",
+  "folder": "Dr._Thele_L_N_Moema_EMP-547711",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-C34F118531BA",
+  "grossAmount": 755345.0,
+  "netPay": 566508.75,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-547711-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "651485.06",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-547711-394C2BEC",
+    "bankReference": "BK-REF-EDF2D2682006",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-547711-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-547711-4BE2AB67",
+      "CLT-STAT-547711-37FB4DFD"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-547711-4BE2AB67"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-547711-37FB4DFD"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-547711-CPR-202606",
+    "korechainAnchor": "6fb396abc9628cd7bbfb2a9fbf377899a2d476645723292d5212a97c20a9c63e",
+    "uetr": "46a31a61-4c1d-ae8f-1925-3f13dcaa06d9",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-547711",
+    "amount": 566508.75,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-547711",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 755345.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-C34F118531BA"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-A4E47B6724AC",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "46a31a61-4c1d-ae8f-1925-3f13dcaa06d9"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-547711",
+    "fullName": "Dr. Thele L N Moema",
+    "currency": "ZAR",
+    "grossAmount": 755345.0,
+    "netPay": 566508.75,
+    "settledAmount": 566508.75,
+    "availableM1": 566508.75,
+    "expectedM1": 566508.75,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 566508.75,
+      "beneficiaryBankCredit": 566508.75,
+      "outstandingBalance": 0.0,
+      "availableM1": 566508.75,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-547711",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-547711-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-547711-4BE2AB67",
+      "CLT-STAT-547711-37FB4DFD"
+    ],
+    "bankReference": "BK-REF-EDF2D2682006",
+    "bankConfirmationId": "CLCONF-547711-394C2BEC",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-A4E47B6724AC",
+    "uetr": "46a31a61-4c1d-ae8f-1925-3f13dcaa06d9",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

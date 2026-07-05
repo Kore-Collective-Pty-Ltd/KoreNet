@@ -1,0 +1,169 @@
+WARNING: Packing source code into tar to upload...
+WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_53f4e5a72e364c14b6b0841679b7a107.tar.gz'...
+WARNING: Sending context (3.661 MiB) to registry: korenetsacr...
+WARNING: Queued a build with ID: df37e
+WARNING: Waiting for an agent...
+2026/06/21 21:58:16 Downloading source code...
+
+2026/06/21 21:58:17 Finished downloading source code
+
+2026/06/21 21:58:18 Using acb_vol_90fbfd69-d744-495d-be30-5a29e7c49821 as the home volume
+2026/06/21 21:58:18 Setting up Docker configuration...
+2026/06/21 21:58:18 Successfully set up Docker configuration
+2026/06/21 21:58:18 Logging in to registry: korenetsacr.azurecr.io
+2026/06/21 21:58:19 Successfully logged into korenetsacr.azurecr.io
+2026/06/21 21:58:19 Executing step ID: build. Timeout(sec): 28800, Working directory: '', Network: ''
+2026/06/21 21:58:19 Scanning for dependencies...
+2026/06/21 21:58:20 Successfully scanned dependencies
+2026/06/21 21:58:20 Launching container with name: build
+
+Sending build context to Docker daemon  37.78MB
+
+
+Step 1/24 : FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+10.0: Pulling from dotnet/aspnet
+cb259a83ac3d: Pulling fs layer
+995fee283d28: Pulling fs layer
+01a6e70bac15: Pulling fs layer
+e811eee7b15b: Pulling fs layer
+a0489bf764ea: Pulling fs layer
+e46b7fd4cb80: Pulling fs layer
+e811eee7b15b: Waiting
+a0489bf764ea: Waiting
+e46b7fd4cb80: Waiting
+01a6e70bac15: Verifying Checksum
+01a6e70bac15: Download complete
+995fee283d28: Verifying Checksum
+995fee283d28: Download complete
+cb259a83ac3d: Verifying Checksum
+cb259a83ac3d: Download complete
+
+a0489bf764ea: Verifying Checksum
+a0489bf764ea: Download complete
+e811eee7b15b: Verifying Checksum
+e811eee7b15b: Download complete
+e46b7fd4cb80: Verifying Checksum
+e46b7fd4cb80: Download complete
+cb259a83ac3d: Pull complete
+995fee283d28: Pull complete
+
+01a6e70bac15: Pull complete
+e811eee7b15b: Pull complete
+a0489bf764ea: Pull complete
+e46b7fd4cb80: Pull complete
+Digest: sha256:ddcf70ad1ab963a4fcd41fbd722a6b660e404e87567cfbd46fd2809c21b02088
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/aspnet:10.0
+ ---> 4bb9bff6c9b0
+Step 2/24 : WORKDIR /app
+ ---> Running in 2a8d7080ec83
+Removing intermediate container 2a8d7080ec83
+ ---> ac5326364e8c
+Step 3/24 : EXPOSE 8080
+ ---> Running in 89f3ad56b05d
+Removing intermediate container 89f3ad56b05d
+ ---> f48a10ad01ad
+Step 4/24 : FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+10.0: Pulling from dotnet/sdk
+cb259a83ac3d: Already exists
+995fee283d28: Already exists
+01a6e70bac15: Already exists
+e811eee7b15b: Already exists
+a0489bf764ea: Already exists
+e46b7fd4cb80: Already exists
+0e9914cbc886: Pulling fs layer
+5f8bd1ac25dc: Pulling fs layer
+afe634a74685: Pulling fs layer
+ff73fa535b6d: Pulling fs layer
+ff73fa535b6d: Waiting
+afe634a74685: Verifying Checksum
+afe634a74685: Download complete
+0e9914cbc886: Verifying Checksum
+0e9914cbc886: Download complete
+ff73fa535b6d: Verifying Checksum
+ff73fa535b6d: Download complete
+5f8bd1ac25dc: Verifying Checksum
+5f8bd1ac25dc: Download complete
+
+0e9914cbc886: Pull complete
+5f8bd1ac25dc: Pull complete
+
+afe634a74685: Pull complete
+ff73fa535b6d: Pull complete
+Digest: sha256:548d93f8a18a1acbe6cc127bc4f47281430d34a9e35c18afa80a8d6741c2adc3
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/sdk:10.0
+ ---> 258855243155
+Step 5/24 : WORKDIR /src
+ ---> Running in 6f2f2350484c
+Removing intermediate container 6f2f2350484c
+ ---> 61ef0bfb71a9
+Step 6/24 : COPY ["KoreVeritas.Module/KoreVeritas.Module.csproj", "KoreVeritas.Module/"]
+ ---> 961c9acd7640
+Step 7/24 : COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+
+ ---> acc9599c7c51
+Step 8/24 : COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+ ---> 54dca8841831
+Step 9/24 : COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+ ---> 0bdcbf9d6e9d
+Step 10/24 : COPY ["SovereignEnvelope/SovereignEnvelope.csproj", "SovereignEnvelope/"]
+
+ ---> d6d17e16f3a9
+Step 11/24 : COPY ["ControlPlaneEvents/ControlPlaneEvents.csproj", "ControlPlaneEvents/"]
+ ---> c5f072fa89de
+Step 12/24 : COPY ["FleetToolsClient/FleetToolsClient.csproj", "FleetToolsClient/"]
+ ---> acba64b6b81d
+Step 13/24 : RUN dotnet restore "KoreVeritas.Module/KoreVeritas.Module.csproj"
+
+ ---> Running in 87d192811897
+  Determining projects to restore...
+/src/SovereignEnvelope/SovereignEnvelope.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+
+  Restored /src/SovereignEnvelope/SovereignEnvelope.csproj (in 3.96 sec).
+
+  Restored /src/KoreNet.Common/KoreNet.Common.csproj (in 61 ms).
+/src/FleetToolsClient/FleetToolsClient.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+  Restored /src/FleetToolsClient/FleetToolsClient.csproj (in 1.41 sec).
+
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+
+/src/KoreVeritas.Module/KoreVeritas.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+  Restored /src/ControlPlaneEvents/ControlPlaneEvents.csproj (in 2.16 sec).
+  Restored /src/KoreVeritas.Module/KoreVeritas.Module.csproj (in 8.85 sec).
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+  Restored /src/Common.Fabric/Common.Fabric.csproj (in 954 ms).
+Removing intermediate container 87d192811897
+ ---> f26aa3fdc902
+Step 14/24 : COPY . .
+
+ ---> b201e927aebd
+Step 15/24 : WORKDIR "/src/KoreVeritas.Module"
+ ---> Running in 3cec8488fd51
+Removing intermediate container 3cec8488fd51
+ ---> fce3d07149e8
+Step 16/24 : RUN dotnet build "KoreVeritas.Module.csproj" -c Release -o /app/build
+
+ ---> Running in 7f48eafcb6b1
+  Determining projects to restore...
+/src/KoreVeritas.Module/KoreVeritas.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+
+/src/SovereignEnvelope/SovereignEnvelope.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+/src/FleetToolsClient/FleetToolsClient.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreVeritas.Module/KoreVeritas.Module.csproj]
+  All projects are up-to-date for restore.
+/src/KoreVeritas.Module/KoreVeritas.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/src/SovereignEnvelope/SovereignEnvelope.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.
+  SovereignEnvelope -> /app/build/SovereignEnvelope.dll
+
+/src/KoreNet.Common/Extensions/ServiceCollectionExtensions.cs(32,44): warning CS8604: Possible null reference argument for parameter 'configuration' in 'IServiceCollection ErrorEventBusExtensions.AddSovereignErrorEventBus(IServiceCollection services, IConfiguration configuration)'. [/src/KoreNet.Common/KoreNet.Common.csproj]
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+  KoreNet.Common -> /app/build/KoreNet.Common.dll
+/src/FleetToolsClient/FleetToolsClient.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.
+  FleetToolsClient -> /app/build/FleetToolsClient.dll
+
+

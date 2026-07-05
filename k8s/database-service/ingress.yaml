@@ -9,7 +9,6 @@ metadata:
     korenet.cloud/zero-trust: "enabled"
   annotations:
     kubernetes.io/ingress.class: "nginx"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     cert-manager.io/acme-challenge-type: "http01"
     # Zero-trust — auth-url → korenet-api validate endpoint
     nginx.ingress.kubernetes.io/auth-url: "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
@@ -61,7 +60,7 @@ spec:
   - hosts:
     - api.korenet.cloud
     - database-api.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: api.korenet.cloud
     http:

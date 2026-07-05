@@ -3,6 +3,7 @@ Payment Approval Workflow - Round 16 Feature 1.
 Multi-level approval chains with delegation, escalation, SLA tracking.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta

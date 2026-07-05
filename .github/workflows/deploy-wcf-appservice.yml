@@ -25,7 +25,7 @@ env:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: self-hosted
     name: Build WCF Application
 
     steps:
@@ -61,7 +61,7 @@ jobs:
         retention-days: 7
 
   deploy-staging:
-    runs-on: windows-latest
+    runs-on: self-hosted
     needs: build
     name: Deploy to Staging
     environment:
@@ -125,7 +125,7 @@ jobs:
         Write-Host "URL: https://${{ vars.AZURE_WEBAPP_NAME }}-staging.azurewebsites.net"
 
   swap-to-production:
-    runs-on: windows-latest
+    runs-on: self-hosted
     needs: deploy-staging
     name: Swap to Production
     if: github.ref == 'refs/heads/main'

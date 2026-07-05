@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-07CDADE1",
+  "bankSide": "sender",
+  "uetr": "30f4618a-f755-4305-948a-7b3f25aec3b2",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-483642",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1625121553",
+  "beneficiaryAccountNumber": "1625121553",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "722670.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Sheree Carla Lavin",
+  "transactionRef": "EFT-EMP-483642-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-07CDADE1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1968714ba7d1dd48822fbea2076c81daca165c49a3e5f4f532f07bf9e1f1fb9c",
+    "lickVersion": "V6"
+  }
+}

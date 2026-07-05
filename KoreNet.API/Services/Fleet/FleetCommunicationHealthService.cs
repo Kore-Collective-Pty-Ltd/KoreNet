@@ -57,11 +57,11 @@ namespace KoreNet.API.Services.Fleet
             var probes = new List<FleetHealthProbeResult>();
 
             var teamsBotUrl = _configuration["Fleet:TeamsBotHealthUrl"]
-                ?? "https://teams-bot.korenet.cloud/health";
+                ?? "http://msteams-notification.default.svc.cluster.local:8080/health";
             probes.Add(await ProbeHttpAsync("teams-bot", teamsBotUrl, ct));
 
             var apiHealthUrl = _configuration["Fleet:ApiHealthUrl"]
-                ?? "https://api.korenet.cloud/health";
+                ?? "http://127.0.0.1:8080/health";
             probes.Add(await ProbeHttpAsync("korenet-api", apiHealthUrl, ct));
 
             var sbHealthy = false;

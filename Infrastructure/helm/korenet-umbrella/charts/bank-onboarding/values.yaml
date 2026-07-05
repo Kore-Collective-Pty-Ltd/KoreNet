@@ -20,7 +20,6 @@ ingress:
     nginx.ingress.kubernetes.io/limit-connections: '20'
     nginx.ingress.kubernetes.io/enable-modsecurity: 'true'
     nginx.ingress.kubernetes.io/enable-owasp-core-rules: 'true'
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
   - host: bank-onboarding.korenet.cloud

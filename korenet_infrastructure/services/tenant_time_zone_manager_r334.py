@@ -1,5 +1,6 @@
 """TimeZoneManagerR334 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class TimeZoneManagerR334:
     """Multi-timezone operations management"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, TimeZoneManagerR334Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_time_zone_manager_r334', TimeZoneManagerR334Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

@@ -1,5 +1,6 @@
 """PaymentRealTimeRiskEngine - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentRealTimeRiskEngineItem:
 class PaymentRealTimeRiskEngine:
     """Real-time payment risk scoring with ML models and rule engine"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentRealTimeRiskEngineItem] = {}
+        self._items = ScaffoldPersistedDict('payment_real_time_risk_engine_r203', PaymentRealTimeRiskEngineItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentRealTimeRiskEngineItem:

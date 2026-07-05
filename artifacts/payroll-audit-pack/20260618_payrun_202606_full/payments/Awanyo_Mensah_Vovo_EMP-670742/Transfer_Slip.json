@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-04FE9B3B",
+  "bankSide": "sender",
+  "uetr": "4421cdaf-c472-4aaf-ab04-4d6cb16813bf",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-670742",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "TG53TG0550170814001843100140",
+  "beneficiaryAccountNumber": "TG53TG0550170814001843100140",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52350.00",
+  "currency": "USD",
+  "beneficiaryName": "Awanyo Mensah Vovo",
+  "transactionRef": "EFT-EMP-670742-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:39Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-04FE9B3B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "31b37c1da8149f74f501ab6936c31dad9a58e1f546516181620804749842de18",
+    "lickVersion": "V6"
+  }
+}

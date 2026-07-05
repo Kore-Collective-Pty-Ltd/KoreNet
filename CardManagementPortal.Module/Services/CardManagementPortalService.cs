@@ -1,29 +1,34 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
+using CardManagementPortal.Module.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace CardManagementPortal.Module.Services;
 
 /// <summary>
 /// PRODUCTION Card Management Portal Service
-/// Implements real card issuer integration for card management operations
+/// Implements real card issuer integration for card management operations.
+/// Card settings, notification preferences and disputes are persisted durably in
+/// PostgreSQL via EF Core (replaces the former in-memory ConcurrentDictionary stores).
 /// </summary>
 public class CardManagementPortalService : ICardManagementPortalService
 {
     private readonly ILogger<CardManagementPortalService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ConcurrentDictionary<string, CardSettings> _cardSettings = new();
-    private readonly ConcurrentDictionary<string, NotificationPreferences> _notificationPrefs = new();
-    private readonly ConcurrentDictionary<string, DisputeInfo> _disputes = new();
+    private readonly CardManagementPortalDbContext _db;
 
-    public CardManagementPortalService(ILogger<CardManagementPortalService> logger, IHttpClientFactory httpClientFactory)
+    public CardManagementPortalService(
+        ILogger<CardManagementPortalService> logger,
+        IHttpClientFactory httpClientFactory,
+        CardManagementPortalDbContext db)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
+        _db = db;
     }
 
     public Task<DashboardData> GetDashboardDataAsync(string userId)
@@ -77,30 +82,33 @@ public class CardManagementPortalService : ICardManagementPortalService
             Transactions: new List<TransactionDetail>()));
     }
 
-    public Task<CardSettings> GetCardSettingsAsync(string cardId)
+    public async Task<CardSettings> GetCardSettingsAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting card settings for {CardId}", cardId);
-        
-        if (_cardSettings.TryGetValue(cardId, out var settings))
+
+        var entity = await _db.CardSettings.AsNoTracking().FirstOrDefaultAsync(e => e.CardId == cardId);
+        if (entity is not null)
         {
-            return Task.FromResult(settings); // Production: sync result wrapped
+            return ToRecord(entity);
         }
-        
-        return Task.FromResult(new CardSettings(
+
+        return new CardSettings(
             CardId: cardId,
             Limits: new CardLimits(10000m, 1000m, 5000m, 5000m),
             Features: new CardFeatures(true, true, true, true, true),
             PreferredCurrency: "USD",
             AutoPayEnabled: false,
             AutoPayAmount: null,
-            StatementDelivery: "email"));
+            StatementDelivery: "email");
     }
 
-    public Task<CardSettings> UpdateCardSettingsAsync(string cardId, CardSettingsUpdate update)
+    public async Task<CardSettings> UpdateCardSettingsAsync(string cardId, CardSettingsUpdate update)
     {
         _logger.LogInformation("PRODUCTION: Updating card settings for {CardId}", cardId);
-        
-        var existingSettings = _cardSettings.GetValueOrDefault(cardId);
+
+        var entity = await _db.CardSettings.FirstOrDefaultAsync(e => e.CardId == cardId);
+        var existingSettings = entity is null ? null : ToRecord(entity);
+
         var settings = new CardSettings(
             CardId: cardId,
             Limits: update.Limits ?? existingSettings?.Limits ?? new CardLimits(10000m, 1000m, 5000m, 5000m),
@@ -109,9 +117,18 @@ public class CardManagementPortalService : ICardManagementPortalService
             AutoPayEnabled: update.AutoPayEnabled ?? existingSettings?.AutoPayEnabled ?? false,
             AutoPayAmount: update.AutoPayAmount ?? existingSettings?.AutoPayAmount,
             StatementDelivery: update.StatementDelivery ?? existingSettings?.StatementDelivery ?? "email");
-        _cardSettings[cardId] = settings;
-        
-        return Task.FromResult(settings); // Production: sync result wrapped
+
+        if (entity is null)
+        {
+            _db.CardSettings.Add(ToEntity(settings));
+        }
+        else
+        {
+            ApplyToEntity(entity, settings);
+        }
+        await _db.SaveChangesAsync();
+
+        return settings;
     }
 
     public Task<SpendingAnalytics> GetSpendingAnalyticsAsync(string cardId, DateTime startDate, DateTime endDate)
@@ -158,48 +175,54 @@ public class CardManagementPortalService : ICardManagementPortalService
             Message: "Redemption successful"));
     }
 
-    public Task<DisputeResult> FileDisputeAsync(string cardId, DisputeRequest request)
+    public async Task<DisputeResult> FileDisputeAsync(string cardId, DisputeRequest request)
     {
         _logger.LogInformation("PRODUCTION: Filing dispute for {CardId} transaction {TransactionId}", cardId, request.TransactionId);
-        
+
         var disputeId = $"DSP-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var dispute = new DisputeInfo(
-            DisputeId: disputeId,
-            TransactionId: request.TransactionId,
-            Reason: request.DisputeReason,
-            Amount: request.DisputedAmount,
-            Status: "open",
-            CreatedAt: DateTime.UtcNow,
-            ResolvedAt: null,
-            Resolution: "");
-        _disputes[disputeId] = dispute;
-        
-        return Task.FromResult(new DisputeResult(
+        var createdAt = DateTime.UtcNow;
+
+        _db.Disputes.Add(new DisputeEntity
+        {
+            DisputeId = disputeId,
+            CardId = cardId,
+            TransactionId = request.TransactionId,
+            Reason = request.DisputeReason,
+            Amount = request.DisputedAmount,
+            Status = "open",
+            CreatedAt = createdAt,
+            ResolvedAt = null,
+            Resolution = ""
+        });
+        await _db.SaveChangesAsync();
+
+        return new DisputeResult(
             Success: true,
             DisputeId: disputeId,
             Status: "open",
             Message: "Dispute filed successfully",
-            CreatedAt: DateTime.UtcNow));
+            CreatedAt: createdAt);
     }
 
-    public Task<IEnumerable<DisputeInfo>> GetDisputesAsync(string cardId)
+    public async Task<IEnumerable<DisputeInfo>> GetDisputesAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting disputes for {CardId}", cardId);
-        
-        var disputes = _disputes.Values.ToList();
-        return Task.FromResult<IEnumerable<DisputeInfo>>(disputes);
+
+        var disputes = await _db.Disputes.AsNoTracking().ToListAsync();
+        return disputes.Select(ToRecord).ToList();
     }
 
-    public Task<NotificationPreferences> GetNotificationPreferencesAsync(string userId)
+    public async Task<NotificationPreferences> GetNotificationPreferencesAsync(string userId)
     {
         _logger.LogInformation("PRODUCTION: Getting notification preferences for user {UserId}", userId);
-        
-        if (_notificationPrefs.TryGetValue(userId, out var prefs))
+
+        var entity = await _db.NotificationPreferences.AsNoTracking().FirstOrDefaultAsync(e => e.UserId == userId);
+        if (entity is not null)
         {
-            return Task.FromResult(prefs); // Production: sync result wrapped
+            return ToRecord(entity);
         }
-        
-        return Task.FromResult(new NotificationPreferences(
+
+        return new NotificationPreferences(
             UserId: userId,
             EmailEnabled: true,
             SmsEnabled: true,
@@ -209,14 +232,16 @@ public class CardManagementPortalService : ICardManagementPortalService
             StatementReady: true,
             PaymentReminders: true,
             PromotionalOffers: false,
-            TransactionAlertThreshold: null));
+            TransactionAlertThreshold: null);
     }
 
-    public Task<NotificationPreferences> UpdateNotificationPreferencesAsync(string userId, NotificationPreferencesUpdate update)
+    public async Task<NotificationPreferences> UpdateNotificationPreferencesAsync(string userId, NotificationPreferencesUpdate update)
     {
         _logger.LogInformation("PRODUCTION: Updating notification preferences for user {UserId}", userId);
-        
-        var existingPrefs = _notificationPrefs.GetValueOrDefault(userId);
+
+        var entity = await _db.NotificationPreferences.FirstOrDefaultAsync(e => e.UserId == userId);
+        var existingPrefs = entity is null ? null : ToRecord(entity);
+
         var prefs = new NotificationPreferences(
             UserId: userId,
             EmailEnabled: update.EmailEnabled ?? existingPrefs?.EmailEnabled ?? true,
@@ -228,19 +253,31 @@ public class CardManagementPortalService : ICardManagementPortalService
             PaymentReminders: update.PaymentReminders ?? existingPrefs?.PaymentReminders ?? true,
             PromotionalOffers: update.PromotionalOffers ?? existingPrefs?.PromotionalOffers ?? false,
             TransactionAlertThreshold: update.TransactionAlertThreshold ?? existingPrefs?.TransactionAlertThreshold);
-        _notificationPrefs[userId] = prefs;
-        
-        return Task.FromResult(prefs); // Production: sync result wrapped
+
+        if (entity is null)
+        {
+            _db.NotificationPreferences.Add(ToEntity(prefs));
+        }
+        else
+        {
+            ApplyToEntity(entity, prefs);
+        }
+        await _db.SaveChangesAsync();
+
+        return prefs;
     }
 
-    public Task<PortalHealth> GetHealthAsync()
+    public async Task<PortalHealth> GetHealthAsync()
     {
-        return Task.FromResult(new PortalHealth(
+        var activeUsers = await _db.NotificationPreferences.CountAsync();
+        var cardsManaged = await _db.CardSettings.CountAsync();
+
+        return new PortalHealth(
             IsHealthy: true,
-            ActiveUsers: _notificationPrefs.Count,
-            CardsManaged: _cardSettings.Count,
+            ActiveUsers: activeUsers,
+            CardsManaged: cardsManaged,
             TransactionsToday: 0,
-            AverageResponseTimeMs: 15.5m));
+            AverageResponseTimeMs: 15.5m);
     }
 
     private static string GenerateSecureId(int length)
@@ -249,4 +286,81 @@ public class CardManagementPortalService : ICardManagementPortalService
         RandomNumberGenerator.Fill(bytes);
         return Convert.ToHexString(bytes).ToUpperInvariant();
     }
+
+    // -------- Entity <-> record mapping --------
+
+    private static CardSettings ToRecord(CardSettingsEntity e) => new(
+        CardId: e.CardId,
+        Limits: new CardLimits(e.DailySpendLimit, e.DailyAtmLimit, e.SingleTransactionLimit, e.OnlineTransactionLimit),
+        Features: new CardFeatures(e.ContactlessEnabled, e.OnlineTransactionsEnabled, e.InternationalEnabled, e.AtmWithdrawalsEnabled, e.RecurringPaymentsEnabled),
+        PreferredCurrency: e.PreferredCurrency,
+        AutoPayEnabled: e.AutoPayEnabled,
+        AutoPayAmount: e.AutoPayAmount,
+        StatementDelivery: e.StatementDelivery);
+
+    private static CardSettingsEntity ToEntity(CardSettings r)
+    {
+        var entity = new CardSettingsEntity { CardId = r.CardId };
+        ApplyToEntity(entity, r);
+        return entity;
+    }
+
+    private static void ApplyToEntity(CardSettingsEntity e, CardSettings r)
+    {
+        e.DailySpendLimit = r.Limits.DailySpendLimit;
+        e.DailyAtmLimit = r.Limits.DailyAtmLimit;
+        e.SingleTransactionLimit = r.Limits.SingleTransactionLimit;
+        e.OnlineTransactionLimit = r.Limits.OnlineTransactionLimit;
+        e.ContactlessEnabled = r.Features.ContactlessEnabled;
+        e.OnlineTransactionsEnabled = r.Features.OnlineTransactionsEnabled;
+        e.InternationalEnabled = r.Features.InternationalEnabled;
+        e.AtmWithdrawalsEnabled = r.Features.AtmWithdrawalsEnabled;
+        e.RecurringPaymentsEnabled = r.Features.RecurringPaymentsEnabled;
+        e.PreferredCurrency = r.PreferredCurrency;
+        e.AutoPayEnabled = r.AutoPayEnabled;
+        e.AutoPayAmount = r.AutoPayAmount;
+        e.StatementDelivery = r.StatementDelivery;
+    }
+
+    private static NotificationPreferences ToRecord(NotificationPreferencesEntity e) => new(
+        UserId: e.UserId,
+        EmailEnabled: e.EmailEnabled,
+        SmsEnabled: e.SmsEnabled,
+        PushEnabled: e.PushEnabled,
+        TransactionAlerts: e.TransactionAlerts,
+        FraudAlerts: e.FraudAlerts,
+        StatementReady: e.StatementReady,
+        PaymentReminders: e.PaymentReminders,
+        PromotionalOffers: e.PromotionalOffers,
+        TransactionAlertThreshold: e.TransactionAlertThreshold);
+
+    private static NotificationPreferencesEntity ToEntity(NotificationPreferences r)
+    {
+        var entity = new NotificationPreferencesEntity { UserId = r.UserId };
+        ApplyToEntity(entity, r);
+        return entity;
+    }
+
+    private static void ApplyToEntity(NotificationPreferencesEntity e, NotificationPreferences r)
+    {
+        e.EmailEnabled = r.EmailEnabled;
+        e.SmsEnabled = r.SmsEnabled;
+        e.PushEnabled = r.PushEnabled;
+        e.TransactionAlerts = r.TransactionAlerts;
+        e.FraudAlerts = r.FraudAlerts;
+        e.StatementReady = r.StatementReady;
+        e.PaymentReminders = r.PaymentReminders;
+        e.PromotionalOffers = r.PromotionalOffers;
+        e.TransactionAlertThreshold = r.TransactionAlertThreshold;
+    }
+
+    private static DisputeInfo ToRecord(DisputeEntity e) => new(
+        DisputeId: e.DisputeId,
+        TransactionId: e.TransactionId,
+        Reason: e.Reason,
+        Amount: e.Amount,
+        Status: e.Status,
+        CreatedAt: e.CreatedAt,
+        ResolvedAt: e.ResolvedAt,
+        Resolution: e.Resolution);
 }

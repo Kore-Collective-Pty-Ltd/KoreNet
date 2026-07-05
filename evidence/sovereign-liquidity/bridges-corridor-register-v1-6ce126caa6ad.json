@@ -1,0 +1,49 @@
+{
+  "canonical_sha256": "6ce126caa6ade5f18bc5ee90f65b9727fd1ffe6b86cfd72ebfabf34f054f9146",
+  "evidence": {
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "paths": [
+      {
+        "corridorBudget": 5000000.0,
+        "currency": "USD",
+        "destChain": "bitcoin",
+        "destVault": "VII",
+        "pathId": "ETH-BTC-BRIDGE-01",
+        "remainingBudget": 4850000.0,
+        "sourceChain": "ethereum",
+        "sourceVault": "VIII",
+        "status": "ARMED"
+      },
+      {
+        "corridorBudget": 5000000.0,
+        "currency": "USD",
+        "destChain": "ethereum",
+        "destVault": "VIII",
+        "pathId": "BTC-ETH-BRIDGE-01",
+        "remainingBudget": 4920000.0,
+        "sourceChain": "bitcoin",
+        "sourceVault": "VII",
+        "status": "ARMED"
+      }
+    ],
+    "policyVersion": "1.0.0",
+    "sovereignStack": {
+      "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+      "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure",
+      "modules": [
+        "KoreBridge",
+        "KoreVault",
+        "KoreOracle",
+        "KoreChain",
+        "PNR",
+        "Sentinel",
+        "ULL",
+        "KoreSwiftNet"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "status": "ATTESTED",
+    "timestamp": "2026-06-17T16:17:02Z"
+  },
+  "lick_signature_hex": "b185f4eb8d1170b18bd15c39e4f2734fd3cab4ad6508832640733ef74b6321ef"
+}

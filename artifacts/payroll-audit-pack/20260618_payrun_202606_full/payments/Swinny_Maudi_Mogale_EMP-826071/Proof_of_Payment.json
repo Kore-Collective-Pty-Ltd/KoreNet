@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-B0C7B6B1",
+  "bankSide": "sender",
+  "uetr": "52c2816f-dcc5-438a-95e6-93eb599ee36e",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-826071",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1277553317",
+  "beneficiaryAccountNumber": "1277553317",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801240.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Swinny Maudi Mogale",
+  "transactionRef": "EFT-EMP-826071-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-B0C7B6B1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "5bcfd7d628991e9064838a7f200f84cad1f346632dd21e1dab640e65eb386b47",
+    "lickVersion": "V6"
+  }
+}

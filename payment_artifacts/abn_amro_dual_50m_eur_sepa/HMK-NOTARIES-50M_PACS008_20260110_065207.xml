@@ -16,7 +16,7 @@
         <UETR>4e1a538c-4158-4e52-8589-540769785143</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="EUR">50000000.00</IntrBkSttlmAmt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>
           <BICFI>ABNANL2A</BICFI>

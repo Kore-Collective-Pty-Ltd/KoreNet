@@ -25,13 +25,21 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $root
 
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    $python = 'python'
+} elseif (Get-Command python3 -ErrorAction SilentlyContinue) {
+    $python = 'python3'
+} else {
+    throw 'python or python3 not found on PATH'
+}
+
 Write-Host "`n=== Regenerate fleet artifacts ===" -ForegroundColor Cyan
-python Scripts/generate_agent_registry.py
+& $python Scripts/generate_agent_registry.py
 if ($LASTEXITCODE -ne 0) { throw 'generate_agent_registry.py failed' }
-python Scripts/generate_teams_botagents_from_registry.py
+& $python Scripts/generate_teams_botagents_from_registry.py
 if ($LASTEXITCODE -ne 0) { throw 'generate_teams_botagents_from_registry.py failed' }
 
-$registryJson = Join-Path $root 'MSTeamsNotification.Module\fleet-registry.json'
+$registryJson = Join-Path $root 'MSTeamsNotification.Module/fleet-registry.json'
 $expectedCount = (Get-Content $registryJson -Raw | ConvertFrom-Json).agentCount
 Write-Host "Canonical production fleet count: $expectedCount" -ForegroundColor Green
 
@@ -44,7 +52,7 @@ foreach ($dep in @($ApiDeployment, 'korenet-korenet-api')) {
 }
 
 Write-Host "`n=== Inject BotAgents AppIds on Teams deployment ===" -ForegroundColor Cyan
-$patchFile = python (Join-Path $PSScriptRoot 'emit_teams_botagents_patch.py') $root $Namespace $TeamsDeployment
+$patchFile = & $python (Join-Path $PSScriptRoot 'emit_teams_botagents_patch.py') $root $Namespace $TeamsDeployment
 if ($LASTEXITCODE -ne 0) { throw 'emit_teams_botagents_patch.py failed' }
 kubectl patch "deployment/$TeamsDeployment" -n $Namespace --type=strategic --patch-file $patchFile | Out-Null
 kubectl rollout status "deployment/$TeamsDeployment" -n $Namespace --timeout=300s
