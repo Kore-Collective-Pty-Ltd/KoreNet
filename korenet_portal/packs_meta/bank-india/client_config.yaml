@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Bank Of India
+# Subdomain: bank-india.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: bank-india
+  name: "Bank Of India"
+  type: "Commercial Bank"
+  subdomain: bank-india.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        BKIDKENA
+  branch_code:       "000070"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://bank-india.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ba_508e182635d1a2ed273a5da3a3f264b0"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://bank-india.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/bank-india-client.crt
+  client_key:         certificates/bank-india-client.key
+  client_bundle_pem:  certificates/bank-india-client.pem
+  client_bundle_pfx:  certificates/bank-india-client.pfx
+  client_fullchain:   certificates/bank-india-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "9E:89:09:86:6D:CC:B2:BB:83:26:16:45:7F:83:15:4D:95:BA:0E:0F:68:0F:9C:52:35:EE:9E:3B:4D:32:68:CB"
+  sha1_fingerprint:   "DE:C1:7A:2F:4D:45:06:A7:FB:FB:E8:2F:21:72:3F:A6:C9:66:C5:0C"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Bank Of India, CN = bank-india.korenet.cloud, emailAddress = ops@bank-india.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: BANK_INDIA_JWT_SECRET
+  bearer_token_env: BANK_INDIA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

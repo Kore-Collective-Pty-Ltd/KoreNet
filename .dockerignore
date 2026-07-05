@@ -12,6 +12,8 @@ _publish
 global_sovereign_binder_output
 whitepapers
 deployments
+!deployments/sovereign_evidence/
+!deployments/sovereign_evidence/**
 sovereign_evidence
 payroll_payslips
 .tmp
@@ -35,11 +37,28 @@ agent-transcripts
 !korenet_infrastructure/**
 !korenet_infrastructure/**/*.py
 !korenet_mtls_config.py
+!scripts/pay_pack_v7_7_7_locked_template.py
+!Scripts/
+!Scripts/**
+!tests/
+!tests/**
+!execute_global_vault_sync_and_pairing_release.py
+!execute_fnb_treasury_observability_onboarding.py
+!execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
+!generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
+!kore_lick_key_shim.py
+!generate_superadmin_jwt_token.py
 _*.txt
 _*.json
 Complete_*
 welcome-packs
-services/shared
+# Portal shared libs + Python entrypoints (CRM/NCD/admin Dockerfiles COPY these)
+!services/shared/
+!services/shared/**
+!services/crm-portal/
+!services/crm-portal/**
+!services/ncd-portal/
+!services/ncd-portal/**
 korenet-cli*
 # Large binary/archive files
 *.zip
@@ -52,10 +71,28 @@ infra/
 k8s/
 Infrastructure/
 deploy/
-Tools/
+Tools/*
+!Tools/runbook-executor/
+!Tools/runbook-executor/**
 tests/
 **/TestResults/
 **/*.nupkg
 .github/
 logs/
 *.log
+
+# --- Build-context slimming (appended): exclude compiled output, artifacts, docs.
+# Dockerfiles build from source (dotnet restore/build/publish), so these are not
+# needed in the build context and were making az acr build uploads ~10GB.
+artifacts/
+docs/
+**/bin/
+**/obj/
+**/.vs/
+**/node_modules/
+**/TestResults/
+
+# Rendered/scratch + evidence dirs (not needed for .NET module image builds).
+.acr/
+evidence/
+**/__pycache__/

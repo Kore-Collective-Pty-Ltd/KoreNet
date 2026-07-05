@@ -53,9 +53,14 @@ namespace KoreNet.API.Controllers
             return fromFlag ?? false;
         }
 
-        private IActionResult? ProductionFailGate(string endpoint)
+        private IActionResult? ProductionFailGate(string endpoint, string? rail = null)
         {
             if (!_environment.IsProduction())
+            {
+                return null;
+            }
+            var normalizedRail = (rail ?? string.Empty).Trim().ToUpperInvariant();
+            if (normalizedRail is "SAMOS_RTGS" or "RTGS" or "PASA" or "PASA_EFT" or "PASA_EFT_SAMEDAY" or "RTC")
             {
                 return null;
             }
@@ -83,7 +88,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/pasa/nodedesk/submit")]
         public Task<IActionResult> NodeDeskSubmit([FromBody] PasaNodeDeskRequest request)
         {
-            var gate = ProductionFailGate("api/v1/pasa/nodedesk/submit");
+            var gate = ProductionFailGate("api/v1/pasa/nodedesk/submit", request.Rail);
             if (gate is not null)
             {
                 return Task.FromResult(gate);

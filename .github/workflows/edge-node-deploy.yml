@@ -45,7 +45,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       image_tag: ${{ steps.meta.outputs.version }}
 
@@ -97,7 +97,7 @@ jobs:
       (github.event_name != 'workflow_dispatch' ||
        github.event.inputs.country == 'all' ||
        github.event.inputs.country == 'ZA')
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     strategy:
       matrix:
         bank: [absa, fnb, nedbank, capitec, standard_bank, investec]
@@ -152,7 +152,7 @@ jobs:
       (github.event_name != 'workflow_dispatch' ||
        github.event.inputs.country == 'all' ||
        github.event.inputs.country == 'UG')
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     strategy:
       matrix:
         bank:
@@ -240,7 +240,7 @@ jobs:
       (github.event_name != 'workflow_dispatch' ||
        github.event.inputs.country == 'all' ||
        github.event.inputs.country == 'UG')
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: ${{ github.event.inputs.environment || 'production' }}
     steps:
       - uses: actions/checkout@v4

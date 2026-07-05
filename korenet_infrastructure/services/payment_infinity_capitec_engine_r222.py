@@ -1,5 +1,6 @@
 """PaymentInfinityCapitecEngineR222 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentInfinityCapitecEngineR222Item:
 class PaymentInfinityCapitecEngineR222:
     """Infinity pre-settlement engine wired to Capitec with real-time validation"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentInfinityCapitecEngineR222Item] = {}
+        self._items = ScaffoldPersistedDict('payment_infinity_capitec_engine_r222', PaymentInfinityCapitecEngineR222Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentInfinityCapitecEngineR222Item:

@@ -1,0 +1,37 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-158B82AE
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260619004730-3DB4C69A-EMP-669744
+UETR          : fd3acf97-7b7a-4f9c-b13f-e0c46918c4cf
+To Account    : BE38905865547272
+Issued By     : KoreNet Sovereign Correspondent [TRWIBEB1XXX]
+Bank Stamp    : KORENET SOVEREIGN CORRESPONDENT [TRWIBEB1XXX] - AUTHORIZED
+Connector     : KORENET-SOVEREIGN-TRWIBEB1XXX
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-06-19T00:49:07.0906474Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-FD3ACF97-RECEIVER
+:25:BE38905865547272
+:28C:00001/001
+:60F:CEUR0,00
+:61:20260619C42800,00NTRFNONREF//EPR-EPR-RB-20260619004730-3DB4C69A-EMP-669744
+:86:/PURP/SOV-SALARY
+/EMPR/KORE COLLECTIVE (PTY) LTD
+/PERIOD/2026-06
+/EMP/EMP-669744
+/BNFNM/W Bozeman
+/T0SETTL/CONFIRMED
+/SOVSTACK/ACTIVE
+:62F:CEUR42800,00
+
+Statement No  : STM950-PAY-20260619-RECEIVER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-5F0D4191E376
+API Seal      : SEAL-20260619004907-8098F1E4
+==============================================================================

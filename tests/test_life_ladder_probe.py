@@ -9,6 +9,7 @@ import pytest
 
 from korenet_infrastructure.sovereign.life_ladder_probe import (
     REQUIRED_CONFIRMATION,
+    probe_single_rung,
     run_life_ladder_probe,
     validate_confirmation_phrase,
 )
@@ -130,6 +131,17 @@ def test_life_ladder_blocks_on_red_liquidity(mock_kip_cls, mock_http, mock_kubec
     assert result.all_green is False
     assert result.armed_for_cutover is False
     assert any("L (" in b for b in result.blocking_findings)
+
+
+@patch("korenet_infrastructure.sovereign.life_ladder_probe._probe_liquidity")
+def test_probe_single_rung_l(mock_l, green_env):
+    from korenet_infrastructure.sovereign.life_ladder_probe import LifeRungResult
+
+    mock_l.return_value = LifeRungResult("L", "Liquidity", "GREEN", True)
+
+    result = probe_single_rung("L", env=green_env)
+    assert result.rung == "L"
+    assert result.status == "GREEN"
 
 
 @patch("korenet_infrastructure.sovereign.sovereign_cutover_v1.run_life_ladder_probe")

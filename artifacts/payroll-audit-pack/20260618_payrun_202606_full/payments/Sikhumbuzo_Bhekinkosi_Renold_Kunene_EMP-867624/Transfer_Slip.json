@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-AD8D356B",
+  "bankSide": "sender",
+  "uetr": "25e93a7c-874c-4584-8980-2dbd2cd94d8d",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-867624",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63202769816",
+  "beneficiaryAccountNumber": "63202769816",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "799787.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Sikhumbuzo Bhekinkosi Renold Kunene",
+  "transactionRef": "EFT-EMP-867624-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:28Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-AD8D356B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f4a7061a8a600fafaecb9726854839c904a657886b0dadab9248aa453dd9b11c",
+    "lickVersion": "V6"
+  }
+}

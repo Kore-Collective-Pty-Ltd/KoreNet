@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemCacheItemV4R53:
@@ -19,7 +21,7 @@ class SystemCacheItemV4R53:
 
 class SystemCacheManagerV4R53:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemCacheItemV4R53] = {}
+        self._items = ScaffoldPersistedDict('system_cache_manager_v4_r53', SystemCacheItemV4R53, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemCacheItemV4R53:
         item = SystemCacheItemV4R53(**{k: v for k, v in kwargs.items() if hasattr(SystemCacheItemV4R53, k)})

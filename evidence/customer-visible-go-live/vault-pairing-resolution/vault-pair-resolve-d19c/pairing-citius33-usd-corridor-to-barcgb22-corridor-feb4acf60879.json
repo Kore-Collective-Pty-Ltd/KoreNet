@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "feb4acf60879c95bbfcd64e2c6f05b0f9fd16629ac1864f5b93f454a258baec5",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: BARCGB22_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-BARCGB22",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "BARCGB22_CORRIDOR"
+  },
+  "lick_signature_hex": "ff1cd6a43f57e2533a849dbc13c6a84b3fe1f894fa2b34ee08a6e946f4a94a51"
+}

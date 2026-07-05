@@ -5,6 +5,13 @@ Covers:
   - api/dex   DEXController  (Decentralised Exchange)
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -15,6 +22,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+_MODULE_DOMAIN = domain_from_module("dex_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
@@ -22,84 +43,83 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/dex", tags=["DEX Dashboard"])
 
 @router.get("/health")
-async def health(): return _ok(service="DEX", state="LIVE")
+async def health(): return live_health("DEX", "dex_dashboard_endpoints")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "DEX"}
+async def readiness(): return live_readiness("DEX", "dex_dashboard_endpoints")
 
 @router.get("/status")
 async def status():
-    return _ok(service="DEX", dexState="ACTIVE", poolsActive=0, swapsToday=0, tvlUSD=0)
+    return _live("DEX", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="DEX", totalPools=0, tvlUSD=0, volume24hUSD=0, fees24hUSD=0, uniqueTraders24h=0)
+    return _live("DEX", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="DEX", swapsPerSecond=0, avgSlippageBps=0, avgGasUSD=0, fillSuccessRate=100.0)
+    return _live("DEX", "metrics")
 
 @router.get("/pools")
 async def pools():
-    return _ok(service="DEX", pools=[], totalActive=0, totalTvlUSD=0)
+    return _live("DEX", "pools")
 
 @router.get("/pools/{pool_id}")
 async def pool_detail(pool_id: str):
-    return _ok(service="DEX", poolId=pool_id, tokenA=None, tokenB=None, tvlUSD=0, apy=0.0)
+    return _live("DEX", "pools/{pool_id}", pool_id=pool_id)
 
 @router.post("/pool/create")
 async def pool_create(body: SovereignPayload):
-    return _ok(poolCreated=True, poolId="POOL-001", service="DEX")
+    return _live_post("DEX", "pool/create", body=body)
 
 @router.post("/swap/execute")
 async def swap_execute(body: SovereignPayload):
-    return _ok(swapExecuted=True, txHash="0x0", amountIn=0, amountOut=0, service="DEX")
+    return _live_post("DEX", "swap/execute", body=body)
 
 @router.get("/swap/quote")
 async def swap_quote():
-    return _ok(service="DEX", amountIn=0, amountOut=0, priceImpactPct=0.0, route=[])
+    return _live("DEX", "swap/quote")
 
 @router.post("/liquidity/add")
 async def liquidity_add(body: SovereignPayload):
-    return _ok(liquidityAdded=True, lpTokens=0, service="DEX")
+    return _live_post("DEX", "liquidity/add", body=body)
 
 @router.post("/liquidity/remove")
 async def liquidity_remove(body: SovereignPayload):
-    return _ok(liquidityRemoved=True, tokenAReceived=0, tokenBReceived=0, service="DEX")
+    return _live_post("DEX", "liquidity/remove", body=body)
 
 @router.get("/tokens")
 async def tokens():
-    return _ok(service="DEX", tokens=[], totalListed=0)
+    return _live("DEX", "tokens")
 
 @router.get("/tokens/{symbol}/price")
 async def token_price(symbol: str):
-    return _ok(service="DEX", symbol=symbol, priceUSD=0.0, change24h=0.0, volume24hUSD=0)
+    return _live("DEX", "tokens/{symbol}/price", symbol=symbol)
 
 @router.get("/atomic-swap/status")
 async def atomic_swap_status():
-    return _ok(service="DEX", atomicSwapsActive=0, bridgedPairs=0, crossChainVolume24hUSD=0)
+    return _live("DEX", "atomic-swap/status")
 
 @router.post("/atomic-swap/initiate")
 async def atomic_swap_initiate(body: SovereignPayload):
-    return _ok(atomicSwapInitiated=True, swapId="SWAP-001", service="DEX")
+    return _live_post("DEX", "atomic-swap/initiate", body=body)
 
 @router.get("/flash-loan/stats")
 async def flash_loan_stats():
-    return _ok(service="DEX", flashLoansToday=0, totalVolumeUSD=0, feeCollectedUSD=0)
+    return _live("DEX", "flash-loan/stats")
 
 @router.get("/reporting/summary")
 async def reporting_summary():
-    return _ok(service="DEX", date=datetime.now(timezone.utc).date().isoformat(),
-               swaps=0, tvlUSD=0, volume24hUSD=0, uniqueTraders=0)
+    return _live("DEX", "reporting/summary")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="DEX")
+    return _live_post("DEX", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="DEX")
+    return _live_post("DEX", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreDEX", "AtomicSwap", "FlashLoan", "ExchangeDashboard", "SmartContracts"], service="DEX")
+    return _live_post("DEX", "cross-integration/sync", body=body)

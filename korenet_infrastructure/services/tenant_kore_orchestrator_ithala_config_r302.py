@@ -1,5 +1,6 @@
 """KoreOrchestrator Config for Ithala Development Finance Corporation (R302)."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import uuid
@@ -23,8 +24,7 @@ class TenantKoreOrchestratorIthalaConfigR302:
     """Ithala Development Finance Corporation KoreOrchestrator Config."""
 
     def __init__(self) -> None:
-        self._records: list[Record] = []
-
+        self._records = ScaffoldPersistedRecords('tenant_kore_orchestrator_ithala_config_r302', Record, id_field='record_id')
     def create(self, **kwargs) -> Record:
         rec = Record()
         self._records.append(rec)

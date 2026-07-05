@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>EFT-EMP-776165-202606</MsgId>
+
+      <CreDtTm>2026-06-18T16:37:42</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>52334.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>EFT-EMP-776165-202606</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-776165</EndToEndId>
+
+        <UETR>3f545ed6-dca8-4615-a185-17193db95e4a</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="EUR">52334.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>CHASUS33</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>
+
+      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Jan Willem de Boer</Nm></Cdtr>
+
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

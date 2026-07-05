@@ -372,7 +372,19 @@ class OmniViewGodModeExtractor:
         elif 'pending' in str(data).lower():
             settlement_status = "PENDING"
             apo_state = "AVAILABLE"
-            
+
+        # Beneficiary completeness guard: a non-error / customer-facing record must
+        # never carry a silently-blank beneficiary name or account. Substitute a
+        # visible sentinel and warn instead of emitting empty fields. Error records
+        # are exempt so failure forensics still process normally.
+        if settlement_status != "ERROR":
+            if not beneficiary_name.strip():
+                print(f"Warning: blank beneficiary_name in non-error record {filepath} -> sentinel applied")
+                beneficiary_name = "UNRESOLVED-BENEFICIARY-NAME"
+            if not beneficiary_account.strip():
+                print(f"Warning: blank beneficiary_account in non-error record {filepath} -> sentinel applied")
+                beneficiary_account = "UNRESOLVED-BENEFICIARY-ACCOUNT"
+
         # Extract vault and escrow info
         vault_id = self._find_value(data, ['vault_id', 'source_account.vault_id', 
                                           'treasury_operations.vault_id', 'source.vaultId'])

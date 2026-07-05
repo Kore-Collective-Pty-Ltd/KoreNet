@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class APISchemaResultV2R81:
@@ -19,7 +21,7 @@ class APISchemaResultV2R81:
 
 class APISchemaValidatorV2R81:
     def __init__(self) -> None:
-        self._items: Dict[str, APISchemaResultV2R81] = {}
+        self._items = ScaffoldPersistedDict('api_schema_validator_v2_r81', APISchemaResultV2R81, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APISchemaResultV2R81:
         item = APISchemaResultV2R81(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APISchemaResultV2R81)}})

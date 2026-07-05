@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class PaymentClearingV5R78Item:
@@ -19,7 +21,7 @@ class PaymentClearingV5R78Item:
 
 class PaymentClearingV5R78:
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentClearingV5R78Item] = {}
+        self._items = ScaffoldPersistedDict('payment_clearing_v5_r78', PaymentClearingV5R78Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentClearingV5R78Item:
         item = PaymentClearingV5R78Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentClearingV5R78Item)}})

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-EPR-EPR-RB-20260619004730-3DB4C69A-EMP-294392</MsgId>
+      <CreDtTm>2026-06-19T00:49:04.4080141Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId><EndToEndId>EPR-EPR-RB-20260619004730-3DB4C69A-EMP-294392</EndToEndId><UETR>7aab2aff-c96b-4f3a-8997-57201a4e95bc</UETR></PmtId>
+      <IntrBkSttlmAmt Ccy="USD">30000.00</IntrBkSttlmAmt>
+      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>TRWIUS35XXX</BICFI></FinInstnId></InstdAgt>
+      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
+      <Cdtr><Nm>Tressia Ann Harman</Nm></Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

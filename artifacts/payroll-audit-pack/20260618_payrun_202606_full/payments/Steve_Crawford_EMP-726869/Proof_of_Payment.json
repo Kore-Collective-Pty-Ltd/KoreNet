@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-4A6185B7",
+  "bankSide": "sender",
+  "uetr": "f909da3d-e684-4cc0-b97e-f28b9f05216c",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-726869",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1531343382",
+  "beneficiaryAccountNumber": "1531343382",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "821395.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Steve Crawford",
+  "transactionRef": "EFT-EMP-726869-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-4A6185B7",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b7dee1fc4276ca112d640a3470ec800e10dc4bc3226b00d27d39245c1f207ca7",
+    "lickVersion": "V6"
+  }
+}

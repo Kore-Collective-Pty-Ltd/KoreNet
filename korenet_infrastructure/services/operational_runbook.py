@@ -3,6 +3,7 @@ Operational Runbook Engine - Round 12 Feature 8.
 Automated operational procedures with step execution and audit trail.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

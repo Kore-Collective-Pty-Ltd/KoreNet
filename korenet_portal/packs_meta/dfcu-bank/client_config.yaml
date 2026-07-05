@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: DFCU Bank Limited
+# Subdomain: dfcu-bank.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: dfcu-bank
+  name: "DFCU Bank Limited"
+  type: "Commercial Bank"
+  subdomain: dfcu-bank.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        DFCUUGKA
+  branch_code:       "000090"
+  jurisdiction:      BOU
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: UGX
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://dfcu-bank.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "df_d7e7387aef19c785f6b573d496ba4939"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://dfcu-bank.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/dfcu-bank-client.crt
+  client_key:         certificates/dfcu-bank-client.key
+  client_bundle_pem:  certificates/dfcu-bank-client.pem
+  client_bundle_pfx:  certificates/dfcu-bank-client.pfx
+  client_fullchain:   certificates/dfcu-bank-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "EE:B7:D0:07:12:EF:CA:5D:63:46:8A:08:C1:2B:88:15:72:F3:9D:7E:53:FC:D9:E8:AD:3A:5A:A5:11:52:FD:5B"
+  sha1_fingerprint:   "29:73:67:98:A9:53:75:F9:AD:CA:8A:63:22:2E:7A:35:C5:D4:52:F1"
+  subject_dn:         "UG, ST = Kampala, L = Kampala, O = KoreNet Rails, OU = DFCU Bank Limited, CN = dfcu-bank.korenet.cloud, emailAddress = ops@dfcu-bank.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: DFCU_BANK_JWT_SECRET
+  bearer_token_env: DFCU_BANK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemRunbookItem:
@@ -19,7 +21,7 @@ class SystemRunbookItem:
 
 class SystemRunbookManager:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemRunbookItem] = {}
+        self._items = ScaffoldPersistedDict('system_runbook_manager', SystemRunbookItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemRunbookItem:
         item = SystemRunbookItem(**{k: v for k, v in kwargs.items() if hasattr(SystemRunbookItem, k)})

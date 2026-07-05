@@ -1,5 +1,6 @@
 """APISARBReportingGatewayR231 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class APISARBReportingGatewayR231Item:
 class APISARBReportingGatewayR231:
     """Gateway for SARB regulatory reporting submissions"""
     def __init__(self) -> None:
-        self._items: Dict[str, APISARBReportingGatewayR231Item] = {}
+        self._items = ScaffoldPersistedDict('api_sarb_reporting_gateway_r231', APISARBReportingGatewayR231Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> APISARBReportingGatewayR231Item:

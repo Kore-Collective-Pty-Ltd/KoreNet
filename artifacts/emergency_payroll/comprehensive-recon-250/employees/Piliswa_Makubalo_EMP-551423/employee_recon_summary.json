@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-551423",
+  "fullName": "Piliswa Makubalo",
+  "folder": "Piliswa_Makubalo_EMP-551423",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-ACD2845E698D",
+  "grossAmount": 798600.0,
+  "netPay": 598950.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-551423-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688792.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-551423-8AEADFFF",
+    "bankReference": "BK-REF-9A9B37D67ABF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-551423-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-551423-EE7788E2",
+      "CLT-STAT-551423-ADF81216"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-551423-EE7788E2"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-551423-ADF81216"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-551423-CPR-202606",
+    "korechainAnchor": "216c55e549f1a368198cc79a94bc380bd33864bd417cd9047e8aa0cd69ea8f28",
+    "uetr": "c5b33501-d95d-02e0-eb7f-21bf3c6013b0",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-551423",
+    "amount": 598950.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-551423",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 798600.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-ACD2845E698D"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-1EFBC4FE5FC8",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "c5b33501-d95d-02e0-eb7f-21bf3c6013b0"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-551423",
+    "fullName": "Piliswa Makubalo",
+    "currency": "ZAR",
+    "grossAmount": 798600.0,
+    "netPay": 598950.0,
+    "settledAmount": 598950.0,
+    "availableM1": 598950.0,
+    "expectedM1": 598950.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 598950.0,
+      "beneficiaryBankCredit": 598950.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 598950.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-551423",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-551423-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-551423-EE7788E2",
+      "CLT-STAT-551423-ADF81216"
+    ],
+    "bankReference": "BK-REF-9A9B37D67ABF",
+    "bankConfirmationId": "CLCONF-551423-8AEADFFF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-1EFBC4FE5FC8",
+    "uetr": "c5b33501-d95d-02e0-eb7f-21bf3c6013b0",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

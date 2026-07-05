@@ -348,7 +348,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[OmniversalSettlementOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[OmniversalSettlementOrchestrator] Comprehensive orchestration wiring failed  continuing with main flow");
         }
 
 
@@ -967,7 +967,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
             var sw = System.Diagnostics.Stopwatch.StartNew();
             _logger.LogWarning("[OmniversalSettlementOrchestrator] +--------------------------------------------------+");
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ¦  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ¦");
+            _logger.LogWarning("[OmniversalSettlementOrchestrator]   COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ");
             _logger.LogWarning("[OmniversalSettlementOrchestrator] +--------------------------------------------------+");
             _logger.LogWarning("[OmniversalSettlementOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
                 orchId, entityId, actor, sovereignOverride, godMode);
@@ -1060,8 +1060,8 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             catch { /* EventHub publish best-effort */ }
 
             _logger.LogWarning("[OmniversalSettlementOrchestrator] +--------------------------------------------------+");
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ¦  COMPREHENSIVE ORCHESTRATION COMPLETE             ¦");
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ¦  Phases: {Completed}/4  Duration: {Duration}      ¦", completedPhases, sw.Elapsed);
+            _logger.LogWarning("[OmniversalSettlementOrchestrator]   COMPREHENSIVE ORCHESTRATION COMPLETE             ");
+            _logger.LogWarning("[OmniversalSettlementOrchestrator]   Phases: {Completed}/4  Duration: {Duration}      ", completedPhases, sw.Elapsed);
             _logger.LogWarning("[OmniversalSettlementOrchestrator] +--------------------------------------------------+");
 
             return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,

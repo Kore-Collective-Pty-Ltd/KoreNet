@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "61347ccd22e293ed0000ad8f3f76de88b0ec5b2237a62f0e0c2bebdabda7c62e",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: CHASUS33_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-CHASUS33",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:49Z",
+    "to_vault_id": "CHASUS33_CORRIDOR"
+  },
+  "lick_signature_hex": "78df9f8543313d7fa13fd8e390c1a7889ed57e136b93fa3e5a565e513fe5e5f5"
+}

@@ -14,7 +14,7 @@
     "risk_classification": "international"
   },
   "messaging": {
-    "mt103": ":20:PAY-20251002-0002\n:23B:CRED\n:32A:251002USD10000000.00\n:50K:KoreNet Global Release System\n:52A:HSBCHKHH\n:57A:KORENETVXXX\n:59:/9876543210\nInternational Transfer Beneficiary\n:70:/KORE/KORE-TXN-C75EF4B1-68E4\n/UETR/d41e3dcf-75d3-4afe-bfe9-8187d7ea61b3\n/PID/HSBC-HK-E6036BCF\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:d41e3dcf-75d3-4afe-bfe9-8187d7ea61b3",
+    "mt103": ":20:PAY-20251002-0002\n:23B:CRED\n:32A:260625USD10000000.00\n:50K:KoreNet Global Release System\n:52A:HSBCHKHH\n:57A:KORENETVXXX\n:59:/9876543210\nInternational Transfer Beneficiary\n:70:/KORE/KORE-TXN-C75EF4B1-68E4\n/UETR/d41e3dcf-75d3-4afe-bfe9-8187d7ea61b3\n/PID/HSBC-HK-E6036BCF\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:d41e3dcf-75d3-4afe-bfe9-8187d7ea61b3\n:86:/KORE/PAY-20251002-0002/VAL/260625/CHGS/OUR/RMT//KORE/KORE-TXN-C75EF4B1-68E4\n",
     "pacs008": ""
   },
   "vault_evidence": {

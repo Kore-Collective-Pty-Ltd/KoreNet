@@ -1,0 +1,63 @@
+{
+  "version": "7.7.7",
+  "folderName": "Latham_William_Dixon_EMP-811549",
+  "beneficiaryId": "EMP-811549",
+  "beneficiaryName": "Latham William Dixon",
+  "runbookId": "EPR-RB-20260607211128-BCB3D24B",
+  "documents": {
+    "proofOfPayment": {
+      "json": "Proof_of_Payment.json",
+      "txt": "Proof_of_Payment_STAMPED_SEALED.txt",
+      "pdf": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    "transferSlip": {
+      "json": "Transfer_Slip.json",
+      "txt": "Transfer_Slip_STAMPED_SEALED.txt",
+      "pdf": "Transfer_Slip_STAMPED_SEALED.pdf"
+    },
+    "eftConfirmation": {
+      "json": "EFT_Confirmation.json",
+      "txt": "EFT_Confirmation_STAMPED_SEALED.txt",
+      "pdf": "EFT_Confirmation_STAMPED_SEALED.pdf"
+    },
+    "mt910PayrollConfirmation": {
+      "json": "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.json",
+      "txt": "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED_STAMPED_SEALED.txt",
+      "pdf": "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED_STAMPED_SEALED.pdf"
+    },
+    "mt950PayrollStatement": {
+      "json": "MT950_Payroll_Statement_STAMPED_SEALED.json",
+      "txt": "MT950_Payroll_Statement_STAMPED_SEALED_STAMPED_SEALED.txt",
+      "pdf": "MT950_Payroll_Statement_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "fin_txt": "MT950_Payroll_Statement_FIN.txt"
+    }
+  },
+  "payslip": "Latham_William_Dixon.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "welcomeLetter": {
+    "welcomeLetterTxt": "Welcome_Letter.txt",
+    "welcomeLetterHtml": "Welcome_Letter.html",
+    "cardDetailsJson": "KoreOne_Card_Details.json",
+    "welcomeLetterPdf": "Welcome_Letter.pdf"
+  },
+  "generatedAtUtc": "2026-06-18T16:38:08Z",
+  "mt910Ref": "MT910-PAY-68AF2F1E",
+  "mt950Ref": "MT950-PAY-8D1D76CF",
+  "payrollSwiftDocuments": {
+    "mt910Ref": "MT910-PAY-68AF2F1E",
+    "mt910DocumentId": "MT910-PAY-68AF2F1E",
+    "mt950Ref": "MT950-PAY-8D1D76CF",
+    "mt950DocumentId": "MT950-PAY-8D1D76CF"
+  },
+  "sovereignStackRefs": {
+    "payPackVersion": "7.7.7",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "mt910Ref": "MT910-PAY-68AF2F1E",
+    "mt910DocumentId": "MT910-PAY-68AF2F1E",
+    "mt950Ref": "MT950-PAY-8D1D76CF",
+    "mt950DocumentId": "MT950-PAY-8D1D76CF"
+  }
+}

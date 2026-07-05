@@ -89,7 +89,7 @@ env:
   - name: GRPC_ENABLED
     value: "true"
   - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: "korenet-bond-servicebus.servicebus.windows.net"
+    value: "korenet-servicebus.servicebus.windows.net"
   - name: AZURE_OPENAI_ENDPOINT
     value: "https://korehubservices.cognitiveservices.azure.com/"
   - name: AzureOpenAI__Endpoint

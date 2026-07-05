@@ -150,7 +150,7 @@ export CERT_PASSWORD="<pfx-password>"
 Edit the script variables at the top of `diag-api-autoheal.sh`:
 
 ```bash
-REMOTE_CA_URL="https://korenet.global/ca/korenet-root-ca.pem"
+REMOTE_CA_URL="https://korenet.cloud/ca/korenet-root-ca.pem"
 TARGET_API="https://diag-api.korenet.local/health"
 ```
 
@@ -285,10 +285,10 @@ ls -la /etc/cron.d/korenet-autoheal
 **Solution:**
 ```bash
 # Check internet connectivity
-curl -I https://korenet.global
+curl -I https://korenet.cloud
 
 # Manually download and install
-sudo curl -fsSL https://korenet.global/ca/korenet-root-ca.pem -o /usr/local/share/ca-certificates/korenet-root-ca.crt
+sudo curl -fsSL https://korenet.cloud/ca/korenet-root-ca.pem -o /usr/local/share/ca-certificates/korenet-root-ca.crt
 sudo update-ca-certificates
 ```
 

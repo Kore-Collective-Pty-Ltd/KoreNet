@@ -1,5 +1,6 @@
 """PolicyEngineR337 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class PolicyEngineR337:
     """Policy management and enforcement engine"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, PolicyEngineR337Item] = {}
+        self._items = ScaffoldPersistedDict('system_policy_engine_r337', PolicyEngineR337Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

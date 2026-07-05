@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-863032",
+  "fullName": "Paul Reichman",
+  "folder": "Paul_Reichman_EMP-863032",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-C6F6CA7E3A6D",
+  "grossAmount": 49800.0,
+  "netPay": 38844.0,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-863032-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44670.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-863032-E58C4F41",
+    "bankReference": "BK-REF-ABE377F9F17E",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-863032-USD",
+    "creditLineTokens": [
+      "CLT-DISB-863032-08D7FC82",
+      "CLT-STAT-863032-2294D510"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-863032-08D7FC82"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-863032-2294D510"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-863032-CPR-202606",
+    "korechainAnchor": "323637015a0c67b0e4a8760d2c9595a5c9351c37e59f60c7b0bf0b978d8c729d",
+    "uetr": "509cd651-30e9-0629-3b52-c6abc35820c4",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-863032",
+    "amount": 38844.0,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-863032",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 49800.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-C6F6CA7E3A6D"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-9350E1D71171",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "509cd651-30e9-0629-3b52-c6abc35820c4"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-863032",
+    "fullName": "Paul Reichman",
+    "currency": "USD",
+    "grossAmount": 49800.0,
+    "netPay": 38844.0,
+    "settledAmount": 38844.0,
+    "availableM1": 38844.0,
+    "expectedM1": 38844.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38844.0,
+      "beneficiaryBankCredit": 38844.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 38844.0,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-863032",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-863032-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-863032-08D7FC82",
+      "CLT-STAT-863032-2294D510"
+    ],
+    "bankReference": "BK-REF-ABE377F9F17E",
+    "bankConfirmationId": "CLCONF-863032-E58C4F41",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-9350E1D71171",
+    "uetr": "509cd651-30e9-0629-3b52-c6abc35820c4",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

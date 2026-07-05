@@ -35,7 +35,8 @@ public class FlashLoanController : ControllerBase
     [HttpGet("history")]
     public async Task<IActionResult> GetFlashLoanHistoryAsync(string? chain = null, string? limit = null)
     {
-        var result = await _service.GetFlashLoanHistoryAsync(chain, limit);
+        var lim = int.TryParse(limit, out var l) ? l : 100;
+        var result = await _service.GetFlashLoanHistoryAsync(chain, lim);
         return Ok(result);
     }
 
@@ -49,7 +50,8 @@ public class FlashLoanController : ControllerBase
     [HttpPost("calculate-fee")]
     public async Task<IActionResult> CalculateFlashLoanFeeAsync(string? chain = null, string? tokenAddress = null, string? amount = null)
     {
-        var result = await _service.CalculateFlashLoanFeeAsync(chain, tokenAddress, amount);
+        var amt = decimal.TryParse(amount, out var a) ? a : 0m;
+        var result = await _service.CalculateFlashLoanFeeAsync(chain ?? string.Empty, tokenAddress ?? string.Empty, amt);
         return Ok(result);
     }
 

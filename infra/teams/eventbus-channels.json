@@ -32,7 +32,10 @@
         "vault-events",
         "nostro-events",
         "korenet-vault-errors",
-        "korenet-nostro-sync"
+        "korenet-nostro-sync",
+        "royal-vault-events",
+        "corporate-vault-events",
+        "sovereign-vault-events"
       ]
     },
     {
@@ -221,7 +224,8 @@
       "slug": "kore-nation",
       "category": "eventbus",
       "membershipType": "standard",
-      "description": "EventBus Kore Nation sovereign governance events."
+      "description": "EventBus Kore Nation sovereign governance events.",
+      "eventbusTopics": ["royal-vault-events", "royal.treasury.settled", "korenet-registry-events"]
     },
     {
       "displayName": "Kore Society",
@@ -343,6 +347,20 @@
       "eventbusTopics": ["treasury-events", "krpt-events", "approval-events"]
     },
     {
+      "displayName": "Treasury Hub",
+      "slug": "treasury-hub",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "Corporate and master vault sync, nostro pairing, and treasury account events.",
+      "eventbusTopics": [
+        "vault-events",
+        "corporate-vault-events",
+        "settlement-events",
+        "nostro-events",
+        "korenet-registry-events"
+      ]
+    },
+    {
       "displayName": "korenet-compliance",
       "slug": "korenet-compliance",
       "category": "operations",
@@ -392,6 +410,116 @@
       "category": "operations",
       "membershipType": "standard",
       "description": "Nedbank-specific bank escalation channel."
+    },
+    {
+      "displayName": "Regulator Communications",
+      "slug": "regulator-communications",
+      "category": "institution",
+      "membershipType": "private",
+      "description": "Two-way regulator and central bank communications.",
+      "eventbusTopics": ["institution-bpm-events", "compliance-events", "korenet-registry-events"]
+    },
+    {
+      "displayName": "Central Bank Operations",
+      "slug": "central-bank-operations",
+      "category": "institution",
+      "membershipType": "private",
+      "description": "Central bank RTGS, SAMOS, and monetary policy coordination.",
+      "eventbusTopics": ["settlement-events", "institution.sarb.inbound", "institution.sarb.outbound"]
+    },
+    {
+      "displayName": "Kingdom Sovereign",
+      "slug": "kingdom-sovereign",
+      "category": "institution",
+      "membershipType": "standard",
+      "description": "Kingdom-tier sovereign treasury and governance comms.",
+      "eventbusTopics": [
+        "royal.treasury.settled",
+        "sovereign.genesis.complete",
+        "korenet-registry-events",
+        "sovereign-vault-events",
+        "royal-vault-events"
+      ]
+    },
+    {
+      "displayName": "Institution BPM",
+      "slug": "institution-bpm",
+      "category": "institution",
+      "membershipType": "standard",
+      "description": "Cross-institution BPM tasks, approvals, and workflow transitions.",
+      "eventbusTopics": ["institution-bpm-events", "quest-decision-log", "approval-events"]
+    },
+    {
+      "displayName": "KoreOps Command",
+      "slug": "koreops-command",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "KoreOps operational command and case routing.",
+      "eventbusTopics": ["operations-events", "korenet-ops-events", "escalation-events"]
+    },
+    {
+      "displayName": "GBA Rails",
+      "slug": "gba-rails",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "Global Banking Automaton rail and corridor events.",
+      "eventbusTopics": ["rail-events", "connector-events", "korenet-topology-sync"]
+    },
+    {
+      "displayName": "Fabric Operations",
+      "slug": "fabric-ops",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "Microsoft Fabric gateway, lakehouse, and fabric-proxy MCP operations.",
+      "eventbusTopics": ["artifact-generated", "korenet-infrastructure-events", "ledger-events"]
+    },
+    {
+      "displayName": "SignalR Real-Time",
+      "slug": "signalr-realtime",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "SignalR hub broadcasts and real-time fleet/ops fan-out.",
+      "eventbusTopics": ["broadcast-events", "korenet-broadcast-events", "agent-fleet-events"]
+    },
+    {
+      "displayName": "gRPC Transport",
+      "slug": "grpc-transport",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "Sovereign gRPC mesh — Teams, Fabric.Data, SignalR, KoreOps streams.",
+      "eventbusTopics": ["grpc-events", "middleware-events", "control-plane-events"]
+    },
+    {
+      "displayName": "Infinity Mesh",
+      "slug": "infinity-mesh",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "Global Infinity Mesh — infinite-scale sovereign connectivity across all regions.",
+      "eventbusTopics": ["global-infinity-mesh-events", "korenet-infrastructure-events", "agent-fleet-events"]
+    },
+    {
+      "displayName": "Infinity Vortex",
+      "slug": "infinity-vortex",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "Infinity Vortex payment channeling and LICK-sealed sovereign flow.",
+      "eventbusTopics": ["infinity-vortex-events", "settlement-events", "ledger-events"]
+    },
+    {
+      "displayName": "GlobalMesh",
+      "slug": "globalmesh",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "GlobalMesh region registration, sync, and cross-region broadcast.",
+      "eventbusTopics": ["global-mesh-events", "korenet-topology-sync", "korenet-broadcast-events"]
+    },
+    {
+      "displayName": "Quantum Satellite Mesh",
+      "slug": "quantum-satellite-mesh",
+      "category": "control_plane",
+      "membershipType": "standard",
+      "description": "Quantum satellite feeds, orbital links, and fleet agent coordination.",
+      "eventbusTopics": ["quantum-satellite-mesh-events", "agent-fleet-events", "security-events"]
     }
   ]
 }

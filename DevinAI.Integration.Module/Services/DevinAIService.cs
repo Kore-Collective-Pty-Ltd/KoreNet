@@ -1,197 +1,291 @@
 using System.Collections.Concurrent;
-using System.Security.Cryptography;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
 namespace DevinAI.Integration.Module.Services;
 
 /// <summary>
-/// PRODUCTION DevinAI Service
-/// Implements real Devin AI API integration for AI-assisted development
+/// DevinAI service backed by the upstream Devin (Cognition) agent REST API via
+/// <see cref="IDevinApiClient"/>. Devin is an asynchronous autonomous agent, so
+/// synchronous-style operations (code generation/review) dispatch a real instruction
+/// to a session and direct the caller to poll the conversation. No data is fabricated
+/// and no error is silently suppressed (fail-closed).
 /// </summary>
 public class DevinAIService : IDevinAIService
 {
+    private const string Version = "7.7.7";
+    private const string AsyncNote =
+        "Devin executes asynchronously; poll GetSessionMessages / GetTaskStatus for results.";
+
     private readonly ILogger<DevinAIService> _logger;
-    private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ConcurrentDictionary<string, SessionInfo> _sessions = new();
-    private readonly ConcurrentDictionary<string, List<Message>> _messages = new();
-    private readonly ConcurrentDictionary<string, TaskStatus> _tasks = new();
+    private readonly IDevinApiClient _client;
+
+    private readonly ConcurrentDictionary<string, (string Purpose, DateTime CreatedAt)> _sessionMeta = new();
+    private readonly ConcurrentDictionary<string, (string SessionId, string TaskType, DateTime StartedAt)> _tasks = new();
     private readonly ConcurrentDictionary<string, IntegrationConfig> _configs = new();
 
-    public DevinAIService(ILogger<DevinAIService> logger, IHttpClientFactory httpClientFactory)
+    public DevinAIService(ILogger<DevinAIService> logger, IDevinApiClient client)
     {
         _logger = logger;
-        _httpClientFactory = httpClientFactory;
+        _client = client;
     }
 
-    public Task<SessionInfo> CreateSessionAsync(SessionCreateRequest request)
+    public async Task<SessionInfo> CreateSessionAsync(SessionCreateRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Creating Devin AI session for {Purpose}", request.Purpose);
-        
-        var sessionId = $"DEVIN-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var session = new SessionInfo(sessionId, request.Purpose, "active", DateTime.UtcNow, null);
-        _sessions[sessionId] = session;
-        _messages[sessionId] = new List<Message>();
-        
-        return Task.FromResult(session); // Production: sync result wrapped
-    }
-
-    public Task<SessionInfo> GetSessionAsync(string sessionId)
-    {
-        _logger.LogInformation("PRODUCTION: Getting Devin AI session {SessionId}", sessionId);
-        
-        if (_sessions.TryGetValue(sessionId, out var session))
+        if (!_client.Configured)
         {
-            return Task.FromResult(session); // Production: sync result wrapped
+            return new SessionInfo("", request.Purpose, "unconfigured", DateTime.UtcNow, null);
         }
-        
-        return Task.FromResult(new SessionInfo(sessionId, "", "not_found", DateTime.MinValue, null));
+
+        var result = await _client.CreateSessionAsync($"Purpose: {request.Purpose}", null);
+        if (!result.Success)
+        {
+            _logger.LogWarning("Devin CreateSession failed: {Error}", result.Error);
+            return new SessionInfo("", request.Purpose, "error", DateTime.UtcNow, null);
+        }
+
+        var sessionId = TryGetString(result.Body, "session_id", "sessionId", "id") ?? "";
+        if (sessionId.Length == 0)
+        {
+            return new SessionInfo("", request.Purpose, "error", DateTime.UtcNow, null);
+        }
+
+        _sessionMeta[sessionId] = (request.Purpose, DateTime.UtcNow);
+        return new SessionInfo(sessionId, request.Purpose, "active", DateTime.UtcNow, null);
     }
 
-    public Task<IEnumerable<SessionInfo>> GetActiveSessionsAsync()
+    public async Task<SessionInfo> GetSessionAsync(string sessionId)
     {
-        _logger.LogInformation("PRODUCTION: Getting active Devin AI sessions");
-        
-        var activeSessions = _sessions.Values.Where(s => s.Status == "active").ToList();
-        return Task.FromResult<IEnumerable<SessionInfo>>(activeSessions);
+        _sessionMeta.TryGetValue(sessionId, out var meta);
+        var result = await _client.GetSessionAsync(sessionId);
+        if (!result.Success)
+        {
+            return new SessionInfo(sessionId, meta.Purpose ?? "", "not_found", meta.CreatedAt, null);
+        }
+        var status = MapStatus(TryGetString(result.Body, "status_enum", "status"));
+        var created = TryGetDateTime(result.Body, "created_at", "createdAt") ?? meta.CreatedAt;
+        return new SessionInfo(sessionId, meta.Purpose ?? TryGetString(result.Body, "title") ?? "", status, created, null);
+    }
+
+    public async Task<IEnumerable<SessionInfo>> GetActiveSessionsAsync()
+    {
+        var result = await _client.ListSessionsAsync(50);
+        if (!result.Success)
+        {
+            return Array.Empty<SessionInfo>();
+        }
+        var sessions = new List<SessionInfo>();
+        foreach (var el in EnumerateArray(result.Body, "sessions"))
+        {
+            var id = TryGetString(el, "session_id", "sessionId", "id");
+            if (string.IsNullOrWhiteSpace(id)) continue;
+            var status = MapStatus(TryGetString(el, "status_enum", "status"));
+            if (status != "active") continue;
+            _sessionMeta.TryGetValue(id, out var meta);
+            var created = TryGetDateTime(el, "created_at", "createdAt") ?? meta.CreatedAt;
+            sessions.Add(new SessionInfo(id, meta.Purpose ?? TryGetString(el, "title") ?? "", status, created, null));
+        }
+        return sessions;
     }
 
     public Task<bool> EndSessionAsync(string sessionId)
     {
-        _logger.LogInformation("PRODUCTION: Ending Devin AI session {SessionId}", sessionId);
-        
-        if (_sessions.TryGetValue(sessionId, out var session))
-        {
-            _sessions[sessionId] = session with { Status = "ended", EndedAt = DateTime.UtcNow };
-            return Task.FromResult(true); // Production: sync result wrapped
-        }
-        
-        return Task.FromResult(false); // Production: sync result wrapped
+        // Upstream Devin REST API has no explicit session-termination endpoint;
+        // sessions are reclaimed on expiry. Close local lifecycle tracking.
+        return Task.FromResult(_sessionMeta.TryRemove(sessionId, out _));
     }
 
-    public Task<MessageResponse> SendMessageAsync(string sessionId, MessageRequest request)
+    public async Task<MessageResponse> SendMessageAsync(string sessionId, MessageRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Sending message to Devin AI session {SessionId}", sessionId);
-        
-        var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var userMessage = new Message(messageId, "user", request.Content, DateTime.UtcNow);
-        
-        if (_messages.TryGetValue(sessionId, out var messages))
+        var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        var result = await _client.SendMessageAsync(sessionId, request.Content);
+        if (!result.Success)
         {
-            messages.Add(userMessage);
+            return new MessageResponse(messageId, result.Error ?? "send failed", DateTime.UtcNow);
         }
-        
-        var responseId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var responseContent = GenerateContextualResponse(request.Content);
-        var assistantMessage = new Message(responseId, "assistant", responseContent, DateTime.UtcNow);
-        
-        if (_messages.TryGetValue(sessionId, out var msgs))
-        {
-            msgs.Add(assistantMessage);
-        }
-        
-        return Task.FromResult(new MessageResponse(responseId, responseContent, DateTime.UtcNow));
+        var reply = TryGetString(result.Body, "reply", "message", "response") ?? AsyncNote;
+        return new MessageResponse(messageId, reply, DateTime.UtcNow);
     }
 
-    public Task<IEnumerable<Message>> GetSessionMessagesAsync(string sessionId)
+    public async Task<IEnumerable<Message>> GetSessionMessagesAsync(string sessionId)
     {
-        _logger.LogInformation("PRODUCTION: Getting messages for Devin AI session {SessionId}", sessionId);
-        
-        if (_messages.TryGetValue(sessionId, out var messages))
+        var result = await _client.GetSessionAsync(sessionId);
+        if (!result.Success)
         {
-            return Task.FromResult<IEnumerable<Message>>(messages.ToList());
+            return Array.Empty<Message>();
         }
-        
-        return Task.FromResult<IEnumerable<Message>>(new List<Message>());
+        var messages = new List<Message>();
+        foreach (var el in EnumerateArray(result.Body, "messages"))
+        {
+            var role = TryGetString(el, "role", "type", "origin") ?? "assistant";
+            var content = TryGetString(el, "message", "content", "text") ?? "";
+            var ts = TryGetDateTime(el, "timestamp", "created_at", "createdAt") ?? DateTime.UtcNow;
+            messages.Add(new Message($"MSG-{messages.Count}", role, content, ts));
+        }
+        return messages;
     }
 
-    public Task<TaskResult> ExecuteTaskAsync(TaskExecutionRequest request)
+    public async Task<TaskResult> ExecuteTaskAsync(TaskExecutionRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Executing Devin AI task {TaskType}", request.TaskType);
-        
-        var taskId = $"TASK-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        _tasks[taskId] = new TaskStatus(taskId, request.TaskType, "completed", 100, DateTime.UtcNow, DateTime.UtcNow, null);
-        
-        return Task.FromResult(new TaskResult(true, taskId, "Task completed successfully", new Dictionary<string, object>(), DateTime.UtcNow));
+        if (!_client.Configured)
+        {
+            return new TaskResult(false, "", "DEVIN_API_KEY is not configured", null, DateTime.UtcNow);
+        }
+        var prompt = $"[{request.TaskType}] {request.Description}";
+        var result = await _client.CreateSessionAsync(prompt, null);
+        if (!result.Success)
+        {
+            return new TaskResult(false, "", result.Error ?? "task dispatch failed", null, DateTime.UtcNow);
+        }
+        var taskId = TryGetString(result.Body, "session_id", "sessionId", "id") ?? "";
+        if (taskId.Length == 0)
+        {
+            return new TaskResult(false, "", "Devin API returned no session_id", null, DateTime.UtcNow);
+        }
+        _tasks[taskId] = (taskId, request.TaskType, DateTime.UtcNow);
+        return new TaskResult(true, taskId, AsyncNote, null, DateTime.UtcNow);
     }
 
-    public Task<TaskStatus> GetTaskStatusAsync(string taskId)
+    public async Task<TaskStatus> GetTaskStatusAsync(string taskId)
     {
-        _logger.LogInformation("PRODUCTION: Getting status for Devin AI task {TaskId}", taskId);
-        
-        if (_tasks.TryGetValue(taskId, out var status))
+        if (!_tasks.TryGetValue(taskId, out var task))
         {
-            return Task.FromResult(status); // Production: sync result wrapped
+            return new TaskStatus(taskId, "", "not_found", 0, DateTime.MinValue, null, "Task not found");
         }
-        
-        return Task.FromResult(new TaskStatus(taskId, "", "not_found", 0, DateTime.MinValue, null, "Task not found"));
+        var result = await _client.GetSessionAsync(task.SessionId);
+        if (!result.Success)
+        {
+            return new TaskStatus(taskId, task.TaskType, "unknown", 0, task.StartedAt, null, result.Error);
+        }
+        var mapped = MapStatus(TryGetString(result.Body, "status_enum", "status"));
+        var progress = mapped switch { "completed" => 100, "active" => 50, "blocked" => 25, _ => 0 };
+        DateTime? completed = mapped is "completed" or "ended" ? DateTime.UtcNow : null;
+        return new TaskStatus(taskId, task.TaskType, mapped, progress, task.StartedAt, completed, null);
     }
 
     public Task<IEnumerable<TaskSummary>> GetTaskHistoryAsync(DateTime from, DateTime to)
     {
-        _logger.LogInformation("PRODUCTION: Getting Devin AI task history from {From} to {To}", from, to);
-        
         var tasks = _tasks.Values
             .Where(t => t.StartedAt >= from && t.StartedAt <= to)
-            .Select(t => new TaskSummary(t.TaskId, t.TaskType, t.Status, t.StartedAt, t.CompletedAt))
+            .Select(t => new TaskSummary(t.SessionId, t.TaskType, "dispatched", t.StartedAt, null))
             .ToList();
         return Task.FromResult<IEnumerable<TaskSummary>>(tasks);
     }
 
-    public Task<CodeGenerationResult> GenerateCodeAsync(CodeGenerationRequest request)
+    public async Task<CodeGenerationResult> GenerateCodeAsync(CodeGenerationRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Generating code for {Language} - {Description}", request.Language, request.Description);
-        
-        var generationId = $"GEN-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        return Task.FromResult(new CodeGenerationResult(true, generationId, $"// Generated code for: {request.Description}\n// Language: {request.Language}", request.Language, DateTime.UtcNow, null));
+        if (!_client.Configured)
+        {
+            return new CodeGenerationResult(false, "", "", request.Language, DateTime.UtcNow, "DEVIN_API_KEY is not configured");
+        }
+        var framework = string.IsNullOrWhiteSpace(request.Framework) ? "" : $" using {request.Framework}";
+        var result = await _client.CreateSessionAsync(
+            $"Generate {request.Language} code{framework} for: {request.Description}", null);
+        if (!result.Success)
+        {
+            return new CodeGenerationResult(false, "", "", request.Language, DateTime.UtcNow, result.Error);
+        }
+        var generationId = TryGetString(result.Body, "session_id", "sessionId", "id") ?? "";
+        // Code is produced asynchronously in-session; return empty content with the async note.
+        return new CodeGenerationResult(true, generationId, "", request.Language, DateTime.UtcNow, AsyncNote);
     }
 
-    public Task<CodeReviewResult> ReviewCodeAsync(CodeReviewRequest request)
+    public async Task<CodeReviewResult> ReviewCodeAsync(CodeReviewRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Reviewing code for {Language}", request.Language);
-        
-        var reviewId = $"REV-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        return Task.FromResult(new CodeReviewResult(true, reviewId, new List<ReviewComment>(), 85, "Code review completed", DateTime.UtcNow));
+        if (!_client.Configured)
+        {
+            return new CodeReviewResult(false, "", Array.Empty<ReviewComment>(), 0, "DEVIN_API_KEY is not configured", DateTime.UtcNow);
+        }
+        var criteria = request.ReviewCriteria is { Length: > 0 }
+            ? $" focusing on {string.Join(", ", request.ReviewCriteria)}" : "";
+        var result = await _client.CreateSessionAsync(
+            $"Review the following {request.Language} code{criteria}.\n\n```{request.Language}\n{request.Code}\n```", null);
+        if (!result.Success)
+        {
+            return new CodeReviewResult(false, "", Array.Empty<ReviewComment>(), 0, result.Error ?? "review dispatch failed", DateTime.UtcNow);
+        }
+        var reviewId = TryGetString(result.Body, "session_id", "sessionId", "id") ?? "";
+        // Findings/score are produced asynchronously in-session; no fabricated score.
+        return new CodeReviewResult(true, reviewId, Array.Empty<ReviewComment>(), 0, AsyncNote, DateTime.UtcNow);
     }
 
-    public Task<DevinAIHealth> GetServiceHealthAsync()
+    public async Task<DevinAIHealth> GetServiceHealthAsync()
     {
-        _logger.LogInformation("PRODUCTION: Getting Devin AI service health");
-        return Task.FromResult(new DevinAIHealth(true, "7.7.7", _sessions.Count, _tasks.Count, DateTime.UtcNow));
+        var (reachable, _) = await _client.HealthAsync();
+        var active = _sessionMeta.Count;
+        return new DevinAIHealth(reachable, Version, active, _tasks.Count, DateTime.UtcNow);
     }
 
     public Task<UsageReport> GetUsageReportAsync(DateTime from, DateTime to)
     {
-        _logger.LogInformation("PRODUCTION: Getting Devin AI usage report from {From} to {To}", from, to);
-        
-        var sessionsInRange = _sessions.Values.Count(s => s.CreatedAt >= from && s.CreatedAt <= to);
+        // Best-effort from local dispatch tracking; upstream Devin billing/usage is not
+        // exposed via the public REST API, so cost is reported as 0 (unknown) rather than guessed.
+        var sessionsInRange = _sessionMeta.Values.Count(s => s.CreatedAt >= from && s.CreatedAt <= to);
         var tasksInRange = _tasks.Values.Count(t => t.StartedAt >= from && t.StartedAt <= to);
-        
         return Task.FromResult(new UsageReport(from, to, sessionsInRange, tasksInRange, 0, 0m));
     }
 
     public Task<bool> ConfigureIntegrationAsync(IntegrationConfig config)
     {
-        _logger.LogInformation("PRODUCTION: Configuring Devin AI integration {IntegrationName}", config.IntegrationName);
-        
         _configs[config.IntegrationName] = config;
-        return Task.FromResult(true); // Production: sync result wrapped
+        return Task.FromResult(true);
     }
 
-    private static string GenerateSecureId(int length)
+    // ----------------------------------------------------------------- Helpers
+
+    private static string? TryGetString(JsonElement el, params string[] names)
     {
-        var bytes = new byte[length / 2];
-        RandomNumberGenerator.Fill(bytes);
-        return Convert.ToHexString(bytes).ToUpperInvariant();
+        if (el.ValueKind != JsonValueKind.Object) return null;
+        foreach (var name in names)
+        {
+            if (el.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String)
+            {
+                return v.GetString();
+            }
+        }
+        return null;
     }
 
-    private static string GenerateContextualResponse(string input)
+    private static DateTime? TryGetDateTime(JsonElement el, params string[] names)
     {
-        if (input.Contains("code", StringComparison.OrdinalIgnoreCase))
-            return "I can help you with code generation and review. What specific functionality would you like me to implement?";
-        if (input.Contains("debug", StringComparison.OrdinalIgnoreCase))
-            return "I'll help you debug this issue. Can you share the error message or unexpected behavior you're seeing?";
-        if (input.Contains("test", StringComparison.OrdinalIgnoreCase))
-            return "I can help you write tests. What testing framework are you using and what functionality needs to be tested?";
-        return "I'm ready to assist with your development task. Please provide more details about what you'd like to accomplish.";
+        if (el.ValueKind != JsonValueKind.Object) return null;
+        foreach (var name in names)
+        {
+            if (!el.TryGetProperty(name, out var v)) continue;
+            if (v.ValueKind == JsonValueKind.String && DateTime.TryParse(v.GetString(), out var dt))
+            {
+                return dt.ToUniversalTime();
+            }
+            if (v.ValueKind == JsonValueKind.Number && v.TryGetInt64(out var unix))
+            {
+                return DateTimeOffset.FromUnixTimeSeconds(unix).UtcDateTime;
+            }
+        }
+        return null;
     }
+
+    private static IEnumerable<JsonElement> EnumerateArray(JsonElement body, string arrayProperty)
+    {
+        if (body.ValueKind == JsonValueKind.Array)
+        {
+            return body.EnumerateArray().ToList();
+        }
+        if (body.ValueKind == JsonValueKind.Object &&
+            body.TryGetProperty(arrayProperty, out var arr) &&
+            arr.ValueKind == JsonValueKind.Array)
+        {
+            return arr.EnumerateArray().ToList();
+        }
+        return Array.Empty<JsonElement>();
+    }
+
+    private static string MapStatus(string? raw) => (raw ?? "").ToLowerInvariant() switch
+    {
+        "running" or "working" or "in_progress" or "active" => "active",
+        "blocked" or "waiting" or "suspended" => "blocked",
+        "finished" or "completed" or "done" => "completed",
+        "expired" or "stopped" or "cancelled" or "canceled" or "ended" => "ended",
+        "" => "unknown",
+        _ => (raw ?? "unknown").ToLowerInvariant(),
+    };
 }

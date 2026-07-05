@@ -5,10 +5,12 @@ metadata:
   name: {{ include "korenet-api.fullname" . }}
   labels: {{ include "korenet-api.labels" . | nindent 4 }}
   annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
-    {{- include "korenet-api.zeroTrustMtlsAnnotations" . | nindent 4 }}
+    {{- include "korenet-api.clientAuthAnnotations" . | nindent 4 }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   {{- if .Values.ingress.tls }}

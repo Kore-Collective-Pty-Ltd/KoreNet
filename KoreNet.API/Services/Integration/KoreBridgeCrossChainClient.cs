@@ -104,9 +104,14 @@ public sealed class KoreBridgeCrossChainClient : IKoreBridgeCrossChainClient
         var error = root.TryGetProperty("error", out var er) ? er.GetString()
             : root.TryGetProperty("Error", out var er2) ? er2.GetString() : null;
 
+        if (!success)
+        {
+            _logger.LogError("KoreBridge transfer reported success=false (tx={Tx}): {Error}", tx, error);
+        }
+
         return new KoreBridgeOrchestrationResponse
         {
-            Success = success || !string.IsNullOrWhiteSpace(tx),
+            Success = success,
             KoreId = koreId ?? payload.KoreId,
             TransactionHash = tx ?? string.Empty,
             AnchorHash = anchor ?? string.Empty,

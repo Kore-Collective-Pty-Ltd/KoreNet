@@ -19,7 +19,7 @@ builder.Services.AddHttpClient("FleetHeartbeat", client =>
 builder.Services.AddHostedService<FleetHeartbeatReporterService>();
 builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
 
-// Bot Framework registration - MultiBotAuthentication supports all 16 agent personas
+// Bot Framework registration - MultiBotAuthentication supports all fleet agent personas
 builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication>();
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();

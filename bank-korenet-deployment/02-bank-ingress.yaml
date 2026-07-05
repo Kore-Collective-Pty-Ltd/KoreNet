@@ -37,10 +37,10 @@ spec:
     - bhb.bank.korenet.cloud
     - barclays.bank.korenet.cloud
     - boa.korenet.cloud
-    secretName: wildcardbankcert
+    secretName: wildcardcloudcert-fullchain
   - hosts:
     - boa.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: bank.korenet.cloud
     http:
@@ -196,7 +196,7 @@ spec:
   tls:
   - hosts:
     - grpc.bank.korenet.cloud
-    secretName: wildcardbankcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: grpc.bank.korenet.cloud
     http:

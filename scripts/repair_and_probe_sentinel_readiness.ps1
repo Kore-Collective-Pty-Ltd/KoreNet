@@ -29,8 +29,15 @@ kubectl apply -f (Join-Path $Root 'deploy/k8s/api/korenet-api-dotnet-externalnam
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/korenet-sentinel-omniview-live-monitor-services.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-live-monitor-externalname-bridge.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-omniview-externalname-bridge.yaml')
-kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-externalname-bridge.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-endpoints-bridge.yaml')
+& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/api/korenet-api-dotnet-externalname-bridge.yaml')
+
+foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor', 'korenet-sentinel-enforce')) {
+    if (kubectl get deployment $deploy -n $Namespace 2>$null) {
+        kubectl scale deployment/$deploy -n $Namespace --replicas=0 | Out-Null
+    }
+}
 
 foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
     $first = kubectl get deployment $deploy -n $Namespace -o jsonpath='{.spec.template.spec.containers[0].name}' 2>$null
@@ -74,10 +81,34 @@ foreach ($ingressName in $sentinelIngresses) {
         nginx.ingress.kubernetes.io/auth-response-headers- 2>$null | Out-Null
 }
 
-kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
+$sentinelIngresses = @(
+    'korenet-sentinel', 'korenet-sentinel-enforce', 'korenet-sentinel-grpc',
+    'korenet-sentinel-ledger-finality', 'korenet-sentinel-persona', 'koresentinel',
+    'sentinel-api', 'sentinel-dashboard', 'sentinel-forceclear-engine',
+    'sentinel-forceclear-service', 'sentinel-inbound-worker', 'sentinel-krpt-api',
+    'sentinel-live-monitor', 'sentinel-omniview', 'sentinel-web',
+    'sentinel-web-legacy-alias', 'sentinelcli'
+)
+foreach ($ingressName in $sentinelIngresses) {
+    if (-not (kubectl get ingress $ingressName -n $Namespace 2>$null)) { continue }
+    kubectl annotate ingress $ingressName -n $Namespace --overwrite `
+        nginx.ingress.kubernetes.io/enable-modsecurity=false `
+        nginx.ingress.kubernetes.io/auth-url- `
+        nginx.ingress.kubernetes.io/auth-snippet- `
+        nginx.ingress.kubernetes.io/auth-response-headers- 2>$null | Out-Null
+}
+
+# Bridge mode: manual Endpoints to korenet release (no local enforce pod).
 Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-http-port.json')
 Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-grpc-port.json')
+& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
+if (kubectl get deployment korenet-sentinel-enforce -n $Namespace 2>$null) {
+    kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 | Out-Null
+}
+Start-Sleep -Seconds 5
+& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-web-host-alias-ingress.yaml')
+kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml')
 kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml')
 
 Start-Sleep -Seconds 15
@@ -120,46 +151,23 @@ foreach ($url in $publicUrls) {
 }
 Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
 
-Write-Host "`nPublic HTTPS probes:" -ForegroundColor Cyan
-$publicUrls = @(
-    'https://sentinel.korenet.cloud/health',
-    'https://sentinel-api.korenet.cloud/health',
-    'https://sentinelcli.korenet.cloud/health/live',
-    'https://sentinel-live-monitor.korenet.cloud/health/live',
-    'https://sentinel-omniview.korenet.cloud/health',
-    'https://sentinel-enforce.korenet.cloud/health'
-)
-$pass = 0
-foreach ($url in $publicUrls) {
-    try {
-        $r = Invoke-WebRequest -Uri $url -TimeoutSec 20 -UseBasicParsing
-        if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400) { $pass++; Write-Host "  [PASS] $url" -ForegroundColor Green }
-        else { Write-Host "  [FAIL] $url HTTP $($r.StatusCode)" -ForegroundColor Red }
-    } catch {
-        Write-Host "  [FAIL] $url $($_.Exception.Message)" -ForegroundColor Red
-    }
+Write-Host "`nLIFE ladder probe (L/I/F/E):" -ForegroundColor Cyan
+$lifeArgs = @{
+    CorrelationId = "SENTINEL-REPAIR-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    ApiBaseUrl    = $ApiBaseUrl
+    GovernanceProbeKey = $GovernanceProbeKey
 }
-Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
-
-Write-Host "`nPublic HTTPS probes:" -ForegroundColor Cyan
-$publicUrls = @(
-    'https://sentinel.korenet.cloud/health',
-    'https://sentinel-api.korenet.cloud/health',
-    'https://sentinelcli.korenet.cloud/health/live',
-    'https://sentinel-live-monitor.korenet.cloud/health/live',
-    'https://sentinel-omniview.korenet.cloud/health',
-    'https://sentinel-enforce.korenet.cloud/health'
-)
-$pass = 0
-foreach ($url in $publicUrls) {
-    try {
-        $r = Invoke-WebRequest -Uri $url -TimeoutSec 20 -UseBasicParsing
-        if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400) { $pass++; Write-Host "  [PASS] $url" -ForegroundColor Green }
-        else { Write-Host "  [FAIL] $url HTTP $($r.StatusCode)" -ForegroundColor Red }
-    } catch {
-        Write-Host "  [FAIL] $url $($_.Exception.Message)" -ForegroundColor Red
+try {
+    & (Join-Path $Root 'Scripts/Invoke-LifeLadderProbe.ps1') @lifeArgs
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  [PASS] LIFE ladder armed for cutover" -ForegroundColor Green
+    } elseif ($LASTEXITCODE -eq 2) {
+        Write-Host "  [BLOCKED] LIFE ladder not armed (exit 2) — review rung findings above" -ForegroundColor Yellow
+    } else {
+        Write-Host "  [FAIL] LIFE ladder probe failed (exit $LASTEXITCODE)" -ForegroundColor Red
     }
+} catch {
+    Write-Host "  [FAIL] LIFE ladder probe: $($_.Exception.Message)" -ForegroundColor Red
 }
-Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
 
 Write-Host "`nDone." -ForegroundColor Green

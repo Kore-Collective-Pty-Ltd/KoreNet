@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemDeploymentItemV2:
@@ -18,7 +20,7 @@ class SystemDeploymentItemV2:
 
 class SystemDeploymentManagerV2:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemDeploymentItemV2] = {}
+        self._items = ScaffoldPersistedDict('system_deployment_manager_v2', SystemDeploymentItemV2, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemDeploymentItemV2:
         item = SystemDeploymentItemV2(**{k: v for k, v in kwargs.items() if hasattr(SystemDeploymentItemV2, k)})

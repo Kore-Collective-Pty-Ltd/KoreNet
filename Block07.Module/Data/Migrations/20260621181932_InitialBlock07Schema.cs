@@ -1,0 +1,69 @@
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace Block07.Module.Data.Migrations
+{
+    /// <inheritdoc />
+    public partial class InitialBlock07Schema : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.EnsureSchema(
+                name: "block07");
+
+            migrationBuilder.CreateTable(
+                name: "extinguishments",
+                schema: "block07",
+                columns: table => new
+                {
+                    RecordId = table.Column<string>(type: "text", nullable: false),
+                    RequestId = table.Column<string>(type: "text", nullable: false),
+                    ObligationId = table.Column<string>(type: "text", nullable: false),
+                    ObligationHolder = table.Column<string>(type: "text", nullable: false),
+                    ObligationDebtor = table.Column<string>(type: "text", nullable: false),
+                    ExtinguishedAmount = table.Column<decimal>(type: "numeric(38,18)", precision: 38, scale: 18, nullable: false),
+                    Currency = table.Column<string>(type: "text", nullable: false),
+                    ExtinguishmentMethod = table.Column<string>(type: "text", nullable: false),
+                    SettlementProofRef = table.Column<string>(type: "text", nullable: true),
+                    TreatyRef = table.Column<string>(type: "text", nullable: true),
+                    AuditHash = table.Column<string>(type: "text", nullable: false),
+                    CorrelationId = table.Column<string>(type: "text", nullable: false),
+                    ExtinguishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    PostgresRef = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_extinguishments", x => x.RecordId);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_extinguishments_AuditHash",
+                schema: "block07",
+                table: "extinguishments",
+                column: "AuditHash");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_extinguishments_ExtinguishedAt",
+                schema: "block07",
+                table: "extinguishments",
+                column: "ExtinguishedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_extinguishments_ObligationId",
+                schema: "block07",
+                table: "extinguishments",
+                column: "ObligationId");
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropTable(
+                name: "extinguishments",
+                schema: "block07");
+        }
+    }
+}

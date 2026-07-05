@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-CDCD1A4B",
+  "bankSide": "sender",
+  "uetr": "f2edb2a2-26a3-4770-a089-3cdeb5437e8e",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-623879",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1289039356",
+  "beneficiaryAccountNumber": "1289039356",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798600.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Lungile John Fisanti",
+  "transactionRef": "EFT-EMP-623879-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:19Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-CDCD1A4B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1fdacd1a2c4f251fde4c75421989394cc89276cf1bcff221f03f21138e4a9185",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

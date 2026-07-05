@@ -1,0 +1,28 @@
+{
+  "canonical_sha256": "dbe878582905690d30ac3b1b3f973bb77b28954f9647a2f991aa59f9567494a9",
+  "evidence": {
+    "bankId": "CITIBANK_USD",
+    "bankName": "Citibank, N.A.",
+    "bankReference": "BK-REF-399728AC31A5",
+    "bankStamp": "CITIBANK, N.A. - STAMPED AND SEALED",
+    "bankSwift": "CITIUS33",
+    "beneficiaryId": "PAY-PAPPAS-TEST",
+    "confirmationId": "CLCONF-S-TEST-70804C00",
+    "confirmedAt": "2026-06-18T14:48:06Z",
+    "correlationId": "corr-test",
+    "creditLimit": "287500000.00",
+    "creditLineId": "CL-PAY-PAPPAS-TEST-SCC-TEST",
+    "currency": "USD",
+    "instrumentReference": {
+      "postingRef": "PAY-PAY-PAPPAS-TEST-SCC-TEST",
+      "runId": "SCC-TEST",
+      "uetr": "9ffe8733-9bc7-e307-80e7-cd6a3c2ec72e"
+    },
+    "status": "CREDIT_LINE_CONFIRMED",
+    "tokenIds": [
+      "CLT-DISB-S-TEST-A2C209D1",
+      "CLT-STAT-S-TEST-D2FA9AAA"
+    ]
+  },
+  "lick_signature_hex": "632bb3c0e0bdb0990410a2f93a129cc6a57325dd111d5d995f45180a03e45a99"
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-258069",
+  "fullName": "Hlanganisile A Ngwenya",
+  "folder": "Hlanganisile_A_Ngwenya_EMP-258069",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 788650.0,
+  "netPay": 591487.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-258069-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "680210.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-258069-65017D34",
+    "bankReference": "BK-REF-96A3B41ADDD2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-258069-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-258069-66606EC9",
+      "CLT-STAT-258069-F49B02D7"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-258069-66606EC9"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-258069-F49B02D7"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-258069-CPR-202606",
+    "korechainAnchor": "3176543361d47b41455c6f777478a455ed5afd79e33420b52e1e9a1bd82f192d",
+    "uetr": "4d504cb1-075f-4d28-6f01-9a1f3816dc9e",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-258069",
+    "amount": 591487.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-258069",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 788650.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-C67652B0C1A4",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "4d504cb1-075f-4d28-6f01-9a1f3816dc9e"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-258069",
+    "fullName": "Hlanganisile A Ngwenya",
+    "currency": "ZAR",
+    "grossAmount": 788650.0,
+    "netPay": 591487.5,
+    "settledAmount": 591487.5,
+    "availableM1": 591487.5,
+    "expectedM1": 591487.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 591487.5,
+      "beneficiaryBankCredit": 591487.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 591487.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-258069",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-258069-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-258069-66606EC9",
+      "CLT-STAT-258069-F49B02D7"
+    ],
+    "bankReference": "BK-REF-96A3B41ADDD2",
+    "bankConfirmationId": "CLCONF-258069-65017D34",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-C67652B0C1A4",
+    "uetr": "4d504cb1-075f-4d28-6f01-9a1f3816dc9e",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

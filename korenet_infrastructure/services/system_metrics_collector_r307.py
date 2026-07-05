@@ -1,5 +1,6 @@
 """MetricsCollectorR307 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class MetricsCollectorR307:
     """Metrics collection and time-series storage engine"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, MetricsCollectorR307Item] = {}
+        self._items = ScaffoldPersistedDict('system_metrics_collector_r307', MetricsCollectorR307Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

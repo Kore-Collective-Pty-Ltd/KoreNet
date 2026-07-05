@@ -21,7 +21,7 @@ spec:
   - hosts:
     - korenet.cloud
     - korenet.vip
-    secretName: wildcardcloudcert-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: korenet.cloud
     http:

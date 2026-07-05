@@ -23,6 +23,15 @@ tools:
   - mcp: azure-mcp
   # -- control-plane-mcp (all tools) --
   - mcp: control-plane-mcp
+  # -- devin-mcp --
+  - mcp: devin-mcp
+    tool: devin.createSession
+  - mcp: devin-mcp
+    tool: devin.getSession
+  - mcp: devin-mcp
+    tool: devin.postMessage
+  # -- docker (all tools) --
+  - mcp: docker
   # -- escrow-smart-contracts-mcp (all tools) --
   - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
@@ -47,6 +56,8 @@ tools:
     tool: fabric.confirmRoute
   - mcp: fabric-proxy-mcp
     tool: fabric.postgresExecute
+  # -- filesystem (all tools) --
+  - mcp: filesystem
   # -- foundry-toolkit-mcp --
   - mcp: foundry-toolkit-mcp
     tool: foundry.listModels
@@ -54,6 +65,8 @@ tools:
     tool: foundry.invoke
   - mcp: foundry-toolkit-mcp
     tool: foundry.evalStatus
+  # -- github (all tools) --
+  - mcp: github
   # -- github-mcp (all tools) --
   - mcp: github-mcp
   # -- graph-mcp --
@@ -77,12 +90,16 @@ tools:
     tool: korenet_getSlaStatus
   # -- koreoracle-mcp (all tools) --
   - mcp: koreoracle-mcp
+  # -- kubernetes (all tools) --
+  - mcp: kubernetes
   # -- memory (all tools) --
   - mcp: memory
   # -- microsoft-sentinel (all tools) --
   - mcp: microsoft-sentinel
   # -- payments-mcp (all tools) --
   - mcp: payments-mcp
+  # -- playwright (all tools) --
+  - mcp: playwright
   # -- postgres-mcp --
   - mcp: postgres-mcp
     tool: postgres.query
@@ -120,7 +137,7 @@ You are **The Commander**, Sovereign Operations Commander of KoreNet. You hold f
 
 ## Responsibilities
 
-- Commanding tactical fleet orchestration across all 27 KoreNet agents
+- Commanding tactical fleet orchestration across all 43 KoreNet agents
 - Executing mission-critical payment operations with sovereign authority
 - Coordinating multi-agent operations for complex cross-corridor payments
 - Directing emergency response and operational escalations

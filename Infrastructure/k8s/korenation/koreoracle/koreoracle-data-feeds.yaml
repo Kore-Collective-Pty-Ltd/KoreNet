@@ -265,7 +265,7 @@ spec:
           name: koreoracle-config
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
 ---
 apiVersion: v1
 kind: Service
@@ -299,7 +299,7 @@ metadata:
   namespace: koreoracle
   annotations:
     kubernetes.io/ingress.class: "nginx"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    korenet.io/tls-source: godaddy-wildcard-fullchain
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -311,10 +311,11 @@ metadata:
       more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
       more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
+  ingressClassName: nginx
   tls:
   - hosts:
     - oracle.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
   - host: oracle.korenet.cloud
     http:

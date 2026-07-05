@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-893130",
+  "fullName": "Johannes Michael Wilken",
+  "folder": "Johannes_Michael_Wilken_EMP-893130",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-717C43E8F2DE",
+  "grossAmount": 843560.0,
+  "netPay": 632670.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-893130-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "727570.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-893130-D6DE293D",
+    "bankReference": "BK-REF-9DFF0B6E808B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-893130-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-893130-94D84715",
+      "CLT-STAT-893130-495B35FF"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-893130-94D84715"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-893130-495B35FF"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-893130-CPR-202606",
+    "korechainAnchor": "9cb3c6ba0544dbc5ab7b15b0f9b7f0ed6d888226d9c6b8815bf1b57e3222ffa0",
+    "uetr": "9384ca7c-4074-fdc5-0cc3-fb88e8146cb3",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-893130",
+    "amount": 632670.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-893130",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 843560.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-717C43E8F2DE"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-C8CD3D61F516",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "9384ca7c-4074-fdc5-0cc3-fb88e8146cb3"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-893130",
+    "fullName": "Johannes Michael Wilken",
+    "currency": "ZAR",
+    "grossAmount": 843560.0,
+    "netPay": 632670.0,
+    "settledAmount": 632670.0,
+    "availableM1": 632670.0,
+    "expectedM1": 632670.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 632670.0,
+      "beneficiaryBankCredit": 632670.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 632670.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-893130",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-893130-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-893130-94D84715",
+      "CLT-STAT-893130-495B35FF"
+    ],
+    "bankReference": "BK-REF-9DFF0B6E808B",
+    "bankConfirmationId": "CLCONF-893130-D6DE293D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-C8CD3D61F516",
+    "uetr": "9384ca7c-4074-fdc5-0cc3-fb88e8146cb3",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

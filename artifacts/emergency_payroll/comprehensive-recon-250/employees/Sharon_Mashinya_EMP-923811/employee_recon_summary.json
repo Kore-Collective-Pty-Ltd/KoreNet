@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-923811",
+  "fullName": "Sharon Mashinya",
+  "folder": "Sharon_Mashinya_EMP-923811",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": "CNF-C3DC6C130F",
+  "grossAmount": 801500.0,
+  "netPay": 601125.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-923811-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691293.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-923811-F1F9791A",
+    "bankReference": "BK-REF-EB718C942505",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-923811-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-923811-5667694F",
+      "CLT-STAT-923811-A18EE3CD"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-923811-5667694F"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-923811-A18EE3CD"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-923811-CPR-202606",
+    "korechainAnchor": "6b3f485b10a84851f5c3befff69f106a3e7404fe122fe690b3b1fb28cad18d6e",
+    "uetr": "398b61ed-af79-1ee6-1d52-b7733997cec7",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-923811",
+    "amount": 601125.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-923811",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 801500.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "CNF-C3DC6C130F"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260619210550-FE9A2917"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-1C945746F7EC",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "398b61ed-af79-1ee6-1d52-b7733997cec7"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-923811",
+    "fullName": "Sharon Mashinya",
+    "currency": "ZAR",
+    "grossAmount": 801500.0,
+    "netPay": 601125.0,
+    "settledAmount": 601125.0,
+    "availableM1": 601125.0,
+    "expectedM1": 601125.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 601125.0,
+      "beneficiaryBankCredit": 601125.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 601125.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-923811",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-923811-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-923811-5667694F",
+      "CLT-STAT-923811-A18EE3CD"
+    ],
+    "bankReference": "BK-REF-EB718C942505",
+    "bankConfirmationId": "CLCONF-923811-F1F9791A",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-1C945746F7EC",
+    "uetr": "398b61ed-af79-1ee6-1d52-b7733997cec7",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

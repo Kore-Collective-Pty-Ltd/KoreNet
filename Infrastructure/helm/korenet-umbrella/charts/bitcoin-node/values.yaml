@@ -44,7 +44,7 @@ persistence:
   enabled: true
   storageClass: 'managed-csi-premium'
   accessMode: ReadWriteOnce
-  size: 16384Gi
+  size: 16Ti
 bitcoin:
   network: mainnet
   # RPC credentials injected at runtime from K8s secret bitcoin-node-rpc-credentials.

@@ -75,7 +75,7 @@ spec:
                   key: azure-servicebus-bond-connection-string
                   optional: true
             - name: SERVICE_BUS_BOND_NAMESPACE
-              value: "korenet-bond-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:

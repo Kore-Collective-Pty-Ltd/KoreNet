@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-32F145D6",
+  "uetr": "EMP-518155",
+  "koreId": "EPR-RB-20260619004730-3DB4C69A",
+  "slipNumber": "TRF-20260619-TS-32F145D6",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "62792142095",
+  "beneficiaryName": "Rian Van Der Walt",
+  "beneficiaryAccount": "63123763898",
+  "amount": "801500.00",
+  "currency": "ZAR",
+  "valueDate": "2026-06-19",
+  "reference": "EPR-EPR-RB-20260619004730-3DB4C69A-EMP-518155",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-06-19T00:49:06.6816836Z",
+  "service": "BankBridge"
+}

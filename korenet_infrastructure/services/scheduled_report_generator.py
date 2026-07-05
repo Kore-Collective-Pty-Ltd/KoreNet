@@ -3,6 +3,7 @@ Scheduled Report Generator - Round 13 Feature 4.
 Automated periodic report generation with templates.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

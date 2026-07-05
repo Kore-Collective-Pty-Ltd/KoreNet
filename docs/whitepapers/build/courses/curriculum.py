@@ -128,6 +128,31 @@ LEVELS: dict[str, dict] = {
         "pass_threshold": 75,
         "distinction_threshold": 90,
     },
+    # Sovereign Validator Charter — a stand-alone institutional credential gated
+    # on the DLT Architect tier. It is intentionally a distinct level key so its
+    # course-material pack lands in its own directory
+    # (korechain-dlt/validator-operations/svc-charter/) rather than colliding
+    # with the Validator Operations Architect ladder unit.
+    "svc-charter": {
+        "code": "SVC",
+        "name": "Sovereign Validator Charter",
+        "tagline": "The constitutional charter binding a sovereign KoreChain validator.",
+        "duration_weeks": 20,
+        "contact_hours": 280,
+        "self_study_hours": 480,
+        "prerequisites": [
+            "DLT Architect credential on the Validator Operations track (KN-X-DLT-VO)",
+            "48 months aggregate sovereign validator operating experience",
+            "Board of Examiners nomination with two seconding validator officers",
+            "Kore Nation Bond of Honour re-affirmed for charter custody",
+        ],
+        "bloom_ceiling": "Create / Judge",
+        "written_weight": 25,
+        "lab_weight": 35,
+        "viva_weight": 40,
+        "pass_threshold": 75,
+        "distinction_threshold": 90,
+    },
 }
 
 
@@ -1401,7 +1426,7 @@ def _dlt_units() -> list[Unit]:
             programme="korechain-dlt",
             programme_code="DLT",
             track=svc_track,
-            level_key="architect",
+            level_key="svc-charter",
             credential_code="KN-SVC",
             slug="dlt-svc-charter",
             reference="KN-CM-DLT-SVC-001",

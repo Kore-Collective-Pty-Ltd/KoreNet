@@ -14,7 +14,7 @@
     "risk_classification": "domestic"
   },
   "messaging": {
-    "mt103": ":20:TRN20250925155217\n:23B:CRED\n:32A:250915ZAR50000.00\n:50K:KoreNet Enterprise\n:52A:KORENETZ\n:57A:FIRNZAJJ\n:59:/63143136273\nBW Maiden\n:70:/KORE/KORE-FNB-50K-ZAR-BW-MAIDEN\n/UETR/dea2ede2-57d5-447d-ba3e-8c06017697b0\n/PID/FNB-50K-ZAR-BW-MAIDEN\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:dea2ede2-57d5-447d-ba3e-8c06017697b0",
+    "mt103": ":20:TRN20250925155217\n:23B:CRED\n:32A:260625ZAR50000.00\n:50K:KoreNet Enterprise\n:52A:KORENETZ\n:57A:FIRNZAJJ\n:59:/63143136273\nBW Maiden\n:70:/KORE/KORE-FNB-50K-ZAR-BW-MAIDEN\n/UETR/dea2ede2-57d5-447d-ba3e-8c06017697b0\n/PID/FNB-50K-ZAR-BW-MAIDEN\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:dea2ede2-57d5-447d-ba3e-8c06017697b0\n:86:/KORE/TRN20250925155217/VAL/260625/CHGS/OUR/RMT//KORE/KORE-FNB-50K-ZAR-BW-MAIDEN\n",
     "pacs008": ""
   },
   "vault_evidence": {
@@ -68,7 +68,7 @@
   "resync_pass": 3,
   "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
   "resync_version": "7.7.7",
-  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "resync_note": "BW Maiden FNB 63143x visibility fix — full pipeline patch",
   "force_local_post": true,
   "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
   "local_post_status": "FORCE_POSTED",

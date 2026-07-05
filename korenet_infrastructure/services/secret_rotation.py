@@ -6,6 +6,7 @@ rotation policies, audit trail, and Key Vault integration hooks.
 """
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import uuid

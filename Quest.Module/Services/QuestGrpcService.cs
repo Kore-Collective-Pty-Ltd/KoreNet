@@ -48,7 +48,7 @@ public class QuestGrpcService : global::Quest.Module.QuestService.QuestServiceBa
         {
 
             _logger.LogInformation("gRPC CreateQuest called for {Name}", request.Name);
-            var result = await _questService.CreateQuestAsync(request.Name, request.Description, request.Type);
+            var result = await _questService.CreateQuestAsync(new CreateQuestRequest(request.Name, request.Description, request.Type));
         
             return new global::Quest.Module.QuestResponse
             {
@@ -75,7 +75,7 @@ public class QuestGrpcService : global::Quest.Module.QuestService.QuestServiceBa
         {
 
             _logger.LogInformation("gRPC UpdateQuest called for {QuestId}", request.QuestId);
-            var result = await _questService.UpdateQuestAsync(request.QuestId, request.Status);
+            var result = await _questService.UpdateQuestAsync(request.QuestId, new UpdateQuestRequest(request.Status));
         
             return new global::Quest.Module.QuestResponse
             {

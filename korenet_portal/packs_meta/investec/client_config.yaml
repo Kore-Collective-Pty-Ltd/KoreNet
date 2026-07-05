@@ -1,19 +1,20 @@
 # KoreNet Rails — Tenant Configuration
 # Tenant: Investec Bank Limited
 # Subdomain: investec.korenet.cloud
-# Generated: April 20, 2026
+# Generated: May 27, 2026
 
 tenant:
   id: investec
   name: "Investec Bank Limited"
-  type: "Investment Bank"
+  type: "Commercial Bank"
   subdomain: investec.korenet.cloud
   registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
-  swift_code:        INVLZAJJ
+  swift_code:        IVESZAJJ
   branch_code:       "580105"
   jurisdiction:      SARB
   regulatory_tier:   TIER_1_INSTITUTIONAL
-  weekly_limit:      "500000000.00"
+  weekly_limit:      "50000000.00"
+  settlement_currency: ZAR
 
 endpoints:
   portal: https://korenet.cloud
@@ -26,12 +27,12 @@ endpoints:
 
 oauth2:
   grant_type: client_credentials
-  client_id: "in_872facac585b8fbcf113fca804bf2f13"
+  client_id: "in_2bbf548e97f1d3b6eba3e891ac11bdb9"
   client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
   audience:
     - https://api.korenet.cloud
     - https://investec.korenet.cloud
-  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair treasury:read treasury:write nostro:read nostro:write compliance:read"
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read nostro:read deals:read deals:write settlement:read settlement:write"
 
 mtls:
   enabled: true
@@ -42,11 +43,11 @@ mtls:
   client_fullchain:   certificates/investec-client.fullchain.pem
   pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
   issuing_ca:         certificates/korenet-issuing-ca.crt
-  sha256_fingerprint: "C8:08:2F:6E:D7:FD:0D:55:C6:7F:47:2E:44:49:90:4F:DD:77:A8:59:CD:B1:36:65:2C:40:C0:68:C8:88:0C:DC"
-  sha1_fingerprint:   "54:00:2C:E9:BF:44:34:A1:2B:D9:E0:81:09:EE:4C:38:BB:33:DD:F7"
+  sha256_fingerprint: "D6:B2:8D:0E:4F:DF:89:BB:82:14:D4:E3:D4:35:70:CF:52:0D:2D:DA:E8:D5:63:DD:F8:7F:4B:62:7D:91:51:ED"
+  sha1_fingerprint:   "9F:DA:CF:F5:2E:51:38:18:A0:35:7E:65:61:84:DA:97:6C:BA:A0:B2"
   subject_dn:         "ZA, ST = Gauteng, L = Johannesburg, O = KoreNet Rails, OU = Investec Bank Limited, CN = investec.korenet.cloud, emailAddress = ops@investec.korenet.cloud"
-  valid_from:         "April 20, 2026"
-  valid_until:        "April 20, 2027"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
 
 security:
   jwt_algorithm: HS256

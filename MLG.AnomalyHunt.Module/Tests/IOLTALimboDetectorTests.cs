@@ -286,7 +286,7 @@ namespace MLG.AnomalyHunt.Module.Tests
 
             var result = await _detector.AnalyzeTransactionAsync(transaction);
 
-            Assert.False(result.MatchedConditions.Any(c => c.ConditionId == "IOLTA_LIMBO_C4"));
+            Assert.DoesNotContain(result.MatchedConditions, c => c.ConditionId == "IOLTA_LIMBO_C4");
         }
 
         [Fact]

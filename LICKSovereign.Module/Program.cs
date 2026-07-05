@@ -77,13 +77,13 @@ builder.Services.AddAuthentication(options =>
     {
         OnAuthenticationFailed = context =>
         {
-            var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+            var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("LICKSovereign");
             logger.LogError(context.Exception, "JWT authentication failed");
             return Task.CompletedTask;
         },
         OnTokenValidated = async context =>
         {
-            var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+            var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("LICKSovereign");
             logger.LogInformation("JWT token validated successfully");
 
             var revocationService = context.HttpContext.RequestServices.GetRequiredService<IJwtRevocationService>();

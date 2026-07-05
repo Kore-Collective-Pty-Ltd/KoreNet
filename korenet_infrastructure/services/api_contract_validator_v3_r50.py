@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class APIContractResultV3R50:
@@ -19,7 +21,7 @@ class APIContractResultV3R50:
 
 class APIContractValidatorV3R50:
     def __init__(self) -> None:
-        self._items: Dict[str, APIContractResultV3R50] = {}
+        self._items = ScaffoldPersistedDict('api_contract_validator_v3_r50', APIContractResultV3R50, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIContractResultV3R50:
         item = APIContractResultV3R50(**{k: v for k, v in kwargs.items() if hasattr(APIContractResultV3R50, k)})

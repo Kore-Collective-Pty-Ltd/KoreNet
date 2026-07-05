@@ -95,7 +95,7 @@ apiGateway:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - api.korenet.cloud
 

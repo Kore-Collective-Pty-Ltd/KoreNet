@@ -8,8 +8,8 @@ metadata:
   labels:
     app.kubernetes.io/name: korepay
     app.kubernetes.io/instance: korenet
-    korenet.cloud/component: payments
-    korenet.cloud/tier: omega-ultra-sovereign
+    korenet.io/component: payments
+    korenet.io/tier: omega-ultra-sovereign
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
@@ -56,8 +56,8 @@ metadata:
   labels:
     app.kubernetes.io/name: koreoracle
     app.kubernetes.io/instance: korenet
-    korenet.cloud/component: oracle
-    korenet.cloud/tier: omega-ultra-sovereign
+    korenet.io/component: oracle
+    korenet.io/tier: omega-ultra-sovereign
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
@@ -103,8 +103,8 @@ metadata:
   labels:
     app.kubernetes.io/name: koredoctor
     app.kubernetes.io/instance: korenet
-    korenet.cloud/component: doctor
-    korenet.cloud/tier: omega-ultra-sovereign
+    korenet.io/component: doctor
+    korenet.io/tier: omega-ultra-sovereign
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"

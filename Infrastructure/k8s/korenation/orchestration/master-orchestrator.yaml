@@ -398,7 +398,7 @@ spec:
           name: orchestrator-config
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: wildcardcloudcert-fullchain
       - name: cache
         emptyDir:
           sizeLimit: 10Gi
@@ -435,7 +435,6 @@ metadata:
   namespace: kore-orchestration
   annotations:
     kubernetes.io/ingress.class: "nginx"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/rate-limit: "1000"
@@ -450,7 +449,7 @@ spec:
   tls:
   - hosts:
     - orchestrator.korenet.cloud
-    secretName: orchestrator-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: orchestrator.korenet.cloud
     http:

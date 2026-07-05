@@ -17,23 +17,30 @@ Expected success output:
       "global_autonomy_is_fully_active": true
     }
 
-All secrets loaded from Azure Key Vault koreconfigsa via load_fcmo_env.ps1.
+All secrets loaded from Azure Key Vault koreconfigsa via load_fcmo_env.py / load_fcmo_env.ps1.
 Never hardcode credentials here.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 # Ensure workspace root is on sys.path when run directly
 _ROOT = Path(__file__).resolve().parent.parent
+_SCRIPTS = Path(__file__).resolve().parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+
+from load_fcmo_env import load_fcmo_env
 
 from korenet_infrastructure.arming.full_chain_master_orchestrator import (
     FullChainMasterOrchestrator,
@@ -118,21 +125,18 @@ def _make_autonomy_rereader():
 
 
 # ---------------------------------------------------------------------------
-# Main
+# Orchestrator entry (importable from go-live runbook)
 # ---------------------------------------------------------------------------
 
 
-def main() -> None:
-    # Validate SOVEREIGN_DEPLOY_SKIP is set — fail closed
+def run_fcmo_orchestrator() -> dict[str, Any]:
+    """Run Full-Chain Master Orchestrator; return summary dict."""
     skip_flag = os.environ.get("SOVEREIGN_DEPLOY_SKIP", "").lower()
     if skip_flag != "true":
-        print(
-            "ERROR: SOVEREIGN_DEPLOY_SKIP must be 'true'.\n"
-            "The AKS cluster is already deployed. "
-            "Set SOVEREIGN_DEPLOY_SKIP=true or load env via scripts/load_fcmo_env.ps1",
-            file=sys.stderr,
+        raise RuntimeError(
+            "SOVEREIGN_DEPLOY_SKIP must be 'true'. "
+            "Load env via Scripts/load_fcmo_env.py or Scripts/load_fcmo_env.ps1"
         )
-        sys.exit(1)
 
     runs_dir = Path(
         os.environ.get(
@@ -145,10 +149,7 @@ def main() -> None:
     arming_evidence_dir = runs_dir / "arming"
     arming_evidence_dir.mkdir(parents=True, exist_ok=True)
 
-    # Build the arming orchestrator — reads all endpoints + keys from env
     arming = SentinelGbccArmingOrchestrator(evidence_dir=arming_evidence_dir)
-
-    # Wire the FCMO
     fcmo = FullChainMasterOrchestrator(
         sovereign_deploy_runner=_sovereign_deploy_skip,
         genesis_runner=_make_genesis_runner(),
@@ -156,41 +157,68 @@ def main() -> None:
         autonomy_rereader=_make_autonomy_rereader(),
         evidence_dir=runs_dir,
     )
+    result = fcmo.run()
+    payload: dict[str, Any] = {
+        "summary": result.summary,
+        "evidencePath": str(result.evidence_path) if result.evidence_path else None,
+        "phaseResults": [
+            {"phase": pr.phase, "status": pr.status, "error": pr.error}
+            for pr in result.phase_results
+        ],
+    }
+    if (
+        result.summary.get("overall_status") != "OK"
+        or result.summary.get("global_autonomy_is_fully_active") is not True
+    ):
+        raise RuntimeError(
+            f"FCMO failed: overall_status={result.summary.get('overall_status')} "
+            f"global_autonomy_state={result.summary.get('global_autonomy_state')}"
+        )
+    return payload
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run Full-Chain Master Orchestrator")
+    parser.add_argument(
+        "--load-env",
+        action="store_true",
+        help="Load FCMO env from Key Vault before running",
+    )
+    parser.add_argument(
+        "--skip-env-load",
+        action="store_true",
+        help="Assume env is already loaded (default when SOVEREIGN_DEPLOY_SKIP set)",
+    )
+    args = parser.parse_args()
+
+    if args.load_env or (
+        not args.skip_env_load
+        and os.environ.get("SOVEREIGN_DEPLOY_SKIP", "").lower() != "true"
+    ):
+        load_fcmo_env()
 
     print("=" * 60)
     print("  KoreNet Full-Chain Master Orchestrator — GO-LIVE")
     print("=" * 60)
 
-    result = fcmo.run()
+    try:
+        payload = run_fcmo_orchestrator()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(1)
 
     print("\n--- Phase Results ---")
-    for pr in result.phase_results:
-        icon = "✓" if pr.status == "OK" else ("⚠" if pr.status == "SKIPPED" else "✗")
-        print(f"  {icon} {pr.phase}: {pr.status}")
-        if pr.error:
-            print(f"      ERROR: {pr.error}")
+    for pr in payload["phaseResults"]:
+        icon = "OK" if pr["status"] == "OK" else pr["status"]
+        print(f"  {icon} {pr['phase']}: {pr['status']}")
+        if pr.get("error"):
+            print(f"      ERROR: {pr['error']}")
 
     print("\n--- Summary ---")
-    print(json.dumps(result.summary, indent=2))
-
-    if result.evidence_path:
-        print(f"\nEvidence: {result.evidence_path}")
-
-    print()
-    if (
-        result.summary.get("overall_status") == "OK"
-        and result.summary.get("global_autonomy_is_fully_active") is True
-    ):
-        print("SUCCESS: GlobalAutonomyState=ACTIVE — KoreNet is LIVE")
-        sys.exit(0)
-    else:
-        print(
-            f"FAILED: overall_status={result.summary.get('overall_status')}  "
-            f"global_autonomy_state={result.summary.get('global_autonomy_state')}  "
-            f"fully_active={result.summary.get('global_autonomy_is_fully_active')}",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    print(json.dumps(payload["summary"], indent=2))
+    if payload.get("evidencePath"):
+        print(f"\nEvidence: {payload['evidencePath']}")
+    print("\nSUCCESS: GlobalAutonomyState=ACTIVE — KoreNet is LIVE")
 
 
 if __name__ == "__main__":

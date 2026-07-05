@@ -1,0 +1,424 @@
+WARNING: Packing source code into tar to upload...
+WARNING: Excluding 'Scripts/.gitignore' based on default ignore rules
+WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_8d221b136fe94fa8a972f264f7a49224.tar.gz'...
+WARNING: Sending context (4.518 MiB) to registry: korenetsacr...
+WARNING: Queued a build with ID: df377
+WARNING: Waiting for an agent...
+2026/06/21 21:08:33 Downloading source code...
+
+2026/06/21 21:08:34 Finished downloading source code
+
+2026/06/21 21:08:34 Using acb_vol_b9ad0e74-2710-4675-a86e-978a35bbea0b as the home volume
+2026/06/21 21:08:34 Setting up Docker configuration...
+2026/06/21 21:08:34 Successfully set up Docker configuration
+2026/06/21 21:08:34 Logging in to registry: korenetsacr.azurecr.io
+2026/06/21 21:08:35 Successfully logged into korenetsacr.azurecr.io
+2026/06/21 21:08:35 Executing step ID: build. Timeout(sec): 28800, Working directory: '', Network: ''
+2026/06/21 21:08:35 Scanning for dependencies...
+2026/06/21 21:08:36 Successfully scanned dependencies
+2026/06/21 21:08:36 Launching container with name: build
+
+Sending build context to Docker daemon  20.66MB
+
+
+Step 1/49 : FROM node:20-alpine AS builder
+20-alpine: Pulling from library/node
+
+6a0ac1617861: Pulling fs layer
+4feea04c1543: Pulling fs layer
+b2cbbfe903b0: Pulling fs layer
+fff4e2c1b189: Pulling fs layer
+fff4e2c1b189: Waiting
+b2cbbfe903b0: Verifying Checksum
+
+b2cbbfe903b0: Download complete
+6a0ac1617861: Verifying Checksum
+6a0ac1617861: Download complete
+6a0ac1617861: Pull complete
+fff4e2c1b189: Verifying Checksum
+fff4e2c1b189: Download complete
+4feea04c1543: Verifying Checksum
+
+4feea04c1543: Download complete
+4feea04c1543: Pull complete
+b2cbbfe903b0: Pull complete
+fff4e2c1b189: Pull complete
+Digest: sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+Status: Downloaded newer image for node:20-alpine
+ ---> 11cedc39e663
+Step 2/49 : WORKDIR /app
+ ---> Running in 20aa1518358d
+Removing intermediate container 20aa1518358d
+ ---> dbae35ab9385
+Step 3/49 : ENV NODE_OPTIONS=--max-old-space-size=4096
+
+ ---> Running in 3c17a46ea178
+Removing intermediate container 3c17a46ea178
+ ---> 0f85145af9a5
+Step 4/49 : COPY Tools/runbook-executor/package*.json ./
+ ---> 62961415d7f0
+Step 5/49 : RUN npm install --ignore-scripts
+ ---> Running in e83609f00cab
+
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated uuid@10.0.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+
+added 613 packages, and audited 614 packages in 10s
+
+
+130 packages are looking for funding
+  run `npm fund` for details
+
+22 vulnerabilities (1 low, 20 moderate, 1 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.17.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.17.0
+npm notice To update run: npm install -g npm@11.17.0
+npm notice
+Removing intermediate container e83609f00cab
+ ---> d40a2b2adfda
+Step 6/49 : COPY Tools/runbook-executor/tsconfig.json ./
+
+ ---> a52848801b3e
+Step 7/49 : COPY Tools/runbook-executor/src/ ./src/
+ ---> 37a7856edd98
+Step 8/49 : RUN npm run build
+ ---> Running in 17e74b57def0
+
+> runbook-executor@1.1.0 build
+> tsc
+
+
+Removing intermediate container 17e74b57def0
+ ---> 466f8ed4839a
+Step 9/49 : FROM node:20-alpine AS runtime
+
+20-alpine: Pulling from library/node
+Digest: sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+Status: Image is up to date for node:20-alpine
+ ---> 11cedc39e663
+Step 10/49 : LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
+ ---> Running in 7ead4969cde1
+Removing intermediate container 7ead4969cde1
+ ---> ddc8dfe09681
+Step 11/49 : LABEL org.opencontainers.image.description="KoreNet Runbook Executor ΓÇö Gated State-Change API"
+
+ ---> Running in ffffb9156079
+Removing intermediate container ffffb9156079
+ ---> 2a4e82e948b6
+Step 12/49 : RUN apk add --no-cache python3 py3-requests
+ ---> Running in 85a26d2ef792
+( 1/25) Installing libbz2 (1.0.8-r6)
+
+( 2/25) Installing libexpat (2.8.1-r0)
+( 3/25) Installing libffi (3.5.2-r0)
+( 4/25) Installing gdbm (1.26-r0)
+( 5/25) Installing xz-libs (5.8.3-r0)
+( 6/25) Installing mpdecimal (4.0.1-r0)
+( 7/25) Installing ncurses-terminfo-base (6.5_p20251123-r0)
+( 8/25) Installing libncursesw (6.5_p20251123-r0)
+( 9/25) Installing libpanelw (6.5_p20251123-r0)
+(10/25) Installing readline (8.3.1-r0)
+(11/25) Installing sqlite-libs (3.51.2-r0)
+(12/25) Installing python3 (3.12.13-r0)
+(13/25) Installing python3-pycache-pyc0 (3.12.13-r0)
+
+(14/25) Installing pyc (3.12.13-r0)
+(15/25) Installing py3-certifi-pyc (2025.11.12-r0)
+(16/25) Installing py3-requests-pyc (2.33.1-r0)
+(17/25) Installing python3-pyc (3.12.13-r0)
+(18/25) Installing py3-certifi (2025.11.12-r0)
+(19/25) Installing py3-charset-normalizer (3.4.4-r0)
+(20/25) Installing py3-charset-normalizer-pyc (3.4.4-r0)
+(21/25) Installing py3-idna (3.11-r0)
+(22/25) Installing py3-idna-pyc (3.11-r0)
+(23/25) Installing py3-urllib3 (2.6.3-r0)
+(24/25) Installing py3-urllib3-pyc (2.6.3-r0)
+(25/25) Installing py3-requests (2.33.1-r0)
+Executing busybox-1.37.0-r30.trigger
+
+OK: 49.2 MiB in 43 packages
+Removing intermediate container 85a26d2ef792
+ ---> 6ddfb9632887
+Step 13/49 : RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
+ ---> Running in 572463cac00a
+Removing intermediate container 572463cac00a
+ ---> cfe91ff56973
+Step 14/49 : WORKDIR /app
+
+ ---> Running in 9ef7f471d428
+Removing intermediate container 9ef7f471d428
+ ---> 9690d2ed455e
+Step 15/49 : COPY Tools/runbook-executor/package*.json ./
+ ---> 13a7acbb2ad0
+Step 16/49 : RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+ ---> Running in 3eda065fe5e4
+
+npm warn deprecated uuid@10.0.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+
+added 210 packages, and audited 211 packages in 5s
+
+67 packages are looking for funding
+  run `npm fund` for details
+
+2 vulnerabilities (1 moderate, 1 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.17.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.17.0
+npm notice To update run: npm install -g npm@11.17.0
+npm notice
+npm warn using --force Recommended protections disabled.
+Removing intermediate container 3eda065fe5e4
+ ---> 7dea1c5cc038
+Step 17/49 : COPY --from=builder /app/dist ./dist
+
+ ---> 665e4967ca44
+Step 18/49 : COPY Scripts/sovereign_cutover_v1_runbook.py ./Scripts/sovereign_cutover_v1_runbook.py
+ ---> fc9aa7c5b273
+Step 19/49 : COPY Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py ./Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py
+ ---> 58c7088af991
+Step 20/49 : COPY Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py ./Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py
+
+ ---> 12daf28f3501
+Step 21/49 : COPY Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+ ---> b51fe70bf0ad
+Step 22/49 : COPY Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+ ---> 196efecb067e
+Step 23/49 : COPY Scripts/execute_emergency_payroll_dispatch.py ./Scripts/execute_emergency_payroll_dispatch.py
+
+ ---> b6484da325bc
+Step 24/49 : COPY Scripts/execute_payroll_statutory_remittance_sars_labour_v1.py ./Scripts/execute_payroll_statutory_remittance_sars_labour_v1.py
+ ---> bd61b6e3bc62
+Step 25/49 : COPY Scripts/execute_payroll_quorum_live_disbursement_v1.py ./Scripts/execute_payroll_quorum_live_disbursement_v1.py
+ ---> 845f667a20a0
+Step 26/49 : COPY Scripts/load_pnr_env_from_koreconfigsa.py ./Scripts/load_pnr_env_from_koreconfigsa.py
+
+ ---> 4992c660c732
+Step 27/49 : COPY Scripts/pnr_preflight_check.py ./Scripts/pnr_preflight_check.py
+ ---> 715298ea52d7
+Step 28/49 : COPY Scripts/execute_korenet_go_live_prod_001.py ./Scripts/execute_korenet_go_live_prod_001.py
+ ---> 94d6999449bb
+Step 29/49 : COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute_customer_visible_full_stack_go_live_v1.py
+
+ ---> 79612a0c25a7
+Step 30/49 : COPY Scripts/probe_life_ladder_phase0.py ./Scripts/probe_life_ladder_phase0.py
+ ---> 4039d989972b
+Step 31/49 : COPY Scripts/execute_ingress_wave_runbook.py ./Scripts/execute_ingress_wave_runbook.py
+ ---> 062c8e027e8e
+Step 32/49 : COPY execute_global_vault_sync_and_pairing_release.py ./execute_global_vault_sync_and_pairing_release.py
+
+ ---> 2de9e2b6cb7e
+Step 33/49 : COPY execute_fnb_treasury_observability_onboarding.py ./execute_fnb_treasury_observability_onboarding.py
+ ---> 36cf5ad9a145
+Step 34/49 : COPY Tools/runbook-executor/deployments/sovereign_evidence/ ./deployments/sovereign_evidence/
+ ---> 39fa54121282
+Step 35/49 : COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
+
+ ---> d7241ce2f3d0
+Step 36/49 : COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
+ ---> 1dd850e24231
+Step 37/49 : COPY korenet_infrastructure/sovereign/ ./korenet_infrastructure/sovereign/
+ ---> 5e50e77d3936
+Step 38/49 : COPY korenet_infrastructure/services/__init__.py ./korenet_infrastructure/services/__init__.py
+
+ ---> 5355bcc6bebb
+Step 39/49 : COPY korenet_infrastructure/services/sovereign_stack_orchestrator.py ./korenet_infrastructure/services/sovereign_stack_orchestrator.py
+ ---> adaca3400ebf
+Step 40/49 : COPY config/vaults/ ./config/vaults/
+ ---> d1eddc11a339
+Step 41/49 : COPY config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml ./config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml
+
+ ---> bd78178886f5
+Step 42/49 : COPY korenet_portal/visibility_settlements.json ./korenet_portal/visibility_settlements.json
+ ---> a6c9bc396e6b
+Step 43/49 : COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
+ ---> 00dddba8ccd2
+Step 44/49 : COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
+
+ ---> d5d9a6c87786
+Step 45/49 : COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
+ ---> 5664e61e6de7
+Step 46/49 : USER mcpuser
+ ---> Running in 61f3c7272134
+
+Removing intermediate container 61f3c7272134
+ ---> 8dd607ba29d3
+Step 47/49 : EXPOSE 8080
+ ---> Running in b72740378f65
+Removing intermediate container b72740378f65
+ ---> f4c55cfca82a
+Step 48/49 : HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3   CMD wget -qO- http://localhost:8080/healthz || exit 1
+ ---> Running in 75600bf56843
+Removing intermediate container 75600bf56843
+ ---> a752676be218
+Step 49/49 : CMD ["node", "dist/index.js"]
+
+ ---> Running in 488e0c01b10c
+Removing intermediate container 488e0c01b10c
+ ---> d3dd2ea6d259
+Successfully built d3dd2ea6d259
+Successfully tagged korenetsacr.azurecr.io/mcp/runbook-executor:stateless-v2fix-6a189ee471-20260621230806
+2026/06/21 21:10:09 Successfully executed container: build
+2026/06/21 21:10:09 Executing step ID: push. Timeout(sec): 3600, Working directory: '', Network: ''
+2026/06/21 21:10:09 Pushing image: korenetsacr.azurecr.io/mcp/runbook-executor:stateless-v2fix-6a189ee471-20260621230806, attempt 1
+The push refers to repository [korenetsacr.azurecr.io/mcp/runbook-executor]
+
+fa730b7f0141: Preparing
+706d1cb6e0a0: Preparing
+3fa2cf0c2c79: Preparing
+bc0c8ca0e3d5: Preparing
+771263c88738: Preparing
+2cb714bf07d1: Preparing
+e446e1cf5f44: Preparing
+a02c75fcf90d: Preparing
+4a537f3cec55: Preparing
+f23183ba4dfe: Preparing
+1bcd229d4c29: Preparing
+a9832b073444: Preparing
+8c78e9e651ae: Preparing
+5193fa17f8e8: Preparing
+16c65101c8d2: Preparing
+1f374589bafc: Preparing
+61f45ee9d9d5: Preparing
+1f2145e59a25: Preparing
+23b185267c1a: Preparing
+cb9eafd81e8d: Preparing
+8bb8530defa2: Preparing
+e5be55083556: Preparing
+0f6a766b5a1e: Preparing
+0ccfb9fc194f: Preparing
+8758620245f5: Preparing
+7af8117d89ba: Preparing
+29376cd7f9fb: Preparing
+d77b2b2060a0: Preparing
+97580e350a5a: Preparing
+a62a37633c70: Preparing
+39e2fde374bf: Preparing
+58ad6bd61772: Preparing
+85a260f6818c: Preparing
+496d137714b0: Preparing
+afa543f85b46: Preparing
+e10358715ead: Preparing
+4983b93ee796: Preparing
+29df493baa13: Preparing
+2cb714bf07d1: Waiting
+e446e1cf5f44: Waiting
+a02c75fcf90d: Waiting
+4a537f3cec55: Waiting
+f23183ba4dfe: Waiting
+1bcd229d4c29: Waiting
+a9832b073444: Waiting
+8c78e9e651ae: Waiting
+5193fa17f8e8: Waiting
+16c65101c8d2: Waiting
+1f374589bafc: Waiting
+61f45ee9d9d5: Waiting
+1f2145e59a25: Waiting
+23b185267c1a: Waiting
+cb9eafd81e8d: Waiting
+8bb8530defa2: Waiting
+e5be55083556: Waiting
+0f6a766b5a1e: Waiting
+0ccfb9fc194f: Waiting
+8758620245f5: Waiting
+7af8117d89ba: Waiting
+29376cd7f9fb: Waiting
+d77b2b2060a0: Waiting
+97580e350a5a: Waiting
+a62a37633c70: Waiting
+39e2fde374bf: Waiting
+58ad6bd61772: Waiting
+85a260f6818c: Waiting
+496d137714b0: Waiting
+afa543f85b46: Waiting
+e10358715ead: Waiting
+4983b93ee796: Waiting
+29df493baa13: Waiting
+706d1cb6e0a0: Pushed
+fa730b7f0141: Pushed
+3fa2cf0c2c79: Pushed
+bc0c8ca0e3d5: Pushed
+771263c88738: Pushed
+e446e1cf5f44: Pushed
+f23183ba4dfe: Pushed
+a02c75fcf90d: Pushed
+
+2cb714bf07d1: Pushed
+4a537f3cec55: Pushed
+1bcd229d4c29: Pushed
+a9832b073444: Pushed
+8c78e9e651ae: Pushed
+5193fa17f8e8: Pushed
+16c65101c8d2: Pushed
+1f374589bafc: Pushed
+61f45ee9d9d5: Pushed
+1f2145e59a25: Pushed
+23b185267c1a: Pushed
+cb9eafd81e8d: Pushed
+8bb8530defa2: Pushed
+e5be55083556: Pushed
+0f6a766b5a1e: Pushed
+0ccfb9fc194f: Pushed
+8758620245f5: Pushed
+7af8117d89ba: Pushed
+29376cd7f9fb: Pushed
+d77b2b2060a0: Pushed
+97580e350a5a: Pushed
+39e2fde374bf: Pushed
+afa543f85b46: Layer already exists
+58ad6bd61772: Pushed
+85a260f6818c: Pushed
+29df493baa13: Layer already exists
+4983b93ee796: Layer already exists
+e10358715ead: Layer already exists
+496d137714b0: Pushed
+
+a62a37633c70: Pushed
+stateless-v2fix-6a189ee471-20260621230806: digest: sha256:1f42dcd5bd6980fa202eedd0ebeb1d4a7d5cfb35e4a89039a9ebab8d50ebee04 size: 8243
+2026/06/21 21:10:21 Successfully pushed image: korenetsacr.azurecr.io/mcp/runbook-executor:stateless-v2fix-6a189ee471-20260621230806
+2026/06/21 21:10:21 Step ID: build marked as successful (elapsed time in seconds: 93.326113)
+2026/06/21 21:10:21 Populating digests for step ID: build...
+2026/06/21 21:10:22 Successfully populated digests for step ID: build
+2026/06/21 21:10:22 Step ID: push marked as successful (elapsed time in seconds: 12.526707)
+2026/06/21 21:10:22 The following dependencies were found:
+2026/06/21 21:10:22 
+- image:
+    registry: korenetsacr.azurecr.io
+    repository: mcp/runbook-executor
+    tag: stateless-v2fix-6a189ee471-20260621230806
+    digest: sha256:1f42dcd5bd6980fa202eedd0ebeb1d4a7d5cfb35e4a89039a9ebab8d50ebee04
+  runtime-dependency:
+    registry: registry.hub.docker.com
+    repository: library/node
+    tag: 20-alpine
+    digest: sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+  git: {}
+
+
+Run ID: df377 was successful after 1m50s
+

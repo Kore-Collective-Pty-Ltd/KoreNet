@@ -3,6 +3,7 @@ API Deprecation Manager - Round 17 Feature 4.
 Track API version deprecation with migration guides.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

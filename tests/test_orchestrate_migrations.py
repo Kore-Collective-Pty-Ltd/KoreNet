@@ -40,6 +40,7 @@ def test_migration_registry_loads():
     assert "20260523000001_AddEntitiesSchema" in revisions
     assert "20260523000002_AddCitibankNySovereignOverrideBackfill" in revisions
     assert "20260524000000_FixCreditLinesPrecision" in revisions
+    assert "20260617_transaction_party_references" in revisions
 
 
 def test_topological_order_respects_dependencies():
@@ -125,6 +126,25 @@ def test_citibank_backfill_targets_fabric():
     assert "20260523000001_AddEntitiesSchema" in (backfill_mig["depends_on"] or [])
 
 
+def test_party_reference_migration_targets_persistence():
+    pkg_dir = REPO_ROOT / "korenet_infrastructure" / "persistence" / "migrations"
+    pkg_spec = importlib.util.spec_from_file_location(
+        "korenet_migrations_test6",
+        pkg_dir / "__init__.py",
+        submodule_search_locations=[str(pkg_dir)],
+    )
+    pkg = importlib.util.module_from_spec(pkg_spec)
+    sys.modules["korenet_migrations_test6"] = pkg
+    pkg_spec.loader.exec_module(pkg)
+    by_rev = {m["revision"]: m for m in pkg.MIGRATIONS}
+    party_mig = by_rev["20260617_transaction_party_references"]
+    assert party_mig["target_database"] == "persistence"
+    stmts = "\n".join(party_mig["module"].up()).lower()
+    assert "transaction_settlement_parties" in stmts
+    assert "transaction_payment_references" in stmts
+    assert "sender_bank" in stmts
+
+
 def test_orchestrator_dry_run_subprocess():
     """Invoke the orchestrator end-to-end in --dry-run mode and verify it
     returns the expected 3 PLANNED revisions across the 3-phase pipeline."""
@@ -150,6 +170,7 @@ def test_orchestrator_dry_run_subprocess():
     assert "20260523000000_BootstrapMigrationHistory" in revs
     assert "20260523000001_AddEntitiesSchema" in revs
     assert "20260523000002_AddCitibankNySovereignOverrideBackfill" in revs
+    assert "20260617_transaction_party_references" in revs
     for r in summary["results"]:
         assert r["status"] == "PLANNED"
 

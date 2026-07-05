@@ -146,7 +146,7 @@ spec:
   tls:
     - hosts:
         - deals-asia.korenet.cloud
-      secretName: koreid-deals-tls
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: deals-asia.korenet.cloud
       http:

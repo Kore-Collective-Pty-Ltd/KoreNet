@@ -6,6 +6,7 @@
 #
 # Usage:
 #   source scripts/fcmo_env.sh
+#   python Scripts/load_fcmo_env.py --load-env   # cross-platform equivalent
 #   python3 -m korenet_infrastructure.sovereign.real_rails_master_runner \
 #       --genesis-mode FULL --print-result
 #
@@ -78,6 +79,35 @@ export SENTINEL_STATE_ENDPOINT="http://127.0.0.1:18080/sentinel/state"
 export GBCC_ARM_ENDPOINT="http://127.0.0.1:18080/gbcc/arm"
 export GBCC_STATE_ENDPOINT="http://127.0.0.1:18080/gbcc/state"
 export GOVERNANCE_STATE_ENDPOINT="http://127.0.0.1:18080/governance/state"
+
+# ---------------------------------------------------------------------------
+# Service Bus + Event Hub (korenet-servicebus)
+# ---------------------------------------------------------------------------
+_kv_optional() {
+    local secret_name="$1"
+    ${AKV_BASE} "${secret_name}" 2>/dev/null || true
+}
+
+SB_CONN=$(_kv_optional "ServiceBus-ConnectionString")
+if [[ -z "${SB_CONN}" ]]; then SB_CONN=$(_kv_optional "SERVICEBUS-CONNECTION-STRING"); fi
+if [[ -z "${SB_CONN}" ]]; then SB_CONN=$(_kv_optional "sb-connection-string"); fi
+if [[ -n "${SB_CONN}" ]]; then
+    export SERVICE_BUS_CONNECTION_STRING="${SB_CONN}"
+    export SERVICEBUS_CONNECTION_STRING="${SB_CONN}"
+    export AZURE_SERVICEBUS_CONNECTION_STRING="${SB_CONN}"
+    export BOND_SERVICEBUS_CONNECTION_STRING="${SB_CONN}"
+    export OPS_SERVICEBUS_CONNECTION_STRING="${SB_CONN}"
+fi
+export SERVICE_BUS_NAMESPACE_FQDN="korenet-servicebus.servicebus.windows.net"
+export SERVICE_BUS_NAMESPACE="korenet-servicebus"
+export AZURE_SERVICEBUS_NAMESPACE="korenet-servicebus.servicebus.windows.net"
+
+EH_CONN=$(_kv_optional "EVENTHUB-CONNECTION-STRING")
+if [[ -n "${EH_CONN}" ]]; then
+    export KORENET_EVENTHUB_CONNECTION_STRING="${EH_CONN}"
+    export EVENTHUB_CONNECTION_STRING="${EH_CONN}"
+fi
+export KORENET_EVENTHUB_NAME="${KORENET_EVENTHUB_NAME:-korenet-infrastructure-errors}"
 
 # ---------------------------------------------------------------------------
 # FCMO genesis parameters

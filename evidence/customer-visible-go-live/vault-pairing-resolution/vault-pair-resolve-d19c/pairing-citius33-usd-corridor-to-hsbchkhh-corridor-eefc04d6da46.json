@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "eefc04d6da46881ade173b93b2f770488b754977f39b824a58eedb3008b069e2",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: HSBCHKHH_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-HSBCHKHH",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "HSBCHKHH_CORRIDOR"
+  },
+  "lick_signature_hex": "6ae5e21a2474aa4306d25bc64f7ec6432ced9ce61f98ad267cf5e831d163033f"
+}

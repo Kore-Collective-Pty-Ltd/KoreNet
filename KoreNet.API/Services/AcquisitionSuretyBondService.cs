@@ -81,7 +81,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                _logger.LogInformation("Creating $225M acquisition surety bond for KoreChain.io + KoreConex");
+                _logger.LogInformation("Creating $225M acquisition surety bond for korechain.cloud + KoreConex");
 
                 var bondId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
                 var vaultId = _koreIdService.GenerateKoreId(KoreIdType.Vault);
@@ -659,7 +659,7 @@ namespace KoreNet.API.Services
                 {
                     new PlatformAccess
                     {
-                        PlatformName = "KoreChain.io",
+                        PlatformName = "korechain.cloud",
                         PlatformUrl = "https://korenet.cloud",
                         ApiEndpoint = "https://api.korenet.cloud",
                         AccessToken = GenerateAccessToken(),
@@ -811,7 +811,7 @@ namespace KoreNet.API.Services
 
         private string GenerateBondCertificate(AcquisitionSuretyBond bond)
         {
-            return $@"# KORECHAIN.IO + KORECONEX JOINT ACQUISITION SURETY BOND
+            return $@"# korechain.cloud + KORECONEX JOINT ACQUISITION SURETY BOND
 
 **Bond ID:** {bond.BondId}
 **Issue Date:** {bond.IssuedAt:yyyy-MM-dd HH:mm:ss} UTC
@@ -839,7 +839,7 @@ namespace KoreNet.API.Services
 
 ## PLATFORM ACCESS
 
-**KoreChain.io Access:** {(bond.PlatformAccess?.Platforms.Any(p => p.PlatformName == "KoreChain.io") == true ? "PROVISIONED" : "N/A")}
+**korechain.cloud Access:** {(bond.PlatformAccess?.Platforms.Any(p => p.PlatformName == "korechain.cloud") == true ? "PROVISIONED" : "N/A")}
 **KoreConex Access:** {(bond.PlatformAccess?.Platforms.Any(p => p.PlatformName == "KoreConex") == true ? "PROVISIONED" : "N/A")}
 **Access Expires:** {bond.PlatformAccess?.ExpiresAt:yyyy-MM-dd HH:mm:ss} UTC
 

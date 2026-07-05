@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class APIEndpointVersionerR133Item:
@@ -19,7 +21,7 @@ class APIEndpointVersionerR133Item:
 
 class APIEndpointVersionerR133:
     def __init__(self) -> None:
-        self._items: Dict[str, APIEndpointVersionerR133Item] = {}
+        self._items = ScaffoldPersistedDict('api_endpoint_versioner_r133', APIEndpointVersionerR133Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIEndpointVersionerR133Item:
         item = APIEndpointVersionerR133Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APIEndpointVersionerR133Item)}})
