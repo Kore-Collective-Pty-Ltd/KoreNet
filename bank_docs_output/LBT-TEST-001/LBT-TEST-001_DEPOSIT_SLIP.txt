@@ -7,7 +7,7 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 15:55:33 UTC
+Date/Time Generated:  2026-07-05 02:43:57 UTC
 ================================================================================
 
 DEPOSIT DETAILS
@@ -17,8 +17,8 @@ UETR:                 aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
 Cash Account Posted: 62791811998
 Account Holder:       N/A
 Amount Deposited:     ZAR 1,000.00
-Value Date:           2026-06-12
-Execution Date:       2026-06-12
+Value Date:           2026-07-05
+Execution Date:       2026-07-05
 Charges (F71A):       OUR - SENDER pays
-LICK Seal:            2395c9068fb22d1ae093a6006f7c863d92720e4d53b1d56e16af0000c1f1cf26
+LICK Seal:            f79f68e046192eadd31c5176dd764629b9244c32f170165808d19b33bc024210
 ================================================================================
