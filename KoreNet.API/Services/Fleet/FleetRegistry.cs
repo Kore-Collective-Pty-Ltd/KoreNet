@@ -29,7 +29,7 @@ namespace KoreNet.API.Services.Fleet
             new("d206ac20-ef6f-4245-b4ec-50c25aa1e7cd", "ananzi", "Ananzi", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("5b263293-e22b-42ae-8fa0-64e29c765b1c", "anna", "Anna", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("7178fbe6-a8a9-4637-b28b-89f55ee03307", "benjii", "Benjii", new[]{"korenet-infrastructure-errors","korenet-settlement-errors"}, new[]{"settlement.route.decided","settlement.state.changed"}),
-            new("0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35", "benjii-prime", "Benjii Prime", new[]{"korenet-settlement-errors","korenet-compliance-errors","korenet-infrastructure-errors"}, new[]{"settlement.route.decided","settlement.state.changed","prime.orchestration.cycle"}),
+            new("8d24ea6f-a117-424c-88e9-1cbf04b67cd3", "benjii-prime", "Benjii Prime", new[]{"korenet-settlement-errors","korenet-compliance-errors","korenet-infrastructure-errors"}, new[]{"settlement.route.decided","settlement.state.changed","prime.orchestration.cycle"}),
             new("6f246856-f2df-47b8-b52c-7dad9b07030d", "bob-the-builder", "Bob The Builder", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("1d26a4c3-f0c1-4a3e-bfd1-9b965aaa9836", "bryan-fury", "Bryan Fury", new[]{"korenet-infrastructure-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("7432b262-e0b0-4e5e-9116-f932e20dbb62", "bunny", "Bunny", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),

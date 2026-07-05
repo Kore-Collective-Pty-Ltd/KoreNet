@@ -1,8 +1,8 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
   "manifestVersion": "1.28",
-  "version": "90.0.0",
-  "id": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
+  "version": "90.0.1",
+  "id": "8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -24,7 +24,7 @@
   "accentColor": "#0B1E3B",
   "bots": [
     {
-      "botId": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
+      "botId": "8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
       "scopes": [
         "team",
         "personal",
@@ -54,8 +54,8 @@
     }
   ],
   "webApplicationInfo": {
-    "id": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
-    "resource": "api://teams-bot.korenet.cloud/0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35"
+    "id": "8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
+    "resource": "api://teams-bot.korenet.cloud/8d24ea6f-a117-424c-88e9-1cbf04b67cd3"
   },
   "permissions": [
     "identity",
@@ -76,11 +76,10 @@
     "*.windows.net",
     "eventhubs.azure.net"
   ],
-  "supportsChannelFeatures": "tier1",
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
+        "id": "da-8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
         "file": "declarative-agent-manifest.json"
       }
     ]
@@ -127,6 +126,7 @@
       ]
     }
   },
+  "supportsChannelFeatures": "tier1",
   "activities": {
     "activityTypes": [
       {
