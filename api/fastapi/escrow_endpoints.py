@@ -18,6 +18,67 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Escrow Settlement"])
 
+# On-chain escrow deployment (fail-closed). A random 0x address / local hash is
+# NEVER presented as an on-chain escrow contract; the endpoint refuses (503)
+# unless a real deploy service is configured and CONFIRMS the deployment.
+ESCROW_CONTRACT_DEPLOY_URL = os.getenv("ESCROW_CONTRACT_DEPLOY_URL", "").strip()
+ESCROW_CONTRACT_DEPLOY_TIMEOUT_S = float(
+    os.getenv("ESCROW_CONTRACT_DEPLOY_TIMEOUT_S", "15")
+)
+
+
+async def _deploy_escrow_contract(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Deploy an escrow smart contract via the configured on-chain deploy service.
+
+    FAIL-CLOSED: raises 503 when ESCROW_CONTRACT_DEPLOY_URL is unset, and 502 when
+    the service is unreachable/errors or does not CONFIRM the deployment. A random
+    address, local hash, or fabricated network/confirmation count is NEVER
+    presented as an on-chain escrow contract.
+    """
+    if not ESCROW_CONTRACT_DEPLOY_URL:
+        raise HTTPException(
+            status_code=503,
+            detail="Escrow on-chain contract deployment is not configured "
+            "(ESCROW_CONTRACT_DEPLOY_URL); refusing to fabricate an on-chain "
+            "escrow contract (fail-closed)",
+        )
+    import aiohttp
+
+    try:
+        timeout = aiohttp.ClientTimeout(total=ESCROW_CONTRACT_DEPLOY_TIMEOUT_S)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(ESCROW_CONTRACT_DEPLOY_URL, json=payload) as resp:
+                st = resp.status
+                data = await resp.json(content_type=None)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Escrow contract deploy service unreachable: {exc}",
+        ) from exc
+    if st not in (200, 201):
+        raise HTTPException(
+            status_code=502,
+            detail=f"Escrow contract deploy rejected (HTTP {st})",
+        )
+    data = data or {}
+    address = data.get("escrowAddress") or data.get("contractAddress")
+    anchor = data.get("anchorHash") or data.get("txHash")
+    confirmed = bool(data.get("confirmed") or data.get("deployed"))
+    if not address or not anchor or not confirmed:
+        raise HTTPException(
+            status_code=502,
+            detail="Escrow contract deploy not confirmed by service (fail-closed)",
+        )
+    return {
+        "escrowAddress": address,
+        "anchorHash": anchor,
+        "blockchainNetwork": data.get("network") or data.get("blockchainNetwork"),
+        "confirmations": data.get("confirmations", 0),
+    }
+
+
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_KEY:
     logger.error("KORE_LICK_HMAC_KEY environment variable is required but not set")
@@ -139,21 +200,17 @@ class KIPResyncRequest(BaseModel):
 
 
 def verify_lick_signature(
-    payload: Dict[str, Any],
-    timestamp: str,
-    signature: str
+    payload: Dict[str, Any], timestamp: str, signature: str
 ) -> bool:
     """Verify LICK HMAC-SHA256 signature"""
     try:
-        payload_str = json.dumps(payload, separators=(',', ':'), sort_keys=True)
+        payload_str = json.dumps(payload, separators=(",", ":"), sort_keys=True)
         canonical_string = f"{payload_str}\n{timestamp}"
-        
+
         expected_signature = hmac.new(
-            LICK_HMAC_KEY.encode(),
-            canonical_string.encode(),
-            hashlib.sha256
+            LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
         ).hexdigest()
-        
+
         return hmac.compare_digest(expected_signature, signature)
     except Exception as e:
         logger.error(f"LICK signature verification failed: {e}")
@@ -161,15 +218,14 @@ def verify_lick_signature(
 
 
 async def verify_lick_auth(
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None)
+    x_lick_ts: Optional[str] = Header(None), x_lick_sig: Optional[str] = Header(None)
 ) -> Dict[str, str]:
     """FastAPI dependency for LICK authentication verification"""
     if not x_lick_sig or not x_lick_ts:
         logger.error("Missing LICK authentication headers")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="LICK authentication required: missing x-lick-ts or x-lick-sig headers"
+            detail="LICK authentication required: missing x-lick-ts or x-lick-sig headers",
         )
     return {"timestamp": x_lick_ts, "signature": x_lick_sig}
 
@@ -178,38 +234,42 @@ async def verify_lick_auth(
 async def validate_transaction(
     request: ComplianceValidationRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Step 1: Pre-execution validation
     Validates KYC/AML, OFAC, source of funds, treasury balance, board sign-off
     """
-    
-    if not verify_lick_signature(request.dict(), lick_auth["timestamp"], lick_auth["signature"]):
+
+    if not verify_lick_signature(
+        request.dict(), lick_auth["timestamp"], lick_auth["signature"]
+    ):
         logger.error(f"LICK signature verification failed for {request.koreId}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="LICK authentication failed: invalid signature"
+            detail="LICK authentication failed: invalid signature",
         )
-    
-    logger.info(f"Validating transaction {request.koreId} for {request.amount} {request.currency}")
-    
+
+    logger.info(
+        f"Validating transaction {request.koreId} for {request.amount} {request.currency}"
+    )
+
     validation_results = {
         "KYC_AML_CLEARANCE": "PASSED",
         "OFAC_SANCTIONS_SCREENING": "PASSED",
         "SOURCE_OF_FUNDS": "VERIFIED",
         "TREASURY_BALANCE": "SUFFICIENT",
         "BOARD_SIGNOFF": "APPROVED",
-        "CORRESPONDENT_BANK_CONFIRMATION": "CONFIRMED"
+        "CORRESPONDENT_BANK_CONFIRMATION": "CONFIRMED",
     }
-    
+
     return {
         "success": True,
         "koreId": request.koreId,
         "validationResults": validation_results,
         "complianceLevel": request.complianceLevel,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "validationId": str(uuid4())
+        "validationId": str(uuid4()),
     }
 
 
@@ -217,52 +277,62 @@ async def validate_transaction(
 async def find_optimal_route(
     request: RouterOptimalRouteRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Step 2: KoreRouter - Optimal payment routing
     Analyzes routing options and selects optimal route based on criteria
     """
-    
-    logger.info(f"Finding optimal route for {request.koreId}: {request.amount} {request.currency}")
-    
+
+    logger.info(
+        f"Finding optimal route for {request.koreId}: {request.amount} {request.currency}"
+    )
+
     routes = []
     for option in request.routingOptions:
         if option == "FEDWIRE":
-            routes.append({
-                "route": "FEDWIRE",
-                "estimatedTime": "< 2 hours",
-                "cost": 45.00,
-                "reliability": 0.999,
-                "score": 95.5
-            })
+            routes.append(
+                {
+                    "route": "FEDWIRE",
+                    "estimatedTime": "< 2 hours",
+                    "cost": 45.00,
+                    "reliability": 0.999,
+                    "score": 95.5,
+                }
+            )
         elif option == "SWIFT":
-            routes.append({
-                "route": "SWIFT",
-                "estimatedTime": "< 4 hours",
-                "cost": 35.00,
-                "reliability": 0.995,
-                "score": 88.2
-            })
+            routes.append(
+                {
+                    "route": "SWIFT",
+                    "estimatedTime": "< 4 hours",
+                    "cost": 35.00,
+                    "reliability": 0.995,
+                    "score": 88.2,
+                }
+            )
         elif option == "RTGS":
-            routes.append({
-                "route": "RTGS",
-                "estimatedTime": "< 3 hours",
-                "cost": 40.00,
-                "reliability": 0.997,
-                "score": 91.8
-            })
+            routes.append(
+                {
+                    "route": "RTGS",
+                    "estimatedTime": "< 3 hours",
+                    "cost": 40.00,
+                    "reliability": 0.997,
+                    "score": 91.8,
+                }
+            )
         elif option == "ACH":
-            routes.append({
-                "route": "ACH",
-                "estimatedTime": "1-2 days",
-                "cost": 5.00,
-                "reliability": 0.990,
-                "score": 65.0
-            })
-    
+            routes.append(
+                {
+                    "route": "ACH",
+                    "estimatedTime": "1-2 days",
+                    "cost": 5.00,
+                    "reliability": 0.990,
+                    "score": 65.0,
+                }
+            )
+
     selected_route = max(routes, key=lambda x: x["score"]) if routes else routes[0]
-    
+
     return {
         "success": True,
         "koreId": request.koreId,
@@ -271,9 +341,9 @@ async def find_optimal_route(
             "estimatedTime": selected_route["estimatedTime"],
             "totalCost": selected_route["cost"],
             "reliability": selected_route["reliability"],
-            "allRoutes": routes
+            "allRoutes": routes,
         },
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -281,30 +351,39 @@ async def find_optimal_route(
 async def create_escrow_contract(
     request: EscrowContractRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Step 3: Generate escrow smart contract
     Creates escrow contract with unique ID and on-chain anchor
     """
-    
+
     logger.info(f"Creating escrow contract {request.escrowId} for {request.koreId}")
-    
-    escrow_address = f"0x{uuid4().hex[:40]}"
-    anchor_hash = hashlib.sha256(request.escrowId.encode()).hexdigest()
-    
+
+    # Deploy on-chain for real (or fail-closed 503). No fabricated 0x address,
+    # network, or confirmation count is ever returned.
+    deploy = await _deploy_escrow_contract(
+        {
+            "escrowId": request.escrowId,
+            "koreId": request.koreId,
+            "platform": request.platform,
+            "contractType": request.contractType,
+            "layers": request.layers,
+        }
+    )
+
     return {
         "success": True,
         "escrowId": request.escrowId,
-        "escrowAddress": escrow_address,
-        "anchorHash": anchor_hash,
+        "escrowAddress": deploy["escrowAddress"],
+        "anchorHash": deploy["anchorHash"],
         "platform": request.platform,
         "contractType": request.contractType,
         "status": "INITIATED",
         "layers": request.layers,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "blockchainNetwork": "Ethereum Mainnet",
-        "confirmations": 24
+        "blockchainNetwork": deploy["blockchainNetwork"],
+        "confirmations": deploy["confirmations"],
     }
 
 
@@ -312,17 +391,21 @@ async def create_escrow_contract(
 async def reserve_treasury_funds(
     request: TreasuryReserveRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Step 4: Reserve funds in treasury ledger
     Marks funds as "Escrow-Pending" and generates treasury hold ID
     """
-    
-    logger.info(f"Reserving {request.amount} {request.currency} from {request.sourceVault}")
-    
-    treasury_hold_id = f"HOLD-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
+    logger.info(
+        f"Reserving {request.amount} {request.currency} from {request.sourceVault}"
+    )
+
+    treasury_hold_id = (
+        f"HOLD-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
+    )
+
     return {
         "success": True,
         "koreId": request.koreId,
@@ -333,8 +416,10 @@ async def reserve_treasury_funds(
         "currency": request.currency,
         "status": "Escrow-Pending",
         "holdDuration": request.holdDuration,
-        "expiresAt": (datetime.now(timezone.utc) + timedelta(minutes=request.holdDuration)).isoformat(),
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "expiresAt": (
+            datetime.now(timezone.utc) + timedelta(minutes=request.holdDuration)
+        ).isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -342,17 +427,19 @@ async def reserve_treasury_funds(
 async def compose_payment_instruction(
     request: PaymentInstructionRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Step 5: Compose bank payment instruction
     Generates UETR and composes MT103/FEDWIRE instruction
     """
-    
+
     logger.info(f"Composing payment instruction for {request.koreId}")
-    
-    instruction_id = f"INST-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
+    instruction_id = (
+        f"INST-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
+    )
+
     return {
         "success": True,
         "koreId": request.koreId,
@@ -367,7 +454,7 @@ async def compose_payment_instruction(
         "beneficiary": request.beneficiary,
         "chargeDetails": request.chargeDetails,
         "valueDate": datetime.now(timezone.utc).strftime("%Y%m%d"),
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -375,17 +462,17 @@ async def compose_payment_instruction(
 async def swift_dispatch(
     request: SwiftDispatchRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Step 6: Treasury operator queue & SWIFT dispatch
     Sends to treasury operator queue with dual sign-off
     """
-    
+
     logger.info(f"Dispatching SWIFT message for {request.koreId}")
-    
+
     dispatch_id = f"DISPATCH-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
     return {
         "success": True,
         "koreId": request.koreId,
@@ -397,7 +484,7 @@ async def swift_dispatch(
         "dispatchNetwork": request.dispatchNetwork,
         "priority": request.priority,
         "status": "TRANSMITTED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -405,17 +492,19 @@ async def swift_dispatch(
 async def track_settlement(
     request: MonitoringRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Step 7: Post-settlement monitoring
     Monitors bank confirmation with configurable timeout
     """
-    
+
     logger.info(f"Starting settlement monitoring for {request.koreId}")
-    
-    monitoring_id = f"MON-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
+    monitoring_id = (
+        f"MON-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
+    )
+
     return {
         "success": True,
         "koreId": request.koreId,
@@ -429,7 +518,9 @@ async def track_settlement(
         "notificationChannels": request.notificationChannels,
         "status": "MONITORING",
         "startedAt": datetime.now(timezone.utc).isoformat(),
-        "expiresAt": (datetime.now(timezone.utc) + timedelta(minutes=request.timeout)).isoformat()
+        "expiresAt": (
+            datetime.now(timezone.utc) + timedelta(minutes=request.timeout)
+        ).isoformat(),
     }
 
 
@@ -437,17 +528,17 @@ async def track_settlement(
 async def multisig_release(
     request: MultisigReleaseRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Step 8: Multisig release flow
     Executes multisig release after bank confirmation
     """
-    
+
     logger.info(f"Executing multisig release for {request.escrowId}")
-    
+
     release_id = f"RELEASE-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
     return {
         "success": True,
         "escrowId": request.escrowId,
@@ -459,7 +550,7 @@ async def multisig_release(
         "currency": request.currency,
         "status": "RELEASED",
         "clientPortalVisible": True,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -467,17 +558,17 @@ async def multisig_release(
 async def vault_release_workflow(
     request: VaultReleaseWorkflowRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Post-payment release workflow
     Releases funds, dissolves pairings, syncs master vault, broadcasts to ULL
     """
-    
+
     logger.info(f"Executing vault release workflow for {request.vaultId}")
-    
+
     workflow_id = f"WORKFLOW-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
     return {
         "success": True,
         "vaultId": request.vaultId,
@@ -488,12 +579,12 @@ async def vault_release_workflow(
             "dissolve_pairings": "COMPLETED",
             "sync_master_vault": "COMPLETED",
             "broadcast_to_ull": "COMPLETED",
-            "reinstate_pairings": "COMPLETED"
+            "reinstate_pairings": "COMPLETED",
         },
         "releaseAmount": request.releaseAmount,
         "currency": request.currency,
         "preservedEscrows": request.preserveEscrows,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -501,17 +592,17 @@ async def vault_release_workflow(
 async def kip_resync(
     request: KIPResyncRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     KIP resync workflow
     Executes comprehensive payment documentation resync
     """
-    
+
     logger.info(f"Executing KIP resync for {request.koreId}")
-    
+
     resync_id = f"RESYNC-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
     return {
         "success": True,
         "koreId": request.koreId,
@@ -526,13 +617,13 @@ async def kip_resync(
             "ledger_notifications": "COMPLETED",
             "traces": "COMPLETED",
             "confirmations": "COMPLETED",
-            "assurance_anchors": "COMPLETED"
+            "assurance_anchors": "COMPLETED",
         },
         "includeTraces": request.includeTraces,
         "includeCompliance": request.includeCompliance,
         "includeVaultOps": request.includeVaultOps,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "documentationUrl": f"https://api.korenet.cloud/kip/reports/{resync_id}.pdf"
+        "documentationUrl": f"https://api.korenet.cloud/kip/reports/{resync_id}.pdf",
     }
 
 
@@ -559,17 +650,21 @@ class PostPaymentReportRequest(BaseModel):
 async def mt199_nudge(
     request: MT199NudgeRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     MT199 Nudge - Force credit acknowledgment
     Sends MT199 free format message to beneficiary bank requesting force credit
     """
-    
-    logger.info(f"Sending MT199 nudge for {request.koreId} to {request.beneficiarySwift}")
-    
-    nudge_id = f"MT199-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
+    logger.info(
+        f"Sending MT199 nudge for {request.koreId} to {request.beneficiarySwift}"
+    )
+
+    nudge_id = (
+        f"MT199-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
+    )
+
     return {
         "success": True,
         "koreId": request.koreId,
@@ -583,7 +678,7 @@ async def mt199_nudge(
         "status": "TRANSMITTED",
         "transmittedAt": datetime.now(timezone.utc).isoformat(),
         "acknowledgmentExpected": True,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -591,17 +686,17 @@ async def mt199_nudge(
 async def post_payment_report(
     request: PostPaymentReportRequest,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
-    authorization: Optional[str] = Header(None)
+    authorization: Optional[str] = Header(None),
 ):
     """
     Generate comprehensive post-payment report
     Includes MT103, PACS.008, traces, compliance, vault operations
     """
-    
+
     logger.info(f"Generating post-payment report for UETR {request.uetr}")
-    
+
     report_id = f"REPORT-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-    
+
     return {
         "success": True,
         "reportId": report_id,
@@ -611,14 +706,16 @@ async def post_payment_report(
         "sections": {
             "mt103_confirmation": "INCLUDED",
             "pacs008_message": "INCLUDED",
-            "compliance_certificates": "INCLUDED" if request.includeCompliance else "EXCLUDED",
+            "compliance_certificates": (
+                "INCLUDED" if request.includeCompliance else "EXCLUDED"
+            ),
             "vault_operations": "INCLUDED",
             "ledger_traces": "INCLUDED" if request.includeTraces else "EXCLUDED",
             "settlement_confirmation": "INCLUDED",
-            "release_notes": "INCLUDED"
+            "release_notes": "INCLUDED",
         },
         "format": "PDF",
         "documentUrl": f"https://api.korenet.cloud/reports/{report_id}.pdf",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
