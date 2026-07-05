@@ -238,3 +238,10 @@ The build→deploy hand-off is a gated runbook; per-worker gate overrides are fo
 and scaling the swarm out never lifts a cap. Deploy authority is delegated to the real
 engineering agents (Copilot Prime, Bob The Builder, Bryan Fury, Emperor Satoshi,
 LiVinci Codex). Nothing rolls to the live cluster silently or self-armed.
+
+Every agent in the manifest is elevated to the uniform **quantum-sovereign** posture
+(mTLS TLS 1.3, unified JWT, LICK-HMAC — all Key Vault refs; identity claim only, never
+lifts the gate) and carries its **own sovereign eSIM + passport** bound to the real
+KoreNet eSIM layer (`IeSIMFleetService` / `SovereignPassport`, SM-DP+/SM-DS, EID derived
+from botId, Quantum Satellite Mesh out-of-band fallback). Live SM-DP+ profile
+provisioning and the botId mint are gated live operations — declared, not executed.
