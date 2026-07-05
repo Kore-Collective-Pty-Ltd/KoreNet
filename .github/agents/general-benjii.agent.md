@@ -102,6 +102,12 @@ tools:
   - mcp: ull-mcp
 ---
 
+> **⚠ MERGED INTO BENJII PRIME.** This agent's Q.U.E.S.T. sovereign-arming authority is
+> consolidated into `.github/agents/benjii-prime.agent.md` (surviving identity: Benjii's
+> botId `7178fbe6-a8a9-4637-b28b-89f55ee03307`). Retiring this `general-benjii` botId,
+> LICK key `agents/general-benjii/lick-hmac-key`, JWT, and Teams tenant registration is a
+> gated live operation and has NOT been executed here.
+
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
 
 ## Identity
