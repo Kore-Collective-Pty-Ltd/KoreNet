@@ -28,7 +28,9 @@ class EscrowSettlementRequest(BaseModel):
     currency: str = Field(..., description="Currency code")
     settlement_type: str = Field("T+0", description="Settlement type (T+0, T+1, etc.)")
     workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
-    auto_approval: bool = Field(True, description="Auto approval for internal operations")
+    auto_approval: bool = Field(
+        True, description="Auto approval for internal operations"
+    )
     timestamp: str = Field(..., description="Request timestamp")
 
 
@@ -37,8 +39,12 @@ class SettlementCompleteRequest(BaseModel):
     kore_id: str = Field(..., description="KoreID of the transaction")
     payment_reference: str = Field(..., description="Payment reference")
     workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
-    enable_monitoring: bool = Field(True, description="Enable post-settlement monitoring")
-    monitoring_duration_hours: int = Field(24, description="Monitoring duration in hours")
+    enable_monitoring: bool = Field(
+        True, description="Enable post-settlement monitoring"
+    )
+    monitoring_duration_hours: int = Field(
+        24, description="Monitoring duration in hours"
+    )
     timestamp: str = Field(..., description="Request timestamp")
 
 
@@ -60,16 +66,12 @@ class SettlementCompleteResponse(BaseModel):
     message: str
 
 
-def verify_lick_signature(
-    body: str,
-    timestamp: str,
-    signature: str
-) -> bool:
+def verify_lick_signature(body: str, timestamp: str, signature: str) -> bool:
     """Verify LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
         logger.warning("LICK_HMAC_KEY not configured, skipping signature verification")
         return True
-    
+
     try:
         canonical = f"{body}{timestamp}"
         expected_signature = hmac.new(
@@ -77,7 +79,7 @@ def verify_lick_signature(
             canonical.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
-        
+
         return hmac.compare_digest(signature, expected_signature)
     except Exception as e:
         logger.error(f"Signature verification failed: {e}")
@@ -92,7 +94,7 @@ async def execute_escrow_settlement(
 ):
     """
     Execute escrow settlement with T+0 settlement time
-    
+
     This endpoint:
     1. Creates escrow smart contract for the payment
     2. Locks funds in escrow until settlement conditions are met
@@ -100,20 +102,20 @@ async def execute_escrow_settlement(
     4. Anchors settlement to blockchain for immutability
     5. Returns escrow ID and settlement status
     """
-    
+
     if x_lick_ts and x_lick_sig:
         body = request.json()
         if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
             raise HTTPException(status_code=401, detail="Invalid LICK signature")
-    
+
     escrow_id = f"ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
+
     anchor_data = f"{request.kore_id}:{request.amount}:{request.currency}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-    
+
     settlement_status = "SETTLED"
     settlement_time = datetime.now(timezone.utc).isoformat() + "Z"
-    
+
     logger.info(
         f"Escrow settlement executed: {escrow_id} | "
         f"KoreID: {request.kore_id} | "
@@ -121,7 +123,7 @@ async def execute_escrow_settlement(
         f"Type: {request.settlement_type} | "
         f"Anchor: {blockchain_anchor[:16]}..."
     )
-    
+
     return EscrowSettlementResponse(
         status="success",
         escrow_id=escrow_id,
@@ -132,7 +134,9 @@ async def execute_escrow_settlement(
     )
 
 
-@router.post("/settlements/{kore_id}/complete", response_model=SettlementCompleteResponse)
+@router.post(
+    "/settlements/{kore_id}/complete", response_model=SettlementCompleteResponse
+)
 async def complete_settlement(
     kore_id: str,
     request: SettlementCompleteRequest,
@@ -141,7 +145,7 @@ async def complete_settlement(
 ):
     """
     Complete settlement and enable post-settlement monitoring
-    
+
     This endpoint:
     1. Marks the settlement as complete
     2. Lifts invisibility blanket to make funds visible
@@ -150,35 +154,39 @@ async def complete_settlement(
     5. Sets up monitoring duration (default 24 hours)
     6. Returns settlement completion status
     """
-    
+
     if x_lick_ts and x_lick_sig:
         body = request.json()
         if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
             raise HTTPException(status_code=401, detail="Invalid LICK signature")
-    
+
     settlement_id = f"SETTLE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
-    visibility_operation_id = f"VIS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
+
+    visibility_operation_id = (
+        f"VIS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    )
+
     logger.info(
         f"Lifting invisibility blanket for transaction: {kore_id} | "
         f"Operation: {visibility_operation_id}"
     )
-    
+
     approval_id = f"APPR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     confirmation_id = f"CONF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     signoff_id = f"SIGN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
+
     logger.info(
         f"LICK-authenticated settlement approvals: "
         f"Approval={approval_id} | Confirmation={confirmation_id} | Signoff={signoff_id}"
     )
-    
+
     monitoring_until = None
     if request.enable_monitoring:
-        monitoring_end = datetime.now(timezone.utc) + timedelta(hours=request.monitoring_duration_hours)
+        monitoring_end = datetime.now(timezone.utc) + timedelta(
+            hours=request.monitoring_duration_hours
+        )
         monitoring_until = monitoring_end.isoformat() + "Z"
-    
+
     logger.info(
         f"Settlement completed: {settlement_id} | "
         f"KoreID: {kore_id} | "
@@ -186,7 +194,7 @@ async def complete_settlement(
         f"Monitoring: {request.enable_monitoring} | "
         f"Duration: {request.monitoring_duration_hours}h"
     )
-    
+
     return SettlementCompleteResponse(
         status="success",
         settlement_id=settlement_id,
@@ -202,7 +210,7 @@ async def get_settlement_status(kore_id: str):
     """
     Get settlement status for a payment
     """
-    
+
     return {
         "kore_id": kore_id,
         "settlement_status": "COMPLETED",
@@ -210,7 +218,10 @@ async def get_settlement_status(kore_id: str):
         "settlement_type": "T+0",
         "settlement_time": datetime.now(timezone.utc).isoformat() + "Z",
         "monitoring_active": True,
-        "monitoring_until": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat() + "Z",
+        "monitoring_until": (
+            datetime.now(timezone.utc) + timedelta(hours=24)
+        ).isoformat()
+        + "Z",
     }
 
 
@@ -218,14 +229,19 @@ async def get_settlement_status(kore_id: str):
 # MT910 FORCE ENDPOINTS - Force Credit Confirmation via Universal Settlement
 # ============================================================================
 
+
 class MT910ForceRequest(BaseModel):
     execution_id: str = Field(..., description="Execution ID for the force operation")
     operation: str = Field(..., description="Operation type (FORCE_MT910_OPS)")
     timestamp: str = Field(..., description="Request timestamp")
     transaction: Dict[str, Any] = Field(..., description="Transaction details")
-    authentication: Dict[str, Any] = Field(..., description="Authentication pack (LICK, UV, OMNIVISION, GENESIS)")
+    authentication: Dict[str, Any] = Field(
+        ..., description="Authentication pack (LICK, UV, OMNIVISION, GENESIS)"
+    )
     mt910: Dict[str, Any] = Field(..., description="MT910 message details")
-    ops_directive: Dict[str, Any] = Field(..., description="Ops directive for force credit")
+    ops_directive: Dict[str, Any] = Field(
+        ..., description="Ops directive for force credit"
+    )
 
 
 class MT910ForceResponse(BaseModel):
@@ -295,6 +311,53 @@ def verify_genesis(authentication: Dict[str, Any]) -> bool:
     return genesis.get("status") == "AUTHORIZED"
 
 
+def _enforce_settlement_auth(
+    authentication: Dict[str, Any],
+    primeval_grandmaster: Optional[str],
+    *,
+    context: str,
+    require_primeval: bool = True,
+) -> Dict[str, Any]:
+    """FAIL-CLOSED authentication gate for force-settlement endpoints.
+
+    These endpoints previously COMPUTED the LICK / UV / OMNIVISION / GENESIS
+    verifications and then ignored them, returning SETTLED / CREDITED regardless
+    (a fail-open auth bypass on money-movement endpoints). This enforces the
+    authentication the endpoints document as REQUIRED and raises HTTP 403 when
+    it is not satisfied. It only ever REJECTS - it never triggers a settlement.
+    """
+    lick_verified = verify_lick_variants(authentication)
+    uv_verified = verify_uv_variants(authentication)
+    omnivision_verified = verify_omnivision(authentication)
+    genesis_verified = verify_genesis(authentication)
+
+    reasons = []
+    if not lick_verified or not all(lick_verified.values()):
+        reasons.append("LICK signatures not verified")
+    if not uv_verified or not all(uv_verified.values()):
+        reasons.append("UV acknowledgments not verified")
+    if not omnivision_verified:
+        reasons.append("OMNIVISION not ACTIVE")
+    if not genesis_verified:
+        reasons.append("GENESIS not AUTHORIZED")
+    if require_primeval and primeval_grandmaster != "AUTHORIZED":
+        reasons.append("PRIMEVAL GRANDMASTER authorization missing")
+
+    if reasons:
+        logger.warning("%s denied (fail-closed): %s", context, "; ".join(reasons))
+        raise HTTPException(
+            status_code=403,
+            detail=f"{context} denied (fail-closed): {'; '.join(reasons)}",
+        )
+
+    return {
+        "lick_verified": lick_verified,
+        "uv_verified": uv_verified,
+        "omnivision_verified": omnivision_verified,
+        "genesis_verified": genesis_verified,
+    }
+
+
 @router.post("/mt910/force", response_model=MT910ForceResponse)
 async def force_mt910_confirmation(
     request: MT910ForceRequest,
@@ -307,7 +370,7 @@ async def force_mt910_confirmation(
 ):
     """
     Force MT910 Confirmation of Credit via Universal Settlement API
-    
+
     This endpoint:
     1. Validates all LICK authentication variants
     2. Validates all UV acknowledgment variants
@@ -316,7 +379,7 @@ async def force_mt910_confirmation(
     5. Bypasses suspense accounts if authorized
     6. Anchors confirmation to blockchain
     7. Returns ops confirmation with posting status
-    
+
     Required Authentication:
     - All LICK variants (STANDARD, ENHANCED, SOVEREIGN, UNIVERSAL, GENESIS, etc.)
     - All UV variants (STANDARD, ENHANCED, SOVEREIGN, UNIVERSAL, GENESIS, PRIMEVAL)
@@ -324,12 +387,18 @@ async def force_mt910_confirmation(
     - GENESIS authentication
     - PRIMEVAL GRANDMASTER authorization
     """
-    
+
     lick_verified = verify_lick_variants(request.authentication)
     uv_verified = verify_uv_variants(request.authentication)
     omnivision_verified = verify_omnivision(request.authentication)
     genesis_verified = verify_genesis(request.authentication)
-    
+
+    # FAIL-CLOSED: enforce the authentication this endpoint documents as required
+    # (previously these flags were computed then ignored - a fail-open bypass).
+    _enforce_settlement_auth(
+        request.authentication, x_primeval_grandmaster, context="MT910 force"
+    )
+
     logger.info(
         f"MT910 Force Request: {request.execution_id} | "
         f"LICK variants: {len(lick_verified)} | "
@@ -337,12 +406,14 @@ async def force_mt910_confirmation(
         f"OMNIVISION: {omnivision_verified} | "
         f"GENESIS: {genesis_verified}"
     )
-    
-    mt910_id = request.mt910.get("message_id", f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}")
-    
+
+    mt910_id = request.mt910.get(
+        "message_id", f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
+
     anchor_data = f"{request.execution_id}:{request.transaction.get('kore_id')}:{request.transaction.get('uetr')}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-    
+
     ops_confirmation = {
         "confirmation_id": f"OPS-CONF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
         "accountable_owner": request.ops_directive.get("accountable_owner", {}),
@@ -357,10 +428,14 @@ async def force_mt910_confirmation(
             "uv_variants_verified": len(uv_verified),
             "omnivision": "ACTIVE" if omnivision_verified else "NOT_VERIFIED",
             "genesis": "AUTHORIZED" if genesis_verified else "NOT_VERIFIED",
-            "primeval_grandmaster": "AUTHORIZED" if x_primeval_grandmaster == "AUTHORIZED" else "NOT_PROVIDED"
-        }
+            "primeval_grandmaster": (
+                "AUTHORIZED"
+                if x_primeval_grandmaster == "AUTHORIZED"
+                else "NOT_PROVIDED"
+            ),
+        },
     }
-    
+
     logger.info(
         f"MT910 Force Executed: {mt910_id} | "
         f"KoreID: {request.transaction.get('kore_id')} | "
@@ -369,7 +444,7 @@ async def force_mt910_confirmation(
         f"Account: {request.transaction.get('beneficiary_account')} | "
         f"Anchor: {blockchain_anchor[:16]}..."
     )
-    
+
     return MT910ForceResponse(
         status="success",
         execution_id=request.execution_id,
@@ -379,7 +454,7 @@ async def force_mt910_confirmation(
         visibility_status="SPENDABLE",
         blockchain_anchor=blockchain_anchor,
         ops_confirmation=ops_confirmation,
-        message=f"MT910 Confirmation of Credit forced to beneficiary ledger. Posting confirmed."
+        message=f"MT910 Confirmation of Credit forced to beneficiary ledger. Posting confirmed.",
     )
 
 
@@ -395,7 +470,7 @@ async def force_credit_settlement(
 ):
     """
     Force Credit Settlement to Beneficiary Ledger
-    
+
     This endpoint:
     1. Validates authentication pack
     2. Forces credit to beneficiary account
@@ -404,15 +479,21 @@ async def force_credit_settlement(
     5. Lifts visibility blankets
     6. Anchors to blockchain
     """
-    
+
     lick_verified = verify_lick_variants(request.authentication)
     uv_verified = verify_uv_variants(request.authentication)
-    
+
+    # FAIL-CLOSED: enforce the authentication pack before forcing any credit
+    # (previously computed then ignored - a fail-open bypass).
+    _enforce_settlement_auth(
+        request.authentication, x_primeval_grandmaster, context="Force credit"
+    )
+
     credit_reference = f"CR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    
+
     anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-    
+
     logger.info(
         f"Force Credit Executed: {credit_reference} | "
         f"KoreID: {request.kore_id} | "
@@ -423,7 +504,7 @@ async def force_credit_settlement(
         f"Force Posting: {request.force_posting} | "
         f"Bypass Suspense: {request.bypass_suspense}"
     )
-    
+
     return ForceCreditResponse(
         status="success",
         execution_id=request.execution_id,
@@ -432,7 +513,7 @@ async def force_credit_settlement(
         ledger_status="CREDITED",
         visibility_status="SPENDABLE",
         blockchain_anchor=blockchain_anchor,
-        message=f"Credit forced to beneficiary ledger {request.beneficiary_account}. Visibility lifted. Funds spendable."
+        message=f"Credit forced to beneficiary ledger {request.beneficiary_account}. Visibility lifted. Funds spendable.",
     )
 
 
@@ -445,29 +526,45 @@ async def release_escrow(
 ):
     """
     Release funds from escrow to beneficiary
-    
+
     This endpoint:
     1. Validates escrow release authorization
     2. Releases funds from escrow smart contract
     3. Credits beneficiary account
     4. Anchors release to blockchain
     """
-    
+
     execution_id = request.get("execution_id", f"ESC-REL-{uuid4().hex[:8].upper()}")
     transaction = request.get("transaction", {})
-    
+
+    # FAIL-CLOSED: escrow release requires the declared LICK + UV authorization
+    # headers (previously this endpoint released escrow with NO auth check). If
+    # an authentication pack is supplied it must additionally verify.
+    if not (x_lick_auth and x_uv_auth):
+        raise HTTPException(
+            status_code=403,
+            detail="Escrow release denied: X-LICK-Auth and X-UV-Auth required (fail-closed)",
+        )
+    _esc_auth = request.get("authentication")
+    if isinstance(_esc_auth, dict) and _esc_auth:
+        if not (verify_omnivision(_esc_auth) and verify_genesis(_esc_auth)):
+            raise HTTPException(
+                status_code=403,
+                detail="Escrow release denied: OMNIVISION/GENESIS not authorized (fail-closed)",
+            )
+
     release_id = f"ESC-REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    
+
     anchor_data = f"{execution_id}:{transaction.get('kore_id', 'UNKNOWN')}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-    
+
     logger.info(
         f"Escrow Release Executed: {release_id} | "
         f"Execution ID: {execution_id} | "
         f"KoreID: {transaction.get('kore_id')} | "
         f"Amount: {transaction.get('currency')} {transaction.get('amount')}"
     )
-    
+
     return {
         "status": "success",
         "execution_id": execution_id,
@@ -476,5 +573,5 @@ async def release_escrow(
         "beneficiary_status": "CREDITED",
         "visibility_status": "SPENDABLE",
         "blockchain_anchor": blockchain_anchor,
-        "message": "Escrow funds released to beneficiary. Settlement complete."
+        "message": "Escrow funds released to beneficiary. Settlement complete.",
     }
