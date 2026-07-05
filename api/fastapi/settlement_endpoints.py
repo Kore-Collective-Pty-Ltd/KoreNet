@@ -19,6 +19,80 @@ router = APIRouter(prefix="/api/v1", tags=["Settlement"])
 
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
+# Real KoreChain anchoring service. There is NO local-hash fallback: a settlement
+# is anchored only by the configured KoreChain anchor service, and finality is
+# refused (fail-closed) when that service is absent or does not confirm.
+KORECHAIN_ANCHOR_URL = os.getenv("KORECHAIN_ANCHOR_URL", "").strip()
+KORECHAIN_ANCHOR_TIMEOUT_S = float(os.getenv("KORECHAIN_ANCHOR_TIMEOUT_S", "10"))
+
+
+def _require_lick(body: str, ts: Optional[str], sig: Optional[str]) -> None:
+    """Fail-closed LICK gate. No headers / no key / bad signature => reject.
+
+    There is no bypass: a settlement request that cannot be LICK-verified is
+    rejected, never silently accepted.
+    """
+    if not LICK_HMAC_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="LICK signing is not configured (KORE_LICK_HMAC_KEY); "
+            "refusing settlement (fail-closed)",
+        )
+    if not ts or not sig:
+        raise HTTPException(
+            status_code=401,
+            detail="Missing LICK signature headers (X-LICK-Timestamp / X-LICK-Signature)",
+        )
+    if not verify_lick_signature(body, ts, sig):
+        raise HTTPException(status_code=401, detail="Invalid LICK signature")
+
+
+async def _anchor_to_korechain(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Anchor a settlement to KoreChain via the configured anchor service.
+
+    FAIL-CLOSED: raises HTTPException when KORECHAIN_ANCHOR_URL is not
+    configured, the service is unreachable/errors, or it does not confirm the
+    anchor. A local hash is NEVER presented as a blockchain anchor, and finality
+    is never fabricated.
+    """
+    if not KORECHAIN_ANCHOR_URL:
+        raise HTTPException(
+            status_code=503,
+            detail="KoreChain anchoring is not configured (KORECHAIN_ANCHOR_URL); "
+            "refusing to fabricate a blockchain anchor (fail-closed)",
+        )
+    import aiohttp
+
+    try:
+        timeout = aiohttp.ClientTimeout(total=KORECHAIN_ANCHOR_TIMEOUT_S)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(KORECHAIN_ANCHOR_URL, json=payload) as resp:
+                status = resp.status
+                data = await resp.json(content_type=None)
+    except HTTPException:
+        raise
+    except Exception as exc:  # network / timeout / decode
+        raise HTTPException(
+            status_code=502,
+            detail=f"KoreChain anchor service unreachable: {exc}",
+        ) from exc
+    if status not in (200, 201):
+        raise HTTPException(
+            status_code=502,
+            detail=f"KoreChain anchor rejected settlement (HTTP {status})",
+        )
+    data = data or {}
+    anchor_hash = (
+        data.get("anchorHash") or data.get("anchor_hash") or data.get("txHash")
+    )
+    confirmed = bool(data.get("confirmed") or data.get("anchored"))
+    if not anchor_hash or not confirmed:
+        raise HTTPException(
+            status_code=502,
+            detail="KoreChain did not confirm the settlement anchor (fail-closed)",
+        )
+    return {"anchor_hash": str(anchor_hash), "confirmed": True, "raw": data}
+
 
 class EscrowSettlementRequest(BaseModel):
     operation: str = Field(..., description="Operation type")
@@ -101,20 +175,32 @@ async def execute_escrow_settlement(
     1. Creates escrow smart contract for the payment
     2. Locks funds in escrow until settlement conditions are met
     3. Executes T+0 settlement (same-day settlement)
-    4. Anchors settlement to blockchain for immutability
+    4. Anchors settlement to KoreChain (real anchor service; fail-closed)
     5. Returns escrow ID and settlement status
     """
 
-    if x_lick_ts and x_lick_sig:
-        body = request.json()
-        if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
-            raise HTTPException(status_code=401, detail="Invalid LICK signature")
+    # Fail-closed LICK gate (no bypass when headers are absent).
+    _require_lick(request.json(), x_lick_ts, x_lick_sig)
 
     escrow_id = f"ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
 
-    anchor_data = f"{request.kore_id}:{request.amount}:{request.currency}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Anchor to the real KoreChain anchor service. No local-hash fabrication:
+    # if the anchor is not confirmed, this raises (fail-closed) and no SETTLED
+    # status is ever returned.
+    anchor = await _anchor_to_korechain(
+        {
+            "escrowId": escrow_id,
+            "koreId": request.kore_id,
+            "paymentReference": request.payment_reference,
+            "amount": request.amount,
+            "currency": request.currency,
+            "settlementType": request.settlement_type,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    blockchain_anchor = anchor["anchor_hash"]
 
+    # Finality is only reached because the KoreChain anchor was CONFIRMED above.
     settlement_status = "SETTLED"
     settlement_time = datetime.now(timezone.utc).isoformat() + "Z"
 
