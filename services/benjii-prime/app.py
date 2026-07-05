@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import threading
 from datetime import datetime, timezone
@@ -602,6 +603,181 @@ def aggregate(req: AggregateReq) -> Dict[str, Any]:
     result["anchor"] = _anchor(
         agg.kore_id,
         {"kind": "decision", "choice": agg.choice, "weight": str(agg.weight)},
+    )
+    return result
+
+
+# ------------------------------------------------ autonomous orchestration (SHADOW)
+# Benjii Prime's maximal autonomous-orchestration authority, expressed within
+# MACHINE LAW. This endpoint plans/decomposes an objective across ANY KoreNet
+# domain and returns an executable plan. It is SHADOW-only: read/shadow steps are
+# marked auto-executable; every irreversible/financial (commit) or arming step is
+# emitted as a GATED PROPOSAL (runbookId + exact confirmation phrase + PNR
+# preflight) and is NEVER executed here. No self-issued confirmation; arm != launch.
+_READ_VERBS = {
+    "read",
+    "get",
+    "list",
+    "query",
+    "fetch",
+    "show",
+    "score",
+    "simulate",
+    "rehearse",
+    "plan",
+    "diagnose",
+    "check",
+    "monitor",
+    "view",
+    "inspect",
+    "observe",
+    "aggregate",
+    "translate",
+    "shadow",
+}
+_COMMIT_WORDS = {
+    "execute",
+    "pay",
+    "payout",
+    "settle",
+    "transfer",
+    "approve",
+    "release",
+    "reverse",
+    "refund",
+    "mint",
+    "burn",
+    "withdraw",
+    "delete",
+    "drop",
+    "post",
+    "disburse",
+    "remit",
+    "debit",
+    "credit",
+    "commit",
+}
+_ARM_WORDS = {"arm", "golive", "launch", "livefire"}
+_ARM_PHRASES = ("go-live", "go live", "live-fire", "live fire")
+
+
+def _classify_step(action: str, declared_kind: Optional[str]) -> str:
+    """Classify a step: read|shadow (autonomous) vs commit|arm (gated).
+
+    Whole-word tokenization so domain nouns never trip a verb keyword
+    (e.g. "settlement" must NOT match the commit verb "settle"). Precedence is
+    arm > commit > read > shadow so the highest-stakes classification wins.
+    """
+    if declared_kind:
+        k = declared_kind.strip().lower()
+        if k in {"read", "shadow", "commit", "arm"}:
+            return k
+    a = action.lower()
+    toks = set(re.findall(r"[a-z]+", a))
+    if (toks & _ARM_WORDS) or any(p in a for p in _ARM_PHRASES):
+        return "arm"
+    if toks & _COMMIT_WORDS:
+        return "commit"
+    if toks & _READ_VERBS:
+        return "read"
+    return "shadow"
+
+
+class OrchestrateStepIn(BaseModel):
+    action: str
+    domain: Optional[str] = None
+    agent: Optional[str] = None
+    kind: Optional[str] = None  # read|shadow|commit|arm (auto-inferred if omitted)
+    params: Dict[str, Any] = Field(default_factory=dict)
+
+
+class OrchestrateReq(BaseModel):
+    objective: str
+    correlation_id: Optional[str] = None
+    steps: List[OrchestrateStepIn] = Field(default_factory=list)
+
+
+@app.post("/api/v1/prime/orchestrate")
+def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
+    """Autonomously plan/orchestrate an objective across KoreNet - SHADOW only.
+
+    Read/shadow steps are auto-executable by Benjii Prime; every commit or arm
+    step is returned as a GATED PROPOSAL requiring a human operator's exact
+    confirmation phrase and a passing PNR preflight. This endpoint NEVER commits
+    or arms and never self-issues a confirmation (MACHINE LAW). arm != launch.
+    """
+    correlation_id = req.correlation_id or datetime.now(timezone.utc).strftime(
+        "COR-%Y%m%dT%H%M%S%fZ"
+    )
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    plan: List[Dict[str, Any]] = []
+    gated = 0
+    for i, s in enumerate(req.steps):
+        kind = _classify_step(s.action, s.kind)
+        step: Dict[str, Any] = {
+            "index": i,
+            "action": s.action,
+            "domain": s.domain,
+            "agent": s.agent,
+            "kind": kind,
+            "params": s.params,
+        }
+        if kind in {"commit", "arm"}:
+            gated += 1
+            rb_kind = "ARM" if kind == "arm" else "COMMIT"
+            runbook_id = f"RB-BENJII-ORCH-{rb_kind}-{stamp}-{i:02d}"
+            step["status"] = "PROPOSED_AWAITING_CONFIRMATION"
+            step["autoExecutable"] = False
+            step["runbookId"] = runbook_id
+            step["requiredConfirmationPhrase"] = (
+                f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
+            )
+            step["pnrPreflightRequired"] = True
+            if kind == "arm":
+                step["armingRequires"] = [
+                    "attested-signed-shadow-mode-rehearsal",
+                    "quorum-approval",
+                    "sovereign-signer",
+                    "KORS.GoLive",
+                ]
+                step["note"] = "arm != launch; unattested live-fire is auto-rejected"
+        else:
+            step["status"] = "AUTO_EXECUTABLE_SHADOW"
+            step["autoExecutable"] = True
+        plan.append(step)
+
+    plan_id = f"BENJII-PLAN-{stamp}"
+    result = {
+        "objective": req.objective,
+        "correlationId": correlation_id,
+        "mode": "SHADOW",
+        "planId": plan_id,
+        "stepCount": len(plan),
+        "gatedStepCount": gated,
+        "requiresHumanConfirmation": gated > 0,
+        "plan": plan,
+        "authority_kore_id": PRIME.authority_kore_id,
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    _event_sink(
+        {
+            "eventType": "benjii.orchestration.planned",
+            "correlationId": correlation_id,
+            "objective": req.objective,
+            "stepCount": len(plan),
+            "gatedStepCount": gated,
+            "mode": "SHADOW",
+        }
+    )
+    result["anchor"] = _anchor(
+        PRIME.authority_kore_id,
+        {
+            "kind": "orchestration_plan",
+            "planId": plan_id,
+            "objective": req.objective,
+            "steps": len(plan),
+            "gated": gated,
+        },
     )
     return result
 
