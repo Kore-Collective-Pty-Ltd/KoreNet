@@ -346,8 +346,9 @@ the engineering support agents in the same manifest's `supportTier`:
 - **BuilderAgent** → builds images/artifacts (ACR), runs tests + lint, emits candidate
   tags (shadow — never deploys).
 - **DeployerAgent** → applies manifests + drives rollouts/rollbacks via **gated**
-  runbooks only (`RB-DEPLOY-ROLLOUT` / `RB-DEPLOY-ROLLBACK`; confirmation phrase + PNR
-  preflight).
+  runbooks only (planned `RB-DEPLOY-ROLLOUT` / `RB-DEPLOY-ROLLBACK` — **not yet
+  registered** in the runbook-executor; they must be registered before any live use,
+  and even then run under confirmation phrase + PNR preflight).
 - **WorkerSwarm** → a horizontally-scaled pool of identical shadow-mode workers running
   decomposed build/dev/diagnostic tasks, each carrying a compulsory KoreID.
 
