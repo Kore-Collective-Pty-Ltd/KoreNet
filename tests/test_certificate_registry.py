@@ -289,3 +289,28 @@ def test_load_bad_path_fails_closed():
 def test_report_to_dict_is_json_serializable():
     report = validate_registry(REGISTRY_PATH, publish_fn=_Capture(), now=NOW)
     json.dumps(report.to_dict())  # must not raise
+
+
+def test_packaged_registry_matches_source_no_drift():
+    """The in-image packaged copy must stay identical to the config source."""
+    packaged = os.path.join(
+        REPO_ROOT,
+        "korenet_infrastructure",
+        "config",
+        "certificates",
+        "certificate-registry.json",
+    )
+    assert os.path.exists(packaged), "packaged registry must ship inside the image"
+    with open(REGISTRY_PATH, encoding="utf-8") as fh:
+        source = json.load(fh)
+    with open(packaged, encoding="utf-8") as fh:
+        bundled = json.load(fh)
+    assert source == bundled, "packaged registry has drifted from config/ source"
+
+
+def test_default_path_resolves_to_an_existing_registry():
+    from korenet_infrastructure.services.certificate_registry import (
+        _resolve_registry_path,
+    )
+
+    assert os.path.exists(_resolve_registry_path())
