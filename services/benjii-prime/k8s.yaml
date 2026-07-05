@@ -2,6 +2,25 @@
 # Internal ClusterIP service (no public ingress): other in-cluster Benjii
 # instances and services call it to mint/verify KoreIDs, register + check
 # alignment, gate ML deployments, and aggregate decisions.
+#
+# DURABLE: KoreChain (KORECHAIN_PATH) and VectorMesh (VECTORMESH_PATH) sovereign
+# memory persist on an Azure Files (RWX) PVC mounted at /data, so the hash-chained
+# ledger and sovereign memory survive pod restarts/reschedules (persistence
+# between instances). RWX is reschedulable with no Multi-Attach lock.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: benjii-prime-korechain
+  namespace: default
+  labels:
+    app: benjii-prime
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -46,6 +65,13 @@ spec:
               value: "gpt-4o"
             - name: BENJII_MEMORY_DIGEST
               value: "genesis"
+            - name: KORECHAIN_PATH
+              value: "/data/korechain.jsonl"
+            - name: VECTORMESH_PATH
+              value: "/data/vectormesh.snapshot.json"
+          volumeMounts:
+            - name: korechain-data
+              mountPath: /data
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -70,6 +96,10 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: korechain-data
+          persistentVolumeClaim:
+            claimName: benjii-prime-korechain
 ---
 apiVersion: v1
 kind: Service
