@@ -282,11 +282,17 @@ class CryptoExchangeManager:
                                 rates[pair] = {
                                     "bid": float(data.get("bidPrice", 0)),
                                     "ask": float(data.get("askPrice", 0)),
-                                    "last": (float(data.get("bidPrice", 0)) + float(data.get("askPrice", 0))) / 2,
+                                    "last": (
+                                        float(data.get("bidPrice", 0))
+                                        + float(data.get("askPrice", 0))
+                                    )
+                                    / 2,
                                     "timestamp": datetime.now(timezone.utc).isoformat(),
                                 }
                     except Exception as e:
-                        self.logger.warning(f"Failed to get Binance rate for {pair}: {e}")
+                        self.logger.warning(
+                            f"Failed to get Binance rate for {pair}: {e}"
+                        )
 
             elif exchange_id == "okx":
                 for pair in pairs:
@@ -325,7 +331,9 @@ class CryptoExchangeManager:
                                     "timestamp": datetime.now(timezone.utc).isoformat(),
                                 }
                     except Exception as e:
-                        self.logger.warning(f"Failed to get Coinbase rate for {pair}: {e}")
+                        self.logger.warning(
+                            f"Failed to get Coinbase rate for {pair}: {e}"
+                        )
 
             elif exchange_id == "kraken":
                 for pair in pairs:
@@ -343,21 +351,32 @@ class CryptoExchangeManager:
                                         "bid": float(ticker_data.get("b", [0])[0]),
                                         "ask": float(ticker_data.get("a", [0])[0]),
                                         "last": float(ticker_data.get("c", [0])[0]),
-                                        "volume": float(ticker_data.get("v", [0, 0])[1]),
-                                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                                        "volume": float(
+                                            ticker_data.get("v", [0, 0])[1]
+                                        ),
+                                        "timestamp": datetime.now(
+                                            timezone.utc
+                                        ).isoformat(),
                                     }
                     except Exception as e:
-                        self.logger.warning(f"Failed to get Kraken rate for {pair}: {e}")
+                        self.logger.warning(
+                            f"Failed to get Kraken rate for {pair}: {e}"
+                        )
 
             else:
-                for pair in pairs:
-                    rates[pair] = {
-                        "bid": 0,
-                        "ask": 0,
-                        "last": 0,
-                        "error": f"Exchange {exchange_id} rate fetching not implemented",
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
-                    }
+                # Fail-closed: no rate branch exists for this exchange. Never
+                # fabricate zero bid/ask/last values — a fabricated 0 price would
+                # be indistinguishable from a real quote to downstream callers
+                # (KoreNet money doctrine: fail explicitly, never fabricate value).
+                self.logger.error(
+                    f"No rate integration for exchange '{exchange_id}' — refusing to fabricate a price"
+                )
+                return {
+                    "success": False,
+                    "exchange": exchange_id,
+                    "error": f"Exchange rate fetching is not integrated for '{exchange_id}'",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
 
             return {
                 "success": True,
