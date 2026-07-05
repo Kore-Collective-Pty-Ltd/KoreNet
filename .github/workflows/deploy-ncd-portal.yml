@@ -53,6 +53,19 @@ jobs:
             --resource-group "${{ vars.AKS_RESOURCE_GROUP }}" \
             --name "${{ vars.AKS_CLUSTER_NAME }}" \
             --overwrite-existing
+          # Re-assert the workload-identity client-id on the ServiceAccount every deploy.
+          # services/ncd-portal/k8s.yaml carries the shell placeholder
+          # ${WORKLOAD_IDENTITY_CLIENT_ID}; a raw apply (without envsubst) leaves the
+          # literal string and pods fail Azure AD token acquisition with AADSTS700016.
+          # Idempotent + guarded: skips (does NOT blank the annotation) when the var is
+          # unset, so it can never break an existing SA.
+          WI="${{ vars.WORKLOAD_IDENTITY_CLIENT_ID }}"
+          if [ -n "$WI" ]; then
+            kubectl annotate sa ncd-portal-sa -n default \
+              "azure.workload.identity/client-id=$WI" --overwrite
+          else
+            echo "::warning::WORKLOAD_IDENTITY_CLIENT_ID repo var not set; leaving ncd-portal-sa annotation unchanged"
+          fi
           kubectl set image statefulset/ncd-portal \
             ncd-portal="${{ vars.ACR_LOGIN_SERVER }}/${{ env.IMAGE }}:${{ github.sha }}" \
             -n default
