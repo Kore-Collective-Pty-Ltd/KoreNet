@@ -146,7 +146,7 @@ STANDARD_BANK_CONFIG = SABankConfig(
 
 DISCOVERY_BANK_CONFIG = SABankConfig(
     bank_name="Discovery Bank Limited",
-    bic="LOYDZA2X",
+    bic="DISCZAJJ",
     universal_branch_code="679000",
     supported_rails=["EFT", "PayShap", "RTGS"],
     account_formats={"length": "10", "prefix": ""},
@@ -156,7 +156,7 @@ DISCOVERY_BANK_CONFIG = SABankConfig(
 
 TYMEBANK_CONFIG = SABankConfig(
     bank_name="TymeBank Limited",
-    bic="CBZAZAJJ",
+    bic="TYMEZAJJ",
     universal_branch_code="678910",
     supported_rails=["EFT", "PayShap"],
     account_formats={"length": "10", "prefix": ""},
@@ -166,7 +166,7 @@ TYMEBANK_CONFIG = SABankConfig(
 
 AFRICAN_BANK_CONFIG = SABankConfig(
     bank_name="African Bank Limited",
-    bic="AFRCZAJJ",
+    bic="AFBOZAJJ",
     universal_branch_code="430000",
     supported_rails=["EFT", "PayShap"],
     account_formats={"length": "13", "prefix": ""},
