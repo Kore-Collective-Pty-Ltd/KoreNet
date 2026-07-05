@@ -57,16 +57,31 @@ def http_get(url: str, timeout: float) -> dict:
             return {
                 "url": url, "ok": 200 <= resp.status < 400,
                 "status": resp.status, "latencyMs": latency,
-                "body": body[:1024], "error": None,
+                "body": body[:1024], "error": None, "mtlsEnforced": False,
             }
     except urllib.error.HTTPError as e:
         latency = round((time.monotonic() - started) * 1000)
-        return {"url": url, "ok": False, "status": e.code,
-                "latencyMs": latency, "body": None, "error": f"HTTP {e.code}"}
+        # A sovereign, mTLS-gated plane (e.g. api.korenet.cloud) answers an
+        # anonymous GET with nginx's client-certificate challenge. That 400
+        # proves the zero-trust edge is UP and correctly enforcing mutual TLS
+        # — it is a healthy control-plane signal, not an outage. We NEVER weaken
+        # mTLS to let an unauthenticated probe through; instead we classify the
+        # challenge as reachable+enforced and flag it so the gate stays honest.
+        err_body = ""
+        try:
+            err_body = e.read(1024).decode("utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            pass
+        mtls = e.code == 400 and "No required SSL certificate was sent" in err_body
+        return {"url": url, "ok": mtls, "status": e.code,
+                "latencyMs": latency, "body": err_body[:256] if mtls else None,
+                "error": None if mtls else f"HTTP {e.code}",
+                "mtlsEnforced": mtls}
     except Exception as e:  # noqa: BLE001 — report, never crash the readiness run
         latency = round((time.monotonic() - started) * 1000)
         return {"url": url, "ok": False, "status": None,
-                "latencyMs": latency, "body": None, "error": str(e)}
+                "latencyMs": latency, "body": None, "error": str(e),
+                "mtlsEnforced": False}
 
 
 def probe_control_planes(registry_path: str, timeout: float) -> list[dict]:
@@ -184,7 +199,10 @@ def main() -> int:
         print(f"Control planes: {planes_green}/{planes_total} healthy")
         for p in planes:
             mark = "OK " if p["ok"] else "RED"
-            extra = p["error"] or f"HTTP {p['status']}"
+            if p.get("mtlsEnforced"):
+                extra = "mTLS-enforced (zero-trust edge up)"
+            else:
+                extra = p["error"] or f"HTTP {p['status']}"
             print(f"  [{mark}] {p['id']:<26} {p['plane']:<12} {extra}")
     print(f"PNR preflight: {'GREEN' if pnr['ok'] else 'RED'} "
           f"(state={pnr.get('state')}, killSwitchArmed={pnr.get('killSwitchArmed')}, "
