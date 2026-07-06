@@ -2142,12 +2142,13 @@ async def escrow_create(
         "amount": amount,
         "currency": currency,
         "escrowType": request.get("escrowType", "VISA_DIRECT_HOLD"),
-        "escrowStatus": "ACTIVE",
+        "escrowStatus": "PENDING",
         "autoRelease": request.get("autoRelease", True),
         "releaseCondition": request.get("releaseCondition", "VISA_DIRECT_CONFIRMATION"),
         "authentication": auth_result,
-        "blockchainNetwork": "Ethereum Mainnet",
-        "confirmations": 24,
+        # Fail-closed: no real chain tx here - do not fabricate a network/confirmations.
+        "blockchainNetwork": "UNKNOWN",
+        "confirmations": 0,
         "timestamp": _ts(),
     }
 

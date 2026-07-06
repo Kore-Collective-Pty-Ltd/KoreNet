@@ -50,7 +50,9 @@ AML_THRESHOLDS = {
 }
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [omega_governance_layer_1]: event_bus_singleton import failed -- "
@@ -128,7 +130,9 @@ class OmegaGovernanceLayer1:
 
     def _kill_check(self) -> None:
         if self._env.get("OMEGA_1_KILL_SWITCH", "") == KILL_SWITCH_CODE:
-            raise SovereignEvidenceError(f"{KILL_SWITCH_CODE} — Omega Governance Layer 1 halted")
+            raise SovereignEvidenceError(
+                f"{KILL_SWITCH_CODE} — Omega Governance Layer 1 halted"
+            )
 
     def activate(self) -> GovernanceLayerActivation:
         """Activate Omega Governance Layer 1."""
@@ -145,20 +149,29 @@ class OmegaGovernanceLayer1:
         )
         sealed = self._seal(
             f"ogl1_activation_{activation_id}",
-            {"activation_id": activation_id, "layer": LAYER, "layer_name": LAYER_NAME, "checks": checks, "version": VERSION},
+            {
+                "activation_id": activation_id,
+                "layer": LAYER,
+                "layer_name": LAYER_NAME,
+                "checks": checks,
+                "version": VERSION,
+            },
         )
         activation.canonical_sha256 = sealed.get("canonical_sha256", "")
         activation.lick_signature_hex = sealed.get("lick_signature_hex", "")
         activation.evidence_path = sealed.get("evidence_path", "")
 
-        _eb_publish("omega-governance-events", {
-            "event": "layer1_activated",
-            "activation_id": activation_id,
-            "layer": LAYER,
-            "layer_name": LAYER_NAME,
-            "version": VERSION,
-            "ts": utcnow(),
-        })
+        _eb_publish(
+            "omega-governance-events",
+            {
+                "event": "layer1_activated",
+                "activation_id": activation_id,
+                "layer": LAYER,
+                "layer_name": LAYER_NAME,
+                "version": VERSION,
+                "ts": utcnow(),
+            },
+        )
         logger.info("OmegaGovernanceLayer1: activated — %d checks enabled", len(checks))
         return activation
 
@@ -175,12 +188,21 @@ class OmegaGovernanceLayer1:
 
         threshold = AML_THRESHOLDS.get(currency, 2_999.99)
         aml_passed = amount <= threshold * 10
-        kyc_passed = True
-        fica_passed = True
-        sanctions_clear = True
-        pep_clear = True
+        # Fail-closed: this layer has no wired KYC/FICA/sanctions/PEP screening
+        # engine (the real screen is ComplianceRulesEngine, which needs the
+        # sender name/BIC this method is not given). Never fabricate clearance -
+        # default to NOT cleared so governance_status stays BLOCKED until a real
+        # screen runs.
+        kyc_passed = False
+        fica_passed = False
+        sanctions_clear = False
+        pep_clear = False
 
-        governance_status = "APPROVED" if all([aml_passed, kyc_passed, fica_passed, sanctions_clear, pep_clear]) else "BLOCKED"
+        governance_status = (
+            "APPROVED"
+            if all([aml_passed, kyc_passed, fica_passed, sanctions_clear, pep_clear])
+            else "BLOCKED"
+        )
 
         result = AMLScreeningResult(
             screening_id=screening_id,
@@ -208,19 +230,26 @@ class OmegaGovernanceLayer1:
         result.evidence_path = sealed.get("evidence_path", "")
         self._screening_records[screening_id] = result
 
-        _eb_publish("omega-governance-events", {
-            "event": "payment_screened",
-            "screening_id": screening_id,
-            "payment_id": payment_id,
-            "governance_status": governance_status,
-            "layer": LAYER,
-            "version": VERSION,
-            "ts": utcnow(),
-        })
-        logger.info("OmegaGovernanceLayer1: %s screened — %s", payment_id, governance_status)
+        _eb_publish(
+            "omega-governance-events",
+            {
+                "event": "payment_screened",
+                "screening_id": screening_id,
+                "payment_id": payment_id,
+                "governance_status": governance_status,
+                "layer": LAYER,
+                "version": VERSION,
+                "ts": utcnow(),
+            },
+        )
+        logger.info(
+            "OmegaGovernanceLayer1: %s screened — %s", payment_id, governance_status
+        )
         return result
 
-    def issue_fica_declaration(self, entity_id: str, declaration_type: str = "CDD") -> FICADeclaration:
+    def issue_fica_declaration(
+        self, entity_id: str, declaration_type: str = "CDD"
+    ) -> FICADeclaration:
         """Issue a FICA customer due diligence declaration."""
         self._kill_check()
         declaration_id = f"FICA-{uuid.uuid4().hex.upper()[:12]}"
@@ -233,27 +262,43 @@ class OmegaGovernanceLayer1:
         )
         sealed = self._seal(
             f"fica_declaration_{declaration_id}",
-            {"declaration_id": declaration_id, "entity_id": entity_id, "declaration_type": declaration_type, "version": VERSION},
+            {
+                "declaration_id": declaration_id,
+                "entity_id": entity_id,
+                "declaration_type": declaration_type,
+                "version": VERSION,
+            },
         )
         declaration.canonical_sha256 = sealed.get("canonical_sha256", "")
         declaration.lick_signature_hex = sealed.get("lick_signature_hex", "")
         declaration.evidence_path = sealed.get("evidence_path", "")
 
-        _eb_publish("omega-governance-events", {
-            "event": "fica_declaration_issued",
-            "declaration_id": declaration_id,
-            "entity_id": entity_id,
-            "declaration_type": declaration_type,
-            "version": VERSION,
-            "ts": utcnow(),
-        })
+        _eb_publish(
+            "omega-governance-events",
+            {
+                "event": "fica_declaration_issued",
+                "declaration_id": declaration_id,
+                "entity_id": entity_id,
+                "declaration_type": declaration_type,
+                "version": VERSION,
+                "ts": utcnow(),
+            },
+        )
         return declaration
 
     def get_screening_summary(self) -> Dict[str, Any]:
         """Return screening summary statistics."""
         self._kill_check()
-        approved = sum(1 for r in self._screening_records.values() if r.governance_status == "APPROVED")
-        blocked = sum(1 for r in self._screening_records.values() if r.governance_status == "BLOCKED")
+        approved = sum(
+            1
+            for r in self._screening_records.values()
+            if r.governance_status == "APPROVED"
+        )
+        blocked = sum(
+            1
+            for r in self._screening_records.values()
+            if r.governance_status == "BLOCKED"
+        )
         return {
             "version": VERSION,
             "layer": LAYER,
