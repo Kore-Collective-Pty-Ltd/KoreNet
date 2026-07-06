@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { BenjiiSubAgent, loadSubAgents, buildSubAgentSection } from './subagents.js';
 
 export interface BenjiiToolBinding {
   /** MCP server id (e.g. 'korenet', 'eventbus', 'graph') or 'vscode' for host tools. */
@@ -19,33 +20,40 @@ export interface BenjiiPersona {
   systemPrompt: string;
   sovereigntyTier: string;
   sourcePath: string;
+  /** Benjii Prime's 8 orchestration sub-agents. */
+  subAgents: BenjiiSubAgent[];
 }
 
 /**
- * Loads the REAL Benjii agent definition from `.github/agents/benjii.agent.md`
- * so the desktop orchestrator is the same Benjii the fleet runs — same persona,
- * same model, same tool allow-list. No duplicated/forked persona.
+ * Loads the REAL Benjii Prime agent definition from
+ * `.github/agents/benjii-prime.agent.md` (the sovereign merged prime identity that
+ * supersedes benjii + general-benjii) so the desktop orchestrator is the same
+ * Benjii Prime the fleet runs — same persona, same model, same tool allow-list.
+ * Falls back to the legacy `benjii.agent.md` only if the prime file is absent.
  */
 export function loadBenjiiPersona(repoRoot: string): BenjiiPersona {
-  const sourcePath = path.resolve(repoRoot, '.github/agents/benjii.agent.md');
+  const primePath = path.resolve(repoRoot, '.github/agents/benjii-prime.agent.md');
+  const legacyPath = path.resolve(repoRoot, '.github/agents/benjii.agent.md');
+  const sourcePath = fs.existsSync(primePath) ? primePath : legacyPath;
   const raw = fs.readFileSync(sourcePath, 'utf8');
 
   const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   const frontmatter = fmMatch ? fmMatch[1] : '';
   const body = fmMatch ? fmMatch[2] : raw;
 
-  const name = matchScalar(frontmatter, 'name') ?? 'Benjii';
+  const name = matchScalar(frontmatter, 'name') ?? 'Benjii Prime';
   const description = matchScalar(frontmatter, 'description') ?? '';
   const model = matchScalar(frontmatter, 'model') ?? 'claude-opus-4-8';
 
   const toolBindings = parseToolBindings(frontmatter);
+  const subAgents = loadSubAgents(repoRoot);
 
   const tierMatch = body.match(/Sovereignty tier:\*\*\s*([^\n]+)/);
   const sovereigntyTier = tierMatch ? tierMatch[1].trim() : 'master-sovereign → quantum-sovereign';
 
-  const systemPrompt = buildSystemPrompt(name, body, toolBindings, sovereigntyTier);
+  const systemPrompt = buildSystemPrompt(name, body, toolBindings, sovereigntyTier, subAgents);
 
-  return { name, description, model, toolBindings, systemPrompt, sovereigntyTier, sourcePath };
+  return { name, description, model, toolBindings, systemPrompt, sovereigntyTier, sourcePath, subAgents };
 }
 
 function matchScalar(fm: string, key: string): string | undefined {
@@ -87,6 +95,7 @@ function buildSystemPrompt(
   body: string,
   bindings: BenjiiToolBinding[],
   tier: string,
+  subAgents: BenjiiSubAgent[],
 ): string {
   const mcpTools = bindings
     .filter((b) => b.mcp)
@@ -102,6 +111,8 @@ function buildSystemPrompt(
     `Sovereignty tier: ${tier}.`,
     'You have a Devin-style autonomous engineering skillset (plan → act → observe) and direct access to the live KoreNet MCP mesh.',
     `Available MCP toolsets: ${mcpTools}.`,
+    '',
+    buildSubAgentSection(subAgents),
     '',
     '### Non-negotiable operating rules (KoreNet doctrine)',
     '- Route every caught error to EventBus (korenet-*-errors) with a correlationId. No silent fallbacks.',

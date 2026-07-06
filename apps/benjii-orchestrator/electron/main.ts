@@ -80,6 +80,12 @@ async function bootstrap(): Promise<void> {
       sovereigntyTier: persona.sovereigntyTier,
       sourcePath: persona.sourcePath,
       toolCount: persona.toolBindings.length,
+      subAgents: persona.subAgents.map((a) => ({
+        name: a.name,
+        role: a.role,
+        toolsets: a.toolsets,
+        gatedCommit: a.gatedCommit,
+      })),
     },
     workspaces,
     servers: mcp.listServers().map((s) => ({

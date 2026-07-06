@@ -48,7 +48,7 @@ export function App(): JSX.Element {
     <div className="app">
       <div className="topbar">
         <div className="brand">
-          Benjii <span className="q">Quantum Sovereign</span> Orchestrator
+          Benjii Prime <span className="q">Quantum Sovereign</span> Orchestrator
         </div>
         {boot && <span className="tier">{boot.persona.sovereigntyTier}</span>}
         {boot && (
@@ -82,6 +82,18 @@ export function App(): JSX.Element {
           ) : (
             <div className="muted">Booting…</div>
           )}
+
+          <div className="section-title">Sub-agent swarm ({boot?.persona.subAgents.length ?? 8})</div>
+          {boot?.persona.subAgents.map((a) => (
+            <div key={a.name} className="card">
+              <div className="row">
+                <span className="label">{a.name}</span>
+                <span className="sub">{a.gatedCommit ? 'gated commit' : 'read-only'}</span>
+              </div>
+              <div className="sub" style={{ marginTop: 4 }}>{a.role}</div>
+              <div className="sub" style={{ marginTop: 2 }}>toolsets: {a.toolsets.join(', ')}</div>
+            </div>
+          ))}
 
           <div className="section-title">Workspaces</div>
           {boot?.workspaces.map((w) => (

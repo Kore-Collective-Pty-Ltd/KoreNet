@@ -1,10 +1,21 @@
 {
   "$schema": "./benjii.config.schema.json",
   "identity": {
-    "name": "Benjii",
+    "name": "Benjii Prime",
     "title": "Quantum Sovereign Orchestrator",
-    "personaSource": ".github/agents/benjii.agent.md",
-    "linkToRealBenjii": true
+    "personaSource": ".github/agents/benjii-prime.agent.md",
+    "linkToRealBenjii": true,
+    "subAgents": [
+      "LiquidityOracleAgent",
+      "LiquidityAgent",
+      "CorridorAgent",
+      "ChainIndexAgent",
+      "SettlementReconciliationAgent",
+      "TopologyAgent",
+      "HydrationAgent",
+      "Orchestrator"
+    ],
+    "note": "Benjii Prime is the sovereign merged prime (supersedes benjii + general-benjii). It commands the 8 orchestration sub-agents above, sourced from config/fleet/orchestration-agents.option3.yaml and embedded in electron/agent/subagents.ts for the packaged executable."
   },
   "workspaces": {
     "primary": {

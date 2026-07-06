@@ -24,6 +24,7 @@ export interface BootState {
     sovereigntyTier: string;
     sourcePath: string;
     toolCount: number;
+    subAgents: Array<{ name: string; role: string; toolsets: string[]; gatedCommit: boolean }>;
   };
   workspaces: BootWorkspace[];
   servers: BootServer[];
