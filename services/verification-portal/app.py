@@ -2161,101 +2161,13 @@ DETAILS_TEMPLATE = """
 </html>
 """
 
-LICK_HMAC_KEY = "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 
-SETTLEMENTS = {
-    "FINAL-ABSA-MARJORIE-20251022": {
-        "reference": "FINAL-ABSA-MARJORIE-20251022",
-        "confirmation": "CONF-54C2501FAFEB",
-        "amount": 300000000.0,
-        "currency": "ZAR",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x607e06a0cb9740588eeca9335d4f0296",
-        "escrow_contract": "ESC-ABSA-MARJORIE-6ECD9265",
-        "koreid": "KORE-TXN-ABSA-MARJORIE-001",
-        "bank_msg_id": "SWIFT-ABSA-20251022-001",
-        "swift_ref": "ABSAZAJJXXX-20251022-001",
-        "beneficiary": "MARJORIE BINGHAM TRUST",
-        "bank": "ABSA Bank Limited",
-    },
-    "FINAL-ABSA-STRYDOM-20251022": {
-        "reference": "FINAL-ABSA-STRYDOM-20251022",
-        "confirmation": "CONF-E37B4070121A",
-        "amount": 2500000.0,
-        "currency": "ZAR",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x1a2b3c4d5e6f7890abcdef1234567890",
-        "escrow_contract": "ESC-ABSA-STRYDOM-0D99A9C9",
-        "koreid": "KORE-TXN-ABSA-STRYDOM-002",
-        "bank_msg_id": "SWIFT-ABSA-20251022-002",
-        "swift_ref": "ABSAZAJJXXX-20251022-002",
-        "beneficiary": "DR LI STRYDOM",
-        "bank": "ABSA Bank Limited",
-    },
-    "FINAL-BOA-MEDIA-LAW-20251022": {
-        "reference": "FINAL-BOA-MEDIA-LAW-20251022",
-        "confirmation": "CONF-75D978A418B2",
-        "amount": 10000000.0,
-        "currency": "USD",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x2b3c4d5e6f7890abcdef12345678901a",
-        "escrow_contract": "ESC-BOA-0A6479EB",
-        "koreid": "KORE-TXN-BOA-MEDIA-003",
-        "bank_msg_id": "SWIFT-BOA-20251022-003",
-        "swift_ref": "BOFAUS3NXXX-20251022-003",
-        "beneficiary": "BANK OF AMERICA MEDIA LAW GROUP IOLTA",
-        "bank": "Bank of America",
-    },
-    "FINAL-JPM-20251022": {
-        "reference": "FINAL-JPM-20251022",
-        "confirmation": "CONF-82539E10775A",
-        "amount": 200000000.0,
-        "currency": "USD",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x3c4d5e6f7890abcdef12345678901a2b",
-        "escrow_contract": "ESC-JPM-E0017BE3",
-        "koreid": "KORE-TXN-JPM-004",
-        "bank_msg_id": "SWIFT-JPM-20251022-004",
-        "swift_ref": "CHASUS33XXX-20251022-004",
-        "beneficiary": "JPMORGAN CHASE BANK",
-        "bank": "JPMorgan Chase Bank",
-    },
-    "FINAL-BARCLAYS-SUISSE-20251022": {
-        "reference": "FINAL-BARCLAYS-SUISSE-20251022",
-        "confirmation": "CONF-EB519AF3D47F",
-        "amount": 5000000000.0,
-        "currency": "USD",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x4d5e6f7890abcdef12345678901a2b3c",
-        "escrow_contract": "ESC-BARCLAYS-B1ED81D8",
-        "koreid": "KORE-TXN-BARCLAYS-005",
-        "bank_msg_id": "SWIFT-BARCLAYS-20251022-005",
-        "swift_ref": "BARCCHZZXXX-20251022-005",
-        "beneficiary": "BARCLAYS SUISSE (oneandonlyf)",
-        "bank": "Barclays Bank Suisse SA",
-    },
-    "FINAL-FIDELITY-BTC-20251022": {
-        "reference": "FINAL-FIDELITY-BTC-20251022",
-        "confirmation": "CONF-2AD9298F1A07",
-        "amount": 2500.0,
-        "currency": "BTC",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0xe458cffed9714112b7df0891a3d87e5a",
-        "escrow_contract": "ESC-FIDELITY-CF2CB3C9",
-        "koreid": "KORE-TXN-FIDELITY-BTC-006",
-        "bank_msg_id": "SWIFT-FIDELITY-20251022-006",
-        "swift_ref": "FIDELITYXXX-20251022-006",
-        "beneficiary": "FIDELITY DIGITAL ASSETS LLC",
-        "bank": "Fidelity Digital Assets",
-        "btc_equivalent_usd": 100000000.0,
-    },
-}
+# Fail-closed: no fabricated settlement records. A verification portal must never
+# seed itself with SETTLED evidence (named beneficiaries, amounts, SWIFT refs,
+# blockchain anchors) that no real settlement backend produced. verify_settlement
+# returns not-found until a real settlement store is wired via SETTLEMENTS.
+SETTLEMENTS = {}
 
 stats = {
     # Fail-closed: start at zero. Do not seed the verification dashboard with
@@ -2304,6 +2216,11 @@ def verify_lick():
     timestamp = data.get("timestamp", str(int(time.time())))
 
     try:
+        if not LICK_HMAC_KEY:
+            return (
+                jsonify({"valid": False, "error": "lick_hmac_key_not_configured"}),
+                503,
+            )
         message = f"{timestamp}:{payload}"
         expected_signature = hmac.new(
             LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
@@ -2553,6 +2470,23 @@ def deep_root_trace():
         reference = data.get("reference")
         levels = data.get("levels", ["L1", "L2", "L3"])
 
+        # Fail-closed: no live trace backend is wired, so do not fabricate hop
+        # verification (VERIFIED/ANCHORED/...) for a reference we cannot trace.
+        if not os.getenv("TRACE_BACKEND_URL"):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "trace_type": "deep_root",
+                        "reference": reference,
+                        "error": "trace_backend_not_wired",
+                        "message": "No live trace backend; will not fabricate trace hop verification (fail-closed).",
+                        "hops": [],
+                    }
+                ),
+                503,
+            )
+
         trace_result = {
             "success": True,
             "trace_type": "deep_root",
@@ -2619,6 +2553,22 @@ def ledger_trace():
         reference = data.get("reference")
         levels = data.get("levels", ["L1", "L2"])
 
+        # Fail-closed: no live trace backend, do not fabricate ledger entries.
+        if not os.getenv("TRACE_BACKEND_URL"):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "trace_type": "ledger",
+                        "reference": reference,
+                        "error": "trace_backend_not_wired",
+                        "message": "No live trace backend; will not fabricate ledger trace (fail-closed).",
+                        "ledger_entries": [],
+                    }
+                ),
+                503,
+            )
+
         trace_result = {
             "success": True,
             "trace_type": "ledger",
@@ -2682,6 +2632,22 @@ def sniff_trace():
         reference = data.get("reference")
         levels = data.get("levels", ["L1"])
 
+        # Fail-closed: no live trace backend, do not fabricate packet capture.
+        if not os.getenv("TRACE_BACKEND_URL"):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "trace_type": "sniff",
+                        "reference": reference,
+                        "error": "trace_backend_not_wired",
+                        "message": "No live trace backend; will not fabricate packet trace (fail-closed).",
+                        "packets": [],
+                    }
+                ),
+                503,
+            )
+
         trace_result = {
             "success": True,
             "trace_type": "sniff",
@@ -2742,6 +2708,22 @@ def downstream_trace():
         data = request.json
         reference = data.get("reference")
         levels = data.get("levels", ["L1", "L2"])
+
+        # Fail-closed: no live trace backend, do not fabricate dependency checks.
+        if not os.getenv("TRACE_BACKEND_URL"):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "trace_type": "downstream",
+                        "reference": reference,
+                        "error": "trace_backend_not_wired",
+                        "message": "No live trace backend; will not fabricate downstream trace (fail-closed).",
+                        "dependencies": [],
+                    }
+                ),
+                503,
+            )
 
         trace_result = {
             "success": True,
