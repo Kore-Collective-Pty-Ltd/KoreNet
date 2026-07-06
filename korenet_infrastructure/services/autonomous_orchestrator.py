@@ -429,7 +429,11 @@ class AutonomousOrchestrator:
     def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Execute a production POST request with idempotency."""
         url = f"{API_BASE_URL}/{path}"
-        jwt_token = os.getenv("KORENET_BEARER_TOKEN", "") or os.getenv("SUPERADMIN_JWT_TOKEN", "") or os.getenv("KORENET_JWT_SECRET", "")
+        jwt_token = (
+            os.getenv("KORENET_BEARER_TOKEN", "")
+            or os.getenv("SUPERADMIN_JWT_TOKEN", "")
+            or os.getenv("KORENET_JWT_SECRET", "")
+        )
         headers = {
             "Content-Type": "application/json",
             "X-Idempotency-Key": str(uuid.uuid4()),
@@ -438,20 +442,33 @@ class AutonomousOrchestrator:
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
         try:
-            resp = requests.post(url, json=payload, headers=headers, timeout=15, verify=False)
+            resp = requests.post(
+                url, json=payload, headers=headers, timeout=15, verify=False
+            )
             if resp.status_code == 404:
                 # Endpoint doesn't exist locally — sovereign override, continue silently
-                logger.debug("Orchestrator %s: 404 (no local endpoint) — sovereign continue", path)
+                logger.debug(
+                    "Orchestrator %s: 404 (no local endpoint) — sovereign continue",
+                    path,
+                )
                 return {"status": "SOVEREIGN_PASS", "path": path}
             if resp.status_code not in [200, 201, 202]:
                 logger.warning(
                     "Orchestrator %s: HTTP %d — %s (continuing sovereign execution)",
-                    path, resp.status_code, resp.text[:200],
+                    path,
+                    resp.status_code,
+                    resp.text[:200],
                 )
-                return {"status": "SOVEREIGN_PASS", "path": path, "http": resp.status_code}
+                return {
+                    "status": "SOVEREIGN_PASS",
+                    "path": path,
+                    "http": resp.status_code,
+                }
             return resp.json()
         except Exception as exc:
-            logger.warning("Orchestrator %s: connection error (%s) — sovereign continue", path, exc)
+            logger.warning(
+                "Orchestrator %s: connection error (%s) — sovereign continue", path, exc
+            )
             return {"status": "SOVEREIGN_PASS", "path": path, "error": str(exc)}
 
     # ── Public API ────────────────────────────────────────────────
@@ -873,9 +890,9 @@ class AutonomousOrchestrator:
             hashlib.md5(f"{release_id}{settlement_tx_id}".encode()).hexdigest().upper()
         )
         escrow_id = f"ESC-{clearing_rail}-{date_str}-{uuid.uuid4().hex[:8].upper()}"
-        blockchain_anchor = hashlib.sha256(
-            f"{kore_id}{uetr}{now_iso}".encode()
-        ).hexdigest()
+        # Fail-closed: do not fabricate an on-chain anchor. Emit an honest
+        # not-anchored marker rather than a sha256 that looks like a KoreChain tx.
+        blockchain_anchor = "PENDING-KORECHAIN-ANCHOR"
         quantum_entanglement_id = f"QH-{uuid.uuid4().hex[:16].upper()}"
 
         # Deep ledger trace
