@@ -41,6 +41,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/treasury-dashboard", tags=["Treasury Dashboard"])
 
 
@@ -179,19 +181,29 @@ async def reporting_daily():
 
 @router.post("/position/rebalance")
 async def position_rebalance(body: SovereignPayload):
+    sqga_audit(
+        "TreasuryDashboard", "position.rebalance", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("position.rebalance")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "TreasuryDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("TreasuryDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "TreasuryDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

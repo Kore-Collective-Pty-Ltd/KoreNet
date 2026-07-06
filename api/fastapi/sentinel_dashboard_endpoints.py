@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/sentinel-dashboard", tags=["Sentinel Dashboard"])
 
 
@@ -173,11 +175,15 @@ async def ledger_finality_status():
 
 @router.post("/threat/{threat_id}/resolve")
 async def threat_resolve(threat_id: str, body: SovereignPayload):
+    sqga_audit("SentinelDashboard", "threat.resolve", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("threat.resolve")
 
 
 @router.post("/force-clear/{ref}/execute")
 async def force_clear_execute(ref: str, body: SovereignPayload):
+    sqga_audit(
+        "SentinelDashboard", "force-clear.execute", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("force-clear.execute")
 
 
@@ -195,14 +201,21 @@ async def reporting_threat_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "SentinelDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("SentinelDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "SentinelDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

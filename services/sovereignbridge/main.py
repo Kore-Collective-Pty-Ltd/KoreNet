@@ -110,9 +110,12 @@ async def initiate_bridge_transfer(
 
 @app.get("/api/v1/bridge/status/{transfer_id}")
 async def get_bridge_status(transfer_id: str):
+    # Fail-closed: there is no real bridge-state lookup wired here, so we must
+    # not fabricate a CONFIRMED bridge for an arbitrary transfer_id. Report the
+    # honest UNVERIFIED state until a real bridge backend confirms the transfer.
     return {
         "transfer_id": transfer_id,
-        "status": "CONFIRMED",
+        "status": "UNVERIFIED",
         "protocol": PROTOCOL,
         "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }

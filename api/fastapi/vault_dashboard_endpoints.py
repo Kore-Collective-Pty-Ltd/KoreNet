@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/vault-dashboard", tags=["Vault Dashboard"])
 
 
@@ -141,16 +143,19 @@ async def dao_proposals():
 
 @router.post("/vault/lock/{vault_id}")
 async def lock_vault(vault_id: str, body: SovereignPayload):
+    sqga_audit("VaultDashboard", "vault.lock", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("vault.lock")
 
 
 @router.post("/vault/unlock/{vault_id}")
 async def unlock_vault(vault_id: str, body: SovereignPayload):
+    sqga_audit("VaultDashboard", "vault.unlock", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("vault.unlock")
 
 
 @router.post("/rebalance")
 async def rebalance(body: SovereignPayload):
+    sqga_audit("VaultDashboard", "rebalance", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("rebalance")
 
 
@@ -166,14 +171,19 @@ async def reporting_snapshot():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("VaultDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("VaultDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "VaultDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

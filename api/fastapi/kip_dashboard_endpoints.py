@@ -41,6 +41,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/kip-dashboard", tags=["KIP Dashboard"])
 
 
@@ -167,19 +169,25 @@ async def payment_types():
 
 @router.post("/channel/activate")
 async def channel_activate(body: SovereignPayload):
+    sqga_audit("KipDashboard", "channel.activate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("channel.activate")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("KipDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("KipDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "KipDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

@@ -41,6 +41,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/forex", tags=["FX Dashboard"])
 
 
@@ -159,19 +161,25 @@ async def ndf_status():
 
 @router.post("/order/execute")
 async def order_execute(body: SovereignPayload):
+    sqga_audit("ForexDashboard", "order.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("order.execute")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("ForexDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("ForexDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "ForexDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

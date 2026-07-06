@@ -41,6 +41,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/onekore", tags=["OneKore"])
 
 
@@ -180,19 +182,27 @@ async def passport_omega():
 
 @router.post("/network/connect")
 async def network_connect(body: SovereignPayload):
+    sqga_audit("Onekore", "onekore.network.connect", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("onekore.network.connect")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "Onekore", "onekore.lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("onekore.lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("Onekore", "onekore.gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("onekore.gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "Onekore", "onekore.cross_integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("onekore.cross_integration.sync")

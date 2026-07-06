@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/korehq", tags=["KoreHQ"])
 
 
@@ -201,24 +203,31 @@ async def reporting_executive():
 
 @router.post("/command/broadcast")
 async def command_broadcast(body: SovereignPayload):
+    sqga_audit("Korehq", "korehq.command.broadcast", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("korehq.command.broadcast")
 
 
 @router.post("/mission/update")
 async def mission_update(body: SovereignPayload):
+    sqga_audit("Korehq", "korehq.mission.update", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("korehq.mission.update")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("Korehq", "korehq.lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("korehq.lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("Korehq", "korehq.gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("korehq.gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "Korehq", "korehq.cross_integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("korehq.cross_integration.sync")

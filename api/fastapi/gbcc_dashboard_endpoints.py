@@ -41,6 +41,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/gbcc-dashboard", tags=["GBCC Dashboard"])
 
 
@@ -159,24 +161,31 @@ async def reporting_daily():
 
 @router.post("/rule/create")
 async def rule_create(body: SovereignPayload):
+    sqga_audit("GbccDashboard", "rule.create", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("rule.create")
 
 
 @router.post("/corridor/{corridor_id}/suspend")
 async def corridor_suspend(corridor_id: str, body: SovereignPayload):
+    sqga_audit("GbccDashboard", "corridor.suspend", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("corridor.suspend")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("GbccDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("GbccDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "GbccDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

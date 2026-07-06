@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/governance-dashboard", tags=["Governance Dashboard"])
 
 
@@ -147,16 +149,25 @@ async def compliance_rules():
 
 @router.post("/proposal/create")
 async def proposal_create(body: SovereignPayload):
+    sqga_audit(
+        "GovernanceDashboard", "proposal.create", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("proposal.create")
 
 
 @router.post("/proposal/{proposal_id}/vote")
 async def proposal_vote(proposal_id: str, body: SovereignPayload):
+    sqga_audit(
+        "GovernanceDashboard", "proposal.vote", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("proposal.vote")
 
 
 @router.post("/proposal/{proposal_id}/execute")
 async def proposal_execute(proposal_id: str, body: SovereignPayload):
+    sqga_audit(
+        "GovernanceDashboard", "proposal.execute", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("proposal.execute")
 
 
@@ -173,14 +184,24 @@ async def reporting_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "GovernanceDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("GovernanceDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "GovernanceDashboard",
+        "cross-integration.sync",
+        None,
+        "REFUSED_BACKEND_NOT_WIRED",
+    )
     _backend_required("cross-integration.sync")

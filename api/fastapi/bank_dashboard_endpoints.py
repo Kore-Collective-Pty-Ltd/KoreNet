@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/bank-dashboard", tags=["Bank Dashboard"])
 
 
@@ -148,16 +150,19 @@ async def transactions_recent():
 
 @router.post("/bank/onboard")
 async def bank_onboard(body: SovereignPayload):
+    sqga_audit("BankDashboard", "bank.onboard", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("bank.onboard")
 
 
 @router.post("/bank/{bank_code}/suspend")
 async def bank_suspend(bank_code: str, body: SovereignPayload):
+    sqga_audit("BankDashboard", "bank.suspend", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("bank.suspend")
 
 
 @router.post("/bank/{bank_code}/activate")
 async def bank_activate(bank_code: str, body: SovereignPayload):
+    sqga_audit("BankDashboard", "bank.activate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("bank.activate")
 
 
@@ -174,14 +179,19 @@ async def reporting_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("BankDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("BankDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "BankDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

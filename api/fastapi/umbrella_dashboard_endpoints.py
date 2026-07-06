@@ -47,6 +47,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/umbrella-dashboard", tags=["Umbrella Dashboard"])
 
 
@@ -110,6 +112,9 @@ async def evidence_pack_detail(pack_id: str):
 
 @router.post("/evidence-pack/generate")
 async def evidence_pack_generate(body: SovereignPayload):
+    sqga_audit(
+        "UmbrellaDashboard", "evidence-pack.generate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("evidence-pack.generate")
 
 
@@ -120,6 +125,9 @@ async def snapshots():
 
 @router.post("/snapshot/capture")
 async def snapshot_capture(body: SovereignPayload):
+    sqga_audit(
+        "UmbrellaDashboard", "snapshot.capture", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("snapshot.capture")
 
 
@@ -132,6 +140,7 @@ async def pdf_renderer_queue():
 
 @router.post("/pdf/render")
 async def pdf_render(body: SovereignPayload):
+    sqga_audit("UmbrellaDashboard", "pdf.render", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("pdf.render")
 
 
@@ -181,14 +190,21 @@ async def reporting_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "UmbrellaDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("UmbrellaDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "UmbrellaDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

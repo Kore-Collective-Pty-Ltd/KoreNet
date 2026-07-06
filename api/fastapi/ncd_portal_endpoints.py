@@ -49,6 +49,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/ncd", tags=["NCD Portal"])
 
 
@@ -130,6 +132,7 @@ async def deposit_detail(ref: str):
 
 @router.post("/deposit/initiate")
 async def deposit_initiate(body: SovereignPayload):
+    sqga_audit("NcdPortal", "ncd.deposit.initiate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("ncd.deposit.initiate")
 
 
@@ -154,11 +157,15 @@ async def withdrawal_detail(ref: str):
 
 @router.post("/withdrawal/initiate")
 async def withdrawal_initiate(body: SovereignPayload):
+    sqga_audit(
+        "NcdPortal", "ncd.withdrawal.initiate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("ncd.withdrawal.initiate")
 
 
 @router.post("/withdrawal/{ref}/approve")
 async def withdrawal_approve(ref: str, body: SovereignPayload):
+    sqga_audit("NcdPortal", "ncd.withdrawal.approve", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("ncd.withdrawal.approve")
 
 
@@ -191,6 +198,9 @@ async def certifications():
 
 @router.post("/certification/issue")
 async def certification_issue(body: SovereignPayload):
+    sqga_audit(
+        "NcdPortal", "ncd.certification.issue", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("ncd.certification.issue")
 
 
@@ -210,14 +220,19 @@ async def reporting_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("NcdPortal", "ncd.lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("ncd.lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("NcdPortal", "ncd.gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("ncd.gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "NcdPortal", "ncd.cross_integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("ncd.cross_integration.sync")

@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/crm", tags=["CRM Portal"])
 
 
@@ -106,6 +108,7 @@ async def client_detail(client_id: str):
 
 @router.post("/clients/create")
 async def client_create(body: SovereignPayload):
+    sqga_audit("CrmPortal", "client.create", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("client.create")
 
 
@@ -126,6 +129,7 @@ async def leads():
 
 @router.post("/leads/create")
 async def lead_create(body: SovereignPayload):
+    sqga_audit("CrmPortal", "lead.create", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lead.create")
 
 
@@ -148,6 +152,7 @@ async def case_detail(case_id: str):
 
 @router.post("/cases/create")
 async def case_create(body: SovereignPayload):
+    sqga_audit("CrmPortal", "case.create", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("case.create")
 
 
@@ -185,14 +190,17 @@ async def reporting_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("CrmPortal", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("CrmPortal", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit("CrmPortal", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("cross-integration.sync")

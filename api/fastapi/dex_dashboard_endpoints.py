@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/dex", tags=["DEX Dashboard"])
 
 
@@ -101,11 +103,13 @@ async def pool_detail(pool_id: str):
 
 @router.post("/pool/create")
 async def pool_create(body: SovereignPayload):
+    sqga_audit("DexDashboard", "pool.create", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("pool.create")
 
 
 @router.post("/swap/execute")
 async def swap_execute(body: SovereignPayload):
+    sqga_audit("DexDashboard", "swap.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("swap.execute")
 
 
@@ -116,11 +120,13 @@ async def swap_quote():
 
 @router.post("/liquidity/add")
 async def liquidity_add(body: SovereignPayload):
+    sqga_audit("DexDashboard", "liquidity.add", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("liquidity.add")
 
 
 @router.post("/liquidity/remove")
 async def liquidity_remove(body: SovereignPayload):
+    sqga_audit("DexDashboard", "liquidity.remove", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("liquidity.remove")
 
 
@@ -145,6 +151,9 @@ async def atomic_swap_status():
 
 @router.post("/atomic-swap/initiate")
 async def atomic_swap_initiate(body: SovereignPayload):
+    sqga_audit(
+        "DexDashboard", "atomic-swap.initiate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("atomic-swap.initiate")
 
 
@@ -167,14 +176,19 @@ async def reporting_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("DexDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("DexDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "DexDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

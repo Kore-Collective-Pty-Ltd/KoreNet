@@ -44,6 +44,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/lick-dashboard", tags=["LICK Dashboard"])
 
 
@@ -158,24 +160,31 @@ async def sovereign_manifest():
 
 @router.post("/entity/register")
 async def entity_register(body: SovereignPayload):
+    sqga_audit("LickDashboard", "entity.register", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("entity.register")
 
 
 @router.post("/signature/verify")
 async def signature_verify(body: SovereignPayload):
+    sqga_audit("LickDashboard", "signature.verify", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("signature.verify")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("LickDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("LickDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "LickDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

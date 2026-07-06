@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/swift-dashboard", tags=["Swift Dashboard"])
 
 
@@ -144,11 +146,13 @@ async def mt_summary():
 
 @router.post("/message/retry/{msg_ref}")
 async def message_retry(msg_ref: str, body: SovereignPayload):
+    sqga_audit("SwiftDashboard", "message.retry", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("message.retry")
 
 
 @router.post("/message/cancel/{msg_ref}")
 async def message_cancel(msg_ref: str, body: SovereignPayload):
+    sqga_audit("SwiftDashboard", "message.cancel", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("message.cancel")
 
 
@@ -165,14 +169,19 @@ async def reporting_daily():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("SwiftDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("SwiftDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "SwiftDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

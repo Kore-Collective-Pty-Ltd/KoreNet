@@ -41,6 +41,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/quantum", tags=["Quantum"])
 
 
@@ -171,24 +173,35 @@ async def architecture_summary():
 
 @router.post("/handshake/initiate")
 async def handshake_initiate(body: SovereignPayload):
+    sqga_audit(
+        "Quantum", "quantum.handshake.initiate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("quantum.handshake.initiate")
 
 
 @router.post("/key/rotate")
 async def key_rotate(body: SovereignPayload):
+    sqga_audit("Quantum", "quantum.key.rotate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("quantum.key.rotate")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "Quantum", "quantum.lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("quantum.lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("Quantum", "quantum.gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("quantum.gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "Quantum", "quantum.cross_integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("quantum.cross_integration.sync")

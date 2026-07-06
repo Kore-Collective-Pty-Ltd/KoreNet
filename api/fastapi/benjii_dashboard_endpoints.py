@@ -47,6 +47,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/benjii-dashboard", tags=["Benjii Dashboard"])
 
 
@@ -158,11 +160,17 @@ async def frontend_status():
 
 @router.post("/quest/operator-command")
 async def quest_operator_command(body: SovereignPayload):
+    sqga_audit(
+        "BenjiiDashboard", "quest.operator-command", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("quest.operator-command")
 
 
 @router.post("/allocation/approve")
 async def allocation_approve(body: SovereignPayload):
+    sqga_audit(
+        "BenjiiDashboard", "allocation.approve", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("allocation.approve")
 
 
@@ -179,14 +187,21 @@ async def reporting_strategic():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "BenjiiDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("BenjiiDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "BenjiiDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

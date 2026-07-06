@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/globalmesh-dashboard", tags=["GlobalMesh Dashboard"])
 
 
@@ -172,6 +174,9 @@ async def topology():
 
 @router.post("/node/{node_id}/reconnect")
 async def node_reconnect(node_id: str, body: SovereignPayload):
+    sqga_audit(
+        "GlobalmeshDashboard", "node.reconnect", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("node.reconnect")
 
 
@@ -188,14 +193,24 @@ async def reporting_network_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "GlobalmeshDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("GlobalmeshDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "GlobalmeshDashboard",
+        "cross-integration.sync",
+        None,
+        "REFUSED_BACKEND_NOT_WIRED",
+    )
     _backend_required("cross-integration.sync")

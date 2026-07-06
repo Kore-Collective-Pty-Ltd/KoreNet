@@ -62,6 +62,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/omniview", tags=["OmniView"])
 
 
@@ -214,6 +216,9 @@ async def krpt_listener():
 
 @router.post("/alert/{alert_id}/acknowledge")
 async def alert_acknowledge(alert_id: str, body: SovereignPayload):
+    sqga_audit(
+        "Omniview", "omniview.alert.acknowledge", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("omniview.alert.acknowledge")
 
 
@@ -232,14 +237,21 @@ async def reporting_sitrep():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "Omniview", "omniview.lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("omniview.lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("Omniview", "omniview.gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("omniview.gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "Omniview", "omniview.cross_integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("omniview.cross_integration.sync")

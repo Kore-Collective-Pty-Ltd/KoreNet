@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/ledger-dashboard", tags=["Ledger Dashboard"])
 
 
@@ -152,6 +154,9 @@ async def core_health():
 
 @router.post("/reconcile/trigger")
 async def reconcile_trigger(body: SovereignPayload):
+    sqga_audit(
+        "LedgerDashboard", "reconcile.trigger", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("reconcile.trigger")
 
 
@@ -173,14 +178,21 @@ async def reporting_snapshot():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "LedgerDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("LedgerDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "LedgerDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

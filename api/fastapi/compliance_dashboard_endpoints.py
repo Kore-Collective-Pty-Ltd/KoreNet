@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/compliance-dashboard", tags=["Compliance Dashboard"])
 
 
@@ -170,16 +172,19 @@ async def risk_overview():
 
 @router.post("/case/create")
 async def case_create(body: SovereignPayload):
+    sqga_audit("ComplianceDashboard", "case.create", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("case.create")
 
 
 @router.post("/case/{case_id}/resolve")
 async def case_resolve(case_id: str, body: SovereignPayload):
+    sqga_audit("ComplianceDashboard", "case.resolve", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("case.resolve")
 
 
 @router.post("/alert/{alert_id}/clear")
 async def alert_clear(alert_id: str, body: SovereignPayload):
+    sqga_audit("ComplianceDashboard", "alert.clear", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("alert.clear")
 
 
@@ -198,14 +203,24 @@ async def reporting_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "ComplianceDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("ComplianceDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "ComplianceDashboard",
+        "cross-integration.sync",
+        None,
+        "REFUSED_BACKEND_NOT_WIRED",
+    )
     _backend_required("cross-integration.sync")

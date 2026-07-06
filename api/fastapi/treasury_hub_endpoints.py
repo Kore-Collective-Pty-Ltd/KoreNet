@@ -4,6 +4,7 @@ Treasury Hub Endpoints — v7.7.7
 Covers:
   - api/treasury          TreasuryHubController  (sovereign treasury management)
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -125,12 +126,21 @@ async def treasury_nostro_by_bank(bank_code: str):
 
 @treasury_router.get("/fx/rates")
 async def treasury_fx_rates():
-    return _ok(service="TreasuryHub", rates={}, baseCurrency="USD", rateSource="KoreOracle")
+    return _ok(
+        service="TreasuryHub", rates={}, baseCurrency="USD", rateSource="KoreOracle"
+    )
 
 
 @treasury_router.get("/fx/rates/{pair}")
 async def treasury_fx_rate_pair(pair: str):
-    return _ok(pair=pair.upper(), rate=0.0, bid=0.0, ask=0.0, source="KoreOracle", service="TreasuryHub")
+    return _ok(
+        pair=pair.upper(),
+        rate=0.0,
+        bid=0.0,
+        ask=0.0,
+        source="KoreOracle",
+        service="TreasuryHub",
+    )
 
 
 @treasury_router.get("/liquidity")
@@ -160,6 +170,7 @@ async def treasury_cash_flow():
 
 @treasury_router.post("/transfer/initiate")
 async def treasury_transfer_initiate(body: SovereignPayload):
+    sqga_audit("TreasuryHub", "transfer.initiate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("transfer.initiate")
 
 
@@ -186,11 +197,19 @@ async def treasury_transfer(ref: str):
 
 @treasury_router.get("/vault/master/balance")
 async def treasury_vault_master_balance():
-    return _ok(service="TreasuryHub", vaultId="MASTER", balance=0, currency="USD", locked=0, available=0)
+    return _ok(
+        service="TreasuryHub",
+        vaultId="MASTER",
+        balance=0,
+        currency="USD",
+        locked=0,
+        available=0,
+    )
 
 
 @treasury_router.post("/rebalance")
 async def treasury_rebalance(body: SovereignPayload):
+    sqga_audit("TreasuryHub", "rebalance", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("rebalance")
 
 
@@ -208,31 +227,40 @@ async def treasury_reporting_summary():
 
 @treasury_router.post("/lick/authenticate")
 async def treasury_lick_authenticate(body: SovereignPayload):
+    sqga_audit("TreasuryHub", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @treasury_router.post("/uv/visibility")
 async def treasury_uv_visibility(body: SovereignPayload):
+    sqga_audit("TreasuryHub", "uv.visibility", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("uv.visibility")
 
 
 @treasury_router.post("/gfo/execute")
 async def treasury_gfo_execute(body: SovereignPayload):
+    sqga_audit("TreasuryHub", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @treasury_router.post("/cross-integration/sync")
 async def treasury_cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "TreasuryHub", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")
 
 
 @treasury_router.post("/orchestrator/execute")
 async def treasury_orchestrator_execute(body: SovereignPayload):
+    sqga_audit("TreasuryHub", "orchestrator.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("orchestrator.execute")
 
 
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
+from sqga_audit import sqga_audit
+
 router = APIRouter()
 router.include_router(treasury_router)

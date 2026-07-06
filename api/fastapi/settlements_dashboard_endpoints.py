@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/settlements-dashboard", tags=["Settlements Dashboard"])
 
 
@@ -134,16 +136,25 @@ async def nostro_positions():
 
 @router.post("/exception/{ref}/resolve")
 async def exception_resolve(ref: str, body: SovereignPayload):
+    sqga_audit(
+        "SettlementsDashboard", "exception.resolve", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("exception.resolve")
 
 
 @router.post("/exception/{ref}/escalate")
 async def exception_escalate(ref: str, body: SovereignPayload):
+    sqga_audit(
+        "SettlementsDashboard", "exception.escalate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("exception.escalate")
 
 
 @router.post("/settlement/retry/{ref}")
 async def settlement_retry(ref: str, body: SovereignPayload):
+    sqga_audit(
+        "SettlementsDashboard", "settlement.retry", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("settlement.retry")
 
 
@@ -160,14 +171,24 @@ async def reporting_daily():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "SettlementsDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("SettlementsDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "SettlementsDashboard",
+        "cross-integration.sync",
+        None,
+        "REFUSED_BACKEND_NOT_WIRED",
+    )
     _backend_required("cross-integration.sync")

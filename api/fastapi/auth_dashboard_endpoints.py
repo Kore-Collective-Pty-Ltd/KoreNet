@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/auth-dashboard", tags=["Auth Dashboard"])
 
 
@@ -111,6 +113,7 @@ async def session_detail(session_id: str):
 
 @router.post("/sessions/{session_id}/revoke")
 async def session_revoke(session_id: str, body: SovereignPayload):
+    sqga_audit("AuthDashboard", "sessions.revoke", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("sessions.revoke")
 
 
@@ -121,6 +124,7 @@ async def tokens_active():
 
 @router.post("/tokens/revoke-all")
 async def tokens_revoke_all(body: SovereignPayload):
+    sqga_audit("AuthDashboard", "tokens.revoke-all", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("tokens.revoke-all")
 
 
@@ -164,11 +168,13 @@ async def audit_access_log():
 
 @router.post("/user/{user_id}/lock")
 async def user_lock(user_id: str, body: SovereignPayload):
+    sqga_audit("AuthDashboard", "user.lock", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("user.lock")
 
 
 @router.post("/user/{user_id}/unlock")
 async def user_unlock(user_id: str, body: SovereignPayload):
+    sqga_audit("AuthDashboard", "user.unlock", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("user.unlock")
 
 
@@ -186,14 +192,19 @@ async def reporting_security_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("AuthDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("AuthDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "AuthDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

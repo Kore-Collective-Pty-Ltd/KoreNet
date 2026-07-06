@@ -120,11 +120,13 @@ async def ops_dashboard_alerts():
 
 @ops_dashboard_router.post("/alerts/{alert_id}/acknowledge")
 async def ops_dashboard_alert_acknowledge(alert_id: str, body: SovereignPayload):
+    sqga_audit("OpsDashboard", "alerts.acknowledge", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("alerts.acknowledge")
 
 
 @ops_dashboard_router.post("/alerts/{alert_id}/resolve")
 async def ops_dashboard_alert_resolve(alert_id: str, body: SovereignPayload):
+    sqga_audit("OpsDashboard", "alerts.resolve", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("alerts.resolve")
 
 
@@ -161,6 +163,7 @@ async def ops_dashboard_bank(bank_code: str):
 
 @ops_dashboard_router.post("/incident/create")
 async def ops_dashboard_incident_create(body: SovereignPayload):
+    sqga_audit("OpsDashboard", "incident.create", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("incident.create")
 
 
@@ -171,36 +174,48 @@ async def ops_dashboard_incidents():
 
 @ops_dashboard_router.post("/incidents/{incident_id}/resolve")
 async def ops_dashboard_incident_resolve(incident_id: str, body: SovereignPayload):
+    sqga_audit("OpsDashboard", "incidents.resolve", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("incidents.resolve")
 
 
 @ops_dashboard_router.post("/lick/authenticate")
 async def ops_dashboard_lick_authenticate(body: SovereignPayload):
+    sqga_audit("OpsDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("lick.authenticate")
 
 
 @ops_dashboard_router.post("/uv/visibility")
 async def ops_dashboard_uv_visibility(body: SovereignPayload):
+    sqga_audit("OpsDashboard", "uv.visibility", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("uv.visibility")
 
 
 @ops_dashboard_router.post("/gfo/execute")
 async def ops_dashboard_gfo_execute(body: SovereignPayload):
+    sqga_audit("OpsDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @ops_dashboard_router.post("/cross-integration/sync")
 async def ops_dashboard_cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "OpsDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")
 
 
 @ops_dashboard_router.post("/orchestrator/execute")
 async def ops_dashboard_orchestrator_execute(body: SovereignPayload):
+    sqga_audit(
+        "OpsDashboard", "orchestrator.execute", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("orchestrator.execute")
 
 
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
+from sqga_audit import sqga_audit
+
 router = APIRouter()
 router.include_router(ops_dashboard_router)

@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/exchange-dashboard", tags=["Exchange Dashboard"])
 
 
@@ -153,11 +155,13 @@ async def fees_summary():
 
 @router.post("/order/place")
 async def order_place(body: SovereignPayload):
+    sqga_audit("ExchangeDashboard", "order.place", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("order.place")
 
 
 @router.post("/order/{order_id}/cancel")
 async def order_cancel(order_id: str, body: SovereignPayload):
+    sqga_audit("ExchangeDashboard", "order.cancel", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("order.cancel")
 
 
@@ -174,14 +178,21 @@ async def reporting_summary():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "ExchangeDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("ExchangeDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "ExchangeDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

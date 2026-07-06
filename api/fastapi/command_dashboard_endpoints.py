@@ -46,6 +46,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/command-dashboard", tags=["Command Dashboard"])
 
 
@@ -147,21 +149,29 @@ async def corridors_live():
 
 @router.post("/alert/{alert_id}/acknowledge")
 async def alert_acknowledge(alert_id: str, body: SovereignPayload):
+    sqga_audit(
+        "CommandDashboard", "alert.acknowledge", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("alert.acknowledge")
 
 
 @router.post("/incident/create")
 async def incident_create(body: SovereignPayload):
+    sqga_audit("CommandDashboard", "incident.create", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("incident.create")
 
 
 @router.post("/incident/{incident_id}/resolve")
 async def incident_resolve(incident_id: str, body: SovereignPayload):
+    sqga_audit(
+        "CommandDashboard", "incident.resolve", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("incident.resolve")
 
 
 @router.post("/emergency/halt")
 async def emergency_halt(body: SovereignPayload):
+    sqga_audit("CommandDashboard", "emergency.halt", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("emergency.halt")
 
 
@@ -178,14 +188,21 @@ async def reporting_sitrep():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "CommandDashboard", "lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("CommandDashboard", "gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "CommandDashboard", "cross-integration.sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("cross-integration.sync")

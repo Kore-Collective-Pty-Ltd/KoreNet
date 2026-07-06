@@ -947,9 +947,12 @@ async def open_banking_payment_initiation(
 async def open_banking_payment_status(
     payment_id: str, request: Request
 ) -> Dict[str, Any]:
+    # Fail-closed: no real settlement-status lookup is wired here, so we must not
+    # fabricate SETTLED for an arbitrary payment_id. Report the honest
+    # PENDING-SETTLEMENT-VERIFICATION until a real settlement service confirms.
     return {
         "paymentId": payment_id,
-        "status": "SETTLED",
+        "status": "PENDING-SETTLEMENT-VERIFICATION",
         "success": True,
         **_override_from_request(request),
         "timestamp": _utc_now(),

@@ -43,6 +43,8 @@ def _backend_required(operation: str):
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/koreaudit", tags=["KoreAudit"])
 
 
@@ -192,29 +194,46 @@ async def compliance_posture():
 
 @router.post("/event/record")
 async def event_record(body: SovereignPayload):
+    sqga_audit("Koreaudit", "koreaudit.event.record", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("koreaudit.event.record")
 
 
 @router.post("/alert/{alert_id}/acknowledge")
 async def alert_acknowledge(alert_id: str, body: SovereignPayload):
+    sqga_audit(
+        "Koreaudit", "koreaudit.alert.acknowledge", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("koreaudit.alert.acknowledge")
 
 
 @router.post("/report/generate")
 async def report_generate(body: SovereignPayload):
+    sqga_audit(
+        "Koreaudit", "koreaudit.report.generate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("koreaudit.report.generate")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit(
+        "Koreaudit", "koreaudit.lick.authenticate", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     _backend_required("koreaudit.lick.authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("Koreaudit", "koreaudit.gfo.execute", None, "REFUSED_BACKEND_NOT_WIRED")
     _backend_required("koreaudit.gfo.execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "Koreaudit",
+        "koreaudit.cross_integration.sync",
+        None,
+        "REFUSED_BACKEND_NOT_WIRED",
+    )
     _backend_required("koreaudit.cross_integration.sync")
