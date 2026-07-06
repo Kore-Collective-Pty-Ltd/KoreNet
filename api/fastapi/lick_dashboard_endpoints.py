@@ -141,7 +141,7 @@ async def cli_status():
         service="LICKDashboard",
         cliVersion="7.7.7",
         connectedTo="lick-sovereign",
-        signingKeyLoaded=True,
+        signingKeyLoaded=False,
         lastCommand=None,
     )
 

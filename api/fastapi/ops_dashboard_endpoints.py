@@ -4,12 +4,13 @@ Ops Dashboard Endpoints — v7.7.7
 Covers:
   - api/ops-dashboard     OpsDashboardController  (real-time operational monitoring)
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -32,6 +33,24 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Ops Dashboard — api/ops-dashboard  (OpsDashboardController)
 # ---------------------------------------------------------------------------
+def _backend_required(operation: str):
+    """Fail-closed: this dashboard has no wired backend, so it refuses to
+    fabricate a successful state change. State-change POST operations return 503
+    until a real backend is connected - no fabricated success, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "dashboard_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live backend. This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
 ops_dashboard_router = APIRouter(prefix="/api/ops-dashboard", tags=["Ops Dashboard"])
 
 
@@ -60,7 +79,7 @@ async def ops_dashboard_status():
 async def ops_dashboard_overview():
     return _ok(
         service="OpsDashboard",
-        fleetHealthy=True,
+        fleetHealthy=False,
         transactionsProcessedToday=0,
         settlementsCompletedToday=0,
         corridorsActive=0,
@@ -86,7 +105,7 @@ async def ops_dashboard_fleet_status():
 
 @ops_dashboard_router.get("/transactions/live")
 async def ops_dashboard_transactions_live():
-    return _ok(service="OpsDashboard", transactions=[], count=0, live=True)
+    return _ok(service="OpsDashboard", transactions=[], count=0, live=False)
 
 
 @ops_dashboard_router.get("/transactions/queue")
@@ -101,12 +120,12 @@ async def ops_dashboard_alerts():
 
 @ops_dashboard_router.post("/alerts/{alert_id}/acknowledge")
 async def ops_dashboard_alert_acknowledge(alert_id: str, body: SovereignPayload):
-    return _ok(alertId=alert_id, acknowledged=True, service="OpsDashboard")
+    _backend_required("alerts.acknowledge")
 
 
 @ops_dashboard_router.post("/alerts/{alert_id}/resolve")
 async def ops_dashboard_alert_resolve(alert_id: str, body: SovereignPayload):
-    return _ok(alertId=alert_id, resolved=True, service="OpsDashboard")
+    _backend_required("alerts.resolve")
 
 
 @ops_dashboard_router.get("/sla/overview")
@@ -142,11 +161,7 @@ async def ops_dashboard_bank(bank_code: str):
 
 @ops_dashboard_router.post("/incident/create")
 async def ops_dashboard_incident_create(body: SovereignPayload):
-    return _ok(
-        incidentId=f"INC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        created=True,
-        service="OpsDashboard",
-    )
+    _backend_required("incident.create")
 
 
 @ops_dashboard_router.get("/incidents")
@@ -156,36 +171,32 @@ async def ops_dashboard_incidents():
 
 @ops_dashboard_router.post("/incidents/{incident_id}/resolve")
 async def ops_dashboard_incident_resolve(incident_id: str, body: SovereignPayload):
-    return _ok(incidentId=incident_id, resolved=True, service="OpsDashboard")
+    _backend_required("incidents.resolve")
 
 
 @ops_dashboard_router.post("/lick/authenticate")
 async def ops_dashboard_lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="OpsDashboard")
+    _backend_required("lick.authenticate")
 
 
 @ops_dashboard_router.post("/uv/visibility")
 async def ops_dashboard_uv_visibility(body: SovereignPayload):
-    return _ok(visible=True, uvVerified=True, service="OpsDashboard")
+    _backend_required("uv.visibility")
 
 
 @ops_dashboard_router.post("/gfo/execute")
 async def ops_dashboard_gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="OpsDashboard")
+    _backend_required("gfo.execute")
 
 
 @ops_dashboard_router.post("/cross-integration/sync")
 async def ops_dashboard_cross_integration_sync(body: SovereignPayload):
-    return _ok(
-        synced=True,
-        targets=["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault"],
-        service="OpsDashboard",
-    )
+    _backend_required("cross-integration.sync")
 
 
 @ops_dashboard_router.post("/orchestrator/execute")
 async def ops_dashboard_orchestrator_execute(body: SovereignPayload):
-    return _ok(executed=True, workflow="complete", escrowContract=True, koreRouter=True, service="OpsDashboard")
+    _backend_required("orchestrator.execute")
 
 
 # ---------------------------------------------------------------------------
