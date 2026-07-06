@@ -1,8 +1,10 @@
 """Global Passport & Digital Identity Endpoints — v7.7.7"""
 
 from __future__ import annotations
+
 from datetime import datetime, timezone
 from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
