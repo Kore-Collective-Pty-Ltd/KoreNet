@@ -53,10 +53,31 @@ operators:
       - prime.read                 # /api/v1/prime/operational, /status, /drift, /decisions/aggregate
       - prime.orchestrate.propose  # POST /api/v1/prime/orchestrate (shadow plan; commit/arm gated)
       - prime.ingest.submit        # POST /api/v1/prime/ingest-cycle (compulsory KoreID enforced)
+      - quantumlaw.licensing.interface  # liaise with Quantum Law on licensing/certificate matters
     # Non-removable exclusions.
     excludes:
       - gate.bypass                # cannot lift confirmation phrase / PNR preflight
       - arming.trigger             # cannot arm live-fire; arm != launch
+      - quantumlaw.licensing.approve  # cannot self-approve licences; Quantum Law approval is the gate
+    # Authority to interface with Quantum Law (QUANTUM_LEGAL) on licensing under the
+    # LEGAL_REQUIRED_APPROVAL policy: initiate + track license/certificate activation,
+    # renewal, and legal-review requests. She NEVER approves or activates a licence
+    # herself - Quantum Law's legal approval + a valid certificate chain remain the
+    # gate (certificate-registry.json: certificate_required_for_license_activation,
+    # block_on_missing/expired/invalid_chain, no_silent_failures).
+    licensingInterface:
+      counterparty: QUANTUM_LEGAL
+      policy: LEGAL_REQUIRED_APPROVAL
+      may:
+        - license.request.initiate     # open a licence/certificate activation request to Quantum Law
+        - license.renewal.request      # request renewal of an existing licence/certificate
+        - license.status.track         # track request status + certificate chain validity (read)
+        - legal.review.submit          # submit documentation for legal review / sanctions / AML
+      mayNot:
+        - license.approve              # Quantum Law only
+        - license.activate             # gated on Quantum Law approval + valid certificate chain
+        - certificate.issue            # QUANTUM_LEGAL / issuing authority only
+      failClosed: true                 # missing/expired/invalid certificate blocks activation
     identityBasis:
       verifiedSigner: true         # already a verified signer (master-sovereign go-live payload)
       certificateRegistry: config/certificates/certificate-registry.json  # generated_for: Millicent
