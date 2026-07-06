@@ -71046,12 +71046,15 @@ def _build_investec_payment_screen_data(screen_type: str) -> Dict[str, Any]:
                 "beneficiaryCountry": "ZA",
                 "paymentType": "MT103 — Single Customer Credit Transfer",
                 "settlementType": "RTGS T+0",
-                "status": "SETTLED",
+                # Fail-closed: this is a reference / sovereign-operations view, not a
+                # live settlement query. Do NOT assert SETTLED / CLEARED from literals;
+                # a real status must come from the settlement service. Honest markers only.
+                "status": "PENDING-SETTLEMENT-VERIFICATION",
                 "initiatedAt": now,
-                "settledAt": now,
+                "settledAt": None,
                 "railPaymentId": f"SWIFT-GPI-{cfg['uetr'][:8].upper()}",
                 "riskClassification": "domestic",
-                "complianceStatus": "CLEARED",
+                "complianceStatus": "PENDING-COMPLIANCE-VERIFICATION",
                 "deepRootTrace": [e.to_dict() for e in trace],
                 "auditTrail": [e.to_dict() for e in audit],
                 "paypack": pp.to_dict(),
@@ -71149,11 +71152,14 @@ def _build_cov202_screen_data(screen_theme: str) -> Dict[str, Any]:
                 "mt202CovMessageId": f"MT202COV-{cfg['id']}",
                 "pacs009CovMessageId": f"PACS009COV-{cfg['id']}",
                 "transmissionMode": "SWIFT_ALLIANCE_ACCESS",
-                "transmissionStatus": "TRANSMITTED",
+                # Fail-closed: reference / sovereign-operations view, not a live
+                # settlement or transmission query. Honest markers only — a real
+                # status must come from the settlement / transmission service.
+                "transmissionStatus": "PENDING-TRANSMISSION",
                 "settlementType": "RTGS T+0",
-                "status": "SETTLED",
+                "status": "PENDING-SETTLEMENT-VERIFICATION",
                 "initiatedAt": now,
-                "settledAt": now,
+                "settledAt": None,
                 "deepRootTrace": [e.to_dict() for e in trace],
                 "auditTrail": [e.to_dict() for e in audit],
                 "paypack": pp.to_dict(),
