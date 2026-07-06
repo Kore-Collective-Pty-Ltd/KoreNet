@@ -153,6 +153,11 @@ export function App(): JSX.Element {
               </div>
               <div className="sub" style={{ marginTop: 4, wordBreak: 'break-all' }}>{w.path || '(path not set)'}</div>
               {w.collaborators && <div className="sub">shared with {w.collaborators.join(', ')}</div>}
+              {w.exists && w.path && (
+                <button className="btn" style={{ marginTop: 6 }} onClick={() => void window.benjii.openPath(w.path)}>
+                  Open folder
+                </button>
+              )}
               {!w.exists && (
                 <button className="btn" style={{ marginTop: 6 }} onClick={() => window.benjii.pickKorenetRoot()}>
                   Connect korenet_root…
@@ -165,6 +170,31 @@ export function App(): JSX.Element {
               Set <b>BENJII_KORENET_ROOT</b> (or click Connect) to the shared folder guy works in so Benjii stays in sync.
             </div>
           )}
+
+          <div className="section-title">Documents</div>
+          <div className="card">
+            <div className="row">
+              <span className="label">KoreNet Docs</span>
+              <span className="sub">SharePoint</span>
+            </div>
+            <div className="sub" style={{ marginTop: 4 }}>
+              Benjii mirrors korenet_root + generated documents to the sovereign SharePoint store.
+            </div>
+            {korenetRoot?.exists && korenetRoot.path && (
+              <button className="btn" style={{ marginTop: 6 }} onClick={() => void window.benjii.openPath(korenetRoot.path)}>
+                Open korenet_root folder
+              </button>
+            )}
+            {boot?.docs?.sharepointUrl && (
+              <button
+                className="btn"
+                style={{ marginTop: 6 }}
+                onClick={() => void window.benjii.openExternal(boot.docs.sharepointUrl)}
+              >
+                Open KoreNet Docs (SharePoint) ↗
+              </button>
+            )}
+          </div>
 
           <div className="section-title">Mesh servers</div>
           {boot?.servers.map((s) => (

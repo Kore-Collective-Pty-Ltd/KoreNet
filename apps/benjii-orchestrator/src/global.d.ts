@@ -51,6 +51,7 @@ export interface BootState {
     source?: string;
     error?: string;
   };
+  docs: { sharepointUrl: string };
 }
 
 export interface AgentStep {
@@ -96,6 +97,8 @@ declare global {
       onMeshEvent: (cb: (evt: MeshEvent) => void) => void;
       onServerEvent: (cb: (evt: { type: string; serverId: string; detail?: string }) => void) => void;
       ready: () => void;
+      openPath: (path: string) => Promise<{ ok: boolean; error?: string }>;
+      openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
     };
   }
 }

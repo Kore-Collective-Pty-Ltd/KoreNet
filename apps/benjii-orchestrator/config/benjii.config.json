@@ -152,5 +152,10 @@
     "disableEnv": "BENJII_CRED_DISABLED",
     "provisions": ["lickKey", "fleetJwt", "mtls (certPem/keyPem/caPem)"],
     "note": "After M365 sign-in the app exchanges the user's Entra access token at the credential broker for their per-session LICK HMAC key, fleet JWT (issuer auth.korenet.cloud, audience korenet-fleet), and mTLS client certificate. Secrets are held in the MAIN process only — never written to disk, logged, or sent to the renderer (only booleans + expiry). Fail-closed: an unreachable/unconfigured/non-2xx broker provisions nothing and LICK/JWT/mTLS-authenticated calls remain unavailable."
+  },
+  "docs": {
+    "sharepointUrlEnv": "BENJII_SHAREPOINT_DOCS_URL",
+    "sharepointUrl": "https://4one7.sharepoint.com/sites/Docs",
+    "note": "KoreNet document stores the app links to: the local korenet_root folder Benjii mirrors guy's documents into (opened in the OS file explorer), and the SharePoint KoreNet docs site the generators + migration tooling publish to (opened in the browser). Override the SharePoint URL via BENJII_SHAREPOINT_DOCS_URL."
   }
 }

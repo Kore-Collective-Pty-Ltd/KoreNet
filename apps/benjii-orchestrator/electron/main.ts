@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { McpManager } from './mcp/manager.js';
@@ -126,6 +126,12 @@ async function bootstrap(): Promise<void> {
     identity: identity ?? { authenticated: false },
     lick: lickKeyAvailable(),
     credentials: credentialStatus(),
+    docs: {
+      sharepointUrl:
+        process.env[config.docs?.sharepointUrlEnv ?? 'BENJII_SHAREPOINT_DOCS_URL'] ||
+        config.docs?.sharepointUrl ||
+        'https://4one7.sharepoint.com/sites/Docs',
+    },
   });
 
   // Push initial state to the renderer IMMEDIATELY — never gate the whole UI
@@ -165,6 +171,21 @@ function registerIpc(): void {
   // calls this, and we (re)send the cached boot state so nothing is lost to the
   // startup race.
   ipcMain.on('renderer:ready', () => resendBoot());
+
+  // Open the local korenet_root folder in the OS file explorer.
+  ipcMain.handle('shell:open-path', async (_e, p: string) => {
+    if (!p || typeof p !== 'string') return { ok: false, error: 'no path' };
+    const err = await shell.openPath(p);
+    return err ? { ok: false, error: err } : { ok: true };
+  });
+
+  // Open an external https link (e.g. the SharePoint docs site) in the browser.
+  // Only http(s) is permitted — never file:, javascript:, or other schemes.
+  ipcMain.handle('shell:open-external', async (_e, url: string) => {
+    if (!/^https?:\/\//i.test(url ?? '')) return { ok: false, error: 'only http(s) links are allowed' };
+    await shell.openExternal(url);
+    return { ok: true };
+  });
 
   ipcMain.handle('agent:run', async (_e, message: string) => {
     const correlationId = BenjiiOrchestrator.newCorrelationId();

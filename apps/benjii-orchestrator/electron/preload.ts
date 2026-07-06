@@ -42,4 +42,9 @@ contextBridge.exposeInMainWorld('benjii', {
   // Signals the main process that the renderer has mounted and attached its IPC
   // listeners, so it can (re)send the cached boot state without a race.
   ready: (): void => ipcRenderer.send('renderer:ready'),
+
+  // Open the local korenet_root folder in the OS file explorer.
+  openPath: (path: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('shell:open-path', path),
+  // Open an external https link (e.g. the SharePoint docs site) in the browser.
+  openExternal: (url: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('shell:open-external', url),
 });
