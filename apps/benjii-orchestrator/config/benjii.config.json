@@ -141,6 +141,16 @@
     "tokenEnv": "KORENET_API_TOKEN",
     "kinds": ["case", "incident"],
     "endpoints": { "case": "/api/v1/crm/cases", "incident": "/api/v1/crm/incidents" },
-    "note": "CRM case + incident management. list/get are read-only; open/update are state-changing and operator-gated. Auth bearer token from env only; no fabrication on failure (fail-closed)."
+    "note": "CRM case + incident management. list/get are read-only; open/update are state-changing and operator-gated. Auth prefers the provisioned fleet JWT, falls back to KORENET_API_TOKEN; mutual TLS when an mTLS cert is provisioned. No fabrication on failure (fail-closed)."
+  },
+  "credentials": {
+    "provisionOnLogin": true,
+    "brokerUrlEnv": "BENJII_CRED_BROKER_URL",
+    "brokerUrlDefault": "https://auth.korenet.cloud",
+    "brokerPathEnv": "BENJII_CRED_BROKER_PATH",
+    "brokerPathDefault": "/api/v1/identity/session",
+    "disableEnv": "BENJII_CRED_DISABLED",
+    "provisions": ["lickKey", "fleetJwt", "mtls (certPem/keyPem/caPem)"],
+    "note": "After M365 sign-in the app exchanges the user's Entra access token at the credential broker for their per-session LICK HMAC key, fleet JWT (issuer auth.korenet.cloud, audience korenet-fleet), and mTLS client certificate. Secrets are held in the MAIN process only — never written to disk, logged, or sent to the renderer (only booleans + expiry). Fail-closed: an unreachable/unconfigured/non-2xx broker provisions nothing and LICK/JWT/mTLS-authenticated calls remain unavailable."
   }
 }

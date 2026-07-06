@@ -8,6 +8,7 @@ import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig } from './agent/work
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
 import { m365Login, m365Configured, M365Identity } from './auth/m365.js';
+import { provisionUserCredentials, credentialStatus } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 
 let win: BrowserWindow | null = null;
@@ -124,12 +125,22 @@ async function bootstrap(): Promise<void> {
     llm: { provider: llm.config.provider, model: llm.config.model, configured: llm.isConfigured() },
     identity: identity ?? { authenticated: false },
     lick: lickKeyAvailable(),
+    credentials: credentialStatus(),
   });
 
   // Push initial state to the renderer IMMEDIATELY — never gate the whole UI
   // behind mesh connectivity. The mesh then connects in the background and we
   // refresh the panels as servers come up.
   send('boot:state', buildBootPayload());
+
+  // Provision the signed-in user's sovereign credentials (LICK key / fleet JWT /
+  // mTLS cert) in the background, then refresh the boot state. Skipped for the
+  // dev bypass; fail-closed if the broker is unreachable.
+  if (identity?.authenticated && !identity.bypass) {
+    void provisionUserCredentials(identity)
+      .then(() => send('boot:state', buildBootPayload()))
+      .catch(() => send('boot:state', buildBootPayload()));
+  }
 
   void mcp
     .connectAll()

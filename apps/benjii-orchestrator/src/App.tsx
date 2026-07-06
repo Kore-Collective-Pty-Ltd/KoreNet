@@ -68,6 +68,16 @@ export function App(): JSX.Element {
             LICK {boot.lick.available ? '● signing' : '○ no key'}
           </span>
         )}
+        {boot && (
+          <span className={`pill ${boot.credentials.jwt ? 'ok' : 'err'}`} title={boot.credentials.error ?? boot.credentials.source ?? ''}>
+            JWT {boot.credentials.jwt ? '●' : '○'}
+          </span>
+        )}
+        {boot && (
+          <span className={`pill ${boot.credentials.mtls ? 'ok' : 'err'}`} title={boot.credentials.expiresAt ? `expires ${boot.credentials.expiresAt}` : ''}>
+            mTLS {boot.credentials.mtls ? '●' : '○'}
+          </span>
+        )}
         <div className="spacer" />
         {boot && (
           <span className="pill ok">

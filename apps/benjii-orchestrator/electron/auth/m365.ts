@@ -24,6 +24,12 @@ export interface M365Identity {
   homeAccountId?: string;
   bypass?: boolean;
   error?: string;
+  /**
+   * The Entra access token, held in the MAIN process ONLY so it can be exchanged
+   * for the user's sovereign credentials (LICK key / fleet JWT / mTLS cert). It is
+   * NEVER included in any payload sent to the renderer.
+   */
+  accessToken?: string;
 }
 
 const DEFAULT_REDIRECT = 'http://localhost';
@@ -116,6 +122,7 @@ export async function m365Login(): Promise<M365Identity> {
       username: result.account.username,
       tenantId: result.account.tenantId,
       homeAccountId: result.account.homeAccountId,
+      accessToken: result.accessToken,
     };
   } catch (err) {
     if (!authWindow.isDestroyed()) authWindow.close();

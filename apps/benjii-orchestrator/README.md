@@ -18,6 +18,14 @@ collaborator ("guy") works in.
   UI. Set `BENJII_M365_CLIENT_ID` (+ optional `BENJII_M365_TENANT_ID`) to require
   sign-in (fail-closed: the app quits if a configured sign-in fails); set
   `BENJII_M365_AUTH_DISABLED=true` for a local dev bypass.
+- **Sovereign credential provisioning** — after sign-in the app exchanges the user's
+  Entra access token at the credential broker (`BENJII_CRED_BROKER_URL`, default
+  `https://auth.korenet.cloud`) for their per-session **LICK HMAC key**, **fleet JWT**
+  (issuer `auth.korenet.cloud`, audience `korenet-fleet`), and **mTLS client
+  certificate**. Secrets are held in the main process only (never on disk, logged, or
+  sent to the renderer — the UI shows JWT / mTLS / LICK status pills only). Fail-closed:
+  an unreachable/unconfigured/non-2xx broker provisions nothing. The LICK key feeds
+  `lick_sign`; the JWT + mTLS cert authenticate KoreNet API calls (e.g. CRM).
 - **8 orchestration workers** — LiquidityOracleAgent, LiquidityAgent, CorridorAgent,
   ChainIndexAgent, SettlementReconciliationAgent, TopologyAgent, HydrationAgent,
   Orchestrator (from `config/fleet/orchestration-agents.option3.yaml`, embedded so

@@ -10,6 +10,18 @@ import crypto from 'node:crypto';
 
 const LICK_KEY_ENVS = ['KORE_LICK_HMAC_KEY', 'LICK_HMAC_KEY', 'KORENET_LICK_KEY', 'UNIVERSAL_LICK_HMAC_KEY'];
 
+/**
+ * Runtime-provisioned LICK key (e.g. minted for the signed-in user by the M365
+ * credential broker). Held in memory ONLY and takes precedence over env keys.
+ * The value is never logged or exposed; only its source name is surfaced.
+ */
+let runtimeKey: { key: string; source: string } | null = null;
+
+/** Set (or clear) the runtime LICK key. Pass no key to clear it. */
+export function setLickKey(key?: string, source = 'runtime'): void {
+  runtimeKey = key ? { key, source } : null;
+}
+
 export interface LickSignature {
   signature: string; // hex HMAC-SHA256
   timestamp: string; // unix seconds
@@ -19,8 +31,9 @@ export interface LickSignature {
   headers: Record<string, string>;
 }
 
-/** True if a LICK key is available in the environment. */
+/** True if a LICK key is available (runtime-provisioned or in the environment). */
 export function lickKeyAvailable(): { available: boolean; source?: string } {
+  if (runtimeKey) return { available: true, source: runtimeKey.source };
   for (const name of LICK_KEY_ENVS) {
     if (process.env[name]) return { available: true, source: name };
   }
@@ -28,13 +41,14 @@ export function lickKeyAvailable(): { available: boolean; source?: string } {
 }
 
 function resolveKey(): { key: string; source: string } {
+  if (runtimeKey) return runtimeKey;
   for (const name of LICK_KEY_ENVS) {
     const v = process.env[name];
     if (v) return { key: v, source: name };
   }
   throw new Error(
-    `LICK signing unavailable: no signing key in the environment (checked ${LICK_KEY_ENVS.join(', ')}). ` +
-      'Provide the LICK HMAC key via Key Vault / Workload Identity. Fail-closed: no signature is produced.',
+    `LICK signing unavailable: no signing key provisioned or in the environment (checked ${LICK_KEY_ENVS.join(', ')}). ` +
+      'Provide the LICK HMAC key via the M365 credential broker or Key Vault / Workload Identity. Fail-closed: no signature is produced.',
   );
 }
 

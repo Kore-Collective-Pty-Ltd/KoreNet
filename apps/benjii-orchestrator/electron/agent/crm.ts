@@ -6,9 +6,14 @@
  * (operator confirmation). Fail-closed: a non-2xx / unreachable endpoint returns
  * an explicit error — it never fabricates a case/incident id or status.
  *
- * Auth: a bearer token from KORENET_API_TOKEN (env / Key Vault) when present;
- * never hardcoded.
+ * Auth: the signed-in user's provisioned fleet JWT (from the M365 credential
+ * broker) is used as the bearer when present, falling back to KORENET_API_TOKEN
+ * (env / Key Vault). When the user has a provisioned mTLS client certificate,
+ * calls are made with mutual TLS. Nothing is hardcoded.
  */
+import https from 'node:https';
+import { URL } from 'node:url';
+import { getFleetJwt, getMtlsHttpsAgent } from '../auth/credentials.js';
 
 function baseUrl(): string {
   return (process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/$/, '');
@@ -19,7 +24,7 @@ function authHeaders(correlationId: string): Record<string, string> {
     'Content-Type': 'application/json',
     'X-Correlation-Id': correlationId,
   };
-  const tok = process.env.KORENET_API_TOKEN;
+  const tok = getFleetJwt() ?? process.env.KORENET_API_TOKEN;
   if (tok) h.Authorization = `Bearer ${tok}`;
   return h;
 }
@@ -30,27 +35,46 @@ async function call(
   correlationId: string,
   body?: unknown,
 ): Promise<{ ok: boolean; status: number; data: unknown; error?: string }> {
-  const url = `${baseUrl()}${path}`;
-  try {
-    const res = await fetch(url, {
-      method,
-      headers: authHeaders(correlationId),
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const text = await res.text();
-    let data: unknown = text;
-    try {
-      data = text ? JSON.parse(text) : {};
-    } catch {
-      /* keep raw text */
-    }
-    if (!res.ok) {
-      return { ok: false, status: res.status, data, error: `HTTP ${res.status} on ${method} ${path}` };
-    }
-    return { ok: true, status: res.status, data };
-  } catch (err) {
-    return { ok: false, status: 0, data: null, error: err instanceof Error ? err.message : String(err) };
-  }
+  return new Promise((resolve) => {
+    const u = new URL(`${baseUrl()}${path}`);
+    const payload = body === undefined ? undefined : Buffer.from(JSON.stringify(body));
+    const headers = authHeaders(correlationId);
+    if (payload) headers['Content-Length'] = String(payload.length);
+    const req = https.request(
+      {
+        method,
+        hostname: u.hostname,
+        port: u.port || 443,
+        path: u.pathname + u.search,
+        headers,
+        agent: getMtlsHttpsAgent(), // mutual TLS when a client cert is provisioned
+        timeout: 20_000,
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (c: Buffer) => chunks.push(c));
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          let data: unknown = text;
+          try {
+            data = text ? JSON.parse(text) : {};
+          } catch {
+            /* keep raw text */
+          }
+          const status = res.statusCode ?? 0;
+          if (status < 200 || status >= 300) {
+            resolve({ ok: false, status, data, error: `HTTP ${status} on ${method} ${path}` });
+          } else {
+            resolve({ ok: true, status, data });
+          }
+        });
+      },
+    );
+    req.on('error', (err) => resolve({ ok: false, status: 0, data: null, error: err instanceof Error ? err.message : String(err) }));
+    req.on('timeout', () => req.destroy(new Error('CRM request timed out')));
+    if (payload) req.write(payload);
+    req.end();
+  });
 }
 
 export type CrmKind = 'case' | 'incident';

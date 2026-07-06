@@ -41,6 +41,16 @@ export interface BootState {
   desks: Array<{ name: string; focus: string; toolsets: string[]; readOnly: boolean }>;
   identity: { authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string };
   lick: { available: boolean; source?: string };
+  credentials: {
+    provisioned: boolean;
+    disabled: boolean;
+    jwt: boolean;
+    lick: boolean;
+    mtls: boolean;
+    expiresAt?: string;
+    source?: string;
+    error?: string;
+  };
 }
 
 export interface AgentStep {
