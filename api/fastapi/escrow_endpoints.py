@@ -313,23 +313,23 @@ async def validate_transaction(
         f"Validating transaction {request.koreId} for {request.amount} {request.currency}"
     )
 
-    validation_results = {
-        "KYC_AML_CLEARANCE": "PASSED",
-        "OFAC_SANCTIONS_SCREENING": "PASSED",
-        "SOURCE_OF_FUNDS": "VERIFIED",
-        "TREASURY_BALANCE": "SUFFICIENT",
-        "BOARD_SIGNOFF": "APPROVED",
-        "CORRESPONDENT_BANK_CONFIRMATION": "CONFIRMED",
-    }
-
-    return {
-        "success": True,
-        "koreId": request.koreId,
-        "validationResults": validation_results,
-        "complianceLevel": request.complianceLevel,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "validationId": str(uuid4()),
-    }
+    # FAIL-CLOSED (MACHINE LAW): no KYC/AML/OFAC/treasury/board-signoff screening
+    # backend is wired here. Returning hardcoded PASSED/VERIFIED/APPROVED verdicts
+    # would fabricate a compliance clearance for any transaction. Refuse until a
+    # real screening backend produces these results.
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail={
+            "error": "compliance_validation_backend_not_wired",
+            "koreId": request.koreId,
+            "message": (
+                "Pre-execution validation cannot be performed: no KYC/AML/OFAC/"
+                "treasury/board-signoff screening backend is connected. Refusing "
+                "to fabricate a compliance clearance."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
 
 
 @router.post("/router/find-optimal-route")
@@ -604,21 +604,22 @@ async def multisig_release(
 
     logger.info(f"Executing multisig release for {request.escrowId}")
 
-    release_id = f"RELEASE-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-
-    return {
-        "success": True,
-        "escrowId": request.escrowId,
-        "koreId": request.koreId,
-        "releaseId": release_id,
-        "bankConfirmation": request.bankConfirmation,
-        "signers": request.signers,
-        "releaseAmount": request.releaseAmount,
-        "currency": request.currency,
-        "status": "RELEASED",
-        "clientPortalVisible": True,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
+    # FAIL-CLOSED (MACHINE LAW): no multisig / on-chain release backend is wired.
+    # Returning status=RELEASED here would fabricate execution of a fund release
+    # that never happened. Refuse until a real release backend confirms it.
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail={
+            "error": "multisig_release_backend_not_wired",
+            "escrowId": request.escrowId,
+            "koreId": request.koreId,
+            "message": (
+                "Multisig release cannot be executed: no multisig / on-chain "
+                "release backend is connected. Refusing to fabricate a release."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
 
 
 @router.post("/vault/release-workflow")
@@ -636,25 +637,23 @@ async def vault_release_workflow(
 
     logger.info(f"Executing vault release workflow for {request.vaultId}")
 
-    workflow_id = f"WORKFLOW-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-
-    return {
-        "success": True,
-        "vaultId": request.vaultId,
-        "koreId": request.koreId,
-        "workflowId": workflow_id,
-        "steps": {
-            "release_funds": "COMPLETED",
-            "dissolve_pairings": "COMPLETED",
-            "sync_master_vault": "COMPLETED",
-            "broadcast_to_ull": "COMPLETED",
-            "reinstate_pairings": "COMPLETED",
+    # FAIL-CLOSED (MACHINE LAW): no vault release / ULL broadcast backend is wired.
+    # Returning all steps COMPLETED would fabricate a fund release + master-vault
+    # sync + ULL broadcast that never ran. Refuse until a real backend performs it.
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail={
+            "error": "vault_release_workflow_backend_not_wired",
+            "vaultId": request.vaultId,
+            "koreId": request.koreId,
+            "message": (
+                "Vault release workflow cannot be executed: no vault release / "
+                "ULL broadcast backend is connected. Refusing to fabricate "
+                "completed release steps."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         },
-        "releaseAmount": request.releaseAmount,
-        "currency": request.currency,
-        "preservedEscrows": request.preserveEscrows,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
+    )
 
 
 @router.post("/kip/resync")
@@ -670,30 +669,21 @@ async def kip_resync(
 
     logger.info(f"Executing KIP resync for {request.koreId}")
 
-    resync_id = f"RESYNC-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-
-    return {
-        "success": True,
-        "koreId": request.koreId,
-        "resyncId": resync_id,
-        "transactionRef": request.transactionRef,
-        "uetr": request.uetr,
-        "sections": {
-            "transaction_core": "COMPLETED",
-            "messaging_evidence": "COMPLETED",
-            "vault_certificates": "COMPLETED",
-            "compliance_approvals": "COMPLETED",
-            "ledger_notifications": "COMPLETED",
-            "traces": "COMPLETED",
-            "confirmations": "COMPLETED",
-            "assurance_anchors": "COMPLETED",
+    # FAIL-CLOSED (MACHINE LAW): no KIP resync backend is wired. Returning every
+    # section COMPLETED plus a documentationUrl would fabricate a completed
+    # payment-documentation resync (and a report that was never generated).
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail={
+            "error": "kip_resync_backend_not_wired",
+            "koreId": request.koreId,
+            "message": (
+                "KIP resync cannot be executed: no KIP documentation backend is "
+                "connected. Refusing to fabricate completed sections or a report URL."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         },
-        "includeTraces": request.includeTraces,
-        "includeCompliance": request.includeCompliance,
-        "includeVaultOps": request.includeVaultOps,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "documentationUrl": f"https://api.korenet.cloud/kip/reports/{resync_id}.pdf",
-    }
+    )
 
 
 class MT199NudgeRequest(BaseModel):
