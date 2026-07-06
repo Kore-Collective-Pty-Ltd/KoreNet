@@ -694,13 +694,17 @@ async def enhanced_uv_run_all(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
     app_id = str(body.get("applicationId") or "")
+    # Fail-closed: no real UV (Unique Value) verification engine is wired here, so
+    # every variant is UNVERIFIED (not a pass) with unknown risk until a real UV
+    # engine runs - do not fabricate all-pass / zero-risk results.
     results = [
-        {"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS
+        {"variant": v, "result": "unverified", "riskContribution": None}
+        for v in UV_VARIANTS
     ]
     return {
         "applicationId": app_id,
         "results": results,
-        "overallResult": "pass",
+        "overallResult": "unverified",
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
@@ -708,13 +712,15 @@ async def enhanced_uv_run_all(
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/uv/run/{{application_id}}")
 async def enhanced_uv_run(application_id: str, request: Request) -> Dict[str, Any]:
+    # Fail-closed: no real UV verification engine wired - report unverified, not pass.
     results = [
-        {"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS
+        {"variant": v, "result": "unverified", "riskContribution": None}
+        for v in UV_VARIANTS
     ]
     return {
         "applicationId": application_id,
         "results": results,
-        "overallResult": "pass",
+        "overallResult": "unverified",
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
@@ -722,8 +728,10 @@ async def enhanced_uv_run(application_id: str, request: Request) -> Dict[str, An
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/uv/results/{{application_id}}")
 async def enhanced_uv_results(application_id: str, request: Request) -> Dict[str, Any]:
+    # Fail-closed: no real UV verification engine wired - report unverified, not pass.
     results = [
-        {"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS
+        {"variant": v, "result": "unverified", "riskContribution": None}
+        for v in UV_VARIANTS
     ]
     return {
         "applicationId": application_id,
