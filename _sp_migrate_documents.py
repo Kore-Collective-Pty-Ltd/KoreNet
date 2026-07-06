@@ -64,6 +64,35 @@ MIGRATION_RULES: list[tuple[str, str, str | None]] = [
     ("**/_acr_build_*.txt",                "build",         None),
     ("**/SCOPE_OF_WORK*.md",               "deployment",    None),
     ("**/docs/*.md",                        "deployment",    None),
+
+    # Proof-packs (bank_docs_output) — bank-facing evidence documents (.txt + .pdf)
+    ("**/*PROOF_OF_PAYMENT*.txt",          "pay_pack",      "01 - Payment Packs/Proof of Payment"),
+    ("**/*PROOF_OF_PAYMENT*.pdf",          "pay_pack",      "01 - Payment Packs/Proof of Payment"),
+    ("**/*BLACKSCREEN*.txt",               "pay_pack",      "01 - Payment Packs/Black Screens"),
+    ("**/*BLACKSCREEN*.pdf",               "pay_pack",      "01 - Payment Packs/Black Screens"),
+    ("**/*WIRE_CONFIRMATION*.txt",         "swift",         None),
+    ("**/*WIRE_CONFIRMATION*.pdf",         "swift",         None),
+    ("**/*MT103_CONFIRMATION*.txt",        "swift",         None),
+    ("**/*MT103_CONFIRMATION*.pdf",        "swift",         None),
+    ("**/*DEPOSIT_SLIP*.txt",              "deposit_slip",  None),
+    ("**/*DEPOSIT_SLIP*.pdf",              "deposit_slip",  None),
+    ("**/*COMPLIANCE_CERTIFICATE*.txt",    "compliance",    None),
+    ("**/*COMPLIANCE_CERTIFICATE*.pdf",    "compliance",    None),
+    ("**/*RELEASE_NOTES*.txt",             "pay_pack",      "01 - Payment Packs/Release Notes"),
+
+    # Proposals & grants (governance / legal)
+    ("**/*proposal*.md",                   "contract",      "06 - Legal & Compliance/Proposals"),
+    ("**/*proposal*.pdf",                  "contract",      "06 - Legal & Compliance/Proposals"),
+    ("**/docs/legal/**/*.md",              "compliance",    "06 - Legal & Compliance/Grants & Authorizations"),
+    ("**/*operator-authorization*.yaml",   "compliance",    "06 - Legal & Compliance/Grants & Authorizations"),
+    ("**/*operator-authorization*.md",     "compliance",    "06 - Legal & Compliance/Grants & Authorizations"),
+    ("**/config/sovereign/*grant*.yaml",   "compliance",    "06 - Legal & Compliance/Grants & Authorizations"),
+    ("**/config/sovereign/*authorization*.yaml", "compliance", "06 - Legal & Compliance/Grants & Authorizations"),
+
+    # Evidence packs
+    ("**/evidence/**/*.md",                "audit",         None),
+    ("**/evidence/**/*.json",              "audit",         None),
+    ("**/evidence/**/*.pdf",               "audit",         None),
 ]
 
 # Dirs to skip entirely
