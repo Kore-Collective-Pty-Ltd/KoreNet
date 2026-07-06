@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import type { AgentStep, BootState, MeshEvent } from './global';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { AgentStep, BootState, MeshEvent, SettingsStatus, SettingsPatch } from './global';
 
 interface ChatEntry {
   kind: 'user' | 'answer';
@@ -17,30 +17,16 @@ export function App(): JSX.Element {
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncLog, setSyncLog] = useState('');
   const [signingIn, setSigningIn] = useState(false);
-  const [showClientId, setShowClientId] = useState(false);
-  const [clientIdInput, setClientIdInput] = useState('');
-  const [tenantInput, setTenantInput] = useState('');
+  const [showSettings, setShowSettings] = useState(false);
   const streamRef = useRef<HTMLDivElement>(null);
 
   async function doSignIn(): Promise<void> {
     const st = await window.benjii.authStatus();
     if (!st.configured && !st.disabled) {
-      setShowClientId(true);
+      // No client id configured yet — send the operator to Settings to enter it.
+      setShowSettings(true);
       return;
     }
-    setSigningIn(true);
-    try {
-      const r = await window.benjii.signIn();
-      if (!r.authenticated && r.error) setSyncLog('');
-    } finally {
-      setSigningIn(false);
-    }
-  }
-
-  async function submitClientIdAndSignIn(): Promise<void> {
-    if (!clientIdInput.trim()) return;
-    await window.benjii.configureM365({ clientId: clientIdInput.trim(), tenantId: tenantInput.trim() || undefined });
-    setShowClientId(false);
     setSigningIn(true);
     try {
       await window.benjii.signIn();
@@ -98,32 +84,12 @@ export function App(): JSX.Element {
 
   return (
     <div className="app">
-      {boot && !boot.identity.authenticated && showClientId && (
-        <div
-          style={{
-            position: 'fixed', top: 54, left: 12, right: 12, zIndex: 60,
-            background: 'var(--panel-2)', border: '1px solid var(--accent)', borderRadius: 10,
-            padding: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap',
-          }}
-        >
-          <span>Enter your Microsoft 365 (Entra) <b>Application (client) ID</b> to sign in:</span>
-          <input
-            value={clientIdInput}
-            onChange={(e) => setClientIdInput(e.target.value)}
-            placeholder="application (client) id"
-            style={{ flex: '1 1 260px', minWidth: 200, background: '#0c1322', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px' }}
-          />
-          <input
-            value={tenantInput}
-            onChange={(e) => setTenantInput(e.target.value)}
-            placeholder="tenant id (optional — default: organizations)"
-            style={{ flex: '1 1 220px', minWidth: 180, background: '#0c1322', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px' }}
-          />
-          <button className="btn primary" disabled={!clientIdInput.trim() || signingIn} onClick={() => void submitClientIdAndSignIn()}>
-            {signingIn ? 'Signing in…' : 'Sign in'}
-          </button>
-          <button className="btn" onClick={() => setShowClientId(false)}>Cancel</button>
-        </div>
+      {showSettings && (
+        <SettingsModal
+          boot={boot}
+          onClose={() => setShowSettings(false)}
+          onSignIn={() => void doSignIn()}
+        />
       )}
       <div className="topbar">
         <div className="brand">
@@ -175,6 +141,7 @@ export function App(): JSX.Element {
             {boot.servers.filter((s) => s.status === 'connected').length}/{boot.servers.length} mesh servers
           </span>
         )}
+        <button className="btn" title="Settings" onClick={() => setShowSettings(true)}>⚙ Settings</button>
       </div>
 
       <div className="layout">
@@ -426,4 +393,194 @@ function StepView({ step }: { step: AgentStep }): JSX.Element {
   }
   if (step.type === 'answer') return <div className="msg answer">{step.content}</div>;
   return <div className={`step ${step.type}`}>{step.content}</div>;
+}
+
+function SettingsModal({
+  boot,
+  onClose,
+  onSignIn,
+}: {
+  boot: BootState | null;
+  onClose: () => void;
+  onSignIn: () => void;
+}): JSX.Element {
+  const [s, setS] = useState<SettingsStatus | null>(null);
+  const [d, setD] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    void (async () => setS(await window.benjii.getSettings()))();
+  }, []);
+
+  const set = (k: string, v: string) => setD((p) => ({ ...p, [k]: v }));
+  const korenetRoot = boot?.workspaces.find((w) => w.id === 'korenet_root');
+
+  function buildPatch(): SettingsPatch {
+    const p: Record<string, Record<string, string>> = {};
+    const add = (section: string, field: string, key: string) => {
+      if (key in d) {
+        p[section] = p[section] ?? {};
+        p[section][field] = d[key];
+      }
+    };
+    add('m365', 'clientId', 'm365.clientId');
+    add('m365', 'tenantId', 'm365.tenantId');
+    add('github', 'org', 'gh.org');
+    add('github', 'user', 'gh.user');
+    add('github', 'apiUrl', 'gh.apiUrl');
+    add('github', 'token', 'gh.token');
+    add('devops', 'org', 'dv.org');
+    add('devops', 'project', 'dv.project');
+    add('devops', 'apiUrl', 'dv.apiUrl');
+    add('devops', 'token', 'dv.token');
+    add('sharepoint', 'url', 'sp.url');
+    add('azure', 'tenantId', 'az.tenantId');
+    add('azure', 'subscriptionId', 'az.subscriptionId');
+    add('azure', 'clientId', 'az.clientId');
+    add('azure', 'clientSecret', 'az.clientSecret');
+    add('koreconfigsa', 'account', 'sa.account');
+    add('koreconfigsa', 'container', 'sa.container');
+    add('koreconfigsa', 'blob', 'sa.blob');
+    return p as SettingsPatch;
+  }
+
+  async function save(): Promise<void> {
+    setBusy(true);
+    setMsg('Saving…');
+    try {
+      const r = await window.benjii.saveSettings(buildPatch());
+      setS(r);
+      setD({});
+      setMsg('Saved.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function pull(): Promise<void> {
+    setBusy(true);
+    setMsg('Pulling secrets from KoreConfigSA…');
+    try {
+      const r = await window.benjii.pullKoreConfigSA();
+      setS(r.status);
+      setMsg(r.ok ? `Pulled: ${r.pulled.join(', ') || '(none found)'}` : `Failed (fail-closed): ${r.error}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field = (label: string, key: string, placeholder: string, secret = false) => (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 240px', minWidth: 200 }}>
+      <span className="sub">{label}</span>
+      <input
+        value={d[key] ?? ''}
+        type={secret ? 'password' : 'text'}
+        onChange={(e) => set(key, e.target.value)}
+        placeholder={placeholder}
+        style={{ background: '#0c1322', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px' }}
+      />
+    </label>
+  );
+
+  const sectionStyle: CSSProperties = { border: '1px solid var(--border)', borderRadius: 10, padding: 12, marginBottom: 12, background: 'var(--panel)' };
+  const rowStyle: CSSProperties = { display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 8 };
+
+  return (
+    <div
+      style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(4,8,18,0.72)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', overflow: 'auto', padding: 24 }}
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{ width: 'min(880px, 96vw)', background: 'var(--panel-2)', border: '1px solid var(--accent)', borderRadius: 12, padding: 18 }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <h2 style={{ margin: 0, fontSize: 18 }}>Settings</h2>
+          <button className="btn" onClick={onClose}>Close</button>
+        </div>
+        <div className="sub" style={{ marginBottom: 12 }}>
+          Non-secret pointers are saved on this machine. Tokens/secrets are kept in memory for this session only
+          (never written to disk) — pull them from KoreConfigSA, or paste for the session.
+        </div>
+
+        <div style={sectionStyle}>
+          <div className="row"><span className="label">Microsoft 365</span><span className="sub">{boot?.identity.authenticated ? 'signed in' : 'not signed in'}</span></div>
+          <div style={rowStyle}>
+            {field('Application (client) ID', 'm365.clientId', s?.m365?.clientId ?? 'entra app (client) id')}
+            {field('Tenant ID (optional)', 'm365.tenantId', s?.m365?.tenantId ?? 'organizations')}
+          </div>
+          <div style={{ marginTop: 8 }}>
+            <button className="btn primary" disabled={busy} onClick={async () => { await save(); onSignIn(); }}>Save &amp; Sign in with M365</button>
+          </div>
+        </div>
+
+        <div style={sectionStyle}>
+          <div className="row"><span className="label">GitHub</span><span className="sub">{s?.github.hasToken ? '● token set' : '○ no token'}</span></div>
+          <div style={rowStyle}>
+            {field('Org', 'gh.org', s?.github.org ?? 'organization')}
+            {field('User', 'gh.user', s?.github.user ?? 'username')}
+            {field('API URL', 'gh.apiUrl', s?.github.apiUrl ?? 'https://api.github.com')}
+            {field('Token (PAT)', 'gh.token', s?.github.hasToken ? '•••• set' : 'personal access token', true)}
+          </div>
+        </div>
+
+        <div style={sectionStyle}>
+          <div className="row"><span className="label">Azure DevOps</span><span className="sub">{s?.devops.hasToken ? '● token set' : '○ no token'}</span></div>
+          <div style={rowStyle}>
+            {field('Org', 'dv.org', s?.devops.org ?? 'devops org')}
+            {field('Project', 'dv.project', s?.devops.project ?? 'project')}
+            {field('API URL', 'dv.apiUrl', s?.devops.apiUrl ?? 'https://dev.azure.com')}
+            {field('Token (PAT)', 'dv.token', s?.devops.hasToken ? '•••• set' : 'personal access token', true)}
+          </div>
+        </div>
+
+        <div style={sectionStyle}>
+          <div className="row"><span className="label">SharePoint</span></div>
+          <div style={rowStyle}>{field('KoreNet Docs site URL', 'sp.url', s?.sharepoint.url ?? 'https://4one7.sharepoint.com/sites/Docs')}</div>
+        </div>
+
+        <div style={sectionStyle}>
+          <div className="row"><span className="label">Azure</span><span className="sub">{s?.azure.hasSecret ? '● secret set' : '○ no secret'}</span></div>
+          <div style={rowStyle}>
+            {field('Tenant ID', 'az.tenantId', s?.azure.tenantId ?? 'tenant id')}
+            {field('Subscription ID', 'az.subscriptionId', s?.azure.subscriptionId ?? 'subscription id')}
+            {field('Client ID', 'az.clientId', s?.azure.clientId ?? 'client id')}
+            {field('Client Secret', 'az.clientSecret', s?.azure.hasSecret ? '•••• set' : 'client secret', true)}
+          </div>
+        </div>
+
+        <div style={sectionStyle}>
+          <div className="row"><span className="label">KoreConfigSA (config store)</span></div>
+          <div style={rowStyle}>
+            {field('Storage account', 'sa.account', s?.koreconfigsa.account ?? 'koreconfigsa')}
+            {field('Container', 'sa.container', s?.koreconfigsa.container ?? 'benjii')}
+            {field('Secrets blob', 'sa.blob', s?.koreconfigsa.blob ?? 'benjii-secrets.json')}
+          </div>
+          <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button className="btn" disabled={busy} onClick={() => void pull()}>Pull secrets from KoreConfigSA</button>
+            {s?.koreconfigsa.lastPull && <span className="sub">last pull: {new Date(s.koreconfigsa.lastPull).toLocaleString()}</span>}
+            {s?.koreconfigsa.lastError && <span className="sub" style={{ color: 'var(--err)' }}>{s.koreconfigsa.lastError}</span>}
+          </div>
+        </div>
+
+        <div style={sectionStyle}>
+          <div className="row"><span className="label">Local folder (korenet_root)</span></div>
+          <div className="sub" style={{ marginTop: 4, wordBreak: 'break-all' }}>{korenetRoot?.path || '(not connected)'}</div>
+          <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn" onClick={() => window.benjii.pickKorenetRoot()}>{korenetRoot?.exists ? 'Change folder…' : 'Connect folder…'}</button>
+            {korenetRoot?.exists && korenetRoot.path && (
+              <button className="btn" onClick={() => void window.benjii.openPath(korenetRoot.path)}>Open folder</button>
+            )}
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 4 }}>
+          <button className="btn primary" disabled={busy} onClick={() => void save()}>{busy ? 'Working…' : 'Save settings'}</button>
+          <button className="btn" onClick={onClose}>Done</button>
+          {msg && <span className="sub">{msg}</span>}
+        </div>
+      </div>
+    </div>
+  );
 }

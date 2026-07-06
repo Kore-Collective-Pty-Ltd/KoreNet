@@ -93,6 +93,15 @@ export function m365Configured(): { configured: boolean; disabled: boolean } {
   return { configured: Boolean(clientId()), disabled };
 }
 
+/** Current M365 config for the Settings window (client id + tenant are public). */
+export function getM365Config(): { clientId?: string; tenantId?: string; disabled: boolean } {
+  return {
+    clientId: clientId(),
+    tenantId: runtimeTenantId || process.env.BENJII_M365_TENANT_ID,
+    disabled: process.env.BENJII_M365_AUTH_DISABLED === 'true',
+  };
+}
+
 /**
  * Run the up-front M365 sign-in. Returns the authenticated identity, or a
  * fail-closed result. When no client id is configured the app must not silently

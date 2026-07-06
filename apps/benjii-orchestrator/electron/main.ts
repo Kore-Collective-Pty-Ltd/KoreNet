@@ -7,11 +7,12 @@ import { loadBenjiiPersona } from './agent/benjii-persona.js';
 import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig, ResolvedWorkspace } from './agent/workspace.js';
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
-import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config } from './auth/m365.js';
+import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config, getM365Config } from './auth/m365.js';
 import { provisionUserCredentials, credentialStatus } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
 import { runSync } from './agent/sync.js';
+import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA } from './agent/config-store.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
@@ -220,6 +221,28 @@ function registerIpc(): void {
   // Report whether M365 is configured (a client id is present) / disabled.
   ipcMain.handle('auth:status', async () => m365Configured());
 
+  // Settings window: read status, save config, and pull secrets from KoreConfigSA.
+  ipcMain.handle('settings:get', async () => ({ ...settingsStatus(), m365: getM365Config() }));
+  ipcMain.handle('settings:set', async (_e, patch: Record<string, unknown>) => {
+    const p = patch as {
+      m365?: { clientId?: string; tenantId?: string };
+      github?: { org?: string; user?: string; apiUrl?: string; token?: string };
+      devops?: { org?: string; project?: string; apiUrl?: string; token?: string };
+      sharepoint?: { url?: string };
+      azure?: { tenantId?: string; subscriptionId?: string; clientId?: string; clientSecret?: string };
+      koreconfigsa?: { account?: string; container?: string; blob?: string };
+    };
+    if (p.m365) setRuntimeM365Config(p.m365.clientId, p.m365.tenantId);
+    setSettings(p);
+    refreshBoot?.();
+    return { ...settingsStatus(), m365: getM365Config() };
+  });
+  ipcMain.handle('settings:pull-koreconfigsa', async () => {
+    const r = await pullFromKoreConfigSA();
+    refreshBoot?.();
+    return { ...r, status: { ...settingsStatus(), m365: getM365Config() } };
+  });
+
   // Open the local korenet_root folder in the OS file explorer.
   ipcMain.handle('shell:open-path', async (_e, p: string) => {
     if (!p || typeof p !== 'string') return { ok: false, error: 'no path' };
@@ -363,6 +386,7 @@ app.whenReady().then(async () => {
   // button). Every privileged action stays credential-gated / fail-closed until
   // sign-in provisions the LICK key / fleet JWT / mTLS cert.
   loadPersistedM365Config();
+  loadSettings();
   const authCfg = m365Configured();
   if (authCfg.configured && !authCfg.disabled) {
     identity = await m365Login();

@@ -66,6 +66,24 @@ export interface BootState {
   environments: Array<{ upn?: string; machine?: string; environment?: string; agent?: string; lastSeen?: string }>;
 }
 
+export interface SettingsStatus {
+  m365?: { clientId?: string; tenantId?: string };
+  github: { org?: string; user?: string; apiUrl?: string; hasToken: boolean };
+  devops: { org?: string; project?: string; apiUrl?: string; hasToken: boolean };
+  sharepoint: { url?: string };
+  azure: { tenantId?: string; subscriptionId?: string; clientId?: string; hasSecret: boolean };
+  koreconfigsa: { account?: string; container?: string; blob?: string; lastPull?: string; lastError?: string };
+}
+
+export interface SettingsPatch {
+  m365?: { clientId?: string; tenantId?: string };
+  github?: { org?: string; user?: string; apiUrl?: string; token?: string };
+  devops?: { org?: string; project?: string; apiUrl?: string; token?: string };
+  sharepoint?: { url?: string };
+  azure?: { tenantId?: string; subscriptionId?: string; clientId?: string; clientSecret?: string };
+  koreconfigsa?: { account?: string; container?: string; blob?: string };
+}
+
 export interface AgentStep {
   type: 'thought' | 'tool-call' | 'tool-result' | 'answer' | 'error';
   content: string;
@@ -112,6 +130,9 @@ declare global {
       signIn: () => Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }>;
       configureM365: (cfg: { clientId?: string; tenantId?: string }) => Promise<{ configured: boolean; disabled: boolean }>;
       authStatus: () => Promise<{ configured: boolean; disabled: boolean }>;
+      getSettings: () => Promise<SettingsStatus>;
+      saveSettings: (patch: SettingsPatch) => Promise<SettingsStatus>;
+      pullKoreConfigSA: () => Promise<{ ok: boolean; pulled: string[]; error?: string; status: SettingsStatus }>;
       openPath: (path: string) => Promise<{ ok: boolean; error?: string }>;
       openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
       runSync: (

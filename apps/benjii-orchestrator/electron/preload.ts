@@ -50,6 +50,12 @@ contextBridge.exposeInMainWorld('benjii', {
     ipcRenderer.invoke('auth:configure', cfg),
   authStatus: (): Promise<{ configured: boolean; disabled: boolean }> => ipcRenderer.invoke('auth:status'),
 
+  // Settings window: read status, save config, pull secrets from KoreConfigSA.
+  getSettings: (): Promise<Record<string, unknown>> => ipcRenderer.invoke('settings:get'),
+  saveSettings: (patch: Record<string, unknown>): Promise<Record<string, unknown>> => ipcRenderer.invoke('settings:set', patch),
+  pullKoreConfigSA: (): Promise<{ ok: boolean; pulled: string[]; error?: string; status: Record<string, unknown> }> =>
+    ipcRenderer.invoke('settings:pull-koreconfigsa'),
+
   // Open the local korenet_root folder in the OS file explorer.
   openPath: (path: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('shell:open-path', path),
   // Open an external https link (e.g. the SharePoint docs site) in the browser.

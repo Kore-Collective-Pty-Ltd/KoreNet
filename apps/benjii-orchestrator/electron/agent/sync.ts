@@ -6,6 +6,7 @@ import path from 'node:path';
 import { URL } from 'node:url';
 import { getFleetJwt, getMtlsHttpsAgent } from '../auth/credentials.js';
 import { lickSign, lickKeyAvailable } from './lick.js';
+import { getGithubToken, getSharePointUrl } from './config-store.js';
 
 /**
  * Sync the shared korenet_root folder between the local machine, GitHub, and the
@@ -60,15 +61,24 @@ export async function syncGitHub(cwd: string | undefined, message?: string): Pro
   }
   push(`remote: ${remote.out}`);
 
+  // Inject the configured GitHub token (from Settings / KoreConfigSA) as an HTTP
+  // auth header so pushes to a private origin authenticate without embedding the
+  // token in the remote URL. Held in memory only.
+  const token = getGithubToken();
+  const authArgs = token
+    ? ['-c', `http.extraheader=AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`]
+    : [];
+  if (token) push('github: using configured token for auth');
+
   const branch = (await runGit(['rev-parse', '--abbrev-ref', 'HEAD'], cwd)).out || 'HEAD';
   push(`branch: ${branch}`);
 
-  const fetch = await runGit(['fetch', 'origin', '--prune'], cwd);
+  const fetch = await runGit([...authArgs, 'fetch', 'origin', '--prune'], cwd);
   push(`fetch: ${fetch.code === 0 ? 'ok' : 'FAILED\n' + fetch.out}`);
   if (fetch.code !== 0) return { ok: false, target: 'github', log };
 
   // Pull remote changes first (rebase, autostash local edits) so it's two-way.
-  const pull = await runGit(['pull', '--rebase', '--autostash', 'origin', branch], cwd);
+  const pull = await runGit([...authArgs, 'pull', '--rebase', '--autostash', 'origin', branch], cwd);
   push(`pull --rebase: ${pull.code === 0 ? 'ok' : 'FAILED\n' + pull.out}`);
   if (pull.code !== 0) return { ok: false, target: 'github', log };
 
@@ -86,7 +96,7 @@ export async function syncGitHub(cwd: string | undefined, message?: string): Pro
   const commit = await runGit(['commit', '-m', msg], cwd);
   push(`commit: ${commit.code === 0 ? 'ok' : commit.out}`);
 
-  const pushRes = await runGit(['push', 'origin', branch], cwd);
+  const pushRes = await runGit([...authArgs, 'push', 'origin', branch], cwd);
   push(`push: ${pushRes.code === 0 ? 'ok' : 'FAILED\n' + pushRes.out}`);
   return { ok: pushRes.code === 0, target: 'github', log };
 }
@@ -142,7 +152,7 @@ export async function syncSharePoint(root: string | undefined): Promise<SyncResu
     return { ok: false, target: 'sharepoint', log: [...log, 'no fleet JWT or mTLS credential provisioned — sign in first (fail-closed).'] };
   }
   try {
-    const res = await postJson(url, { root, target: 'sharepoint', site: process.env.BENJII_SHAREPOINT_DOCS_URL || 'https://4one7.sharepoint.com/sites/Docs', ts: new Date().toISOString() });
+    const res = await postJson(url, { root, target: 'sharepoint', site: getSharePointUrl() || 'https://4one7.sharepoint.com/sites/Docs', ts: new Date().toISOString() });
     if (res.status < 200 || res.status >= 300) {
       return { ok: false, target: 'sharepoint', log: [...log, `docs-sync HTTP ${res.status} (fail-closed): ${res.text.slice(0, 300)}`] };
     }
