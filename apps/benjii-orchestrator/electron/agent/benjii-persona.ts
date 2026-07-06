@@ -28,17 +28,39 @@ export interface BenjiiPersona {
 }
 
 /**
+ * Minimal built-in persona used only if no persona markdown can be found on disk
+ * (dev repo or bundled copy). Guarantees the orchestrator always boots instead of
+ * crashing to an empty scaffold.
+ */
+const DEFAULT_PERSONA_MD = `---
+name: Benjii Prime
+description: Sovereign quantum orchestrator for the KoreNet fleet.
+model: claude-opus-4-8
+---
+**Sovereignty tier:** master-sovereign → quantum-sovereign
+
+Benjii Prime is the sovereign merged prime orchestrator. Command the orchestration
+sub-agents and fleet specialists over the live MCP mesh. Every state-changing action
+is operator-gated and fail-closed; secrets come from the environment / Key Vault only.
+`;
+
+/**
  * Loads the REAL Benjii Prime agent definition from
- * `.github/agents/benjii-prime.agent.md` (the sovereign merged prime identity that
- * supersedes benjii + general-benjii) so the desktop orchestrator is the same
- * Benjii Prime the fleet runs — same persona, same model, same tool allow-list.
- * Falls back to the legacy `benjii.agent.md` only if the prime file is absent.
+ * `.github/agents/benjii-prime.agent.md` (dev repo) or from the copy bundled into
+ * the packaged app under `config/` (which ships inside the asar). Falls back to the
+ * legacy `benjii.agent.md`, then to a built-in default. NEVER throws — a missing
+ * persona file must not blank the whole app.
  */
 export function loadBenjiiPersona(repoRoot: string): BenjiiPersona {
-  const primePath = path.resolve(repoRoot, '.github/agents/benjii-prime.agent.md');
-  const legacyPath = path.resolve(repoRoot, '.github/agents/benjii.agent.md');
-  const sourcePath = fs.existsSync(primePath) ? primePath : legacyPath;
-  const raw = fs.readFileSync(sourcePath, 'utf8');
+  const bundledDir = path.resolve(__dirname, '../..', 'config');
+  const candidates = [
+    path.resolve(repoRoot, '.github/agents/benjii-prime.agent.md'),
+    path.resolve(repoRoot, '.github/agents/benjii.agent.md'),
+    path.join(bundledDir, 'benjii-prime.agent.md'),
+    path.join(bundledDir, 'benjii.agent.md'),
+  ];
+  const sourcePath = candidates.find((p) => fs.existsSync(p));
+  const raw = sourcePath ? fs.readFileSync(sourcePath, 'utf8') : DEFAULT_PERSONA_MD;
 
   const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   const frontmatter = fmMatch ? fmMatch[1] : '';
@@ -56,7 +78,17 @@ export function loadBenjiiPersona(repoRoot: string): BenjiiPersona {
 
   const systemPrompt = buildSystemPrompt(name, body, toolBindings, sovereigntyTier, subAgents);
 
-  return { name, description, model, toolBindings, systemPrompt, sovereigntyTier, sourcePath, subAgents, desks: DESKS };
+  return {
+    name,
+    description,
+    model,
+    toolBindings,
+    systemPrompt,
+    sovereigntyTier,
+    sourcePath: sourcePath ?? '(built-in default persona)',
+    subAgents,
+    desks: DESKS,
+  };
 }
 
 function matchScalar(fm: string, key: string): string | undefined {

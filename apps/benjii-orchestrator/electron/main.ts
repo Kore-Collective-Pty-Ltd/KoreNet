@@ -67,7 +67,6 @@ async function bootstrap(): Promise<void> {
     envDefaults: config.serverEnv ?? {},
     onEvent: (evt) => send('mesh:server-event', evt),
   });
-  await mcp.connectAll();
 
   orchestrator = new BenjiiOrchestrator({
     persona,
@@ -84,11 +83,11 @@ async function bootstrap(): Promise<void> {
       pollSeconds: config.mesh.eventStream.pollSeconds ?? 15,
       onEvent: (evt: MeshEvent) => send('mesh:event', evt),
     });
-    mesh.start();
   }
 
-  // Push initial state to the renderer.
-  send('boot:state', {
+  // Build the boot payload from the CURRENT mesh state (servers may still be
+  // connecting). This is a snapshot so it can be re-sent as the mesh comes up.
+  const buildBootPayload = () => ({
     persona: {
       name: persona.name,
       description: persona.description,
@@ -126,7 +125,29 @@ async function bootstrap(): Promise<void> {
     identity: identity ?? { authenticated: false },
     lick: lickKeyAvailable(),
   });
+
+  // Push initial state to the renderer IMMEDIATELY — never gate the whole UI
+  // behind mesh connectivity. The mesh then connects in the background and we
+  // refresh the panels as servers come up.
+  send('boot:state', buildBootPayload());
+
+  void mcp
+    .connectAll()
+    .then(() => {
+      send('boot:state', buildBootPayload());
+      mesh?.start();
+    })
+    .catch((err) => {
+      // A mesh failure must not blank the app; surface it and keep the UI live.
+      send('boot:state', buildBootPayload());
+      send('mesh:server-event', {
+        type: 'error',
+        serverId: '*',
+        detail: err instanceof Error ? err.message : String(err),
+      });
+    });
 }
+
 
 function registerIpc(): void {
   // Renderer handshake: once React has mounted and attached its IPC listeners it

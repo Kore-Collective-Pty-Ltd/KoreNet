@@ -10,12 +10,13 @@
   "scripts": {
     "dev": "vite",
     "bundle:mcp": "node scripts/bundle-mcp.mjs",
-    "build": "npm run bundle:mcp && tsc -p tsconfig.node.json && vite build && electron-builder --windows",
+    "bundle:persona": "node scripts/copy-persona.mjs",
+    "build": "npm run bundle:mcp && npm run bundle:persona && tsc -p tsconfig.node.json && vite build && electron-builder --windows",
     "build:renderer": "vite build",
     "build:electron": "tsc -p tsconfig.node.json",
     "start": "electron .",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "package:win": "npm run bundle:mcp && tsc -p tsconfig.node.json && vite build && electron-builder --windows nsis"
+    "package:win": "npm run bundle:mcp && npm run bundle:persona && tsc -p tsconfig.node.json && vite build && electron-builder --windows nsis"
   },
   "dependencies": {
     "@azure/identity": "^4.13.1",
