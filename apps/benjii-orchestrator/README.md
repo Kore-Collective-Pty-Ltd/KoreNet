@@ -3,22 +3,33 @@
 A KoreNation-branded Windows desktop **orchestrator** that runs **Benjii Prime** —
 the sovereign merged prime identity (supersedes `benjii` + `general-benjii`) — with
 a **Devin-style autonomous engineering skillset**, wired to the **entire KoreNet
-MCP mesh and toolset**, commanding **8 orchestration workers + 4 attached fleet
-specialists**, and connected to both the repo and the shared **`korenet_root`**
-folder that your collaborator ("guy") works in.
+MCP mesh and toolset**, commanding **8 orchestration workers + 5 attached fleet
+specialists + 9 read-only operational desks**, gated behind **Microsoft 365 sign-in**,
+and connected to both the repo and the shared **`korenet_root`** folder that your
+collaborator ("guy") works in.
 
 ## What it wires up
 
 - **Benjii Prime persona** — loaded live from `.github/agents/benjii-prime.agent.md`
-  (same name, model, tool allow-list, sovereignty tier). Not a fork.
+  in dev, and from the copy bundled into `config/benjii-prime.agent.md` (which ships
+  inside the packaged asar) when installed. Falls back to a built-in default so the
+  app always boots. Same name, model, tool allow-list, sovereignty tier — not a fork.
+- **Microsoft 365 sign-in up front** — MSAL PublicClient + PKCE presented before the
+  UI. Set `BENJII_M365_CLIENT_ID` (+ optional `BENJII_M365_TENANT_ID`) to require
+  sign-in (fail-closed: the app quits if a configured sign-in fails); set
+  `BENJII_M365_AUTH_DISABLED=true` for a local dev bypass.
 - **8 orchestration workers** — LiquidityOracleAgent, LiquidityAgent, CorridorAgent,
   ChainIndexAgent, SettlementReconciliationAgent, TopologyAgent, HydrationAgent,
   Orchestrator (from `config/fleet/orchestration-agents.option3.yaml`, embedded so
   the packaged exe is self-contained).
-- **4 attached fleet specialists** — **Inspector Gadget** (audit/compliance evidence),
+- **5 attached fleet specialists** — **Inspector Gadget** (audit/compliance evidence),
   **MASS** (multi-agent surveillance / analytics), **Quantum Satellite Mesh** (OOB
-  relay / quantum key exchange / disaster continuity), and **KoreNet Prime** (the
-  **Devin** autonomous software engineer).
+  relay / quantum key exchange / disaster continuity), **KoreNet Prime** (the
+  **Devin** autonomous software engineer), and **KORE-OPS** (KoreOps compliance &
+  operations orchestrator).
+- **9 read-only operational desks** — Ops, Treasury, GBCC, GBA, KORS, PNR, Watchdog,
+  Sentinel, KoreOps. Observe/brief only; they never arm, approve, or move money
+  (the GO-LIVE arming chain is observed, never triggered).
 - **Custom commands (host tools, fail-closed + operator-gated):**
   - `route_to_agent { agent, task }` — delegate a scoped task to one named agent;
     it runs a bounded plan→act→observe loop restricted to its own MCP toolsets.
@@ -27,9 +38,19 @@ folder that your collaborator ("guy") works in.
     action requires operator confirmation.
   - `list_agents`, `swarm_status` (probes each agent's MCP servers up/down),
     `broadcast_to_swarm`.
+  - `list_desks`, `desk_brief { desk }` — read-only situation report over a desk's
+    live mesh toolsets.
+  - `lick_sign { method, path, body? }` — LICK per-agent HMAC-SHA256 signature
+    (`X-Kore-LICK-Signature/-Timestamp/-Nonce`); key from the environment/Key Vault
+    only, **fail-closed** (never fabricates a signature).
+  - `crm_case` / `crm_incident { action, ... }` — CRM case + incident management
+    (list/get read-only; open/update state-changing + operator-gated; fail-closed on
+    API errors, never fabricates a record).
 - **Full MCP mesh** — spawns and connects every KoreNet MCP server
   (korenet, settlement, atomic-settlement, ull, koreoracle, payments,
   control-plane, escrow, eventbus, graph, github, runbook-executor) over stdio.
+  Mesh connectivity is non-blocking: the UI is live immediately and panels refresh
+  as servers come up.
 - **Devin skillset** — autonomous plan → act → observe loop with local hands:
   `read_file`, `list_dir`, `write_file`, `run_terminal`, `git`, plus every live
   mesh tool. Gated/state-changing tools and writes outside the repo require an
@@ -45,22 +66,28 @@ folder that your collaborator ("guy") works in.
 
 ```
 electron/
-  main.ts                 Electron main: bootstrap, IPC, confirmation dialogs
-  preload.ts              Secure contextBridge (no Node in renderer)
+  main.ts                 Electron main: M365 gate, bootstrap, IPC, confirmation dialogs
+  preload.ts              Secure contextBridge (no Node in renderer) + ready handshake
   config/servers.ts       KoreNet MCP server registry (+ gated-tool map)
   mcp/manager.ts          Spawns/connects MCP servers, proxies tool calls
   mesh/mesh-bridge.ts     Live EventBus/Graph peek stream
+  auth/m365.ts            Microsoft 365 sign-in (MSAL PublicClient + PKCE), fail-closed
   agent/
-    benjii-persona.ts     Loads the REAL benjii-prime.agent.md (persona + tools + roster)
-    subagents.ts          8 workers + 4 specialists (Inspector Gadget, MASS, Quantum
-                          Satellite Mesh, KoreNet Prime/Devin) + custom-command roster
+    benjii-persona.ts     Loads benjii-prime.agent.md (repo → bundled config → default)
+    subagents.ts          8 workers + 5 specialists (incl KORE-OPS) + 9 desks + commands
     agent-router.ts       runAgentTask() — scoped, gate-preserving sub-agent runner
     workspace.ts          Resolves repo + shared korenet_root (env + fallbacks)
     llm.ts                Azure OpenAI / Foundry / Anthropic (env-only secrets)
+    lick.ts               LICK HMAC-SHA256 signing (env/Key Vault key, fail-closed)
+    crm.ts                CRM case + incident client (read-only list/get; gated writes)
     tools.ts              Host tools (fs/terminal/git + custom commands) + MCP proxy
     orchestrator.ts       Benjii Prime + Devin autonomous plan→act→observe engine
-src/                      React renderer (chat, fleet, mesh, tools, workspaces)
-config/benjii.config.json Runtime config (identity, workspaces, mesh, safety)
+scripts/
+  bundle-mcp.mjs          Bundles the 12 MCP servers into resources/mcp-servers/
+  copy-persona.mjs        Copies the persona md into config/ for the packaged app
+src/                      React renderer (chat, fleet, desks, mesh, tools, workspaces)
+config/benjii.config.json Runtime config (identity, desks, lick, m365, crm, mesh, safety)
+config/benjii-prime.agent.md  Bundled persona (shipped in the asar)
 ```
 
 ## Prerequisites
@@ -79,6 +106,14 @@ config/benjii.config.json Runtime config (identity, workspaces, mesh, safety)
   `korenet_root` folder guy works in (local dir, mapped network drive, or synced
   OneDrive/SharePoint folder). You can also click **Connect korenet_root…** in
   the app.
+- **Microsoft 365 sign-in** (optional): `BENJII_M365_CLIENT_ID` (+ optional
+  `BENJII_M365_TENANT_ID`, `BENJII_M365_REDIRECT_URI`, `BENJII_M365_SCOPES`) to
+  require sign-in on launch; `BENJII_M365_AUTH_DISABLED=true` bypasses it in dev.
+- **LICK signing** (optional): a LICK HMAC key in `KORE_LICK_HMAC_KEY` (or
+  `LICK_HMAC_KEY` / `KORENET_LICK_KEY` / `UNIVERSAL_LICK_HMAC_KEY`) enables
+  `lick_sign`; absent it fails closed.
+- **CRM** (optional): `KORENET_API_BASE_URL` + `KORENET_API_TOKEN` for
+  `crm_case` / `crm_incident`.
 
 > Secrets are read from the **environment only** (Key Vault / Workload Identity
 > injected). Nothing is hardcoded, echoed, or committed.
@@ -102,8 +137,9 @@ npm start
 
 ```powershell
 cd apps/benjii-orchestrator
-npm run build        # tsc (main) + vite (renderer) + electron-builder (NSIS)
-# → release/BenjiiOrchestrator-1.0.0-Setup.exe
+npm run package:win  # bundle:mcp + bundle:persona + tsc + vite + electron-builder (NSIS)
+# → release/BenjiiOrchestrator-1.0.0-Setup.exe  (NSIS installer)
+# → release/win-unpacked/KoreNation Benjii Prime Quantum Sovereign Orchestrator.exe
 ```
 
 ## Safety / doctrine (enforced in-app)
