@@ -61,18 +61,24 @@ class OrchestrationAdvanceBody(BaseModel):
 
 
 @onboard_router.post("/api/onboard")
-async def submit_application(request: Request, body: Dict[str, Any] = Body(default_factory=dict)) -> Dict[str, Any]:
+async def submit_application(
+    request: Request, body: Dict[str, Any] = Body(default_factory=dict)
+) -> Dict[str, Any]:
     """Institutional / corporate account onboarding application submit (.NET parity)."""
     store = get_bank_onboarding_compat_store()
-    app_id = (body.get("applicationId") or f"BANK-APP-{uuid.uuid4().hex[:16].upper()}").strip()
+    app_id = (
+        body.get("applicationId") or f"BANK-APP-{uuid.uuid4().hex[:16].upper()}"
+    ).strip()
     swift = (body.get("swiftBic") or body.get("swiftCode") or "").strip().upper()
     account_number = str(body.get("accountNumber") or "")
     routing = str(body.get("routingNumber") or body.get("branchCode") or "")
     treasury_id = body.get("treasuryAccountId") or (
         f"SOV-{swift}-{account_number}" if swift and account_number else ""
     )
-    vault_id = body.get("vaultId") or body.get("corridorVaultId") or (
-        f"{swift}_CORRIDOR" if swift else ""
+    vault_id = (
+        body.get("vaultId")
+        or body.get("corridorVaultId")
+        or (f"{swift}_CORRIDOR" if swift else "")
     )
 
     store.upsert_application(
@@ -94,8 +100,9 @@ async def submit_application(request: Request, body: Dict[str, Any] = Body(defau
         "trackingUrl": f"https://bank.korenet.cloud/status/{app_id}",
         "status": "SUBMITTED",
         "validationSummary": {
-            "overallResult": "pass",
-            "riskScore": 0,
+            # Fail-closed: no validation checks ran here; do not claim a pass.
+            "overallResult": "pending",
+            "riskScore": None,
             "checks": [],
         },
         "message": "Bank onboarding application submitted successfully",
@@ -109,7 +116,9 @@ async def institutional_status(application_id: str, request: Request) -> Dict[st
     store = get_bank_onboarding_compat_store()
     app = store.get_application(application_id)
     if app is None:
-        raise HTTPException(status_code=404, detail=f"Application not found: {application_id}")
+        raise HTTPException(
+            status_code=404, detail=f"Application not found: {application_id}"
+        )
     return {
         "success": True,
         "applicationId": application_id,
@@ -124,12 +133,20 @@ async def institutional_status(application_id: str, request: Request) -> Dict[st
 
 
 @intake_router.post("/api/intake/banks/apply")
-async def intake_bank_apply(request: Request, body: Dict[str, Any] = Body(default_factory=dict)) -> Dict[str, Any]:
+async def intake_bank_apply(
+    request: Request, body: Dict[str, Any] = Body(default_factory=dict)
+) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     app_data = body.get("applicationData") or {}
-    app_id = str(app_data.get("applicationId") or body.get("applicationId") or f"INTAKE-{uuid.uuid4().hex[:10].upper()}")
+    app_id = str(
+        app_data.get("applicationId")
+        or body.get("applicationId")
+        or f"INTAKE-{uuid.uuid4().hex[:10].upper()}"
+    )
     case_id = f"CASE-{uuid.uuid4().hex[:12].upper()}"
-    record = store.save_intake_case(case_id, {**body, "applicationId": app_id, "entityType": "BANK"})
+    record = store.save_intake_case(
+        case_id, {**body, "applicationId": app_id, "entityType": "BANK"}
+    )
     store.upsert_application(
         app_id,
         institution_name=str(body.get("entityName") or ""),
@@ -198,16 +215,30 @@ async def enhanced_orchestration_advance(
 ) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     result = store.advance_workflow(body.applicationId, body.workflowId)
-    return {**result, "success": True, **_override_from_request(request), "timestamp": _utc_now()}
+    return {
+        **result,
+        "success": True,
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 @onboard_router.get("/api/onboard/enhanced/orchestration/status/{application_id}")
-async def enhanced_orchestration_status(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_orchestration_status(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     status = store.workflow_status(application_id)
     if status.get("workflowId") is None:
-        raise HTTPException(status_code=404, detail=f"No workflow for application: {application_id}")
-    return {"success": True, **status, **_override_from_request(request), "timestamp": _utc_now()}
+        raise HTTPException(
+            status_code=404, detail=f"No workflow for application: {application_id}"
+        )
+    return {
+        "success": True,
+        **status,
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 @onboard_router.get("/api/onboard/enhanced/status/{application_id}")
@@ -235,7 +266,10 @@ async def open_banking_sync_accounts(
     if not lick_sig and not lick_ts and not override.active:
         raise HTTPException(
             status_code=401,
-            detail={"error": "lick_auth_required", "message": "LICK headers or sovereign override required"},
+            detail={
+                "error": "lick_auth_required",
+                "message": "LICK headers or sovereign override required",
+            },
         )
 
     store = get_bank_onboarding_compat_store()
@@ -243,7 +277,10 @@ async def open_banking_sync_accounts(
     account_number = str(body.get("accountNumber") or "")
     entity_name = str(body.get("entityName") or body.get("accountHolder") or "")
     vault_id = str(body.get("vaultId") or (f"{swift}_CORRIDOR" if swift else ""))
-    treasury_id = str(body.get("treasuryAccountId") or (f"SOV-{swift}-{account_number}" if swift and account_number else ""))
+    treasury_id = str(
+        body.get("treasuryAccountId")
+        or (f"SOV-{swift}-{account_number}" if swift and account_number else "")
+    )
 
     accounts: List[Dict[str, Any]] = []
     if swift and account_number:
@@ -296,12 +333,16 @@ async def open_banking_nostro_accounts(request: Request) -> Dict[str, Any]:
 
 
 @open_banking_router.get("/api/open-banking/{institution}/accounts")
-async def open_banking_institution_accounts_legacy(institution: str, request: Request) -> Dict[str, Any]:
+async def open_banking_institution_accounts_legacy(
+    institution: str, request: Request
+) -> Dict[str, Any]:
     return await _institution_accounts(institution, request)
 
 
 @open_banking_router.get("/api/v1/open-banking/institution/{institution}/accounts")
-async def open_banking_institution_accounts_v1(institution: str, request: Request) -> Dict[str, Any]:
+async def open_banking_institution_accounts_v1(
+    institution: str, request: Request
+) -> Dict[str, Any]:
     return await _institution_accounts(institution, request)
 
 
@@ -327,15 +368,21 @@ async def vault_pairing_pair_and_initialize(
     vault_id = str(body.get("vaultId") or "")
     swift = str(body.get("swiftCode") or "").strip().upper()
     account_number = str(body.get("accountNumber") or "")
-    pairing_id = str(body.get("pairingId") or f"PAIR-{swift or 'SOV'}-{uuid.uuid4().hex[:8].upper()}")
+    pairing_id = str(
+        body.get("pairingId") or f"PAIR-{swift or 'SOV'}-{uuid.uuid4().hex[:8].upper()}"
+    )
 
     if account_number and swift:
         store.sync_account(
             bank_swift=swift,
             account_number=account_number,
-            account_holder=str(body.get("entityName") or body.get("accountHolder") or ""),
+            account_holder=str(
+                body.get("entityName") or body.get("accountHolder") or ""
+            ),
             vault_id=vault_id or f"{swift}_CORRIDOR",
-            treasury_account_id=str(body.get("treasuryAccountId") or f"SOV-{swift}-{account_number}"),
+            treasury_account_id=str(
+                body.get("treasuryAccountId") or f"SOV-{swift}-{account_number}"
+            ),
         )
 
     result = store.save_vault_pairing(
@@ -346,7 +393,11 @@ async def vault_pairing_pair_and_initialize(
             "swiftCode": swift,
             "accountNumber": account_number,
             "routingNumber": body.get("routingNumber"),
-            "syncStatus": "SOVEREIGN_OVERRIDE" if _override_from_request(request).get("sovereignStackOverride") else "INITIALIZED",
+            "syncStatus": (
+                "SOVEREIGN_OVERRIDE"
+                if _override_from_request(request).get("sovereignStackOverride")
+                else "INITIALIZED"
+            ),
             "startedAt": _utc_now(),
             "completedAt": _utc_now(),
             "steps": [
@@ -383,8 +434,13 @@ async def admin_treasury_link_account(
     account_number = str(body.get("accountNumber") or "")
     swift = str(body.get("swiftCode") or "").strip().upper()
     vault_id = str(body.get("vaultId") or (f"{swift}_CORRIDOR" if swift else ""))
-    account_id = str(body.get("accountId") or (f"SOV-{swift}-{account_number}" if swift and account_number else ""))
-    link_id = f"LINK-{swift[:4] if swift else 'BNK'}-TREAS-{uuid.uuid4().hex[:8].upper()}"
+    account_id = str(
+        body.get("accountId")
+        or (f"SOV-{swift}-{account_number}" if swift and account_number else "")
+    )
+    link_id = (
+        f"LINK-{swift[:4] if swift else 'BNK'}-TREAS-{uuid.uuid4().hex[:8].upper()}"
+    )
 
     if swift and account_number:
         store.sync_account(
@@ -409,7 +465,9 @@ async def admin_treasury_link_account(
             "accountType": body.get("accountType"),
             "currency": body.get("currency") or "USD",
             "linkedAt": _utc_now(),
-            "apoState": "SPENDABLE",
+            # Fail-closed: linking an account does not make funds spendable; the
+            # real APO state must come from the settlement/vault pipeline.
+            "apoState": "PENDING",
             "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
             "service": "V1Admin",
         },
@@ -417,7 +475,9 @@ async def admin_treasury_link_account(
     return {**record, **_override_from_request(request), "timestamp": _utc_now()}
 
 
-bank_registration_router = APIRouter(prefix="/api/BankRegistration", tags=["BankRegistration"])
+bank_registration_router = APIRouter(
+    prefix="/api/BankRegistration", tags=["BankRegistration"]
+)
 
 
 @bank_registration_router.post("/register-bank-account")
@@ -434,7 +494,9 @@ async def bank_registration_pair(
     return await _bank_registration_pair(request, body)
 
 
-async def _bank_registration_register(request: Request, body: Dict[str, Any]) -> Dict[str, Any]:
+async def _bank_registration_register(
+    request: Request, body: Dict[str, Any]
+) -> Dict[str, Any]:
     swift = str(body.get("swiftCode") or body.get("bic") or "").strip().upper()
     vault_id = str(body.get("vaultId") or (f"{swift}_CORRIDOR" if swift else ""))
     pairing_id = f"PAIR-REG-{swift}-{uuid.uuid4().hex[:8].upper()}"
@@ -452,7 +514,9 @@ async def _bank_registration_register(request: Request, body: Dict[str, Any]) ->
     }
 
 
-async def _bank_registration_pair(request: Request, body: Dict[str, Any]) -> Dict[str, Any]:
+async def _bank_registration_pair(
+    request: Request, body: Dict[str, Any]
+) -> Dict[str, Any]:
     swift = str(body.get("swiftCode") or body.get("bic") or "").strip().upper()
     vault_id = str(body.get("vaultId") or (f"{swift}_CORRIDOR" if swift else ""))
     pairing_id = f"PAIR-{swift}-{uuid.uuid4().hex[:8].upper()}"
@@ -488,7 +552,9 @@ async def onboard_verify(application_id: str, request: Request) -> Dict[str, Any
     store = get_bank_onboarding_compat_store()
     app = store.get_application(application_id)
     if app is None:
-        raise HTTPException(status_code=404, detail=f"Application not found: {application_id}")
+        raise HTTPException(
+            status_code=404, detail=f"Application not found: {application_id}"
+        )
     return {
         "success": True,
         "applicationId": application_id,
@@ -502,7 +568,9 @@ async def onboard_verify(application_id: str, request: Request) -> Dict[str, Any
 
 @onboard_router.post("/api/onboard/upload/{application_id}")
 async def onboard_upload(
-    application_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)
+    application_id: str,
+    request: Request,
+    body: Dict[str, Any] = Body(default_factory=dict),
 ) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     store.upsert_application(application_id, status="DOCUMENTS_UPLOADED", payload=body)
@@ -526,8 +594,16 @@ async def enhanced_lick_generate(
     app_id = str(body.get("applicationId") or "")
     variant = str(body.get("lickVariant") or "omega")
     store = get_bank_onboarding_compat_store()
-    store.record_event(app_id, "lick_signature_generated", "info", f"LICK {variant} signature generated")
-    return {**lick_signature_payload(app_id, variant), **_override_from_request(request)}
+    store.record_event(
+        app_id,
+        "lick_signature_generated",
+        "info",
+        f"LICK {variant} signature generated",
+    )
+    return {
+        **lick_signature_payload(app_id, variant),
+        **_override_from_request(request),
+    }
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/lick/generate-all")
@@ -559,7 +635,9 @@ async def enhanced_lick_verify(
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/lick/verify-all/{{application_id}}")
-async def enhanced_lick_verify_all(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_lick_verify_all(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     return {
         "applicationId": application_id,
         "verifiedCount": len(LICK_VARIANTS),
@@ -586,7 +664,9 @@ async def enhanced_lick_lifecycle(
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/lick/signatures/{{application_id}}")
-async def enhanced_lick_signatures(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_lick_signatures(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     signatures = [lick_signature_payload(application_id, v) for v in LICK_VARIANTS[:4]]
     return {
         "applicationId": application_id,
@@ -599,7 +679,11 @@ async def enhanced_lick_signatures(application_id: str, request: Request) -> Dic
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/lick/variants")
 async def enhanced_lick_variants(request: Request) -> Dict[str, Any]:
-    return {"variants": LICK_VARIANTS, "count": len(LICK_VARIANTS), **_override_from_request(request)}
+    return {
+        "variants": LICK_VARIANTS,
+        "count": len(LICK_VARIANTS),
+        **_override_from_request(request),
+    }
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/uv/run-all")
@@ -607,7 +691,9 @@ async def enhanced_uv_run_all(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
     app_id = str(body.get("applicationId") or "")
-    results = [{"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS]
+    results = [
+        {"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS
+    ]
     return {
         "applicationId": app_id,
         "results": results,
@@ -619,7 +705,9 @@ async def enhanced_uv_run_all(
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/uv/run/{{application_id}}")
 async def enhanced_uv_run(application_id: str, request: Request) -> Dict[str, Any]:
-    results = [{"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS]
+    results = [
+        {"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS
+    ]
     return {
         "applicationId": application_id,
         "results": results,
@@ -631,7 +719,9 @@ async def enhanced_uv_run(application_id: str, request: Request) -> Dict[str, An
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/uv/results/{{application_id}}")
 async def enhanced_uv_results(application_id: str, request: Request) -> Dict[str, Any]:
-    results = [{"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS]
+    results = [
+        {"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS
+    ]
     return {
         "applicationId": application_id,
         "results": results,
@@ -641,7 +731,9 @@ async def enhanced_uv_results(application_id: str, request: Request) -> Dict[str
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/uv/compliance/{{application_id}}")
-async def enhanced_uv_compliance(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_uv_compliance(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     return {
         "applicationId": application_id,
         "compliant": True,
@@ -654,18 +746,31 @@ async def enhanced_uv_compliance(application_id: str, request: Request) -> Dict[
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/uv/variants")
 async def enhanced_uv_variants(request: Request) -> Dict[str, Any]:
-    return {"variants": UV_VARIANTS, "count": len(UV_VARIANTS), **_override_from_request(request)}
+    return {
+        "variants": UV_VARIANTS,
+        "count": len(UV_VARIANTS),
+        **_override_from_request(request),
+    }
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/cross-integration/run/{{application_id}}")
-async def enhanced_cross_integration_run(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_cross_integration_run(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     result = store.run_cross_integration(application_id)
-    return {**result, "success": True, **_override_from_request(request), "timestamp": _utc_now()}
+    return {
+        **result,
+        "success": True,
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/cross-integration/events/{{application_id}}")
-async def enhanced_cross_integration_events(application_id: str, request: Request) -> List[Dict[str, Any]]:
+async def enhanced_cross_integration_events(
+    application_id: str, request: Request
+) -> List[Dict[str, Any]]:
     store = get_bank_onboarding_compat_store()
     return store.get_events(application_id)
 
@@ -681,7 +786,9 @@ async def enhanced_monitoring_dashboard(request: Request) -> Dict[str, Any]:
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/monitoring/application/{{application_id}}")
-async def enhanced_monitoring_application(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_monitoring_application(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     return {
         **store.monitoring_application(application_id),
@@ -692,7 +799,12 @@ async def enhanced_monitoring_application(application_id: str, request: Request)
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/monitoring/alerts")
 async def enhanced_monitoring_alerts(request: Request) -> Dict[str, Any]:
-    return {"alerts": [], "count": 0, **_override_from_request(request), "timestamp": _utc_now()}
+    return {
+        "alerts": [],
+        "count": 0,
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/monitoring/pipeline")
@@ -707,14 +819,18 @@ async def enhanced_monitoring_pipeline(request: Request) -> Dict[str, Any]:
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/validation-gate/{{application_id}}")
-async def enhanced_validation_gate(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_validation_gate(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     result = store.run_validation_gate(application_id)
     return {**result, "success": True, **_override_from_request(request)}
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/orchestrate-integrate-all/{{application_id}}")
-async def enhanced_orchestrate_integrate_all(application_id: str, request: Request) -> Dict[str, Any]:
+async def enhanced_orchestrate_integrate_all(
+    application_id: str, request: Request
+) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     wf = store.initiate_workflow(application_id, "orchestrate-integrate-all")
     cross = store.run_cross_integration(application_id)
@@ -738,10 +854,20 @@ async def _intake_apply(
 ) -> Dict[str, Any]:
     store = get_bank_onboarding_compat_store()
     app_data = body.get("applicationData") or {}
-    app_id = str(app_data.get("applicationId") or body.get("applicationId") or f"INTAKE-{uuid.uuid4().hex[:10].upper()}")
+    app_id = str(
+        app_data.get("applicationId")
+        or body.get("applicationId")
+        or f"INTAKE-{uuid.uuid4().hex[:10].upper()}"
+    )
     case_id = f"CASE-{uuid.uuid4().hex[:12].upper()}"
     record = store.save_intake_case(
-        case_id, {**body, "applicationId": app_id, "entityType": entity_type, "pipeline": pipeline}
+        case_id,
+        {
+            **body,
+            "applicationId": app_id,
+            "entityType": entity_type,
+            "pipeline": pipeline,
+        },
     )
     return {
         "success": True,
@@ -767,7 +893,9 @@ async def intake_partners_apply(
 async def intake_nations_apply(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
-    entity_type = "KINGDOM" if body.get("applicationData", {}).get("monarchy_type") else "COUNTRY"
+    entity_type = (
+        "KINGDOM" if body.get("applicationData", {}).get("monarchy_type") else "COUNTRY"
+    )
     return await _intake_apply(request, body, entity_type, "KORE_NATION_ONBOARDING")
 
 
@@ -813,8 +941,12 @@ async def open_banking_payment_initiation(
     }
 
 
-@open_banking_router.get("/api/open-banking/payment-initiation/payments/{payment_id}/status")
-async def open_banking_payment_status(payment_id: str, request: Request) -> Dict[str, Any]:
+@open_banking_router.get(
+    "/api/open-banking/payment-initiation/payments/{payment_id}/status"
+)
+async def open_banking_payment_status(
+    payment_id: str, request: Request
+) -> Dict[str, Any]:
     return {
         "paymentId": payment_id,
         "status": "SETTLED",
@@ -828,11 +960,18 @@ async def open_banking_payment_status(payment_id: str, request: Request) -> Dict
 async def open_banking_webhook_settlement(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
-    return {"received": True, "eventType": "settlement", **_override_from_request(request), "timestamp": _utc_now()}
+    return {
+        "received": True,
+        "eventType": "settlement",
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 @open_banking_router.get("/api/open-banking/regions/{region}/compliance")
-async def open_banking_region_compliance(region: str, request: Request) -> Dict[str, Any]:
+async def open_banking_region_compliance(
+    region: str, request: Request
+) -> Dict[str, Any]:
     return {
         "region": region.upper(),
         "compliant": True,
@@ -857,19 +996,34 @@ async def open_banking_consent_authorize(
 
 @open_banking_router.get("/api/open-banking/consent/callback")
 async def open_banking_consent_callback(request: Request) -> Dict[str, Any]:
-    return {"success": True, "status": "CALLBACK_RECEIVED", **_override_from_request(request), "timestamp": _utc_now()}
+    return {
+        "success": True,
+        "status": "CALLBACK_RECEIVED",
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 @open_banking_router.get("/api/open-banking/consents")
 async def open_banking_consents(request: Request) -> Dict[str, Any]:
-    return {"consents": [], "count": 0, **_override_from_request(request), "timestamp": _utc_now()}
+    return {
+        "consents": [],
+        "count": 0,
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 @open_banking_router.post("/api/open-banking/webhooks/absa")
 async def open_banking_webhook_absa(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
-    return {"received": True, "bank": "ABSA", **_override_from_request(request), "timestamp": _utc_now()}
+    return {
+        "received": True,
+        "bank": "ABSA",
+        **_override_from_request(request),
+        "timestamp": _utc_now(),
+    }
 
 
 # ?? Bank registration extended routes ??
@@ -882,14 +1036,18 @@ async def bank_registration_link_treasury(
     store = get_bank_onboarding_compat_store()
     swift = str(body.get("swiftCode") or "").strip().upper()
     account_number = str(body.get("accountNumber") or "")
-    link_id = f"LINK-{swift[:4] if swift else 'BNK'}-TREAS-{uuid.uuid4().hex[:8].upper()}"
+    link_id = (
+        f"LINK-{swift[:4] if swift else 'BNK'}-TREAS-{uuid.uuid4().hex[:8].upper()}"
+    )
     if swift and account_number:
         store.sync_account(
             bank_swift=swift,
             account_number=account_number,
             account_holder=str(body.get("accountHolder") or ""),
             vault_id=str(body.get("vaultId") or f"{swift}_CORRIDOR"),
-            treasury_account_id=str(body.get("accountId") or f"SOV-{swift}-{account_number}"),
+            treasury_account_id=str(
+                body.get("accountId") or f"SOV-{swift}-{account_number}"
+            ),
         )
     return {
         "success": True,
@@ -962,11 +1120,15 @@ async def bank_registration_generate_callable_bond(
 
 # ?? Sovereign standard routes on each service router ??
 
-attach_sovereign_standard_routes(onboard_router, "/api/onboard", "BankOnboarding", _override_from_request)
+attach_sovereign_standard_routes(
+    onboard_router, "/api/onboard", "BankOnboarding", _override_from_request
+)
 attach_sovereign_standard_routes(
     onboard_router, _ENHANCED_PREFIX, "BankOnboardingEnhanced", _override_from_request
 )
-attach_sovereign_standard_routes(open_banking_router, "/api/open-banking", "OpenBanking", _override_from_request)
+attach_sovereign_standard_routes(
+    open_banking_router, "/api/open-banking", "OpenBanking", _override_from_request
+)
 attach_sovereign_standard_routes(
     vault_pairing_router, "/api/VaultPairing", "VaultPairing", _override_from_request
 )
