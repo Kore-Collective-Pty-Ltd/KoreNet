@@ -66,7 +66,7 @@ agents:
     azureBotService: true
   entraProvisionedAt: null
 - slug: benjii
-  tier: production
+  tier: retired            # retired from Teams catalog; superseded by benjii-prime
   botId: 7178fbe6-a8a9-4637-b28b-89f55ee03307
   displayName: Benjii
   accentColor: '#1B3A4B'
@@ -274,7 +274,7 @@ agents:
     teamsAgents365: true
     azureBotService: true
 - slug: general-benjii
-  tier: production
+  tier: retired            # retired from Teams catalog; superseded by benjii-prime
   botId: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
   displayName: General Benjii
   accentColor: '#4E342E'
