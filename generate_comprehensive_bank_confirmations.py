@@ -308,8 +308,6 @@ def generate_lick_authentication(bank_name):
 
     # Use real LICK secret from environment (Devin secrets) or fallback
     lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-        "KORE_LICK_HMAC_KEY", ""
-    )
     lick_signature = hmac.new(
         lick_secret.encode(), lick_payload_str.encode(), hashlib.sha256
     ).hexdigest()

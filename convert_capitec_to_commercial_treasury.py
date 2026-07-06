@@ -43,12 +43,10 @@ def get_lick_headers(payload_json: str) -> dict:
     lick_secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get(
         "LICK_SECRET", ""
     )
-
-
-if not secret:
-    raise RuntimeError(
-        "Production enforcement: KORE_LICK_HMAC_KEY env var is required."
-    )
+    if not lick_secret:
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY env var is required."
+        )
     lick_timestamp = str(int(timestamp.timestamp()))
     message = f"{payload_json}\n{lick_timestamp}"
     lick_signature = hmac.new(

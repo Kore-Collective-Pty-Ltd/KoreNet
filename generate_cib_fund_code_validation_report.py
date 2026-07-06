@@ -537,7 +537,7 @@ class CIBCodeValidationReportGenerator:
             'Heading',
             parent=styles['Heading2'],
             fontSize=14,
-            textColor=colors.HexColor="#1a237e"),
+            textColor=colors.HexColor("#1a237e"),
             spaceAfter=10,
             fontName='Helvetica-Bold'
         )
