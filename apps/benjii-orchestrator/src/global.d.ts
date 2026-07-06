@@ -67,7 +67,7 @@ export interface BootState {
 }
 
 export interface SettingsStatus {
-  m365?: { clientId?: string; tenantId?: string };
+  m365?: { clientId?: string; tenantId?: string; username?: string; hasPassword?: boolean };
   github: { org?: string; user?: string; apiUrl?: string; hasToken: boolean };
   devops: { org?: string; project?: string; apiUrl?: string; hasToken: boolean };
   sharepoint: { url?: string };
@@ -76,7 +76,7 @@ export interface SettingsStatus {
 }
 
 export interface SettingsPatch {
-  m365?: { clientId?: string; tenantId?: string };
+  m365?: { clientId?: string; tenantId?: string; username?: string; password?: string };
   github?: { org?: string; user?: string; apiUrl?: string; token?: string };
   devops?: { org?: string; project?: string; apiUrl?: string; token?: string };
   sharepoint?: { url?: string };
@@ -128,7 +128,7 @@ declare global {
       onServerEvent: (cb: (evt: { type: string; serverId: string; detail?: string }) => void) => void;
       ready: () => void;
       signIn: () => Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }>;
-      configureM365: (cfg: { clientId?: string; tenantId?: string }) => Promise<{ configured: boolean; disabled: boolean }>;
+      configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }) => Promise<{ configured: boolean; disabled: boolean }>;
       authStatus: () => Promise<{ configured: boolean; disabled: boolean }>;
       getSettings: () => Promise<SettingsStatus>;
       saveSettings: (patch: SettingsPatch) => Promise<SettingsStatus>;

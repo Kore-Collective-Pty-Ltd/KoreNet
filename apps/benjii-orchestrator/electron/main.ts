@@ -7,7 +7,7 @@ import { loadBenjiiPersona } from './agent/benjii-persona.js';
 import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig, ResolvedWorkspace } from './agent/workspace.js';
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
-import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config, getM365Config } from './auth/m365.js';
+import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config, setM365Password, getM365Config } from './auth/m365.js';
 import { provisionUserCredentials, credentialStatus } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
@@ -212,11 +212,16 @@ function registerIpc(): void {
     return { authenticated: id.authenticated, name: id.name, username: id.username, tenantId: id.tenantId, bypass: id.bypass, error: id.error };
   });
 
-  // Configure (and persist) the M365 client id / tenant the operator entered.
-  ipcMain.handle('auth:configure', async (_e, cfg: { clientId?: string; tenantId?: string }) => {
-    setRuntimeM365Config(cfg?.clientId, cfg?.tenantId);
-    return m365Configured();
-  });
+  // Configure (and persist) the M365 client id / tenant / username the operator
+  // entered, plus the session password (held in main-process memory only).
+  ipcMain.handle(
+    'auth:configure',
+    async (_e, cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }) => {
+      setRuntimeM365Config(cfg?.clientId, cfg?.tenantId, cfg?.username);
+      if (cfg?.password !== undefined) setM365Password(cfg.password);
+      return m365Configured();
+    },
+  );
 
   // Report whether M365 is configured (a client id is present) / disabled.
   ipcMain.handle('auth:status', async () => m365Configured());
@@ -225,14 +230,17 @@ function registerIpc(): void {
   ipcMain.handle('settings:get', async () => ({ ...settingsStatus(), m365: getM365Config() }));
   ipcMain.handle('settings:set', async (_e, patch: Record<string, unknown>) => {
     const p = patch as {
-      m365?: { clientId?: string; tenantId?: string };
+      m365?: { clientId?: string; tenantId?: string; username?: string; password?: string };
       github?: { org?: string; user?: string; apiUrl?: string; token?: string };
       devops?: { org?: string; project?: string; apiUrl?: string; token?: string };
       sharepoint?: { url?: string };
       azure?: { tenantId?: string; subscriptionId?: string; clientId?: string; clientSecret?: string };
       koreconfigsa?: { account?: string; container?: string; blob?: string };
     };
-    if (p.m365) setRuntimeM365Config(p.m365.clientId, p.m365.tenantId);
+    if (p.m365) {
+      setRuntimeM365Config(p.m365.clientId, p.m365.tenantId, p.m365.username);
+      if (p.m365.password !== undefined) setM365Password(p.m365.password);
+    }
     setSettings(p);
     refreshBoot?.();
     return { ...settingsStatus(), m365: getM365Config() };

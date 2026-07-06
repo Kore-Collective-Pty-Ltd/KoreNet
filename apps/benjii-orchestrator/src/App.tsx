@@ -410,7 +410,18 @@ function SettingsModal({
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    void (async () => setS(await window.benjii.getSettings()))();
+    void (async () => {
+      const st = await window.benjii.getSettings();
+      setS(st);
+      // Prepopulate the M365 fields with the effective config (tenant + client id
+      // have KoreNet defaults). The password is never prepopulated (secret).
+      setD((p) => ({
+        ...p,
+        'm365.clientId': p['m365.clientId'] ?? st?.m365?.clientId ?? '',
+        'm365.tenantId': p['m365.tenantId'] ?? st?.m365?.tenantId ?? '',
+        'm365.username': p['m365.username'] ?? st?.m365?.username ?? '',
+      }));
+    })();
   }, []);
 
   const set = (k: string, v: string) => setD((p) => ({ ...p, [k]: v }));
@@ -426,6 +437,8 @@ function SettingsModal({
     };
     add('m365', 'clientId', 'm365.clientId');
     add('m365', 'tenantId', 'm365.tenantId');
+    add('m365', 'username', 'm365.username');
+    add('m365', 'password', 'm365.password');
     add('github', 'org', 'gh.org');
     add('github', 'user', 'gh.user');
     add('github', 'apiUrl', 'gh.apiUrl');
@@ -508,7 +521,16 @@ function SettingsModal({
           <div className="row"><span className="label">Microsoft 365</span><span className="sub">{boot?.identity.authenticated ? 'signed in' : 'not signed in'}</span></div>
           <div style={rowStyle}>
             {field('Application (client) ID', 'm365.clientId', s?.m365?.clientId ?? 'entra app (client) id')}
-            {field('Tenant ID (optional)', 'm365.tenantId', s?.m365?.tenantId ?? 'organizations')}
+            {field('Tenant ID', 'm365.tenantId', s?.m365?.tenantId ?? 'organizations')}
+          </div>
+          <div style={rowStyle}>
+            {field('Username (UPN)', 'm365.username', s?.m365?.username ?? 'you@korenet.cloud')}
+            {field('Password', 'm365.password', s?.m365?.hasPassword ? '•••• set (session)' : 'password — optional (ROPC)', true)}
+          </div>
+          <div className="sub" style={{ marginTop: 6 }}>
+            Tenant and client id are prepopulated. Enter a username + password to sign in directly (ROPC — no MFA);
+            leave the password blank to use the interactive Microsoft browser sign-in. The password is kept in memory
+            for this session only (never written to disk).
           </div>
           <div style={{ marginTop: 8 }}>
             <button className="btn primary" disabled={busy} onClick={async () => { await save(); onSignIn(); }}>Save &amp; Sign in with M365</button>

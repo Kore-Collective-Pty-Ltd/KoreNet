@@ -38,12 +38,23 @@ const DEFAULT_REDIRECT = 'http://localhost';
 const DEFAULT_SCOPES = ['User.Read', 'openid', 'profile', 'email'];
 
 /**
+ * Prepopulated KoreNet defaults so the operator sees the tenant + application
+ * (client) id already filled in the M365 settings. Both are PUBLIC identifiers
+ * (not secrets) and remain fully overridable via the UI or the env vars.
+ */
+const DEFAULT_CLIENT_ID = 'ec240c51-f030-4c33-8691-55d7a9dffb0b';
+const DEFAULT_TENANT_ID = 'c44685be-fd01-4433-a3b6-c46d3e11b82c';
+
+/**
  * Runtime M365 config the operator can set from the UI (Sign-in flow) when no
  * env var is provided. Persisted to userData so it survives restarts. The client
- * id and tenant id are PUBLIC identifiers (not secrets).
+ * id, tenant id and username are non-secret; the PASSWORD is held in the MAIN
+ * process memory ONLY — never persisted to disk, logged, or sent to the renderer.
  */
 let runtimeClientId: string | undefined;
 let runtimeTenantId: string | undefined;
+let runtimeUsername: string | undefined;
+let m365Password: string | undefined;
 
 function m365ConfigPath(): string {
   try {
@@ -58,32 +69,47 @@ export function loadPersistedM365Config(): void {
   try {
     const p = m365ConfigPath();
     if (fs.existsSync(p)) {
-      const j = JSON.parse(fs.readFileSync(p, 'utf8')) as { clientId?: string; tenantId?: string };
+      const j = JSON.parse(fs.readFileSync(p, 'utf8')) as { clientId?: string; tenantId?: string; username?: string };
       runtimeClientId = j.clientId || runtimeClientId;
       runtimeTenantId = j.tenantId || runtimeTenantId;
+      runtimeUsername = j.username || runtimeUsername;
     }
   } catch {
     /* ignore malformed persisted config */
   }
 }
 
-/** Set (and persist) the M365 client id / tenant entered by the operator. */
-export function setRuntimeM365Config(clientId?: string, tenantId?: string): void {
+/** Set (and persist) the M365 client id / tenant / username entered by the operator. */
+export function setRuntimeM365Config(clientId?: string, tenantId?: string, username?: string): void {
   runtimeClientId = clientId?.trim() || undefined;
   runtimeTenantId = tenantId?.trim() || undefined;
+  if (username !== undefined) runtimeUsername = username.trim() || undefined;
   try {
-    fs.writeFileSync(m365ConfigPath(), JSON.stringify({ clientId: runtimeClientId, tenantId: runtimeTenantId }), 'utf8');
+    fs.writeFileSync(
+      m365ConfigPath(),
+      JSON.stringify({ clientId: runtimeClientId, tenantId: runtimeTenantId, username: runtimeUsername }),
+      'utf8',
+    );
   } catch {
     /* best-effort persistence */
   }
 }
 
+/**
+ * Set the operator's M365 password. Held in MAIN-process memory ONLY for this
+ * session — never written to disk, logged, or returned to the renderer. Passing
+ * an empty/undefined value clears it.
+ */
+export function setM365Password(password?: string): void {
+  m365Password = password && password.length > 0 ? password : undefined;
+}
+
 function clientId(): string | undefined {
-  return runtimeClientId || process.env.BENJII_M365_CLIENT_ID || undefined;
+  return runtimeClientId || process.env.BENJII_M365_CLIENT_ID || DEFAULT_CLIENT_ID || undefined;
 }
 
 function authority(): string {
-  const tenant = runtimeTenantId || process.env.BENJII_M365_TENANT_ID || 'organizations';
+  const tenant = runtimeTenantId || process.env.BENJII_M365_TENANT_ID || DEFAULT_TENANT_ID || 'organizations';
   return `https://login.microsoftonline.com/${tenant}`;
 }
 
@@ -93,11 +119,19 @@ export function m365Configured(): { configured: boolean; disabled: boolean } {
   return { configured: Boolean(clientId()), disabled };
 }
 
-/** Current M365 config for the Settings window (client id + tenant are public). */
-export function getM365Config(): { clientId?: string; tenantId?: string; disabled: boolean } {
+/** Current M365 config for the Settings window (client id + tenant + username are non-secret). */
+export function getM365Config(): {
+  clientId?: string;
+  tenantId?: string;
+  username?: string;
+  hasPassword: boolean;
+  disabled: boolean;
+} {
   return {
     clientId: clientId(),
-    tenantId: runtimeTenantId || process.env.BENJII_M365_TENANT_ID,
+    tenantId: runtimeTenantId || process.env.BENJII_M365_TENANT_ID || DEFAULT_TENANT_ID,
+    username: runtimeUsername,
+    hasPassword: Boolean(m365Password),
     disabled: process.env.BENJII_M365_AUTH_DISABLED === 'true',
   };
 }
@@ -132,6 +166,36 @@ export async function m365Login(): Promise<M365Identity> {
     },
   };
   const pca = new PublicClientApplication(config);
+
+  // Username + password (ROPC) sign-in when the operator supplied both — no
+  // browser popup. NOTE: ROPC does not support MFA / conditional access; the
+  // password lives in main-process memory only. Falls back fail-closed on error.
+  if (runtimeUsername && m365Password) {
+    try {
+      const result = await pca.acquireTokenByUsernamePassword({
+        scopes,
+        username: runtimeUsername,
+        password: m365Password,
+      });
+      if (!result || !result.account) {
+        return { authenticated: false, error: 'Token acquired but no account was returned.' };
+      }
+      return {
+        authenticated: true,
+        name: result.account.name,
+        username: result.account.username,
+        tenantId: result.account.tenantId,
+        homeAccountId: result.account.homeAccountId,
+        accessToken: result.accessToken,
+      };
+    } catch (err) {
+      return {
+        authenticated: false,
+        error: `Username/password sign-in failed (fail-closed): ${err instanceof Error ? err.message : String(err)}`,
+      };
+    }
+  }
+
   const cryptoProvider = new CryptoProvider();
   const { verifier, challenge } = await cryptoProvider.generatePkceCodes();
 

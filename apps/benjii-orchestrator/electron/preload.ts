@@ -46,7 +46,7 @@ contextBridge.exposeInMainWorld('benjii', {
   // Microsoft 365 sign-in from the UI.
   signIn: (): Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }> =>
     ipcRenderer.invoke('auth:signin'),
-  configureM365: (cfg: { clientId?: string; tenantId?: string }): Promise<{ configured: boolean; disabled: boolean }> =>
+  configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }): Promise<{ configured: boolean; disabled: boolean }> =>
     ipcRenderer.invoke('auth:configure', cfg),
   authStatus: (): Promise<{ configured: boolean; disabled: boolean }> => ipcRenderer.invoke('auth:status'),
 
