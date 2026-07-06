@@ -30,8 +30,10 @@ for _pkg in ("scripts", "tools"):
     _pkg_init = os.path.join(repo_root, _pkg, "__init__.py")
     if os.path.isfile(_pkg_init):
         import importlib.util as _ilu
+
         _spec = _ilu.spec_from_file_location(
-            _pkg, _pkg_init,
+            _pkg,
+            _pkg_init,
             submodule_search_locations=[os.path.join(repo_root, _pkg)],
         )
         _mod = _ilu.module_from_spec(_spec)

@@ -20,7 +20,9 @@ _sovereign.__path__ = [str(REPO / "korenet_infrastructure" / "sovereign")]
 sys.modules.setdefault("korenet_infrastructure", _infra)
 sys.modules["korenet_infrastructure.sovereign"] = _sovereign
 
-from korenet_infrastructure.sovereign.emergency_payroll_config import load_emergency_payroll_config
+from korenet_infrastructure.sovereign.emergency_payroll_config import (
+    load_emergency_payroll_config,
+)
 from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (
     EmergencyPayrollOrchestrator,
     HumanApproval,
@@ -144,10 +146,16 @@ def test_dispatch_payment_connection_refused_not_settled(tmp_path):
         return False, {}, "[WinError 10061] connection refused"
 
     orch._waypoints._http_post = _refused  # type: ignore[method-assign]
-    ok, ref, ack, detail, _data = orch._dispatch_payment(emp, "BATCH", result, "rtgs-samos")
+    ok, ref, ack, detail, _data = orch._dispatch_payment(
+        emp, "BATCH", result, "rtgs-samos"
+    )
     assert not ok
     assert ack == ""
-    assert "connection refused" in detail.lower() or "10061" in detail or detail == "dispatch_failed"
+    assert (
+        "connection refused" in detail.lower()
+        or "10061" in detail
+        or detail == "dispatch_failed"
+    )
 
 
 def test_automated_run_reaches_ready(tmp_path, monkeypatch):
@@ -159,7 +167,9 @@ def test_automated_run_reaches_ready(tmp_path, monkeypatch):
     def _stub_paypack(pack_dir, roster, result, pay_by_id, **kwargs):
         root = pack_dir / "payments"
         root.mkdir(parents=True, exist_ok=True)
-        bid = str((roster.get("employees") or [{}])[0].get("beneficiaryId", "EMP-ZA-001"))
+        bid = str(
+            (roster.get("employees") or [{}])[0].get("beneficiaryId", "EMP-ZA-001")
+        )
         sub = root / f"Payroll_{bid}"
         sub.mkdir(exist_ok=True)
         (sub / "Kore_Collective_Payslip.pdf").write_bytes(b"%PDF-1.4\n")
@@ -217,8 +227,12 @@ def test_automated_run_reaches_ready(tmp_path, monkeypatch):
     orch = EmergencyPayrollOrchestrator()
     result = orch.execute(
         approvals=[
-            HumanApproval(CEO_AUTHORITY, REQUIRED_APPROVAL_STATEMENT, "2026-05-19T00:00:00Z"),
-            HumanApproval(CFO_AUTHORITY, REQUIRED_APPROVAL_STATEMENT, "2026-05-19T00:00:00Z"),
+            HumanApproval(
+                CEO_AUTHORITY, REQUIRED_APPROVAL_STATEMENT, "2026-05-19T00:00:00Z"
+            ),
+            HumanApproval(
+                CFO_AUTHORITY, REQUIRED_APPROVAL_STATEMENT, "2026-05-19T00:00:00Z"
+            ),
         ],
         payroll_funds_zar=1_000_000.0,
     )
