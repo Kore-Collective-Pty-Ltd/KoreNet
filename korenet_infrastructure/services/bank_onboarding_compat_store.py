@@ -99,7 +99,9 @@ class BankOnboardingCompatStore:
         self._events: Dict[str, List[Dict[str, Any]]] = {}
         self._validation_gates: Dict[str, Dict[str, Any]] = {}
 
-    def upsert_application(self, application_id: str, **fields: Any) -> OnboardingApplication:
+    def upsert_application(
+        self, application_id: str, **fields: Any
+    ) -> OnboardingApplication:
         with self._lock:
             app = self._applications.get(application_id)
             if app is None:
@@ -119,11 +121,18 @@ class BankOnboardingCompatStore:
 
     def save_intake_case(self, case_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         with self._lock:
-            record = {"caseId": case_id, "status": "INTAKE_RECEIVED", **payload, "receivedAt": _utc_now()}
+            record = {
+                "caseId": case_id,
+                "status": "INTAKE_RECEIVED",
+                **payload,
+                "receivedAt": _utc_now(),
+            }
             self._intake_cases[case_id] = record
             return record
 
-    def initiate_workflow(self, application_id: str, triggered_by: str) -> OrchestrationWorkflow:
+    def initiate_workflow(
+        self, application_id: str, triggered_by: str
+    ) -> OrchestrationWorkflow:
         with self._lock:
             existing = self._workflows.get(application_id)
             if existing and any(s.status not in ("completed",) for s in existing.steps):
@@ -194,7 +203,12 @@ class BankOnboardingCompatStore:
         with self._lock:
             wf = self._workflows.get(application_id)
             if wf is None:
-                return {"applicationId": application_id, "workflowId": None, "steps": [], "isComplete": False}
+                return {
+                    "applicationId": application_id,
+                    "workflowId": None,
+                    "steps": [],
+                    "isComplete": False,
+                }
             return {
                 "applicationId": application_id,
                 "workflowId": wf.workflow_id,
@@ -211,9 +225,11 @@ class BankOnboardingCompatStore:
                     for s in wf.steps
                 ],
                 "isComplete": all(s.status == "completed" for s in wf.steps),
-                "status": "COMPLETED"
-                if all(s.status == "completed" for s in wf.steps)
-                else "IN_PROGRESS",
+                "status": (
+                    "COMPLETED"
+                    if all(s.status == "completed" for s in wf.steps)
+                    else "IN_PROGRESS"
+                ),
             }
 
     def sync_account(
@@ -261,13 +277,22 @@ class BankOnboardingCompatStore:
             ]
         return rows
 
-    def save_treasury_link(self, link_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def save_treasury_link(
+        self, link_id: str, payload: Dict[str, Any]
+    ) -> Dict[str, Any]:
         with self._lock:
-            record = {"linkId": link_id, "treasuryLinked": True, "status": "ACTIVE", **payload}
+            record = {
+                "linkId": link_id,
+                "treasuryLinked": True,
+                "status": "ACTIVE",
+                **payload,
+            }
             self._treasury_links[link_id] = record
             return record
 
-    def save_vault_pairing(self, pairing_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def save_vault_pairing(
+        self, pairing_id: str, payload: Dict[str, Any]
+    ) -> Dict[str, Any]:
         with self._lock:
             record = {"pairingId": pairing_id, "success": True, **payload}
             self._vault_pairings[pairing_id] = record

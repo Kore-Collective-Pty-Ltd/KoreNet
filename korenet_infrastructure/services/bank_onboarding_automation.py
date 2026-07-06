@@ -27,6 +27,7 @@ logger = logging.getLogger("KoreNet.BankOnboardingAutomation")
 
 class OnboardingPhase(Enum):
     """Bank onboarding phases."""
+
     APPLICATION = "APPLICATION"
     DOCUMENT_REVIEW = "DOCUMENT_REVIEW"
     COMPLIANCE_CHECK = "COMPLIANCE_CHECK"
@@ -40,6 +41,7 @@ class OnboardingPhase(Enum):
 
 class DocumentType(Enum):
     """Onboarding document types."""
+
     BIC_CERTIFICATE = "BIC_CERTIFICATE"
     BANKING_LICENSE = "BANKING_LICENSE"
     API_AGREEMENT = "API_AGREEMENT"
@@ -52,6 +54,7 @@ class DocumentType(Enum):
 
 class DocumentStatus(Enum):
     """Document verification status."""
+
     PENDING = "PENDING"
     UNDER_REVIEW = "UNDER_REVIEW"
     VERIFIED = "VERIFIED"
@@ -61,6 +64,7 @@ class DocumentStatus(Enum):
 
 class CredentialType(Enum):
     """API credential types."""
+
     API_KEY = "API_KEY"
     OAUTH_CLIENT = "OAUTH_CLIENT"
     MTLS_CERTIFICATE = "MTLS_CERTIFICATE"
@@ -70,6 +74,7 @@ class CredentialType(Enum):
 
 class SandboxStatus(Enum):
     """Sandbox environment status."""
+
     PROVISIONING = "PROVISIONING"
     ACTIVE = "ACTIVE"
     SUSPENDED = "SUSPENDED"
@@ -79,6 +84,7 @@ class SandboxStatus(Enum):
 @dataclass
 class OnboardingDocument:
     """A document in the onboarding process."""
+
     doc_id: str = field(default_factory=lambda: f"DOC-{uuid.uuid4().hex[:8]}")
     doc_type: DocumentType = DocumentType.BIC_CERTIFICATE
     name: str = ""
@@ -106,12 +112,15 @@ class OnboardingDocument:
 @dataclass
 class APICredential:
     """API credentials for a bank integration."""
+
     credential_id: str = field(default_factory=lambda: f"CRED-{uuid.uuid4().hex[:8]}")
     credential_type: CredentialType = CredentialType.API_KEY
     bank_bic: str = ""
     environment: str = "sandbox"
     key_id: str = ""
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     expires_at: str = ""
     last_rotated: str = ""
     rotation_count: int = 0
@@ -136,12 +145,15 @@ class APICredential:
 @dataclass
 class SandboxEnvironment:
     """A sandbox environment for bank integration testing."""
+
     sandbox_id: str = field(default_factory=lambda: f"SBX-{uuid.uuid4().hex[:8]}")
     bank_bic: str = ""
     bank_name: str = ""
     status: SandboxStatus = SandboxStatus.PROVISIONING
     base_url: str = ""
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     test_accounts: List[Dict[str, str]] = field(default_factory=list)
     test_results: List[Dict[str, Any]] = field(default_factory=list)
     connectivity_verified: bool = False
@@ -165,11 +177,14 @@ class SandboxEnvironment:
 @dataclass
 class BankOnboarding:
     """A bank onboarding record."""
+
     onboarding_id: str = field(default_factory=lambda: f"ONB-{uuid.uuid4().hex[:8]}")
     bank_bic: str = ""
     bank_name: str = ""
     phase: OnboardingPhase = OnboardingPhase.APPLICATION
-    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    started_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     completed_at: str = ""
     documents: List[OnboardingDocument] = field(default_factory=list)
     credentials: List[APICredential] = field(default_factory=list)
@@ -189,9 +204,12 @@ class BankOnboarding:
             "started_at": self.started_at,
             "completed_at": self.completed_at,
             "documents_submitted": len(self.documents),
-            "documents_verified": sum(1 for d in self.documents if d.status == DocumentStatus.VERIFIED),
+            "documents_verified": sum(
+                1 for d in self.documents if d.status == DocumentStatus.VERIFIED
+            ),
             "credentials_issued": len(self.credentials),
-            "sandbox_active": self.sandbox is not None and self.sandbox.status == SandboxStatus.ACTIVE,
+            "sandbox_active": self.sandbox is not None
+            and self.sandbox.status == SandboxStatus.ACTIVE,
             "checklist_complete": sum(self.checklist.values()),
             "checklist_total": len(self.checklist),
             "phase_history": self.phase_history,
@@ -274,14 +292,21 @@ class BankOnboardingAutomation:
             contact_email=contact_email,
             contact_name=contact_name,
         )
-        onboarding.phase_history.append({
-            "phase": OnboardingPhase.APPLICATION.value,
-            "timestamp": onboarding.started_at,
-        })
+        onboarding.phase_history.append(
+            {
+                "phase": OnboardingPhase.APPLICATION.value,
+                "timestamp": onboarding.started_at,
+            }
+        )
 
         self._onboardings[onboarding.onboarding_id] = onboarding
         self._total_onboardings += 1
-        logger.info("Onboarding started for %s (%s): %s", bank_name, bank_bic, onboarding.onboarding_id)
+        logger.info(
+            "Onboarding started for %s (%s): %s",
+            bank_name,
+            bank_bic,
+            onboarding.onboarding_id,
+        )
         return onboarding
 
     def start_sa_banks_onboarding(self) -> List[BankOnboarding]:
@@ -311,7 +336,11 @@ class BankOnboardingAutomation:
             return None
 
         doc = OnboardingDocument(
-            doc_type=DocumentType(doc_type) if doc_type in [d.value for d in DocumentType] else DocumentType.BIC_CERTIFICATE,
+            doc_type=(
+                DocumentType(doc_type)
+                if doc_type in [d.value for d in DocumentType]
+                else DocumentType.BIC_CERTIFICATE
+            ),
             name=name,
             status=DocumentStatus.PENDING,
             submitted_at=datetime.now(timezone.utc).isoformat(),
@@ -322,7 +351,14 @@ class BankOnboardingAutomation:
         self._all_documents.append(doc)
         return doc
 
-    def verify_document(self, onboarding_id: str, doc_id: str, approved: bool, reviewer: str = "system", notes: str = "") -> Optional[OnboardingDocument]:
+    def verify_document(
+        self,
+        onboarding_id: str,
+        doc_id: str,
+        approved: bool,
+        reviewer: str = "system",
+        notes: str = "",
+    ) -> Optional[OnboardingDocument]:
         """Verify or reject a document."""
         onboarding = self._onboardings.get(onboarding_id)
         if not onboarding:
@@ -330,7 +366,9 @@ class BankOnboardingAutomation:
 
         for doc in onboarding.documents:
             if doc.doc_id == doc_id:
-                doc.status = DocumentStatus.VERIFIED if approved else DocumentStatus.REJECTED
+                doc.status = (
+                    DocumentStatus.VERIFIED if approved else DocumentStatus.REJECTED
+                )
                 doc.reviewed_at = datetime.now(timezone.utc).isoformat()
                 doc.reviewer = reviewer
                 doc.notes = notes
@@ -356,7 +394,11 @@ class BankOnboardingAutomation:
                 verified.append(doc)
 
         # Update checklist based on verified documents
-        doc_types_verified = {d.doc_type for d in onboarding.documents if d.status == DocumentStatus.VERIFIED}
+        doc_types_verified = {
+            d.doc_type
+            for d in onboarding.documents
+            if d.status == DocumentStatus.VERIFIED
+        }
         if DocumentType.BIC_CERTIFICATE in doc_types_verified:
             onboarding.checklist["bic_verified"] = True
         if DocumentType.BANKING_LICENSE in doc_types_verified:
@@ -374,24 +416,43 @@ class BankOnboardingAutomation:
 
         return verified
 
-    def provision_credentials(self, onboarding_id: str, credential_type: str = "API_KEY", environment: str = "sandbox") -> Optional[APICredential]:
+    def provision_credentials(
+        self,
+        onboarding_id: str,
+        credential_type: str = "API_KEY",
+        environment: str = "sandbox",
+    ) -> Optional[APICredential]:
         """Provision API credentials for a bank."""
         onboarding = self._onboardings.get(onboarding_id)
         if not onboarding:
             return None
 
         cred = APICredential(
-            credential_type=CredentialType(credential_type) if credential_type in [c.value for c in CredentialType] else CredentialType.API_KEY,
+            credential_type=(
+                CredentialType(credential_type)
+                if credential_type in [c.value for c in CredentialType]
+                else CredentialType.API_KEY
+            ),
             bank_bic=onboarding.bank_bic,
             environment=environment,
             key_id=f"korenet-{onboarding.bank_bic.lower()}-{environment}-{uuid.uuid4().hex[:8]}",
-            permissions=["payments.read", "payments.create", "settlements.read", "webhooks.manage"],
+            permissions=[
+                "payments.read",
+                "payments.create",
+                "settlements.read",
+                "webhooks.manage",
+            ],
         )
         onboarding.credentials.append(cred)
         self._all_credentials.append(cred)
         self._total_credentials_issued += 1
 
-        logger.info("Credentials provisioned for %s (%s): %s", onboarding.bank_name, onboarding.bank_bic, cred.key_id)
+        logger.info(
+            "Credentials provisioned for %s (%s): %s",
+            onboarding.bank_name,
+            onboarding.bank_bic,
+            cred.key_id,
+        )
         return cred
 
     def provision_sandbox(self, onboarding_id: str) -> Optional[SandboxEnvironment]:
@@ -406,15 +467,25 @@ class BankOnboardingAutomation:
             status=SandboxStatus.ACTIVE,
             base_url=f"https://sandbox.korenet.cloud/api/v1/{onboarding.bank_bic.lower()}",
             test_accounts=[
-                {"name": "Test Sender Account", "account": f"TEST-{onboarding.bank_bic}-001", "balance": "100000.00 ZAR"},
-                {"name": "Test Receiver Account", "account": f"TEST-{onboarding.bank_bic}-002", "balance": "50000.00 ZAR"},
+                {
+                    "name": "Test Sender Account",
+                    "account": f"TEST-{onboarding.bank_bic}-001",
+                    "balance": "100000.00 ZAR",
+                },
+                {
+                    "name": "Test Receiver Account",
+                    "account": f"TEST-{onboarding.bank_bic}-002",
+                    "balance": "50000.00 ZAR",
+                },
             ],
         )
         onboarding.sandbox = sandbox
         onboarding.checklist["sandbox_provisioned"] = True
         self._sandboxes[sandbox.sandbox_id] = sandbox
 
-        logger.info("Sandbox provisioned for %s: %s", onboarding.bank_name, sandbox.sandbox_id)
+        logger.info(
+            "Sandbox provisioned for %s: %s", onboarding.bank_name, sandbox.sandbox_id
+        )
         return sandbox
 
     def run_connectivity_test(self, onboarding_id: str) -> Dict[str, Any]:
@@ -470,10 +541,12 @@ class BankOnboardingAutomation:
         now = datetime.now(timezone.utc).isoformat()
 
         onboarding.phase = next_phase
-        onboarding.phase_history.append({
-            "phase": next_phase.value,
-            "timestamp": now,
-        })
+        onboarding.phase_history.append(
+            {
+                "phase": next_phase.value,
+                "timestamp": now,
+            }
+        )
 
         if next_phase == OnboardingPhase.PRODUCTION:
             onboarding.completed_at = now
@@ -498,7 +571,9 @@ class BankOnboardingAutomation:
                 submitted_at=now,
                 reviewed_at=now,
                 reviewer="fast-track",
-                hash_sha256=hashlib.sha256(f"{onboarding.bank_bic}-{doc_type.value}".encode()).hexdigest(),
+                hash_sha256=hashlib.sha256(
+                    f"{onboarding.bank_bic}-{doc_type.value}".encode()
+                ).hexdigest(),
             )
             onboarding.documents.append(doc)
             self._all_documents.append(doc)
@@ -521,10 +596,12 @@ class BankOnboardingAutomation:
         for phase in OnboardingPhase:
             if phase != onboarding.phase:
                 onboarding.phase = phase
-                onboarding.phase_history.append({
-                    "phase": phase.value,
-                    "timestamp": now,
-                })
+                onboarding.phase_history.append(
+                    {
+                        "phase": phase.value,
+                        "timestamp": now,
+                    }
+                )
 
         onboarding.completed_at = now
         self._total_completed += 1
@@ -561,7 +638,9 @@ class BankOnboardingAutomation:
             "total_documents_verified": self._total_documents_verified,
             "total_credentials_issued": self._total_credentials_issued,
             "total_sandbox_tests": self._total_sandbox_tests,
-            "sandboxes_active": sum(1 for s in self._sandboxes.values() if s.status == SandboxStatus.ACTIVE),
+            "sandboxes_active": sum(
+                1 for s in self._sandboxes.values() if s.status == SandboxStatus.ACTIVE
+            ),
             "phase_distribution": phase_counts,
         }
 

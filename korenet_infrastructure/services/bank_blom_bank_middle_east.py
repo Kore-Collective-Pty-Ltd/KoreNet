@@ -2,6 +2,7 @@
 BLOM Bank — Middle-East Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
+
 from __future__ import annotations
 import uuid
 import datetime
@@ -23,7 +24,9 @@ class BlomBankConfig:
     corridors: List[str] = field(default_factory=list)
     ncd_amount: float = 100_000_000.0
     compliance_status: str = "CERTIFIED"
-    created_at: str = field(default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat()
+    )
 
 
 class BlomBankService:
@@ -36,15 +39,16 @@ class BlomBankService:
     def get_config(self) -> BlomBankConfig:
         return self._config
 
-    def process_payment(self, *, amount: float, to_bic: str,
-                        currency: str = "USD") -> Dict[str, Any]:
+    def process_payment(
+        self, *, amount: float, to_bic: str, currency: str = "USD"
+    ) -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "BLOMLBBX",
             "to_bic": to_bic,
             "amount": amount,
             "currency": currency,
-            "status": "COMPLETED",
+            "status": "PENDING",  # fail-closed: recorded only, no real bank rail wired - not a confirmed settlement
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
         self._transactions.append(txn)

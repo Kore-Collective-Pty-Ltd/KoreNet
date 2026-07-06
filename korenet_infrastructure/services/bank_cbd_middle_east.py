@@ -2,6 +2,7 @@
 Commercial Bank of Dubai — Middle East Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
+
 from __future__ import annotations
 import uuid
 import datetime
@@ -38,15 +39,16 @@ class CbdMiddleEastService:
     def get_config(self) -> CbdMiddleEastConfig:
         return self._config
 
-    def process_payment(self, *, amount: float, to_bic: str,
-                        currency: str = "AED") -> Dict[str, Any]:
+    def process_payment(
+        self, *, amount: float, to_bic: str, currency: str = "AED"
+    ) -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "CBDUAEADXXX",
             "to_bic": to_bic,
             "amount": amount,
             "currency": currency,
-            "status": "COMPLETED",
+            "status": "PENDING",  # fail-closed: recorded only, no real bank rail wired - not a confirmed settlement
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
         self._transactions.append(txn)

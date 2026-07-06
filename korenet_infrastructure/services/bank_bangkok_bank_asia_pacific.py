@@ -2,6 +2,7 @@
 Bangkok Bank — Asia-Pacific Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
+
 from __future__ import annotations
 import uuid
 import datetime
@@ -38,15 +39,16 @@ class BangkokAsiaPacificService:
     def get_config(self) -> BangkokAsiaPacificConfig:
         return self._config
 
-    def process_payment(self, *, amount: float, to_bic: str,
-                        currency: str = "THB") -> Dict[str, Any]:
+    def process_payment(
+        self, *, amount: float, to_bic: str, currency: str = "THB"
+    ) -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "BKKBTHBK",
             "to_bic": to_bic,
             "amount": amount,
             "currency": currency,
-            "status": "COMPLETED",
+            "status": "PENDING",  # fail-closed: recorded only, no real bank rail wired - not a confirmed settlement
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
         self._transactions.append(txn)
