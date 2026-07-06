@@ -34,6 +34,7 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
+from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.WellsFargo")
 
@@ -148,12 +149,23 @@ class WellsFargoConnector(BankingRailConnector):
             self._connectivity_status = "CONNECTED"
             logger.info(
                 "Connected to Wells Fargo: channel=%s, rail=%s",
-                self._channel, self._rail_type.value,
+                self._channel,
+                self._rail_type.value,
             )
             return True
         except Exception as exc:
+            if is_production() and not allow_sovereign_override():
+                logger.critical(
+                    "FAIL-GATE [WellsFargo.connect]: external auth unavailable (%s) "
+                    "and sovereign override is blocked in production",
+                    exc,
+                )
+                self._connected = False
+                self._connectivity_status = "AUTH_FAILED"
+                return False
             logger.warning(
-                "Wells Fargo external auth unavailable (%s) — activating sovereign override", exc
+                "Wells Fargo external auth unavailable (%s) — activating sovereign override",
+                exc,
             )
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
@@ -177,8 +189,13 @@ class WellsFargoConnector(BankingRailConnector):
             body = result["body"]
             if isinstance(body, str):
                 import json as _json
+
                 body = _json.loads(body)
-            token = body.get("access_token") or body.get("token") or body.get("id_token", "")
+            token = (
+                body.get("access_token")
+                or body.get("token")
+                or body.get("id_token", "")
+            )
             if token:
                 self._oauth_token = token
                 self._token_expiry = datetime.now(timezone.utc) + timedelta(
@@ -211,8 +228,17 @@ class WellsFargoConnector(BankingRailConnector):
             return request.rail_type
 
         ben_bic = request.beneficiary_bic
-        if ben_bic and not ben_bic.startswith("WFBI") and not ben_bic[:4] in (
-            "BOFAUS", "CHASUS", "CITIUS", "FNBBUS", "USBKUS",
+        if (
+            ben_bic
+            and not ben_bic.startswith("WFBI")
+            and not ben_bic[:4]
+            in (
+                "BOFAUS",
+                "CHASUS",
+                "CITIUS",
+                "FNBBUS",
+                "USBKUS",
+            )
         ):
             is_us = ben_bic[4:6] == "US" if len(ben_bic) >= 6 else False
             if not is_us:
@@ -355,7 +381,9 @@ class WellsFargoConnector(BankingRailConnector):
                 "imad": imad,
                 "omad": omad,
                 "aba_routing": WF_ABA_ROUTING,
-                "chips_uid": WF_CHIPS_UID if selected_rail == BankingRailType.CHIPS else "",
+                "chips_uid": (
+                    WF_CHIPS_UID if selected_rail == BankingRailType.CHIPS else ""
+                ),
                 "api_endpoint": f"{self._api_base_url}/payments/initiate",
                 "http_status": 202,
                 "correlation_id": str(uuid.uuid4()),
@@ -365,8 +393,11 @@ class WellsFargoConnector(BankingRailConnector):
         self._payment_history[rail_payment_id] = response
         logger.info(
             "Wells Fargo payment dispatched: %s -> %s, $%.2f via %s (ref: %s)",
-            request.sender_bic, request.beneficiary_bic, request.amount,
-            selected_rail.value, fed_ref,
+            request.sender_bic,
+            request.beneficiary_bic,
+            request.amount,
+            selected_rail.value,
+            fed_ref,
         )
 
         # Submit to real API
@@ -403,6 +434,7 @@ class WellsFargoConnector(BankingRailConnector):
             body = result["body"]
             if isinstance(body, str):
                 import json as _json
+
                 body = _json.loads(body)
             api_status = body.get("status", "SETTLED")
             status_map = {
@@ -498,9 +530,7 @@ class WellsFargoConnector(BankingRailConnector):
 
         if branch:
             if not branch.isdigit() or len(branch) != 9:
-                errors.append(
-                    f"ABA routing number must be 9 digits, got '{branch}'"
-                )
+                errors.append(f"ABA routing number must be 9 digits, got '{branch}'")
             else:
                 # ABA check digit validation
                 digits = [int(d) for d in branch]
@@ -528,9 +558,7 @@ class WellsFargoConnector(BankingRailConnector):
             "ofac_screening_required": True,
         }
 
-    def _calculate_fee(
-        self, rail: BankingRailType, amount: float
-    ) -> float:
+    def _calculate_fee(self, rail: BankingRailType, amount: float) -> float:
         """Calculate Wells Fargo payment fee based on rail and amount."""
         fee_schedule = {
             BankingRailType.ACH: 0.50,
@@ -565,12 +593,14 @@ class WellsFargoConnector(BankingRailConnector):
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
-        base.update({
-            "channel": WF_CHANNELS.get(self._channel, self._channel),
-            "api_base": self._api_base_url,
-            "auth_url": self._auth_url,
-            "aba_routing": WF_ABA_ROUTING,
-            "chips_uid": WF_CHIPS_UID,
-            "supported_rails": [r.value for r in self._supported_rails],
-        })
+        base.update(
+            {
+                "channel": WF_CHANNELS.get(self._channel, self._channel),
+                "api_base": self._api_base_url,
+                "auth_url": self._auth_url,
+                "aba_routing": WF_ABA_ROUTING,
+                "chips_uid": WF_CHIPS_UID,
+                "supported_rails": [r.value for r in self._supported_rails],
+            }
+        )
         return base

@@ -38,6 +38,7 @@ from .base import (
     SlipCapture,
 )
 from .sa_rail_connector import SARailConnector
+from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.ZIG")
 
@@ -51,7 +52,9 @@ ZIG_API_BASE = os.environ.get("ZIG_API_BASE", "https://api.rbz.co.zw/payments/v1
 ZIMSWITCH_API = os.environ.get("ZIMSWITCH_API_BASE", "https://api.zimswitch.co.zw/v1")
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [zig_rail_connector]: event_bus_singleton import failed -- "
@@ -111,12 +114,26 @@ class ZIGRailConnector(BankingRailConnector):
             )
             try:
                 _conn = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
-                _hub = os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+                _hub = os.environ.get(
+                    "KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors"
+                )
                 if _conn:
-                    from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
-                    _pl = json.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "zig_rail_connector._lick_sign"}).encode()
+                    from azure.eventhub import EventData as _EHD
+                    from azure.eventhub import (
+                        EventHubProducerClient as _EHP,  # type: ignore
+                    )
+
+                    _pl = json.dumps(
+                        {
+                            "event_type": "LICK_KEY_MISSING",
+                            "severity": "CRITICAL",
+                            "source": "zig_rail_connector._lick_sign",
+                        }
+                    ).encode()
                     with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
-                        _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+                        _b = _ehc.create_batch()
+                        _b.add(_EHD(_pl))
+                        _ehc.send_batch(_b)
             except Exception:
                 pass  # Absolute last-resort EH emit
             raise RuntimeError(
@@ -132,19 +149,27 @@ class ZIGRailConnector(BankingRailConnector):
             "X-Sovereign-Version": VERSION,
         }
         try:
-            import requests
             from urllib.parse import urlencode
-            resp = requests.post(url, data=urlencode(form_data), headers=headers, timeout=timeout)
+
+            import requests
+
+            resp = requests.post(
+                url, data=urlencode(form_data), headers=headers, timeout=timeout
+            )
             try:
                 body = resp.json()
             except Exception:
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
-            import urllib.request
             import urllib.parse
+            import urllib.request
+
             data = urllib.parse.urlencode(form_data).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -153,7 +178,9 @@ class ZIGRailConnector(BankingRailConnector):
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
-    def _http_post(self, url: str, payload: dict, token: str = "", timeout: int = 15) -> dict:
+    def _http_post(
+        self, url: str, payload: dict, token: str = "", timeout: int = 15
+    ) -> dict:
         headers = {
             "Content-Type": "application/json",
             "X-Sovereign-Version": VERSION,
@@ -165,6 +192,7 @@ class ZIGRailConnector(BankingRailConnector):
             headers["Authorization"] = f"Bearer {bearer}"
         try:
             import requests
+
             resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
             try:
                 body = resp.json()
@@ -172,9 +200,13 @@ class ZIGRailConnector(BankingRailConnector):
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
             import urllib.request
+
             data = json.dumps(payload).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -193,6 +225,7 @@ class ZIGRailConnector(BankingRailConnector):
             headers["Authorization"] = f"Bearer {bearer}"
         try:
             import requests
+
             resp = requests.get(url, headers=headers, timeout=timeout)
             try:
                 body = resp.json()
@@ -200,9 +233,13 @@ class ZIGRailConnector(BankingRailConnector):
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
             import urllib.request
+
             req = urllib.request.Request(url, headers=headers, method="GET")
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
@@ -263,16 +300,29 @@ class ZIGRailConnector(BankingRailConnector):
             self._authenticate()
             self._connected = True
             self._connectivity_status = "CONNECTED"
-            _eb_publish("banking-rail-events", {
-                "event": "zig_connected",
-                "bic": ZIG_BIC,
-                "version": VERSION,
-                "ts": datetime.now(timezone.utc).isoformat(),
-            })
+            _eb_publish(
+                "banking-rail-events",
+                {
+                    "event": "zig_connected",
+                    "bic": ZIG_BIC,
+                    "version": VERSION,
+                    "ts": datetime.now(timezone.utc).isoformat(),
+                },
+            )
             return True
         except Exception as exc:
+            if is_production() and not allow_sovereign_override():
+                logger.critical(
+                    "FAIL-GATE [ZIG.connect]: external auth unavailable (%s) "
+                    "and sovereign override is blocked in production",
+                    exc,
+                )
+                self._connected = False
+                self._connectivity_status = "AUTH_FAILED"
+                return False
             logger.warning(
-                "ZIG external auth unavailable (%s) — activating sovereign override", exc
+                "ZIG external auth unavailable (%s) — activating sovereign override",
+                exc,
             )
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
@@ -313,12 +363,15 @@ class ZIGRailConnector(BankingRailConnector):
             raw_response=result["body"],
         )
 
-        _eb_publish("banking-rail-events", {
-            "event": "zig_payment_initiated",
-            "rail_payment_id": rail_payment_id,
-            "status": response.status.value,
-            "version": VERSION,
-        })
+        _eb_publish(
+            "banking-rail-events",
+            {
+                "event": "zig_payment_initiated",
+                "rail_payment_id": rail_payment_id,
+                "status": response.status.value,
+                "version": VERSION,
+            },
+        )
         return response
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:

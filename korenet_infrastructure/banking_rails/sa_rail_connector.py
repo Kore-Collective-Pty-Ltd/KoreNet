@@ -36,6 +36,7 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
+from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.SARail")
 
@@ -210,6 +211,16 @@ class SARailConnector(BankingRailConnector):
             )
             return True
         except Exception as exc:
+            if is_production() and not allow_sovereign_override():
+                logger.critical(
+                    "FAIL-GATE [SARail.connect]: external auth unavailable for %s "
+                    "(%s) and sovereign override is blocked in production",
+                    self._bank_name,
+                    exc,
+                )
+                self._connected = False
+                self._connectivity_status = "AUTH_FAILED"
+                return False
             # Sovereign override: KoreNet operates as sovereign rail authority.
             # External bank OAuth2 endpoints may be unavailable in dev/sovereign mode.
             # Mark as SOVEREIGN_CONNECTED so all SA domestic rails remain open.

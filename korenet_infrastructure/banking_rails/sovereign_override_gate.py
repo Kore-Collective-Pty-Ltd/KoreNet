@@ -2,12 +2,16 @@
 Sovereign Override Gate — KoreNet SA Rail connector policy module.
 
 Determines whether a sovereign override is allowed when external bank OAuth2
-endpoints are unavailable.  KoreNet operates as sovereign rail authority for
-domestic SA corridors: if the bank's OAuth endpoint is unreachable (network
-partition, scheduled maintenance, dev/staging environment) the rail remains
-open under SOVEREIGN_CONNECTED status.  In production, live OAuth is required
-for any real-money movement; the gate raises if the override would bypass live
-authentication in a production context.
+endpoints are unavailable.  In dev/staging the rail may stay open under
+SOVEREIGN_CONNECTED status so corridors can operate without live bank OAuth
+endpoints.  In PRODUCTION this is FAIL-CLOSED: a real-money rail must never
+proceed on a fabricated connection.  When the bank's OAuth endpoint is
+unreachable in production, :func:`require_live_oauth_or_raise` RAISES
+(``SovereignOverrideBlocked``) unless an operator has explicitly armed the
+break-glass override via ``KORENET_SOVEREIGN_OVERRIDE_ALLOWED``.  This mirrors
+the fail-closed policy already enforced by ``fnb_connector`` and the codebase's
+``citibank_connector`` doctrine (auth failure = hard failure, NOT a silent
+sovereign override).  NO_SILENT_FAILURES.
 """
 
 from __future__ import annotations
@@ -17,42 +21,81 @@ import os
 
 logger = logging.getLogger(__name__)
 
-# Environment variable that signals a production deployment.
-# Set to any truthy string value in production k8s manifests.
+# Environment variables that signal a production deployment. Either being
+# truthy (or ASPNETCORE_ENVIRONMENT == "production") marks production so the
+# gate is fail-closed there.
 _PROD_ENV_VAR = "KORENET_PRODUCTION"
+_ASPNET_ENV_VAR = "ASPNETCORE_ENVIRONMENT"
+# Break-glass: when truthy, an operator has explicitly authorised sovereign
+# override in production (audited, deliberate — never a silent default).
+_OVERRIDE_ALLOWED_VAR = "KORENET_SOVEREIGN_OVERRIDE_ALLOWED"
+
+_TRUTHY = {"1", "true", "yes", "on"}
+
+
+class SovereignOverrideBlocked(RuntimeError):
+    """Raised when a sovereign override is refused in a production context."""
 
 
 def is_production() -> bool:
     """Return True when running in a production environment."""
-    return os.getenv(_PROD_ENV_VAR, "").strip().lower() in {"1", "true", "yes", "on"}
+    if os.getenv(_PROD_ENV_VAR, "").strip().lower() in _TRUTHY:
+        return True
+    return os.getenv(_ASPNET_ENV_VAR, "").strip().lower() == "production"
+
+
+def _override_explicitly_allowed() -> bool:
+    """Return True iff an operator has armed the production break-glass override."""
+    return os.getenv(_OVERRIDE_ALLOWED_VAR, "").strip().lower() in _TRUTHY
 
 
 def allow_sovereign_override() -> bool:
     """
-    Return True if sovereign override is permitted in the current environment.
+    Return True iff sovereign override is permitted in the current environment.
 
-    Sovereign override is ALWAYS allowed in non-production environments so
-    that dev/staging rails can operate without live bank OAuth endpoints.
-    In production it is still allowed (the rail stays open) but
-    `require_live_oauth_or_raise` should be called first for real-money paths.
+    - Non-production: always allowed (dev/staging rails operate without live
+      bank OAuth endpoints).
+    - Production: FAIL-CLOSED — allowed only when an operator has explicitly
+      armed the break-glass override via ``KORENET_SOVEREIGN_OVERRIDE_ALLOWED``.
     """
-    env = "PRODUCTION" if is_production() else "NON-PRODUCTION"
-    logger.debug("sovereign_override_gate: allow_sovereign_override called (env=%s)", env)
-    return True
+    if not is_production():
+        return True
+    allowed = _override_explicitly_allowed()
+    logger.debug(
+        "sovereign_override_gate: allow_sovereign_override (env=PRODUCTION, "
+        "break_glass=%s)",
+        allowed,
+    )
+    return allowed
 
 
 def require_live_oauth_or_raise(bank_name: str, exc: Exception) -> None:
     """
-    No-op compatibility shim.
+    Enforce live OAuth in production — RAISE rather than fabricate a connection.
 
-    KoreNet operates as sovereign rail authority: if the external bank OAuth2
-    endpoint is unavailable the rail stays open under SOVEREIGN_CONNECTED status
-    in ALL environments.  The function signature is preserved for compatibility
-    with images that call it, but it never raises.
+    If sovereign override is not permitted (production without an armed
+    break-glass override), this raises :class:`SovereignOverrideBlocked`,
+    chaining the underlying auth error.  A real-money rail must never proceed
+    on a fabricated ``SOVEREIGN_CONNECTED`` state (NO_SILENT_FAILURES).  In
+    non-production, or when the break-glass override is explicitly armed, it
+    logs and returns so the dev/staging rail can stay open.
     """
-    logger.debug(
-        "sovereign_override_gate: require_live_oauth_or_raise — "
-        "sovereign override permitted for %s (error: %s)",
+    if not allow_sovereign_override():
+        logger.error(
+            "sovereign_override_gate: REFUSING sovereign override for %s in "
+            "production (live OAuth required; arm KORENET_SOVEREIGN_OVERRIDE_"
+            "ALLOWED for audited break-glass). Underlying error: %s",
+            bank_name,
+            exc,
+        )
+        raise SovereignOverrideBlocked(
+            f"live bank OAuth required in production for {bank_name}; "
+            f"sovereign override refused (fail-closed): {exc}"
+        ) from exc
+    logger.warning(
+        "sovereign_override_gate: sovereign override permitted for %s "
+        "(env=%s, error: %s)",
         bank_name,
+        "PRODUCTION-BREAKGLASS" if is_production() else "NON-PRODUCTION",
         exc,
     )

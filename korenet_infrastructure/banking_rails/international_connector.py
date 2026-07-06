@@ -31,6 +31,7 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
+from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.International")
 
@@ -182,13 +183,26 @@ class InternationalConnector(BankingRailConnector):
             self._connectivity_status = "CONNECTED"
             logger.info(
                 "Connected to %s (%s): rail=%s",
-                self._bank_name, self._bic, self._rail_type.value,
+                self._bank_name,
+                self._bic,
+                self._rail_type.value,
             )
             return True
         except Exception as exc:
+            if is_production() and not allow_sovereign_override():
+                logger.critical(
+                    "FAIL-GATE [%s.connect]: external auth unavailable (%s) and "
+                    "sovereign override is blocked in production",
+                    self._bank_name,
+                    exc,
+                )
+                self._connected = False
+                self._connectivity_status = "AUTH_FAILED"
+                return False
             logger.warning(
                 "%s external auth unavailable (%s) — activating sovereign override",
-                self._bank_name, exc,
+                self._bank_name,
+                exc,
             )
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
@@ -253,7 +267,11 @@ class InternationalConnector(BankingRailConnector):
                 "bic": self._bic,
                 "country": self._country,
                 "swift_reference": swift_ref,
-                "message_type": "pacs.008" if self._rail_type == BankingRailType.SWIFT_PACS008 else "MT103",
+                "message_type": (
+                    "pacs.008"
+                    if self._rail_type == BankingRailType.SWIFT_PACS008
+                    else "MT103"
+                ),
                 "rail": self._rail_type.value,
                 "http_status": 202,
                 "correlation_id": str(uuid.uuid4()),
@@ -263,8 +281,11 @@ class InternationalConnector(BankingRailConnector):
         self._payment_history[rail_payment_id] = response
         logger.info(
             "%s payment dispatched: %s, %.2f %s via %s",
-            self._bank_name, rail_payment_id, request.amount,
-            request.currency, self._rail_type.value,
+            self._bank_name,
+            rail_payment_id,
+            request.amount,
+            request.currency,
+            self._rail_type.value,
         )
 
         return response
@@ -332,9 +353,11 @@ class InternationalConnector(BankingRailConnector):
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
-        base.update({
-            "country": self._country,
-            "currency": self._currency,
-            "supported_rails": [r.value for r in self._supported_rails],
-        })
+        base.update(
+            {
+                "country": self._country,
+                "currency": self._currency,
+                "supported_rails": [r.value for r in self._supported_rails],
+            }
+        )
         return base
