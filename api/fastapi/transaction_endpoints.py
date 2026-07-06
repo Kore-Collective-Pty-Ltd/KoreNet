@@ -593,7 +593,9 @@ async def get_escrow_contract(escrow_id: str):
                 "koreId": tx.get("koreId"),
                 "amount": tx.get("amount"),
                 "currency": tx.get("currency"),
-                "status": "ACTIVE",
+                # Fail-closed: reflect the transaction's real status, not a
+                # hardcoded ACTIVE.
+                "status": tx.get("status") or "UNKNOWN",
                 "createdAt": tx.get("createdAt"),
                 "releaseConditions": ["BANK_CONFIRMATION", "MULTISIG_APPROVAL"],
                 "signers": ["Treasury", "Legal"],
@@ -631,11 +633,14 @@ async def get_escrow_audit(escrow_id: str):
 async def get_escrow_status(escrow_id: str):
     """Get escrow status"""
 
+    # Fail-closed: no escrow backend is wired here, so escrow state cannot be
+    # confirmed. Never fabricate ACTIVE / fundsReserved.
     return {
         "escrowId": escrow_id,
-        "status": "ACTIVE",
-        "fundsReserved": True,
-        "releaseApproved": False,
+        "status": "UNKNOWN",
+        "fundsReserved": None,
+        "releaseApproved": None,
+        "_unverified_reason": "No escrow backend configured; status not fabricated.",
     }
 
 
@@ -661,8 +666,10 @@ async def get_ull_anchors(kore_id: str):
         return {
             "koreId": kore_id,
             "anchorHash": broadcast.get("anchorHash"),
-            "blockchainNetwork": "Ethereum",
-            "confirmations": 24,
+            # Fail-closed: report only what the broadcast record actually holds;
+            # never fabricate a network name or confirmation count.
+            "blockchainNetwork": broadcast.get("blockchainNetwork") or "UNKNOWN",
+            "confirmations": broadcast.get("confirmations", 0),
             "timestamp": broadcast.get("createdAt"),
         }
 
@@ -683,8 +690,9 @@ async def get_ull_transaction(kore_id: str):
             "status": tx.get("status"),
             "amount": tx.get("amount"),
             "currency": tx.get("currency"),
-            "ullSyncStatus": "SYNCED",
-            "lastSyncTimestamp": datetime.now(timezone.utc).isoformat(),
+            # Fail-closed: reflect the record's real sync state, not a constant.
+            "ullSyncStatus": tx.get("ullSyncStatus") or "UNKNOWN",
+            "lastSyncTimestamp": tx.get("lastSyncTimestamp"),
         }
 
     raise HTTPException(
@@ -697,12 +705,15 @@ async def get_ull_transaction(kore_id: str):
 async def get_vault_status(vault_id: str):
     """Get vault status"""
 
+    # Fail-closed: no vault backend is wired here; do not fabricate a balance or
+    # ACTIVE status. A real balance must come from the vault service.
     return {
         "vaultId": vault_id,
-        "status": "ACTIVE",
-        "balance": 1000000000.00,
-        "currency": "USD",
-        "lastUpdated": datetime.now(timezone.utc).isoformat(),
+        "status": "UNKNOWN",
+        "balance": None,
+        "currency": None,
+        "lastUpdated": None,
+        "_unverified_reason": "No vault backend configured; balance not fabricated.",
     }
 
 
