@@ -14,7 +14,26 @@ export function App(): JSX.Element {
   const [mesh, setMesh] = useState<MeshEvent[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncLog, setSyncLog] = useState('');
   const streamRef = useRef<HTMLDivElement>(null);
+
+  async function doSync(target: 'github' | 'sharepoint' | 'both'): Promise<void> {
+    setSyncBusy(true);
+    setSyncLog(`Syncing ${target}…`);
+    try {
+      const r = await window.benjii.runSync(target);
+      if (r.cancelled) { setSyncLog('Sync cancelled.'); return; }
+      const lines = r.results
+        .map((res) => `[${res.ok ? 'OK' : 'FAIL'}] ${res.target}\n  ${res.log.join('\n  ')}`)
+        .join('\n\n');
+      setSyncLog(lines || (r.ok ? 'Sync complete.' : 'Sync failed.'));
+    } catch (e) {
+      setSyncLog('Sync error: ' + String(e));
+    } finally {
+      setSyncBusy(false);
+    }
+  }
 
   useEffect(() => {
     window.benjii.onBootState((s) => setBoot(s));
@@ -201,6 +220,16 @@ export function App(): JSX.Element {
               >
                 Open KoreNet Docs (SharePoint) ↗
               </button>
+            )}
+            <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <button className="btn" disabled={syncBusy} onClick={() => void doSync('github')}>Sync ↔ GitHub</button>
+              <button className="btn" disabled={syncBusy} onClick={() => void doSync('sharepoint')}>Sync → SharePoint</button>
+              <button className="btn primary" disabled={syncBusy} onClick={() => void doSync('both')}>
+                {syncBusy ? 'Syncing…' : 'Sync all'}
+              </button>
+            </div>
+            {syncLog && (
+              <pre className="sub" style={{ marginTop: 6, whiteSpace: 'pre-wrap', maxHeight: 180, overflow: 'auto' }}>{syncLog}</pre>
             )}
           </div>
 

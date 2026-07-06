@@ -47,4 +47,9 @@ contextBridge.exposeInMainWorld('benjii', {
   openPath: (path: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('shell:open-path', path),
   // Open an external https link (e.g. the SharePoint docs site) in the browser.
   openExternal: (url: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('shell:open-external', url),
+  // Sync korenet_root between the local machine, GitHub, and SharePoint (gated).
+  runSync: (
+    target: 'github' | 'sharepoint' | 'both',
+  ): Promise<{ ok: boolean; cancelled?: boolean; results: Array<{ ok: boolean; target: string; log: string[] }> }> =>
+    ipcRenderer.invoke('sync:run', target),
 });

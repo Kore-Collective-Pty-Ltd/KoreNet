@@ -4,13 +4,14 @@ import fs from 'node:fs';
 import { McpManager } from './mcp/manager.js';
 import { LlmClient } from './agent/llm.js';
 import { loadBenjiiPersona } from './agent/benjii-persona.js';
-import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig } from './agent/workspace.js';
+import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig, ResolvedWorkspace } from './agent/workspace.js';
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
 import { m365Login, m365Configured, M365Identity } from './auth/m365.js';
 import { provisionUserCredentials, credentialStatus } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
+import { runSync } from './agent/sync.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
@@ -24,6 +25,8 @@ let lastBoot: unknown = null;
 let lastBootError: string | null = null;
 /** Active presence windows (other environments/users on the shared mesh). */
 let presenceWindows: PresenceWindow[] = [];
+/** Latest resolved workspaces (so the sync IPC can find the korenet_root path). */
+let resolvedWorkspaces: ResolvedWorkspace[] = [];
 
 const APP_DIR = path.resolve(__dirname, '..');
 const repoRoot = detectRepoRoot(APP_DIR);
@@ -63,6 +66,7 @@ async function bootstrap(): Promise<void> {
   const config = loadConfig();
   const persona = loadBenjiiPersona(repoRoot);
   const workspaces = resolveWorkspaces(repoRoot, config);
+  resolvedWorkspaces = workspaces;
   const llm = new LlmClient();
 
   mcp = new McpManager({
@@ -200,6 +204,25 @@ function registerIpc(): void {
     if (!/^https?:\/\//i.test(url ?? '')) return { ok: false, error: 'only http(s) links are allowed' };
     await shell.openExternal(url);
     return { ok: true };
+  });
+
+  // Sync korenet_root between the local machine, GitHub, and SharePoint. This is
+  // state-changing (git push + SharePoint docs-sync) so it is operator-gated.
+  ipcMain.handle('sync:run', async (_e, target: 'github' | 'sharepoint' | 'both') => {
+    const ws = resolvedWorkspaces.find((w) => w.id === 'korenet_root');
+    const root = ws?.path;
+    const res = await dialog.showMessageBox(win!, {
+      type: 'warning',
+      buttons: ['Sync', 'Cancel'],
+      defaultId: 1,
+      cancelId: 1,
+      title: `Sync korenet_root → ${target}`,
+      message: `Sync the shared korenet_root folder to ${target === 'both' ? 'GitHub and SharePoint' : target}?`,
+      detail: `Folder: ${root ?? '(not resolved / not connected)'}\n\nGitHub: two-way git sync (pull --rebase, then commit + push).\nSharePoint: triggers the KoreNet docs-sync service.\nBoth are state-changing.`,
+    });
+    if (res.response !== 0) return { ok: false, cancelled: true, results: [] };
+    const results = await runSync(target, root);
+    return { ok: results.length > 0 && results.every((r) => r.ok), results };
   });
 
   ipcMain.handle('agent:run', async (_e, message: string) => {

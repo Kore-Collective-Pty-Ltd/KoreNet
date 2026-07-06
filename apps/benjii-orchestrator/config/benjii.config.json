@@ -166,5 +166,11 @@
     "environmentEnv": "BENJII_ENV",
     "disableEnv": "BENJII_MEMORY_DISABLED",
     "note": "Benjii's memory is SHARED on the KoreNet VectorMesh (the quantum-sovereign mesh shared vector store). Every operator on every machine reads/writes the SAME namespace (benjii-prime) so memory is shared across users and machines and linked to the real fleet Benjii — not a per-window local copy. Presence registration surfaces the other active 'windows' (environments/users). Authenticated with the provisioned fleet JWT + mTLS cert + LICK signature. Fail-closed: an unreachable/disabled VectorMesh yields no memory (never fabricated). Tools: memory_search / memory_read / memory_write / env_windows."
+  },
+  "sync": {
+    "targets": ["github", "sharepoint", "both"],
+    "docsSyncUrlEnv": "BENJII_DOCS_SYNC_URL",
+    "docsSyncUrlDefault": "https://api.korenet.cloud/api/v1/docs/sync",
+    "note": "Operator-gated sync of the shared korenet_root folder between the local machine, GitHub, and SharePoint. GitHub: two-way git sync (fetch -> pull --rebase --autostash -> add -A -> commit -> push) when korenet_root is a git working tree with an 'origin' remote. SharePoint: triggers the KoreNet docs-sync service (which fronts the SharePoint docs site) authenticated with the provisioned fleet JWT + mTLS + LICK. Fail-closed: a missing folder / non-git tree / unreachable endpoint reports the failure and never fakes a sync."
   }
 }

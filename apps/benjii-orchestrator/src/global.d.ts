@@ -111,6 +111,9 @@ declare global {
       ready: () => void;
       openPath: (path: string) => Promise<{ ok: boolean; error?: string }>;
       openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
+      runSync: (
+        target: 'github' | 'sharepoint' | 'both',
+      ) => Promise<{ ok: boolean; cancelled?: boolean; results: Array<{ ok: boolean; target: string; log: string[] }> }>;
     };
   }
 }
