@@ -73,6 +73,7 @@ async def admin_users():
 
 @admin_router.post("/users/create")
 async def admin_user_create(body: SovereignPayload):
+    sqga_audit("Admin", "users/create", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("users/create")
 
 
@@ -83,21 +84,25 @@ async def admin_user_get(user_id: str):
 
 @admin_router.put("/users/{user_id}")
 async def admin_user_update(user_id: str, body: SovereignPayload):
+    sqga_audit("Admin", "users/update", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("users/update")
 
 
 @admin_router.delete("/users/{user_id}")
 async def admin_user_delete(user_id: str):
+    sqga_audit("Admin", "users/delete", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("users/delete")
 
 
 @admin_router.post("/users/{user_id}/activate")
 async def admin_user_activate(user_id: str, body: SovereignPayload):
+    sqga_audit("Admin", "users/activate", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("users/activate")
 
 
 @admin_router.post("/users/{user_id}/deactivate")
 async def admin_user_deactivate(user_id: str, body: SovereignPayload):
+    sqga_audit("Admin", "users/deactivate", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("users/deactivate")
 
 
@@ -109,11 +114,13 @@ async def admin_roles():
 
 @admin_router.post("/roles/assign")
 async def admin_role_assign(body: SovereignPayload):
+    sqga_audit("Admin", "roles/assign", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("roles/assign")
 
 
 @admin_router.post("/roles/revoke")
 async def admin_role_revoke(body: SovereignPayload):
+    sqga_audit("Admin", "roles/revoke", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("roles/revoke")
 
 
@@ -125,11 +132,13 @@ async def admin_banks():
 
 @admin_router.post("/banks/onboard")
 async def admin_bank_onboard(body: SovereignPayload):
+    sqga_audit("Admin", "banks/onboard", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("banks/onboard")
 
 
 @admin_router.put("/banks/{bank_code}")
 async def admin_bank_update(bank_code: str, body: SovereignPayload):
+    sqga_audit("Admin", "banks/update", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("banks/update")
 
 
@@ -152,51 +161,62 @@ async def admin_system_config():
 
 @admin_router.put("/system/config")
 async def admin_system_config_update(body: SovereignPayload):
+    sqga_audit("Admin", "system/config", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("system/config")
 
 
 @admin_router.post("/system/maintenance/enable")
 async def admin_maintenance_enable(body: SovereignPayload):
+    sqga_audit("Admin", "system/maintenance/enable", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("system/maintenance/enable")
 
 
 @admin_router.post("/system/maintenance/disable")
 async def admin_maintenance_disable(body: SovereignPayload):
+    sqga_audit("Admin", "system/maintenance/disable", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("system/maintenance/disable")
 
 
 @admin_router.post("/notifications/broadcast")
 async def admin_notifications_broadcast(body: SovereignPayload):
+    sqga_audit("Admin", "notifications/broadcast", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("notifications/broadcast")
 
 
 @admin_router.post("/lick/authenticate")
 async def admin_lick_authenticate(body: SovereignPayload):
+    sqga_audit("Admin", "lick/authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("lick/authenticate")
 
 
 @admin_router.post("/uv/visibility")
 async def admin_uv_visibility(body: SovereignPayload):
+    sqga_audit("Admin", "uv/visibility", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("uv/visibility")
 
 
 @admin_router.post("/gfo/execute")
 async def admin_gfo_execute(body: SovereignPayload):
+    sqga_audit("Admin", "gfo/execute", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("gfo/execute")
 
 
 @admin_router.post("/cross-integration/sync")
 async def admin_cross_integration_sync(body: SovereignPayload):
+    sqga_audit("Admin", "cross-integration/sync", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("cross-integration/sync")
 
 
 @admin_router.post("/orchestrator/execute")
 async def admin_orchestrator_execute(body: SovereignPayload):
+    sqga_audit("Admin", "orchestrator/execute", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("orchestrator/execute")
 
 
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
+from sqga_audit import sqga_audit
+
 router = APIRouter()
 router.include_router(admin_router)

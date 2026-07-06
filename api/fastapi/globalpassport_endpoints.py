@@ -39,6 +39,8 @@ def _backend_required(operation: str) -> Dict[str, Any]:
     )
 
 
+from sqga_audit import sqga_audit
+
 router = APIRouter(prefix="/api/global-passport", tags=["Global Passport"])
 
 
@@ -173,29 +175,37 @@ async def audit_trail(passport_id: str):
 
 @router.post("/passport/issue")
 async def passport_issue(body: SovereignPayload):
+    sqga_audit("Globalpassport", "passport/issue", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("passport/issue")
 
 
 @router.post("/passport/{passport_id}/revoke")
 async def passport_revoke(passport_id: str, body: SovereignPayload):
+    sqga_audit("Globalpassport", "passport/revoke", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("passport/revoke")
 
 
 @router.post("/passport/{passport_id}/verify")
 async def passport_verify(passport_id: str, body: SovereignPayload):
+    sqga_audit("Globalpassport", "passport/verify", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("passport/verify")
 
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
+    sqga_audit("Globalpassport", "lick/authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("lick/authenticate")
 
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
+    sqga_audit("Globalpassport", "gfo/execute", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("gfo/execute")
 
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
+    sqga_audit(
+        "Globalpassport", "cross-integration/sync", None, "REFUSED_BACKEND_NOT_WIRED"
+    )
     return _backend_required("cross-integration/sync")

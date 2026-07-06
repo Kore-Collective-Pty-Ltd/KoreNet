@@ -151,11 +151,13 @@ async def unified_fleet_summary():
 
 @unified_router.post("/cross-module/sync")
 async def unified_cross_module_sync(body: SovereignPayload):
+    sqga_audit("Unified", "cross-module/sync", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("cross-module/sync")
 
 
 @unified_router.post("/broadcast")
 async def unified_broadcast(body: SovereignPayload):
+    sqga_audit("Unified", "broadcast", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("broadcast")
 
 
@@ -173,6 +175,7 @@ async def unified_reporting_consolidated():
 
 @unified_router.post("/search")
 async def unified_search(body: SovereignPayload):
+    sqga_audit("Unified", "search", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("search")
 
 
@@ -199,31 +202,38 @@ async def unified_health_all_services():
 
 @unified_router.post("/lick/authenticate")
 async def unified_lick_authenticate(body: SovereignPayload):
+    sqga_audit("Unified", "lick/authenticate", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("lick/authenticate")
 
 
 @unified_router.post("/uv/visibility")
 async def unified_uv_visibility(body: SovereignPayload):
+    sqga_audit("Unified", "uv/visibility", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("uv/visibility")
 
 
 @unified_router.post("/gfo/execute")
 async def unified_gfo_execute(body: SovereignPayload):
+    sqga_audit("Unified", "gfo/execute", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("gfo/execute")
 
 
 @unified_router.post("/cross-integration/sync")
 async def unified_cross_integration_sync(body: SovereignPayload):
+    sqga_audit("Unified", "cross-integration/sync", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("cross-integration/sync")
 
 
 @unified_router.post("/orchestrator/execute")
 async def unified_orchestrator_execute(body: SovereignPayload):
+    sqga_audit("Unified", "orchestrator/execute", None, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("orchestrator/execute")
 
 
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
+from sqga_audit import sqga_audit
+
 router = APIRouter()
 router.include_router(unified_router)
