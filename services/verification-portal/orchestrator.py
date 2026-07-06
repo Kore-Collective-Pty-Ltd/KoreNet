@@ -566,20 +566,75 @@ class KoreNetOrchestrator:
         }
 
     def _validate_compliance(self, context: TransactionContext) -> Dict[str, Any]:
-        """Validate compliance requirements.
+        """Validate compliance requirements via the sovereign governance layer.
 
-        FAIL-CLOSED (MACHINE LAW): no AML / KYC / sanctions screening backend is
-        wired here. Do NOT fabricate 'passed' results - claiming compliance passed
-        without a real screen is the most dangerous fabrication in the stack.
-        Report each check as not screened and the overall result as invalid.
+        Wired to OmegaGovernanceLayer1.screen_payment (AML/KYC/FICA/sanctions/PEP
+        governance screening). FAIL-CLOSED (MACHINE LAW): the governance layer never
+        fabricates clearance - it defaults every KYC/FICA/sanctions/PEP flag to False
+        so governance_status stays BLOCKED until a real screen runs. If the layer is
+        unavailable or errors here, the check reports 'not_screened' + valid=False.
+        A passing verdict is NEVER fabricated in either path.
         """
+        ts = datetime.now(timezone.utc).isoformat() + "Z"
+        # Guarded import: the sovereign governance layer lives in
+        # korenet_infrastructure; if it is not importable in this service, fail
+        # closed to 'not_screened' rather than crashing or fabricating a pass.
+        try:
+            from korenet_infrastructure.sovereign.omega_governance_layer_1 import (
+                OmegaGovernanceLayer1,
+            )
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 - unavailable => fail-closed, not screened
+            return {
+                "valid": False,
+                "aml_check": "not_screened",
+                "kyc_check": "not_screened",
+                "sanctions_check": "not_screened",
+                "governance_status": "BLOCKED",
+                "reason": f"governance layer unavailable ({exc}); not screened",
+                "timestamp": ts,
+            }
+        try:
+            result = OmegaGovernanceLayer1().screen_payment(
+                payment_id=context.reference,
+                entity_id=context.koreid,
+                amount=context.amount,
+                currency=context.currency,
+            )
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 - screening error => fail-closed, not screened
+            return {
+                "valid": False,
+                "aml_check": "not_screened",
+                "kyc_check": "not_screened",
+                "sanctions_check": "not_screened",
+                "governance_status": "BLOCKED",
+                "reason": f"governance screening error ({exc}); not screened",
+                "timestamp": ts,
+            }
+        approved = getattr(result, "governance_status", "BLOCKED") == "APPROVED"
         return {
-            "valid": False,
-            "aml_check": "not_screened",
-            "kyc_check": "not_screened",
-            "sanctions_check": "not_screened",
-            "reason": "no AML/KYC/sanctions screening backend wired",
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "valid": approved,
+            "aml_check": (
+                "passed" if getattr(result, "aml_passed", False) else "blocked"
+            ),
+            "kyc_check": (
+                "passed" if getattr(result, "kyc_passed", False) else "blocked"
+            ),
+            "fica_check": (
+                "passed" if getattr(result, "fica_passed", False) else "blocked"
+            ),
+            "sanctions_check": (
+                "clear" if getattr(result, "sanctions_clear", False) else "blocked"
+            ),
+            "pep_check": "clear" if getattr(result, "pep_clear", False) else "blocked",
+            "governance_status": getattr(result, "governance_status", "BLOCKED"),
+            "screening_id": getattr(result, "screening_id", None),
+            "lick_signature": getattr(result, "lick_signature_hex", None),
+            "reason": None if approved else "governance screening returned BLOCKED",
+            "timestamp": ts,
         }
 
     def _calculate_risk_score(self, context: TransactionContext) -> Dict[str, Any]:
