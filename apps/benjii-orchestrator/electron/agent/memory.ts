@@ -52,7 +52,7 @@ export interface PresenceWindow {
 
 function cfg() {
   const disabled = process.env.BENJII_MEMORY_DISABLED === 'true';
-  const base = (process.env.BENJII_MEMORY_URL || 'https://vectormesh.korenet.cloud').replace(/\/$/, '');
+  const base = (process.env.BENJII_MEMORY_URL || 'https://benjii-prime.korenet.cloud').replace(/\/$/, '');
   const namespace = process.env.BENJII_MEMORY_NAMESPACE || 'benjii-prime';
   const environment = process.env.BENJII_ENV || 'production';
   return { disabled, base, namespace, environment, machine: os.hostname() };

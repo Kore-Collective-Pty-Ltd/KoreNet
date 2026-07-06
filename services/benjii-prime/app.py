@@ -1830,6 +1830,92 @@ def presence_list(namespace: str = "default") -> Dict[str, Any]:
     return {"namespace": namespace, "count": len(active), "windows": active}
 
 
+# ---------------------------------------------------------------- CRM cases + incidents
+# Case + incident tracking for the Benjii Prime orchestrator apps (desktop/mobile),
+# matching apps/benjii-orchestrator/electron/agent/crm.ts: list / get / open / update
+# over /api/v1/crm/{cases|incidents}. These are low-risk operational records (NOT
+# money/settlement/ledger state) — the desktop still gates opens/updates at the tool
+# layer. Namespaced by kind, thread-safe, in-process, fail-closed (404 on missing,
+# 422 on unknown kind). Distinct from the KoreID training corpus.
+_CRM_LOCK = threading.Lock()
+_CRM: Dict[str, Dict[str, Dict[str, Any]]] = {"cases": {}, "incidents": {}}
+_CRM_SEQ: Dict[str, int] = {"cases": 0, "incidents": 0}
+_CRM_PREFIX = {"cases": "CASE", "incidents": "INC"}
+
+
+def _crm_kind(kind: str) -> str:
+    if kind not in _CRM:
+        raise HTTPException(
+            status_code=422,
+            detail=f"unknown CRM kind {kind!r}; expected 'cases' or 'incidents'",
+        )
+    return kind
+
+
+@app.get("/api/v1/crm/{kind}")
+def crm_list(kind: str) -> Dict[str, Any]:
+    k = _crm_kind(kind)
+    with _CRM_LOCK:
+        items = list(_CRM[k].values())
+    return {"kind": k, "count": len(items), "items": items}
+
+
+@app.get("/api/v1/crm/{kind}/{item_id}")
+def crm_get(kind: str, item_id: str) -> Dict[str, Any]:
+    k = _crm_kind(kind)
+    with _CRM_LOCK:
+        item = _CRM[k].get(item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail=f"no {k[:-1]} {item_id!r}")
+    return item
+
+
+@app.post("/api/v1/crm/{kind}")
+def crm_open(kind: str, body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    k = _crm_kind(kind)
+    payload = {kk: vv for kk, vv in (body or {}).items() if vv is not None}
+    now = datetime.now(timezone.utc).isoformat()
+    with _CRM_LOCK:
+        _CRM_SEQ[k] += 1
+        seq = _CRM_SEQ[k]
+        item_id = (
+            f"{_CRM_PREFIX[k]}-"
+            f"{datetime.now(timezone.utc).strftime('%Y%m%d')}-{seq:04d}"
+        )
+        item = {
+            "id": item_id,
+            "kind": k[:-1],
+            "status": "OPEN",
+            "createdAt": now,
+            "updatedAt": now,
+            **payload,
+        }
+        # never let client-supplied fields override the server-owned identity
+        item["id"] = item_id
+        item["status"] = payload.get("status", "OPEN")
+        _CRM[k][item_id] = item
+    _event_sink({"eventType": "benjii.crm.opened", "kind": k[:-1], "id": item_id})
+    return item
+
+
+@app.patch("/api/v1/crm/{kind}/{item_id}")
+def crm_update(
+    kind: str, item_id: str, body: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    k = _crm_kind(kind)
+    patch = {kk: vv for kk, vv in (body or {}).items() if vv is not None}
+    with _CRM_LOCK:
+        item = _CRM[k].get(item_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail=f"no {k[:-1]} {item_id!r}")
+        patch.pop("id", None)  # id is server-owned
+        item.update(patch)
+        item["updatedAt"] = datetime.now(timezone.utc).isoformat()
+        _CRM[k][item_id] = item
+    _event_sink({"eventType": "benjii.crm.updated", "kind": k[:-1], "id": item_id})
+    return item
+
+
 # ---------------------------------------------------------------- KoreChain
 class ChainAppendReq(BaseModel):
     kore_id: str

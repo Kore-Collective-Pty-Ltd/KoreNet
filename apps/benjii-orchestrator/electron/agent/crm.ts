@@ -16,7 +16,10 @@ import { URL } from 'node:url';
 import { getFleetJwt, getMtlsHttpsAgent } from '../auth/credentials.js';
 
 function baseUrl(): string {
-  return (process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/$/, '');
+  // CRM cases/incidents are served by the Benjii Prime control plane
+  // (services/benjii-prime/app.py /api/v1/crm/{cases|incidents}). Override with
+  // BENJII_CRM_URL; falls back to the benjii-prime default.
+  return (process.env.BENJII_CRM_URL || 'https://benjii-prime.korenet.cloud').replace(/\/$/, '');
 }
 
 function authHeaders(correlationId: string): Record<string, string> {

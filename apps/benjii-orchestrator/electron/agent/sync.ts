@@ -23,7 +23,7 @@ import { getGithubToken, getSharePointUrl } from './config-store.js';
  * never pretends a sync happened.
  *
  * Config (env):
- *   BENJII_DOCS_SYNC_URL   docs-sync endpoint  [default https://api.korenet.cloud/api/v1/docs/sync]
+ *   BENJII_DOCS_SYNC_URL   docs-sync endpoint  [default https://benjii-prime.korenet.cloud/api/v1/docs/sync]
  */
 
 export interface SyncResult {
@@ -143,7 +143,7 @@ function postJson(
 
 /** Trigger the KoreNet docs-sync service to push korenet_root to the SharePoint docs site. */
 export async function syncSharePoint(root: string | undefined): Promise<SyncResult> {
-  const url = (process.env.BENJII_DOCS_SYNC_URL || 'https://api.korenet.cloud/api/v1/docs/sync').replace(/\/$/, '');
+  const url = (process.env.BENJII_DOCS_SYNC_URL || 'https://benjii-prime.korenet.cloud/api/v1/docs/sync').replace(/\/$/, '');
   const log: string[] = [`endpoint: ${url}`];
   if (!root) {
     return { ok: false, target: 'sharepoint', log: ['korenet_root not resolved / not connected — nothing to sync to SharePoint.'] };
