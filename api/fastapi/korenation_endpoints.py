@@ -25,8 +25,10 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 
 def _backend_required(operation: str) -> Dict[str, Any]:
     # FAIL-CLOSED (MACHINE LAW): no backend wired; refuse to fabricate success.
+    # NB: use the literal 503 because the fastapi `status` import is shadowed by
+    # the module-level `status()` route below.
     raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        status_code=503,
         detail={
             "error": "korenation_backend_not_wired",
             "operation": operation,
