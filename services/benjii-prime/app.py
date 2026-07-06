@@ -467,6 +467,16 @@ class ValidateReq(BaseModel):
     kore_id: str
 
 
+class LineageReq(BaseModel):
+    kore_id: str
+    # Minting inputs are OPTIONAL. Supplied together, they trigger the integrity /
+    # GENESIS-07 anchoring check; omitted, only structural validation is performed.
+    type: Optional[str] = None
+    domain: Optional[str] = None
+    payload: Any = None
+    parent: str = koreid.GENESIS_ROOT
+
+
 class RegisterReq(BaseModel):
     instance_id: str
     kore_id: str
@@ -542,6 +552,83 @@ def koreid_validate(req: ValidateReq) -> Dict[str, Any]:
         "date": p.date,
         "hash": p.hash,
     }
+
+
+@app.post("/api/v1/koreid/verify-lineage")
+def koreid_verify_lineage(req: LineageReq) -> Dict[str, Any]:
+    """Phase-4 KoreID validation for external adapters (e.g. Vector Zulu).
+
+    Single read-only call that answers "is this KoreID valid and does it anchor to
+    GENESIS-07?" without ever exposing the registry, code tables, or any other
+    identity. Behaviour:
+
+      * Structural validation (always): is it a well-formed ``KID-TYPE-DOMAIN-DATE-HASH``
+        with a real UTC date.
+      * Integrity + lineage (only when ``type``/``domain``/``payload`` are all supplied):
+        re-derives the hash from the caller-supplied minting inputs on the id's own DATE
+        and confirms it matches (``koreid.verify``). ``genesis_anchored`` is True ONLY when
+        the supplied ``parent`` is the GENESIS-07 root AND the integrity check passes -
+        it is never asserted otherwise.
+
+    Returns only the submitted id's own routing tokens (type/domain/date) - it leaks no
+    other KoreID and no lookup table. Fail-closed: malformed or tampered ids return
+    ``structurally_valid`` / ``integrity_verified`` = False and never raise to the caller.
+    """
+    genesis = koreid.GENESIS_ROOT
+    if not koreid.is_valid(req.kore_id):
+        return {
+            "kore_id": req.kore_id,
+            "structurally_valid": False,
+            "integrity_checked": False,
+            "integrity_verified": False,
+            "genesis_anchored": None,
+            "genesis_root": genesis,
+            "reason": "malformed or structurally invalid KoreID",
+        }
+
+    parsed = koreid.parse(req.kore_id)
+    result: Dict[str, Any] = {
+        "kore_id": req.kore_id,
+        "structurally_valid": True,
+        "routing": {
+            "type": parsed.type,
+            "domain": parsed.domain,
+            "date": parsed.date,
+        },
+        "genesis_root": genesis,
+        "integrity_checked": False,
+        "integrity_verified": False,
+        "genesis_anchored": None,
+        "reason": (
+            "structure valid; supply type/domain/payload to check integrity and "
+            "GENESIS-07 anchoring"
+        ),
+    }
+
+    # Integrity / lineage only when the caller supplies the minting inputs.
+    if req.type is not None and req.domain is not None and req.payload is not None:
+        verified = koreid.verify(
+            req.kore_id, req.type, req.domain, req.payload, parent=req.parent
+        )
+        result["integrity_checked"] = True
+        result["integrity_verified"] = bool(verified)
+        if verified:
+            anchored = req.parent == genesis
+            result["genesis_anchored"] = anchored
+            result["reason"] = (
+                "integrity verified; anchors directly to GENESIS-07"
+                if anchored
+                else (
+                    "integrity verified against the supplied parent; anchors to "
+                    "GENESIS-07 only if that parent chain does"
+                )
+            )
+        else:
+            result["reason"] = (
+                "integrity check FAILED - hash does not re-derive from the supplied "
+                "inputs (tampered payload/type/domain/parent, or wrong inputs)"
+            )
+    return result
 
 
 # ---------------------------------------------------------------- Benjii Prime
@@ -1762,7 +1849,8 @@ def memory_read(namespace: str, key: str) -> Dict[str, Any]:
         entry = _APP_MEMORY.get(namespace, {}).get(key)
     if entry is None:
         raise HTTPException(
-            status_code=404, detail=f"no memory entry {key!r} in namespace {namespace!r}"
+            status_code=404,
+            detail=f"no memory entry {key!r} in namespace {namespace!r}",
         )
     return {"key": key, "value": entry.get("value"), "entry": entry}
 
