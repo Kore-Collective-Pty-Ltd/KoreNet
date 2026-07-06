@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -27,6 +27,26 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live treasury / nostro / transfer-approval backend is
+    wired, so the hub refuses to fabricate a successful state change. Treasury
+    transfers, approvals, rebalancing, LICK auth and GFO return 503 until a real
+    backend is connected - no simulated success, no dual-approval bypass, no
+    local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "treasury_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live treasury backend (nostro ledger + "
+                "transfer-approval engine). This endpoint will not fabricate "
+                "success (fail-closed)."
+            ),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -47,12 +67,14 @@ async def treasury_readiness():
 
 @treasury_router.get("/status")
 async def treasury_status():
+    # No treasury backend is wired: do not assert master-vault online / adequate
+    # liquidity (fabricated health). Report honest unknown/false.
     return _ok(
         service="TreasuryHub",
-        vaultsMasterOnline=True,
+        vaultsMasterOnline=False,
         nostroAccountsActive=0,
         openTransfers=0,
-        liquidityState="ADEQUATE",
+        liquidityState="UNKNOWN",
     )
 
 
@@ -113,12 +135,14 @@ async def treasury_fx_rate_pair(pair: str):
 
 @treasury_router.get("/liquidity")
 async def treasury_liquidity():
+    # No liquidity/stress-test engine is wired: do not assert an ADEQUATE state,
+    # full cushion or a PASS stress test (fabricated assurances).
     return _ok(
         service="TreasuryHub",
-        liquidityRatio=1.0,
-        state="ADEQUATE",
-        cushionPercent=100.0,
-        stressTestStatus="PASS",
+        liquidityRatio=0.0,
+        state="UNKNOWN",
+        cushionPercent=0.0,
+        stressTestStatus="UNKNOWN",
     )
 
 
@@ -136,22 +160,17 @@ async def treasury_cash_flow():
 
 @treasury_router.post("/transfer/initiate")
 async def treasury_transfer_initiate(body: SovereignPayload):
-    return _ok(
-        transferRef=f"TRF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        initiated=True,
-        status="PENDING_APPROVAL",
-        service="TreasuryHub",
-    )
+    _backend_required("transfer.initiate")
 
 
 @treasury_router.post("/transfer/approve/{ref}")
 async def treasury_transfer_approve(ref: str, body: SovereignPayload):
-    return _ok(transferRef=ref, approved=True, status="APPROVED", service="TreasuryHub")
+    _backend_required(f"transfer.approve:{ref}")
 
 
 @treasury_router.post("/transfer/reject/{ref}")
 async def treasury_transfer_reject(ref: str, body: SovereignPayload):
-    return _ok(transferRef=ref, rejected=True, status="REJECTED", service="TreasuryHub")
+    _backend_required(f"transfer.reject:{ref}")
 
 
 @treasury_router.get("/transfers")
@@ -161,7 +180,8 @@ async def treasury_transfers():
 
 @treasury_router.get("/transfers/{ref}")
 async def treasury_transfer(ref: str):
-    return _ok(transferRef=ref, status="COMPLETED", service="TreasuryHub")
+    # No transfer store is wired: do not assert COMPLETED (fabricated finality).
+    return _ok(transferRef=ref, status="UNKNOWN", service="TreasuryHub")
 
 
 @treasury_router.get("/vault/master/balance")
@@ -171,11 +191,7 @@ async def treasury_vault_master_balance():
 
 @treasury_router.post("/rebalance")
 async def treasury_rebalance(body: SovereignPayload):
-    return _ok(
-        rebalanceId=f"RBL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        triggered=True,
-        service="TreasuryHub",
-    )
+    _backend_required("rebalance")
 
 
 @treasury_router.get("/reporting/summary")
@@ -186,37 +202,33 @@ async def treasury_reporting_summary():
         totalTransfers=0,
         totalVolume=0,
         currency="USD",
-        nostroReconciled=True,
+        nostroReconciled=False,
     )
 
 
 @treasury_router.post("/lick/authenticate")
 async def treasury_lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="TreasuryHub")
+    _backend_required("lick.authenticate")
 
 
 @treasury_router.post("/uv/visibility")
 async def treasury_uv_visibility(body: SovereignPayload):
-    return _ok(visible=True, uvVerified=True, service="TreasuryHub")
+    _backend_required("uv.visibility")
 
 
 @treasury_router.post("/gfo/execute")
 async def treasury_gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="TreasuryHub")
+    _backend_required("gfo.execute")
 
 
 @treasury_router.post("/cross-integration/sync")
 async def treasury_cross_integration_sync(body: SovereignPayload):
-    return _ok(
-        synced=True,
-        targets=["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault"],
-        service="TreasuryHub",
-    )
+    _backend_required("cross-integration.sync")
 
 
 @treasury_router.post("/orchestrator/execute")
 async def treasury_orchestrator_execute(body: SovereignPayload):
-    return _ok(executed=True, workflow="complete", escrowContract=True, koreRouter=True, service="TreasuryHub")
+    _backend_required("orchestrator.execute")
 
 
 # ---------------------------------------------------------------------------
