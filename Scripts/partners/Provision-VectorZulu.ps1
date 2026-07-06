@@ -80,12 +80,26 @@ if ($UseCertificate) {
     Write-Host "  NEXT: grant VZ read on THIS secret only via a scoped KV access policy; VZ collects it there."
 }
 
-# 3) EventBus (Service Bus) - Data Sender on ONLY the required topics (least privilege)
+# 3) EventBus (Service Bus) - Data Sender on ONLY the required topics (least privilege).
+#    Topics are created if absent (idempotent) so partners emit to a DEDICATED, isolated
+#    topic (e.g. 'integration-partners') rather than any core error/settlement topic.
+#    RG + namespace name are parsed from the resource id (no extra params, no guessing).
+if ($ServiceBusNamespaceResourceId -notmatch '/resourceGroups/(?<rg>[^/]+)/.*/namespaces/(?<ns>[^/]+)$') {
+    throw "ServiceBusNamespaceResourceId is not a well-formed namespace id: $ServiceBusNamespaceResourceId"
+}
+$sbRg = $Matches['rg']; $sbNs = $Matches['ns']
 foreach ($topic in $EventBusTopics) {
+    $exists = az servicebus topic show --namespace-name $sbNs --resource-group $sbRg --name $topic --query "name" -o tsv 2>$null
+    if (-not $exists) {
+        az servicebus topic create --namespace-name $sbNs --resource-group $sbRg --name $topic | Out-Null
+        Write-Host "  created dedicated partner topic '$topic' in '$sbNs'"
+    } else {
+        Write-Host "  topic '$topic' already exists in '$sbNs'"
+    }
     $scope = "$ServiceBusNamespaceResourceId/topics/$topic"
     az role assignment create --assignee $spObjectId `
         --role "Azure Service Bus Data Sender" --scope $scope | Out-Null
-    Write-Host "  granted 'Azure Service Bus Data Sender' on topic '$topic'"
+    Write-Host "  granted 'Azure Service Bus Data Sender' on topic '$topic' (least privilege)"
 }
 
 # 4) Graph / SharePoint (Phase 6) - printed as a gated admin-consent follow-up, NOT auto-consented
