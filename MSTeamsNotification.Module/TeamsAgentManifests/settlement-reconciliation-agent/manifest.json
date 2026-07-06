@@ -102,10 +102,6 @@
         {
           "name": "ChatMessage.Read.Chat",
           "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
         }
       ]
     }

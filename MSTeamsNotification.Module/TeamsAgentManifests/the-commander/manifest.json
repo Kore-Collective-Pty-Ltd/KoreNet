@@ -220,23 +220,11 @@
           "type": "Application"
         },
         {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
           "name": "TeamsActivity.Send.Group",
           "type": "Application"
         },
         {
           "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "Chat.ReadWrite.Group",
-          "type": "Application"
-        },
-        {
-          "name": "Files.Read.Group",
           "type": "Application"
         },
         {
@@ -246,18 +234,6 @@
         {
           "name": "ChatMessage.Read.Chat",
           "type": "Delegated"
-        },
-        {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "Sites.ReadWrite.All.Group",
-          "type": "Application"
         }
       ]
     }
