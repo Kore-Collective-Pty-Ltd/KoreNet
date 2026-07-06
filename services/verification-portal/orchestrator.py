@@ -515,40 +515,70 @@ class KoreNetOrchestrator:
         }
 
     def _validate_lick_signature(self, context: TransactionContext) -> Dict[str, Any]:
-        """Validate LICK signature"""
+        """Validate LICK signature.
+
+        FAIL-CLOSED (MACHINE LAW): no LICK / HMAC verification backend is wired in
+        this orchestrator. Do NOT fabricate a passing signature check - a hardcoded
+        valid=True would let callers treat an unverified transaction as LICK-signed.
+        Report unverified until a real LICK verifier is wired.
+        """
         return {
-            "valid": True,
+            "valid": False,
+            "verified": False,
             "method": "HMAC-SHA256",
+            "reason": "no LICK signature verification backend wired",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_blockchain_anchor(
         self, context: TransactionContext
     ) -> Dict[str, Any]:
-        """Validate blockchain anchor"""
+        """Validate blockchain anchor.
+
+        FAIL-CLOSED (MACHINE LAW): anchor presence is a real check, but no chain
+        backend is wired to count confirmations. Do NOT fabricate a confirmation
+        count - report confirmations as unknown and chain_verified=False.
+        """
         return {
-            "valid": context.blockchain_anchor is not None,
+            "valid": False,
             "anchor": context.blockchain_anchor,
-            "confirmations": 142,
+            "anchor_present": context.blockchain_anchor is not None,
+            "confirmations": None,
+            "chain_verified": False,
+            "reason": "no blockchain backend wired to verify anchor confirmations",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_escrow_contract(self, context: TransactionContext) -> Dict[str, Any]:
-        """Validate escrow smart contract"""
+        """Validate escrow smart contract.
+
+        FAIL-CLOSED (MACHINE LAW): contract presence is a real check, but no
+        contract-state backend is wired. Do NOT fabricate status=active - report
+        the contract as unverified.
+        """
         return {
-            "valid": context.escrow_contract is not None,
+            "valid": False,
             "contract": context.escrow_contract,
-            "status": "active",
+            "contract_present": context.escrow_contract is not None,
+            "status": "unverified",
+            "reason": "no escrow contract-state backend wired",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_compliance(self, context: TransactionContext) -> Dict[str, Any]:
-        """Validate compliance requirements"""
+        """Validate compliance requirements.
+
+        FAIL-CLOSED (MACHINE LAW): no AML / KYC / sanctions screening backend is
+        wired here. Do NOT fabricate 'passed' results - claiming compliance passed
+        without a real screen is the most dangerous fabrication in the stack.
+        Report each check as not screened and the overall result as invalid.
+        """
         return {
-            "valid": True,
-            "aml_check": "passed",
-            "kyc_check": "passed",
-            "sanctions_check": "passed",
+            "valid": False,
+            "aml_check": "not_screened",
+            "kyc_check": "not_screened",
+            "sanctions_check": "not_screened",
+            "reason": "no AML/KYC/sanctions screening backend wired",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
