@@ -267,3 +267,12 @@ _deployments_all.json
 _tmp_koreapi_env*.json
 _alldeploys*.json
 _def_deploys*.txt
+
+# Agent working scratch — root-scoped log/tag artifacts (do not track).
+# Root-scoped (leading /) so legitimately-named files deeper in the tree are unaffected.
+/_*.txt
+/_*.log
+/_*.err
+*_tag.txt
+*.pyc
+MSTeamsNotification.Module/TeamsAgentManifests/production_zips/build_manifest_*.json
