@@ -752,20 +752,13 @@ async def get_settlement(kore_id: str):
 async def get_settlement_confirmations(kore_id: str):
     """Get settlement confirmations"""
 
+    # Fail-closed: no confirmation backend is wired here; do not fabricate a
+    # received bank confirmation or an executed multisig release. Real
+    # confirmations must come from the settlement/messaging backend.
     return {
         "koreId": kore_id,
-        "confirmations": [
-            {
-                "type": "BANK_CONFIRMATION",
-                "status": "RECEIVED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            },
-            {
-                "type": "MULTISIG_RELEASE",
-                "status": "EXECUTED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            },
-        ],
+        "confirmations": [],
+        "_unverified_reason": "No confirmation backend configured; confirmations not fabricated.",
     }
 
 
