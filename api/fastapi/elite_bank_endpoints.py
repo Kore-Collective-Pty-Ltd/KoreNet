@@ -7,7 +7,7 @@ Covers:
 from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -18,6 +18,25 @@ class SovereignPayload(BaseModel):
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+
+def _backend_required(operation: str):
+    """Fail-closed: no live Elite Bank core / FX / transfer-approval / compliance
+    backend is wired, so the dashboard refuses to fabricate a successful state
+    change. Account opening, FX exchange, transfers, approvals, LICK auth and GFO
+    return 503 until a real backend is connected - no simulated success, no
+    dual-approval bypass, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "elite_bank_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live Elite Bank backend (core ledger + "
+                "FX + approval + compliance engine). This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+        },
+    )
 
 router = APIRouter(prefix="/api/elite-bank", tags=["Elite Bank"])
 
@@ -37,7 +56,7 @@ async def overview():
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="EliteBank", transactionsToday=0, avgTransactionUSD=0, settlementSuccessRate=100.0, netInterestMargin=0.0)
+    return _ok(service="EliteBank", transactionsToday=0, avgTransactionUSD=0, settlementSuccessRate=0.0, netInterestMargin=0.0)
 
 @router.get("/accounts")
 async def accounts():
@@ -45,11 +64,11 @@ async def accounts():
 
 @router.get("/accounts/{account_id}")
 async def account_detail(account_id: str):
-    return _ok(service="EliteBank", accountId=account_id, tier="ELITE", balance=0, currency="USD", status="ACTIVE")
+    return _ok(service="EliteBank", accountId=account_id, tier="ELITE", balance=0, currency="USD", status="UNKNOWN")
 
 @router.post("/accounts/open")
 async def account_open(body: SovereignPayload):
-    return _ok(accountOpened=True, accountId="ELITE-001", service="EliteBank")
+    _backend_required("account.open")
 
 @router.get("/treasury/positions")
 async def treasury_positions():
@@ -69,7 +88,7 @@ async def fx_rates():
 
 @router.post("/fx/exchange")
 async def fx_exchange(body: SovereignPayload):
-    return _ok(exchanged=True, ref="FX-001", service="EliteBank")
+    _backend_required("fx.exchange")
 
 @router.get("/transfers")
 async def transfers():
@@ -77,15 +96,15 @@ async def transfers():
 
 @router.post("/transfer/initiate")
 async def transfer_initiate(body: SovereignPayload):
-    return _ok(transferInitiated=True, ref="TRF-001", service="EliteBank")
+    _backend_required("transfer.initiate")
 
 @router.post("/transfer/{ref}/approve")
 async def transfer_approve(ref: str, body: SovereignPayload):
-    return _ok(ref=ref, approved=True, service="EliteBank")
+    _backend_required(f"transfer.approve:{ref}")
 
 @router.get("/vaults/sovereign")
 async def vaults_sovereign():
-    return _ok(service="EliteBank", vaults=[], totalHeld=0, goldBacked=True)
+    return _ok(service="EliteBank", vaults=[], totalHeld=0, goldBacked=False)
 
 @router.get("/bonds")
 async def bonds():
@@ -97,7 +116,9 @@ async def lending_positions():
 
 @router.get("/compliance/status")
 async def compliance_status():
-    return _ok(service="EliteBank", kycCompliant=True, amlState="CLEAR", regulatoryFilingsUpToDate=True)
+    # No compliance engine is wired: do not assert KYC-compliant / AML-clear /
+    # filings-current (fabricated compliance assurances).
+    return _ok(service="EliteBank", kycCompliant=False, amlState="UNKNOWN", regulatoryFilingsUpToDate=False)
 
 @router.get("/reporting/statement")
 async def reporting_statement():
@@ -106,12 +127,12 @@ async def reporting_statement():
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="EliteBank")
+    _backend_required("lick.authenticate")
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="EliteBank")
+    _backend_required("gfo.execute")
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["LordVader", "KoreVault", "TreasuryHub", "SWIFT", "KoreSettlement", "GBCC"], service="EliteBank")
+    _backend_required("cross-integration.sync")
