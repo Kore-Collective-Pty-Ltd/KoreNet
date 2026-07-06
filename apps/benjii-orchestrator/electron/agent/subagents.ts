@@ -161,7 +161,70 @@ export const SPECIALIST_AGENTS: BenjiiSubAgent[] = [
       'cluster-diagnose',
     ],
   },
+  {
+    slug: 'kore-ops-01',
+    name: 'KORE-OPS',
+    role: 'Operations orchestrator (KoreOps compliance & operations) — receipts, integrity, dual-approval, audit traces, health',
+    toolsets: ['korenet', 'eventbus', 'settlement', 'control-plane'],
+    gatedCommit: false,
+    kind: 'specialist',
+    capabilities: [
+      'monitor-receipts',
+      'validate-integrity',
+      'dual-approval-track',
+      'audit-trace',
+      'system-health-report',
+    ],
+  },
 ];
+
+/**
+ * Operational desks Benjii Prime observes + can brief. These are READ/OBSERVE
+ * surfaces over the real KoreNet sovereign modules; NONE of them arm, approve,
+ * or move money. The GO-LIVE arming chain (PNR → GBCC → KORS.GoLive) is
+ * canonical and is only ever OBSERVED here — never triggered — and every
+ * state-changing action still requires the confirmation phrase + PNR preflight.
+ */
+export interface BenjiiDesk {
+  slug: string;
+  name: string;
+  focus: string;
+  toolsets: string[];
+  /** Desks are read/observe-only by default; arming/approval stays gated elsewhere. */
+  readOnly: boolean;
+}
+
+export const DESKS: BenjiiDesk[] = [
+  { slug: 'ops', name: 'Ops', focus: 'Fleet + service operations, incident triage, health rollups', toolsets: ['korenet', 'eventbus'], readOnly: true },
+  { slug: 'treasury', name: 'Treasury', focus: 'Liquidity, nostro/vostro positions, FX + proof-of-reserves', toolsets: ['ull', 'koreoracle', 'settlement'], readOnly: true },
+  { slug: 'gbcc', name: 'GBCC', focus: 'Sovereign arming-chain component (observe arming posture only)', toolsets: ['control-plane', 'eventbus'], readOnly: true },
+  { slug: 'gba', name: 'GBA', focus: 'Global Banking Automaton surface (observe automation state)', toolsets: ['korenet', 'settlement'], readOnly: true },
+  { slug: 'kors', name: 'KORS', focus: 'KORS.GoLive arming authority (canonical GO-LIVE gate — observe, never override)', toolsets: ['control-plane', 'eventbus'], readOnly: true },
+  { slug: 'pnr', name: 'PNR', focus: 'Point-of-No-Return preflight / kill-switch posture (observe arming state)', toolsets: ['control-plane', 'eventbus'], readOnly: true },
+  { slug: 'watchdog', name: 'Watchdog', focus: 'Uptime + heartbeat surveillance, service-continuity alerts', toolsets: ['korenet', 'eventbus'], readOnly: true },
+  { slug: 'sentinel', name: 'Sentinel', focus: 'Security posture, threat + integrity signals', toolsets: ['eventbus', 'korenet'], readOnly: true },
+  { slug: 'koreops', name: 'KoreOps', focus: 'KoreOps orchestration desk (kore-ops-01) — receipts, dual-approval, audit', toolsets: ['korenet', 'eventbus', 'settlement'], readOnly: true },
+];
+
+/** Resolve a desk by name or slug (case/space-insensitive). */
+export function findDesk(nameOrSlug: string): BenjiiDesk | undefined {
+  const norm = (s: string) => s.toLowerCase().replace(/[\s_-]+/g, '');
+  const target = norm(nameOrSlug);
+  return DESKS.find((d) => norm(d.name) === target || norm(d.slug) === target);
+}
+
+/** Build the desks section injected into Benjii Prime's system prompt. */
+export function buildDeskSection(): string {
+  return [
+    '### Operational desks (READ / OBSERVE only)',
+    'You brief these desks over the live mesh. They are observation surfaces — they',
+    'NEVER arm, approve, activate, or move money. The GO-LIVE arming chain',
+    '(PNR → GBCC → KORS.GoLive) is canonical and only OBSERVED here; arming stays',
+    'gated (confirmation phrase + PNR preflight). Use `desk_brief { desk }` for a',
+    'read-only situation report, or `list_desks {}` to enumerate.',
+    ...DESKS.map((d) => `  - ${d.name} — ${d.focus} [toolsets: ${d.toolsets.join(', ')}]`),
+  ].join('\n');
+}
 
 /** The full roster Benjii Prime commands: 8 workers + attached specialists. */
 export const ALL_COMMANDABLE_AGENTS: BenjiiSubAgent[] = [...CANONICAL_SUBAGENTS, ...SPECIALIST_AGENTS];
@@ -247,8 +310,12 @@ export function buildSubAgentSection(agents: BenjiiSubAgent[]): string {
     '  toolsets and per-agent commands.',
     '- `swarm_status {}` — probe every agent\'s primary MCP servers and report up/down health.',
     '- `broadcast_to_swarm { task, agents? }` — fan a read-only task out to all (or a subset of)',
-    '  agents and aggregate their answers.',
-    'When the operator says "route to agent X" or names an agent, call route_to_agent — do not',
+    '  agents and aggregate their answers.',    '- `lick_sign { method, path, body?, agent? }` \u2014 produce a LICK HMAC-SHA256 signature',
+    '  (X-Kore-LICK-Signature/-Timestamp/-Nonce); fail-closed if no key (never fabricates).',
+    '- `crm_case { action, ... }` / `crm_incident { action, ... }` \u2014 CRM case + incident',
+    '  management (list/get read-only; open/update state-changing + operator-gated).',
+    '- `list_desks {}` / `desk_brief { desk }` \u2014 enumerate + read-only situation report for the',
+    '  operational desks (Ops, Treasury, GBCC, GBA, KORS, PNR, Watchdog, Sentinel, KoreOps).',    'When the operator says "route to agent X" or names an agent, call route_to_agent — do not',
     'answer as that agent yourself.',
   );
   return lines.join('\n');

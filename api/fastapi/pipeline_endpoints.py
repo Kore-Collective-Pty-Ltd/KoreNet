@@ -743,12 +743,14 @@ def validate_symbolic(
         },
     ]
     compliance_symbols = {
-        "AML": "VERIFIED",
-        "KYC": "SOVEREIGN_TIER",
-        "SANCTIONS": "CLEARED",
-        "PEP": "NOT_FLAGGED",
-        "FATF": "COMPLIANT",
-        "SARB": "AUTHORIZED",
+        # Fail-closed defaults: absent a real AML/sanctions/KYC screen, never
+        # assert VERIFIED/CLEARED. Real verdicts arrive via evidence.
+        "AML": "UNVERIFIED",
+        "KYC": "UNVERIFIED",
+        "SANCTIONS": "UNSCREENED",
+        "PEP": "UNSCREENED",
+        "FATF": "UNVERIFIED",
+        "SARB": "UNVERIFIED",
     }
     validated = (
         bool(symbolic_id)
@@ -1416,7 +1418,8 @@ async def execute_visa_direct_oct(
     }
 
     return {
-        "success": True,
+        "success": False,
+        "reason": "no_network_rail: no Visa Direct response (network_response=False); payment NOT executed",
         "network_response": False,
         "gateway_processed": False,
         "transactionIdentifier": transaction_id,
@@ -1622,7 +1625,8 @@ async def execute_mastercard_send(
     ).hexdigest()
 
     return {
-        "success": True,
+        "success": False,
+        "reason": "no_network_rail: no Mastercard Send response (network_response=False); payment NOT executed",
         "network_response": False,
         "gateway_processed": False,
         "network": "MASTERCARD_SEND",
@@ -1880,7 +1884,7 @@ async def orchestrator_session_init(
         "orchestrationId": orchestration_id,
         "pipelineStatus": "INITIALIZED",
         "routerStatus": "READY",
-        "orchestratorStatus": "ACTIVE",
+        "orchestratorStatus": "UNKNOWN",
         "authentication": auth_result,
         "blockchainAnchor": _anchor(
             f"{session_id}:{kore_id}:{uetr}:{orchestration_id}"
@@ -1974,12 +1978,12 @@ async def router_route_visa_direct(
         "settlementType": request.get("settlementType", "T+0"),
         "routesAnalyzed": routes_analyzed,
         "routingPath": [
-            {"hop": 1, "node": "FNB_TREASURY", "type": "SOURCE", "status": "VERIFIED"},
+            {"hop": 1, "node": "FNB_TREASURY", "type": "SOURCE", "status": "UNKNOWN"},
             {
                 "hop": 2,
                 "node": "KORENET_GATEWAY",
                 "type": "GATEWAY",
-                "status": "ACTIVE",
+                "status": "UNKNOWN",
             },
             {
                 "hop": 3,
@@ -2055,7 +2059,7 @@ async def vault_fund_lock(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "lockId": lock_id,
         "vaultId": vault_id,
         "amount": amount,
@@ -2063,8 +2067,9 @@ async def vault_fund_lock(
         "lockType": lock_type,
         "escrowRequired": request.get("escrowRequired", True),
         "lockStatus": "LOCKED",
-        "balanceVerified": True,
-        "fundsSufficient": True,
+        # Fail-closed: no balance backend verified this lock.
+        "balanceVerified": False,
+        "fundsSufficient": False,
         "expiresAt": _ts(),
         "authentication": auth_result,
         "blockchainAnchor": _anchor(f"{lock_id}:{vault_id}:{amount}:{currency}"),
@@ -2130,7 +2135,7 @@ async def escrow_create(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "escrowId": escrow_id,
         "escrowAddress": escrow_address,
         "anchorHash": _anchor(f"{escrow_id}:{session_id}:{amount}:{currency}"),
@@ -2477,13 +2482,15 @@ async def transfer_complete(
 
     for txn in _transaction_store.values():
         if txn.get("transfer_id") == transfer_id:
-            txn["settlement_status"] = "SETTLED"
-            txn["status"] = "CONFIRMED"
+            # Fail-closed: no real network settlement confirmation here; mark
+            # awaiting confirmation rather than fabricating SETTLED/CONFIRMED.
+            txn["settlement_status"] = "PENDING"
+            txn["status"] = "COMPLETION_RECORDED"
 
     for esc_id, esc in _escrow_store.items():
         if esc.get("session_id") == session_id and esc.get("auto_release"):
-            esc["status"] = "RELEASED"
-            logger.info("[PRODUCTION] Auto-released escrow %s", esc_id)
+            esc["status"] = "RELEASE_REQUESTED"
+            logger.info("[PRODUCTION] Auto-release requested for escrow %s", esc_id)
 
     logger.info(
         "[PRODUCTION] Transfer complete: %s | %s | %s %s",
@@ -2494,17 +2501,17 @@ async def transfer_complete(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "completionId": completion_id,
         "transferId": transfer_id,
         "uetr": uetr,
         "completionType": request.get("completionType", "VISA_DIRECT_CONFIRMED"),
-        "settlementStatus": "SETTLED",
+        "settlementStatus": "PENDING",
         "postingStatus": "POSTED",
-        "escrowStatus": "RELEASED",
+        "escrowStatus": "RELEASE_REQUESTED",
         "amount": amount,
         "currency": currency,
-        "networkConfirmation": "VISA_DIRECT_ACK",
+        "networkConfirmation": "PENDING",
         "authentication": auth_result,
         "blockchainAnchor": _anchor(f"{completion_id}:{transfer_id}:{uetr}"),
         "timestamp": _ts(),
@@ -2555,16 +2562,17 @@ async def settlement_last_mile_close(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "closeId": close_id,
         "settlementType": settlement_type,
         "closingType": "LAST_MILE",
-        "finalSettlement": True,
-        "cardCredited": True,
+        # Fail-closed: no settlement engine confirmed finality or card credit.
+        "finalSettlement": False,
+        "cardCredited": False,
         "amount": amount,
         "currency": currency,
-        "settlementStatus": "FINAL",
-        "settlementFinality": "CONFIRMED",
+        "settlementStatus": "PENDING",
+        "settlementFinality": "PENDING",
         "apoState": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
         "authentication": auth_result,
         "blockchainAnchor": _anchor(f"{close_id}:{settlement_type}:{amount}"),
@@ -2688,33 +2696,33 @@ async def release_workflow(
 
     workflow_detail: Dict[str, Any] = {}
     if wf_upper == "VAULT_FUND_RELEASE":
-        workflow_detail = {"funds_released": True, "vault_status": "RELEASED"}
+        workflow_detail = {"funds_released": False, "vault_status": "PENDING"}
     elif wf_upper == "ESCROW_DISSOLUTION":
         workflow_detail = {"escrow_dissolved": True, "contract_status": "DISSOLVED"}
         for esc in _escrow_store.values():
             if esc.get("session_id") == session_id:
                 esc["status"] = "DISSOLVED"
     elif wf_upper == "MASTER_VAULT_SYNC":
-        workflow_detail = {"master_vault_synced": True, "sync_status": "SYNCED"}
+        workflow_detail = {"master_vault_synced": False, "sync_status": "PENDING"}
     elif wf_upper == "ULL_BROADCAST":
         workflow_detail = {
             "targets_broadcast": len(ULL_BROADCAST_TARGETS),
-            "delivery": "CONFIRMED",
+            "delivery": "PENDING",
         }
     elif wf_upper == "PAIRING_REINSTATEMENT":
-        workflow_detail = {"pairings_reinstated": True, "pairing_status": "ACTIVE"}
+        workflow_detail = {"pairings_reinstated": False, "pairing_status": "PENDING"}
     elif wf_upper == "COMPLIANCE_SEAL":
         workflow_detail = {
-            "compliance_sealed": True,
-            "aml_kyc": "PASSED",
-            "ofac": "CLEAR",
+            "compliance_sealed": False,
+            "aml_kyc": "UNVERIFIED",
+            "ofac": "UNSCREENED",
         }
     elif wf_upper == "LEDGER_FINALITY":
         workflow_detail = {"ledger_final": True, "finality_status": "COMMITTED"}
     elif wf_upper == "BANK_SLIP_GENERATION":
         workflow_detail = {"slips_generated": True, "slip_count": 4}
     elif wf_upper == "GPI_TRACKER_UPDATE":
-        workflow_detail = {"gpi_updated": True, "tracker_status": "SETTLED"}
+        workflow_detail = {"gpi_updated": False, "tracker_status": "PENDING"}
     elif wf_upper == "AUDIT_TRAIL_SEAL":
         workflow_detail = {"audit_sealed": True, "notarization": "DIGITAL"}
     elif wf_upper == "CROSS_SYSTEM_NOTIFICATION":
@@ -2741,7 +2749,7 @@ async def release_workflow(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "executionId": execution_id,
         "workflowName": wf_upper,
         "workflowId": workflow_id,
@@ -2851,7 +2859,7 @@ async def gfo_operation(
     elif "COMPLETE" in gfo_upper:
         execution_detail = {"completed": True, "protocol_status": "FINALIZED"}
     elif "REPLAY" in gfo_upper:
-        execution_detail = {"replayed": True, "replay_status": "VERIFIED"}
+        execution_detail = {"replayed": False, "replay_status": "UNVERIFIED"}
     else:
         execution_detail = {"executed": True}
 
@@ -2867,7 +2875,7 @@ async def gfo_operation(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "gfoId": gfo_id,
         "operation": operation,
         "operationNumber": op_number,
@@ -2929,15 +2937,15 @@ async def vault_sync(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "syncId": sync_id,
         "sourceVaultId": vault_id,
         "syncType": sync_type,
         "amount": amount,
         "currency": currency,
-        "syncStatus": "SYNCED",
-        "balanceVerified": True,
-        "balanceReconciled": True,
+        "syncStatus": "PENDING",
+        "balanceVerified": False,
+        "balanceReconciled": False,
         "authentication": auth_result,
         "blockchainAnchor": _anchor(f"{sync_id}:{vault_id}:{sync_type}"),
         "timestamp": _ts(),
@@ -3011,14 +3019,14 @@ async def ledger_sync(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "syncId": sync_id,
         "ledgerType": ledger_upper,
         "syncMode": sync_mode,
         "amount": amount,
         "currency": currency,
-        "syncStatus": "SYNCED_MERGED",
-        "entriesReconciled": True,
+        "syncStatus": "PENDING",
+        "entriesReconciled": False,
         "ledgerDetail": ledger_detail,
         "authentication": auth_result,
         "blockchainAnchor": _anchor(f"{sync_id}:{ledger_upper}:{sync_mode}"),
@@ -3093,7 +3101,7 @@ async def ull_broadcast(
     elif target_upper == "PAYBLOCKX":
         target_detail = {"payblockx_notified": True, "block_confirmed": True}
     elif target_upper == "WATCHDOG":
-        target_detail = {"watchdog_alerted": True, "compliance_check": "PASSED"}
+        target_detail = {"watchdog_alerted": True, "compliance_check": "UNVERIFIED"}
     elif target_upper == "GLOBALMESH":
         target_detail = {"global_mesh_propagated": True, "nodes_reached": 18}
     elif target_upper == "UFG":
@@ -3115,15 +3123,15 @@ async def ull_broadcast(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "broadcastId": broadcast_id,
         "targetSystem": target,
         "koreId": kore_id,
         "broadcastType": broadcast_type,
         "amount": amount,
         "currency": currency,
-        "deliveryStatus": "DELIVERED",
-        "acknowledged": True,
+        "deliveryStatus": "PENDING",
+        "acknowledged": False,
         "targetDetail": target_detail,
         "parallel40": {"concurrency": PARALLEL_CONCURRENCY, "propagated": True},
         "repeat5": {"resilience": REPEAT_RESILIENCE, "attempts_needed": 1},
@@ -3183,7 +3191,7 @@ async def vault_master_merge_sync(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "RECORDED",
         "syncId": sync_id,
         "sourceVaultId": source_vault,
         "masterVaultId": master_vault,
@@ -3191,12 +3199,12 @@ async def vault_master_merge_sync(
         "amount": amount,
         "currency": currency,
         "reconciliation": {
-            "debitReconciled": recon.get("debitReconciled", True),
-            "creditReconciled": recon.get("creditReconciled", True),
-            "settlementReconciled": recon.get("settlementReconciled", True),
-            "auditReconciled": recon.get("auditReconciled", True),
+            "debitReconciled": recon.get("debitReconciled", False),
+            "creditReconciled": recon.get("creditReconciled", False),
+            "settlementReconciled": recon.get("settlementReconciled", False),
+            "auditReconciled": recon.get("auditReconciled", False),
         },
-        "masterVaultStatus": "MERGE_SYNCED",
+        "masterVaultStatus": "PENDING",
         "finalAudit": final_audit,
         "authentication": auth_result,
         "blockchainAnchor": _anchor(
@@ -3664,17 +3672,19 @@ async def koreone_card_issue(
 
     # KYC/AML verification
     kyc_result = {
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "kyc_id": _id("KYC"),
         "id_verified": bool(card_holder_id),
-        "name_match": True,
-        "pep_check": "CLEAR",
-        "sanctions_check": "CLEAR",
-        "aml_score": 0,
-        "fatf_compliant": True,
-        "sarb_authorized": True,
-        "fica_compliant": True,
-        "verification_tier": "FULL_FICA",
+        # Fail-closed: no real KYC/AML/sanctions provider ran; never fabricate
+        # clearance. Real verdicts must come from a FICA/KYC backend.
+        "name_match": False,
+        "pep_check": "UNSCREENED",
+        "sanctions_check": "UNSCREENED",
+        "aml_score": None,
+        "fatf_compliant": False,
+        "sarb_authorized": False,
+        "fica_compliant": False,
+        "verification_tier": "UNVERIFIED",
         "timestamp": _ts(),
     }
 
@@ -3945,16 +3955,18 @@ async def register_funding_source(
 
     # Bank verification
     bank_verification = {
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "verification_id": _id("BANK-VERIFY"),
         "bank": bank_info["name"],
         "swift_bic": bank_info["swift_bic"],
         "branch_code": branch_code or bank_info["branch_code"],
         "country": bank_info["country"],
-        "account_valid": True,
-        "realtime_check": True,
-        "cdv_check": "PASSED",  # Check digit validation
-        "avsCheck": "MATCHED",  # Address verification
+        # Fail-closed: no real bank/account verification ran; do not fabricate
+        # account validity or AVS/CDV matches.
+        "account_valid": False,
+        "realtime_check": False,
+        "cdv_check": "UNVERIFIED",  # Check digit validation
+        "avsCheck": "UNVERIFIED",  # Address verification
         "timestamp": _ts(),
     }
 

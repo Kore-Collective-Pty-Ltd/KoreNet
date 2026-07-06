@@ -56,6 +56,16 @@ export function App(): JSX.Element {
             LLM: {boot.llm.provider}/{boot.llm.model} {boot.llm.configured ? '●' : '○ not configured'}
           </span>
         )}
+        {boot && (
+          <span className={`pill ${boot.identity.authenticated ? 'ok' : 'err'}`}>
+            M365: {boot.identity.authenticated ? (boot.identity.name ?? boot.identity.username ?? 'signed in') : 'not signed in'}
+          </span>
+        )}
+        {boot && (
+          <span className={`pill ${boot.lick.available ? 'ok' : 'err'}`}>
+            LICK {boot.lick.available ? '● signing' : '○ no key'}
+          </span>
+        )}
         <div className="spacer" />
         {boot && (
           <span className="pill ok">
@@ -108,6 +118,17 @@ export function App(): JSX.Element {
               {a.capabilities.length > 0 && (
                 <div className="sub" style={{ marginTop: 2 }}>commands: {a.capabilities.join(', ')}</div>
               )}
+            </div>
+          ))}
+
+          {(boot?.desks?.length ?? 0) > 0 && <div className="section-title">Desks ({boot?.desks.length})</div>}
+          {boot?.desks?.map((d) => (
+            <div key={d.name} className="card">
+              <div className="row">
+                <span className="label">{d.name}</span>
+                <span className="sub">{d.readOnly ? 'observe' : 'rw'}</span>
+              </div>
+              <div className="sub" style={{ marginTop: 4 }}>{d.focus}</div>
             </div>
           ))}
 

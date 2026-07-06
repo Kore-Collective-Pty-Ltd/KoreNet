@@ -38,6 +38,9 @@ export interface BootState {
   servers: BootServer[];
   tools: Array<{ serverId: string; name: string; gated: boolean; description: string }>;
   llm: { provider: string; model: string; configured: boolean };
+  desks: Array<{ name: string; focus: string; toolsets: string[]; readOnly: boolean }>;
+  identity: { authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string };
+  lick: { available: boolean; source?: string };
 }
 
 export interface AgentStep {

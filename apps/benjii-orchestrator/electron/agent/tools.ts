@@ -4,7 +4,9 @@ import { spawn } from 'node:child_process';
 import { McpManager } from '../mcp/manager.js';
 import { LlmTool, LlmClient } from './llm.js';
 import { ResolvedWorkspace, isWithinWorkspaces } from './workspace.js';
-import { ALL_COMMANDABLE_AGENTS, findAgent } from './subagents.js';
+import { ALL_COMMANDABLE_AGENTS, findAgent, DESKS, findDesk } from './subagents.js';
+import { lickSign, lickKeyAvailable } from './lick.js';
+import { crmList, crmGet, crmOpen, crmUpdate, CrmKind } from './crm.js';
 
 export interface ToolContext {
   mcp: McpManager;
@@ -35,6 +37,40 @@ function resolveInWorkspace(p: string, ctx: ToolContext): { abs: string; ws: Res
     );
   }
   return { abs, ws };
+}
+
+/** Shared handler for the crm_case / crm_incident tools (read-only list/get; gated open/update). */
+async function crmHandler(kind: CrmKind, args: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult> {
+  const action = String(args.action ?? 'list');
+  const id = args.id ? String(args.id) : '';
+  try {
+    if (action === 'list') {
+      const r = await crmList(kind, ctx.correlationId, (args.query as Record<string, string>) ?? undefined);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : (r.error ?? 'error') };
+    }
+    if (action === 'get') {
+      if (!id) return { ok: false, output: `${kind} get requires an id.` };
+      const r = await crmGet(kind, id, ctx.correlationId);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : (r.error ?? 'error') };
+    }
+    if (action === 'open' || action === 'update') {
+      const approved = await ctx.confirm({
+        kind: 'gated-tool',
+        title: `CRM ${kind} ${action}`,
+        detail: `State-changing CRM ${kind} ${action}${id ? ` (id ${id})` : ''}.\nPayload:\n${JSON.stringify(args.payload ?? {}, null, 2)}`,
+      });
+      if (!approved) return { ok: false, output: `Operator declined the CRM ${kind} ${action}.` };
+      const payload = (args.payload as Record<string, unknown>) ?? {};
+      const r =
+        action === 'open'
+          ? await crmOpen(kind, payload, ctx.correlationId)
+          : await crmUpdate(kind, id, payload, ctx.correlationId);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : (r.error ?? 'error') };
+    }
+    return { ok: false, output: `Unknown CRM action '${action}'.` };
+  } catch (err) {
+    return { ok: false, output: err instanceof Error ? err.message : String(err) };
+  }
 }
 
 /** Host tools = the Devin skillset's local hands (files, terminal, git). */
@@ -145,6 +181,129 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
       );
       return { ok: true, output: results.map((r) => `=== ${r.agent} ===\n${r.answer}`).join('\n\n') };
     },
+  },
+  list_desks: {
+    schema: {
+      name: 'list_desks',
+      description:
+        'List the operational desks Benjii Prime observes (Ops, Treasury, GBCC, GBA, KORS, PNR, Watchdog, Sentinel, KoreOps). These are READ/OBSERVE surfaces; none arm, approve, or move money.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async () => {
+      const rows = DESKS.map((d) => `- ${d.name} — ${d.focus} [toolsets: ${d.toolsets.join(', ')}${d.readOnly ? '; read-only' : ''}]`);
+      return { ok: true, output: `Operational desks (${DESKS.length}, read/observe only):\n${rows.join('\n')}` };
+    },
+  },
+  desk_brief: {
+    schema: {
+      name: 'desk_brief',
+      description:
+        'Produce a READ-ONLY situation report for one operational desk (Ops, Treasury, GBCC, GBA, KORS, PNR, Watchdog, Sentinel, KoreOps) over that desk\'s live mesh toolsets. NEVER arms, approves, activates, or moves money — the GO-LIVE arming chain (PNR/GBCC/KORS) is only observed.',
+      parameters: {
+        type: 'object',
+        properties: {
+          desk: { type: 'string', description: 'Desk name or slug, e.g. "Treasury", "PNR", "Sentinel".' },
+          focus: { type: 'string', description: 'Optional specific question for the desk.' },
+        },
+        required: ['desk'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const desk = findDesk(String(args.desk ?? ''));
+      if (!desk) {
+        return { ok: false, output: `No desk named '${args.desk}'. Known: ${DESKS.map((d) => d.name).join(', ')}.` };
+      }
+      const agent = {
+        slug: `desk-${desk.slug}`,
+        name: `${desk.name} desk`,
+        role: desk.focus,
+        toolsets: desk.toolsets,
+        gatedCommit: false,
+        kind: 'specialist' as const,
+        capabilities: ['read-only situation report'],
+      };
+      const { runAgentTask } = await import('./agent-router.js');
+      const task = `Provide a concise READ-ONLY situation report for the ${desk.name} desk (${desk.focus}). ${String(args.focus ?? 'Summarise current status.')} Do NOT arm, approve, activate, or change any state; only observe.`;
+      const res = await runAgentTask({ agent, task, llm: ctx.llm, ctx, maxSteps: 8 });
+      return { ok: true, output: `=== ${desk.name} desk brief ===\n${res.answer}` };
+    },
+  },
+  lick_sign: {
+    schema: {
+      name: 'lick_sign',
+      description:
+        'Produce a LICK signature (KoreNet per-agent HMAC-SHA256: X-Kore-LICK-Signature/-Timestamp/-Nonce) over a request (method, path, body). The signing key comes from the environment (Key Vault) only. Fail-closed: with no key it errors and NEVER fabricates a signature.',
+      parameters: {
+        type: 'object',
+        properties: {
+          method: { type: 'string', description: 'HTTP method, default POST.' },
+          path: { type: 'string', description: 'Request path being signed.' },
+          body: { type: 'string', description: 'Raw request body (optional).' },
+          agent: { type: 'string', description: 'Signing agent id (optional).' },
+        },
+        required: ['path'],
+      },
+    },
+    handler: async (args) => {
+      const avail = lickKeyAvailable();
+      if (!avail.available) {
+        return { ok: false, output: 'LICK signing unavailable: no LICK HMAC key in the environment (fail-closed; no signature produced).' };
+      }
+      try {
+        const sig = lickSign({
+          method: args.method ? String(args.method) : undefined,
+          path: String(args.path),
+          body: args.body ? String(args.body) : undefined,
+          agent: args.agent ? String(args.agent) : 'benjii-prime',
+        });
+        return {
+          ok: true,
+          output: JSON.stringify(
+            { algorithm: sig.algorithm, keySource: sig.keySource, headers: sig.headers },
+            null,
+            2,
+          ),
+        };
+      } catch (err) {
+        return { ok: false, output: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  },
+  crm_case: {
+    schema: {
+      name: 'crm_case',
+      description:
+        'CRM case management. action=list|get|open|update. list/get are read-only; open/update are STATE-CHANGING and require operator confirmation. Fail-closed on API errors (never fabricates a case).',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['list', 'get', 'open', 'update'] },
+          id: { type: 'string', description: 'Case id (for get/update).' },
+          query: { type: 'object', description: 'Filter for list (e.g. {status:"open"}).' },
+          payload: { type: 'object', description: 'Case fields for open/update (subject, priority, description, ...).' },
+        },
+        required: ['action'],
+      },
+    },
+    handler: (args, ctx) => crmHandler('case', args, ctx),
+  },
+  crm_incident: {
+    schema: {
+      name: 'crm_incident',
+      description:
+        'CRM incident management. action=list|get|open|update. list/get are read-only; open/update are STATE-CHANGING and require operator confirmation. Fail-closed on API errors (never fabricates an incident).',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['list', 'get', 'open', 'update'] },
+          id: { type: 'string', description: 'Incident id (for get/update).' },
+          query: { type: 'object', description: 'Filter for list (e.g. {severity:"high"}).' },
+          payload: { type: 'object', description: 'Incident fields for open/update (title, severity, impact, ...).' },
+        },
+        required: ['action'],
+      },
+    },
+    handler: (args, ctx) => crmHandler('incident', args, ctx),
   },
   read_file: {
     schema: {

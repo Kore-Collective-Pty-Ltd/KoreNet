@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BenjiiSubAgent, loadSubAgents, SPECIALIST_AGENTS, buildSubAgentSection } from './subagents.js';
+import { BenjiiDesk, DESKS, buildDeskSection } from './subagents.js';
 
 export interface BenjiiToolBinding {
   /** MCP server id (e.g. 'korenet', 'eventbus', 'graph') or 'vscode' for host tools. */
@@ -22,6 +23,8 @@ export interface BenjiiPersona {
   sourcePath: string;
   /** Benjii Prime's 8 orchestration sub-agents. */
   subAgents: BenjiiSubAgent[];
+  /** Operational desks Benjii Prime observes + can brief (read-only). */
+  desks: BenjiiDesk[];
 }
 
 /**
@@ -53,7 +56,7 @@ export function loadBenjiiPersona(repoRoot: string): BenjiiPersona {
 
   const systemPrompt = buildSystemPrompt(name, body, toolBindings, sovereigntyTier, subAgents);
 
-  return { name, description, model, toolBindings, systemPrompt, sovereigntyTier, sourcePath, subAgents };
+  return { name, description, model, toolBindings, systemPrompt, sovereigntyTier, sourcePath, subAgents, desks: DESKS };
 }
 
 function matchScalar(fm: string, key: string): string | undefined {
@@ -113,6 +116,8 @@ function buildSystemPrompt(
     `Available MCP toolsets: ${mcpTools}.`,
     '',
     buildSubAgentSection(subAgents),
+    '',
+    buildDeskSection(),
     '',
     '### Non-negotiable operating rules (KoreNet doctrine)',
     '- Route every caught error to EventBus (korenet-*-errors) with a correlationId. No silent fallbacks.',

@@ -1,26 +1,45 @@
-# Benjii Quantum Sovereign Orchestrator (Windows desktop)
+# KoreNation · Benjii Prime Quantum Sovereign Orchestrator (Windows desktop)
 
-A Windows desktop **orchestrator** that runs the **real Benjii** — the KoreNet
-strategic AI orchestrator — with a **Devin-style autonomous engineering
-skillset**, wired to the **entire KoreNet MCP mesh and toolset**, and connected
-to both the repo and the shared **`korenet_root`** folder that your collaborator
-("guy") works in.
+A KoreNation-branded Windows desktop **orchestrator** that runs **Benjii Prime** —
+the sovereign merged prime identity (supersedes `benjii` + `general-benjii`) — with
+a **Devin-style autonomous engineering skillset**, wired to the **entire KoreNet
+MCP mesh and toolset**, commanding **8 orchestration workers + 4 attached fleet
+specialists**, and connected to both the repo and the shared **`korenet_root`**
+folder that your collaborator ("guy") works in.
 
 ## What it wires up
 
-- **Real Benjii persona** — loaded live from `.github/agents/benjii.agent.md`
+- **Benjii Prime persona** — loaded live from `.github/agents/benjii-prime.agent.md`
   (same name, model, tool allow-list, sovereignty tier). Not a fork.
-- **Full MCP mesh** — spawns and connects every KoreNet MCP server under
-  `Tools/` (korenet, settlement, atomic-settlement, ull, koreoracle, payments,
+- **8 orchestration workers** — LiquidityOracleAgent, LiquidityAgent, CorridorAgent,
+  ChainIndexAgent, SettlementReconciliationAgent, TopologyAgent, HydrationAgent,
+  Orchestrator (from `config/fleet/orchestration-agents.option3.yaml`, embedded so
+  the packaged exe is self-contained).
+- **4 attached fleet specialists** — **Inspector Gadget** (audit/compliance evidence),
+  **MASS** (multi-agent surveillance / analytics), **Quantum Satellite Mesh** (OOB
+  relay / quantum key exchange / disaster continuity), and **KoreNet Prime** (the
+  **Devin** autonomous software engineer).
+- **Custom commands (host tools, fail-closed + operator-gated):**
+  - `route_to_agent { agent, task }` — delegate a scoped task to one named agent;
+    it runs a bounded plan→act→observe loop restricted to its own MCP toolsets.
+  - `devin_task { task }` — KoreNet Prime's Devin autonomous engineering (full local
+    hands: files/terminal/git + engineering MCP); every write/terminal/git/gated
+    action requires operator confirmation.
+  - `list_agents`, `swarm_status` (probes each agent's MCP servers up/down),
+    `broadcast_to_swarm`.
+- **Full MCP mesh** — spawns and connects every KoreNet MCP server
+  (korenet, settlement, atomic-settlement, ull, koreoracle, payments,
   control-plane, escrow, eventbus, graph, github, runbook-executor) over stdio.
 - **Devin skillset** — autonomous plan → act → observe loop with local hands:
   `read_file`, `list_dir`, `write_file`, `run_terminal`, `git`, plus every live
   mesh tool. Gated/state-changing tools and writes outside the repo require an
   **operator confirmation dialog**.
 - **Two workspaces** — the KoreNet repo (auto-detected) **and** the shared
-  `korenet_root` folder. Benjii reads `korenet_root` to stay in sync with guy
+  `korenet_root` folder. Benjii Prime reads `korenet_root` to stay in sync with guy
   and can write there only with confirmation.
 - **Live mesh event stream** — non-destructive peek of EventBus/Graph topics.
+- **KoreNation Sovereign brand** — deep-navy + sovereign-gold palette matching the
+  KoreNation Sovereign Authority portal.
 
 ## Architecture
 
@@ -32,13 +51,16 @@ electron/
   mcp/manager.ts          Spawns/connects MCP servers, proxies tool calls
   mesh/mesh-bridge.ts     Live EventBus/Graph peek stream
   agent/
-    benjii-persona.ts     Loads the REAL benjii.agent.md (persona + tools)
+    benjii-persona.ts     Loads the REAL benjii-prime.agent.md (persona + tools + roster)
+    subagents.ts          8 workers + 4 specialists (Inspector Gadget, MASS, Quantum
+                          Satellite Mesh, KoreNet Prime/Devin) + custom-command roster
+    agent-router.ts       runAgentTask() — scoped, gate-preserving sub-agent runner
     workspace.ts          Resolves repo + shared korenet_root (env + fallbacks)
     llm.ts                Azure OpenAI / Foundry / Anthropic (env-only secrets)
-    tools.ts              Host tools (fs/terminal/git) + MCP proxy, sandboxed
-    orchestrator.ts       Benjii + Devin autonomous plan→act→observe engine
+    tools.ts              Host tools (fs/terminal/git + custom commands) + MCP proxy
+    orchestrator.ts       Benjii Prime + Devin autonomous plan→act→observe engine
 src/                      React renderer (chat, fleet, mesh, tools, workspaces)
-config/benjii.config.json Runtime config (workspaces, mesh, safety)
+config/benjii.config.json Runtime config (identity, workspaces, mesh, safety)
 ```
 
 ## Prerequisites

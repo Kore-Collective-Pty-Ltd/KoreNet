@@ -7,11 +7,14 @@ import { loadBenjiiPersona } from './agent/benjii-persona.js';
 import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig } from './agent/workspace.js';
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
+import { m365Login, m365Configured, M365Identity } from './auth/m365.js';
+import { lickKeyAvailable } from './agent/lick.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
 let orchestrator: BenjiiOrchestrator;
 let mesh: MeshBridge | undefined;
+let identity: M365Identity | null = null;
 
 const APP_DIR = path.resolve(__dirname, '..');
 const repoRoot = detectRepoRoot(APP_DIR);
@@ -90,6 +93,12 @@ async function bootstrap(): Promise<void> {
         capabilities: a.capabilities ?? [],
       })),
     },
+    desks: persona.desks.map((d) => ({
+      name: d.name,
+      focus: d.focus,
+      toolsets: d.toolsets,
+      readOnly: d.readOnly,
+    })),
     workspaces,
     servers: mcp.listServers().map((s) => ({
       id: s.spec.id,
@@ -101,6 +110,8 @@ async function bootstrap(): Promise<void> {
     })),
     tools: mcp.allTools().map((t) => ({ serverId: t.serverId, name: t.name, gated: t.gated, description: t.description })),
     llm: { provider: llm.config.provider, model: llm.config.model, configured: llm.isConfigured() },
+    identity: identity ?? { authenticated: false },
+    lick: lickKeyAvailable(),
   });
 }
 
@@ -189,8 +200,8 @@ function createWindow(): void {
   win = new BrowserWindow({
     width: 1440,
     height: 900,
-    backgroundColor: '#0a0e1a',
-    title: 'Benjii Quantum Sovereign Orchestrator',
+    backgroundColor: '#0a1628',
+    title: 'KoreNation · Benjii Prime Quantum Sovereign Orchestrator',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -204,6 +215,19 @@ function createWindow(): void {
 }
 
 app.whenReady().then(async () => {
+  // M365 authentication gate — up front, before the orchestrator UI.
+  const authCfg = m365Configured();
+  identity = await m365Login();
+  if (authCfg.configured && !authCfg.disabled && !identity.authenticated) {
+    await dialog.showMessageBox({
+      type: 'error',
+      title: 'Microsoft 365 sign-in required',
+      message: 'Sign in with your Microsoft 365 identity to use the KoreNation Benjii Prime Orchestrator.',
+      detail: identity.error ?? 'Sign-in was cancelled or failed.',
+    });
+    app.quit();
+    return;
+  }
   registerIpc();
   createWindow();
   try {

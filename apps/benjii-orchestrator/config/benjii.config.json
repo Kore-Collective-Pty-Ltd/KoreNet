@@ -19,14 +19,31 @@
       "Inspector Gadget",
       "MASS",
       "Quantum Satellite Mesh",
-      "KoreNet Prime"
+      "KoreNet Prime",
+      "KORE-OPS"
+    ],
+    "desks": [
+      "Ops",
+      "Treasury",
+      "GBCC",
+      "GBA",
+      "KORS",
+      "PNR",
+      "Watchdog",
+      "Sentinel",
+      "KoreOps"
     ],
     "customCommands": [
       "route_to_agent",
       "devin_task",
       "list_agents",
       "swarm_status",
-      "broadcast_to_swarm"
+      "broadcast_to_swarm",
+      "list_desks",
+      "desk_brief",
+      "lick_sign",
+      "crm_case",
+      "crm_incident"
     ],
     "devin": {
       "capabilityHolder": "KoreNet Prime",
@@ -100,5 +117,30 @@
     "requireRunbookConfirmationPhrase": true,
     "neverEchoSecrets": true,
     "failClosedOnMoneyValidation": true
+  },
+  "lick": {
+    "enabled": true,
+    "algorithm": "HMAC-SHA256",
+    "headers": ["X-Kore-LICK-Signature", "X-Kore-LICK-Timestamp", "X-Kore-LICK-Nonce", "X-Kore-LICK-Agent"],
+    "keyEnv": ["KORE_LICK_HMAC_KEY", "LICK_HMAC_KEY", "KORENET_LICK_KEY", "UNIVERSAL_LICK_HMAC_KEY"],
+    "note": "LICK signing key is read from the OS environment / Key Vault only, never inline. lick_sign fails closed (throws, never fabricates) when no key is present."
+  },
+  "m365": {
+    "loginUpFront": true,
+    "clientIdEnv": "BENJII_M365_CLIENT_ID",
+    "tenantIdEnv": "BENJII_M365_TENANT_ID",
+    "redirectUriEnv": "BENJII_M365_REDIRECT_URI",
+    "scopesEnv": "BENJII_M365_SCOPES",
+    "defaultScopes": ["User.Read", "openid", "profile", "email"],
+    "devBypassEnv": "BENJII_M365_AUTH_DISABLED",
+    "note": "Microsoft 365 (MSAL PublicClient + PKCE) sign-in is presented up front before the orchestrator UI. Fail-closed: when a client id is configured and sign-in fails/cancels, the app quits. Set BENJII_M365_AUTH_DISABLED=true only for local dev."
+  },
+  "crm": {
+    "enabled": true,
+    "baseUrlEnv": "KORENET_API_BASE_URL",
+    "tokenEnv": "KORENET_API_TOKEN",
+    "kinds": ["case", "incident"],
+    "endpoints": { "case": "/api/v1/crm/cases", "incident": "/api/v1/crm/incidents" },
+    "note": "CRM case + incident management. list/get are read-only; open/update are state-changing and operator-gated. Auth bearer token from env only; no fabrication on failure (fail-closed)."
   }
 }
