@@ -16,6 +16,10 @@ command:
 cronJobImage:
   repository: curlimages/curl
   tag: 8.11.0
+  # Pinned immutable public tag: never re-pull from Docker Hub on every scheduled
+  # run. Always would re-pull curl:8.11.0 from Docker Hub every minute (20 jobs),
+  # causing recurring transient ImagePullBackOff on Docker Hub timeouts/rate-limits.
+  pullPolicy: IfNotPresent
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
