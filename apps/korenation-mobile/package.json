@@ -1,6 +1,6 @@
 {
   "name": "korenation-mobile",
-  "version": "1.0.0",
+  "version": "99.9.9",
   "private": true,
   "description": "KoreNation — sovereign mobile client for the Benjii Prime Quantum Sovereign Orchestrator (iOS/Android). Mirrors the desktop orchestrator: persona, 8-worker sub-agent swarm + fleet specialists, shadow orchestration, live mesh events and toolset — backed by the benjii-prime API. Read-only / shadow; every commit or arm stays gated (confirmation phrase + PNR preflight).",
   "main": "index.ts",

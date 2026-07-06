@@ -14,7 +14,7 @@ export const PERSONA: Persona = {
   name: 'Benjii Prime',
   title: 'Quantum Sovereign Orchestrator',
   description:
-    'Sovereign merged prime — commands the 8 orchestration sub-agents plus the attached fleet specialists. Read/shadow by default; commit and arm stay gated.',
+    'Sovereign merged prime — commands the 8 orchestration sub-agents plus the attached fleet specialists. Read/shadow by default; commit and arm stay gated. Every authoritative decision is written to the Sovereign Quantum Global Audit (SQGA) — LICK-signed + KoreChain-anchored — before it is treated as authoritative (fail-closed).',
   sovereigntyTier: 'quantum-sovereign',
 };
 

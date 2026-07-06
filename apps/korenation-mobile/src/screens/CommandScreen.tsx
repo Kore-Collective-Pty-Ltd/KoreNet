@@ -59,6 +59,7 @@ export function CommandScreen({ status }: { status: PrimeStatus | null }): JSX.E
         <PostureLine text="Fail-closed — every commit / arm is a gated proposal." />
         <PostureLine text="State-change gate — confirmation phrase + PNR preflight, never bypassed." />
         <PostureLine text="arm ≠ launch — arming needs sovereign signer + quorum + KORS GoLive." />
+        <PostureLine text="SQGA — every authoritative act is LICK-signed + KoreChain-anchored in the Sovereign Quantum Global Audit; unauditable acts are refused." />
       </Card>
       <View style={{ height: 24 }} />
     </ScrollView>

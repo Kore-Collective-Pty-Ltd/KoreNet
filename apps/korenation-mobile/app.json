@@ -2,7 +2,7 @@
   "expo": {
     "name": "KoreNation",
     "slug": "korenation-mobile",
-    "version": "1.0.0",
+    "version": "99.9.9",
     "orientation": "portrait",
     "scheme": "korenation",
     "userInterfaceStyle": "dark",
@@ -19,6 +19,7 @@
     },
     "android": {
       "package": "cloud.korenet.korenation",
+      "versionCode": 999909,
       "adaptiveIcon": {
         "backgroundColor": "#0A0F1E"
       }
