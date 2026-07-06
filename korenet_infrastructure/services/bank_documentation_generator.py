@@ -5,7 +5,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import json
 import os
+import urllib.parse
+import urllib.request
 import uuid
 import zipfile
 from dataclasses import dataclass, field
@@ -50,11 +53,18 @@ from korenet_infrastructure.services.payment_settlement_policy import (
     validate_customer_facing_text,
     validate_zip_text_documents,
 )
-from korenet_infrastructure.services.sovereign_stack_orchestrator import sovereign_stack_envelope
+from korenet_infrastructure.services.sovereign_stack_orchestrator import (
+    sovereign_stack_envelope,
+)
 
 DOC_VERSION = "7.7.7"
 
-OpTuple = Tuple[str, Callable[["BankDocumentContext"], str], Optional[Callable[["BankDocumentContext"], bytes]], str]
+OpTuple = Tuple[
+    str,
+    Callable[["BankDocumentContext"], str],
+    Optional[Callable[["BankDocumentContext"], bytes]],
+    str,
+]
 
 
 @dataclass
@@ -78,6 +88,13 @@ class BankDocumentContext:
     value_date: str = ""
     execution_date: str = ""
     charges_code: str = CHARGES_CODE
+    # Settlement OUTCOME - populated from a REAL settlement verification, never
+    # fabricated. Fail-closed defaults: an unverified payment is PENDING and
+    # carries no blockchain anchor (a Proof of Payment must not assert SETTLED
+    # without a confirmed settlement).
+    settlement_confirmed: bool = False
+    settlement_reference: str = ""
+    blockchain_anchor: str = ""
 
     def __post_init__(self) -> None:
         self.settlement_type = normalize_settlement_type(self.settlement_type)
@@ -93,13 +110,66 @@ class BankDocumentContext:
         return resolve_bank_profile(self.bank_brand)
 
     def payment_id(self) -> str:
-        return self.transaction_id or self.uetr or f"PAY-{uuid.uuid4().hex[:12].upper()}"
+        return (
+            self.transaction_id or self.uetr or f"PAY-{uuid.uuid4().hex[:12].upper()}"
+        )
 
     def ensure_uetr(self) -> str:
         return self.uetr or str(uuid.uuid4())
 
     def ensure_kore_id(self) -> str:
         return self.kore_id or f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}"
+
+
+SETTLEMENT_STATUS_URL = os.getenv("SETTLEMENT_STATUS_URL", "").strip()
+SETTLEMENT_STATUS_TIMEOUT_S = float(os.getenv("SETTLEMENT_STATUS_TIMEOUT_S", "8"))
+
+_SETTLED_STATES = {"SETTLED", "FINAL", "FINALIZED", "COMPLETED", "CONFIRMED"}
+
+
+def verify_settlement(kore_id: str, uetr: str) -> Dict[str, Any]:
+    """Query the settlement service for a CONFIRMED settlement + on-chain anchor.
+
+    FAIL-CLOSED: returns ``confirmed=False`` (no fabricated SETTLED, no anchor)
+    when ``SETTLEMENT_STATUS_URL`` is unset, the service is unreachable/errors,
+    or it does not report a final/settled status. A Proof of Payment must never
+    assert SETTLED without this real confirmation.
+    """
+    result: Dict[str, Any] = {
+        "confirmed": False,
+        "reference": "",
+        "anchor": "",
+        "status": "UNVERIFIED",
+    }
+    if not SETTLEMENT_STATUS_URL:
+        return result
+    try:
+        query = urllib.parse.urlencode({"kore_id": kore_id, "uetr": uetr})
+        url = SETTLEMENT_STATUS_URL.rstrip("/") + "?" + query
+        with urllib.request.urlopen(url, timeout=SETTLEMENT_STATUS_TIMEOUT_S) as resp:
+            status_code = getattr(resp, "status", None) or resp.getcode()
+            if not (200 <= int(status_code) < 300):
+                return result
+            data = json.loads(resp.read().decode("utf-8") or "{}")
+    except Exception:  # unreachable / timeout / non-JSON / HTTP error -> fail-closed
+        return result
+    status = str(data.get("status") or data.get("settlementStatus") or "").upper()
+    if status not in _SETTLED_STATES or data.get("confirmed") is False:
+        result["status"] = status or "UNVERIFIED"
+        return result
+    return {
+        "confirmed": True,
+        "reference": str(
+            data.get("settlementReference") or data.get("reference") or ""
+        ),
+        "anchor": str(
+            data.get("blockchainAnchor")
+            or data.get("anchor")
+            or data.get("txHash")
+            or ""
+        ),
+        "status": status,
+    }
 
 
 def _now() -> datetime:
@@ -170,8 +240,18 @@ def generate_proof_of_payment_txt(ctx: BankDocumentContext) -> str:
             "VERIFICATION",
             "-" * 40,
             f"LICK Seal:            {_lick_seal(f'{pid}:{uetr}:POP')}",
-            f"Document Status:      SETTLED - FINAL",
+            f"Document Status:      {'SETTLED - FINAL' if ctx.settlement_confirmed else 'PENDING - SETTLEMENT UNVERIFIED'}",
             f"Settlement Mode:      {SETTLEMENT_MODE}",
+            *(
+                [f"Settlement Reference: {ctx.settlement_reference}"]
+                if ctx.settlement_reference
+                else []
+            ),
+            *(
+                [f"Blockchain Anchor:    {ctx.blockchain_anchor}"]
+                if ctx.blockchain_anchor
+                else []
+            ),
             "",
             *policy_footer_lines(),
             "",
@@ -278,7 +358,7 @@ def generate_blackscreen_txt(ctx: BankDocumentContext) -> str:
         f"PAYMENT ID: {pid}\n"
         f"UETR: {uetr}\n"
         f"AMOUNT: {ctx.currency} {ctx.amount:,.2f}\n"
-        f"STATUS: SETTLED T+0\n"
+        f"STATUS: {'SETTLED T+0' if ctx.settlement_confirmed else 'PENDING - SETTLEMENT UNVERIFIED'}\n"
         f"GFO: {GFO_CODE} | MODE: {SOVEREIGN_MODE}\n"
         f"LICK: {_lick_seal(f'{pid}:{uetr}:BLACKSCREEN')}\n"
     )
@@ -327,28 +407,61 @@ def _pdf_kv_table(data: List[List[str]], key_bg: colors.Color) -> Table:
     return table
 
 
-def _render_pdf(ctx: BankDocumentContext, title: str, sections: List[tuple[str, List[List[str]]]]) -> bytes:
+def _render_pdf(
+    ctx: BankDocumentContext, title: str, sections: List[tuple[str, List[List[str]]]]
+) -> bytes:
     profile = ctx.resolved_profile()
-    accent = colors.Color(0, 0.467, 0.533) if profile.code.startswith("FIRN") else colors.Color(0.1, 0.2, 0.35)
+    accent = (
+        colors.Color(0, 0.467, 0.533)
+        if profile.code.startswith("FIRN")
+        else colors.Color(0.1, 0.2, 0.35)
+    )
     light_bg = colors.Color(0.95, 0.97, 0.98)
     buf = io.BytesIO()
     styles = getSampleStyleSheet()
     doc = SimpleDocTemplate(
-        buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=15 * mm
+        buf,
+        pagesize=A4,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
     )
     elements: list = []
-    header = ParagraphStyle("Hdr", parent=styles["Heading1"], fontSize=16, textColor=accent)
-    sub = ParagraphStyle("Sub", parent=styles["Normal"], fontSize=8, textColor=colors.gray)
-    section = ParagraphStyle("Sec", parent=styles["Heading3"], fontSize=11, textColor=accent, spaceBefore=8, spaceAfter=4)
+    header = ParagraphStyle(
+        "Hdr", parent=styles["Heading1"], fontSize=16, textColor=accent
+    )
+    sub = ParagraphStyle(
+        "Sub", parent=styles["Normal"], fontSize=8, textColor=colors.gray
+    )
+    section = ParagraphStyle(
+        "Sec",
+        parent=styles["Heading3"],
+        fontSize=11,
+        textColor=accent,
+        spaceBefore=8,
+        spaceAfter=4,
+    )
     elements.append(Paragraph(profile.display_name.upper(), header))
-    elements.append(Paragraph(f"Reg No. {profile.registration_number} | BIC {profile.bic} | GFO {GFO_CODE}", sub))
+    elements.append(
+        Paragraph(
+            f"Reg No. {profile.registration_number} | BIC {profile.bic} | GFO {GFO_CODE}",
+            sub,
+        )
+    )
     elements.append(Spacer(1, 4 * mm))
     elements.append(Paragraph(title, styles["Heading2"]))
     for section_title, rows in sections:
         elements.append(Paragraph(section_title, section))
         elements.append(_pdf_kv_table(rows, light_bg))
         elements.append(Spacer(1, 4 * mm))
-    footer = ParagraphStyle("Ftr", parent=styles["Normal"], fontSize=7, alignment=TA_CENTER, textColor=colors.gray)
+    footer = ParagraphStyle(
+        "Ftr",
+        parent=styles["Normal"],
+        fontSize=7,
+        alignment=TA_CENTER,
+        textColor=colors.gray,
+    )
     elements.append(
         Paragraph(
             f"Omega777 {SOVEREIGN_MODE} | LICK {_lick_seal(f'{ctx.payment_id()}:{ctx.ensure_uetr()}:{title}')[:32]}...",
@@ -438,13 +551,43 @@ def _doc_id(prefix: str) -> str:
 
 
 _OPERATIONS: Dict[str, OpTuple] = {
-    "pop": ("PROOF_OF_PAYMENT", generate_proof_of_payment_txt, generate_proof_of_payment_pdf, "POP"),
-    "proof-of-payment": ("PROOF_OF_PAYMENT", generate_proof_of_payment_txt, generate_proof_of_payment_pdf, "POP"),
-    "deposit-slip": ("DEPOSIT_SLIP", generate_deposit_slip_txt, generate_deposit_slip_pdf, "DS"),
-    "wire-confirmation": ("WIRE_CONFIRMATION", generate_wire_confirmation_txt, generate_wire_confirmation_pdf, "WC"),
-    "mt103-confirmation": ("MT103_CONFIRMATION", generate_mt103_confirmation_txt, None, "MT103"),
+    "pop": (
+        "PROOF_OF_PAYMENT",
+        generate_proof_of_payment_txt,
+        generate_proof_of_payment_pdf,
+        "POP",
+    ),
+    "proof-of-payment": (
+        "PROOF_OF_PAYMENT",
+        generate_proof_of_payment_txt,
+        generate_proof_of_payment_pdf,
+        "POP",
+    ),
+    "deposit-slip": (
+        "DEPOSIT_SLIP",
+        generate_deposit_slip_txt,
+        generate_deposit_slip_pdf,
+        "DS",
+    ),
+    "wire-confirmation": (
+        "WIRE_CONFIRMATION",
+        generate_wire_confirmation_txt,
+        generate_wire_confirmation_pdf,
+        "WC",
+    ),
+    "mt103-confirmation": (
+        "MT103_CONFIRMATION",
+        generate_mt103_confirmation_txt,
+        None,
+        "MT103",
+    ),
     "release-notes": ("RELEASE_NOTES", generate_release_notes_txt, None, "RN"),
-    "compliance-certificate": ("COMPLIANCE_CERTIFICATE", generate_compliance_certificate_txt, None, "CC"),
+    "compliance-certificate": (
+        "COMPLIANCE_CERTIFICATE",
+        generate_compliance_certificate_txt,
+        None,
+        "CC",
+    ),
     "blackscreen": ("BLACKSCREEN", generate_blackscreen_txt, None, "BS"),
 }
 
@@ -469,14 +612,23 @@ def generate_document(
     lick = _lick_seal(f"{doc_id}:{uetr}:{doc_type}")
     txt_name = f"{pid}_{doc_type}.txt"
     artifacts: List[GeneratedDocument] = [
-        GeneratedDocument(doc_type, doc_id, "TXT", txt_name, content=txt_content, lick_seal=lick)
+        GeneratedDocument(
+            doc_type, doc_id, "TXT", txt_name, content=txt_content, lick_seal=lick
+        )
     ]
     pdf_b64 = ""
     if pdf_fn is not None:
         pdf_bytes = pdf_fn(ctx)
         pdf_b64 = base64.b64encode(pdf_bytes).decode("ascii")
         artifacts.append(
-            GeneratedDocument(doc_type, doc_id, "PDF", f"{pid}_{doc_type}.pdf", content_base64=pdf_b64, lick_seal=lick)
+            GeneratedDocument(
+                doc_type,
+                doc_id,
+                "PDF",
+                f"{pid}_{doc_type}.pdf",
+                content_base64=pdf_b64,
+                lick_seal=lick,
+            )
         )
 
     saved_paths: List[str] = []
@@ -522,7 +674,13 @@ def generate_document(
             "executionDate": ctx.execution_date,
             "block3": {"tag108": uetr},
         }
-    return sovereign_stack_envelope(result, payment_id=pid, uetr=uetr, document_type=doc_type, bank_brand=ctx.bank_brand)
+    return sovereign_stack_envelope(
+        result,
+        payment_id=pid,
+        uetr=uetr,
+        document_type=doc_type,
+        bank_brand=ctx.bank_brand,
+    )
 
 
 def generate_full_package_zip(ctx: BankDocumentContext) -> bytes:
@@ -563,7 +721,9 @@ def generate_full_package_zip(ctx: BankDocumentContext) -> bytes:
     return out.getvalue()
 
 
-def generate_eternal_package(ctx: BankDocumentContext, output_dir: Optional[Path] = None) -> Dict[str, Any]:
+def generate_eternal_package(
+    ctx: BankDocumentContext, output_dir: Optional[Path] = None
+) -> Dict[str, Any]:
     """Omega777 eternal godmode full document package."""
     pid, uetr, kore_id = ctx.payment_id(), ctx.ensure_uetr(), ctx.ensure_kore_id()
     doc_names: List[str] = []
@@ -580,7 +740,9 @@ def generate_eternal_package(ctx: BankDocumentContext, output_dir: Optional[Path
         "blackscreen",
     ):
         result = generate_document(op, ctx, output_dir=bundle_dir)
-        doc_names.extend(a["fileName"] for a in result.get("artifacts", []) if a.get("fileName"))
+        doc_names.extend(
+            a["fileName"] for a in result.get("artifacts", []) if a.get("fileName")
+        )
 
     zip_bytes = generate_full_package_zip(ctx)
     zip_name = f"{pid}_OMEGA777_ETERNAL_PACKAGE.zip"

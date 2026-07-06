@@ -65,8 +65,14 @@ def _load_template() -> Any:
     import pay_pack_v7_7_7_locked_template as tmpl
 
     root = _repo_root()
-    crest = _first_existing(root / "assets" / "korenation_crest.png", root / "assets" / "branding" / "korenation_crest.png")
-    seal = _first_existing(root / "assets" / "korenation_seal.png", root / "assets" / "branding" / "korenation_seal.png")
+    crest = _first_existing(
+        root / "assets" / "korenation_crest.png",
+        root / "assets" / "branding" / "korenation_crest.png",
+    )
+    seal = _first_existing(
+        root / "assets" / "korenation_seal.png",
+        root / "assets" / "branding" / "korenation_seal.png",
+    )
     stamp = _first_existing(
         root / "assets" / "kore_collective_stamp_signed_dated.png",
         root / "assets" / "branding" / "kore_collective_stamp.png",
@@ -98,6 +104,9 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
     color = _BANK_COLORS.get(profile.code, "#003087")
     date_compact = now.strftime("%Y%m%d")
     seed = f"{kore_id}:{uetr}:{ctx.amount}".encode()
+    # Settlement outcome is DERIVED from the verified context, never fabricated:
+    # an unconfirmed payment is PENDING and carries no blockchain anchor.
+    _settled = bool(getattr(ctx, "settlement_confirmed", False))
 
     return {
         "transfer_id": pid,
@@ -141,16 +150,20 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
         "beneficiary_branch": profile.branch,
         "beneficiary_country": ctx.beneficiary_country,
         "beneficiary_country_code": ctx.beneficiary_country or "ZA",
-        "gpi_status": "ACSC",
-        "gpi_status_description": "Accepted Settlement Completed",
-        "apo_state": "SPENDABLE",
-        "settlement_status": "SETTLED",
-        "confirmed_settlement": True,
-        "reconciliation_status": "CONFIRMED",
-        "reconciliation_passed": True,
-        "bank_ack": f"ACK-{trn}",
-        "transfer_track_ok": True,
-        "uetr_search_ok": True,
+        "gpi_status": "ACSC" if _settled else "ACCP",
+        "gpi_status_description": (
+            "Accepted Settlement Completed"
+            if _settled
+            else "Accepted - settlement not yet confirmed"
+        ),
+        "apo_state": "SPENDABLE" if _settled else "PENDING",
+        "settlement_status": "SETTLED" if _settled else "PENDING",
+        "confirmed_settlement": _settled,
+        "reconciliation_status": "CONFIRMED" if _settled else "PENDING",
+        "reconciliation_passed": _settled,
+        "bank_ack": f"ACK-{trn}" if _settled else "",
+        "transfer_track_ok": _settled,
+        "uetr_search_ok": _settled,
         "escrow_id": f"ESC-{date_compact}-{hashlib.md5(seed).hexdigest()[:12].upper()}",
         "release_id": f"REL-{date_compact}-{hashlib.md5(seed + b'rel').hexdigest()[:8].upper()}",
         "certificate_hash": hashlib.md5(seed).hexdigest(),
@@ -159,7 +172,7 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
         "primary_pid": f"PID-P-{hashlib.sha256(seed + b'p').hexdigest()[:12].upper()}",
         "secondary_pid": f"PID-S-{hashlib.sha256(seed + b's').hexdigest()[:12].upper()}",
         "verification_hash": hashlib.sha256(seed + b"verify").hexdigest(),
-        "blockchain_anchor": hashlib.sha256(seed + b"chain").hexdigest(),
+        "blockchain_anchor": getattr(ctx, "blockchain_anchor", "") or "",
         "gfo_id": f"GFO777-{date_compact}-{hashlib.sha256(seed + b'gfo').hexdigest()[:8].upper()}",
         "kip_resync_id": f"KIPRESYNC-{date_compact}-{hashlib.sha256(seed + b'kip').hexdigest()[:8].upper()}",
     }
