@@ -31,7 +31,7 @@
 [CmdletBinding()]
 param(
     # --- required scope inputs (operator supplies real values; no defaults are fabricated) ---
-    [Parameter(Mandatory)] [string]   $VzDisplayName = "KoreNet-Partner-VectorZulu",
+    [string]   $VzDisplayName = "KoreNet-Partner-VectorZulu",   # non-mandatory: default applies
     [Parameter(Mandatory)] [string]   $KeyVaultName,                 # KV to store VZ's credential
     [Parameter(Mandatory)] [string]   $ServiceBusNamespaceResourceId, # /subscriptions/.../namespaces/<ns>
     [Parameter(Mandatory)] [string[]] $EventBusTopics,               # ONLY the topics VZ must emit to
@@ -60,22 +60,42 @@ $spObjectId = az ad sp show --id $appId --query id -o tsv
 Write-Host "  appId (client id) = $appId"          # non-secret identifier
 Write-Host "  servicePrincipal objectId = $spObjectId"  # non-secret identifier
 
-# 2) Credential -> straight into Key Vault, NEVER echoed
+# 2) Credential -> straight into Key Vault, NEVER echoed. Fail-closed: a credential-store
+#    failure ABORTS (the identity is left without a working credential rather than silently
+#    reported as done). NOTE: the runner needs Key Vault Certificates Officer (cert path) or
+#    Secrets Officer (secret path) RBAC on $KeyVaultName, in addition to Entra app-admin.
 if ($UseCertificate) {
     # Cert-based: KV generates the cert; VZ collects the public+private via secure KV access.
     $certName = "vz-client-cert"
-    az keyvault certificate create --vault-name $KeyVaultName --name $certName `
-        --policy "$(az keyvault certificate get-default-policy)" | Out-Null
-    # bind the cert's public part to the app as a credential (operator completes the KV->app link)
+    # Pass the default policy via a temp FILE (inline "$(...)" JSON is mangled by PowerShell).
+    $polFile = Join-Path $env:TEMP "vz_cert_policy.json"
+    az keyvault certificate get-default-policy -o json | Set-Content -Path $polFile -Encoding ascii
+    (Get-Content $polFile -Raw).Replace('CN=CLIGetDefaultPolicy', "CN=$VzDisplayName") |
+        Set-Content -Path $polFile -Encoding ascii
+    az keyvault certificate create --vault-name $KeyVaultName --name $certName --policy "@$polFile" | Out-Null
+    $certRc = $LASTEXITCODE
+    Remove-Item $polFile -ErrorAction SilentlyContinue
+    if ($certRc -ne 0) {
+        throw "cert creation in Key Vault '$KeyVaultName' FAILED (exit $certRc). The identity ($appId) " +
+              "exists but has NO credential. Grant the runner 'Key Vault Certificates Officer' on " +
+              "'$KeyVaultName' (or use a vault you can write to) and re-run. Fail-closed: not reported as done."
+    }
     Write-Host "  [cert] created '$certName' in Key Vault '$KeyVaultName'."
     Write-Host "  NEXT: bind the cert public key to app $appId (az ad app credential reset --cert), then"
     Write-Host "        grant VZ read on THIS cert only via a scoped KV access policy."
 } else {
     # Secret-based: mint once, store in KV, never print the value.
     $secretJson = az ad app credential reset --id $appId --append --years 1 -o json
+    if ($LASTEXITCODE -ne 0) { throw "app credential reset FAILED for $appId. Fail-closed." }
     $secretVal  = ($secretJson | ConvertFrom-Json).password
     az keyvault secret set --vault-name $KeyVaultName --name "vz-client-secret" --value $secretVal | Out-Null
+    $secretRc = $LASTEXITCODE
     Remove-Variable secretVal -ErrorAction SilentlyContinue   # scrub from memory
+    if ($secretRc -ne 0) {
+        throw "storing the client secret in Key Vault '$KeyVaultName' FAILED (exit $secretRc). A credential " +
+              "was minted on $appId but NOT persisted to KV. Grant the runner 'Key Vault Secrets Officer' on " +
+              "'$KeyVaultName' and re-run. Fail-closed: not reported as done."
+    }
     Write-Host "  [secret] minted and stored at KV '$KeyVaultName' secret 'vz-client-secret' (value NOT displayed)."
     Write-Host "  NEXT: grant VZ read on THIS secret only via a scoped KV access policy; VZ collects it there."
 }
