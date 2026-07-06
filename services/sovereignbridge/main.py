@@ -28,7 +28,9 @@ app = FastAPI(
 # ─── Models ───────────────────────────────────────────────────────
 class BridgeTransferRequest(BaseModel):
     transfer_id: str = Field(default_factory=lambda: str(uuid4()))
-    source_chain: str = Field(..., description="Source chain/rail (e.g. ETHEREUM, SWIFT, SARB)")
+    source_chain: str = Field(
+        ..., description="Source chain/rail (e.g. ETHEREUM, SWIFT, SARB)"
+    )
     destination_chain: str = Field(..., description="Destination chain/rail")
     amount: str = Field(..., description="Transfer amount (decimal string)")
     currency: str = Field(..., description="Currency/token symbol")
@@ -84,8 +86,8 @@ async def initiate_bridge_transfer(
     x_lick_auth: Optional[str] = Header(None),
     x_uv_auth: Optional[str] = Header(None),
 ):
-    anchor_data = f"{request.transfer_id}:{request.source_chain}:{request.destination_chain}:{request.amount}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Fail-closed: no real on-chain anchoring here; honest marker only.
+    blockchain_anchor = "PENDING-KORECHAIN-ANCHOR"
 
     logger.info(
         "Bridge transfer %s: %s %s from %s → %s",

@@ -66,8 +66,8 @@ async def force_mt910_confirmation(
     mt910_id = request.mt910.get(
         "message_id", f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     )
-    anchor_data = f"{request.execution_id}:{request.transaction.get('kore_id')}:{request.transaction.get('uetr')}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Fail-closed: no real on-chain anchoring here; honest marker only.
+    blockchain_anchor = "PENDING-KORECHAIN-ANCHOR"
 
     ops_confirmation = {
         "confirmation_id": f"OPS-CONF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
@@ -125,8 +125,8 @@ async def force_credit_settlement(
     x_primeval_grandmaster: Optional[str] = Header(None),
 ):
     credit_reference = f"CR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Fail-closed: no real on-chain anchoring here; honest marker only.
+    blockchain_anchor = "PENDING-KORECHAIN-ANCHOR"
 
     logger.info(
         f"Force Credit Executed: {credit_reference} | KoreID: {request.kore_id}"
@@ -186,9 +186,8 @@ async def credit_to_beneficiary_ledger(
         f"LJ-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:12].upper()}"
     )
 
-    # Create blockchain anchor
-    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{request.beneficiary_account}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Fail-closed: no real on-chain anchoring here; honest marker only.
+    blockchain_anchor = "PENDING-KORECHAIN-ANCHOR"
 
     # Create ESD Dynamics case note from ops team leader
     ops_team_leader = request.ops_team_leader or {
@@ -274,8 +273,8 @@ async def release_escrow(
     execution_id = request.get("execution_id", f"ESC-REL-{uuid4().hex[:8].upper()}")
     transaction = request.get("transaction", {})
     release_id = f"ESC-REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    anchor_data = f"{execution_id}:{transaction.get('kore_id', 'UNKNOWN')}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+    # Fail-closed: no real on-chain anchoring here; honest marker only.
+    blockchain_anchor = "PENDING-KORECHAIN-ANCHOR"
 
     logger.info(f"Escrow Release Executed: {release_id}")
 
