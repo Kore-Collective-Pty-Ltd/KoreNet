@@ -1675,6 +1675,161 @@ def mesh_search(req: MeshSearchReq) -> Dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------- App memory + presence
+# Operational shared-memory scratchpad for the Benjii Prime desktop (Windows) and
+# mobile orchestrators. This is DISTINCT from the VectorMesh training corpus
+# above: it holds collaborative operator notes/decisions and live "presence"
+# windows, NOT KoreID-verified training data, so it never pollutes the sovereign
+# corpus nor emits koreid.policy.violation. Namespaced key/value with a
+# lightweight keyword search, plus a presence registry with a TTL. In-process +
+# thread-safe; fail-closed on malformed input. Matches the desktop client
+# contract in apps/benjii-orchestrator/electron/agent/memory.ts.
+_APP_MEM_LOCK = threading.Lock()
+_APP_MEMORY: Dict[str, Dict[str, Dict[str, Any]]] = {}
+_APP_PRESENCE: Dict[str, Dict[str, Dict[str, Any]]] = {}
+_PRESENCE_TTL_S = 300  # a window counts as "active" if it checked in within 5 min
+
+
+def _presence_window_id(
+    ns: str, upn: Optional[str], machine: Optional[str], environment: Optional[str]
+) -> str:
+    return f"{ns}::{upn or 'anon'}::{machine or 'unknown'}::{environment or 'unknown'}"
+
+
+class MemoryEntryIn(BaseModel):
+    key: str
+    value: Any = None
+    tags: List[str] = Field(default_factory=list)
+    author: Optional[str] = None
+    machine: Optional[str] = None
+    environment: Optional[str] = None
+
+
+class MemorySearchReq(BaseModel):
+    query: str = ""
+    topK: int = 8
+
+
+class PresenceIn(BaseModel):
+    namespace: str = "default"
+    upn: Optional[str] = None
+    machine: Optional[str] = None
+    environment: Optional[str] = None
+    agent: Optional[str] = None
+    ts: Optional[str] = None
+
+
+@app.get("/api/v1/memory/{namespace}/status")
+def memory_status(namespace: str) -> Dict[str, Any]:
+    with _APP_MEM_LOCK:
+        entries = _APP_MEMORY.get(namespace, {})
+        windows = _APP_PRESENCE.get(namespace, {})
+        return {
+            "namespace": namespace,
+            "connected": True,
+            "shared": True,
+            "entryCount": len(entries),
+            "presenceCount": len(windows),
+            "generatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+
+
+@app.post("/api/v1/memory/{namespace}/entries")
+def memory_write(namespace: str, req: MemoryEntryIn) -> Dict[str, Any]:
+    if not req.key.strip():
+        raise HTTPException(status_code=422, detail="key must be non-empty")
+    now = datetime.now(timezone.utc).isoformat()
+    entry = {
+        "key": req.key,
+        "value": req.value,
+        "tags": req.tags,
+        "author": req.author,
+        "machine": req.machine,
+        "environment": req.environment,
+        "updatedAt": now,
+    }
+    with _APP_MEM_LOCK:
+        _APP_MEMORY.setdefault(namespace, {})[req.key] = entry
+    _event_sink(
+        {"eventType": "benjii.memory.write", "namespace": namespace, "key": req.key}
+    )
+    return {"ok": True, "namespace": namespace, "key": req.key, "updatedAt": now}
+
+
+@app.get("/api/v1/memory/{namespace}/entries/{key}")
+def memory_read(namespace: str, key: str) -> Dict[str, Any]:
+    with _APP_MEM_LOCK:
+        entry = _APP_MEMORY.get(namespace, {}).get(key)
+    if entry is None:
+        raise HTTPException(
+            status_code=404, detail=f"no memory entry {key!r} in namespace {namespace!r}"
+        )
+    return {"key": key, "value": entry.get("value"), "entry": entry}
+
+
+@app.post("/api/v1/memory/{namespace}/search")
+def memory_search(namespace: str, req: MemorySearchReq) -> Dict[str, Any]:
+    q = (req.query or "").lower().strip()
+    top_k = max(1, min(int(req.topK or 8), 100))
+    with _APP_MEM_LOCK:
+        entries = list(_APP_MEMORY.get(namespace, {}).values())
+
+    def _score(e: Dict[str, Any]) -> int:
+        hay = " ".join(
+            [
+                str(e.get("key", "")),
+                json.dumps(e.get("value", ""), default=str),
+                " ".join(e.get("tags", []) or []),
+            ]
+        ).lower()
+        return sum(hay.count(tok) for tok in q.split() if tok)
+
+    if q:
+        ranked = sorted(
+            ((_score(e), e) for e in entries), key=lambda t: t[0], reverse=True
+        )
+        results = [e for s, e in ranked if s > 0][:top_k]
+    else:
+        results = entries[:top_k]
+    return {"namespace": namespace, "count": len(results), "results": results}
+
+
+@app.post("/api/v1/presence")
+def presence_register(req: PresenceIn) -> Dict[str, Any]:
+    ns = req.namespace or "default"
+    wid = _presence_window_id(ns, req.upn, req.machine, req.environment)
+    now = datetime.now(timezone.utc)
+    window = {
+        "windowId": wid,
+        "namespace": ns,
+        "upn": req.upn,
+        "machine": req.machine,
+        "environment": req.environment,
+        "agent": req.agent or "benjii-prime",
+        "ts": req.ts or now.isoformat(),
+        "lastSeen": now.isoformat(),
+    }
+    with _APP_MEM_LOCK:
+        _APP_PRESENCE.setdefault(ns, {})[wid] = window
+    return {"ok": True, "windowId": wid, "namespace": ns}
+
+
+@app.get("/api/v1/presence")
+def presence_list(namespace: str = "default") -> Dict[str, Any]:
+    cutoff = datetime.now(timezone.utc).timestamp() - _PRESENCE_TTL_S
+    with _APP_MEM_LOCK:
+        windows = list(_APP_PRESENCE.get(namespace, {}).values())
+    active: List[Dict[str, Any]] = []
+    for w in windows:
+        try:
+            seen = datetime.fromisoformat(str(w.get("lastSeen"))).timestamp()
+        except Exception:
+            seen = 0.0
+        if seen >= cutoff:
+            active.append(w)
+    return {"namespace": namespace, "count": len(active), "windows": active}
+
+
 # ---------------------------------------------------------------- KoreChain
 class ChainAppendReq(BaseModel):
     kore_id: str
