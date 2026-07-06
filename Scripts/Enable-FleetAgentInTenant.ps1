@@ -130,6 +130,24 @@ function Install-AppForUser {
 Write-Host "`n=== Enable fleet agent in Teams/Copilot: $displayName ($Agent) ===" -ForegroundColor Cyan
 Ensure-GraphSession
 
+# Fail fast with an actionable message if there is no authenticated Graph session
+# (e.g. -SkipGraphAuth was passed without a prior Connect-MgGraph). Enabling a fleet
+# agent in the tenant is a live Microsoft Graph admin operation and cannot proceed
+# without an interactive admin sign-in with the required scopes.
+$mgCtx = Get-MgContext -ErrorAction SilentlyContinue
+if (-not $mgCtx) {
+    throw @"
+No authenticated Microsoft Graph session. Enabling a fleet agent in the tenant is a
+live, interactive admin operation and requires sign-in first. Run:
+
+    pwsh -File Scripts/Connect-FleetGraphSession.ps1 -Mode Enable
+
+(complete the device-code sign-in with an admin holding AppCatalog.ReadWrite.All,
+TeamsAppInstallation.ReadWriteForUser, User.Read.All), then re-run this script.
+Do NOT pass -SkipGraphAuth unless you have already connected in this session.
+"@
+}
+
 $catalogApp = Get-CatalogTeamsApp -ExternalId $externalId -ShortName $displayName
 if (-not $catalogApp) {
     throw "App not in tenant catalog. Publish first: pwsh -File Scripts/Deploy-TeamsFleetToTenant.ps1 -SkipBuild -CopilotProduction -Agent $Agent"
