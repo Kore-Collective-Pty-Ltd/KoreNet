@@ -5185,9 +5185,10 @@ def create_app(
             "rail_payment_id": request.rail_payment_id,
             "status": "RELEASED",
             "released_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": hashlib.sha256(
-                f"RELEASE:{request.kore_id}:{request.uetr}:{request.amount}".encode()
-            ).hexdigest()[:16],
+            # Fail-closed: no real on-chain anchoring happens here, so do not
+            # fabricate a sha256 that masquerades as a KoreChain anchor. A real
+            # anchor must come from the anchor service.
+            "blockchain_anchor": "PENDING-KORECHAIN-ANCHOR",
         }
         _vault_operations[request.kore_id] = operation
 
@@ -5282,9 +5283,8 @@ def create_app(
             "synced_count": len(request.sync_targets),
             "status": "SYNCED",
             "synced_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": hashlib.sha256(
-                f"SYNC:{request.vault_id}:{request.kore_id}:{','.join(request.sync_targets)}".encode()
-            ).hexdigest()[:16],
+            # Fail-closed: no real on-chain anchoring here; honest marker only.
+            "blockchain_anchor": "PENDING-KORECHAIN-ANCHOR",
         }
 
         try:
@@ -5391,9 +5391,8 @@ def create_app(
             "ledger_types": request.ledger_types,
             "status": "DELIVERED",
             "delivered_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": hashlib.sha256(
-                f"ULL:{request.kore_id}:{request.uetr}:{target}".encode()
-            ).hexdigest()[:16],
+            # Fail-closed: no real on-chain anchoring here; honest marker only.
+            "blockchain_anchor": "PENDING-KORECHAIN-ANCHOR",
         }
         _ull_broadcasts.append(broadcast_record)
 
@@ -5478,9 +5477,8 @@ def create_app(
             + hashlib.sha256(f"SETTLE:{request.kore_id}:{request.uetr}".encode())
             .hexdigest()[:8]
             .upper(),
-            "blockchain_anchor": hashlib.sha256(
-                f"SETTLEMENT:{request.kore_id}:{request.uetr}:{request.amount}".encode()
-            ).hexdigest()[:16],
+            # Fail-closed: no real on-chain anchoring here; honest marker only.
+            "blockchain_anchor": "PENDING-KORECHAIN-ANCHOR",
         }
         _settlement_confirmations[request.kore_id] = confirmation
 
