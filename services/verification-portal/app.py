@@ -2258,10 +2258,12 @@ SETTLEMENTS = {
 }
 
 stats = {
-    "total_verifications": 1247,
-    "lick_verified": 892,
-    "blockchain_verified": 634,
-    "certs_verified": 521,
+    # Fail-closed: start at zero. Do not seed the verification dashboard with
+    # fabricated counts (these are displayed live in the UI as real totals).
+    "total_verifications": 0,
+    "lick_verified": 0,
+    "blockchain_verified": 0,
+    "certs_verified": 0,
 }
 
 
@@ -2334,21 +2336,24 @@ def verify_blockchain():
     anchor = data.get("anchor", "")
 
     try:
-        is_valid = len(tx_hash) > 10 and tx_hash.startswith("0x")
+        # Fail-closed: no chain RPC is wired here - this can only check the hash
+        # FORMAT, not confirm the tx on-chain. Do not fabricate a CONFIRMED
+        # status, block number, or confirmation count.
+        format_ok = len(tx_hash) > 10 and tx_hash.startswith("0x")
 
-        if is_valid:
-            stats["blockchain_verified"] += 1
         stats["total_verifications"] += 1
 
         return jsonify(
             {
-                "valid": is_valid,
+                "valid": False,
+                "format_ok": format_ok,
                 "network": network,
                 "hash": tx_hash,
-                "block_number": 18234567,
-                "confirmations": 142,
-                "anchor_match": anchor in tx_hash if anchor else True,
-                "status": "CONFIRMED",
+                "block_number": None,
+                "confirmations": None,
+                "anchor_match": (anchor in tx_hash) if anchor else None,
+                "status": "UNVERIFIED",
+                "reason": "no_chain_backend_wired (format-only check)",
             }
         )
     except Exception as e:
@@ -2363,21 +2368,24 @@ def verify_certificate():
     signature = data.get("signature", "")
 
     try:
-        is_valid = len(cert_id) > 5 and cert_id.startswith("CERT-")
+        # Fail-closed: no certificate registry is wired here - this can only
+        # check the cert_id FORMAT, not confirm issuance / validity / expiry. Do
+        # not fabricate an ACTIVE status or issue/expiry dates.
+        format_ok = len(cert_id) > 5 and cert_id.startswith("CERT-")
 
-        if is_valid:
-            stats["certs_verified"] += 1
         stats["total_verifications"] += 1
 
         return jsonify(
             {
-                "valid": is_valid,
+                "valid": False,
+                "format_ok": format_ok,
                 "cert_id": cert_id,
                 "cert_type": cert_type,
-                "issued_date": "2025-10-20T00:00:00Z",
-                "expiry_date": "2026-10-20T00:00:00Z",
+                "issued_date": None,
+                "expiry_date": None,
                 "issuer": "Kore Collective Pty Ltd",
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
+                "reason": "no_certificate_registry_wired (format-only check)",
             }
         )
     except Exception as e:
@@ -3411,7 +3419,9 @@ def add_security_headers(response):
 
 from pathlib import Path
 
-POR_JSON_PATH = Path(__file__).resolve().parent / "comprehensive_vault_proof_of_reserves.json"
+POR_JSON_PATH = (
+    Path(__file__).resolve().parent / "comprehensive_vault_proof_of_reserves.json"
+)
 
 
 def _por_display_amount(value):
@@ -3471,8 +3481,12 @@ body { font-family: Segoe UI, sans-serif; background: #1e3c72; color: white; pad
         por_template,
         por=por_data,
         now=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-        grand_total_display=_por_display_amount(por_data.get("grand_total_usd_equivalent")),
-        crypto_total_display=_por_display_amount(crypto_summary.get("total_crypto_usd_equivalent")),
+        grand_total_display=_por_display_amount(
+            por_data.get("grand_total_usd_equivalent")
+        ),
+        crypto_total_display=_por_display_amount(
+            crypto_summary.get("total_crypto_usd_equivalent")
+        ),
     )
 
 
