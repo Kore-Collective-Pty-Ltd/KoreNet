@@ -767,16 +767,26 @@ $agentBlock
 }
 
 # ── Standard RSC + Graph permissions block ──────────────────────────────────────
+# NOTE: only Teams-valid RSC names are listed here. The following were removed
+# because Teams rejects them with "Invalid Resource Specific Permission" on
+# publish: ChannelMessage.Send.Group, ChatMessage.Send.Chat,
+# OnlineMeeting.ReadWrite.Chat, Sites.ReadWrite.All.Group, Files.Read.Group.
 $StandardRsc = @(
     [pscustomobject]@{ name = "ChannelMessage.Read.Group";   type = "Application" }
-    [pscustomobject]@{ name = "ChannelMessage.Send.Group";   type = "Application" }
     [pscustomobject]@{ name = "TeamsActivity.Send.Group";    type = "Application" }
     [pscustomobject]@{ name = "TeamMember.Read.Group";       type = "Application" }
     [pscustomobject]@{ name = "ChatMessage.Read.Chat";       type = "Delegated" }
-    [pscustomobject]@{ name = "ChatMessage.Send.Chat";       type = "Delegated" }
-    [pscustomobject]@{ name = "OnlineMeeting.ReadWrite.Chat"; type = "Delegated" }
-    [pscustomobject]@{ name = "Sites.ReadWrite.All.Group";   type = "Application" }
-    [pscustomobject]@{ name = "Files.Read.Group";            type = "Delegated" }
+)
+
+# RSC names Teams rejects on publish ("Invalid Resource Specific Permission").
+# The merge step below prunes these from any pre-existing manifest so a
+# regeneration over a polluted manifest cleans it instead of preserving it.
+$InvalidRsc = @(
+    "ChannelMessage.Send.Group",
+    "ChatMessage.Send.Chat",
+    "OnlineMeeting.ReadWrite.Chat",
+    "Sites.ReadWrite.All.Group",
+    "Files.Read.Group"
 )
 
 # Teams caps validDomains at 16 — use wildcards so all KoreNet MCP/integration hosts fit.
@@ -1102,15 +1112,15 @@ foreach ($entry in $TargetFleet) {
             }) -Force
             Write-Ok "Created authorization.permissions.resourceSpecific"
         } else {
-            # Merge: keep existing, add any missing standard entries
-            $existing = @($manifest.authorization.permissions.resourceSpecific)
+            # Merge: prune invalid RSC, keep remaining existing, add missing standard entries
+            $existing = @($manifest.authorization.permissions.resourceSpecific) | Where-Object { $_.name -notin $InvalidRsc }
             $existingNames = $existing | ForEach-Object { $_.name }
             $toAdd = $StandardRsc | Where-Object { $_.name -notin $existingNames }
+            $manifest.authorization.permissions.resourceSpecific = @($existing) + @($toAdd)
             if ($toAdd) {
-                $manifest.authorization.permissions.resourceSpecific = $existing + $toAdd
-                Write-Ok "Merged $($toAdd.Count) new RSC permission(s)"
+                Write-Ok "Merged $($toAdd.Count) new RSC permission(s); pruned invalid RSC"
             } else {
-                Write-Ok "RSC permissions already up to date"
+                Write-Ok "RSC permissions already up to date (invalid RSC pruned)"
             }
         }
 
