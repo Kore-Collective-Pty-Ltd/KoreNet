@@ -71423,19 +71423,24 @@ async def investec_paypack_pdf(payment_id: str):
             "payment_type": "MT202 COV" if is_cov else "MT103",
             "created_at": now,
         },
+        # Fail-closed: this catalog/showcase endpoint has NO real settlement or
+        # compliance backend for these payments, so it must NOT stamp a proof pack
+        # with SETTLED / CLEARED / aml+pep+sanctions passed for named parties
+        # (Standard Bank Treasury -> Investec). Emit honest unverified markers; a
+        # real SETTLED/CLEARED pack requires a confirmed settlement + compliance run.
         settlement={
             "settlement_id": f"SETT-{payment_id}",
             "proof_hash": _lick_hash(f"{payment_id}:settlement:proof"),
-            "settled_at": now,
-            "status": "SETTLED",
+            "settled_at": None,
+            "status": "PENDING-SETTLEMENT-VERIFICATION",
         },
         compliance={
             "compliance_id": f"COMP-{payment_id}",
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "certificate_hash": _lick_hash(f"{payment_id}:compliance:cert"),
-            "aml_precheck": {"passed": True},
-            "pep_screen": {"passed": True},
-            "sanctions_check": {"passed": True},
+            "aml_precheck": {"passed": False},
+            "pep_screen": {"passed": False},
+            "sanctions_check": {"passed": False},
         },
         ledger_entries=[
             {
