@@ -205,3 +205,11 @@ If still missing after ~15 minutes:
   Org-wide settings > Custom apps > 'Let users interact with custom apps' = On
 
 "@ -ForegroundColor Green
+
+# Reaching this point means every requested step completed successfully. Under
+# $ErrorActionPreference='Stop' any genuine failure throws before here (and pwsh
+# -File returns a non-zero code). Emit an explicit success code so a stale
+# $LASTEXITCODE left by an underlying native auth/Teams-admin call (e.g.
+# Connect-MicrosoftTeams shelling out to a token helper) is not misreported as a
+# script failure.
+exit 0
