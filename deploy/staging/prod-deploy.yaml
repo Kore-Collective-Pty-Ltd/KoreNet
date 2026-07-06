@@ -10364,8 +10364,6 @@ items:
             value: "true"
           - name: KORENET_AUTH_COOKIE_SECURE
             value: "true"
-          - name: KORENET_AUTH_COOKIE_SECURE
-            value: "true"
           - name: AUTH_SUPERADMIN_EMAILS
             value: millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud
           - name: NCD_PORTAL_PUBLIC_URL
@@ -10398,19 +10396,7 @@ items:
           - name: AUTH_ALLOW_ALL_M365_USERS
             value: "false"
           - name: AUTH_REQUIRE_M365_DOMAIN
-          - name: AUTH_REQUIRE_M365_DOMAIN
             value: korenet.cloud
-          - name: KORENET_SERVICE_SECRET
-            valueFrom:
-              secretKeyRef:
-                key: CRM_PAYROLL_SERVICE_KEY
-                name: korenet-secrets
-                optional: true
-          - name: KORENET_SERVICE_SECRET
-            valueFrom:
-              secretKeyRef:
-                key: KORENET_SERVICE_SECRET
-                name: korenet-portal-auth
           - name: KORENET_SERVICE_SECRET
             valueFrom:
               secretKeyRef:
