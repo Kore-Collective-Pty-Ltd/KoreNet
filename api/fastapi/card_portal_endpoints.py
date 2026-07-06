@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -13,6 +13,23 @@ class SovereignPayload(BaseModel):
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+
+def _backend_required(operation: str):
+    """Fail-closed: no live card issuer / processor / token-vault backend is
+    wired, so the dashboard refuses to fabricate a successful state change. Card
+    issuance, freeze/unfreeze, LICK auth and GFO return 503 until a real backend
+    is connected - no simulated success, no fabricated PAN, no local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "card_portal_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live card issuer / processor backend. "
+                "This endpoint will not fabricate success (fail-closed)."
+            ),
+        },
+    )
 
 router = APIRouter(prefix="/api/card", tags=["Card Portal"])
 
@@ -34,7 +51,7 @@ async def overview():
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="CardPortal", txPerHour=0, approvalRate=100.0,
+    return _ok(service="CardPortal", txPerHour=0, approvalRate=0.0,
                fraudRate=0.0, avgTxValueUSD=0)
 
 @router.get("/cards")
@@ -43,7 +60,7 @@ async def cards():
 
 @router.get("/cards/{card_id}")
 async def card_detail(card_id: str):
-    return _ok(service="CardPortal", cardId=card_id, state="ACTIVE",
+    return _ok(service="CardPortal", cardId=card_id, state="UNKNOWN",
                type=None, maskedPan=None, expiryDate=None)
 
 @router.get("/cards/{card_id}/transactions")
@@ -56,12 +73,13 @@ async def issuance_queue():
 
 @router.get("/processor/status")
 async def processor_status():
-    return _ok(service="CardPortal", processorState="LIVE", networksConnected=["VISA", "MASTERCARD", "KORECARD"],
+    # No card processor is wired: do not assert LIVE with connected networks.
+    return _ok(service="CardPortal", processorState="UNKNOWN", networksConnected=[],
                tps=0, latencyMs=0)
 
 @router.get("/token-vault/status")
 async def token_vault_status():
-    return _ok(service="CardPortal", tokenVaultState="LIVE", tokensStored=0, tokensExpiring=0)
+    return _ok(service="CardPortal", tokenVaultState="UNKNOWN", tokensStored=0, tokensExpiring=0)
 
 @router.get("/virtual-card/stats")
 async def virtual_card_stats():
@@ -69,28 +87,28 @@ async def virtual_card_stats():
 
 @router.get("/correspondence/status")
 async def correspondence_status():
-    return _ok(service="CardPortal", notificationsSentToday=0, deliveryRate=100.0, channels=["email", "sms", "push"])
+    return _ok(service="CardPortal", notificationsSentToday=0, deliveryRate=0.0, channels=["email", "sms", "push"])
 
 @router.post("/card/issue")
 async def card_issue(body: SovereignPayload):
-    return _ok(issued=True, cardId="CARD-001", maskedPan="****-****-****-0001", service="CardPortal")
+    _backend_required("card.issue")
 
 @router.post("/card/{card_id}/freeze")
 async def card_freeze(card_id: str, body: SovereignPayload):
-    return _ok(frozen=True, cardId=card_id, service="CardPortal")
+    _backend_required(f"card.freeze:{card_id}")
 
 @router.post("/card/{card_id}/unfreeze")
 async def card_unfreeze(card_id: str, body: SovereignPayload):
-    return _ok(unfrozen=True, cardId=card_id, service="CardPortal")
+    _backend_required(f"card.unfreeze:{card_id}")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="CardPortal")
+    _backend_required("lick.authenticate")
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="CardPortal")
+    _backend_required("gfo.execute")
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreCard", "CardProcessor", "KoreOneCardIssuance", "Tokenization", "ComplianceDashboard"], service="CardPortal")
+    _backend_required("cross-integration.sync")
