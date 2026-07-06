@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -13,6 +13,25 @@ class SovereignPayload(BaseModel):
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
+
+def _backend_required(operation: str):
+    """Fail-closed: no live stablecoin / tokenization / mint-burn backend is wired,
+    so the dashboard refuses to fabricate a successful state change. Money-
+    creation (mint/burn), tokenization, LICK auth and GFO operations return 503
+    until a real backend is connected - no simulated success, no fake txHash, no
+    local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "stablecoin_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live stablecoin / tokenization backend "
+                "(mint-burn engine + on-chain anchor). This endpoint will not "
+                "fabricate success (fail-closed)."
+            ),
+        },
+    )
 
 router = APIRouter(prefix="/api/stablecoin", tags=["Stablecoin & Tokenization"])
 
@@ -34,8 +53,10 @@ async def overview():
 
 @router.get("/metrics")
 async def metrics():
+    # No collateral engine is wired: report 0.0 health rather than asserting a
+    # fabricated 100% collateral health with no data.
     return _ok(service="StablecoinDashboard", mintRatePerHour=0, burnRatePerHour=0,
-               avgPegDeviation=0.0, collateralHealth=100.0)
+               avgPegDeviation=0.0, collateralHealth=0.0)
 
 @router.get("/coins")
 async def coins():
@@ -73,24 +94,24 @@ async def defi_stats():
 
 @router.post("/mint")
 async def mint(body: SovereignPayload):
-    return _ok(minted=True, amount=0, txHash="0x0", service="StablecoinDashboard")
+    _backend_required("stablecoin.mint")
 
 @router.post("/burn")
 async def burn(body: SovereignPayload):
-    return _ok(burned=True, amount=0, txHash="0x0", service="StablecoinDashboard")
+    _backend_required("stablecoin.burn")
 
 @router.post("/token/create")
 async def token_create(body: SovereignPayload):
-    return _ok(created=True, tokenId="TOK-001", service="StablecoinDashboard")
+    _backend_required("token.create")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="StablecoinDashboard")
+    _backend_required("lick.authenticate")
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="StablecoinDashboard")
+    _backend_required("gfo.execute")
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreVault", "TreasuryDashboard", "DEXDashboard", "BlockchainMonitor", "SmartContracts"], service="StablecoinDashboard")
+    _backend_required("cross-integration.sync")
