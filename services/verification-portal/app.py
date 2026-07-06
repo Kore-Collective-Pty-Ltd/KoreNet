@@ -3083,85 +3083,75 @@ def payment_transfer():
         import uuid
         from datetime import datetime
 
-        data = request.json
+        data = request.json or {}
         amount = data.get("amount")
         currency = data.get("currency")
         beneficiary = data.get("beneficiary")
-        bank = data.get("bank")
-        account_number = data.get("account_number")
 
         txn_id = f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
-        validation_result = {
-            "security_clearance": "LEVEL_4_APPROVED",
-            "multi_factor_auth": "PASSED",
-            "biometric_verification": "CONFIRMED",
-            "device_trust_score": 98.7,
-            "location_verification": "VERIFIED",
-            "behavioral_analysis": "NORMAL_PATTERN",
-        }
+        # FAIL-CLOSED (MACHINE LAW): run the orchestrator validation path - real
+        # AML/KYC/FICA/sanctions/PEP governance screening (OmegaGovernanceLayer1) plus
+        # LICK / blockchain-anchor / escrow checks. Every check defaults to NOT cleared
+        # until a real backend is wired, so no security-clearance / MFA / biometric /
+        # escrow-lock / sanctions verdict is fabricated. A transfer is reported CLEARED
+        # only when a real screen passes.
+        if not ORCHESTRATOR_ENABLED:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "transaction_id": txn_id,
+                        "status": "BLOCKED_NO_SCREENING",
+                        "reason": "orchestrator/governance screening unavailable; transfer not cleared (fail-closed)",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                ),
+                503,
+            )
 
-        routing_decision = {
-            "primary_route": "SWIFT_NETWORK",
-            "backup_routes": ["SEPA", "RTGS"],
-            "estimated_time": "2-4 hours",
-            "routing_optimization": "COST_OPTIMIZED",
-            "intermediary_banks": ["FIRNZAJJ", "CHASUS33"],
-        }
+        validation = validate_portal_transaction(
+            {
+                "reference": txn_id,
+                "amount": float(amount) if amount is not None else 0.0,
+                "currency": currency or "USD",
+                "status": "PENDING",
+                "koreid": data.get("koreid", ""),
+            }
+        )
+        cleared = bool(validation.get("valid", False))
+        compliance = (validation.get("validations", {}) or {}).get("compliance", {})
 
-        escrow_contract = {
-            "contract_id": f"ESC-{txn_id}",
-            "blockchain_network": "ETHEREUM_MAINNET",
-            "contract_address": f"0x{uuid.uuid4().hex}",
-            "lock_amount": amount,
-            "lock_currency": currency,
-            "status": "LOCKED",
-            "release_trigger": "BANK_CONFIRMATION",
-            "timeout_block": "BLOCK_HEIGHT_+_1000",
-        }
-
-        korenow_status = {
-            "instant_validation": "COMPLETED",
-            "pre_settlement": "INITIATED",
-            "liquidity_check": "SUFFICIENT",
-            "processing_speed": "ULTRA_FAST",
-        }
-
-        passport_verification = {
-            "identity_confirmed": True,
-            "document_verified": True,
-            "sanctions_check": "CLEAR",
-            "pep_screening": "CLEAR",
-            "aml_status": "APPROVED",
-        }
-
-        ai_analysis = {
-            "fraud_probability": 0.002,
-            "anomaly_score": 0.15,
-            "risk_classification": "LOW",
-            "ml_model_version": "NVIDIA_FOUNDRY_V2.1",
-            "confidence_score": 99.8,
-        }
+        if not cleared:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "transaction_id": txn_id,
+                        "status": "BLOCKED_PENDING_SCREENING",
+                        "amount": amount,
+                        "currency": currency,
+                        "beneficiary": beneficiary,
+                        "reason": "transfer not cleared - compliance/governance/verification screening did not pass (fail-closed; no clearance fabricated)",
+                        "governance_status": compliance.get(
+                            "governance_status", "BLOCKED"
+                        ),
+                        "validation": validation,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                ),
+                402,
+            )
 
         return jsonify(
             {
                 "success": True,
                 "transaction_id": txn_id,
-                "status": "PROCESSING",
+                "status": "CLEARED",
                 "amount": amount,
                 "currency": currency,
                 "beneficiary": beneficiary,
-                "validation": validation_result,
-                "routing": routing_decision,
-                "escrow_contract": escrow_contract,
-                "korenow_processing": korenow_status,
-                "passport_verification": passport_verification,
-                "ai_analysis": ai_analysis,
-                "korepulse_monitoring": {
-                    "monitoring_enabled": True,
-                    "alert_threshold": "HIGH",
-                    "real_time_tracking": True,
-                },
+                "validation": validation,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )

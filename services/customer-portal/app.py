@@ -3,6 +3,7 @@
 KoreNet Customer Portal - Enhanced with AI Chat, Payments, and Comprehensive Features
 Displays settlements, payments, proof of reserves, and provides payment creation functionality
 """
+
 import base64
 import hashlib
 import hmac
@@ -38,6 +39,7 @@ try:
 
     ORCHESTRATOR_ENABLED = True
 except ImportError:
+    ORCHESTRATOR_ENABLED = False
     print("Warning: Orchestrator module not available - AI chat will be limited")
 
 import logging
@@ -59,7 +61,10 @@ for _p in (_here, _shared):
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
-from settlement_reconciliation import enrich_settlement, normalize_reconciliation  # noqa: E402
+from settlement_reconciliation import (
+    enrich_settlement,
+    normalize_reconciliation,
+)  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
@@ -207,7 +212,12 @@ def _load_local_visibility_settlements():
     paths = [
         VISIBILITY_SETTLEMENTS_PATH,
         os.path.join(
-            os.path.dirname(__file__), "..", "..", "config", "portal", "visibility_settlements.json"
+            os.path.dirname(__file__),
+            "..",
+            "..",
+            "config",
+            "portal",
+            "visibility_settlements.json",
         ),
     ]
     for path in paths:
@@ -254,15 +264,21 @@ def fetch_live_settlements():
     return {"settlements": settlements}
 
 
-
 def _por_local_paths():
     base_dir = os.path.dirname(__file__)
     repo_root = os.path.abspath(os.path.join(base_dir, "..", ".."))
     paths = [
         os.getenv("POR_LOCAL_PATH", "").strip(),
         os.path.join(base_dir, "comprehensive_vault_proof_of_reserves.json"),
-        os.path.join(repo_root, "config", "portal", "comprehensive_vault_proof_of_reserves.json"),
-        os.path.join(repo_root, "frontend", "public", "comprehensive_vault_proof_of_reserves.json"),
+        os.path.join(
+            repo_root, "config", "portal", "comprehensive_vault_proof_of_reserves.json"
+        ),
+        os.path.join(
+            repo_root,
+            "frontend",
+            "public",
+            "comprehensive_vault_proof_of_reserves.json",
+        ),
     ]
     return [item for item in paths if item]
 
@@ -292,7 +308,9 @@ def fetch_proof_of_reserves():
             response.raise_for_status()
             data = response.json()
             if isinstance(data, dict):
-                payload = data.get("proofOfReserves") if "proofOfReserves" in data else data
+                payload = (
+                    data.get("proofOfReserves") if "proofOfReserves" in data else data
+                )
                 if isinstance(payload, dict):
                     payload.setdefault("success", True)
                     payload["source"] = url
@@ -1436,8 +1454,12 @@ def proof_of_reserves():
         PROOF_OF_RESERVES_TEMPLATE,
         por=por_data,
         por_json=json.dumps(por_data, indent=2, default=str),
-        grand_total_display=_por_display_amount(por_data.get("grand_total_usd_equivalent")),
-        crypto_total_display=_por_display_amount(crypto_summary.get("total_crypto_usd_equivalent")),
+        grand_total_display=_por_display_amount(
+            por_data.get("grand_total_usd_equivalent")
+        ),
+        crypto_total_display=_por_display_amount(
+            crypto_summary.get("total_crypto_usd_equivalent")
+        ),
     )
 
 
@@ -1498,11 +1520,51 @@ def create_bank_payment():
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
         documentation = generate_payment_documentation(payment_data, "comprehensive")
+        # FAIL-CLOSED (MACHINE LAW): screen via the orchestrator (real AML/KYC/FICA/
+        # sanctions/PEP governance + LICK/anchor/escrow checks) before reporting the
+        # payment initiated. Every check defaults to NOT cleared until a real backend
+        # is wired, so 'initiated' is never fabricated without a screen.
+        if not ORCHESTRATOR_ENABLED:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "reference": reference,
+                        "status": "blocked_no_screening",
+                        "reason": "orchestrator/governance screening unavailable; payment not initiated (fail-closed)",
+                        "documentation": documentation,
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    }
+                ),
+                503,
+            )
+        validation = validate_portal_transaction(payment_data)
+        cleared = bool(validation.get("valid", False))
+        compliance = (validation.get("validations", {}) or {}).get("compliance", {})
+        if not cleared:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "reference": reference,
+                        "status": "blocked_pending_screening",
+                        "reason": "payment not cleared - compliance/governance screening did not pass (fail-closed; not initiated)",
+                        "governance_status": compliance.get(
+                            "governance_status", "BLOCKED"
+                        ),
+                        "validation": validation,
+                        "documentation": documentation,
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    }
+                ),
+                402,
+            )
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "status": "initiated",
+                "validation": validation,
                 "documentation": documentation,
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
