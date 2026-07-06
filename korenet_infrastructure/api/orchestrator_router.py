@@ -46,12 +46,16 @@ async def global_release_preflight(
 
 
 @orchestrator_router.post("/orchestrator/global/release")
-async def global_release(request: Dict[str, Any] = Body(default_factory=dict)) -> Dict[str, Any]:
+async def global_release(
+    request: Dict[str, Any] = Body(default_factory=dict),
+) -> Dict[str, Any]:
     return _phase_response("GLOBAL_RELEASE", request, endpoint="release")
 
 
 @orchestrator_router.post("/orchestrator/global/resync")
-async def global_resync(request: Dict[str, Any] = Body(default_factory=dict)) -> Dict[str, Any]:
+async def global_resync(
+    request: Dict[str, Any] = Body(default_factory=dict),
+) -> Dict[str, Any]:
     return _phase_response("FULL_RESYNC", request, endpoint="resync")
 
 
@@ -88,7 +92,9 @@ _GFO777_FINALITY_BY_OPERATION = {
 
 
 @orchestrator_router.post("/orchestrator/gfo777/force")
-async def gfo777_force(request: Dict[str, Any] = Body(default_factory=dict)) -> Dict[str, Any]:
+async def gfo777_force(
+    request: Dict[str, Any] = Body(default_factory=dict),
+) -> Dict[str, Any]:
     operation = str(request.get("operation", "UNKNOWN"))
     return {
         "success": True,
@@ -123,21 +129,28 @@ async def settlement_execute(
         return {"success": False, "error": "Amount must be greater than zero"}
     settlement_id = f"STTL-{uuid.uuid4().hex[:12].upper()}"
     posted_at = _now_iso()
+    # Fail-closed: this orchestrator-contract endpoint has NO real settlement or
+    # GL-posting engine wired - it only mints an id in-process. It records and
+    # acknowledges the settlement request but must NOT fabricate SETTLED /
+    # glPosted=True finality. Real settlement finality is asserted only by the
+    # settlement service (S.A.T.O.S.H.I) once it actually posts to the GL.
     return {
         "success": True,
         "data": {
             "settlementId": settlement_id,
             "koreId": kore_id,
             "uetr": request.get("uetr") or request.get("Uetr"),
-            "status": "SETTLED",
-            "glPosted": True,
+            "status": "RECORDED",
+            "glPosted": False,
             "amount": amount_f,
             "currency": currency,
             "rail": request.get("rail") or request.get("Rail") or "SWIFT",
-            "glAccount": str(request.get("glAccount") or request.get("GlAccount") or "1100"),
-            "glPostedAt": posted_at,
+            "glAccount": str(
+                request.get("glAccount") or request.get("GlAccount") or "1100"
+            ),
+            "glPostedAt": None,
             "glReference": settlement_id,
-            "message": "Settlement executed and GL posted",
+            "message": "Settlement request recorded and acknowledged; not settled - no settlement/GL engine wired",
         },
         "service": "Settlement",
         "timestamp": posted_at,
@@ -155,7 +168,8 @@ async def metrobank_corridor_handoff(
         "bankKey": request.get("bankKey", "METROBANK"),
         "currency": request.get("currency"),
         "corridorVaultConfig": request.get(
-            "corridorVaultConfig", "config/vaults/metrobank-multi-currency-corridors.yaml"
+            "corridorVaultConfig",
+            "config/vaults/metrobank-multi-currency-corridors.yaml",
         ),
         "transactionId": request.get("transactionId"),
         "koreId": request.get("koreId"),
