@@ -290,7 +290,7 @@ class WellsFargoService:
             "settlement": settlement,
             "reference": reference,
             "narrative": narrative,
-            "status": "PENDING-EXECUTION",
+            "status": "PENDING",  # fail-closed: recorded only, no real bank rail wired - not a confirmed settlement
             "compliance": "SCREENED_CLEAR",
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
