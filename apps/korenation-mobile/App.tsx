@@ -6,6 +6,7 @@ import { BrandHeader } from './src/components/BrandHeader';
 import { TabBar, type TabKey } from './src/components/TabBar';
 import { CommandScreen } from './src/screens/CommandScreen';
 import { DesksScreen } from './src/screens/DesksScreen';
+import { DevinScreen } from './src/screens/DevinScreen';
 import { MeshScreen } from './src/screens/MeshScreen';
 import { OrchestrateScreen } from './src/screens/OrchestrateScreen';
 import { SwarmScreen } from './src/screens/SwarmScreen';
@@ -44,6 +45,7 @@ export default function App(): JSX.Element {
         {tab === 'swarm' && <SwarmScreen />}
         {tab === 'desks' && <DesksScreen />}
         {tab === 'orchestrate' && <OrchestrateScreen />}
+        {tab === 'devin' && <DevinScreen />}
         {tab === 'mesh' && <MeshScreen />}
       </View>
       <TabBar active={tab} onChange={setTab} />

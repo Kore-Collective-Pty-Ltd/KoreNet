@@ -2,13 +2,14 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { theme } from '../theme';
 
-export type TabKey = 'command' | 'swarm' | 'desks' | 'orchestrate' | 'mesh';
+export type TabKey = 'command' | 'swarm' | 'desks' | 'orchestrate' | 'devin' | 'mesh';
 
 const TABS: Array<{ key: TabKey; label: string; glyph: string }> = [
   { key: 'command', label: 'Command', glyph: '⬢' },
   { key: 'swarm', label: 'Swarm', glyph: '⬡' },
   { key: 'desks', label: 'Desks', glyph: '▤' },
   { key: 'orchestrate', label: 'Orchestrate', glyph: '◈' },
+  { key: 'devin', label: 'Devin', glyph: '⌬' },
   { key: 'mesh', label: 'Mesh', glyph: '⧉' },
 ];
 

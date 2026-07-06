@@ -20,8 +20,6 @@ const DEFAULT_BASE = 'https://benjii-prime.korenet.cloud';
 
 /** Sovereign SharePoint docs site the generators + migration tooling publish to. */
 const DEFAULT_DOCS_URL = 'https://4one7.sharepoint.com/sites/Docs';
-/** KoreNet docs-sync service fronting the SharePoint docs site (mirrors the desktop app). */
-const DEFAULT_DOCS_SYNC_URL = 'https://api.korenet.cloud/api/v1/docs/sync';
 
 function baseUrl(): string {
   const fromExtra = (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl;
@@ -35,7 +33,9 @@ function docsUrl(): string {
 
 function docsSyncUrl(): string {
   const x = (Constants.expoConfig?.extra as { docsSyncUrl?: string } | undefined)?.docsSyncUrl;
-  return x || DEFAULT_DOCS_SYNC_URL;
+  // The benjii-prime FastAPI implements POST /api/v1/docs/sync (real Graph-backed
+  // SharePoint publish, fail-closed). Default to the same base as every other call.
+  return x || `${baseUrl()}/api/v1/docs/sync`;
 }
 
 const TIMEOUT_MS = 12000;
@@ -95,6 +95,37 @@ export const api = {
       objective,
       steps: [{ action: objective, domain: 'observability', kind: 'read', params: {} }],
     });
+    const res = await fetchJson<OrchestratePlan>('/api/v1/prime/orchestrate', { method: 'POST', body });
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, plan: res.data };
+  },
+
+  /**
+   * Full Devin autonomous-engineering capability, embedded in the APK.
+   *
+   * The phone cannot run the desktop app's local hands (files/terminal/git), so a
+   * Devin engineering objective is dispatched to Benjii Prime's control plane as
+   * the canonical Devin lifecycle (plan → implement → test → review → build →
+   * commit → deploy). Benjii Prime drives the session through the deployed
+   * devin-mcp integration; plan/implement/test/review run autonomously in SHADOW,
+   * while build/commit/deploy come back as GATED proposals (confirmation phrase +
+   * PNR preflight). The app NEVER sends a confirmation phrase and never executes a
+   * runbook — identical fail-closed posture to the desktop `devin_task` tool.
+   */
+  async devinTask(
+    objective: string,
+  ): Promise<{ ok: true; plan: OrchestratePlan } | { ok: false; error: string }> {
+    const dv = { devin: true };
+    const steps = [
+      { action: `Plan: decompose "${objective}" into an implementation plan`, domain: 'engineering', kind: 'shadow', params: { phase: 'plan', ...dv } },
+      { action: `Implement: write the code for "${objective}"`, domain: 'engineering', kind: 'shadow', params: { phase: 'implement', ...dv } },
+      { action: 'Test: run the unit and integration test suite', domain: 'engineering', kind: 'shadow', params: { phase: 'test', ...dv } },
+      { action: 'Review: self-review the diff against KoreNet doctrine', domain: 'engineering', kind: 'shadow', params: { phase: 'review', ...dv } },
+      { action: 'Build: build the image/artifact (ACR)', domain: 'engineering', kind: 'commit', params: { phase: 'build', ...dv } },
+      { action: 'Commit: propose the commit and open a pull request', domain: 'engineering', kind: 'commit', params: { phase: 'commit', ...dv } },
+      { action: 'Deploy: roll out to the cluster via a gated runbook', domain: 'engineering', kind: 'commit', params: { phase: 'deploy', ...dv } },
+    ];
+    const body = JSON.stringify({ objective: `Devin autonomous engineering — ${objective}`, steps });
     const res = await fetchJson<OrchestratePlan>('/api/v1/prime/orchestrate', { method: 'POST', body });
     if (!res.ok) return { ok: false, error: res.error };
     return { ok: true, plan: res.data };
