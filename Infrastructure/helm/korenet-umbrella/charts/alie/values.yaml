@@ -6,7 +6,7 @@ image:
   # pg-persist image that queried a non-existent alie.strategies table (500 on
   # /api/ALIE/health). This in-memory build has no DB dependency.
   repository: korenetsacr.azurecr.io/korenet/alie
-  tag: inmem-1783305791
+  tag: 7.7.8
   pullPolicy: Always
 service:
   type: ClusterIP
