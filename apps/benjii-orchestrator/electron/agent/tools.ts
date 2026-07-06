@@ -8,6 +8,7 @@ import { ALL_COMMANDABLE_AGENTS, findAgent, DESKS, findDesk } from './subagents.
 import { lickSign, lickKeyAvailable } from './lick.js';
 import { crmList, crmGet, crmOpen, crmUpdate, CrmKind } from './crm.js';
 import { memoryRead, memoryWrite, memorySearch, listPresence, memoryStatus } from './memory.js';
+import { azureWhoami, azureArmGet, azureListResourceGroups, keyVaultListSecrets, keyVaultGetSecret } from './azure.js';
 
 export interface ToolContext {
   mcp: McpManager;
@@ -377,6 +378,100 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
         ok: true,
         output: `This window: ${st.machine} [${st.environment}].\nActive Benjii windows (${r.windows.length}):\n${rows.join('\n') || '(none reported)'}`,
       };
+    },
+  },
+  agent_status: {
+    schema: {
+      name: 'agent_status',
+      description:
+        'Get KoreNet fleet agent status \u2014 per-agent heartbeats + fleet topology from the korenet mesh. Use to answer "which agents are up", "get agent status", or check a specific agent. Read-only; fail-closed if the korenet mesh server is not connected.',
+      parameters: { type: 'object', properties: { agent: { type: 'string', description: 'Optional agent id to focus on.' } } },
+    },
+    handler: async (args, ctx) => {
+      const tools = ctx.mcp.allTools();
+      const hb = tools.find((t) => /heartbeat/i.test(t.name));
+      const topo = tools.find((t) => /fleettopology|topology/i.test(t.name));
+      if (!hb && !topo) {
+        return { ok: false, output: 'Fleet status unavailable (fail-closed): the korenet mesh server is not connected, so no agent-heartbeat / fleet-topology tool is available. Sign in and ensure the korenet MCP server is up.' };
+      }
+      const out: string[] = [];
+      const call = async (ref: typeof hb) => {
+        if (!ref) return;
+        try {
+          const raw = (await ctx.mcp.callTool(ref.serverId, ref.name, { correlationId: ctx.correlationId, ...(args.agent ? { agent: args.agent } : {}) })) as { content?: Array<{ type: string; text?: string }> };
+          out.push(`=== ${ref.name} ===\n${(raw?.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('\n')}`);
+        } catch (err) {
+          out.push(`=== ${ref.name} (error) ===\n${err instanceof Error ? err.message : String(err)}`);
+        }
+      };
+      await call(hb);
+      await call(topo);
+      return { ok: true, output: out.join('\n\n') };
+    },
+  },
+  azure_status: {
+    schema: {
+      name: 'azure_status',
+      description:
+        'Report the signed-in Azure identity, tenants, and subscriptions (via az login / Managed Identity). Read-only; fail-closed if not signed in to Azure.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async () => {
+      const r = await azureWhoami();
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Azure not available (fail-closed): ${r.error}` };
+    },
+  },
+  azure_query: {
+    schema: {
+      name: 'azure_query',
+      description:
+        'Run a READ-ONLY Azure Resource Manager GET, e.g. "/subscriptions?api-version=2022-12-01" or a full resource id with api-version. Authenticated via DefaultAzureCredential. Fail-closed; never mutates.',
+      parameters: { type: 'object', properties: { path: { type: 'string', description: 'ARM path (must include ?api-version=...).' } }, required: ['path'] },
+    },
+    handler: async (args) => {
+      const r = await azureArmGet(String(args.path ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2).slice(0, 12_000) : `Azure query failed (fail-closed): ${r.error}` };
+    },
+  },
+  azure_resource_groups: {
+    schema: {
+      name: 'azure_resource_groups',
+      description: 'List Azure resource groups in a subscription. Read-only; fail-closed.',
+      parameters: { type: 'object', properties: { subscriptionId: { type: 'string' } }, required: ['subscriptionId'] },
+    },
+    handler: async (args) => {
+      const r = await azureListResourceGroups(String(args.subscriptionId ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Azure RG list failed (fail-closed): ${r.error}` };
+    },
+  },
+  keyvault_list_secrets: {
+    schema: {
+      name: 'keyvault_list_secrets',
+      description:
+        'List the secret NAMES (metadata only, NO values) in an Azure Key Vault. Read-only; fail-closed. Provide the vault name or full https URL.',
+      parameters: { type: 'object', properties: { vault: { type: 'string' } }, required: ['vault'] },
+    },
+    handler: async (args) => {
+      const r = await keyVaultListSecrets(String(args.vault ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Key Vault list failed (fail-closed): ${r.error}` };
+    },
+  },
+  keyvault_get_secret: {
+    schema: {
+      name: 'keyvault_get_secret',
+      description:
+        'Get an Azure Key Vault secret VALUE. This is sensitive and STATE-adjacent \u2014 it requires operator confirmation. Fail-closed.',
+      parameters: { type: 'object', properties: { vault: { type: 'string' }, name: { type: 'string' } }, required: ['vault', 'name'] },
+    },
+    handler: async (args, ctx) => {
+      const approved = await ctx.confirm({
+        kind: 'gated-tool',
+        title: 'Read Key Vault secret',
+        detail: `Reveal the value of secret '${String(args.name)}' from Key Vault '${String(args.vault)}'?`,
+      });
+      if (!approved) return { ok: false, output: 'Operator declined the Key Vault secret read.' };
+      const r = await keyVaultGetSecret(String(args.vault ?? ''), String(args.name ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Key Vault get failed (fail-closed): ${r.error}` };
     },
   },
   read_file: {

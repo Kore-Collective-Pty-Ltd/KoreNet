@@ -203,6 +203,36 @@ export function credentialStatus(): CredentialStatus {
   return lastStatus;
 }
 
+/**
+ * Inject credentials provisioned outside the M365 broker (e.g. pulled from the
+ * KoreConfigSA config store). Merges into the in-memory store and feeds the LICK
+ * key into the signer. Held in main-process memory only.
+ */
+export function setProvisionedCredentials(input: {
+  fleetJwt?: string;
+  lickKey?: string;
+  mtls?: MtlsMaterial;
+  expiresAt?: string;
+  source?: string;
+}): void {
+  if (input.fleetJwt) store.fleetJwt = input.fleetJwt;
+  if (input.lickKey) {
+    store.lickKey = input.lickKey;
+    setLickKey(input.lickKey, input.source ?? 'koreconfigsa');
+  }
+  if (input.mtls) store.mtls = input.mtls;
+  if (input.expiresAt) store.expiresAt = input.expiresAt;
+  lastStatus = {
+    provisioned: Boolean(store.fleetJwt || store.lickKey || store.mtls),
+    disabled: false,
+    jwt: Boolean(store.fleetJwt),
+    lick: Boolean(store.lickKey),
+    mtls: Boolean(store.mtls),
+    expiresAt: store.expiresAt,
+    source: input.source ?? 'koreconfigsa',
+  };
+}
+
 /** The signed-in user's fleet JWT (main-process only). */
 export function getFleetJwt(): string | undefined {
   return store.fleetJwt;

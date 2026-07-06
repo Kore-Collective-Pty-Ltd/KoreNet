@@ -5,6 +5,7 @@ import http from 'node:http';
 import { URL } from 'node:url';
 import { app } from 'electron';
 import { DefaultAzureCredential } from '@azure/identity';
+import { setProvisionedCredentials } from '../auth/credentials.js';
 
 /**
  * Operator configuration + sovereign secret provisioning for GitHub, Azure
@@ -198,6 +199,22 @@ export async function pullFromKoreConfigSA(): Promise<{ ok: boolean; pulled: str
     if (dvToken) { secrets.devopsToken = dvToken; pulled.push('devopsToken'); }
     const azSecret = s(j.azureClientSecret) ?? s(az.clientSecret);
     if (azSecret) { secrets.azureClientSecret = azSecret; pulled.push('azureClientSecret'); }
+
+    // Sovereign credentials (LICK key / fleet JWT / mTLS) may also live in the
+    // KoreConfigSA blob — provision them so signing + fleet calls work without
+    // the M365 broker. Held in main-process memory only.
+    const mtlsRaw = (j.mtls ?? {}) as Record<string, unknown>;
+    const lickKey = s(j.lickKey) ?? s(j.lick);
+    const fleetJwt = s(j.jwt) ?? s(j.fleetJwt);
+    const certPem = s(mtlsRaw.certPem) ?? s(mtlsRaw.cert);
+    const keyPem = s(mtlsRaw.keyPem) ?? s(mtlsRaw.key);
+    const mtls = certPem && keyPem ? { certPem, keyPem, caPem: s(mtlsRaw.caPem) ?? s(mtlsRaw.ca) } : undefined;
+    if (lickKey || fleetJwt || mtls) {
+      setProvisionedCredentials({ fleetJwt, lickKey, mtls, expiresAt: s(j.expiresAt), source: 'koreconfigsa' });
+      if (lickKey) pulled.push('lickKey');
+      if (fleetJwt) pulled.push('fleetJwt');
+      if (mtls) pulled.push('mtls');
+    }
 
     // Non-secret overrides (only fill blanks; operator-set values win).
     if (s(gh.org)) persisted.github.org ??= s(gh.org);
