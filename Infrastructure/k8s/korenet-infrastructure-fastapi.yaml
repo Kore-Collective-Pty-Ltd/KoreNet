@@ -80,6 +80,15 @@ spec:
           value: "2"
         - name: KORE_ENVIRONMENT
           value: "production"
+        # Money-movement settlement gates (fail-closed): PNR arming preflight +
+        # real KoreChain anchor endpoint. The force-credit / mt910 / escrow-release /
+        # escrow-settlement endpoints refuse (423/502/503) unless PNR is Armed
+        # (kill-switch off) AND korechain-api confirms the anchor. Persisted here so
+        # a reconcile keeps them wired; no gate is lifted by their presence.
+        - name: PNR_PREFLIGHT_URL
+          value: "http://koreops-pnr.korenet.svc"
+        - name: KORECHAIN_ANCHOR_URL
+          value: "http://korechain-api.default.svc.cluster.local:8080/api/v1/anchor"
         - name: KORENET_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
