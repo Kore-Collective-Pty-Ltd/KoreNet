@@ -4,12 +4,13 @@ Admin Endpoints — v7.7.7
 Covers:
   - api/admin             AdminController  (platform administration)
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -27,6 +28,20 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
+
+
+def _backend_required(operation: str) -> Dict[str, Any]:
+    # FAIL-CLOSED (MACHINE LAW): no admin backend/store is wired; refuse to
+    # fabricate a successful admin state-change. literal 503 (defensive).
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "admin_backend_not_wired",
+            "operation": operation,
+            "message": "This admin operation cannot be performed: no backend is connected.",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -58,36 +73,32 @@ async def admin_users():
 
 @admin_router.post("/users/create")
 async def admin_user_create(body: SovereignPayload):
-    return _ok(
-        userId=f"USR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        created=True,
-        service="Admin",
-    )
+    return _backend_required("users/create")
 
 
 @admin_router.get("/users/{user_id}")
 async def admin_user_get(user_id: str):
-    return _ok(userId=user_id, state="ACTIVE", service="Admin")
+    return _ok(userId=user_id, state="UNKNOWN", service="Admin")
 
 
 @admin_router.put("/users/{user_id}")
 async def admin_user_update(user_id: str, body: SovereignPayload):
-    return _ok(userId=user_id, updated=True, service="Admin")
+    return _backend_required("users/update")
 
 
 @admin_router.delete("/users/{user_id}")
 async def admin_user_delete(user_id: str):
-    return _ok(userId=user_id, deleted=True, service="Admin")
+    return _backend_required("users/delete")
 
 
 @admin_router.post("/users/{user_id}/activate")
 async def admin_user_activate(user_id: str, body: SovereignPayload):
-    return _ok(userId=user_id, activated=True, service="Admin")
+    return _backend_required("users/activate")
 
 
 @admin_router.post("/users/{user_id}/deactivate")
 async def admin_user_deactivate(user_id: str, body: SovereignPayload):
-    return _ok(userId=user_id, deactivated=True, service="Admin")
+    return _backend_required("users/deactivate")
 
 
 # Roles
@@ -98,12 +109,12 @@ async def admin_roles():
 
 @admin_router.post("/roles/assign")
 async def admin_role_assign(body: SovereignPayload):
-    return _ok(roleAssigned=True, service="Admin")
+    return _backend_required("roles/assign")
 
 
 @admin_router.post("/roles/revoke")
 async def admin_role_revoke(body: SovereignPayload):
-    return _ok(roleRevoked=True, service="Admin")
+    return _backend_required("roles/revoke")
 
 
 # Banks
@@ -114,16 +125,12 @@ async def admin_banks():
 
 @admin_router.post("/banks/onboard")
 async def admin_bank_onboard(body: SovereignPayload):
-    return _ok(
-        bankId=f"BNK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        onboarded=True,
-        service="Admin",
-    )
+    return _backend_required("banks/onboard")
 
 
 @admin_router.put("/banks/{bank_code}")
 async def admin_bank_update(bank_code: str, body: SovereignPayload):
-    return _ok(bankCode=bank_code.upper(), updated=True, service="Admin")
+    return _backend_required("banks/update")
 
 
 # Audit
@@ -145,55 +152,47 @@ async def admin_system_config():
 
 @admin_router.put("/system/config")
 async def admin_system_config_update(body: SovereignPayload):
-    return _ok(updated=True, service="Admin")
+    return _backend_required("system/config")
 
 
 @admin_router.post("/system/maintenance/enable")
 async def admin_maintenance_enable(body: SovereignPayload):
-    return _ok(maintenanceMode=True, service="Admin")
+    return _backend_required("system/maintenance/enable")
 
 
 @admin_router.post("/system/maintenance/disable")
 async def admin_maintenance_disable(body: SovereignPayload):
-    return _ok(maintenanceMode=False, service="Admin")
+    return _backend_required("system/maintenance/disable")
 
 
 @admin_router.post("/notifications/broadcast")
 async def admin_notifications_broadcast(body: SovereignPayload):
-    return _ok(
-        broadcastId=f"BCT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        sent=True,
-        service="Admin",
-    )
+    return _backend_required("notifications/broadcast")
 
 
 @admin_router.post("/lick/authenticate")
 async def admin_lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="Admin")
+    return _backend_required("lick/authenticate")
 
 
 @admin_router.post("/uv/visibility")
 async def admin_uv_visibility(body: SovereignPayload):
-    return _ok(visible=True, uvVerified=True, service="Admin")
+    return _backend_required("uv/visibility")
 
 
 @admin_router.post("/gfo/execute")
 async def admin_gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="Admin")
+    return _backend_required("gfo/execute")
 
 
 @admin_router.post("/cross-integration/sync")
 async def admin_cross_integration_sync(body: SovereignPayload):
-    return _ok(
-        synced=True,
-        targets=["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault"],
-        service="Admin",
-    )
+    return _backend_required("cross-integration/sync")
 
 
 @admin_router.post("/orchestrator/execute")
 async def admin_orchestrator_execute(body: SovereignPayload):
-    return _ok(executed=True, workflow="complete", escrowContract=True, koreRouter=True, service="Admin")
+    return _backend_required("orchestrator/execute")
 
 
 # ---------------------------------------------------------------------------
