@@ -1497,8 +1497,12 @@ class TestSARailConnector:
         assert slip.uetr == "test-uetr-slip"
         assert slip.slip_type == "RTGS_CONFIRMATION"
         assert slip.content_hash  # non-empty
-        assert slip.raw_data["settlement"]["status"] == "COMPLETED"
-        assert slip.raw_data["pacs002_status"]["TxSts"] == "ACSC"
+        # Fail-closed: this connector's best real state is DISPATCHED /
+        # ACCEPTED_SETTLEMENT_IN_PROCESS - it never reaches SETTLED, so the slip
+        # must reflect the real in-process state, not a fabricated COMPLETED /
+        # ACSC (AcceptedSettlementCompleted) finality.
+        assert slip.raw_data["settlement"]["status"] == "ACCEPTED_SETTLEMENT_IN_PROCESS"
+        assert slip.raw_data["pacs002_status"]["TxSts"] == "ACSP"
 
     def test_capture_slip_not_found(self):
         connector = self._make_connected_connector()
