@@ -1,8 +1,12 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  # Real ALIE (Autonomous Liquidity Intelligence Engine) image — in-memory build.
+  # Previously (wrongly) pointed at korenet-api, and the live pod ran the broken
+  # pg-persist image that queried a non-existent alie.strategies table (500 on
+  # /api/ALIE/health). This in-memory build has no DB dependency.
+  repository: korenetsacr.azurecr.io/korenet/alie
+  tag: inmem-1783305791
   pullPolicy: Always
 service:
   type: ClusterIP
