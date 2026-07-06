@@ -558,7 +558,10 @@ async def onboard_verify(application_id: str, request: Request) -> Dict[str, Any
     return {
         "success": True,
         "applicationId": application_id,
-        "verified": True,
+        # Fail-closed: the application existing only proves it was submitted, not
+        # that identity/KYC/compliance verification actually ran. Do not claim
+        # verified=True without a real verification backend.
+        "verified": False,
         "status": app.status,
         "checks": [{"name": "institutional_submit", "passed": True}],
         **_override_from_request(request),
@@ -736,9 +739,12 @@ async def enhanced_uv_compliance(
 ) -> Dict[str, Any]:
     return {
         "applicationId": application_id,
-        "compliant": True,
-        "overallResult": "pass",
-        "aggregateRiskScore": 0,
+        # Fail-closed: no real UV/compliance/risk engine is wired here, so we must
+        # not fabricate a passed compliance verdict / zero risk. Report unverified
+        # until a real compliance backend runs.
+        "compliant": False,
+        "overallResult": "unverified",
+        "aggregateRiskScore": None,
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
