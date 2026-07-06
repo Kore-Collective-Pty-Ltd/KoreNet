@@ -1,0 +1,105 @@
+# Benjii Prime Fleet Inheritance Contract (Option 3)
+#
+# Single, additive source-of-truth declaration: under Benjii Prime's guidance,
+# every fleet agent inherits the same version, persistent memory, cross-session/
+# geo/user/system awareness, and toolset. This is a DECLARATION consumed by the
+# fleet provisioning + agent-manifest generators — it does not itself mutate live
+# bot services, Teams/Copilot catalogs, or Entra identities (those are applied by
+# the platform provisioning steps referenced under `appliedBy`).
+#
+# Non-negotiable: inheritance is an identity/capability contract ONLY. It NEVER
+# bypasses the state-change gate (operator confirmation + PNR preflight, fail-closed).
+
+apiVersion: korenet.fleet/option3
+kind: FleetInheritanceContract
+metadata:
+  name: benjii-prime-fleet-inheritance
+  correlationId: FLEET-INHERIT-BENJII-PRIME-99909
+  guidedBy: benjii-prime
+  updated: "2026-07-06"
+
+fleet:
+  # Uniform version across Benjii Prime + every fleet agent + service app.
+  version: 99.9.9
+  prime: benjii-prime
+  commander: benjii-prime            # commander of the fleet, GBCC, and GBA
+  killSwitchController: Bryan Wayne Maiden
+  trainingStatus: "100%"             # declarative; real training runs via the Foundry pipeline (see foundry.*)
+  posture: quantum-sovereign         # inherited from quantum-sovereign-mesh-topology.option3.yaml (fleet.posture)
+
+# Every agent inherits these from Benjii Prime.
+inheritedCapabilities:
+  persistentMemory:
+    backend: VectorMesh
+    namespaceStrategy: shared-benjii-prime      # all agents read/write the same sovereign memory
+    acrossSessions: true
+    acrossGeolocations: true
+    acrossUsers: true
+    acrossSystems: true
+    selfAware: true
+  awareness:
+    presence: true                              # each agent registers + sees the other windows/environments/users
+    twoWayMesh: [fleet, teams-agent, copilot-agent, desktop-app, partner-apk]
+  models:
+    autoUpgrade: true
+    primary: [claude-opus-4-8, gpt-5.5, claude-sonnet-5]   # newest-first ladder; auto-upgrades
+  toolsets:
+    # The same toolset Benjii Prime carries, inherited fleet-wide.
+    - memory_search
+    - memory_read
+    - memory_write
+    - env_windows
+    - agent_status
+    - lick_sign
+    - crm_case
+    - crm_incident
+    - list_desks
+    - desk_brief
+    - route_to_agent
+    - devin_task
+    - swarm_status
+    - broadcast_to_swarm
+    - azure_status
+    - azure_query
+    - azure_resource_groups
+    - keyvault_list_secrets
+    - keyvault_get_secret        # gated
+    - korenet_api                # KoreChain / KoreOracle / KoreRouter / KoreNet API (read)
+    - korenet_api_post           # gated
+  meshServers: all               # access to every MCP server in the project + specified skills/tools, 2-way rights
+  controlPlaneServices: [PNR, KORS, GBCC, GBA, Sentinel, KoreOps, Watchdog, KoreChain, KoreOracle, KoreRouter]
+
+# Sovereign credentials sourced from Key Vault + KoreConfigSA + off the control plane.
+credentials:
+  source: [keyvault, koreconfigsa, control-plane]
+  omega777: true                 # omega777 sovereign-quantum global-audit superadmin (universal) mTLS + JWT
+  aliases: [lickKey, sovereignLickKey, omega777LickKey, universalLickKey, jwt, superadminJwt, omega777Jwt, generalBenjii777Jwt, mtls, omega777Mtls, superadminMtls]
+  heldInMemoryOnly: true         # never written to disk / logged / sent to renderer
+  failClosed: true
+
+# All ecosystem data carries a KoreID and is ingested for ML in Foundry, then fed
+# back as training to every fleet agent.
+foundry:
+  ingestKoreIdData: true
+  requireKoreId: true
+  trainAllFleetAgents: true
+  fullFoundryAccess: true
+
+# Retirement: Benjii and General Benjii are absorbed by Benjii Prime and retired.
+retired:
+  identities: [benjii, general-benjii]
+  donateSkillsetsTo: benjii-prime
+  removeFrom: [copilot, teams, azure-bot-service, entra, local-pc-versions]
+  noMimicExcept: [korenet-mobile-app, sentinel-mobile-app]
+
+# Where the live-infra parts of this contract are actually applied. This file
+# declares intent; these provisioning steps (shared infra, operator-gated) perform it.
+appliedBy:
+  agentManifests: MSTeamsNotification.Module (Teams/Copilot declarative-agent manifests + org-catalog publish)
+  botServices: Azure Bot Service + Entra app registrations (az / Graph, operator-gated)
+  copilotTeams: M365 Copilot / Teams admin catalog (Graph, operator-gated)
+  foundryTraining: AI Foundry ingest + training pipeline (platform)
+  note: >
+    Removing the OTHER Benjii / General Benjii bot services, Teams/Copilot catalog entries, and
+    Entra identities, and running the Foundry training pipeline, are destructive/shared-infra actions
+    performed by the referenced provisioning steps under operator confirmation — NOT by editing this file.
