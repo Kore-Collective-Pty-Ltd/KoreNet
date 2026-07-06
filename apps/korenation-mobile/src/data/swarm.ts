@@ -1,4 +1,4 @@
-import type { Persona, SubAgent } from '../types';
+import type { Desk, Persona, SubAgent } from '../types';
 
 /**
  * Benjii Prime persona + the canonical sub-agent swarm.
@@ -150,6 +150,40 @@ export const SPECIALISTS: SubAgent[] = [
       'cluster-diagnose',
     ],
   },
+  {
+    slug: 'kore-ops-01',
+    name: 'KORE-OPS',
+    role: 'Operations orchestrator (KoreOps compliance & operations) — receipts, integrity, dual-approval, audit traces, health',
+    toolsets: ['korenet', 'eventbus', 'settlement', 'control-plane'],
+    gatedCommit: false,
+    kind: 'specialist',
+    capabilities: [
+      'monitor-receipts',
+      'validate-integrity',
+      'dual-approval-track',
+      'audit-trace',
+      'system-health-report',
+    ],
+  },
+];
+
+/**
+ * Operational desks Benjii Prime observes + can brief. READ/OBSERVE only —
+ * they never arm, approve or move money. The GO-LIVE arming chain
+ * (PNR -> GBCC -> KORS.GoLive) is canonical and only OBSERVED here; any
+ * state-changing action still requires the confirmation phrase + PNR preflight.
+ * Ported from apps/benjii-orchestrator/electron/agent/subagents.ts (DESKS).
+ */
+export const DESKS: Desk[] = [
+  { slug: 'ops', name: 'Ops', focus: 'Fleet + service operations, incident triage, health rollups', toolsets: ['korenet', 'eventbus'], readOnly: true },
+  { slug: 'treasury', name: 'Treasury', focus: 'Liquidity, nostro/vostro positions, FX + proof-of-reserves', toolsets: ['ull', 'koreoracle', 'settlement'], readOnly: true },
+  { slug: 'gbcc', name: 'GBCC', focus: 'Sovereign arming-chain component (observe arming posture only)', toolsets: ['control-plane', 'eventbus'], readOnly: true },
+  { slug: 'gba', name: 'GBA', focus: 'Global Banking Automaton surface (observe automation state)', toolsets: ['korenet', 'settlement'], readOnly: true },
+  { slug: 'kors', name: 'KORS', focus: 'KORS.GoLive arming authority (canonical GO-LIVE gate — observe, never override)', toolsets: ['control-plane', 'eventbus'], readOnly: true },
+  { slug: 'pnr', name: 'PNR', focus: 'Point-of-No-Return preflight / kill-switch posture (observe arming state)', toolsets: ['control-plane', 'eventbus'], readOnly: true },
+  { slug: 'watchdog', name: 'Watchdog', focus: 'Uptime + heartbeat surveillance, service-continuity alerts', toolsets: ['korenet', 'eventbus'], readOnly: true },
+  { slug: 'sentinel', name: 'Sentinel', focus: 'Security posture, threat + integrity signals', toolsets: ['eventbus', 'korenet'], readOnly: true },
+  { slug: 'koreops', name: 'KoreOps', focus: 'KoreOps orchestration desk (kore-ops-01) — receipts, dual-approval, audit', toolsets: ['korenet', 'eventbus', 'settlement'], readOnly: true },
 ];
 
 export const ALL_AGENTS: SubAgent[] = [...WORKERS, ...SPECIALISTS];

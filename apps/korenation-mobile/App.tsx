@@ -5,6 +5,7 @@ import { api } from './src/api/client';
 import { BrandHeader } from './src/components/BrandHeader';
 import { TabBar, type TabKey } from './src/components/TabBar';
 import { CommandScreen } from './src/screens/CommandScreen';
+import { DesksScreen } from './src/screens/DesksScreen';
 import { MeshScreen } from './src/screens/MeshScreen';
 import { OrchestrateScreen } from './src/screens/OrchestrateScreen';
 import { SwarmScreen } from './src/screens/SwarmScreen';
@@ -41,6 +42,7 @@ export default function App(): JSX.Element {
       <View style={styles.body}>
         {tab === 'command' && <CommandScreen status={status} />}
         {tab === 'swarm' && <SwarmScreen />}
+        {tab === 'desks' && <DesksScreen />}
         {tab === 'orchestrate' && <OrchestrateScreen />}
         {tab === 'mesh' && <MeshScreen />}
       </View>

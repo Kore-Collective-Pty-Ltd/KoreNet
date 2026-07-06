@@ -22,6 +22,20 @@ export interface Persona {
   sovereigntyTier: string;
 }
 
+/**
+ * A read/observe-only operational desk Benjii Prime briefs over the mesh.
+ * Mirrors DESKS in apps/benjii-orchestrator/electron/agent/subagents.ts.
+ * Desks never arm/approve/execute; the GO-LIVE chain (PNR -> GBCC -> KORS.GoLive)
+ * is only OBSERVED here and arming stays gated.
+ */
+export interface Desk {
+  slug: string;
+  name: string;
+  focus: string;
+  toolsets: string[];
+  readOnly: boolean;
+}
+
 /** A step in a shadow orchestration plan returned by benjii-prime. */
 export interface PlanStep {
   index: number;

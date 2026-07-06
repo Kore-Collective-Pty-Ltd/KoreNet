@@ -18,9 +18,24 @@ import type { MeshEvent, OrchestratePlan, PrimeStatus } from '../types';
 
 const DEFAULT_BASE = 'https://benjii-prime.korenet.cloud';
 
+/** Sovereign SharePoint docs site the generators + migration tooling publish to. */
+const DEFAULT_DOCS_URL = 'https://4one7.sharepoint.com/sites/Docs';
+/** KoreNet docs-sync service fronting the SharePoint docs site (mirrors the desktop app). */
+const DEFAULT_DOCS_SYNC_URL = 'https://api.korenet.cloud/api/v1/docs/sync';
+
 function baseUrl(): string {
   const fromExtra = (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl;
   return (fromExtra || DEFAULT_BASE).replace(/\/+$/, '');
+}
+
+function docsUrl(): string {
+  const x = (Constants.expoConfig?.extra as { sharepointDocsUrl?: string } | undefined)?.sharepointDocsUrl;
+  return x || DEFAULT_DOCS_URL;
+}
+
+function docsSyncUrl(): string {
+  const x = (Constants.expoConfig?.extra as { docsSyncUrl?: string } | undefined)?.docsSyncUrl;
+  return x || DEFAULT_DOCS_SYNC_URL;
 }
 
 const TIMEOUT_MS = 12000;
@@ -52,6 +67,7 @@ async function fetchJson<T>(
 
 export const api = {
   base: baseUrl,
+  docs: docsUrl,
 
   async status(): Promise<PrimeStatus> {
     const health = await fetchJson<{ status?: string }>('/health');
@@ -88,5 +104,50 @@ export const api = {
     const res = await fetchJson<{ records?: MeshEvent[]; events?: MeshEvent[] }>('/api/v1/mesh/records?limit=50');
     if (!res.ok) return [];
     return res.data.records ?? res.data.events ?? [];
+  },
+
+  /**
+   * Read-only situation report for one operational desk. Fail-closed: a backend
+   * error surfaces honestly and never fabricates a brief.
+   */
+  async deskBrief(slug: string): Promise<{ ok: boolean; detail: string }> {
+    const res = await fetchJson<{ brief?: string; detail?: string; status?: string }>(
+      `/api/v1/prime/desk-brief/${encodeURIComponent(slug)}`,
+    );
+    if (!res.ok) return { ok: false, detail: res.error };
+    return { ok: true, detail: res.data.brief ?? res.data.detail ?? res.data.status ?? 'no brief available' };
+  },
+
+  /**
+   * Trigger the KoreNet docs-sync service that publishes generated documents to the
+   * sovereign SharePoint docs site. Fail-closed: an unreachable/erroring endpoint
+   * reports the failure and NEVER fakes a sync (mirrors the desktop syncSharePoint).
+   */
+  async syncSharePoint(): Promise<{ ok: boolean; detail: string }> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    try {
+      const res = await fetch(docsSyncUrl(), {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ source: 'korenation-mobile' }),
+      });
+      const text = await res.text();
+      if (!res.ok) return { ok: false, detail: `HTTP ${res.status}` };
+      let detail = 'sync triggered';
+      try {
+        const j = text ? (JSON.parse(text) as { detail?: string; status?: string }) : {};
+        detail = j.detail ?? j.status ?? detail;
+      } catch {
+        /* keep default detail */
+      }
+      return { ok: true, detail };
+    } catch (e) {
+      const msg = e instanceof Error ? (e.name === 'AbortError' ? 'timeout' : e.message) : 'network error';
+      return { ok: false, detail: msg };
+    } finally {
+      clearTimeout(timer);
+    }
   },
 };
