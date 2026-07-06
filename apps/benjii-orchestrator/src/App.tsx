@@ -16,7 +16,38 @@ export function App(): JSX.Element {
   const [busy, setBusy] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncLog, setSyncLog] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
+  const [showClientId, setShowClientId] = useState(false);
+  const [clientIdInput, setClientIdInput] = useState('');
+  const [tenantInput, setTenantInput] = useState('');
   const streamRef = useRef<HTMLDivElement>(null);
+
+  async function doSignIn(): Promise<void> {
+    const st = await window.benjii.authStatus();
+    if (!st.configured && !st.disabled) {
+      setShowClientId(true);
+      return;
+    }
+    setSigningIn(true);
+    try {
+      const r = await window.benjii.signIn();
+      if (!r.authenticated && r.error) setSyncLog('');
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  async function submitClientIdAndSignIn(): Promise<void> {
+    if (!clientIdInput.trim()) return;
+    await window.benjii.configureM365({ clientId: clientIdInput.trim(), tenantId: tenantInput.trim() || undefined });
+    setShowClientId(false);
+    setSigningIn(true);
+    try {
+      await window.benjii.signIn();
+    } finally {
+      setSigningIn(false);
+    }
+  }
 
   async function doSync(target: 'github' | 'sharepoint' | 'both'): Promise<void> {
     setSyncBusy(true);
@@ -67,6 +98,33 @@ export function App(): JSX.Element {
 
   return (
     <div className="app">
+      {boot && !boot.identity.authenticated && showClientId && (
+        <div
+          style={{
+            position: 'fixed', top: 54, left: 12, right: 12, zIndex: 60,
+            background: 'var(--panel-2)', border: '1px solid var(--accent)', borderRadius: 10,
+            padding: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap',
+          }}
+        >
+          <span>Enter your Microsoft 365 (Entra) <b>Application (client) ID</b> to sign in:</span>
+          <input
+            value={clientIdInput}
+            onChange={(e) => setClientIdInput(e.target.value)}
+            placeholder="application (client) id"
+            style={{ flex: '1 1 260px', minWidth: 200, background: '#0c1322', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px' }}
+          />
+          <input
+            value={tenantInput}
+            onChange={(e) => setTenantInput(e.target.value)}
+            placeholder="tenant id (optional — default: organizations)"
+            style={{ flex: '1 1 220px', minWidth: 180, background: '#0c1322', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px' }}
+          />
+          <button className="btn primary" disabled={!clientIdInput.trim() || signingIn} onClick={() => void submitClientIdAndSignIn()}>
+            {signingIn ? 'Signing in…' : 'Sign in'}
+          </button>
+          <button className="btn" onClick={() => setShowClientId(false)}>Cancel</button>
+        </div>
+      )}
       <div className="topbar">
         <div className="brand">
           KoreNation · Benjii Prime <span className="q">Quantum Sovereign</span> Orchestrator
@@ -78,9 +136,15 @@ export function App(): JSX.Element {
           </span>
         )}
         {boot && (
-          <span className={`pill ${boot.identity.authenticated ? 'ok' : 'err'}`}>
-            M365: {boot.identity.authenticated ? (boot.identity.name ?? boot.identity.username ?? 'signed in') : 'not signed in'}
-          </span>
+          boot.identity.authenticated ? (
+            <span className="pill ok">
+              M365: {boot.identity.name ?? boot.identity.username ?? (boot.identity.bypass ? 'dev bypass' : 'signed in')}
+            </span>
+          ) : (
+            <button className="btn primary" disabled={signingIn} onClick={() => void doSignIn()}>
+              {signingIn ? 'Signing in…' : 'Sign in with Microsoft 365'}
+            </button>
+          )
         )}
         {boot && (
           <span className={`pill ${boot.lick.available ? 'ok' : 'err'}`}>

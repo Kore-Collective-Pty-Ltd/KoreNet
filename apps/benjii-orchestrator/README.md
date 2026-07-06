@@ -14,10 +14,12 @@ collaborator ("guy") works in.
   in dev, and from the copy bundled into `config/benjii-prime.agent.md` (which ships
   inside the packaged asar) when installed. Falls back to a built-in default so the
   app always boots. Same name, model, tool allow-list, sovereignty tier — not a fork.
-- **Microsoft 365 sign-in up front** — MSAL PublicClient + PKCE presented before the
-  UI. Set `BENJII_M365_CLIENT_ID` (+ optional `BENJII_M365_TENANT_ID`) to require
-  sign-in (fail-closed: the app quits if a configured sign-in fails); set
-  `BENJII_M365_AUTH_DISABLED=true` for a local dev bypass.
+- **Microsoft 365 sign-in** — a **Sign in with Microsoft 365** button (MSAL PublicClient
+  + PKCE) provisions the operator's sovereign credentials on demand. If a client id isn't
+  preset via `BENJII_M365_CLIENT_ID`, the button lets you enter your Entra **Application
+  (client) ID** (a public identifier) once — it's persisted per-user. The app opens even
+  when unauthenticated; every privileged action stays credential-gated / fail-closed until
+  sign-in. `BENJII_M365_AUTH_DISABLED=true` is a local dev bypass.
 - **Sovereign credential provisioning** — after sign-in the app exchanges the user's
   Entra access token at the credential broker (`BENJII_CRED_BROKER_URL`, default
   `https://auth.korenet.cloud`) for their per-session **LICK HMAC key**, **fleet JWT**

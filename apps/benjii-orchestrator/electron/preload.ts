@@ -43,6 +43,13 @@ contextBridge.exposeInMainWorld('benjii', {
   // listeners, so it can (re)send the cached boot state without a race.
   ready: (): void => ipcRenderer.send('renderer:ready'),
 
+  // Microsoft 365 sign-in from the UI.
+  signIn: (): Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }> =>
+    ipcRenderer.invoke('auth:signin'),
+  configureM365: (cfg: { clientId?: string; tenantId?: string }): Promise<{ configured: boolean; disabled: boolean }> =>
+    ipcRenderer.invoke('auth:configure', cfg),
+  authStatus: (): Promise<{ configured: boolean; disabled: boolean }> => ipcRenderer.invoke('auth:status'),
+
   // Open the local korenet_root folder in the OS file explorer.
   openPath: (path: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('shell:open-path', path),
   // Open an external https link (e.g. the SharePoint docs site) in the browser.

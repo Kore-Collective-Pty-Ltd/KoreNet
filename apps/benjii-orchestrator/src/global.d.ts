@@ -109,6 +109,9 @@ declare global {
       onMeshEvent: (cb: (evt: MeshEvent) => void) => void;
       onServerEvent: (cb: (evt: { type: string; serverId: string; detail?: string }) => void) => void;
       ready: () => void;
+      signIn: () => Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }>;
+      configureM365: (cfg: { clientId?: string; tenantId?: string }) => Promise<{ configured: boolean; disabled: boolean }>;
+      authStatus: () => Promise<{ configured: boolean; disabled: boolean }>;
       openPath: (path: string) => Promise<{ ok: boolean; error?: string }>;
       openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
       runSync: (

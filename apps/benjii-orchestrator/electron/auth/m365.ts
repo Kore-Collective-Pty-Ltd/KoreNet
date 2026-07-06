@@ -1,4 +1,6 @@
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, app } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
 import { PublicClientApplication, CryptoProvider, Configuration } from '@azure/msal-node';
 
 /**
@@ -35,15 +37,60 @@ export interface M365Identity {
 const DEFAULT_REDIRECT = 'http://localhost';
 const DEFAULT_SCOPES = ['User.Read', 'openid', 'profile', 'email'];
 
+/**
+ * Runtime M365 config the operator can set from the UI (Sign-in flow) when no
+ * env var is provided. Persisted to userData so it survives restarts. The client
+ * id and tenant id are PUBLIC identifiers (not secrets).
+ */
+let runtimeClientId: string | undefined;
+let runtimeTenantId: string | undefined;
+
+function m365ConfigPath(): string {
+  try {
+    return path.join(app.getPath('userData'), 'benjii-m365.json');
+  } catch {
+    return path.join(process.cwd(), 'benjii-m365.json');
+  }
+}
+
+/** Load any persisted operator-entered M365 client id / tenant at startup. */
+export function loadPersistedM365Config(): void {
+  try {
+    const p = m365ConfigPath();
+    if (fs.existsSync(p)) {
+      const j = JSON.parse(fs.readFileSync(p, 'utf8')) as { clientId?: string; tenantId?: string };
+      runtimeClientId = j.clientId || runtimeClientId;
+      runtimeTenantId = j.tenantId || runtimeTenantId;
+    }
+  } catch {
+    /* ignore malformed persisted config */
+  }
+}
+
+/** Set (and persist) the M365 client id / tenant entered by the operator. */
+export function setRuntimeM365Config(clientId?: string, tenantId?: string): void {
+  runtimeClientId = clientId?.trim() || undefined;
+  runtimeTenantId = tenantId?.trim() || undefined;
+  try {
+    fs.writeFileSync(m365ConfigPath(), JSON.stringify({ clientId: runtimeClientId, tenantId: runtimeTenantId }), 'utf8');
+  } catch {
+    /* best-effort persistence */
+  }
+}
+
+function clientId(): string | undefined {
+  return runtimeClientId || process.env.BENJII_M365_CLIENT_ID || undefined;
+}
+
 function authority(): string {
-  const tenant = process.env.BENJII_M365_TENANT_ID || 'organizations';
+  const tenant = runtimeTenantId || process.env.BENJII_M365_TENANT_ID || 'organizations';
   return `https://login.microsoftonline.com/${tenant}`;
 }
 
 /** Whether M365 auth is configured (a client id is present) or explicitly disabled. */
 export function m365Configured(): { configured: boolean; disabled: boolean } {
   const disabled = process.env.BENJII_M365_AUTH_DISABLED === 'true';
-  return { configured: Boolean(process.env.BENJII_M365_CLIENT_ID), disabled };
+  return { configured: Boolean(clientId()), disabled };
 }
 
 /**
@@ -61,8 +108,8 @@ export async function m365Login(): Promise<M365Identity> {
     return {
       authenticated: false,
       error:
-        'M365 sign-in is not configured. Set BENJII_M365_CLIENT_ID (Entra public-client app id) ' +
-        'to require Microsoft 365 login, or BENJII_M365_AUTH_DISABLED=true for local dev.',
+        'M365 sign-in is not configured. Enter your Microsoft 365 (Entra) application (client) ID ' +
+        'in the Sign in dialog, or set BENJII_M365_CLIENT_ID, to sign in.',
     };
   }
 
@@ -71,7 +118,7 @@ export async function m365Login(): Promise<M365Identity> {
 
   const config: Configuration = {
     auth: {
-      clientId: process.env.BENJII_M365_CLIENT_ID as string,
+      clientId: clientId() as string,
       authority: authority(),
     },
   };

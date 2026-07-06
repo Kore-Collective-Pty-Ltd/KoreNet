@@ -7,7 +7,7 @@ import { loadBenjiiPersona } from './agent/benjii-persona.js';
 import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig, ResolvedWorkspace } from './agent/workspace.js';
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
-import { m365Login, m365Configured, M365Identity } from './auth/m365.js';
+import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config } from './auth/m365.js';
 import { provisionUserCredentials, credentialStatus } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
@@ -27,6 +27,8 @@ let lastBootError: string | null = null;
 let presenceWindows: PresenceWindow[] = [];
 /** Latest resolved workspaces (so the sync IPC can find the korenet_root path). */
 let resolvedWorkspaces: ResolvedWorkspace[] = [];
+/** Re-send the current boot state to the renderer (assigned inside bootstrap). */
+let refreshBoot: (() => void) | null = null;
 
 const APP_DIR = path.resolve(__dirname, '..');
 const repoRoot = detectRepoRoot(APP_DIR);
@@ -146,26 +148,12 @@ async function bootstrap(): Promise<void> {
   // Push initial state to the renderer IMMEDIATELY — never gate the whole UI
   // behind mesh connectivity. The mesh then connects in the background and we
   // refresh the panels as servers come up.
+  refreshBoot = () => send('boot:state', buildBootPayload());
   send('boot:state', buildBootPayload());
 
-  // Provision the signed-in user's sovereign credentials (LICK key / fleet JWT /
-  // mTLS cert) in the background, then refresh the boot state. Skipped for the
-  // dev bypass; fail-closed if the broker is unreachable.
-  if (identity?.authenticated && !identity.bypass) {
-    void provisionUserCredentials(identity)
-      .then(async () => {
-        send('boot:state', buildBootPayload());
-        // With JWT/mTLS/LICK provisioned, connect the shared VectorMesh memory
-        // and register this window's presence (user + machine + environment),
-        // then publish the other active windows so Benjii Prime is aware of them.
-        await memoryPing();
-        await registerPresence(identity);
-        const pr = await listPresence();
-        presenceWindows = pr.windows;
-        send('boot:state', buildBootPayload());
-      })
-      .catch(() => send('boot:state', buildBootPayload()));
-  }
+  // Provision the signed-in user's sovereign credentials + shared memory/presence
+  // in the background (skipped for the dev bypass / when not signed in yet).
+  void provisionCurrentIdentity();
 
   void mcp
     .connectAll()
@@ -185,11 +173,52 @@ async function bootstrap(): Promise<void> {
 }
 
 
+/**
+ * Provision the current identity's sovereign credentials (LICK / fleet JWT /
+ * mTLS) + connect shared memory + register presence, refreshing the boot state.
+ * Fail-closed and a no-op when not signed in or on the dev bypass.
+ */
+async function provisionCurrentIdentity(): Promise<void> {
+  try {
+    if (identity?.authenticated && !identity.bypass) {
+      await provisionUserCredentials(identity);
+      refreshBoot?.();
+      await memoryPing();
+      await registerPresence(identity);
+      presenceWindows = (await listPresence()).windows;
+    }
+  } catch {
+    /* fail-closed: leave credentials/memory unprovisioned */
+  }
+  refreshBoot?.();
+}
+
+/** Run the M365 sign-in on demand (from the UI), then provision. */
+async function signInAndProvision(): Promise<M365Identity> {
+  identity = await m365Login();
+  await provisionCurrentIdentity();
+  return identity;
+}
+
 function registerIpc(): void {
   // Renderer handshake: once React has mounted and attached its IPC listeners it
-  // calls this, and we (re)send the cached boot state so nothing is lost to the
-  // startup race.
+  // calls this, and we (re)send the cached boot state so nothing is lost to the race.
   ipcMain.on('renderer:ready', () => resendBoot());
+
+  // On-demand Microsoft 365 sign-in from the UI (returns the identity result).
+  ipcMain.handle('auth:signin', async () => {
+    const id = await signInAndProvision();
+    return { authenticated: id.authenticated, name: id.name, username: id.username, tenantId: id.tenantId, bypass: id.bypass, error: id.error };
+  });
+
+  // Configure (and persist) the M365 client id / tenant the operator entered.
+  ipcMain.handle('auth:configure', async (_e, cfg: { clientId?: string; tenantId?: string }) => {
+    setRuntimeM365Config(cfg?.clientId, cfg?.tenantId);
+    return m365Configured();
+  });
+
+  // Report whether M365 is configured (a client id is present) / disabled.
+  ipcMain.handle('auth:status', async () => m365Configured());
 
   // Open the local korenet_root folder in the OS file explorer.
   ipcMain.handle('shell:open-path', async (_e, p: string) => {
@@ -328,18 +357,19 @@ function createWindow(): void {
 }
 
 app.whenReady().then(async () => {
-  // M365 authentication gate — up front, before the orchestrator UI.
+  // M365 authentication — attempt sign-in up front if a client id is configured.
+  // We do NOT hard-quit when it is unconfigured or cancelled: the app opens and
+  // the operator can sign in from the UI (the 'Sign in with Microsoft 365'
+  // button). Every privileged action stays credential-gated / fail-closed until
+  // sign-in provisions the LICK key / fleet JWT / mTLS cert.
+  loadPersistedM365Config();
   const authCfg = m365Configured();
-  identity = await m365Login();
-  if (authCfg.configured && !authCfg.disabled && !identity.authenticated) {
-    await dialog.showMessageBox({
-      type: 'error',
-      title: 'Microsoft 365 sign-in required',
-      message: 'Sign in with your Microsoft 365 identity to use the KoreNation Benjii Prime Orchestrator.',
-      detail: identity.error ?? 'Sign-in was cancelled or failed.',
-    });
-    app.quit();
-    return;
+  if (authCfg.configured && !authCfg.disabled) {
+    identity = await m365Login();
+  } else if (authCfg.disabled) {
+    identity = await m365Login(); // dev bypass -> authenticated:true, bypass:true
+  } else {
+    identity = { authenticated: false, error: 'Sign in with Microsoft 365 to provision your sovereign credentials.' };
   }
   registerIpc();
   createWindow();
