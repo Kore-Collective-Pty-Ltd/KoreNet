@@ -25,6 +25,21 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 KORECHAIN_ANCHOR_URL = os.getenv("KORECHAIN_ANCHOR_URL", "").strip()
 KORECHAIN_ANCHOR_TIMEOUT_S = float(os.getenv("KORECHAIN_ANCHOR_TIMEOUT_S", "10"))
 
+# Real settlement-state backend (S.A.T.O.S.H.I / settlement service). Settlement
+# status is looked up here by kore_id; there is NO hardcoded status. When the
+# backend is absent/unreachable, status is reported UNKNOWN (fail-closed), never
+# a fabricated COMPLETED.
+SETTLEMENT_STATE_URL = os.getenv("SETTLEMENT_STATE_URL", "").strip()
+SETTLEMENT_STATE_TIMEOUT_S = float(os.getenv("SETTLEMENT_STATE_TIMEOUT_S", "8"))
+
+_FINAL_SETTLEMENT_STATES = {
+    "SETTLED",
+    "FINAL",
+    "FINALIZED",
+    "COMPLETED",
+    "CONFIRMED",
+}
+
 # PNR preflight gate (Slice E). Money-movement settlement is refused fail-closed
 # unless GO-LIVE state == 'Armed' and the kill-switch is not armed. Matches the
 # runbook-executor / MCP-server contract (AGENTS.md "PNR Preflight Gate").
@@ -378,21 +393,62 @@ async def complete_settlement(
 
 @router.get("/settlements/{kore_id}/status")
 async def get_settlement_status(kore_id: str):
-    """
-    Get settlement status for a payment
-    """
+    """Get the REAL settlement status for a payment.
 
+    FAIL-CLOSED: queries the configured settlement-state backend
+    (SETTLEMENT_STATE_URL) by kore_id. When the backend is unset, unreachable,
+    or errors, returns ``settlement_status=UNKNOWN`` (verified=False) - never a
+    fabricated COMPLETED. Downstream consumers (e.g. POP generation) must treat
+    a non-final status as unverified.
+    """
+    now = datetime.now(timezone.utc).isoformat() + "Z"
+
+    def _unknown(reason: str) -> Dict[str, Any]:
+        return {
+            "kore_id": kore_id,
+            "settlement_status": "UNKNOWN",
+            "escrow_status": "UNKNOWN",
+            "verified": False,
+            "reason": reason,
+            "checked_at": now,
+        }
+
+    if not SETTLEMENT_STATE_URL:
+        return _unknown("settlement_state_backend_not_configured")
+
+    import aiohttp
+
+    url = SETTLEMENT_STATE_URL.rstrip("/") + f"/{kore_id}"
+    try:
+        timeout = aiohttp.ClientTimeout(total=SETTLEMENT_STATE_TIMEOUT_S)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url) as resp:
+                status_code = resp.status
+                data = await resp.json(content_type=None)
+    except Exception as exc:  # network / timeout / decode
+        logger.warning("Settlement-state backend unreachable for %s: %s", kore_id, exc)
+        return _unknown("settlement_state_backend_unreachable")
+
+    if not (200 <= status_code < 300) or not isinstance(data, dict):
+        return _unknown(f"settlement_state_backend_http_{status_code}")
+
+    settlement_status = str(
+        data.get("settlement_status") or data.get("settlementStatus") or "UNKNOWN"
+    ).upper()
     return {
         "kore_id": kore_id,
-        "settlement_status": "COMPLETED",
-        "escrow_status": "RELEASED",
-        "settlement_type": "T+0",
-        "settlement_time": datetime.now(timezone.utc).isoformat() + "Z",
-        "monitoring_active": True,
-        "monitoring_until": (
-            datetime.now(timezone.utc) + timedelta(hours=24)
-        ).isoformat()
-        + "Z",
+        "settlement_status": settlement_status,
+        "escrow_status": str(
+            data.get("escrow_status") or data.get("escrowStatus") or "UNKNOWN"
+        ),
+        "settlement_reference": str(
+            data.get("settlementReference") or data.get("settlement_reference") or ""
+        ),
+        "blockchain_anchor": str(
+            data.get("blockchainAnchor") or data.get("anchor") or ""
+        ),
+        "verified": settlement_status in _FINAL_SETTLEMENT_STATES,
+        "checked_at": now,
     }
 
 
