@@ -49,6 +49,63 @@ def sqga_signing_active() -> bool:
     return lick_key() is not None
 
 
+def _korechain_anchor(
+    canonical_sha256: str, lick_sig: str, operation: str
+) -> Dict[str, Any]:
+    """Attempt a real on-chain anchor via the KoreChain anchor service (opt-in).
+
+    Only fires when ``KORECHAIN_ANCHOR_URL`` is set. Guarded + fail-closed: a short-
+    timeout POST of the signed digest; on ANY failure (unset URL, unreachable, bad
+    response) the anchor stays ``PENDING-KORECHAIN-ANCHOR`` and is NEVER fabricated.
+    Never raises. Returns the anchor fields to merge into the SQGA entry.
+    """
+    url = (os.getenv("KORECHAIN_ANCHOR_URL") or "").strip()
+    if not url:
+        return {"anchorState": "PENDING-KORECHAIN-ANCHOR"}
+    import urllib.request
+
+    payload = json.dumps(
+        {
+            "canonicalSha256": canonical_sha256,
+            "lickSignatureHex": lick_sig,
+            "operation": operation,
+            "chainRoot": GENESIS_ROOT,
+        }
+    ).encode("utf-8")
+    try:
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            method="POST",
+            headers={"content-type": "application/json", "accept": "application/json"},
+        )
+        with urllib.request.urlopen(
+            req, timeout=2.5
+        ) as resp:  # noqa: S310 - operator-set URL
+            raw = resp.read().decode("utf-8", "replace")
+        data = json.loads(raw) if raw else {}
+        block_hash = None
+        index = None
+        if isinstance(data, dict):
+            index = data.get("index")
+            block_hash = data.get("blockHash") or data.get("block_hash")
+        if block_hash:
+            return {
+                "anchorState": "ANCHORED",
+                "anchorIndex": index,
+                "anchorBlockHash": block_hash,
+            }
+        return {
+            "anchorState": "PENDING-KORECHAIN-ANCHOR",
+            "anchorError": "no blockHash in KoreChain response",
+        }
+    except Exception as exc:  # noqa: BLE001 - fail-closed: never fabricate an anchor
+        return {
+            "anchorState": "PENDING-KORECHAIN-ANCHOR",
+            "anchorError": str(exc)[:160],
+        }
+
+
 def sqga_audit(
     service: str,
     operation: str,
@@ -100,7 +157,7 @@ def sqga_audit(
         "lickSignatureHex": lick_sig,
         "signed": signed,
         "chainRoot": GENESIS_ROOT,
-        "anchorState": "PENDING-KORECHAIN-ANCHOR",
+        **_korechain_anchor(canonical_sha256, lick_sig, operation),
     }
     try:
         _sqga_log.info(json.dumps({"sqga_entry": entry}))

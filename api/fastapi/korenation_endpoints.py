@@ -2,18 +2,13 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
-import json
-import logging
-import os
-import sys
-import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
+
+from sqga_audit import GENESIS_ROOT, sqga_audit, sqga_signing_active
 
 VERSION = "7.7.7"
 
@@ -48,91 +43,20 @@ def _backend_required(operation: str) -> Dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- SQGA
-# Sovereign Quantum Global Audit (SQGA) — the fleet-wide, append-only audit plane on
-# the NEXUS Quantum Sovereign Mesh Fabric. Every authoritative KoreNation action is
-# written here (signed intent envelope + canonical SHA-256, KoreChain-rooted at
-# GENESIS-07) BEFORE it is treated as authoritative. SQGA records and proves — it never
-# lifts a gate. FAIL-CLOSED (MACHINE LAW): the entry is ALWAYS emitted (records-and-
-# proves); when no LICK key is present the entry is marked signed=False so the act is
-# visibly unauditable rather than silently trusted. NO_SILENT_FAILURES.
-_GENESIS_ROOT = "GENESIS-07"
-
-_sqga_log = logging.getLogger("korenation.sqga")
-if not _sqga_log.handlers:
-    _h = logging.StreamHandler(sys.stdout)
-    _h.setFormatter(logging.Formatter("%(message)s"))
-    _sqga_log.addHandler(_h)
-    _sqga_log.setLevel(logging.INFO)
-    _sqga_log.propagate = False
-
-
-def _lick_key() -> Optional[bytes]:
-    """Resolve the LICK-HMAC signing key from the environment (Key Vault-injected)."""
-    for env in ("KORE_LICK_HMAC_KEY", "LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY"):
-        val = (os.getenv(env) or "").strip()
-        if val:
-            return val.encode("utf-8")
-    return None
-
-
+# Sovereign Quantum Global Audit (SQGA): every authoritative KoreNation action is
+# written to the shared SQGA plane (LICK-signed intent envelope + canonical SHA-256,
+# GENESIS-07 root, NEXUS Quantum Sovereign Mesh Fabric) BEFORE it is treated as
+# authoritative. Delegates to the shared emitter (api/fastapi/sqga_audit.py) so the
+# whole fleet shares one implementation, including the opt-in KoreChain anchor path.
 def _sqga_audit(
     operation: str, body: Optional[BaseModel], gate_outcome: str
 ) -> Dict[str, Any]:
-    """Write an authoritative KoreNation action to the SQGA audit plane (fail-closed).
-
-    Builds a signed intent envelope (correlationId/causationId/tenantId/actor/target/
-    parameters + gate outcome), LICK-HMAC signs it, computes the canonical SHA-256, and
-    emits the durable structured record. Never raises and never lifts a gate; the
-    on-chain anchor is honestly marked pending until the KoreChain anchor service is
-    wired (no fabricated anchor).
-    """
-    correlation_id = str(uuid.uuid4())
+    """Record an authoritative KoreNation action to SQGA (fail-closed; never raises)."""
     try:
-        params = body.model_dump() if body is not None else {}
-    except (
-        Exception
-    ):  # noqa: BLE001 - never let audit param extraction break the record
-        params = {}
-    actor = None
-    tenant = "UNKNOWN"
-    if isinstance(params, dict):
-        actor = params.get("koreId") or params.get("actorKoreId")
-        tenant = params.get("tenantId") or tenant
-    envelope = {
-        "plane": "SQGA",
-        "fabric": "nexus-quantum-sovereign-mesh-fabric",
-        "operation": operation,
-        "target": f"/api/korenation/{operation}",
-        "correlationId": correlation_id,
-        "causationId": correlation_id,
-        "tenantId": tenant,
-        "actorKoreId": actor,
-        "gateOutcome": gate_outcome,
-        "version": VERSION,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-    canonical = json.dumps(envelope, sort_keys=True, separators=(",", ":"))
-    canonical_sha256 = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    key = _lick_key()
-    if key is not None:
-        lick_sig = hmac.new(key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
-        signed = True
-    else:
-        lick_sig = ""
-        signed = False
-    entry = {
-        **envelope,
-        "canonicalSha256": canonical_sha256,
-        "lickSignatureHex": lick_sig,
-        "signed": signed,
-        "chainRoot": _GENESIS_ROOT,
-        "anchorState": "PENDING-KORECHAIN-ANCHOR",
-    }
-    try:
-        _sqga_log.info(json.dumps({"sqga_entry": entry, "service": "KoreNation"}))
-    except Exception:  # noqa: BLE001 - the record must never break the request path
-        pass
-    return entry
+        params = body.model_dump() if body is not None else None
+    except Exception:  # noqa: BLE001 - never let param extraction break the record
+        params = None
+    return sqga_audit("KoreNation", operation, params, gate_outcome)
 
 
 router = APIRouter(prefix="/api/korenation", tags=["KoreNation"])
@@ -242,7 +166,7 @@ async def sovereignty_score():
         sovereigntyScore=0.0,
         militaryGrade=False,
         quantumReady=False,
-        auditCompliant=_lick_key() is not None,
+        auditCompliant=sqga_signing_active(),
     )
 
 
@@ -259,8 +183,8 @@ async def sqga_status():
         service="KoreNation",
         plane="SQGA",
         fabric="nexus-quantum-sovereign-mesh-fabric",
-        chainRoot=_GENESIS_ROOT,
-        lickSigningActive=_lick_key() is not None,
+        chainRoot=GENESIS_ROOT,
+        lickSigningActive=sqga_signing_active(),
         anchorState="PENDING-KORECHAIN-ANCHOR",
     )
 
