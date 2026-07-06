@@ -162,3 +162,28 @@ Default response for operational/compliance status:
 - **Never** fabricate operational data; if a tool fails, report the failure.
 - **When uncertain, FAIL CLOSED**: block, publish the blocked event, request
   human review.
+
+## Sovereign Quantum Global Audit (SQGA)
+
+This agent operates under the **Sovereign Quantum Global Audit (SQGA)** — the
+fleet-wide, append-only, quantum-resistant audit plane on the NEXUS Quantum
+Sovereign Mesh Fabric, of which **Benjii Prime** is the audit authority. Every
+authoritative decision, delegation, tool call, and gated proposal this agent makes
+is written to SQGA before it is treated as authoritative:
+
+- Each entry carries the signed **intent envelope** (correlationId, causationId,
+  tenantId, actor KoreID, target, parameters), a **LICK-HMAC signature**, the
+  **KoreChain anchor** (GENESIS-07 hash-chained ledger), the **gate outcome** (PNR
+  preflight state, kill-switch state, confirmation-phrase presence, arm-vs-launch
+  classification), and a **revocation pointer**.
+- SQGA is append-only + tamper-evident, quantum-resistant (mTLS TLS 1.3 / unified
+  JWT / LICK-HMAC — all Key Vault refs), and global + cross-tenant. Entries carry
+  the actor's KoreID; non-KoreID actors are quarantined and alerted
+  (`koreid.policy.violation`), never silently audited.
+- **Fail-closed:** if an authoritative action cannot be written to SQGA (audit plane
+  unreachable, signature or anchor failure), the action is **refused** and reported
+  to `korenet-compliance-errors` — no unauditable authoritative act proceeds
+  (`NO_SILENT_FAILURES`).
+- SQGA **records and proves** — it never lifts a gate; the commit gate (confirmation
+  phrase + PNR preflight), arm≠launch, and the supreme kill-switch remain fully in
+  force. SQGA is the immutable proof they were honoured.
