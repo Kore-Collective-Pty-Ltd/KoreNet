@@ -667,6 +667,26 @@ class SARailConnector(BankingRailConnector):
         now = datetime.now(timezone.utc)
         now_sast = now.astimezone(SAST)
 
+        # Fail-closed: derive settlement state from the REAL payment record. The
+        # best real state this connector reaches is DISPATCHED /
+        # ACCEPTED_SETTLEMENT_IN_PROCESS - never fabricate a COMPLETED / ACSC
+        # (AcceptedSettlementCompleted) slip for a payment that isn't settled.
+        _rail_status = str(getattr(payment, "rail_status", "") or "UNKNOWN")
+        _pstatus = getattr(payment, "status", None)
+        _pstatus_val = getattr(_pstatus, "value", None) or str(_pstatus)
+        _settlement_final = _rail_status in {
+            "SETTLED",
+            "COMPLETED",
+            "ACCEPTED_SETTLEMENT_COMPLETED",
+        } or str(_pstatus_val).upper() in {"SETTLED", "COMPLETED", "POSTED"}
+        _settlement_status = "COMPLETED" if _settlement_final else _rail_status
+        _pacs002_txsts = "ACSC" if _settlement_final else "ACSP"
+        _pacs002_narr = (
+            "Settlement completed"
+            if _settlement_final
+            else "Settlement in process (not yet confirmed settled)"
+        )
+
         slip_type_map = {
             BankingRailType.SAMOS_RTGS: "RTGS_CONFIRMATION",
             BankingRailType.PAYSHAP: "PAYSHAP_RECEIPT",
@@ -687,7 +707,7 @@ class SARailConnector(BankingRailConnector):
                 "sarb_reference": payment.sarb_reference,
             },
             "settlement": {
-                "status": "COMPLETED",
+                "status": _settlement_status,
                 "date": payment.settlement_date,
                 "method": (
                     "SAMOS RTGS"
@@ -702,10 +722,10 @@ class SARailConnector(BankingRailConnector):
                 "OrgnlMsgId": f"PACS008-{payment.kore_id}",
                 "OrgnlMsgNmId": "pacs.008.001.08",
                 "OrgnlEndToEndId": payment.uetr,
-                "TxSts": "ACSC",  # AcceptedSettlementCompleted
+                "TxSts": _pacs002_txsts,  # ACSC only when really settled, else ACSP
                 "StsRsnInf": {
                     "Rsn": {"Cd": "NARR"},
-                    "AddtlInf": "Settlement completed",
+                    "AddtlInf": _pacs002_narr,
                 },
             },
             "fees": {
