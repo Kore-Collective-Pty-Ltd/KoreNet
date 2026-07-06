@@ -12,6 +12,12 @@ ios/
 *.aab
 *.ipa
 
+# Signing material — NEVER commit keystores or their passwords
+signing/
+*.keystore
+*.jks
+keystore.properties
+
 # Env / logs
 .env
 .env.*
