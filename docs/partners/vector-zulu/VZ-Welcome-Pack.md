@@ -95,8 +95,17 @@ VZ emits an event envelope on every action (per runbook). Envelope fields VZ mus
 | Infrastructure / network | `korenet-infrastructure-errors` |
 | Vault / auth / token | `korenet-vault-errors` |
 
-VZ's `Data Sender` grant (§3.2) is scoped to exactly the topics it needs from this list plus
-its inbound/success topic(s), confirmed during onboarding.
+### 4.1 VZ's emit target (least privilege)
+VZ emits to a **dedicated, isolated partner topic** — it is **not** granted send on any core
+error/settlement topic above:
+
+- **Namespace:** `korenet-servicebus` (RG `korenetprod`)
+- **Topic:** `integration-partners` (VZ's `Azure Service Bus Data Sender` grant is scoped to
+  **only** this topic; provisioned to VZ's own identity — see §3.2)
+
+The core error-routing topics above are shown for reference (how KoreNet routes internally); VZ
+does not publish to them directly. KoreNet fans VZ's `integration-partners` events into the
+appropriate internal topics on its side.
 
 ---
 
