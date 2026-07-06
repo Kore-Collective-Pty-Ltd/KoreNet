@@ -901,25 +901,25 @@ class AutonomousOrchestrator:
                 "hop": 1,
                 "entity": f"{inst.sender_bank} (ORIGINATOR)",
                 "action": "DEBIT",
-                "status": "DEBITED",
+                "status": "SHADOW-UNVERIFIED",
             },
             {
                 "hop": 2,
                 "entity": f"CLEARING ({clearing_rail})",
                 "action": "SETTLE",
-                "status": "SETTLED",
+                "status": "SHADOW-UNVERIFIED",
             },
             {
                 "hop": 3,
                 "entity": f"{inst.beneficiary_bank} (BENEFICIARY_BANK)",
                 "action": "RECEIVE",
-                "status": "RECEIVED",
+                "status": "SHADOW-UNVERIFIED",
             },
             {
                 "hop": 4,
                 "entity": f"{inst.beneficiary_name} (BENEFICIARY)",
                 "action": "CREDIT",
-                "status": "CREDITED",
+                "status": "SHADOW-UNVERIFIED",
             },
         ]
 
@@ -927,6 +927,17 @@ class AutonomousOrchestrator:
         pay_pack = {
             "pay_pack_id": f"PPK-{uuid.uuid4()}",
             "version": "7.7.7",
+            # FAIL-CLOSED (MACHINE LAW): this pipeline has NO real screening,
+            # settlement, or nostro-reconciliation backend wired. The pack is
+            # generated in shadow mode and MUST NOT be presented as proof of
+            # settlement, clearance, or spendable funds until every status is
+            # backed by a real upstream result.
+            "proof_status": "SHADOW-UNVERIFIED",
+            "disclaimer": (
+                "SHADOW MODE: statuses in this pack are NOT independently "
+                "verified. No AML/KYC/sanctions screening, settlement, or "
+                "nostro reconciliation backend produced these values."
+            ),
             "generated_at": now_iso,
             "kore_id": kore_id,
             "uetr": uetr,
@@ -938,7 +949,7 @@ class AutonomousOrchestrator:
                     "beneficiary": inst.beneficiary_name,
                     "reference": payment_reference_full,
                     "settlement_type": inst.settlement_type,
-                    "status": "SETTLED - CREDITED - SPENDABLE",
+                    "status": "SHADOW-UNVERIFIED — NOT INDEPENDENTLY SETTLED",
                 },
                 "02_pacs008": {
                     "message_id": message_id,
@@ -955,11 +966,15 @@ class AutonomousOrchestrator:
                 "11_receiver_ledger": {
                     "credit": f"CR {inst.currency} {inst.amount:,.2f}"
                 },
-                "12_nostro_reconciliation": {"status": "RECONCILED"},
+                "12_nostro_reconciliation": {
+                    "status": "NOT_RECONCILED",
+                    "detail": "no nostro reconciliation backend wired",
+                },
                 "13_compliance_certificate": {
                     "cert_id": cert_id,
-                    "aml": "CLEARED",
-                    "kyc": "VERIFIED",
+                    "aml": "NOT_SCREENED",
+                    "kyc": "NOT_VERIFIED",
+                    "screened": False,
                 },
                 "14_remittance_advice": {"beneficiary": inst.beneficiary_name},
                 "15_release_codes": {
@@ -967,11 +982,11 @@ class AutonomousOrchestrator:
                     "settlement_tx_id": settlement_tx_id,
                 },
                 "16_dynamics_ledger_note": {"note": "RELEASE_TO_BENEFICIARY_LEDGER"},
-                "17_gbcc_monitoring": {"status": "COMPLIANT"},
+                "17_gbcc_monitoring": {"status": "UNVERIFIED"},
                 "18_escrow_smart_contract": {
                     "escrow_id": escrow_id,
                     "layers": 6,
-                    "status": "RELEASED",
+                    "status": "SHADOW-UNVERIFIED",
                 },
                 "19_gfo_force_local_post": {
                     "session": gfo_session,
@@ -982,7 +997,7 @@ class AutonomousOrchestrator:
                 "22_uv_authentication": {"variants": len(UV_VARIANTS)},
                 "23_quantum_handshake": {
                     "entanglement_id": quantum_entanglement_id,
-                    "status": "CONFIRMED",
+                    "status": "SHADOW-UNVERIFIED",
                 },
             },
             "sections_count": 23,
@@ -1019,7 +1034,7 @@ class AutonomousOrchestrator:
             "reference": inst.reference,
             "settlement_type": inst.settlement_type,
             "clearing_rail": clearing_rail,
-            "status": "SETTLED - CREDITED - SPENDABLE",
+            "status": "SHADOW-UNVERIFIED — NOT INDEPENDENTLY SETTLED",
             "executed_at": now_iso,
         }
         tr_path = os.path.join(output_dir, f"transfer_record_{ts_compact}.json")
@@ -1076,13 +1091,13 @@ class AutonomousOrchestrator:
             "sender": f"{inst.sender_name} ({inst.sender_bic})",
             "beneficiary": f"{inst.beneficiary_name} -- Acct {inst.beneficiary_account}",
             "rail": clearing_rail,
-            "status": "SETTLED - CREDITED - SPENDABLE",
+            "status": "SHADOW-UNVERIFIED — NOT INDEPENDENTLY SETTLED",
             "pipeline": [
                 f"Kore Router -> {clearing_rail} ({corridor})",
                 f"Kore Oracle -> {inst.currency}/{inst.currency} 1.0, fee ${total_fee:,.2f}",
                 f"Kore Orchestrator -> {len(ORCHESTRATION_PHASES)} phases, {len(ALL_VARIANTS)} variants, quantum handshake",
                 f"Last Mile Closing -> {len(LAST_MILE_PHASES)} phases COMPLETED",
-                "Force Local Posting -> FORCED_POSTED, APO: SPENDABLE",
+                "Force Local Posting -> SHADOW-UNVERIFIED (not spendable; no settlement backend wired)",
                 f"GFO -> {len(GFO_OPERATIONS)} operations COMPLETED",
                 "Pay Pack PDF 7.7.7 -> 23 sections, 4 signatures",
             ],
