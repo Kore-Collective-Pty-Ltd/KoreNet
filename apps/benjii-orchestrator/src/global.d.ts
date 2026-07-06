@@ -85,6 +85,7 @@ declare global {
       onAgentStep: (cb: (payload: { correlationId: string; step: AgentStep }) => void) => void;
       onMeshEvent: (cb: (evt: MeshEvent) => void) => void;
       onServerEvent: (cb: (evt: { type: string; serverId: string; detail?: string }) => void) => void;
+      ready: () => void;
     };
   }
 }

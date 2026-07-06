@@ -38,4 +38,8 @@ contextBridge.exposeInMainWorld('benjii', {
   onAgentStep: (cb: (payload: unknown) => void) => ipcRenderer.on('agent:step', (_e, p) => cb(p)),
   onMeshEvent: (cb: (evt: unknown) => void) => ipcRenderer.on('mesh:event', (_e, evt) => cb(evt)),
   onServerEvent: (cb: (evt: unknown) => void) => ipcRenderer.on('mesh:server-event', (_e, evt) => cb(evt)),
+
+  // Signals the main process that the renderer has mounted and attached its IPC
+  // listeners, so it can (re)send the cached boot state without a race.
+  ready: (): void => ipcRenderer.send('renderer:ready'),
 });

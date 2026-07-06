@@ -15,6 +15,11 @@ let mcp: McpManager;
 let orchestrator: BenjiiOrchestrator;
 let mesh: MeshBridge | undefined;
 let identity: M365Identity | null = null;
+// Cache the latest boot payloads so we can (re)send them once the renderer has
+// actually attached its IPC listeners — otherwise a fast bootstrap races the
+// renderer and the boot:state message is dropped, leaving an empty scaffold.
+let lastBoot: unknown = null;
+let lastBootError: string | null = null;
 
 const APP_DIR = path.resolve(__dirname, '..');
 const repoRoot = detectRepoRoot(APP_DIR);
@@ -34,7 +39,15 @@ function loadConfig(): WorkspaceConfig & Record<string, any> {
 }
 
 function send(channel: string, payload: unknown): void {
+  if (channel === 'boot:state') lastBoot = payload;
+  if (channel === 'boot:error') lastBootError = payload as string;
   win?.webContents.send(channel, payload);
+}
+
+/** Resend the cached boot state/error to the renderer (after it is ready). */
+function resendBoot(): void {
+  if (lastBoot) win?.webContents.send('boot:state', lastBoot);
+  if (lastBootError) win?.webContents.send('boot:error', lastBootError);
 }
 
 async function bootstrap(): Promise<void> {
@@ -116,6 +129,11 @@ async function bootstrap(): Promise<void> {
 }
 
 function registerIpc(): void {
+  // Renderer handshake: once React has mounted and attached its IPC listeners it
+  // calls this, and we (re)send the cached boot state so nothing is lost to the
+  // startup race.
+  ipcMain.on('renderer:ready', () => resendBoot());
+
   ipcMain.handle('agent:run', async (_e, message: string) => {
     const correlationId = BenjiiOrchestrator.newCorrelationId();
     send('agent:step', { correlationId, step: { type: 'thought', content: `Correlation ${correlationId}` } as OrchestratorStep });
@@ -212,6 +230,10 @@ function createWindow(): void {
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl) void win.loadURL(devUrl);
   else void win.loadFile(path.join(APP_DIR, 'dist', 'index.html'));
+
+  // Belt-and-suspenders: as soon as the page finishes loading, push the cached
+  // boot state (covers the case where bootstrap finished before the window did).
+  win.webContents.on('did-finish-load', () => resendBoot());
 }
 
 app.whenReady().then(async () => {

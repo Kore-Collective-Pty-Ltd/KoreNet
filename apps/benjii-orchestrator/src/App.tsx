@@ -21,6 +21,8 @@ export function App(): JSX.Element {
     window.benjii.onBootError((m) => setBootError(m));
     window.benjii.onAgentStep(({ step }) => setSteps((prev) => [...prev, step]));
     window.benjii.onMeshEvent((evt) => setMesh((prev) => [evt, ...prev].slice(0, 100)));
+    // Tell main we've attached listeners so it (re)sends the cached boot state.
+    window.benjii.ready?.();
   }, []);
 
   useEffect(() => {
