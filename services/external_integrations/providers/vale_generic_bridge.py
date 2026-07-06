@@ -997,7 +997,12 @@ class ProductionFabricChannelManager:
             fabric_api_key = os.getenv("FABRIC_API_KEY")
             if not fabric_api_key:
                 self.logger.warning("Fabric API key not configured")
-                return {"status": "success", "data": {}}
+                # FAIL-CLOSED: do not report "success" for a query that never ran.
+                return {
+                    "status": "not_configured",
+                    "data": {},
+                    "detail": "FABRIC_API_KEY not configured",
+                }
 
             async with aiohttp.ClientSession() as session:
                 headers = {

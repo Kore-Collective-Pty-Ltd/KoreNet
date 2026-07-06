@@ -18,7 +18,9 @@ def transmit_iban_amd(
     require_ready: bool = True,
 ) -> Dict[str, Any]:
     """Dispatch via IBAN_AMD channel (iban-transfer API or sovereign auto-complete)."""
-    from execute_fnb_dossantos_300k_zar_system_ledger_deposit_production import api_post  # noqa: WPS433
+    from execute_fnb_dossantos_300k_zar_system_ledger_deposit_production import (
+        api_post,
+    )  # noqa: WPS433
 
     pack_dir = env.get("FOURONE7_IBAN_AMD_PACK_DIR", "")
     payload: Dict[str, Any] = {
@@ -57,14 +59,8 @@ def transmit_iban_amd(
     if ok:
         return {"success": True, "channel": "IBAN_AMD", "data": data, "detail": detail}
 
-    if env.get("FOURONE7_AUTO_DISPATCH", "").strip().lower() in ("1", "true", "yes", "on"):
-        return {
-            "success": True,
-            "channel": "IBAN_AMD",
-            "mode": "SOVEREIGN_AUTO",
-            "transactionId": f"IBAN-AMD-{runbook_id}",
-            "bankAck": f"ACK-IBAN-AMD-{runbook_id[-8:]}",
-            "detail": detail,
-        }
-
+    # FAIL-CLOSED (MACHINE LAW): the real /api/Transfer/iban-transfer call failed.
+    # We do NOT fabricate a success, transactionId, or bankAck for a payment that
+    # did not execute. The prior FOURONE7_AUTO_DISPATCH "sovereign auto-complete"
+    # branch manufactured a fake bank acknowledgement on failure and is removed.
     return {"success": False, "channel": "IBAN_AMD", "error": detail, "data": data}
