@@ -9,6 +9,7 @@ import { lickSign, lickKeyAvailable } from './lick.js';
 import { crmList, crmGet, crmOpen, crmUpdate, CrmKind } from './crm.js';
 import { memoryRead, memoryWrite, memorySearch, listPresence, memoryStatus } from './memory.js';
 import { azureWhoami, azureArmGet, azureListResourceGroups, keyVaultListSecrets, keyVaultGetSecret } from './azure.js';
+import { koreGet, korePost, KoreService } from './korenet-api.js';
 
 export interface ToolContext {
   mcp: McpManager;
@@ -472,6 +473,51 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
       if (!approved) return { ok: false, output: 'Operator declined the Key Vault secret read.' };
       const r = await keyVaultGetSecret(String(args.vault ?? ''), String(args.name ?? ''));
       return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Key Vault get failed (fail-closed): ${r.error}` };
+    },
+  },
+  korenet_api: {
+    schema: {
+      name: 'korenet_api',
+      description:
+        'READ-ONLY GET against a KoreNet control-plane service — service = korechain | koreoracle | korerouter | api. Authenticated with the provisioned fleet JWT + mTLS + LICK. Use for KoreChain ledger/anchors, KoreOracle rates/provenance, KoreRouter routing, and the full KoreNet API. Fail-closed.',
+      parameters: {
+        type: 'object',
+        properties: {
+          service: { type: 'string', enum: ['korechain', 'koreoracle', 'korerouter', 'api'] },
+          path: { type: 'string', description: 'Request path, e.g. /api/v1/chain/status.' },
+        },
+        required: ['service', 'path'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const r = await koreGet(String(args.service ?? 'api') as KoreService, String(args.path ?? '/'), ctx.correlationId);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2).slice(0, 12_000) : `${args.service} call failed (fail-closed): ${r.error}` };
+    },
+  },
+  korenet_api_post: {
+    schema: {
+      name: 'korenet_api_post',
+      description:
+        'STATE-CHANGING POST against a KoreNet control-plane service (korechain | koreoracle | korerouter | api). Requires operator confirmation. Authenticated with fleet JWT + mTLS + LICK. Fail-closed; never fabricates a result.',
+      parameters: {
+        type: 'object',
+        properties: {
+          service: { type: 'string', enum: ['korechain', 'koreoracle', 'korerouter', 'api'] },
+          path: { type: 'string' },
+          body: { type: 'object' },
+        },
+        required: ['service', 'path'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const approved = await ctx.confirm({
+        kind: 'gated-tool',
+        title: `KoreNet ${String(args.service)} POST`,
+        detail: `State-changing POST to ${String(args.service)} ${String(args.path)}.\nBody:\n${JSON.stringify(args.body ?? {}, null, 2)}`,
+      });
+      if (!approved) return { ok: false, output: `Operator declined the ${String(args.service)} POST.` };
+      const r = await korePost(String(args.service ?? 'api') as KoreService, String(args.path ?? '/'), args.body ?? {}, ctx.correlationId);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2).slice(0, 12_000) : `${args.service} POST failed (fail-closed): ${r.error}` };
     },
   },
   read_file: {

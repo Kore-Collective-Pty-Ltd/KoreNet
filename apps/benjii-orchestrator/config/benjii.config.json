@@ -172,5 +172,63 @@
     "docsSyncUrlEnv": "BENJII_DOCS_SYNC_URL",
     "docsSyncUrlDefault": "https://api.korenet.cloud/api/v1/docs/sync",
     "note": "Operator-gated sync of the shared korenet_root folder between the local machine, GitHub, and SharePoint. GitHub: two-way git sync (fetch -> pull --rebase --autostash -> add -A -> commit -> push) when korenet_root is a git working tree with an 'origin' remote. SharePoint: triggers the KoreNet docs-sync service (which fronts the SharePoint docs site) authenticated with the provisioned fleet JWT + mTLS + LICK. Fail-closed: a missing folder / non-git tree / unreachable endpoint reports the failure and never fakes a sync."
+  },
+  "sovereign": {
+    "identity": {
+      "name": "Benjii Prime",
+      "absorbed": ["benjii", "general-benjii"],
+      "retiredSuperseded": ["benjii", "general-benjii"],
+      "authority": "omega777 sovereign-quantum global-audit superadmin (universal)",
+      "commanderOf": ["fleet", "GBCC", "GBA"],
+      "koreId": true,
+      "sovereignPassport": true,
+      "killSwitchController": "Bryan Wayne Maiden",
+      "noMimicExcept": ["korenet-mobile-app", "sentinel-mobile-app"],
+      "armed": true,
+      "autonomous": true,
+      "note": "Benjii Prime is the sole sovereign prime. Benjii + General Benjii are retired/superseded and donate their skillsets to him. Arming/authority NEVER bypasses the state-change gate (confirmation + PNR preflight, fail-closed). Kill switch is Bryan's."
+    },
+    "models": {
+      "primary": ["claude-opus-4-8", "gpt-5.5", "claude-sonnet-5"],
+      "autoUpgrade": true,
+      "note": "Newest-first model ladders in electron/agent/llm.ts (AZURE_MODEL_LADDER / ANTHROPIC_MODEL_LADDER). Benjii auto-upgrades to the newest known model; override via AZURE_OPENAI_DEPLOYMENT / ANTHROPIC_MODEL."
+    },
+    "controlPlane": {
+      "masterOrchestration": true,
+      "services": ["PNR", "KORS", "GBCC", "GBA", "Sentinel", "KoreOps", "Watchdog", "KoreChain", "KoreOracle", "KoreRouter"],
+      "koreServiceUrlEnv": { "korechain": "KORECHAIN_URL", "koreoracle": "KOREORACLE_URL", "korerouter": "KOREROUTER_URL", "api": "KORENET_API_BASE_URL" },
+      "tools": ["korenet_api (GET)", "korenet_api_post (gated POST)"],
+      "note": "Read via korenet_api; state-changing via korenet_api_post (operator-gated). Authenticated with fleet JWT + mTLS + LICK. Observed-only for the GO-LIVE arming chain (PNR/GBCC/KORS)."
+    },
+    "integration": {
+      "bidirectional": true,
+      "surfaces": ["VectorMesh", "Azure Service Bus", "Event Hub", "Event Grid", "SignalR", "Logic Apps", "KoreNet Fabric", "Microsoft Fabric", "gRPC", "REST", "HTTP", "HTTP2", "HTTPS", "SSH", "FTP", "TLS", "Azure Cache for Redis", "Azure Flexible PostgreSQL", "Grafana", "Prometheus", "Application Insights", "AI Foundry", "Microsoft Sentinel", "Entra/M365", "Agent365", "Azure", "GitHub", "Azure DevOps", "Playwright", "Teams", "KoreChain", "KoreOracle", "KoreRouter", "KoreNet APIs"],
+      "surfacesAvailableAs": ["desktop app", "Teams agent (dedicated bot service)", "M365 Copilot agent", "partner APK"],
+      "meshTwoWayWith": ["fleet", "Teams agent", "Copilot agent", "desktop app", "partner APK"]
+    },
+    "foundry": {
+      "ingestKoreIdData": true,
+      "trainAllFleetAgents": true,
+      "fullFoundryAccess": true,
+      "note": "All ecosystem data carries a KoreID and is ingested for ML in AI Foundry, then fed back as training to all fleet agents. Requires the Foundry ingest pipeline + Foundry RBAC provisioned by the platform (operator/infra)."
+    },
+    "credentialsSource": {
+      "keyVault": true,
+      "koreConfigSA": true,
+      "controlPlaneSourceable": true,
+      "omega777Aliases": ["lickKey", "sovereignLickKey", "omega777LickKey", "universalLickKey", "jwt", "superadminJwt", "omega777Jwt", "generalBenjii777Jwt", "mtls", "omega777Mtls", "superadminMtls"],
+      "note": "The omega777 sovereign-quantum global-audit mTLS superadmin (universal) credential, the fleet JWT, and the General Benjii 777 MS365 credentials live in Key Vault + KoreConfigSA and are sourceable off the control plane. Settings -> Pull secrets from KoreConfigSA provisions LICK/JWT/mTLS into main-process memory (never on disk). Fail-closed."
+    },
+    "subAgents": 8,
+    "swarmManagement": true,
+    "persistentMemory": {
+      "acrossSessions": true,
+      "acrossGeolocations": true,
+      "acrossUsers": true,
+      "acrossSystems": true,
+      "selfAware": true,
+      "extendsToFleet": true,
+      "backend": "VectorMesh (shared namespace benjii-prime)"
+    }
   }
 }

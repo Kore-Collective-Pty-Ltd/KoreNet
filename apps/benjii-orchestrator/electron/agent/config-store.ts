@@ -202,15 +202,17 @@ export async function pullFromKoreConfigSA(): Promise<{ ok: boolean; pulled: str
 
     // Sovereign credentials (LICK key / fleet JWT / mTLS) may also live in the
     // KoreConfigSA blob — provision them so signing + fleet calls work without
-    // the M365 broker. Held in main-process memory only.
-    const mtlsRaw = (j.mtls ?? {}) as Record<string, unknown>;
-    const lickKey = s(j.lickKey) ?? s(j.lick);
-    const fleetJwt = s(j.jwt) ?? s(j.fleetJwt);
+    // the M365 broker. Recognises the omega777 sovereign-superadmin aliases and
+    // the General Benjii 777 credentials. Held in main-process memory only.
+    const mtlsRaw = ((j.mtls ?? j.omega777Mtls ?? j.superadminMtls) ?? {}) as Record<string, unknown>;
+    const lickKey = s(j.lickKey) ?? s(j.lick) ?? s(j.sovereignLickKey) ?? s(j.omega777LickKey) ?? s(j.universalLickKey);
+    const fleetJwt =
+      s(j.jwt) ?? s(j.fleetJwt) ?? s(j.superadminJwt) ?? s(j.omega777Jwt) ?? s(j.generalBenjii777Jwt) ?? s(j.generalBenjiiJwt);
     const certPem = s(mtlsRaw.certPem) ?? s(mtlsRaw.cert);
     const keyPem = s(mtlsRaw.keyPem) ?? s(mtlsRaw.key);
     const mtls = certPem && keyPem ? { certPem, keyPem, caPem: s(mtlsRaw.caPem) ?? s(mtlsRaw.ca) } : undefined;
     if (lickKey || fleetJwt || mtls) {
-      setProvisionedCredentials({ fleetJwt, lickKey, mtls, expiresAt: s(j.expiresAt), source: 'koreconfigsa' });
+      setProvisionedCredentials({ fleetJwt, lickKey, mtls, expiresAt: s(j.expiresAt), source: 'koreconfigsa-omega777' });
       if (lickKey) pulled.push('lickKey');
       if (fleetJwt) pulled.push('fleetJwt');
       if (mtls) pulled.push('mtls');

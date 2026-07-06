@@ -20,15 +20,25 @@
 import { DefaultAzureCredential } from '@azure/identity';
 
 /**
- * Non-secret defaults for the KoreNet sovereign gpt-5.5 deployment. These are
- * plain resource identifiers (NOT secrets) so the orchestrator is functional
- * out of the box for any operator authenticated to the KoreNet tenant. Every
- * value is overridable via the matching env var.
+ * Non-secret defaults for the KoreNet sovereign deployment. These are plain
+ * resource identifiers (NOT secrets). Every value is overridable via env.
+ *
+ * Model ladders are NEWEST-first: Benjii auto-upgrades to the newest known model
+ * for its provider. As new models ship, prepend their id here (or set the env
+ * override) and the whole fleet moves up automatically — no code change at the
+ * call sites.
  */
 const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://koreoainew.openai.azure.com';
-const DEFAULT_AZURE_OPENAI_DEPLOYMENT = 'gpt-5.5';
+const AZURE_MODEL_LADDER = ['gpt-5.5', 'gpt-5', 'gpt-4o'];
+const ANTHROPIC_MODEL_LADDER = ['claude-opus-4-8', 'claude-sonnet-5', 'claude-opus-4-20250514'];
+const DEFAULT_AZURE_OPENAI_DEPLOYMENT = AZURE_MODEL_LADDER[0];
 const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
 const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
+
+/** The provider's model ladder (newest first) — for operator visibility / auto-upgrade. */
+export function llmModelLadder(provider: 'azure-openai' | 'anthropic'): string[] {
+  return provider === 'anthropic' ? ANTHROPIC_MODEL_LADDER : AZURE_MODEL_LADDER;
+}
 
 export interface LlmTool {
   name: string;
@@ -64,10 +74,11 @@ export interface LlmConfig {
 
 export function resolveLlmConfig(): LlmConfig {
   const provider = (process.env.BENJII_LLM_PROVIDER as LlmConfig['provider']) || 'azure-openai';
+  // Auto-upgrade: use the env override if given, else the NEWEST model in the ladder.
   const model =
     provider === 'anthropic'
-      ? process.env.ANTHROPIC_MODEL || 'claude-sonnet-5'
-      : process.env.AZURE_OPENAI_DEPLOYMENT || DEFAULT_AZURE_OPENAI_DEPLOYMENT;
+      ? process.env.ANTHROPIC_MODEL || ANTHROPIC_MODEL_LADDER[0]
+      : process.env.AZURE_OPENAI_DEPLOYMENT || AZURE_MODEL_LADDER[0];
   const endpoint = (process.env.AZURE_OPENAI_ENDPOINT || DEFAULT_AZURE_OPENAI_ENDPOINT).replace(/\/$/, '');
   const apiVersion = process.env.AZURE_OPENAI_API_VERSION || DEFAULT_AZURE_OPENAI_API_VERSION;
   return { provider, model, endpoint, apiVersion };
