@@ -20,14 +20,14 @@
 import { DefaultAzureCredential } from '@azure/identity';
 
 /**
- * Non-secret defaults for the KoreNet sovereign gpt-4o deployment. These are
+ * Non-secret defaults for the KoreNet sovereign gpt-5.5 deployment. These are
  * plain resource identifiers (NOT secrets) so the orchestrator is functional
  * out of the box for any operator authenticated to the KoreNet tenant. Every
  * value is overridable via the matching env var.
  */
 const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://koreoainew.openai.azure.com';
-const DEFAULT_AZURE_OPENAI_DEPLOYMENT = 'gpt-4o';
-const DEFAULT_AZURE_OPENAI_API_VERSION = '2024-08-01-preview';
+const DEFAULT_AZURE_OPENAI_DEPLOYMENT = 'gpt-5.5';
+const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
 const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
 
 export interface LlmTool {
@@ -66,7 +66,7 @@ export function resolveLlmConfig(): LlmConfig {
   const provider = (process.env.BENJII_LLM_PROVIDER as LlmConfig['provider']) || 'azure-openai';
   const model =
     provider === 'anthropic'
-      ? process.env.ANTHROPIC_MODEL || 'claude-opus-4-20250514'
+      ? process.env.ANTHROPIC_MODEL || 'claude-sonnet-5'
       : process.env.AZURE_OPENAI_DEPLOYMENT || DEFAULT_AZURE_OPENAI_DEPLOYMENT;
   const endpoint = (process.env.AZURE_OPENAI_ENDPOINT || DEFAULT_AZURE_OPENAI_ENDPOINT).replace(/\/$/, '');
   const apiVersion = process.env.AZURE_OPENAI_API_VERSION || DEFAULT_AZURE_OPENAI_API_VERSION;

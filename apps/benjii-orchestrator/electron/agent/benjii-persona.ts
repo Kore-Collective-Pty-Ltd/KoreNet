@@ -35,7 +35,7 @@ export interface BenjiiPersona {
 const DEFAULT_PERSONA_MD = `---
 name: Benjii Prime
 description: Sovereign quantum orchestrator for the KoreNet fleet.
-model: claude-opus-4-8
+model: gpt-5.5
 ---
 **Sovereignty tier:** master-sovereign → quantum-sovereign
 
@@ -68,7 +68,7 @@ export function loadBenjiiPersona(repoRoot: string): BenjiiPersona {
 
   const name = matchScalar(frontmatter, 'name') ?? 'Benjii Prime';
   const description = matchScalar(frontmatter, 'description') ?? '';
-  const model = matchScalar(frontmatter, 'model') ?? 'claude-opus-4-8';
+  const model = matchScalar(frontmatter, 'model') ?? 'gpt-5.5';
 
   const toolBindings = parseToolBindings(frontmatter);
   const subAgents = [...loadSubAgents(repoRoot), ...SPECIALIST_AGENTS];
