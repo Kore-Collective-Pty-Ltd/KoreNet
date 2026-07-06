@@ -11,7 +11,7 @@ description: >
 model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
-[vscode, execute, read, agent, vscode.mermaid-markdown-features, ms-dotnettools.vscode-dotnet-runtime, edit, search, web, 'atomic-settlement-mcp/*', 'azure-mcp/*', 'com.microsoft/azure/*', 'control-plane-mcp/*', 'eventbus-mcp/*', 'filesystem/*', 'github/*', 'github-mcp/*', 'devin-mcp/*', 'graph-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'kubernetes/*', 'memory/*', 'playwright/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*', 'fabriciq/*', browser, 'fabric-proxy-mcp/*', 'postgres-mcp/*', ms-azuretools.vscode-containers, ms-python.python, 'pylance-mcp-server/*', todo]
+  [vscode, execute, read, agent, vscode.mermaid-markdown-features, ms-dotnettools.vscode-dotnet-runtime, edit, search, web, 'atomic-settlement-mcp/*', 'azure-mcp/*', 'com.microsoft/azure/*', 'control-plane-mcp/*', 'eventbus-mcp/*', 'filesystem/*', 'github/*', 'github-mcp/*', 'devin-mcp/*', 'graph-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'kubernetes/*', 'memory/*', 'playwright/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*', 'fabriciq/*', browser, 'fabric-proxy-mcp/*', 'postgres-mcp/*', ms-azuretools.vscode-containers, ms-python.python, 'pylance-mcp-server/*', todo]
 ---
 
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.

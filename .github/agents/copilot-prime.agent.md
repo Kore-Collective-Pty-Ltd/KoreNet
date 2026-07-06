@@ -12,7 +12,7 @@ description: >
 model: claude-opus-4-8
 tools:
   # -- VS Code built-in tools --
-[vscode, execute, read, agent, vscode.mermaid-markdown-features, browser, 'fabriciq/*', vscodeGeneral/rename, vscodeGeneral/usages, vscodeNotebooks/createJupyterNotebook, vscodeNotebooks/editNotebook, edit, search, web, 'ull-mcp/*', 'github-mcp/*', 'korenet-fleet-topology-mcp/*', 'settlement-mcp/*', 'korenet-mcp/*', 'runbook-mcp/*', 'devin-mcp/*', 'atomic-settlement-mcp/*', 'koreoracle-mcp/*', 'graph-mcp/*', 'eventbus-mcp/*', 'com.microsoft/azure/*', 'memory/*', 'sequential-thinking/*', 'filesystem/*', 'azure-mcp/*', 'playwright/*', 'kubernetes/*', ms-dotnettools.vscode-dotnet-runtime, 'github/*', todo]
+  [vscode, execute, read, agent, vscode.mermaid-markdown-features, browser, 'fabriciq/*', vscodeGeneral/rename, vscodeGeneral/usages, vscodeNotebooks/createJupyterNotebook, vscodeNotebooks/editNotebook, edit, search, web, 'ull-mcp/*', 'github-mcp/*', 'korenet-fleet-topology-mcp/*', 'settlement-mcp/*', 'korenet-mcp/*', 'runbook-mcp/*', 'devin-mcp/*', 'atomic-settlement-mcp/*', 'koreoracle-mcp/*', 'graph-mcp/*', 'eventbus-mcp/*', 'com.microsoft/azure/*', 'memory/*', 'sequential-thinking/*', 'filesystem/*', 'azure-mcp/*', 'playwright/*', 'kubernetes/*', ms-dotnettools.vscode-dotnet-runtime, 'github/*', todo]
 ---
 
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
