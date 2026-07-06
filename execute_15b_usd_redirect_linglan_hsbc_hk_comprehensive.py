@@ -57,10 +57,10 @@ class FifteenBillionUSDLinglanRedirect:
 
         self.jwt_secret = os.environ["JWT_SECRET"]
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        self.lick_key = _lick_shim()
+        if not self.lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         self.amount = 15000000000.00
         self.currency = "USD"
 
