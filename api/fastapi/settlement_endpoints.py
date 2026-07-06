@@ -341,10 +341,9 @@ async def complete_settlement(
     6. Returns settlement completion status
     """
 
-    if x_lick_ts and x_lick_sig:
-        body = request.json()
-        if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
-            raise HTTPException(status_code=401, detail="Invalid LICK signature")
+    # Fail-closed LICK gate (no bypass when headers are absent) - matches the
+    # escrow-settlement sibling; header-presence is not sufficient.
+    _require_lick(request.json(), x_lick_ts, x_lick_sig)
 
     settlement_id = f"SETTLE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
 
@@ -379,6 +378,21 @@ async def complete_settlement(
         f"Visibility lifted: {visibility_operation_id} | "
         f"Monitoring: {request.enable_monitoring} | "
         f"Duration: {request.monitoring_duration_hours}h"
+    )
+
+    # Fail-closed finality gate: PNR preflight + real KoreChain anchor. The
+    # COMPLETED status + invisibility-blanket lift below are only reached because
+    # the anchor was CONFIRMED (both calls raise otherwise) - never a fabricated
+    # completion, never a visibility lift without a confirmed on-chain anchor.
+    await _pnr_preflight_or_raise()
+    await _anchor_to_korechain(
+        {
+            "settlementId": settlement_id,
+            "koreId": kore_id,
+            "operation": "SETTLEMENT_COMPLETE",
+            "visibilityOperationId": visibility_operation_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
     )
 
     return SettlementCompleteResponse(
