@@ -325,7 +325,10 @@ class BankOnboardingCompatStore:
 
     def run_cross_integration(self, application_id: str) -> Dict[str, Any]:
         with self._lock:
-            succeeded = 0
+            # Fail-closed: there is no real cross-integration backend wired here,
+            # so we must not fabricate a succeeded/COMPLETED sync for each target.
+            # Each target is recorded as UNVERIFIED (dispatched, not confirmed)
+            # until a real integration confirms it.
             events: List[Dict[str, Any]] = []
             for target in CROSS_INTEGRATION_TARGETS:
                 event = {
@@ -333,9 +336,9 @@ class BankOnboardingCompatStore:
                     "applicationId": application_id,
                     "targetService": target,
                     "operation": "sync",
-                    "status": "succeeded",
+                    "status": "unverified",
                     "initiatedAt": _utc_now(),
-                    "completedAt": _utc_now(),
+                    "completedAt": None,
                 }
                 events.append(event)
                 self._events.setdefault(application_id, []).append(
@@ -343,39 +346,52 @@ class BankOnboardingCompatStore:
                         "id": event["id"],
                         "applicationId": application_id,
                         "eventType": "cross_integration",
-                        "severity": "info",
-                        "message": f"Cross-integration sync to {target}",
-                        "metadata": {"targetService": target, "status": "succeeded"},
+                        "severity": "warning",
+                        "message": f"Cross-integration sync to {target} unverified (no backend wired)",
+                        "metadata": {"targetService": target, "status": "unverified"},
                         "recordedAt": _utc_now(),
                     }
                 )
-                succeeded += 1
             return {
                 "applicationId": application_id,
                 "totalIntegrations": len(CROSS_INTEGRATION_TARGETS),
-                "succeededCount": succeeded,
+                "succeededCount": 0,
                 "failedCount": 0,
+                "unverifiedCount": len(CROSS_INTEGRATION_TARGETS),
                 "events": events,
-                "status": "COMPLETED",
+                "status": "UNVERIFIED",
             }
 
     def run_validation_gate(self, application_id: str) -> Dict[str, Any]:
         with self._lock:
+            # Fail-closed: no real validation/compliance backend is wired here, so
+            # we must NOT fabricate a passed gate (esp. sanctions_screening). Every
+            # check is UNVERIFIED (not passed) until a real engine confirms it, so
+            # the gate reports fail/unverified rather than a fabricated pass.
             checks = [
-                {"name": "identity_verification", "passed": True},
-                {"name": "sanctions_screening", "passed": True},
-                {"name": "treasury_link", "passed": True},
-                {"name": "vault_pairing", "passed": True},
-                {"name": "rails_sync", "passed": True},
-                {"name": "lick_signatures", "passed": True},
+                {
+                    "name": "identity_verification",
+                    "passed": False,
+                    "status": "unverified",
+                },
+                {
+                    "name": "sanctions_screening",
+                    "passed": False,
+                    "status": "unverified",
+                },
+                {"name": "treasury_link", "passed": False, "status": "unverified"},
+                {"name": "vault_pairing", "passed": False, "status": "unverified"},
+                {"name": "rails_sync", "passed": False, "status": "unverified"},
+                {"name": "lick_signatures", "passed": False, "status": "unverified"},
             ]
+            passed_checks = sum(1 for c in checks if c["passed"])
             result = {
                 "applicationId": application_id,
-                "overallResult": "pass",
-                "passed": True,
+                "overallResult": "unverified",
+                "passed": False,
                 "totalChecks": len(checks),
-                "passedChecks": len(checks),
-                "failedChecks": 0,
+                "passedChecks": passed_checks,
+                "failedChecks": len(checks) - passed_checks,
                 "checks": checks,
                 "executedAt": _utc_now(),
             }
@@ -383,9 +399,9 @@ class BankOnboardingCompatStore:
             self.record_event(
                 application_id,
                 "validation_gate_executed",
-                "info",
-                f"Validation gate: pass ({len(checks)}/{len(checks)})",
-                {"totalChecks": len(checks), "passedChecks": len(checks)},
+                "warning",
+                f"Validation gate: unverified ({passed_checks}/{len(checks)} - no backend wired)",
+                {"totalChecks": len(checks), "passedChecks": passed_checks},
             )
             return result
 
