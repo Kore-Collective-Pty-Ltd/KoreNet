@@ -2,7 +2,12 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-msteams
   pullPolicy: Always
-  tag: 7.7.9
+  # Bumped 7.7.9 -> fleet53-1783257068 to match the proven-good 53-agent image
+  # already live in the default-ns korenet-korenet-msteams release. Keeping the
+  # ArgoCD-managed korenet-ns copy on the SAME image removes the regression risk
+  # in the msteams.korenet.cloud host-conflict (older default-ns ingress wins;
+  # if it were ever removed, traffic must not fall back to a stale image).
+  tag: fleet53-1783257068
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
