@@ -1,7 +1,12 @@
 replicaCount: 1
 image:
+  # IfNotPresent (not Always): both images use immutable fixed tags
+  # (korenet-api:20260429-live1 and cronJobImage curlimages/curl:8.11.0). With Always,
+  # every cron tick (some every 2 min) re-pulled curl from docker.io and intermittent
+  # registry i/o timeouts produced constant ImagePullBackOff noise. IfNotPresent reuses
+  # the node-cached image, eliminating the per-tick external-registry dependency.
   repository: korenetsacr.azurecr.io/korenet-api
-  pullPolicy: Always
+  pullPolicy: IfNotPresent
   tag: 20260429-live1
 command:
   - /bin/sh
