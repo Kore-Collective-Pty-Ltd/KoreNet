@@ -1577,13 +1577,58 @@ def create_bank_payment():
 @require_auth
 def create_bond_operation():
     try:
-        data = request.json
+        data = request.json or {}
         reference = f"BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        # FAIL-CLOSED (MACHINE LAW): screen via the orchestrator before reporting the
+        # operation initiated. No screening backend -> not cleared -> not initiated.
+        if not ORCHESTRATOR_ENABLED:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "reference": reference,
+                        "status": "blocked_no_screening",
+                        "reason": "orchestrator/governance screening unavailable; operation not initiated (fail-closed)",
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    }
+                ),
+                503,
+            )
+        validation = validate_portal_transaction(
+            {
+                "reference": reference,
+                "amount": (
+                    float(data.get("amount")) if data.get("amount") is not None else 0.0
+                ),
+                "currency": data.get("currency") or "USD",
+                "status": "PENDING",
+                "koreid": data.get("koreid", ""),
+            }
+        )
+        if not validation.get("valid", False):
+            compliance = (validation.get("validations", {}) or {}).get("compliance", {})
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "reference": reference,
+                        "status": "blocked_pending_screening",
+                        "reason": "operation not cleared - compliance/governance screening did not pass (fail-closed; not initiated)",
+                        "governance_status": compliance.get(
+                            "governance_status", "BLOCKED"
+                        ),
+                        "validation": validation,
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    }
+                ),
+                402,
+            )
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "status": "initiated",
+                "validation": validation,
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
@@ -1595,13 +1640,58 @@ def create_bond_operation():
 @require_auth
 def create_card_operation():
     try:
-        data = request.json
+        data = request.json or {}
         reference = f"CARD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        # FAIL-CLOSED (MACHINE LAW): screen via the orchestrator before reporting the
+        # operation initiated. No screening backend -> not cleared -> not initiated.
+        if not ORCHESTRATOR_ENABLED:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "reference": reference,
+                        "status": "blocked_no_screening",
+                        "reason": "orchestrator/governance screening unavailable; operation not initiated (fail-closed)",
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    }
+                ),
+                503,
+            )
+        validation = validate_portal_transaction(
+            {
+                "reference": reference,
+                "amount": (
+                    float(data.get("amount")) if data.get("amount") is not None else 0.0
+                ),
+                "currency": data.get("currency") or "USD",
+                "status": "PENDING",
+                "koreid": data.get("koreid", ""),
+            }
+        )
+        if not validation.get("valid", False):
+            compliance = (validation.get("validations", {}) or {}).get("compliance", {})
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "reference": reference,
+                        "status": "blocked_pending_screening",
+                        "reason": "operation not cleared - compliance/governance screening did not pass (fail-closed; not initiated)",
+                        "governance_status": compliance.get(
+                            "governance_status", "BLOCKED"
+                        ),
+                        "validation": validation,
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    }
+                ),
+                402,
+            )
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "status": "initiated",
+                "validation": validation,
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
@@ -1613,14 +1703,59 @@ def create_card_operation():
 @require_auth
 def create_crypto_payment():
     try:
-        data = request.json
+        data = request.json or {}
         reference = f"CRYPTO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        # FAIL-CLOSED (MACHINE LAW): screen via the orchestrator before reporting the
+        # payment initiated. No on-chain tx hash is fabricated - a real hash comes from
+        # an actual broadcast, only after a real screen passes.
+        if not ORCHESTRATOR_ENABLED:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "reference": reference,
+                        "status": "blocked_no_screening",
+                        "reason": "orchestrator/governance screening unavailable; payment not initiated (fail-closed)",
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    }
+                ),
+                503,
+            )
+        validation = validate_portal_transaction(
+            {
+                "reference": reference,
+                "amount": (
+                    float(data.get("amount")) if data.get("amount") is not None else 0.0
+                ),
+                "currency": data.get("currency") or "USD",
+                "status": "PENDING",
+                "koreid": data.get("koreid", ""),
+            }
+        )
+        if not validation.get("valid", False):
+            compliance = (validation.get("validations", {}) or {}).get("compliance", {})
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "reference": reference,
+                        "status": "blocked_pending_screening",
+                        "reason": "payment not cleared - compliance/governance screening did not pass (fail-closed; not initiated, no tx hash)",
+                        "governance_status": compliance.get(
+                            "governance_status", "BLOCKED"
+                        ),
+                        "validation": validation,
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    }
+                ),
+                402,
+            )
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
-                "transaction_hash": f"0x{uuid.uuid4().hex}",
                 "status": "initiated",
+                "validation": validation,
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )

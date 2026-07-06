@@ -3166,85 +3166,74 @@ def crypto_transfer():
         import uuid
         from datetime import datetime
 
-        data = request.json
+        data = request.json or {}
         amount = data.get("amount")
         crypto_currency = data.get("crypto_currency")
         to_address = data.get("to_address")
-        network = data.get("network", "MAINNET")
 
-        txn_hash = f"0x{uuid.uuid4().hex}"
+        txn_id = f"CRYPTO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
-        blockchain_config = {
-            "BTC": {"network": "BITCOIN_MAINNET", "confirmations_required": 6},
-            "ETH": {"network": "ETHEREUM_MAINNET", "confirmations_required": 12},
-            "USDT": {"network": "ETHEREUM_ERC20", "confirmations_required": 12},
-            "USDC": {"network": "ETHEREUM_ERC20", "confirmations_required": 12},
-            "SOL": {"network": "SOLANA_MAINNET", "confirmations_required": 32},
-            "BNB": {"network": "BSC_MAINNET", "confirmations_required": 15},
-        }
+        # FAIL-CLOSED (MACHINE LAW): run the orchestrator validation (real
+        # AML/KYC/FICA/sanctions/PEP governance + LICK/anchor/escrow checks). No
+        # on-chain broadcast, tx hash, escrow lock, address-reputation, travel-rule
+        # or KYC verdict is fabricated - a crypto transfer is only reported cleared
+        # when a real screen passes, and a real tx hash comes from an actual broadcast.
+        if not ORCHESTRATOR_ENABLED:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "transaction_id": txn_id,
+                        "status": "BLOCKED_NO_SCREENING",
+                        "reason": "orchestrator/governance screening unavailable; transfer not cleared (fail-closed)",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                ),
+                503,
+            )
 
-        config = blockchain_config.get(crypto_currency, blockchain_config["ETH"])
+        validation = validate_portal_transaction(
+            {
+                "reference": txn_id,
+                "amount": float(amount) if amount is not None else 0.0,
+                "currency": crypto_currency or "USD",
+                "status": "PENDING",
+                "koreid": data.get("koreid", ""),
+            }
+        )
+        cleared = bool(validation.get("valid", False))
+        compliance = (validation.get("validations", {}) or {}).get("compliance", {})
 
-        ai_blockchain_analysis = {
-            "address_reputation": "TRUSTED",
-            "transaction_pattern": "NORMAL",
-            "risk_score": 0.05,
-            "ml_recommendation": "APPROVE",
-            "smart_contract_audit": "VERIFIED",
-            "gas_optimization": "OPTIMAL",
-        }
-
-        routing = {
-            "node_selection": "PRIMARY_NODE_CLUSTER",
-            "backup_nodes": ["NODE_2", "NODE_3"],
-            "mempool_priority": "HIGH",
-            "estimated_confirmation_time": "10-30 minutes",
-            "network_congestion": "LOW",
-        }
-
-        escrow_contract = {
-            "contract_address": f"0x{uuid.uuid4().hex}",
-            "contract_type": "ATOMIC_SWAP",
-            "lock_mechanism": "HTLC",
-            "timelock_expiry": "24_HOURS",
-            "release_condition": "HASH_PREIMAGE_REVEAL",
-        }
-
-        symbolic_compliance = {
-            "regulatory_framework": "FATF_COMPLIANT",
-            "travel_rule_check": "PASSED",
-            "jurisdiction_analysis": "APPROVED",
-            "tax_reporting": "AUTOMATED",
-        }
-
-        korepulse_monitoring = {
-            "blockchain_sync_status": "SYNCED",
-            "node_health": "HEALTHY",
-            "network_latency_ms": 45,
-            "mempool_size": "NORMAL",
-            "gas_price_gwei": 25,
-        }
+        if not cleared:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "transaction_id": txn_id,
+                        "status": "BLOCKED_PENDING_SCREENING",
+                        "amount": amount,
+                        "crypto_currency": crypto_currency,
+                        "to_address": to_address,
+                        "reason": "transfer not cleared - compliance/governance/verification screening did not pass (fail-closed; no clearance, no broadcast, no tx hash fabricated)",
+                        "governance_status": compliance.get(
+                            "governance_status", "BLOCKED"
+                        ),
+                        "validation": validation,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                ),
+                402,
+            )
 
         return jsonify(
             {
                 "success": True,
-                "transaction_hash": txn_hash,
-                "status": "BROADCASTING",
+                "transaction_id": txn_id,
+                "status": "CLEARED",
                 "amount": amount,
                 "crypto_currency": crypto_currency,
                 "to_address": to_address,
-                "blockchain_network": config["network"],
-                "confirmations_required": config["confirmations_required"],
-                "ai_analysis": ai_blockchain_analysis,
-                "routing": routing,
-                "escrow_contract": escrow_contract,
-                "symbolic_compliance": symbolic_compliance,
-                "korepulse_monitoring": korepulse_monitoring,
-                "koreid_validation": {
-                    "wallet_ownership_verified": True,
-                    "kyc_status": "APPROVED",
-                    "risk_level": "LOW",
-                },
+                "validation": validation,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
