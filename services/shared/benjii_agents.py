@@ -194,10 +194,18 @@ class ComplianceAgent(Agent):
 
     def _run(self, action_name, params, correlation_id):
         subject = params.get("subject", "unspecified")
-        # Sanctions / AML / KYC hooks — placeholder integration points.
-        checks = {"sanctions": "PASS", "aml": "PASS", "kyc": "PASS"}
-        return f"compliance validated for {subject}", {
+        # FAIL-CLOSED (MACHINE LAW): no sanctions/AML/KYC screening backend is
+        # wired here. Do NOT fabricate PASS verdicts — a hardcoded "PASS" would
+        # let callers mistake this for a real compliance clearance. Report the
+        # subject as unscreened so downstream logic cannot treat it as cleared.
+        checks = {
+            "sanctions": "NOT_SCREENED",
+            "aml": "NOT_SCREENED",
+            "kyc": "NOT_SCREENED",
+        }
+        return f"compliance NOT screened for {subject} (no screening backend wired)", {
             "subject": subject,
+            "screened": False,
             "checks": checks,
         }
 
