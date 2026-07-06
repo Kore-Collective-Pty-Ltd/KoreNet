@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { BenjiiSubAgent, loadSubAgents, buildSubAgentSection } from './subagents.js';
+import { BenjiiSubAgent, loadSubAgents, SPECIALIST_AGENTS, buildSubAgentSection } from './subagents.js';
 
 export interface BenjiiToolBinding {
   /** MCP server id (e.g. 'korenet', 'eventbus', 'graph') or 'vscode' for host tools. */
@@ -46,7 +46,7 @@ export function loadBenjiiPersona(repoRoot: string): BenjiiPersona {
   const model = matchScalar(frontmatter, 'model') ?? 'claude-opus-4-8';
 
   const toolBindings = parseToolBindings(frontmatter);
-  const subAgents = loadSubAgents(repoRoot);
+  const subAgents = [...loadSubAgents(repoRoot), ...SPECIALIST_AGENTS];
 
   const tierMatch = body.match(/Sovereignty tier:\*\*\s*([^\n]+)/);
   const sovereigntyTier = tierMatch ? tierMatch[1].trim() : 'master-sovereign → quantum-sovereign';

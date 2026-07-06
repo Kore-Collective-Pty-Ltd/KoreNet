@@ -24,7 +24,15 @@ export interface BootState {
     sovereigntyTier: string;
     sourcePath: string;
     toolCount: number;
-    subAgents: Array<{ name: string; role: string; toolsets: string[]; gatedCommit: boolean }>;
+    subAgents: Array<{
+      name: string;
+      role: string;
+      toolsets: string[];
+      gatedCommit: boolean;
+      kind: 'worker' | 'specialist';
+      devinCapable: boolean;
+      capabilities: string[];
+    }>;
   };
   workspaces: BootWorkspace[];
   servers: BootServer[];

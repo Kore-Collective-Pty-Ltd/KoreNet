@@ -48,7 +48,7 @@ export function App(): JSX.Element {
     <div className="app">
       <div className="topbar">
         <div className="brand">
-          Benjii Prime <span className="q">Quantum Sovereign</span> Orchestrator
+          KoreNation · Benjii Prime <span className="q">Quantum Sovereign</span> Orchestrator
         </div>
         {boot && <span className="tier">{boot.persona.sovereigntyTier}</span>}
         {boot && (
@@ -83,8 +83,8 @@ export function App(): JSX.Element {
             <div className="muted">Booting…</div>
           )}
 
-          <div className="section-title">Sub-agent swarm ({boot?.persona.subAgents.length ?? 8})</div>
-          {boot?.persona.subAgents.map((a) => (
+          <div className="section-title">Sub-agent swarm ({boot?.persona.subAgents.filter((a) => a.kind === 'worker').length ?? 8})</div>
+          {boot?.persona.subAgents.filter((a) => a.kind === 'worker').map((a) => (
             <div key={a.name} className="card">
               <div className="row">
                 <span className="label">{a.name}</span>
@@ -92,6 +92,22 @@ export function App(): JSX.Element {
               </div>
               <div className="sub" style={{ marginTop: 4 }}>{a.role}</div>
               <div className="sub" style={{ marginTop: 2 }}>toolsets: {a.toolsets.join(', ')}</div>
+            </div>
+          ))}
+
+          {(boot?.persona.subAgents.some((a) => a.kind === 'specialist')) && (
+            <div className="section-title">Fleet specialists</div>
+          )}
+          {boot?.persona.subAgents.filter((a) => a.kind === 'specialist').map((a) => (
+            <div key={a.name} className="card">
+              <div className="row">
+                <span className="label">{a.name}{a.devinCapable ? ' ⚡' : ''}</span>
+                <span className="sub">{a.devinCapable ? 'devin' : a.gatedCommit ? 'gated commit' : 'read-only'}</span>
+              </div>
+              <div className="sub" style={{ marginTop: 4 }}>{a.role}</div>
+              {a.capabilities.length > 0 && (
+                <div className="sub" style={{ marginTop: 2 }}>commands: {a.capabilities.join(', ')}</div>
+              )}
             </div>
           ))}
 

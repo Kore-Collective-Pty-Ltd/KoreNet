@@ -2,12 +2,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { McpManager } from '../mcp/manager.js';
-import { LlmTool } from './llm.js';
+import { LlmTool, LlmClient } from './llm.js';
 import { ResolvedWorkspace, isWithinWorkspaces } from './workspace.js';
+import { ALL_COMMANDABLE_AGENTS, findAgent } from './subagents.js';
 
 export interface ToolContext {
   mcp: McpManager;
   workspaces: ResolvedWorkspace[];
+  /** LLM client, used by route_to_agent / devin_task to run scoped sub-agent loops. */
+  llm: LlmClient;
   /** Ask the operator to confirm a gated/dangerous action. Resolves true if approved. */
   confirm: (request: { title: string; detail: string; kind: 'gated-tool' | 'write-outside-repo' | 'terminal' | 'git' }) => Promise<boolean>;
   correlationId: string;
@@ -36,6 +39,113 @@ function resolveInWorkspace(p: string, ctx: ToolContext): { abs: string; ws: Res
 
 /** Host tools = the Devin skillset's local hands (files, terminal, git). */
 export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHandler }> = {
+  list_agents: {
+    schema: {
+      name: 'list_agents',
+      description:
+        'List the full roster Benjii Prime commands: the 8 orchestration workers plus attached fleet specialists (Inspector Gadget, MASS, Quantum Satellite Mesh, KoreNet Prime). Returns each agent\'s role, toolsets and per-agent commands.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async () => {
+      const rows = ALL_COMMANDABLE_AGENTS.map(
+        (a) =>
+          `- ${a.name} [${a.kind ?? 'worker'}${a.devinCapable ? ' • devin' : ''}] — ${a.role}\n    toolsets: ${a.toolsets.join(', ')}${a.capabilities?.length ? `\n    commands: ${a.capabilities.join(', ')}` : ''}`,
+      );
+      return { ok: true, output: `Benjii Prime commandable roster (${ALL_COMMANDABLE_AGENTS.length}):\n${rows.join('\n')}` };
+    },
+  },
+  route_to_agent: {
+    schema: {
+      name: 'route_to_agent',
+      description:
+        'Delegate a scoped task to ONE named agent (a worker or a specialist). The agent runs a bounded plan→act→observe loop restricted to its own MCP toolsets and returns a result for Benjii Prime to aggregate. Use whenever the operator says "route to agent X" or names a specific agent.',
+      parameters: {
+        type: 'object',
+        properties: {
+          agent: { type: 'string', description: 'Agent name or slug, e.g. "MASS", "Inspector Gadget", "TopologyAgent".' },
+          task: { type: 'string', description: 'The specific task to delegate to that agent.' },
+        },
+        required: ['agent', 'task'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const agent = findAgent(String(args.agent ?? ''));
+      if (!agent) {
+        return {
+          ok: false,
+          output: `No agent named '${args.agent}'. Known: ${ALL_COMMANDABLE_AGENTS.map((a) => a.name).join(', ')}.`,
+        };
+      }
+      const { runAgentTask } = await import('./agent-router.js');
+      const res = await runAgentTask({ agent, task: String(args.task ?? ''), llm: ctx.llm, ctx });
+      return { ok: true, output: `=== ${res.agent} (${res.steps} steps) ===\n${res.answer}` };
+    },
+  },
+  devin_task: {
+    schema: {
+      name: 'devin_task',
+      description:
+        'Run an autonomous multi-step software-engineering task via KoreNet Prime\'s Devin capability (plan → implement → run tests → propose commit). KoreNet Prime gets the full local hands (files/terminal/git) plus its engineering MCP toolsets. Every gated tool, out-of-repo write, terminal and git action still requires operator confirmation.',
+      parameters: {
+        type: 'object',
+        properties: {
+          task: { type: 'string', description: 'The engineering task, e.g. "add a health endpoint and a test, then propose a commit".' },
+        },
+        required: ['task'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const agent = findAgent('korenet-prime');
+      if (!agent) return { ok: false, output: 'KoreNet Prime (Devin) specialist not found in the roster.' };
+      const { runAgentTask } = await import('./agent-router.js');
+      const res = await runAgentTask({ agent, task: String(args.task ?? ''), llm: ctx.llm, ctx, devin: true });
+      return { ok: true, output: `=== KoreNet Prime · Devin (${res.steps} steps) ===\n${res.answer}` };
+    },
+  },
+  swarm_status: {
+    schema: {
+      name: 'swarm_status',
+      description:
+        'Probe every commandable agent\'s primary MCP servers and report up/down health so Benjii Prime knows which parts of the swarm are live.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async (_args, ctx) => {
+      const servers = new Map(ctx.mcp.listServers().map((s) => [s.spec.id, s.status]));
+      const rows = ALL_COMMANDABLE_AGENTS.map((a) => {
+        const states = a.toolsets.map((t) => `${t}:${servers.get(t) ?? 'absent'}`);
+        const up = a.toolsets.every((t) => servers.get(t) === 'connected');
+        return `${up ? '●' : '○'} ${a.name} — ${states.join(' ')}`;
+      });
+      return { ok: true, output: `Swarm status (${ALL_COMMANDABLE_AGENTS.length} agents):\n${rows.join('\n')}` };
+    },
+  },
+  broadcast_to_swarm: {
+    schema: {
+      name: 'broadcast_to_swarm',
+      description:
+        'Fan a READ-ONLY task out to multiple agents at once and aggregate their answers. Optionally restrict to a subset by name; default is all attached specialists.',
+      parameters: {
+        type: 'object',
+        properties: {
+          task: { type: 'string' },
+          agents: { type: 'array', items: { type: 'string' }, description: 'Optional subset of agent names/slugs.' },
+        },
+        required: ['task'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const requested = Array.isArray(args.agents) ? (args.agents as string[]) : [];
+      const targets = requested.length
+        ? requested.map((n) => findAgent(n)).filter((a): a is NonNullable<typeof a> => Boolean(a))
+        : ALL_COMMANDABLE_AGENTS.filter((a) => a.kind === 'specialist');
+      if (!targets.length) return { ok: false, output: 'No matching agents to broadcast to.' };
+      const { runAgentTask } = await import('./agent-router.js');
+      const results = await Promise.all(
+        targets.map((agent) => runAgentTask({ agent, task: String(args.task ?? ''), llm: ctx.llm, ctx, maxSteps: 8 })),
+      );
+      return { ok: true, output: results.map((r) => `=== ${r.agent} ===\n${r.answer}`).join('\n\n') };
+    },
+  },
   read_file: {
     schema: {
       name: 'read_file',

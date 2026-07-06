@@ -15,7 +15,24 @@
       "HydrationAgent",
       "Orchestrator"
     ],
-    "note": "Benjii Prime is the sovereign merged prime (supersedes benjii + general-benjii). It commands the 8 orchestration sub-agents above, sourced from config/fleet/orchestration-agents.option3.yaml and embedded in electron/agent/subagents.ts for the packaged executable."
+    "specialists": [
+      "Inspector Gadget",
+      "MASS",
+      "Quantum Satellite Mesh",
+      "KoreNet Prime"
+    ],
+    "customCommands": [
+      "route_to_agent",
+      "devin_task",
+      "list_agents",
+      "swarm_status",
+      "broadcast_to_swarm"
+    ],
+    "devin": {
+      "capabilityHolder": "KoreNet Prime",
+      "note": "KoreNet Prime (copilot-prime) holds the Devin-style autonomous engineering capability, invoked via the devin_task command with the full local hands (files/terminal/git) + engineering MCP toolsets; every gated/write/terminal/git action stays operator-confirmed."
+    },
+    "note": "Benjii Prime is the sovereign merged prime (supersedes benjii + general-benjii). It commands the 8 orchestration sub-agents plus the attached fleet specialists (Inspector Gadget, MASS, Quantum Satellite Mesh, KoreNet Prime/Devin), sourced from config/fleet/orchestration-agents.option3.yaml + infra/agent-registry/agents.yaml and embedded in electron/agent/subagents.ts for the packaged executable. Custom commands (route_to_agent, devin_task, swarm_status, broadcast_to_swarm, list_agents) run scoped, fail-closed, gated sub-agent loops."
   },
   "workspaces": {
     "primary": {

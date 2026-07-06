@@ -1,8 +1,8 @@
 {
   "name": "benjii-orchestrator",
-  "productName": "Benjii Quantum Sovereign Orchestrator",
+  "productName": "KoreNation Benjii Prime Quantum Sovereign Orchestrator",
   "version": "1.0.0",
-  "description": "Windows desktop orchestrator for KoreNet — Benjii quantum-sovereign agent with a Devin-style autonomous coding skillset, wired to the full KoreNet MCP mesh and toolset.",
+  "description": "KoreNation-branded Windows desktop orchestrator — Benjii Prime quantum-sovereign agent commanding 8 orchestration workers + fleet specialists (Inspector Gadget, MASS, Quantum Satellite Mesh, KoreNet Prime/Devin), with a Devin-style autonomous coding skillset wired to the full KoreNet MCP mesh.",
   "author": "KoreNet",
   "license": "UNLICENSED",
   "private": true,
@@ -37,8 +37,8 @@
     "vite-plugin-electron-renderer": "^0.14.6"
   },
   "build": {
-    "appId": "cloud.korenet.benjii.orchestrator",
-    "productName": "Benjii Quantum Sovereign Orchestrator",
+    "appId": "cloud.korenation.benjii-prime.orchestrator",
+    "productName": "KoreNation Benjii Prime Quantum Sovereign Orchestrator",
     "directories": {
       "output": "release"
     },

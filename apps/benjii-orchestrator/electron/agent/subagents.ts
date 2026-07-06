@@ -24,6 +24,12 @@ export interface BenjiiSubAgent {
   toolsets: string[];
   /** Whether this worker can propose state-changing commits (still gated). */
   gatedCommit: boolean;
+  /** Roster class: the 8 orchestration workers vs. attached fleet specialists. */
+  kind?: 'worker' | 'specialist';
+  /** Specific capabilities / custom commands this agent answers to. */
+  capabilities?: string[];
+  /** True for the Devin-style autonomous engineering specialist (KoreNet Prime). */
+  devinCapable?: boolean;
 }
 
 /** Canonical 8 — mirrors config/fleet/orchestration-agents.option3.yaml. */
@@ -84,7 +90,103 @@ export const CANONICAL_SUBAGENTS: BenjiiSubAgent[] = [
     toolsets: ['eventbus', 'runbook-executor'],
     gatedCommit: true,
   },
+].map((a) => ({ ...a, kind: 'worker' as const }));
+
+/**
+ * Attached fleet specialists Benjii Prime can also command directly, with their
+ * full functionality mapped onto the live MCP mesh. These mirror the real
+ * KoreNet fleet agents (infra/agent-registry/agents.yaml) — Inspector Gadget,
+ * MASS, and the Quantum Satellite Mesh ("the satellites").
+ */
+export const SPECIALIST_AGENTS: BenjiiSubAgent[] = [
+  {
+    slug: 'inspector-gadget',
+    name: 'Inspector Gadget',
+    role: 'Defensive audit + compliance coordinator — evidence packs, risk signals, inspection workflows',
+    toolsets: ['korenet', 'eventbus', 'github', 'settlement'],
+    gatedCommit: false,
+    kind: 'specialist',
+    capabilities: [
+      'assemble-evidence-pack',
+      'inspect-reconciliation',
+      'risk-signal-scan',
+      'audit-trail-verify',
+      'compliance-checklist',
+    ],
+  },
+  {
+    slug: 'mass',
+    name: 'MASS',
+    role: 'Multi-Agent Surveillance System — fleet analytics aggregation + intelligence correlation',
+    toolsets: ['korenet', 'eventbus', 'koreoracle'],
+    gatedCommit: false,
+    kind: 'specialist',
+    capabilities: [
+      'fleet-topology-scan',
+      'agent-heartbeat-sweep',
+      'cross-agent-correlate',
+      'predictive-insight',
+      'situational-awareness-report',
+    ],
+  },
+  {
+    slug: 'quantum-satellite-mesh',
+    name: 'Quantum Satellite Mesh',
+    role: 'Sovereign out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity',
+    toolsets: ['eventbus', 'korenet', 'control-plane'],
+    gatedCommit: true,
+    kind: 'specialist',
+    capabilities: [
+      'oob-relay-status',
+      'quantum-key-exchange-check',
+      'satellite-route-plan',
+      'disaster-continuity-drill',
+      'mesh-failover-readiness',
+    ],
+  },
+  {
+    slug: 'korenet-prime',
+    name: 'KoreNet Prime',
+    role: 'Devin-style autonomous software engineer — plan → act → observe over code, tests, git and the cluster',
+    toolsets: ['github', 'korenet', 'runbook-executor', 'control-plane'],
+    gatedCommit: true,
+    kind: 'specialist',
+    devinCapable: true,
+    capabilities: [
+      'devin-task',
+      'plan-implement-verify',
+      'multi-file-refactor',
+      'write-and-run-tests',
+      'git-commit-propose',
+      'cluster-diagnose',
+    ],
+  },
 ];
+
+/** The full roster Benjii Prime commands: 8 workers + attached specialists. */
+export const ALL_COMMANDABLE_AGENTS: BenjiiSubAgent[] = [...CANONICAL_SUBAGENTS, ...SPECIALIST_AGENTS];
+
+/** Resolve an agent by display name or slug (case/space-insensitive). */
+export function findAgent(nameOrSlug: string, roster: BenjiiSubAgent[] = ALL_COMMANDABLE_AGENTS): BenjiiSubAgent | undefined {
+  const norm = (s: string) => s.toLowerCase().replace(/[\s_-]+/g, '');
+  const target = norm(nameOrSlug);
+  return roster.find((a) => norm(a.name) === target || norm(a.slug) === target);
+}
+
+/** Build a scoped system prompt for a delegated sub-agent run. */
+export function buildAgentSystemPrompt(agent: BenjiiSubAgent): string {
+  return [
+    `You are **${agent.name}**, a KoreNet fleet agent operating under Benjii Prime's sovereign authority.`,
+    `Role: ${agent.role}.`,
+    `Your MCP toolsets: ${agent.toolsets.join(', ')}.`,
+    agent.capabilities?.length ? `Capabilities: ${agent.capabilities.join(', ')}.` : '',
+    'Operate ONLY within your toolsets. You are fail-closed and read-only unless a gated commit is explicitly approved by the operator.',
+    'Never bypass the state-change gate (confirmation phrase + PNR preflight). Route every caught error to EventBus with the correlationId.',
+    'Return a concise, factual result of the delegated task for Benjii Prime to aggregate.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
 
 /**
  * Load the sub-agent swarm. Prefers the live repo fleet config when present,
@@ -114,17 +216,40 @@ export function loadSubAgents(repoRoot: string): BenjiiSubAgent[] {
 }
 
 /** Build the sub-agent swarm section injected into Benjii Prime's system prompt. */
-export function buildSubAgentSection(subAgents: BenjiiSubAgent[]): string {
-  const lines = subAgents.map(
-    (a, i) =>
-      `  ${i + 1}. ${a.name} — ${a.role} [toolsets: ${a.toolsets.join(', ')}${a.gatedCommit ? '; proposes gated commits' : '; read-only'}]`,
+export function buildSubAgentSection(agents: BenjiiSubAgent[]): string {
+  const workers = agents.filter((a) => (a.kind ?? 'worker') === 'worker');
+  const specialists = agents.filter((a) => a.kind === 'specialist');
+  const fmt = (a: BenjiiSubAgent, i: number) =>
+    `  ${i + 1}. ${a.name} — ${a.role} [toolsets: ${a.toolsets.join(', ')}${a.gatedCommit ? '; proposes gated commits' : '; read-only'}]${a.capabilities?.length ? `\n       commands: ${a.capabilities.join(', ')}` : ''}`;
+  const lines: string[] = [
+    '### Benjii Prime — orchestration sub-agent swarm',
+    'You are the sovereign PRIME that commands the roster below. Delegate specialised work,',
+    'aggregate findings, and keep the swarm in lockstep. Each agent is fail-closed and NEVER',
+    'bypasses the state-change gate; any commit they propose still requires the operator',
+    'confirmation phrase + PNR preflight through you.',
+    '',
+    `**8 orchestration workers:**`,
+    ...workers.map(fmt),
+  ];
+  if (specialists.length) {
+    lines.push('', `**Attached fleet specialists:**`, ...specialists.map(fmt));
+  }
+  lines.push(
+    '',
+    '### Benjii Prime custom commands (host tools)',
+    '- `route_to_agent { agent, task }` — delegate a scoped task to one named agent (worker or',
+    '  specialist). The agent runs with ONLY its own toolsets and returns a result for you to',
+    '  aggregate. Use for "route to agent", "ask <agent> to…", "have <agent> …".',
+    '- `devin_task { task }` — run an autonomous multi-step engineering task via KoreNet Prime\'s',
+    '  Devin capability (plan → implement → test → propose commit) with the full local hands',
+    '  (files/terminal/git); every write/terminal/git/gated action stays operator-confirmed.',
+    '- `list_agents {}` — list the full commandable roster (workers + specialists) with roles,',
+    '  toolsets and per-agent commands.',
+    '- `swarm_status {}` — probe every agent\'s primary MCP servers and report up/down health.',
+    '- `broadcast_to_swarm { task, agents? }` — fan a read-only task out to all (or a subset of)',
+    '  agents and aggregate their answers.',
+    'When the operator says "route to agent X" or names an agent, call route_to_agent — do not',
+    'answer as that agent yourself.',
   );
-  return [
-    '### Benjii Prime — orchestration sub-agent swarm (8 workers)',
-    'You are the sovereign PRIME that commands the following 8 orchestration sub-agents.',
-    'Delegate specialised work to them, aggregate their findings, and keep them in lockstep.',
-    'Each is fail-closed and NEVER bypasses the state-change gate; any commit they propose',
-    'still requires the operator confirmation phrase + PNR preflight through you.',
-    ...lines,
-  ].join('\n');
+  return lines.join('\n');
 }
