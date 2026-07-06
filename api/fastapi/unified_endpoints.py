@@ -4,12 +4,13 @@ Unified Dashboard Endpoints — v7.7.7
 Covers:
   - api/unified           UnifiedController  (cross-module aggregated intelligence)
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 
 VERSION = "7.7.7"
@@ -27,6 +28,23 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
+
+
+def _backend_required(operation: str) -> Dict[str, Any]:
+    # FAIL-CLOSED (MACHINE LAW): no backend is wired for this unified operation.
+    # Refuse rather than fabricate a success / auth / execution result.
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail={
+            "error": "unified_backend_not_wired",
+            "operation": operation,
+            "message": (
+                "This unified operation cannot be performed: no backend is "
+                "connected. Refusing to fabricate a success result."
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -49,9 +67,9 @@ async def unified_readiness():
 async def unified_status():
     return _ok(
         service="Unified",
-        platformState="LIVE",
+        platformState="UNKNOWN",
         modulesOnline=0,
-        aggregationState="ACTIVE",
+        aggregationState="UNKNOWN",
     )
 
 
@@ -59,12 +77,12 @@ async def unified_status():
 async def unified_dashboard():
     return _ok(
         service="Unified",
-        settlement={"state": "LIVE", "pendingCount": 0},
-        treasury={"state": "LIVE", "liquidityState": "ADEQUATE"},
-        sentinel={"state": "ARMED", "alertsActive": 0},
-        gbcc={"state": "ARMED", "demandsActive": 0},
-        quest={"state": "ACTIVE"},
-        controlPlane={"state": "LIVE", "servicesHealthy": 0},
+        settlement={"state": "UNKNOWN", "pendingCount": 0},
+        treasury={"state": "UNKNOWN", "liquidityState": "UNKNOWN"},
+        sentinel={"state": "UNKNOWN", "alertsActive": 0},
+        gbcc={"state": "UNKNOWN", "demandsActive": 0},
+        quest={"state": "UNKNOWN"},
+        controlPlane={"state": "UNKNOWN", "servicesHealthy": 0},
     )
 
 
@@ -78,7 +96,7 @@ async def unified_overview():
         settlementsToday=0,
         exceptionsOpen=0,
         slaBreachesActive=0,
-        sovereignEnforcement="ACTIVE",
+        sovereignEnforcement="UNKNOWN",
     )
 
 
@@ -89,9 +107,9 @@ async def unified_metrics():
         transactionThroughput=0,
         settlementLatencyMs=0,
         errorRate=0.0,
-        uptimePercent=100.0,
+        uptimePercent=0.0,
         corridorUtilization=0.0,
-        liquidityRatio=1.0,
+        liquidityRatio=0.0,
     )
 
 
@@ -126,25 +144,19 @@ async def unified_corridors_summary():
 
 @unified_router.get("/fleet/summary")
 async def unified_fleet_summary():
-    return _ok(service="Unified", services=[], totalHealthy=0, totalDegraded=0, totalOffline=0)
+    return _ok(
+        service="Unified", services=[], totalHealthy=0, totalDegraded=0, totalOffline=0
+    )
 
 
 @unified_router.post("/cross-module/sync")
 async def unified_cross_module_sync(body: SovereignPayload):
-    return _ok(
-        synced=True,
-        modules=["Settlement", "Treasury", "Sentinel", "GBCC", "QUEST", "ControlPlane", "OpsDashboard"],
-        service="Unified",
-    )
+    return _backend_required("cross-module/sync")
 
 
 @unified_router.post("/broadcast")
 async def unified_broadcast(body: SovereignPayload):
-    return _ok(
-        broadcastId=f"UBC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        sent=True,
-        service="Unified",
-    )
+    return _backend_required("broadcast")
 
 
 @unified_router.get("/reporting/consolidated")
@@ -161,49 +173,53 @@ async def unified_reporting_consolidated():
 
 @unified_router.post("/search")
 async def unified_search(body: SovereignPayload):
-    return _ok(service="Unified", results=[], total=0)
+    return _backend_required("search")
 
 
 @unified_router.get("/health/all-services")
 async def unified_health_all_services():
     services = [
-        "Settlement", "Treasury", "Sentinel", "GBCC", "QUEST",
-        "ControlPlane", "OpsDashboard", "Admin", "LedgerCore", "KoreOrchestrator",
+        "Settlement",
+        "Treasury",
+        "Sentinel",
+        "GBCC",
+        "QUEST",
+        "ControlPlane",
+        "OpsDashboard",
+        "Admin",
+        "LedgerCore",
+        "KoreOrchestrator",
     ]
     return _ok(
         service="Unified",
-        services={svc: "OK" for svc in services},
-        allHealthy=True,
+        services={svc: "UNKNOWN" for svc in services},
+        allHealthy=False,
     )
 
 
 @unified_router.post("/lick/authenticate")
 async def unified_lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="Unified")
+    return _backend_required("lick/authenticate")
 
 
 @unified_router.post("/uv/visibility")
 async def unified_uv_visibility(body: SovereignPayload):
-    return _ok(visible=True, uvVerified=True, service="Unified")
+    return _backend_required("uv/visibility")
 
 
 @unified_router.post("/gfo/execute")
 async def unified_gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="Unified")
+    return _backend_required("gfo/execute")
 
 
 @unified_router.post("/cross-integration/sync")
 async def unified_cross_integration_sync(body: SovereignPayload):
-    return _ok(
-        synced=True,
-        targets=["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault"],
-        service="Unified",
-    )
+    return _backend_required("cross-integration/sync")
 
 
 @unified_router.post("/orchestrator/execute")
 async def unified_orchestrator_execute(body: SovereignPayload):
-    return _ok(executed=True, workflow="complete", escrowContract=True, koreRouter=True, service="Unified")
+    return _backend_required("orchestrator/execute")
 
 
 # ---------------------------------------------------------------------------
