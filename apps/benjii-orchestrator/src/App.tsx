@@ -78,6 +78,14 @@ export function App(): JSX.Element {
             mTLS {boot.credentials.mtls ? '●' : '○'}
           </span>
         )}
+        {boot && (
+          <span
+            className={`pill ${boot.memory.connected ? 'ok' : 'err'}`}
+            title={boot.memory.error ?? `${boot.memory.namespace} @ ${boot.memory.endpoint}`}
+          >
+            Mesh Mem {boot.memory.connected ? '● shared' : boot.memory.disabled ? '○ off' : '○'}
+          </span>
+        )}
         <div className="spacer" />
         {boot && (
           <span className="pill ok">
@@ -195,6 +203,40 @@ export function App(): JSX.Element {
               </button>
             )}
           </div>
+
+          <div className="section-title">Environments ({boot?.environments?.length ?? 0})</div>
+          {boot && (
+            <div className="card">
+              <div className="row">
+                <span className="label">This window</span>
+                <span className="sub">{boot.memory.environment}</span>
+              </div>
+              <div className="sub" style={{ marginTop: 4 }}>
+                {boot.memory.machine} · shared memory{' '}
+                {boot.memory.connected ? (
+                  <span style={{ color: 'var(--ok)' }}>● shared &amp; linked to real Benjii ({boot.memory.namespace})</span>
+                ) : (
+                  <span style={{ color: 'var(--err)' }}>○ {boot.memory.disabled ? 'disabled' : 'not connected'}</span>
+                )}
+              </div>
+            </div>
+          )}
+          {boot?.environments?.map((e, i) => (
+            <div key={i} className="card">
+              <div className="row">
+                <span className="label">{e.upn ?? 'operator'}</span>
+                <span className="sub">{e.environment ?? '?'}</span>
+              </div>
+              <div className="sub" style={{ marginTop: 4 }}>
+                {e.machine ?? '?'}{e.lastSeen ? ` · last seen ${new Date(e.lastSeen).toLocaleTimeString()}` : ''}
+              </div>
+            </div>
+          ))}
+          {(boot?.environments?.length ?? 0) === 0 && boot && (
+            <div className="muted">
+              {boot.memory.connected ? 'No other Benjii windows currently connected.' : 'Environment presence appears once the shared mesh is connected.'}
+            </div>
+          )}
 
           <div className="section-title">Mesh servers</div>
           {boot?.servers.map((s) => (

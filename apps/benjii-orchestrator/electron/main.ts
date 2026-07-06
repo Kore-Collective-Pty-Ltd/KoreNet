@@ -10,6 +10,7 @@ import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
 import { m365Login, m365Configured, M365Identity } from './auth/m365.js';
 import { provisionUserCredentials, credentialStatus } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
+import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
@@ -21,6 +22,8 @@ let identity: M365Identity | null = null;
 // renderer and the boot:state message is dropped, leaving an empty scaffold.
 let lastBoot: unknown = null;
 let lastBootError: string | null = null;
+/** Active presence windows (other environments/users on the shared mesh). */
+let presenceWindows: PresenceWindow[] = [];
 
 const APP_DIR = path.resolve(__dirname, '..');
 const repoRoot = detectRepoRoot(APP_DIR);
@@ -126,6 +129,8 @@ async function bootstrap(): Promise<void> {
     identity: identity ?? { authenticated: false },
     lick: lickKeyAvailable(),
     credentials: credentialStatus(),
+    memory: memoryStatus(),
+    environments: presenceWindows,
     docs: {
       sharepointUrl:
         process.env[config.docs?.sharepointUrlEnv ?? 'BENJII_SHAREPOINT_DOCS_URL'] ||
@@ -144,7 +149,17 @@ async function bootstrap(): Promise<void> {
   // dev bypass; fail-closed if the broker is unreachable.
   if (identity?.authenticated && !identity.bypass) {
     void provisionUserCredentials(identity)
-      .then(() => send('boot:state', buildBootPayload()))
+      .then(async () => {
+        send('boot:state', buildBootPayload());
+        // With JWT/mTLS/LICK provisioned, connect the shared VectorMesh memory
+        // and register this window's presence (user + machine + environment),
+        // then publish the other active windows so Benjii Prime is aware of them.
+        await memoryPing();
+        await registerPresence(identity);
+        const pr = await listPresence();
+        presenceWindows = pr.windows;
+        send('boot:state', buildBootPayload());
+      })
       .catch(() => send('boot:state', buildBootPayload()));
   }
 

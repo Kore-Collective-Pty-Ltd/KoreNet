@@ -52,6 +52,18 @@ export interface BootState {
     error?: string;
   };
   docs: { sharepointUrl: string };
+  memory: {
+    connected: boolean;
+    disabled: boolean;
+    shared: boolean;
+    linkedToRealBenjii: boolean;
+    endpoint: string;
+    namespace: string;
+    environment: string;
+    machine: string;
+    error?: string;
+  };
+  environments: Array<{ upn?: string; machine?: string; environment?: string; agent?: string; lastSeen?: string }>;
 }
 
 export interface AgentStep {

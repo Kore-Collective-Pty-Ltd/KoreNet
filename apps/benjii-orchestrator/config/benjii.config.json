@@ -157,5 +157,14 @@
     "sharepointUrlEnv": "BENJII_SHAREPOINT_DOCS_URL",
     "sharepointUrl": "https://4one7.sharepoint.com/sites/Docs",
     "note": "KoreNet document stores the app links to: the local korenet_root folder Benjii mirrors guy's documents into (opened in the OS file explorer), and the SharePoint KoreNet docs site the generators + migration tooling publish to (opened in the browser). Override the SharePoint URL via BENJII_SHAREPOINT_DOCS_URL."
+  },
+  "memory": {
+    "urlEnv": "BENJII_MEMORY_URL",
+    "urlDefault": "https://vectormesh.korenet.cloud",
+    "namespaceEnv": "BENJII_MEMORY_NAMESPACE",
+    "namespaceDefault": "benjii-prime",
+    "environmentEnv": "BENJII_ENV",
+    "disableEnv": "BENJII_MEMORY_DISABLED",
+    "note": "Benjii's memory is SHARED on the KoreNet VectorMesh (the quantum-sovereign mesh shared vector store). Every operator on every machine reads/writes the SAME namespace (benjii-prime) so memory is shared across users and machines and linked to the real fleet Benjii — not a per-window local copy. Presence registration surfaces the other active 'windows' (environments/users). Authenticated with the provisioned fleet JWT + mTLS cert + LICK signature. Fail-closed: an unreachable/disabled VectorMesh yields no memory (never fabricated). Tools: memory_search / memory_read / memory_write / env_windows."
   }
 }

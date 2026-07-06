@@ -7,6 +7,7 @@ import { ResolvedWorkspace, isWithinWorkspaces } from './workspace.js';
 import { ALL_COMMANDABLE_AGENTS, findAgent, DESKS, findDesk } from './subagents.js';
 import { lickSign, lickKeyAvailable } from './lick.js';
 import { crmList, crmGet, crmOpen, crmUpdate, CrmKind } from './crm.js';
+import { memoryRead, memoryWrite, memorySearch, listPresence, memoryStatus } from './memory.js';
 
 export interface ToolContext {
   mcp: McpManager;
@@ -304,6 +305,79 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
       },
     },
     handler: (args, ctx) => crmHandler('incident', args, ctx),
+  },
+  memory_search: {
+    schema: {
+      name: 'memory_search',
+      description:
+        "Vector-search Benjii's SHARED memory on the KoreNet VectorMesh (quantum-sovereign mesh). This memory is shared across ALL Benjii users on every machine and is the SAME memory the real fleet Benjii uses (namespace-linked) — use it to recall prior context, decisions, and notes written by any operator. Read-only; fail-closed.",
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'What to recall from shared memory.' },
+          topK: { type: 'number', description: 'Max results (default 8).' },
+        },
+        required: ['query'],
+      },
+    },
+    handler: async (args) => {
+      const r = await memorySearch(String(args.query ?? ''), typeof args.topK === 'number' ? args.topK : 8);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.results, null, 2) : `shared memory search unavailable (fail-closed): ${r.error}` };
+    },
+  },
+  memory_read: {
+    schema: {
+      name: 'memory_read',
+      description: "Read a specific key from Benjii's shared VectorMesh memory (shared across users/machines). Fail-closed; never fabricates.",
+      parameters: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] },
+    },
+    handler: async (args) => {
+      const r = await memoryRead(String(args.key ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.value, null, 2) : `shared memory read unavailable (fail-closed): ${r.error}` };
+    },
+  },
+  memory_write: {
+    schema: {
+      name: 'memory_write',
+      description:
+        "Write a note/decision/context into Benjii's SHARED VectorMesh memory so every Benjii user on every machine (and the real fleet Benjii) can recall it later. Fail-closed if the mesh is unavailable.",
+      parameters: {
+        type: 'object',
+        properties: {
+          key: { type: 'string' },
+          value: { description: 'The content to remember (string or object).' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['key', 'value'],
+      },
+    },
+    handler: async (args) => {
+      const r = await memoryWrite(String(args.key ?? ''), args.value, {
+        tags: Array.isArray(args.tags) ? (args.tags as string[]) : [],
+        author: 'benjii-prime',
+      });
+      return { ok: r.ok, output: r.ok ? `remembered '${String(args.key)}' in shared memory.` : `shared memory write failed (fail-closed): ${r.error}` };
+    },
+  },
+  env_windows: {
+    schema: {
+      name: 'env_windows',
+      description:
+        'List the active Benjii "windows" — the other environments, machines, and users currently connected to the shared quantum-sovereign mesh. Use to be aware of who else is operating Benjii and in which environment. Read-only; fail-closed.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async () => {
+      const st = memoryStatus();
+      const r = await listPresence();
+      if (!r.ok) return { ok: false, output: `presence unavailable (fail-closed): ${r.error}` };
+      const rows = r.windows.map(
+        (w) => `- ${w.upn ?? 'unknown'} @ ${w.machine ?? '?'} [${w.environment ?? '?'}]${w.lastSeen ? ` (last seen ${w.lastSeen})` : ''}`,
+      );
+      return {
+        ok: true,
+        output: `This window: ${st.machine} [${st.environment}].\nActive Benjii windows (${r.windows.length}):\n${rows.join('\n') || '(none reported)'}`,
+      };
+    },
   },
   read_file: {
     schema: {
