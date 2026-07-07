@@ -189,7 +189,7 @@
       "note": "Benjii Prime is the sole sovereign prime. Benjii + General Benjii are retired/superseded and donate their skillsets to him. Arming/authority NEVER bypasses the state-change gate (confirmation + PNR preflight, fail-closed). Kill switch is Bryan's."
     },
     "models": {
-      "primary": ["claude-opus-4-8", "gpt-5.5", "claude-sonnet-5"],
+      "primary": ["claude-opus-4-8", "gpt-5.5"],
       "autoUpgrade": true,
       "note": "Newest-first model ladders in electron/agent/llm.ts (AZURE_MODEL_LADDER / ANTHROPIC_MODEL_LADDER). Benjii auto-upgrades to the newest known model; override via AZURE_OPENAI_DEPLOYMENT / ANTHROPIC_MODEL."
     },

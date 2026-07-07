@@ -30,7 +30,7 @@ import { DefaultAzureCredential } from '@azure/identity';
  */
 const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://koreoainew.openai.azure.com';
 const AZURE_MODEL_LADDER = ['gpt-5.5', 'gpt-5', 'gpt-4o'];
-const ANTHROPIC_MODEL_LADDER = ['claude-opus-4-8', 'claude-sonnet-5', 'claude-opus-4-20250514'];
+const ANTHROPIC_MODEL_LADDER = ['claude-opus-4-8', 'claude-opus-4-20250514'];
 const DEFAULT_AZURE_OPENAI_DEPLOYMENT = AZURE_MODEL_LADDER[0];
 const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
 const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
