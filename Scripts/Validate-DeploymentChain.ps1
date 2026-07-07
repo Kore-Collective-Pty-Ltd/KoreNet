@@ -71,7 +71,8 @@ param(
     [string]$DnsZone        = "korenet.cloud",
     [string]$TargetHost     = "api.korenet.cloud",
     [switch]$SkipGitHub,
-    [switch]$Json
+    [switch]$Json,
+    [switch]$Remediate
 )
 
 # Intentionally NOT StrictMode: this is a tolerant read-only audit — missing/optional
@@ -87,9 +88,10 @@ function Add-Result {
         [Parameter(Mandatory)][string]$Hop,
         [Parameter(Mandatory)][string]$Check,
         [Parameter(Mandatory)][ValidateSet('PASS', 'WARN', 'FAIL')][string]$Status,
-        [string]$Detail = ""
+        [string]$Detail = "",
+        [string]$Fix = ""
     )
-    $Results.Add([pscustomobject]@{ hop = $Hop; check = $Check; status = $Status; detail = $Detail })
+    $Results.Add([pscustomobject]@{ hop = $Hop; check = $Check; status = $Status; detail = $Detail; fix = $Fix })
     if (-not $Json) {
         $glyph = switch ($Status) { 'PASS' { '  [PASS]' } 'WARN' { '  [WARN]' } 'FAIL' { '  [FAIL]' } }
         $line = "$glyph $Check"
@@ -213,7 +215,8 @@ else {
                 Add-Result -Hop 'deploy-identity' -Check 'least-privilege (no Owner at subscription scope)' -Status PASS
             }
             else {
-                Add-Result -Hop 'deploy-identity' -Check 'least-privilege (no Owner at subscription scope)' -Status WARN -Detail 'SP is Owner at subscription scope'
+                Add-Result -Hop 'deploy-identity' -Check 'least-privilege (no Owner at subscription scope)' -Status WARN -Detail 'SP is Owner at subscription scope' `
+                    -Fix "# REVIEW CAREFULLY (can break deploys): grant scoped roles on the RG, then remove sub-Owner`n  az role assignment create --assignee $DeployAppId --role 'Contributor' --scope /subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup`n  az role assignment create --assignee $DeployAppId --role 'Azure Kubernetes Service Cluster User Role' --scope /subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup`n  # then, ONLY after verifying a deploy still works:`n  az role assignment delete --assignee $DeployAppId --role Owner --scope /subscriptions/$SubscriptionId"
             }
         }
         else {
@@ -251,14 +254,16 @@ else {
             $hasWait = @($rules | Where-Object { $_.type -eq 'wait_timer' }).Count -gt 0
             $hasBranchPolicy = @($rules | Where-Object { $_.type -eq 'branch_policy' }).Count -gt 0
             if ($hasReviewers) { Add-Result -Hop 'github-env' -Check 'required reviewers configured' -Status PASS }
-            else { Add-Result -Hop 'github-env' -Check 'required reviewers configured' -Status WARN -Detail 'no required_reviewers rule' }
+            else { Add-Result -Hop 'github-env' -Check 'required reviewers configured' -Status WARN -Detail 'no required_reviewers rule' `
+                -Fix "# add required reviewers (replace <USER_ID>/<TEAM_ID> with real numeric ids from: gh api users/<login> --jq .id):`n  gh api -X PUT repos/$GitHubRepo/environments/$GitHubEnv -F 'reviewers[][type]=User' -F 'reviewers[][id]=<USER_ID>'" }
             if ($hasWait) { Add-Result -Hop 'github-env' -Check 'wait timer configured' -Status PASS }
             else { Add-Result -Hop 'github-env' -Check 'wait timer configured' -Status WARN -Detail 'no wait_timer (optional)' }
             if ($hasBranchPolicy -or $env.deployment_branch_policy) {
                 Add-Result -Hop 'github-env' -Check 'deployment branch policy set' -Status PASS
             }
             else {
-                Add-Result -Hop 'github-env' -Check 'deployment branch policy set' -Status WARN -Detail 'any branch may deploy'
+                Add-Result -Hop 'github-env' -Check 'deployment branch policy set' -Status WARN -Detail 'any branch may deploy' `
+                    -Fix "# restrict deployments to protected branches only:`n  gh api -X PUT repos/$GitHubRepo/environments/$GitHubEnv -F 'deployment_branch_policy[protected_branches]=true' -F 'deployment_branch_policy[custom_branch_policies]=false'"
             }
             # Secret / variable NAMES only (never values).
             try {
@@ -372,6 +377,24 @@ else {
     Write-Host "  correlationId : $CorrelationId"
     Write-Host "  PASS=$pass  WARN=$warn  FAIL=$fail"
     Write-Host "  OVERALL       : $overall"
+
+    if ($Remediate) {
+        $fixes = @($Results | Where-Object { $_.status -ne 'PASS' -and $_.fix })
+        Write-Host "`n== REMEDIATION (suggested — NOT executed) =="
+        if ($fixes.Count -eq 0) {
+            Write-Host "  (no scripted remediation available for the current findings)"
+        }
+        else {
+            foreach ($f in $fixes) {
+                Write-Host "`n  [$($f.status)] $($f.hop): $($f.check)"
+                foreach ($ln in ($f.fix -split "`n")) { Write-Host "    $ln" }
+            }
+            Write-Host "`n  NOTE: review each command before running. RBAC + branch-policy changes affect production."
+        }
+    }
+    elseif ($warn -gt 0 -or $fail -gt 0) {
+        Write-Host "  (re-run with -Remediate to print suggested fix commands)"
+    }
 }
 
 # Fail-closed: non-zero exit if any hop FAILed.
