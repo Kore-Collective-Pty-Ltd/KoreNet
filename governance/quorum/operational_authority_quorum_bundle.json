@@ -51,8 +51,8 @@
     {
       "slot": 2,
       "role": "Board Director",
-      "koreId": null,
-      "displayName": null,
+      "koreId": "kore:person:zaheer",
+      "displayName": "Zaheer",
       "signatureAlg": "LICK-HMAC-SHA256",
       "signatureHex": null,
       "signedAt": null,
@@ -62,8 +62,8 @@
     {
       "slot": 3,
       "role": "Board Director",
-      "koreId": null,
-      "displayName": null,
+      "koreId": "kore:person:millicent",
+      "displayName": "Millicent",
       "signatureAlg": "LICK-HMAC-SHA256",
       "signatureHex": null,
       "signedAt": null,
@@ -73,8 +73,8 @@
     {
       "slot": 4,
       "role": "Board Director",
-      "koreId": null,
-      "displayName": null,
+      "koreId": "kore:person:buddy",
+      "displayName": "Buddy",
       "signatureAlg": "LICK-HMAC-SHA256",
       "signatureHex": null,
       "signedAt": null,
@@ -84,8 +84,8 @@
     {
       "slot": 5,
       "role": "Board Director",
-      "koreId": null,
-      "displayName": null,
+      "koreId": "kore:person:guy",
+      "displayName": "Guy",
       "signatureAlg": "LICK-HMAC-SHA256",
       "signatureHex": null,
       "signedAt": null,
