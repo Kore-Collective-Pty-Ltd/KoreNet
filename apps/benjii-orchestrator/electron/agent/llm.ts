@@ -29,25 +29,61 @@ import { DefaultAzureCredential } from '@azure/identity';
  * call sites.
  */
 const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://koreoainew.openai.azure.com';
-// Benjii Prime runs on gpt-5.3 ONLY. No Opus/Claude fallback.
-const AZURE_MODEL_LADDER = ['gpt-5.3'];
-const ANTHROPIC_MODEL_LADDER = ['gpt-5.3'];
+// Benjii Prime primary is gpt-5.5, with a client-side task router (below) that
+// picks the best deployed model per request. No Opus/Claude fallback.
+const AZURE_MODEL_LADDER = ['gpt-5.5'];
+const ANTHROPIC_MODEL_LADDER = ['gpt-5.5'];
 const DEFAULT_AZURE_OPENAI_DEPLOYMENT = AZURE_MODEL_LADDER[0];
 const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
 const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
 
-// Generation-parameter bounds for gpt-5.3 (kept within provider limits).
-// gpt-5.3 only supports the DEFAULT temperature/top_p, so those are NOT sent —
+// Generation-parameter bounds (kept within provider limits). gpt-5.x reasoning
+// models support only the DEFAULT temperature/top_p, so those are NOT sent —
 // only the output-token cap is tunable.
-const MAX_OUTPUT_TOKENS_CEILING = 128_000; // gpt-5.3 max completion tokens
+const MAX_OUTPUT_TOKENS_CEILING = 128_000;
 const DEFAULT_MAX_TOKENS = 16_384;
+
+// ---------------------------------------------------------------------------
+// Client-side MODEL ROUTER. Azure's managed `model-router` isn't available on
+// this account, so Benjii routes per-request across the deployed Azure OpenAI
+// deployments (names below MUST match real deployments on koreoainew). Each
+// class is env-overridable; set BENJII_MODEL_ROUTER=off to pin the default.
+// ---------------------------------------------------------------------------
+const MODEL_ROUTER = {
+  default: () => process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.5',
+  coding: () => process.env.BENJII_MODEL_CODING || 'gpt-5.3', // gpt-5.3-codex
+  reasoning: () => process.env.BENJII_MODEL_REASONING || 'gpt-5-pro',
+  fast: () => process.env.BENJII_MODEL_FAST || 'gpt-5-nano',
+};
+
+const CODING_RE =
+  /\b(code|coding|refactor|refactoring|compile|compiler|build error|stack ?trace|traceback|debug|bug ?fix|typescript|javascript|python|c#|csharp|dotnet|golang|rust|regex|unit ?test|pytest|xunit|jest|function|class |method|api endpoint|sql query|dockerfile|kubernetes yaml|git |pull request|diff)\b/i;
+const REASONING_RE =
+  /\b(deep|thoroughly|rigorous|prove|derive|analy[sz]e in depth|complex reasoning|architect|architecture|strategy|trade-?off|root cause|step by step|reason carefully|think hard)\b/i;
+const FAST_RE =
+  /\b(quick|quickly|tl;?dr|one[- ]liner|short answer|summar(y|ize|ise)|list |status|ping|health check|yes\/no)\b/i;
+
+/** Route a request to the best deployed model based on the latest user intent. */
+function routeDeployment(messages: LlmMessage[], fallback: string): string {
+  if ((process.env.BENJII_MODEL_ROUTER || '').toLowerCase() === 'off') return fallback;
+  const text = messages
+    .filter((m) => m.role === 'user')
+    .map((m) => m.content || '')
+    .join('\n')
+    .slice(0, 4000);
+  if (!text) return fallback;
+  if (CODING_RE.test(text)) return MODEL_ROUTER.coding();
+  if (REASONING_RE.test(text)) return MODEL_ROUTER.reasoning();
+  if (FAST_RE.test(text)) return MODEL_ROUTER.fast();
+  return fallback;
+}
 
 function clamp(n: number, lo: number, hi: number): number {
   if (!Number.isFinite(n)) return lo;
   return Math.min(hi, Math.max(lo, n));
 }
 
-/** Resolve the output-token cap from env, clamped within gpt-5.3 bounds. */
+/** Resolve the output-token cap from env, clamped within provider bounds. */
 function resolveMaxTokens(): number {
   return clamp(Number(process.env.BENJII_MAX_TOKENS) || DEFAULT_MAX_TOKENS, 1, MAX_OUTPUT_TOKENS_CEILING);
 }
@@ -161,7 +197,9 @@ export class LlmClient {
 
   private async chatAzureOpenAI(messages: LlmMessage[], tools: LlmTool[]): Promise<LlmResponse> {
     const endpoint = this.cfg.endpoint;
-    const deployment = this.cfg.model;
+    // Client-side router: pick the best deployed model for this request; the
+    // configured model (env/ladder) is the fallback when no class matches.
+    const deployment = routeDeployment(messages, this.cfg.model);
     const apiVersion = this.cfg.apiVersion;
     const url = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`;
     const maxTokens = resolveMaxTokens();
