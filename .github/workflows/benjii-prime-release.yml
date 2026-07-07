@@ -78,11 +78,15 @@ jobs:
       - name: Install test deps
         run: pip install pytest fastapi "pydantic>=2" httpx
       - name: Run Benjii Prime runtime tests
+        # --noconftest bypasses the repo-root tests/conftest.py (heavy global
+        # HTTP-mock + korenet_infrastructure fixtures). The Benjii Prime runtime
+        # tests are fully self-contained: the test module inserts services/shared
+        # on sys.path itself and imports only the pure-stdlib benjii_* modules.
         env:
           PYTHONPATH: ${{ github.workspace }}/services/shared
           RUNTIME_ENV: staging
           SAFE_MODE: "false"
-        run: pytest tests/test_benjii_prime_runtime.py -q
+        run: pytest tests/test_benjii_prime_runtime.py -q --noconftest -p no:cacheprovider
       - name: Lint (black + isort, non-blocking to match repo CI)
         continue-on-error: true
         run: |
