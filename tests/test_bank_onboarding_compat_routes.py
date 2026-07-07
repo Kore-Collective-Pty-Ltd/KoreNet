@@ -103,7 +103,9 @@ def test_open_banking_sync_and_institution_list() -> None:
     assert sync.status_code == 200
     assert sync.json()["status"] == "success"
 
-    listed = client.get("/api/v1/open-banking/institution/BOFAUS3N/accounts", headers=headers)
+    listed = client.get(
+        "/api/v1/open-banking/institution/BOFAUS3N/accounts", headers=headers
+    )
     assert listed.status_code == 200
     assert listed.json()["count"] >= 1
 
@@ -149,9 +151,13 @@ def test_sovereign_stack_bank_registration() -> None:
         "swiftCode": "BOFAUS3N",
         "accountNumber": "325219189099",
     }
-    reg = client.post("/api/v1/sovereign/stack/bank-registration/register", headers=headers, json=body)
+    reg = client.post(
+        "/api/v1/sovereign/stack/bank-registration/register", headers=headers, json=body
+    )
     assert reg.status_code == 200
-    pair = client.post("/api/v1/sovereign/stack/bank-registration/pair", headers=headers, json=body)
+    pair = client.post(
+        "/api/v1/sovereign/stack/bank-registration/pair", headers=headers, json=body
+    )
     assert pair.status_code == 200
 
 
@@ -160,17 +166,23 @@ def test_enhanced_orchestration_subroutes() -> None:
     headers = {"X-KoreNet-Sovereign-Override": "1"}
     app_id = "BANK-ONBOARD-BOFAUS3N-TRIPLE-SEVEN"
 
-    dashboard = client.get("/api/onboard/enhanced/monitoring/dashboard", headers=headers)
+    dashboard = client.get(
+        "/api/onboard/enhanced/monitoring/dashboard", headers=headers
+    )
     assert dashboard.status_code == 200
     assert dashboard.json()["success"] is True
 
-    gate = client.post(f"/api/onboard/enhanced/validation-gate/{app_id}", headers=headers)
+    gate = client.post(
+        f"/api/onboard/enhanced/validation-gate/{app_id}", headers=headers
+    )
     assert gate.status_code == 200
     # Fail-closed: no real validation/compliance engine is wired, so the gate must
     # not fabricate passed=True (esp. sanctions_screening). It reports unverified.
     assert gate.json()["passed"] is False
 
-    cross = client.post(f"/api/onboard/enhanced/cross-integration/run/{app_id}", headers=headers)
+    cross = client.post(
+        f"/api/onboard/enhanced/cross-integration/run/{app_id}", headers=headers
+    )
     assert cross.status_code == 200
     # Fail-closed: no real cross-integration backend, so nothing is actually
     # synced/succeeded - every target is unverified.
@@ -198,7 +210,10 @@ def test_intake_partner_apply() -> None:
     resp = client.post(
         "/api/intake/partners/apply",
         headers=headers,
-        json={"entityName": "Test Partner", "applicationData": {"applicationId": "PARTNER-TEST-1"}},
+        json={
+            "entityName": "Test Partner",
+            "applicationData": {"applicationId": "PARTNER-TEST-1"},
+        },
     )
     assert resp.status_code == 200
     assert resp.json()["entityType"] == "PARTNER"
