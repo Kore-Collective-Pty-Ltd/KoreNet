@@ -1,0 +1,157 @@
+# Benjii Prime — default (baseline) values.
+# Environment overlays: values-dev.yaml, values-staging.yaml, values-production.yaml.
+# SINGLE_AUTHORITY: exactly one Prime. The Deployment uses replicas=1 + Recreate.
+# Secrets are referenced ONLY (never inline values) via existingSecret.
+
+nameOverride: ""
+fullnameOverride: "benjii-prime"
+
+image:
+  repository: korenetsacr.azurecr.io/benjii-prime
+  # Overridden by the release pipeline (--set image.tag). Never "latest" in prod.
+  tag: "1.0.0"
+  pullPolicy: Always
+  pullSecrets: []
+
+# SINGLE_AUTHORITY posture. Do not raise replicaCount for the authority.
+replicaCount: 1
+strategy:
+  type: Recreate
+
+serviceAccount:
+  create: true
+  name: "benjii-prime"
+  # Workload Identity client id (set per environment; sourced from platform).
+  workloadIdentityClientId: ""
+  annotations: {}
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# runtime configuration (non-secret) -> ConfigMap
+config:
+  RUNTIME_ENV: "dev"
+  SAFE_MODE: "true"
+  BENJII_GATE_ENFORCE: "true"
+  QUEST_ENFORCE: "false"
+  BENJII_REQUIRE_SERVICE_BUS: "false"
+  BENJII_LIVE_CONNECTORS: "false"
+  APPROVAL_DEFAULT_TTL: "3600"
+  BREAK_GLASS_DEFAULT_TTL: "900"
+  BREAK_GLASS_MAX_TTL: "3600"
+  AKS_CLUSTER_NAME: "akskoreneet"
+  AKS_NAMESPACE: "default"
+  AKS_RELEASE_NAME: "benjii-prime"
+  BENJII_EVENT_TOPIC: "sentinel-events"
+  KORECHAIN_PATH: "/data/korechain.jsonl"
+  VECTORMESH_PATH: "/data/vectormesh.snapshot.json"
+  BENJII_AUDIT_PATH: "/data/benjii-audit.jsonl"
+  BREAK_GLASS_PATH: "/data/breakglass.state.json"
+
+# Secret references ONLY — no values here. Keys are read from an existing
+# Kubernetes secret (created out-of-band from Key Vault / Workload Identity).
+secretRefs:
+  existingSecret: "benjii-prime-secrets"
+  # env var name -> secret key
+  keys:
+    SERVICE_BUS_NAMESPACE_FQDN: SERVICE_BUS_NAMESPACE_FQDN
+    TEAMS_WEBHOOK_URL: TEAMS_WEBHOOK_URL
+    KORENET_JWT_PUBLIC_KEY: KORENET_JWT_PUBLIC_KEY
+
+# Feature flags for high-risk capabilities (default off / safe).
+featureFlags:
+  liveConnectors: false
+  breakGlassEnabled: true
+  safeMode: true
+
+persistence:
+  enabled: true
+  # RWX so the single Prime is reschedulable with no Multi-Attach lock.
+  storageClassName: "azurefile-csi"
+  accessModes: ["ReadWriteMany"]
+  size: 1Gi
+  mountPath: /data
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
+
+# HPA is defined for completeness. DISABLED by default: the Prime authority is
+# single-instance (SINGLE_AUTHORITY). Enable only for a separate stateless
+# consumer tier, never for the authority pod.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 1
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+  # Allow ingress only from in-cluster namespaces (ClusterIP, no public ingress).
+  allowNamespaces:
+    - default
+    - monitoring
+  # Restrict egress to DNS, Azure Service Bus, and Key Vault (443).
+  restrictEgress: true
+
+ingress:
+  enabled: false
+
+securityContext:
+  pod:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  container:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
+
+probes:
+  startup:
+    path: /api/v1/prime/operational
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    failureThreshold: 12
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 10
+    periodSeconds: 20
+  readiness:
+    path: /healthz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+
+# Graceful shutdown / connection draining.
+terminationGracePeriodSeconds: 30
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+# Canary release configuration (consumed by the release pipeline, not applied by
+# this chart directly). Present so the rollback/canary plan can be validated.
+canary:
+  enabled: false
+  weight: 10
+  steps: [10, 25, 50, 100]
