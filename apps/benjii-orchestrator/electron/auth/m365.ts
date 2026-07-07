@@ -41,8 +41,14 @@ const DEFAULT_SCOPES = ['User.Read', 'openid', 'profile', 'email'];
  * Prepopulated KoreNet defaults so the operator sees the tenant + application
  * (client) id already filled in the M365 settings. Both are PUBLIC identifiers
  * (not secrets) and remain fully overridable via the UI or the env vars.
+ *
+ * DEFAULT_CLIENT_ID is the dedicated public-client desktop registration
+ * "KoreNation Benjii Orchestrator (Desktop)" (single-tenant korenet.cloud) with
+ * the http://localhost loopback redirect + public-client flows enabled, so both
+ * the interactive PKCE browser sign-in and the username/password (ROPC) sign-in
+ * work out of the box.
  */
-const DEFAULT_CLIENT_ID = 'ec240c51-f030-4c33-8691-55d7a9dffb0b';
+const DEFAULT_CLIENT_ID = 'e7fa1d72-1ab8-4cee-91ba-1e8bbbe16cda';
 const DEFAULT_TENANT_ID = 'c44685be-fd01-4433-a3b6-c46d3e11b82c';
 
 /**
