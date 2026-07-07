@@ -217,3 +217,9 @@ async def gfo_execute(body: SovereignPayload):
 async def cross_integration_sync(body: SovereignPayload):
     _sqga_audit("cross-integration/sync", body, "REFUSED_BACKEND_NOT_WIRED")
     return _backend_required("cross-integration/sync")
+
+
+@router.post("/quorum/sign")
+async def quorum_sign(body: SovereignPayload):
+    _sqga_audit("quorum/sign", body, "REFUSED_BACKEND_NOT_WIRED")
+    return _backend_required("quorum/sign")
