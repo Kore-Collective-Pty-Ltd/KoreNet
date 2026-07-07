@@ -14,3 +14,10 @@ PyJWT==2.10.1
 reportlab==4.2.5
 fpdf2==2.8.1
 azure-cli==2.64.0
+# Baked in (previously runtime-installed via a deployment command override, which
+# made rollouts fail: web3's dep tree is slow to fetch and uvicorn only started
+# after the install, timing out the /api/v1/health readiness probe on every new
+# pod). Imported by app.py (redis.asyncio) and the lockmint bridges (web3 / eth_account).
+redis==5.2.1
+web3>=6.15,<8
+eth-account>=0.10,<0.14
