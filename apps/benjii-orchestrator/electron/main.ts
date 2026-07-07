@@ -8,7 +8,7 @@ import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig, ResolvedWorkspace }
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
 import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config, setM365Password, getM365Config } from './auth/m365.js';
-import { provisionUserCredentials, credentialStatus } from './auth/credentials.js';
+import { provisionUserCredentials, credentialStatus, provisionFromEnv } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope.js';
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
@@ -170,6 +170,11 @@ async function bootstrap(): Promise<void> {
         'https://4one7.sharepoint.com/sites/Docs',
     },
   });
+
+  // Env / Key Vault credential fallback: provision LICK / fleet JWT / mTLS from
+  // the OS environment up front, so those integrations work even when the M365
+  // credential broker is unavailable and before interactive sign-in completes.
+  provisionFromEnv();
 
   // Push initial state to the renderer IMMEDIATELY — never gate the whole UI
   // behind mesh connectivity. The mesh then connects in the background and we

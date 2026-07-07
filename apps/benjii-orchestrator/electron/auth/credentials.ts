@@ -1,5 +1,6 @@
 import https from 'node:https';
 import http from 'node:http';
+import fs from 'node:fs';
 import { URL } from 'node:url';
 import { setLickKey } from '../agent/lick.js';
 import type { M365Identity } from './m365.js';
@@ -64,6 +65,63 @@ function brokerConfig(): { disabled: boolean; url: string } {
   return { disabled, url: base + path };
 }
 
+// --- Env / Key Vault credential fallback ------------------------------------
+// Used when the M365 credential broker is unreachable / unimplemented so the
+// operator's LICK / fleet JWT / mTLS can still be provided directly from the OS
+// environment (sourced from Key Vault / Workload Identity). Never fabricates.
+const LICK_ENV_KEYS = ['KORE_LICK_HMAC_KEY', 'LICK_HMAC_KEY', 'KORENET_LICK_KEY', 'UNIVERSAL_LICK_HMAC_KEY'] as const;
+const JWT_ENV_KEYS = ['BENJII_FLEET_JWT', 'KORENET_FLEET_JWT', 'KORENET_API_TOKEN'] as const;
+const MTLS_CERT_PEM_ENV = ['BENJII_MTLS_CERT_PEM'] as const;
+const MTLS_KEY_PEM_ENV = ['BENJII_MTLS_KEY_PEM'] as const;
+const MTLS_CA_PEM_ENV = ['BENJII_MTLS_CA_PEM'] as const;
+const MTLS_CERT_FILE_ENV = ['BENJII_MTLS_CERT_FILE'] as const;
+const MTLS_KEY_FILE_ENV = ['BENJII_MTLS_KEY_FILE'] as const;
+const MTLS_CA_FILE_ENV = ['BENJII_MTLS_CA_FILE'] as const;
+
+function firstEnv(keys: readonly string[]): string | undefined {
+  for (const k of keys) {
+    const v = process.env[k];
+    if (typeof v === 'string' && v.trim().length > 0) return v.trim();
+  }
+  return undefined;
+}
+
+/** Read a PEM from an inline env var (raw PEM or base64) or from a file-path env var. */
+function readPem(pemKeys: readonly string[], fileKeys: readonly string[]): string | undefined {
+  const inline = firstEnv(pemKeys);
+  if (inline) {
+    return inline.includes('-----BEGIN') ? inline : Buffer.from(inline, 'base64').toString('utf8');
+  }
+  const file = firstEnv(fileKeys);
+  if (file) {
+    try {
+      return fs.readFileSync(file, 'utf8');
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Fallback credential provisioning from the OS environment / Key Vault, used when
+ * the M365 credential broker is unreachable or unimplemented. Reads the LICK HMAC
+ * key, fleet JWT, and mTLS cert/key/CA (inline PEM, base64, or a file path). Held
+ * in main-process memory only. FAIL-CLOSED: reads only what is present, fabricates
+ * nothing; returns null when no credential material is configured in the env.
+ */
+export function provisionFromEnv(): CredentialStatus | null {
+  const lickKey = firstEnv(LICK_ENV_KEYS);
+  const fleetJwt = firstEnv(JWT_ENV_KEYS);
+  const certPem = readPem(MTLS_CERT_PEM_ENV, MTLS_CERT_FILE_ENV);
+  const keyPem = readPem(MTLS_KEY_PEM_ENV, MTLS_KEY_FILE_ENV);
+  const caPem = readPem(MTLS_CA_PEM_ENV, MTLS_CA_FILE_ENV);
+  const mtls: MtlsMaterial | undefined = certPem && keyPem ? { certPem, keyPem, caPem } : undefined;
+  if (!lickKey && !fleetJwt && !mtls) return null;
+  setProvisionedCredentials({ fleetJwt, lickKey, mtls, source: 'os-env / key-vault' });
+  return lastStatus;
+}
+
 /** POST JSON with a Bearer token (https by default; http for http:// brokers). */
 function postJson(
   url: string,
@@ -123,11 +181,15 @@ export async function provisionUserCredentials(identity: M365Identity): Promise<
   const { disabled, url } = brokerConfig();
 
   if (disabled) {
+    const envStatus = provisionFromEnv();
+    if (envStatus) return envStatus;
     store = {};
     lastStatus = { provisioned: false, disabled: true, jwt: false, lick: false, mtls: false, source: 'disabled (dev)' };
     return lastStatus;
   }
   if (!identity.authenticated || !identity.accessToken) {
+    const envStatus = provisionFromEnv();
+    if (envStatus) return envStatus;
     store = {};
     setLickKey(undefined);
     lastStatus = {
@@ -144,6 +206,8 @@ export async function provisionUserCredentials(identity: M365Identity): Promise<
   try {
     const res = await postJson(url, identity.accessToken, { upn: identity.username, tenantId: identity.tenantId });
     if (res.status < 200 || res.status >= 300 || !res.json) {
+      const envStatus = provisionFromEnv();
+      if (envStatus) return envStatus;
       store = {};
       setLickKey(undefined);
       lastStatus = {
@@ -184,6 +248,8 @@ export async function provisionUserCredentials(identity: M365Identity): Promise<
     };
     return lastStatus;
   } catch (err) {
+    const envStatus = provisionFromEnv();
+    if (envStatus) return envStatus;
     store = {};
     setLickKey(undefined);
     lastStatus = {
