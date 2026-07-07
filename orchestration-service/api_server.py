@@ -154,6 +154,20 @@ def _update_status(
     _orchestration_store[orchestration_id] = entry
 
 
+def _unverified(subject: str) -> str:
+    """Fail-closed (MACHINE LAW): this orchestration service has NO live backend
+    wired to authoritatively confirm compliance / SWIFT / blockchain / settlement
+    / escrow status. Persona chat MUST NOT fabricate PASSED / VERIFIED /
+    TRANSMITTED / ACTIVE / SETTLED. Status-asserting replies return an explicitly
+    NON-AUTHORITATIVE (PENDING) message instead of a fabricated success."""
+    return (
+        f"⚠️ {subject} cannot be confirmed here (status: PENDING-NOT-AUTHORITATIVE). "
+        "This orchestration service has no live backend wired, so I will not report "
+        "an unverified status as passed, verified, transmitted, active, or complete. "
+        "Query the authoritative KoreNet API for the verified state."
+    )
+
+
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
@@ -163,7 +177,9 @@ def _update_status(
 async def health_check():
     """Health check endpoint"""
     return HealthResponse(
-        status="healthy", timestamp=datetime.now(timezone.utc).isoformat(), version="7.7.7"
+        status="healthy",
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        version="7.7.7",
     )
 
 
@@ -883,16 +899,23 @@ async def ai_chat(request: AIChatRequest) -> AIChatResponse:
 
     if persona_id == "diagnostic":
         if "diagnostic" in message or "check" in message:
-            response_message = f"🔍 Running comprehensive diagnostic on {context.get('ittId', 'transfer')}...\n\n✅ All systems operational\n✅ SWIFT transmission: ACTIVE\n✅ Blockchain confirmations: Verified\n✅ Escrow contract: ACTIVE\n\nStatus: Transfer is progressing normally."
+            response_message = _unverified(
+                f"System diagnostics for {context.get('ittId', 'this transfer')} "
+                "(SWIFT / blockchain / escrow / overall health)"
+            )
         elif "error" in message or "issue" in message:
-            response_message = f"Analyzing {context.get('ittId', 'transfer')} for issues...\n\nNo critical errors detected. All validation checks passed."
+            response_message = _unverified(
+                f"Error/validation state for {context.get('ittId', 'this transfer')}"
+            )
             action = {"type": "diagnose"}
         else:
             response_message = f"I'm {persona['name']}, your {persona['role']} assistant. I can run diagnostics, check connectivity, and analyze errors for your transfer."
 
     elif persona_id == "compliance":
         if "aml" in message or "kyc" in message or "compliance" in message:
-            response_message = f"✅ Compliance Status:\n\n✓ AML Check: PASSED\n✓ KYC Verification: PASSED\n✓ Sanctions Screening: PASSED\n✓ Fraud Detection: PASSED\n\nAll regulatory requirements met."
+            response_message = _unverified(
+                "Compliance status (AML / KYC / sanctions / fraud screening)"
+            )
         else:
             response_message = f"I'm {persona['name']}, your {persona['role']} assistant. I can verify AML/KYC status, review sanctions, and ensure regulatory compliance."
 
@@ -901,14 +924,14 @@ async def ai_chat(request: AIChatRequest) -> AIChatResponse:
             response_message = f"💸 Settlement options available:\n\nI can initiate force settlement for {context.get('ittId', 'this transfer')}. This will bypass normal settlement windows and process immediately. Requires multi-signature approval.\n\nProceed with force settlement?"
             action = {"type": "force_settlement"}
         elif "escrow" in message or "release" in message:
-            response_message = "Escrow contract is ACTIVE. Funds are secured on blockchain. Ready for release upon settlement completion."
+            response_message = _unverified("Escrow contract / fund-release state")
             action = {"type": "check_escrow"}
         else:
             response_message = f"I'm {persona['name']}, your {persona['role']} assistant. I can force settlement, check escrow status, and release funds."
 
     elif persona_id == "blockchain":
         if "blockchain" in message or "anchor" in message or "confirm" in message:
-            response_message = "⛓️ Blockchain Status:\n\nNetwork: Ethereum Mainnet\nConfirmations: 24/24 required\nSmart Contract: Operational\n\nBlockchain anchor is secure and verified."
+            response_message = _unverified("Blockchain anchor / confirmation state")
         elif "nudge" in message or "contract" in message:
             response_message = "Preparing to nudge escrow smart contract. This will trigger a status check and potentially advance the settlement state."
             action = {"type": "nudge_escrow"}
@@ -917,7 +940,9 @@ async def ai_chat(request: AIChatRequest) -> AIChatResponse:
 
     elif persona_id == "swift":
         if "swift" in message or "mt103" in message or "message" in message:
-            response_message = f"📄 SWIFT Message Details:\n\nUETR: {context.get('uetr', 'N/A')}\nMessage Type: MT103\nStatus: TRANSMITTED\n\nSWIFT message successfully transmitted to correspondent bank."
+            response_message = _unverified(
+                f"SWIFT/MT103 transmission state for UETR {context.get('uetr', 'N/A')}"
+            )
             action = {"type": "view_swift"}
         else:
             response_message = f"I'm {persona['name']}, your {persona['role']} assistant. I can view MT103 messages, check transmission status, and generate PACS.008."
