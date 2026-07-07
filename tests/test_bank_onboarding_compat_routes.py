@@ -166,11 +166,16 @@ def test_enhanced_orchestration_subroutes() -> None:
 
     gate = client.post(f"/api/onboard/enhanced/validation-gate/{app_id}", headers=headers)
     assert gate.status_code == 200
-    assert gate.json()["passed"] is True
+    # Fail-closed: no real validation/compliance engine is wired, so the gate must
+    # not fabricate passed=True (esp. sanctions_screening). It reports unverified.
+    assert gate.json()["passed"] is False
 
     cross = client.post(f"/api/onboard/enhanced/cross-integration/run/{app_id}", headers=headers)
     assert cross.status_code == 200
-    assert cross.json()["succeededCount"] == 7
+    # Fail-closed: no real cross-integration backend, so nothing is actually
+    # synced/succeeded - every target is unverified.
+    assert cross.json()["succeededCount"] == 0
+    assert cross.json()["unverifiedCount"] == 7
 
 
 def test_sovereign_standard_health_routes() -> None:
