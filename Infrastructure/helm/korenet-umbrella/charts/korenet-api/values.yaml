@@ -326,6 +326,15 @@ env:
     value: korenet-bond-servicebus.servicebus.windows.net
   - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
     value: korenet-bond-servicebus.servicebus.windows.net
+  # PNR go-live sovereign-signer identity (configured ARMING AUTHORITY, not an arm action).
+  # Binds PnrControlPlane:SovereignSigner:{Name,Role} directly (.NET __ => :), replacing the
+  # unsubstituted #{PNR_SOVEREIGN_SIGNER_NAME}# token in the baked appsettings that caused
+  # arm to fail with "signer name does not match configured sovereign authority".
+  # Source of truth: config/pnr/pnr-control-plane.yaml (sovereignSigner).
+  - name: PnrControlPlane__SovereignSigner__Name
+    value: Bryan Maiden
+  - name: PnrControlPlane__SovereignSigner__Role
+    value: Chief Executive Officer
   - name: MessageBus__Port
     value: '5671'
   - name: PolicyEngine__Enabled
