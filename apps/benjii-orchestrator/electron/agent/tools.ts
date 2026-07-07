@@ -5,7 +5,8 @@ import { McpManager } from '../mcp/manager.js';
 import { LlmTool, LlmClient } from './llm.js';
 import { ResolvedWorkspace, isWithinWorkspaces } from './workspace.js';
 import { ALL_COMMANDABLE_AGENTS, findAgent, DESKS, findDesk } from './subagents.js';
-import { lickSign, lickKeyAvailable } from './lick.js';
+import { lickSign, lickVerify, lickKeyAvailable } from './lick.js';
+import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './envelope.js';
 import { crmList, crmGet, crmOpen, crmUpdate, CrmKind } from './crm.js';
 import { memoryRead, memoryWrite, memorySearch, listPresence, memoryStatus } from './memory.js';
 import { azureWhoami, azureArmGet, azureListResourceGroups, keyVaultListSecrets, keyVaultGetSecret } from './azure.js';
@@ -267,6 +268,87 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
             2,
           ),
         };
+      } catch (err) {
+        return { ok: false, output: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  },
+  lick_verify: {
+    schema: {
+      name: 'lick_verify',
+      description:
+        'Verify a LICK signature (HMAC-SHA256) over a request (method, path, body) against the provisioned/env key. Returns valid true/false. Fail-closed: with no key it errors.',
+      parameters: {
+        type: 'object',
+        properties: {
+          method: { type: 'string', description: 'HTTP method, default POST.' },
+          path: { type: 'string', description: 'Request path that was signed.' },
+          body: { type: 'string', description: 'Raw request body (optional).' },
+          timestamp: { type: 'string', description: 'X-Kore-LICK-Timestamp from the signature.' },
+          nonce: { type: 'string', description: 'X-Kore-LICK-Nonce from the signature.' },
+          signature: { type: 'string', description: 'X-Kore-LICK-Signature (hex) to verify.' },
+        },
+        required: ['path', 'timestamp', 'nonce', 'signature'],
+      },
+    },
+    handler: async (args) => {
+      if (!lickKeyAvailable().available) {
+        return { ok: false, output: 'LICK verify unavailable: no LICK HMAC key (fail-closed).' };
+      }
+      try {
+        const valid = lickVerify({
+          method: args.method ? String(args.method) : undefined,
+          path: String(args.path),
+          body: args.body ? String(args.body) : undefined,
+          timestamp: String(args.timestamp),
+          nonce: String(args.nonce),
+          signature: String(args.signature),
+        });
+        return { ok: true, output: JSON.stringify({ valid }, null, 2) };
+      } catch (err) {
+        return { ok: false, output: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  },
+  generate_envelope: {
+    schema: {
+      name: 'generate_envelope',
+      description:
+        'Generate a LICK-signed SQGA audit envelope for an event (eventType + non-secret JSON payload). Returns the full signed envelope. Fail-closed: with no LICK key the envelope is produced but marked signed=false (not authoritative). Payload MUST NOT contain secrets.',
+      parameters: {
+        type: 'object',
+        properties: {
+          eventType: { type: 'string', description: 'e.g. "m365.signin.success", "crm.case.opened".' },
+          payload: { type: 'object', description: 'Non-secret, JSON-serialisable event payload.' },
+          correlationId: { type: 'string', description: 'Optional correlation id (else a new UUID).' },
+        },
+        required: ['eventType'],
+      },
+    },
+    handler: async (args) => {
+      const env = generateEnvelope(String(args.eventType), args.payload ?? {}, {
+        correlationId: args.correlationId ? String(args.correlationId) : undefined,
+      });
+      return { ok: true, output: JSON.stringify(env, null, 2) };
+    },
+  },
+  verify_envelope: {
+    schema: {
+      name: 'verify_envelope',
+      description:
+        'Verify a LICK-signed SQGA envelope: recompute the payload digest and verify the LICK HMAC over the canonical form. Returns { valid, checks }. Fail-closed on any missing/tampered part.',
+      parameters: {
+        type: 'object',
+        properties: {
+          envelope: { type: 'object', description: 'A full SQGA envelope previously produced by generate_envelope.' },
+        },
+        required: ['envelope'],
+      },
+    },
+    handler: async (args) => {
+      try {
+        const res = verifyEnvelope(args.envelope as unknown as SqgaEnvelope);
+        return { ok: true, output: JSON.stringify(res, null, 2) };
       } catch (err) {
         return { ok: false, output: err instanceof Error ? err.message : String(err) };
       }

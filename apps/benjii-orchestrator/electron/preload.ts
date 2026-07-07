@@ -50,6 +50,11 @@ contextBridge.exposeInMainWorld('benjii', {
     ipcRenderer.invoke('auth:configure', cfg),
   authStatus: (): Promise<{ configured: boolean; disabled: boolean }> => ipcRenderer.invoke('auth:status'),
 
+  // LICK-signed SQGA envelopes for the auth/credential/settings events.
+  getAuthEnvelopes: (): Promise<unknown[]> => ipcRenderer.invoke('auth:envelopes'),
+  verifyEnvelope: (env: unknown): Promise<{ valid: boolean; checks: Record<string, boolean>; reason?: string }> =>
+    ipcRenderer.invoke('auth:verify-envelope', env),
+
   // Settings window: read status, save config, pull secrets from KoreConfigSA.
   getSettings: (): Promise<Record<string, unknown>> => ipcRenderer.invoke('settings:get'),
   saveSettings: (patch: Record<string, unknown>): Promise<Record<string, unknown>> => ipcRenderer.invoke('settings:set', patch),

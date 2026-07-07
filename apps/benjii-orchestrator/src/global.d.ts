@@ -66,6 +66,21 @@ export interface BootState {
   environments: Array<{ upn?: string; machine?: string; environment?: string; agent?: string; lastSeen?: string }>;
 }
 
+export interface SqgaEnvelope {
+  schemaVersion: string;
+  plane: 'SQGA';
+  fabric: string;
+  eventType: string;
+  correlationId: string;
+  actor: string;
+  ts: string;
+  payload: unknown;
+  payloadSha256: string;
+  signed: boolean;
+  lick: { signature: string; timestamp: string; nonce: string; keySource: string; algorithm: string } | null;
+  reason?: string;
+}
+
 export interface SettingsStatus {
   m365?: { clientId?: string; tenantId?: string; username?: string; hasPassword?: boolean };
   github: { org?: string; user?: string; apiUrl?: string; hasToken: boolean };
@@ -130,6 +145,8 @@ declare global {
       signIn: () => Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }>;
       configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }) => Promise<{ configured: boolean; disabled: boolean }>;
       authStatus: () => Promise<{ configured: boolean; disabled: boolean }>;
+      getAuthEnvelopes: () => Promise<SqgaEnvelope[]>;
+      verifyEnvelope: (env: SqgaEnvelope) => Promise<{ valid: boolean; checks: Record<string, boolean>; reason?: string }>;
       getSettings: () => Promise<SettingsStatus>;
       saveSettings: (patch: SettingsPatch) => Promise<SettingsStatus>;
       pullKoreConfigSA: () => Promise<{ ok: boolean; pulled: string[]; error?: string; status: SettingsStatus }>;

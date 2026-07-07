@@ -10,6 +10,7 @@ import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
 import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config, setM365Password, getM365Config } from './auth/m365.js';
 import { provisionUserCredentials, credentialStatus } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
+import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope.js';
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
 import { runSync } from './agent/sync.js';
 import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA } from './agent/config-store.js';
@@ -26,6 +27,30 @@ let lastBoot: unknown = null;
 let lastBootError: string | null = null;
 /** Active presence windows (other environments/users on the shared mesh). */
 let presenceWindows: PresenceWindow[] = [];
+/**
+ * In-memory ring of LICK-signed SQGA envelopes for the auth / credential /
+ * settings events (the "above" features). Bounded; audit records only — never
+ * carries secrets. Surfaced to the renderer via the `auth:envelopes` IPC.
+ */
+const authEnvelopes: SqgaEnvelope[] = [];
+function recordEnvelope(eventType: string, payload: unknown, correlationId?: string): SqgaEnvelope {
+  const env = generateEnvelope(eventType, payload, { correlationId, actor: 'benjii-prime' });
+  authEnvelopes.push(env);
+  if (authEnvelopes.length > 100) authEnvelopes.shift();
+  // Structured, non-secret audit line to stdout (the app log).
+  console.log(
+    JSON.stringify({
+      korenet_event: 'sqga.envelope',
+      eventType: env.eventType,
+      correlationId: env.correlationId,
+      signed: env.signed,
+      keySource: env.lick?.keySource,
+      payloadSha256: env.payloadSha256,
+      ts: env.ts,
+    }),
+  );
+  return env;
+}
 /** Latest resolved workspaces (so the sync IPC can find the korenet_root path). */
 let resolvedWorkspaces: ResolvedWorkspace[] = [];
 /** Re-send the current boot state to the renderer (assigned inside bootstrap). */
@@ -187,6 +212,14 @@ async function provisionCurrentIdentity(): Promise<void> {
       await memoryPing();
       await registerPresence(identity);
       presenceWindows = (await listPresence()).windows;
+      const cs = credentialStatus();
+      recordEnvelope('credentials.provisioned', {
+        upn: identity.username,
+        hasLick: cs.lick,
+        hasJwt: cs.jwt,
+        hasMtls: cs.mtls,
+        source: cs.source,
+      });
     }
   } catch {
     /* fail-closed: leave credentials/memory unprovisioned */
@@ -197,6 +230,13 @@ async function provisionCurrentIdentity(): Promise<void> {
 /** Run the M365 sign-in on demand (from the UI), then provision. */
 async function signInAndProvision(): Promise<M365Identity> {
   identity = await m365Login();
+  recordEnvelope(identity.authenticated ? 'm365.signin.success' : 'm365.signin.failure', {
+    authenticated: identity.authenticated,
+    upn: identity.username,
+    tenantId: identity.tenantId,
+    bypass: Boolean(identity.bypass),
+    error: identity.error,
+  });
   await provisionCurrentIdentity();
   return identity;
 }
@@ -219,9 +259,20 @@ function registerIpc(): void {
     async (_e, cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }) => {
       setRuntimeM365Config(cfg?.clientId, cfg?.tenantId, cfg?.username);
       if (cfg?.password !== undefined) setM365Password(cfg.password);
+      recordEnvelope('m365.config.changed', {
+        clientIdSet: Boolean(cfg?.clientId),
+        tenantIdSet: Boolean(cfg?.tenantId),
+        usernameSet: Boolean(cfg?.username),
+        passwordSet: Boolean(cfg?.password),
+      });
       return m365Configured();
     },
   );
+
+  // Return the recent LICK-signed SQGA envelopes (audit records, no secrets).
+  ipcMain.handle('auth:envelopes', async () => authEnvelopes.slice(-50).reverse());
+  // Verify a LICK-signed SQGA envelope (recompute digest + verify HMAC).
+  ipcMain.handle('auth:verify-envelope', async (_e, env: SqgaEnvelope) => verifyEnvelope(env));
 
   // Report whether M365 is configured (a client id is present) / disabled.
   ipcMain.handle('auth:status', async () => m365Configured());
