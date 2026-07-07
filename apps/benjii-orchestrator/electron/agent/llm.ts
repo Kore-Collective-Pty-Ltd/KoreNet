@@ -29,11 +29,28 @@ import { DefaultAzureCredential } from '@azure/identity';
  * call sites.
  */
 const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://koreoainew.openai.azure.com';
-const AZURE_MODEL_LADDER = ['gpt-5.5', 'gpt-5', 'gpt-4o'];
-const ANTHROPIC_MODEL_LADDER = ['claude-opus-4-8', 'claude-opus-4-20250514'];
+// Benjii Prime runs on gpt-5.3 ONLY. No Opus/Claude fallback.
+const AZURE_MODEL_LADDER = ['gpt-5.3'];
+const ANTHROPIC_MODEL_LADDER = ['gpt-5.3'];
 const DEFAULT_AZURE_OPENAI_DEPLOYMENT = AZURE_MODEL_LADDER[0];
 const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
 const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
+
+// Generation-parameter bounds for gpt-5.3 (kept within provider limits).
+// gpt-5.3 only supports the DEFAULT temperature/top_p, so those are NOT sent —
+// only the output-token cap is tunable.
+const MAX_OUTPUT_TOKENS_CEILING = 128_000; // gpt-5.3 max completion tokens
+const DEFAULT_MAX_TOKENS = 16_384;
+
+function clamp(n: number, lo: number, hi: number): number {
+  if (!Number.isFinite(n)) return lo;
+  return Math.min(hi, Math.max(lo, n));
+}
+
+/** Resolve the output-token cap from env, clamped within gpt-5.3 bounds. */
+function resolveMaxTokens(): number {
+  return clamp(Number(process.env.BENJII_MAX_TOKENS) || DEFAULT_MAX_TOKENS, 1, MAX_OUTPUT_TOKENS_CEILING);
+}
 
 /** The provider's model ladder (newest first) — for operator visibility / auto-upgrade. */
 export function llmModelLadder(provider: 'azure-openai' | 'anthropic'): string[] {
@@ -147,6 +164,7 @@ export class LlmClient {
     const deployment = this.cfg.model;
     const apiVersion = this.cfg.apiVersion;
     const url = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`;
+    const maxTokens = resolveMaxTokens();
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (process.env.AZURE_OPENAI_API_KEY) {
@@ -173,7 +191,8 @@ export class LlmClient {
         function: { name: t.name, description: t.description, parameters: t.parameters },
       })),
       tool_choice: tools.length ? 'auto' : undefined,
-      temperature: 0.2,
+      // gpt-5.5 supports only the default temperature/top_p — omit them.
+      max_completion_tokens: maxTokens,
     };
 
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
@@ -199,7 +218,7 @@ export class LlmClient {
 
     const body = {
       model: this.cfg.model,
-      max_tokens: 4096,
+      max_tokens: resolveMaxTokens(),
       system,
       tools: tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters })),
       messages: convo.map((m) => {

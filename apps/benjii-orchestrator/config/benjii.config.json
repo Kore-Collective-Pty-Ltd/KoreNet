@@ -189,9 +189,11 @@
       "note": "Benjii Prime is the sole sovereign prime. Benjii + General Benjii are retired/superseded and donate their skillsets to him. Arming/authority NEVER bypasses the state-change gate (confirmation + PNR preflight, fail-closed). Kill switch is Bryan's."
     },
     "models": {
-      "primary": ["claude-opus-4-8", "gpt-5.5"],
-      "autoUpgrade": true,
-      "note": "Newest-first model ladders in electron/agent/llm.ts (AZURE_MODEL_LADDER / ANTHROPIC_MODEL_LADDER). Benjii auto-upgrades to the newest known model; override via AZURE_OPENAI_DEPLOYMENT / ANTHROPIC_MODEL."
+      "primary": ["gpt-5.3"],
+      "autoUpgrade": false,
+      "maxTokens": 16384,
+      "maxTokensCeiling": 128000,
+      "note": "Benjii Prime runs on gpt-5.3 ONLY (no Opus/Claude). Model ladder in electron/agent/llm.ts (AZURE_MODEL_LADDER=['gpt-5.3']). Only the output-token cap is tunable: max_completion_tokens clamped to [1,128000] (default 16384 via BENJII_MAX_TOKENS). gpt-5.3 supports only the DEFAULT temperature/top_p, so those are NOT sent. Override deployment via AZURE_OPENAI_DEPLOYMENT."
     },
     "controlPlane": {
       "masterOrchestration": true,
