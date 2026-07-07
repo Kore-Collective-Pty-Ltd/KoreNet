@@ -1,0 +1,44 @@
+# Benjii Prime — PRODUCTION overlay for AKS "akskoreneet".
+# Applied ONLY via the manual-approval canary release pipeline. Never auto-applied.
+config:
+  RUNTIME_ENV: "production"
+  SAFE_MODE: "true"          # safe-mode ON by default; disabled deliberately only
+  BENJII_GATE_ENFORCE: "true"
+  QUEST_ENFORCE: "true"      # full mTLS + JWT + LICK + KoreID enforcement
+  BENJII_REQUIRE_SERVICE_BUS: "true"
+  BENJII_LIVE_CONNECTORS: "false"  # live/irreversible connectors stay OFF here
+  AKS_CLUSTER_NAME: "akskoreneet"
+  AKS_NAMESPACE: "default"
+  AKS_RELEASE_NAME: "benjii-prime"
+
+featureFlags:
+  liveConnectors: false
+  breakGlassEnabled: true
+  safeMode: true
+
+persistence:
+  enabled: true
+  storageClassName: "azurefile-csi"
+  size: 2Gi
+
+networkPolicy:
+  enabled: true
+  restrictEgress: true
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "1000m"
+    memory: "512Mi"
+
+# Canary metadata for the release pipeline (manual approval gated).
+canary:
+  enabled: true
+  weight: 10
+  steps: [10, 25, 50, 100]
