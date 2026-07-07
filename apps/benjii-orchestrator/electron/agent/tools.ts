@@ -7,6 +7,7 @@ import { ResolvedWorkspace, isWithinWorkspaces } from './workspace.js';
 import { ALL_COMMANDABLE_AGENTS, findAgent, DESKS, findDesk } from './subagents.js';
 import { lickSign, lickVerify, lickKeyAvailable } from './lick.js';
 import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './envelope.js';
+import { proposeBridgeKusd, proposeCreateFundedWallet } from './treasury.js';
 import { crmList, crmGet, crmOpen, crmUpdate, CrmKind } from './crm.js';
 import { memoryRead, memoryWrite, memorySearch, listPresence, memoryStatus } from './memory.js';
 import { azureWhoami, azureArmGet, azureListResourceGroups, keyVaultListSecrets, keyVaultGetSecret } from './azure.js';
@@ -352,6 +353,66 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
       } catch (err) {
         return { ok: false, output: err instanceof Error ? err.message : String(err) };
       }
+    },
+  },
+  treasury_propose_bridge_kusd: {
+    schema: {
+      name: 'treasury_propose_bridge_kusd',
+      description:
+        'SHADOW-MODE ONLY. Build a fail-closed, LICK-signed gated PROPOSAL to move kUSD from the Royal Dragon Vault across the ETH LIFE bridge (linked to VALE) into a koresage wallet. It NEVER moves funds, calls a bridge, or signs anything (MACHINE LAW forbids AI fund movement). Repeatable. Execution requires a human operator to run the exact CONFIRM RUNBOOK EXECUTION phrase + a passing PNR preflight on a real runbook outside this app.',
+      parameters: {
+        type: 'object',
+        properties: {
+          kusdAmount: { type: 'string', description: 'Exact kUSD amount to bridge (never guessed).' },
+          sourceVault: { type: 'string', description: 'Default royal-dragon-vault.' },
+          bridge: { type: 'string', description: 'Default eth-life-bridge.' },
+          bridgeLink: { type: 'string', description: 'Default VALE.' },
+          targetWallet: { type: 'string', description: 'Default koresage.' },
+          targetChain: { type: 'string', description: 'Default ethereum.' },
+          note: { type: 'string' },
+        },
+      },
+    },
+    handler: async (args, ctx) => {
+      const proposal = proposeBridgeKusd({
+        kusdAmount: args.kusdAmount as number | string | undefined,
+        sourceVault: args.sourceVault ? String(args.sourceVault) : undefined,
+        bridge: args.bridge ? String(args.bridge) : undefined,
+        bridgeLink: args.bridgeLink ? String(args.bridgeLink) : undefined,
+        targetWallet: args.targetWallet ? String(args.targetWallet) : undefined,
+        targetChain: args.targetChain ? String(args.targetChain) : undefined,
+        note: args.note ? String(args.note) : undefined,
+        correlationId: ctx.correlationId,
+      });
+      ctx.emit({ level: 'warn', message: `⛔ treasury execution BLOCKED (shadow proposal) — ${proposal.step.runbookId}` });
+      return { ok: true, output: JSON.stringify(proposal, null, 2) };
+    },
+  },
+  treasury_propose_create_wallet: {
+    schema: {
+      name: 'treasury_propose_create_wallet',
+      description:
+        'SHADOW-MODE ONLY. Build a fail-closed, LICK-signed gated PROPOSAL to create a koresafe wallet and fund it with KORE (default 250,000) on Ethereum. It NEVER creates a wallet, funds, or mints (MACHINE LAW forbids AI asset minting). Repeatable. Execution requires a human operator to run the exact CONFIRM RUNBOOK EXECUTION phrase + a passing PNR preflight on a real runbook outside this app.',
+      parameters: {
+        type: 'object',
+        properties: {
+          walletName: { type: 'string', description: 'Default koresafe.' },
+          koreAmount: { type: 'string', description: 'KORE to fund. Default 250000.' },
+          chain: { type: 'string', description: 'Default ethereum.' },
+          note: { type: 'string' },
+        },
+      },
+    },
+    handler: async (args, ctx) => {
+      const proposal = proposeCreateFundedWallet({
+        walletName: args.walletName ? String(args.walletName) : undefined,
+        koreAmount: args.koreAmount as number | string | undefined,
+        chain: args.chain ? String(args.chain) : undefined,
+        note: args.note ? String(args.note) : undefined,
+        correlationId: ctx.correlationId,
+      });
+      ctx.emit({ level: 'warn', message: `⛔ treasury execution BLOCKED (shadow proposal) — ${proposal.step.runbookId}` });
+      return { ok: true, output: JSON.stringify(proposal, null, 2) };
     },
   },
   crm_case: {
