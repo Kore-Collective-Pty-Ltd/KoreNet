@@ -11,6 +11,13 @@
     "restriction": "Confidential – Authorized access only",
     "handling": "Do not open or distribute without authorization"
   },
+  "authorizedSigners": [
+    { "signerId": "bryan-maiden", "displayName": "Bryan Maiden", "role": "Primary Signatory", "slot": 1, "approved": true },
+    { "signerId": "zaheer", "displayName": "Zaheer", "role": "Board Director", "slot": 2, "approved": true },
+    { "signerId": "millicent", "displayName": "Millicent", "role": "Board Director", "slot": 3, "approved": true },
+    { "signerId": "buddy", "displayName": "Buddy", "role": "Board Director", "slot": 4, "approved": true },
+    { "signerId": "guy", "displayName": "Guy", "role": "Board Director", "slot": 5, "approved": true }
+  ],
   "quorumPolicy": {
     "scheme": "M-of-N",
     "threshold": 5,
