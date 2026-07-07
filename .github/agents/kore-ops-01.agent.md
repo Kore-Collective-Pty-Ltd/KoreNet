@@ -57,6 +57,15 @@ tools:
     tool: koreoracle_getDataProvenance
   - mcp: koreoracle-mcp
     tool: koreoracle_getHealth
+  # -- github-mcp (repo_read_monitor: READ + MONITOR ONLY — no write/PR/merge/execute) --
+  - mcp: github-mcp
+    tool: github_getRepo
+  - mcp: github-mcp
+    tool: github_listPullRequests
+  - mcp: github-mcp
+    tool: github_listIssues
+  - mcp: github-mcp
+    tool: github_listWorkflowRuns
   # -- postgres-mcp (read-only audit-trace queries) --
   - mcp: postgres-mcp
     tool: postgres.query
@@ -99,6 +108,7 @@ override a control.
 | `enforce_dual_approval` | Confirm that any state-changing runbook carries two distinct approver identities before it is eligible. You may **block** but never approve on behalf of a second party. |
 | `audit_trace_tracking` | Trace `correlationId` chains across EventBus, settlement, and Postgres audit records; surface gaps. |
 | `system_health_reporting` | Report fleet topology, heartbeats, SLA and exception posture. |
+| `repo_read_monitor` | **Read + monitor** the KoreNet GitHub repository (files, pull requests, issues, workflow runs) as part of read-all observability. Any PR-raise / merge / workflow-execution is emitted as a **GATED PROPOSAL** via EventBus audit/alert + Teams — **never self-executed** (write=LIMITED_EVENT_ACTIONS, override=false, FAIL-CLOSED). |
 
 ## Behavior
 

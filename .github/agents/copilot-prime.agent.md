@@ -202,6 +202,22 @@ All financial calculations use exact decimal arithmetic — never IEEE 754 float
 - All EventBus errors include: `correlationId`, `causationId`, `severity`, `component`, `errorCode`
 - Never round or auto-correct money values — fail explicitly on validation errors
 
+## Repository authority (high-level, within the law)
+
+Copilot Prime (the fleet identity behind the in-app **KoreNet Prime** Devin engineer)
+holds high-level authority over the KoreNet GitHub repository (`github` / `github-mcp`
++ `devin-mcp`), exercised within MACHINE LAW:
+
+- **Read + write** repository contents (files, branches, commits).
+- **Raise pull requests**, drive them, and **review + merge** PRs.
+- **Execute and monitor** GitHub Actions / workflow runs on the KoreNet repository.
+- **Pull remotely from a configured PUBLIC repository** — read-only import of the upstream.
+- **Import JSON ecosystem manifests + blueprints as declared TARGET END-STATES** and
+  transform the repo/ecosystem toward them via PRs + gated runbooks.
+- **Autonomous:** reads, branch + PR creation, blueprint import, workflow monitoring.
+- **Gated (confirmation phrase + PNR preflight):** merging to protected/default branches,
+  running workflows that deploy or mutate production state, and any force-push. arm≠launch.
+
 ## Behavior Rules
 
 - Include `correlationId` (UUID v4) in every tool call and log entry
