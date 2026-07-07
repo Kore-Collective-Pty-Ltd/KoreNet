@@ -38,14 +38,19 @@ metadata:
     app.kubernetes.io/name: korenet-comms-pnr
     app.kubernetes.io/part-of: korenet
   annotations:
-    korenet.cloud/upstream: korenet/koreops-pnr
+    # DURABLE ROUTING FIX (validate before applying to the live ARMED path):
+    # The PNR go-live module runs inside korenet-akskoreneet-korenet-api (korenet ns),
+    # NOT koreops-pnr. Point at that service's stable in-cluster DNS name so routing
+    # auto-tracks pod rolls via kube-dns, replacing the fragile manual pod-IP Endpoints
+    # that RB-PNR-GOLIVE-ROUTE-REPAIR-20260612 has to re-derive after every roll.
+    korenet.cloud/upstream: korenet/korenet-akskoreneet-korenet-api
     korenet.cloud/route-repair-runbook: RB-PNR-GOLIVE-ROUTE-REPAIR-20260612
 spec:
   type: ExternalName
-  externalName: koreops-pnr.korenet.svc.cluster.local
+  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
   ports:
     - name: http
-      port: 80
+      port: 8080
       protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
@@ -150,6 +155,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    # Required for nginx to route to an ExternalName backend by DNS (not endpoint IPs).
+    nginx.ingress.kubernetes.io/service-upstream: "true"
     korenet.cloud/zero-trust: enabled
     nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
     nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
@@ -175,4 +182,4 @@ spec:
               service:
                 name: korenet-comms-pnr
                 port:
-                  number: 80
+                  number: 8080
