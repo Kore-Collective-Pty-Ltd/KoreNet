@@ -97,7 +97,8 @@ BLUEPRINT_COMPONENTS: dict[str, dict[str, Any]] = {
                             "patterns": [r"infinity.?account", r"foundation.?account", r"afra.?aid"]},
     "royal_dragon_vaults": {"label": "Royal Dragon Vaults (liquidity control)",
                             "patterns": [r"royal.?dragon", r"dragon.?vault"]},
-    "cap_bpm": {"label": "Capability — BPM", "patterns": [r"[/_\-]bpm[/_\-]", r"\bbpm\b"]},
+    "cap_bpm": {"label": "Capability — BPM (business-process / workflow orchestration)",
+                "patterns": [r"[/_\-]bpm[/_\-]", r"\bbpm\b", r"workflow.?engine", r"koreorchestrator", r"process.?orchestrat"]},
     "cap_kore": {"label": "Capability — Kore", "patterns": [r"[/_\-]kore[/_\-]", r"korenet"]},
     "cap_korenext": {"label": "Capability — KoreNext", "patterns": [r"korenext"]},
     "cap_korepay": {"label": "Capability — KorePay", "patterns": [r"korepay"]},
@@ -105,7 +106,8 @@ BLUEPRINT_COMPONENTS: dict[str, dict[str, Any]] = {
     "cap_koreops": {"label": "Capability — KoreOps", "patterns": [r"koreops"]},
     "cap_sentinel": {"label": "Capability — Sentinel", "patterns": [r"sentinel"]},
     "cap_watchdog": {"label": "Capability — Watchdog", "patterns": [r"watchdog"]},
-    "cap_grc": {"label": "Capability — GRC", "patterns": [r"[/_\-]grc[/_\-]", r"\bgrc\b"]},
+    "cap_grc": {"label": "Capability — GRC (governance / risk / compliance)",
+                "patterns": [r"[/_\-]grc[/_\-]", r"\bgrc\b", r"governance", r"compliance.?module", r"korecompliance", r"[/_\-]compliance[/_\-]"]},
     "cap_legal": {"label": "Capability — Legal", "patterns": [r"legal"]},
     "cap_alie": {"label": "Capability — ALIE", "patterns": [r"[/_\-]alie[/_\-]", r"\balie\b"]},
     "cap_nexus_quantum": {"label": "Capability — Nexus Quantum",
@@ -121,7 +123,12 @@ BLUEPRINT_COMPONENTS: dict[str, dict[str, Any]] = {
     "validation_cycle": {"label": "Validation Cycle + Certification + Readiness Gate",
                          "patterns": [r"readiness.?gate", r"certification", r"golive_readiness", r"validation.?cycle"]},
     "nat_multi_egress": {"label": "NAT multi-egress + infrastructure policies",
-                         "patterns": [r"multi.?egress", r"nat.?gateway", r"nat.?multi"]},
+                         "patterns": [r"multi.?egress", r"nat.?gateway", r"nat.?multi"],
+                         # Tight content tokens: only genuine NAT-gateway infra
+                         # declarations (Terraform / Bicep / ARM), never docs/stubs.
+                         "content_patterns": [r"nat_gateway", r"natgateway",
+                                              r"azurerm_nat_gateway",
+                                              r"Microsoft\.Network/natGateways"]},
     "sharepoint_mapping": {"label": "SharePoint mapping", "patterns": [r"sharepoint"]},
 }
 
@@ -164,6 +171,15 @@ class RunbookContext:
     @property
     def approved_execution(self) -> bool:
         return parse_bool(self._param("approvedExecution", "approved_execution"), False)
+
+    @property
+    def content_scan(self) -> bool:
+        # When True (default), a component whose artifact is not found by path is
+        # re-checked against file CONTENT via `git grep` (fast, tracked-only). This
+        # catches infra/config defined inside files (e.g. Terraform nat_gateway)
+        # rather than as a dedicated filename. Set contentScan=false to restrict to
+        # path-only matching.
+        return parse_bool(self._param("contentScan", "content_scan"), True)
 
     @property
     def required_tiers(self) -> list[str]:
@@ -301,6 +317,45 @@ def evaluate_defined(patterns: list[str], tracked: list[str]) -> tuple[bool, lis
     return (len(matches) > 0), matches
 
 
+def git_grep_files(repo_root: Path, patterns: list[str], limit: int = 3) -> list[str]:
+    """Return tracked files whose CONTENT matches any pattern (case-insensitive).
+
+    Uses ``git grep`` (fast, searches only tracked files, ``-I`` skips binary).
+    Never raises. Returns up to ``limit`` matching file paths.
+    """
+    joined = "|".join(f"({p})" for p in patterns)
+    # Exclude vendored / generated / publish-artifact trees so content matches
+    # reflect real KoreNet source, not third-party stubs or build output. Without
+    # this, loose patterns false-match ML stubs (e.g. .stubs/pyspark34/...).
+    exclude_globs = [
+        ":(exclude).stubs/**",
+        ":(exclude)node_modules/**",
+        ":(exclude)**/node_modules/**",
+        ":(exclude)_publish*/**",
+        ":(exclude)dist/**",
+        ":(exclude)**/dist/**",
+        ":(exclude).venv/**",
+        ":(exclude)artifacts/**",
+        ":(exclude)**/*.min.js",
+        ":(exclude)**/*.lock",
+    ]
+    try:
+        out = subprocess.run(
+            ["git", "grep", "-lI", "-iE", joined, "--", *exclude_globs],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        # git grep exit: 0 = matches found, 1 = no matches, >1 = error.
+        if out.returncode not in (0, 1):
+            return []
+        files = [line.strip() for line in out.stdout.splitlines() if line.strip()]
+        return files[:limit]
+    except Exception:
+        return []
+
+
 def evaluate_live_tier(ctx: RunbookContext, url: Any) -> tuple[str, str]:
     """Grade a live tier from an optional status URL. Returns (status, detail).
 
@@ -324,11 +379,23 @@ def evaluate_components(ctx: RunbookContext) -> list[dict[str, Any]]:
 
     for key, spec in BLUEPRINT_COMPONENTS.items():
         found, sample = evaluate_defined(spec["patterns"], tracked)
+        method = "path"
+        # Content fallback only for components that declare a TIGHT content_patterns
+        # set (curated tokens). Path patterns are too broad for content grep across
+        # a large repo, so we never reuse them for content matching.
+        content_pats = spec.get("content_patterns")
+        if not found and ctx.content_scan and content_pats:
+            content_hits = git_grep_files(ctx.repo_root, content_pats)
+            if content_hits:
+                found, sample, method = True, content_hits, "content"
         tiers: dict[str, dict[str, str]] = {
             "defined": {
                 "status": "PASS" if found else "FAIL",
-                "detail": (f"{len(sample)}+ tracked artifact(s) e.g. {sample[0]}" if found
-                           else "no blueprint artifact found in repository"),
+                "detail": (
+                    f"{len(sample)}+ {method}-matched artifact(s) e.g. {sample[0]}"
+                    if found
+                    else "no blueprint artifact found in repository (path or content)"
+                ),
             }
         }
         comp_urls = endpoints.get(key, {}) if isinstance(endpoints, dict) else {}
