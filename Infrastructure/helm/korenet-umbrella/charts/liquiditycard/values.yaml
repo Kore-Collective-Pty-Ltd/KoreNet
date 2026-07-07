@@ -1,8 +1,11 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  # LiquidityCard is a dedicated .NET service (LiquidityCard.Module) with its own
+  # image; the korenet-api pointer + broken 7.7.7 drift caused CrashLoopBackOff on a
+  # malformed baked config. rebuild-202607030513 is the verified-good image (2026-07-03).
+  repository: korenetsacr.azurecr.io/liquiditycard
+  tag: rebuild-202607030513
   pullPolicy: Always
 service:
   type: ClusterIP
