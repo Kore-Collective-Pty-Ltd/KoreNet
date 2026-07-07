@@ -4,6 +4,8 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Auth;
@@ -159,9 +161,11 @@ namespace KoreNet.API.Controllers
             // 5. Provision the LICK key from Key Vault / env (never fabricated).
             var lickKey = FirstEnv(LickKeyEnv);
 
-            // 6. mTLS issuance is opt-in; omitted until a CA is wired. The app accepts
-            //    a partial (jwt + lick) response and surfaces mTLS as unavailable.
-            object? mtls = null;
+            // 6. mTLS issuance is opt-in (config-gated). Issued off the fleet issuing CA
+            //    when BROKER_MTLS_CA_CERT_PEM/_KEY_PEM (or *_FILE) are configured; otherwise
+            //    omitted. The app accepts a partial (jwt + lick) response and surfaces mTLS
+            //    as unavailable until the CA is wired. Fail-closed: never fabricated.
+            object? mtls = TryIssueMtls(upn!, expiresAt, correlationId);
 
             _logger.LogInformation(
                 "identity.session minted upn={Upn} jwt=true lick={HasLick} mtls={HasMtls} correlationId={CorrelationId}",
@@ -266,6 +270,93 @@ namespace KoreNet.API.Controllers
             token.Header["kid"] = signingKey.KeyId;
 
             return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        /// <summary>
+        /// Issues a short-lived client mTLS certificate for the operator, signed by the
+        /// fleet issuing CA, when the CA material is configured. Fail-closed: returns null
+        /// (never fabricates) when the CA is not configured or issuance fails. The issued
+        /// private key is returned once in this response and is not persisted server-side.
+        /// CA material sources (inline PEM, base64, or a file path):
+        ///   BROKER_MTLS_CA_CERT_PEM / BROKER_MTLS_CA_CERT_FILE   (issuing CA certificate)
+        ///   BROKER_MTLS_CA_KEY_PEM  / BROKER_MTLS_CA_KEY_FILE    (issuing CA private key)
+        /// </summary>
+        private object? TryIssueMtls(string upn, DateTime expiresUtc, string correlationId)
+        {
+            var caCertPem = ReadPem("BROKER_MTLS_CA_CERT_PEM", "BROKER_MTLS_CA_CERT_FILE");
+            var caKeyPem = ReadPem("BROKER_MTLS_CA_KEY_PEM", "BROKER_MTLS_CA_KEY_FILE");
+            if (string.IsNullOrWhiteSpace(caCertPem) || string.IsNullOrWhiteSpace(caKeyPem))
+            {
+                return null; // CA not configured -> mTLS unavailable (fail-closed, not fabricated)
+            }
+
+            try
+            {
+                using var caCert = X509Certificate2.CreateFromPem(caCertPem, caKeyPem);
+
+                using var clientKey = RSA.Create(2048);
+                var subject = new X500DistinguishedName($"CN={upn}, O=KoreNet, OU=Benjii Orchestrator");
+                var req = new CertificateRequest(subject, clientKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+
+                // Client-auth certificate: not a CA, digital signature + key encipherment, clientAuth EKU.
+                req.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, false));
+                req.CertificateExtensions.Add(new X509KeyUsageExtension(
+                    X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyEncipherment, false));
+                req.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(
+                    new OidCollection { new Oid("1.3.6.1.5.5.7.3.2") /* clientAuth */ }, false));
+                req.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(req.PublicKey, false));
+
+                var notBefore = DateTimeOffset.UtcNow.AddMinutes(-5);
+                var notAfter = new DateTimeOffset(expiresUtc, TimeSpan.Zero);
+                var serial = new byte[16];
+                RandomNumberGenerator.Fill(serial);
+
+                using var issued = req.Create(caCert, notBefore, notAfter, serial);
+
+                var certPem = ExportCertPem(issued);
+                var keyPem = clientKey.ExportPkcs8PrivateKeyPem();
+                var caPem = ExportCertPem(caCert);
+
+                return new { certPem, keyPem, caPem };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    "identity.session mTLS issuance failed (fail-closed; returning partial creds) correlationId={CorrelationId} error={Error}",
+                    correlationId, ex.Message);
+                return null;
+            }
+        }
+
+        private static string ExportCertPem(X509Certificate2 cert)
+        {
+            return new string(PemEncoding.Write("CERTIFICATE", cert.RawData));
+        }
+
+        /// <summary>Reads a PEM from an inline env/config var (raw PEM or base64) or a file-path var.</summary>
+        private string? ReadPem(string inlineKey, string fileKey)
+        {
+            var inline = _configuration[inlineKey] ?? Environment.GetEnvironmentVariable(inlineKey);
+            if (!string.IsNullOrWhiteSpace(inline))
+            {
+                inline = inline.Trim();
+                if (inline.Contains("-----BEGIN"))
+                {
+                    return inline;
+                }
+
+                try { return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(inline)); }
+                catch { return null; }
+            }
+
+            var file = _configuration[fileKey] ?? Environment.GetEnvironmentVariable(fileKey);
+            if (!string.IsNullOrWhiteSpace(file))
+            {
+                try { return System.IO.File.ReadAllText(file.Trim()); }
+                catch { return null; }
+            }
+
+            return null;
         }
 
         private string? FirstEnv(string[] keys)
