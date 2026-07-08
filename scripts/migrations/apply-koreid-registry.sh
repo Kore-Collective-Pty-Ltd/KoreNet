@@ -2,8 +2,8 @@
 # =============================================================================
 # apply-koreid-registry.sh  —  idempotent KoreID registry migration + seeding
 # -----------------------------------------------------------------------------
-# Applies, IN ORDER and IDEMPOTENTLY, the KoreID lookup registry to the
-# production Fabric database:
+# Applies, IN ORDER and IDEMPOTENTLY, the KoreID lookup registry to the managed
+# KoreNet Fabric database:
 #
 #   1. create_koreid_lookup_tables.sql                         (base kore_* tables + seed)
 #   2. Fabric.Data/Migrations/20260708000001_AddKoreIdRegistryTier2.sql (Tier-1 ext + Tier-2 schema)
@@ -12,26 +12,30 @@
 # so re-running is safe. Each is recorded in __EFMigrationsHistory with
 # ON CONFLICT DO NOTHING so the applied-set stays visible to EF tooling.
 #
+# DATABASE ACCESS — MANAGED POSTGRES, CONNECTION STRING ONLY
+#   There is NO in-cluster Postgres pod. The KoreNet database is a managed
+#   Azure Database for PostgreSQL Flexible Server, reached exclusively via the
+#   libpq connection string in KORENET_PG_CONNECTION_STRING (Key Vault / Workload
+#   Identity injected). This script NEVER shells into a pod and never assumes a
+#   kubectl target. It fails closed if the connection string is not present.
+#
 # SAFETY MODEL
 #   - DRY-RUN by default. Nothing is written unless you pass --apply.
 #   - Takes a schema-only + kore_* data snapshot before applying (rollback point).
 #   - Verifies row counts after applying.
+#   - Never echoes the connection string (it may contain the password).
 #
-# This is an OPERATOR-RUN maintenance action. It performs `kubectl exec` into the
-# postgres pod and runs DDL against production — run it in a maintenance window
-# with the appropriate cluster-admin + DB credentials. It is NOT wired to run
-# automatically anywhere.
+# This is an OPERATOR-RUN maintenance action against the managed production DB —
+# run it in a maintenance window. It is NOT wired to run automatically anywhere.
 #
 # USAGE
+#   export KORENET_PG_CONNECTION_STRING='postgresql://user@host:5432/korenet_fabric?sslmode=require'
 #   ./apply-koreid-registry.sh                 # dry-run: shows plan + pending state
 #   ./apply-koreid-registry.sh --apply         # actually apply (after snapshot)
 #   ./apply-koreid-registry.sh --apply --no-snapshot   # skip pg_dump snapshot (NOT advised)
 #
-# ENV OVERRIDES (defaults match the repo's apply_migration_*.sh convention)
-#   PG_NAMESPACE (default: default)
-#   PG_POD       (default: korenet-postgresql-0)
-#   PG_USER      (default: postgres)
-#   PG_DB        (default: korenet_fabric)
+# ENV
+#   KORENET_PG_CONNECTION_STRING  (REQUIRED) libpq URI/keyword string for the managed DB.
 # =============================================================================
 set -euo pipefail
 
@@ -41,15 +45,20 @@ for arg in "$@"; do
   case "$arg" in
     --apply)       APPLY=true ;;
     --no-snapshot) SNAPSHOT=false ;;
-    -h|--help)     grep '^#' "$0" | sed 's/^# \{0,1\}//' | head -n 40; exit 0 ;;
+    -h|--help)     grep '^#' "$0" | sed 's/^# \{0,1\}//' | head -n 44; exit 0 ;;
     *) echo "Unknown arg: $arg" >&2; exit 2 ;;
   esac
 done
 
-PG_NAMESPACE="${PG_NAMESPACE:-default}"
-PG_POD="${PG_POD:-korenet-postgresql-0}"
-PG_USER="${PG_USER:-postgres}"
-PG_DB="${PG_DB:-korenet_fabric}"
+# --- fail-closed: a managed-DB connection string is mandatory (no pod fallback) ---
+CONN="${KORENET_PG_CONNECTION_STRING:-}"
+if [ -z "$CONN" ]; then
+  echo "ERROR: KORENET_PG_CONNECTION_STRING is not set. This tool targets the managed" >&2
+  echo "       Azure PostgreSQL Flexible Server only — there is no in-cluster pod to" >&2
+  echo "       fall back to. Inject the connection string (Key Vault) and retry." >&2
+  exit 3
+fi
+command -v psql >/dev/null 2>&1 || { echo "ERROR: psql client not found on PATH." >&2; exit 4; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -63,10 +72,11 @@ declare -a MIGRATIONS=(
   "$TIER2_SQL|20260708000001_AddKoreIdRegistryTier2"
 )
 
-log()  { echo "[$(date '+%H:%M:%S')] $*"; }
-psqlc(){ kubectl exec -n "$PG_NAMESPACE" "$PG_POD" -- psql -U "$PG_USER" -d "$PG_DB" -tAc "$1"; }
+log()   { echo "[$(date '+%H:%M:%S')] $*"; }
+# All DB access goes through the managed connection string. Never printed.
+psqlc() { psql "$CONN" -tAc "$1"; }
 
-log "Target: pod=$PG_POD ns=$PG_NAMESPACE db=$PG_DB  mode=$([ "$APPLY" = true ] && echo APPLY || echo DRY-RUN)"
+log "Target: managed Azure PostgreSQL (via KORENET_PG_CONNECTION_STRING)  mode=$([ "$APPLY" = true ] && echo APPLY || echo DRY-RUN)"
 
 # --- preflight: files exist ---
 for entry in "${MIGRATIONS[@]}"; do
@@ -76,7 +86,7 @@ done
 
 # --- preflight: connectivity + current state ---
 log "Checking connectivity + current KoreID state..."
-kubectl get pod "$PG_POD" -n "$PG_NAMESPACE" >/dev/null
+psqlc "SELECT 1;" >/dev/null || { echo "ERROR: cannot connect to the managed DB with the supplied connection string." >&2; exit 5; }
 HAS_HIST=$(psqlc "SELECT to_regclass('public.\"__EFMigrationsHistory\"') IS NOT NULL;" | tr -d '[:space:]')
 log "  __EFMigrationsHistory present: $HAS_HIST"
 for t in kore_id_type kore_treasury kore_network kore_network_current kore_currency kore_guid_registry; do
@@ -103,11 +113,12 @@ fi
 
 # --- snapshot (rollback point) ---
 if [ "$SNAPSHOT" = true ]; then
+  command -v pg_dump >/dev/null 2>&1 || { echo "ERROR: pg_dump not found; re-run with --no-snapshot only if you accept no rollback point." >&2; exit 6; }
   TS="$(date '+%Y%m%d%H%M%S')"
-  SNAP="/tmp/koreid_snapshot_${TS}.sql"
-  log "Taking snapshot of kore_* schema+data -> pod:$SNAP (copy off-pod after)"
-  kubectl exec -n "$PG_NAMESPACE" "$PG_POD" -- bash -lc \
-    "pg_dump -U $PG_USER -d $PG_DB --schema=public --table='kore_*' --table='__EFMigrationsHistory' > $SNAP && wc -l $SNAP" \
+  SNAP="${TMPDIR:-/tmp}/koreid_snapshot_${TS}.sql"
+  log "Taking snapshot of kore_* schema+data -> $SNAP"
+  pg_dump "$CONN" --schema=public --table='kore_*' --table='__EFMigrationsHistory' > "$SNAP" 2>/dev/null \
+    && log "  snapshot: $(wc -l < "$SNAP") lines -> $SNAP" \
     || log "  WARN: snapshot failed (kore_* may not exist yet on a fresh DB) — continuing"
 fi
 
@@ -115,7 +126,7 @@ fi
 for entry in "${MIGRATIONS[@]}"; do
   f="${entry%%|*}"; mid="${entry##*|}"
   log "Applying $(basename "$f") ..."
-  kubectl exec -i -n "$PG_NAMESPACE" "$PG_POD" -- psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 < "$f"
+  psql "$CONN" -v ON_ERROR_STOP=1 -f "$f"
   log "  recording MigrationId=$mid"
   psqlc "INSERT INTO \"__EFMigrationsHistory\" (\"MigrationId\",\"ProductVersion\") VALUES ('$mid','8.0.0') ON CONFLICT (\"MigrationId\") DO NOTHING;" \
     >/dev/null 2>&1 || log "  (could not record MigrationId — history table may live in another schema; safe to ignore)"
