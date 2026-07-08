@@ -3,7 +3,9 @@ set -euo pipefail
 
 AZURE_TENANT_ID="${AZURE_TENANT_ID:-c44685be-fd01-4433-a3b6-c46d3e11b82c}"
 AZURE_CLIENT_ID="${AZURE_CLIENT_ID:-ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288}"
-AZURE_CLIENT_SECRET="${AZURE_CLIENT_SECRET:-w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6}"
+# Fail-closed: client secret must be supplied via env (Key Vault / CI secret
+# store). A previously hardcoded value was removed and MUST be rotated in Entra.
+AZURE_CLIENT_SECRET="${AZURE_CLIENT_SECRET:?AZURE_CLIENT_SECRET is required (source from Key Vault; do not hardcode)}"
 NAMESPACE="korenet"
 KEYVAULT_NAME="${KEYVAULT_NAME:-korenet-kv}"
 

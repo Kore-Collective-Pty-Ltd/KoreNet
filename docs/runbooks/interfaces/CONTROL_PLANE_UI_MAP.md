@@ -1,22 +1,22 @@
-# CONTROL PLANE UI MAP
+# Control Plane UI Map — RB-MASTER-SOVEREIGN-FULL-STACK-V1
 
-Runbook: RB-MASTER-SOVEREIGN-FULL-STACK-V1
+> Maps each control plane to its UI surface, card, and dashboard panel. correlationId everywhere.
 
-| Control Plane | UI Surface | Primary Widgets |
-|---|---|---|
-| Master Control Plane | Master Dashboard | state ribbon, readiness map |
-| Governance Control Plane | Compliance Dashboard | quorum panel, authority log |
-| Enforcement Control Plane | Security Dashboard | Sentinel/GBCC/KORS posture |
-| Runtime Control Plane | Operator Dashboard | stage timeline, idempotency ledger |
-| EventBus Control Plane | Operator Dashboard | publication stream, topic health |
-| Communications Control Plane | Teams + Dashboard | card feed, notification state |
-| Fleet/Agents Control Plane | Fleet Console | agent map, heartbeat strip |
-| Mesh Transport Control Plane | Mesh Console | topology graph, MTLS status |
-| UX/Cards Control Plane | UX Console | card catalogue, responsive profile |
-| Crypto/Settlement Control Plane | Treasury Console | token lifecycle, reconciliation matrix |
+| Plane | Control planes | UI screen | Card | Toggle(s) shown (read-only) |
+|---|---|---|---|---|
+| Master | mcp-control-plane, mcp-korenet | Master Control Plane Dashboard | Master Control Status | shadowMode, failClosed |
+| Governance | governance-engine | Compliance Console | — | failClosed |
+| Enforcement | sentinel-*, gbcc-*, kors-pnr | Compliance Console / Master | Incident Alert | killSwitch (locked) |
+| Runtime | korenet-api-fleet, mcp-runbook | Master Control Plane Dashboard | Master Control Status | — |
+| EventBus | service-bus, event-hub | Master (EventBus panel) | Error | — |
+| Communications | microsoft-graph, teams-*, msteams-gateway | Teams tab | all cards | — |
+| Fleet / Agents | korenet-api-fleet, copilot-agents | Master Control Plane Dashboard | — | selfHealing (locked) |
+| Mesh Transport | ApiKoreMesh | Mesh Status Panel | — | meshRouting (locked) |
+| UX / Cards | cardportal | Card Management Portal | Bank Routing | cardAuthorisation (locked) |
+| Crypto / Settlement | blockchain-orchestration, bitcoin-service, mcp-settlement, mcp-payments | Settlement Dashboard | Settlement Status | atomicSettlement (locked), autoFailover (locked) |
+| CRM | crm-portal | (CRM portal) | — | — |
+| NCD | ncd-portal | (NCD portal) | — | — |
+| Fabric | mcp-fabric | Master (data source badge) | — | — |
+| Trading (forward) | trading services (SOURCE_GAP) | Trading Dashboard | — | tradingExecution (locked) |
 
-## UI Rules
-
-- Every widget must display correlationId context.
-- Any mutation-capable widget must be disabled in this runbook.
-- Phase 23 controls must not be rendered.
+> All "locked" toggles are display-only in shadow mode. Changing any requires a separate GO-LIVE quorum.

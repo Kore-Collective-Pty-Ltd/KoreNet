@@ -182,13 +182,13 @@ kubectl get deployments -n korenet-copilot
 
 Invoke the MCP tool from GitHub Copilot chat:
 ```
-msgraph.postTeamsMessage("Test alert from MCP — correlation: test-001", correlationId: "...", severity: "LOW")
+msgraph_postTeamsMessage("Test alert from MCP — correlation: test-001", correlationId: "...", severity: "LOW")
 ```
 
 ### Verify settlement totals (read-only)
 
 ```
-korenet.getSettlementTotals(window: "2026-05-09T00:00:00Z/PT1H")
+korenet_getSettlementTotals(window: "2026-05-09T00:00:00Z/PT1H")
 ```
 
 ---
@@ -201,7 +201,7 @@ To execute a runbook, the human operator MUST type the exact phrase:
 CONFIRM RUNBOOK EXECUTION: RB-SETTLEMENT-RETRY-001
 ```
 
-The agent will then call `runbooks.execute(...)`. Any other phrase → rejected + audit event.
+The agent will then call `runbooks_execute(...)`. Any other phrase → rejected + audit event.
 
 ---
 
@@ -261,9 +261,9 @@ deploy/k8s/
   mcp-graph/deployment.yaml    + service.yaml
 
 tools/
-  mcp-eventbus-server/            # eventbus.publish tool
+  mcp-eventbus-server/            # eventbus_publish tool
   mcp-korenet-server/             # 5 read-only KoreNet tools
-  mcp-graph-server/               # msgraph.postTeamsMessage tool
+  mcp-graph-server/               # msgraph_postTeamsMessage tool
   runbook-executor/               # Gated state-change + audit
 
 docs/integration/

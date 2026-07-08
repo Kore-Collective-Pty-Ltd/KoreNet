@@ -27,7 +27,7 @@ from typing import Any, Dict, Optional
 
 # Configuration
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+    "KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT"
 )
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")

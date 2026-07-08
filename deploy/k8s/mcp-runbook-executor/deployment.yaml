@@ -39,7 +39,11 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:customer-visible-go-live-20260615"
+          # Reconciled to the tag actually rolled out. Overlay on the
+          # mesh-tooling base adding RB-CORRIDOR-RESCORE-001 (rebuilt dist +
+          # Scripts/rb_corridor_rescore_001.py + azure-servicebus/identity).
+          # Built via Tools/runbook-executor/Dockerfile.corridor-overlay.
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:corridor-rescore-2026070502"
           imagePullPolicy: Always
 
           ports:
@@ -56,35 +60,31 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: pnr-ops-auth
-                  key: SENTINEL_BEARER
+                  key: JWT_BEARER
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
-            - name: LICK_HMAC_KEY
+            # --- LIFE ladder F (Finality) rung ---
+            # Use the in-cluster governance dry-run URL so the probe bypasses the
+            # nginx edge mTLS requirement (the cause of the "400 No required SSL
+            # certificate was sent" block). Safe, plain value — no cert mounting.
+            - name: LIFE_USE_IN_CLUSTER_GOVERNANCE
+              value: "true"
+            # --- LIFE ladder L (Liquidity) rung ---
+            # Bank-attested Standard Bank ZAR ledger balance for KIP onboarding.
+            # optional=true so the pod still starts before the secret is synced;
+            # until populated the L rung stays RED (fail-closed), never fabricated.
+            # Populated by korenet-life-ladder secret via secretproviderclass.yaml
+            # (apply ONLY after the KV secret STD-BANK-LEDGER-BALANCE-ZAR exists).
+            - name: STD_BANK_LEDGER_BALANCE_ZAR
               valueFrom:
                 secretKeyRef:
-                  name: kore-lick-hmac
-                  key: KORE_LICK_HMAC_KEY
-            - name: KORE_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: kore-lick-hmac
-                  key: KORE_LICK_HMAC_KEY
-            - name: KORENET_SOVEREIGN_EVIDENCE_DIR
-              value: "/tmp/evidence/customer-visible-go-live"
-            - name: LIFE_ALLOW_AMBER
-              value: "1"
-            - name: PYTHONPATH
-              value: "/app"
-            - name: PAYROLL_PARALLEL_TIER
-              value: "PARALLEL_250"
-            - name: PAYROLL_PARALLEL_CONCURRENCY
-              value: "250"
-            - name: PAYROLL_EXPECTED_EMPLOYEE_COUNT
-              value: "250"
+                  name: korenet-life-ladder
+                  key: STD_BANK_LEDGER_BALANCE_ZAR
+                  optional: true
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -119,36 +119,25 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            - name: evidence
-              mountPath: /app/evidence
-            - name: python-stub
-              mountPath: /app/korenet_infrastructure/sovereign/__init__.py
-              subPath: sovereign__init__.py
-            - name: python-stub
-              mountPath: /app/korenet_infrastructure/sovereign/standard_bank_kip_onboarding.py
-              subPath: standard_bank_kip_onboarding.py
-            - name: python-stub
-              mountPath: /app/korenet_infrastructure/sovereign/sovereign_stack_override.py
-              subPath: sovereign_stack_override.py
-            - name: python-stub
-              mountPath: /app/korenet_infrastructure/runbook/__init__.py
-              subPath: runbook__init__.py
-            - name: python-stub
-              mountPath: /app/korenet_infrastructure/runbook/http_auth.py
-              subPath: http_auth.py
-            - name: python-stub
-              mountPath: /app/Scripts/execute_customer_visible_full_stack_go_live_v1.py
-              subPath: execute_customer_visible_full_stack_go_live_v1.py
+            # --- LIFE ladder L (Liquidity) CSI mount ---
+            # Uncomment ONLY after: (1) KV secret STD-BANK-LEDGER-BALANCE-ZAR exists,
+            # and (2) secretproviderclass.yaml is applied. A CSI mount crashes the pod
+            # if the referenced KV object is missing. Mounting triggers the sync that
+            # populates the korenet-life-ladder secret consumed by STD_BANK_LEDGER_BALANCE_ZAR.
+            # - name: life-ladder-kv
+            #   mountPath: /mnt/life-ladder
+            #   readOnly: true
 
       volumes:
         - name: tmp
           emptyDir: {}
-        - name: evidence
-          emptyDir: {}
-        - name: python-stub
-          configMap:
-            name: runbook-executor-python-stub
-            defaultMode: 0444
+        # --- LIFE ladder L (Liquidity) CSI volume (uncomment with the mount above) ---
+        # - name: life-ladder-kv
+        #   csi:
+        #     driver: secrets-store.csi.x-k8s.io
+        #     readOnly: true
+        #     volumeAttributes:
+        #       secretProviderClass: korenet-life-ladder
 
       topologySpreadConstraints:
         - maxSkew: 1

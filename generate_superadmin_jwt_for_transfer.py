@@ -6,7 +6,7 @@ import jwt
 import json
 from datetime import datetime, timedelta, timezone
 
-JWT_SECRET = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+JWT_SECRET = "REDACTED_ROTATED_USE_KEYVAULT"
 
 payload = {
     "sub": "superadmin",

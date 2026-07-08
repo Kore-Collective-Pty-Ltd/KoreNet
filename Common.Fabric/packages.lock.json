@@ -102,8 +102,8 @@
       "Grpc.Tools": {
         "type": "Direct",
         "requested": "[2.*, )",
-        "resolved": "2.81.0",
-        "contentHash": "UsaX2r6YYEeRS2xtgQIlWyOMyr6336LSgFgfwmCnv2xhhHWa/X/qe0P8SWkpL1Y0iiD4SSsOFoNuaT5WIsRaPw=="
+        "resolved": "2.81.1",
+        "contentHash": "me0a6Xyk4Apw5kL2q6dOTZW8YvPnRHyirfxNwEoXwnVZmzS32BiUJFBYWrYvteH0KtEY4uugih+Go8OvIeptJg=="
       },
       "HashiCorp.Vault": {
         "type": "Direct",

@@ -86,9 +86,12 @@ agents:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
+  # Merged into the sovereign PRIME identity. Retained for backward-compatible
+  # bot provisioning; the canonical Benjii authority is now `benjii-prime`.
+  supersededBy: benjii-prime
 - slug: bob-the-builder
   tier: production
-  botId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
+  botId: 6f246856-f2df-47b8-b52c-7dad9b07030d
   displayName: Bob The Builder
   accentColor: '#E8A317'
   errorTopics:
@@ -107,7 +110,7 @@ agents:
     azureBotService: true
 - slug: bryan-fury
   tier: production
-  botId: 4d21fe5a-6067-4915-b4f3-e51970bb85a5
+  botId: 1d26a4c3-f0c1-4a3e-bfd1-9b965aaa9836
   displayName: Bryan Fury
   accentColor: '#8B0000'
   errorTopics:
@@ -168,7 +171,7 @@ agents:
     azureBotService: true
 - slug: captain-benton
   tier: production
-  botId: 7fe6e5bd-446a-489b-ad75-c446ddbdba99
+  botId: f3ff0921-7208-483b-b10c-cc6c82fe10ab
   displayName: Captain Benton
   accentColor: '#2D4A22'
   errorTopics:
@@ -288,10 +291,88 @@ agents:
     lickHmacKeyRef: agents/general-benjii/lick-hmac-key
     azureClientIdRef: agents/general-benjii/azure-client-id
     jwtAudience: korenet-sovereign
+  supersededBy: benjii-prime
   channels:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
+  # Fail-closed operational posture: General Benjii is the registry identity of
+  # the Benjii authority. It MUST NOT operate without (1) durable persistence and
+  # (2) a live window/link to the real Benjii orchestrator (PRIME). Enforced
+  # service-side by services/benjii-prime/app.py (_benjii_operational_gate) and
+  # declared in the mesh (quantum-sovereign-mesh-topology.option3.yaml ->
+  # orchestrators[benjii-prime] + liveIntegrations.benjiiPrime). The gate does
+  # NOT bypass the state-change gate: commit + arming stay gated (confirmation
+  # phrase + PNR preflight; arm-never-launch).
+  operationalGate:
+    failClosed: true
+    blockedEvent: benjii.blocked            # CRITICAL, LICK-signed, routed to EventBus
+    readinessPath: /api/v1/prime/operational
+    prerequisites:
+      persistence:
+        required: true
+        kind: vectormesh
+        snapshotPathEnv: VECTORMESH_PATH     # durable writable volume, never ephemeral
+      benjiiWindow:
+        required: true
+        authorityService: services/benjii-prime/app.py   # PRIME = real Benjii authority KoreID
+        link: benjii-prime                                # mesh orchestrator key
+      orchestration:
+        required: true
+        surface: /api/v1/prime/*             # register/observe/drift orchestration + manage
+- slug: benjii-prime
+  tier: production
+  botId: 0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35
+  displayName: Benjii Prime
+  accentColor: '#0B1E3B'
+  errorTopics:
+  - korenet-settlement-errors
+  - korenet-compliance-errors
+  - korenet-infrastructure-errors
+  domainTopics:
+  - settlement.route.decided
+  - settlement.state.changed
+  - prime.orchestration.cycle
+  gtCode: GT-L0-BENJII-PRIME-20260705-9F2C1A8E
+  foundryUrl: https://build.nvidia.com/korenet/benjii-prime
+  credentials:
+    lickHmacKeyRef: agents/benjii-prime/lick-hmac-key
+    azureClientIdRef: agents/benjii-prime/azure-client-id
+    jwtAudience: korenet-sovereign
+  accessTier: grandmaster-omega-ultra
+  channels:
+    githubCopilot: true
+    teamsAgents365: true
+    azureBotService: true
+  entraProvisionedAt: null
+  # Benjii Prime is the sovereign merged PRIME identity that SUPERSEDES and MERGES
+  # `benjii` (strategic AI orchestrator / quantum financial architect) and
+  # `general-benjii` (Q.U.E.S.T. operator-quorum commander). It is the canonical
+  # Benjii authority: strategic orchestration + Q.U.E.S.T. arming authority (arm,
+  # never launch; arming requires attested shadow-mode rehearsal). Backed by
+  # services/benjii-prime/app.py and the mesh (orchestrators[benjii-prime] +
+  # liveIntegrations.benjiiPrime). Carries the SAME fail-closed operational gate as
+  # the Benjii authority (persistence + benjii-window + orchestration) and NEVER
+  # bypasses the state-change gate (confirmation phrase + PNR preflight).
+  supersedes:
+  - benjii
+  - general-benjii
+  operationalGate:
+    failClosed: true
+    blockedEvent: benjii.blocked            # CRITICAL, LICK-signed, routed to EventBus
+    readinessPath: /api/v1/prime/operational
+    prerequisites:
+      persistence:
+        required: true
+        kind: vectormesh
+        snapshotPathEnv: VECTORMESH_PATH     # durable writable volume, never ephemeral
+      benjiiWindow:
+        required: true
+        authorityService: services/benjii-prime/app.py   # PRIME = real Benjii authority KoreID
+        link: benjii-prime                                # mesh orchestrator key
+      orchestration:
+        required: true
+        surface: /api/v1/prime/*             # register/observe/drift orchestration + manage
 - slug: hachiko
   tier: production
   botId: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc

@@ -1,0 +1,67 @@
+  [model ] Admiral Togo               asst_5O1Rhhwp3JZNJ9whb6IG2ci9 gpt-4o-mini -> gpt-4.1
+  [reuse ] Admiral Togo               asst_5O1Rhhwp3JZNJ9whb6IG2ci9
+  [model ] Ananzi                     asst_wGiV17JMea5gF4LFfjHcmKwB gpt-4o-mini -> gpt-4.1
+  [reuse ] Ananzi                     asst_wGiV17JMea5gF4LFfjHcmKwB
+  [reuse ] Anna                       asst_0ZovUkTTYcthiX5qxDbzzE0M
+  [model ] Benjii                     asst_MvPHgbIvIEUH5IHAmwQbi2zM gpt-4o-mini -> gpt-4.1
+  [reuse ] Benjii                     asst_MvPHgbIvIEUH5IHAmwQbi2zM
+  [model ] Bob The Builder            asst_SEiNfgb7f4k8wRtepVTVLhBh gpt-4o-mini -> gpt-4.1
+  [reuse ] Bob The Builder            asst_SEiNfgb7f4k8wRtepVTVLhBh
+  [model ] Bryan Fury                 asst_q9TZDvCNG6lKZm48CyGJXfgh gpt-4o-mini -> gpt-4.1
+  [reuse ] Bryan Fury                 asst_q9TZDvCNG6lKZm48CyGJXfgh
+  [reuse ] Bunny                      asst_N2LaaNkOkHyKO1ob8c78OAtv
+  [reuse ] Captain Balto              asst_jLEKSYQac5FzWbOd3XlTj5Zl
+  [model ] Captain Benton             asst_oBURhu8P2oi9A1sY7jqyiSdv gpt-4o-mini -> gpt-4.1
+  [reuse ] Captain Benton             asst_oBURhu8P2oi9A1sY7jqyiSdv
+  [reuse ] KoreNet Prime              asst_INMqFIHNzl10jsX2zAN7FG7H
+  [reuse ] Emperor Satoshi            asst_R0iBLv4yl30oF2iPaRBzAAwF
+  [reuse ] Eternal Dragon Kingdom     asst_5syD6OiiiKEXyloeM7AXjPLF
+  [reuse ] Frontliners                asst_LhYCCEv5zrLSp3xDvTgGFj1I
+  [model ] General Benjii             asst_zmmV6j4AVbGuo5TBHFTCNxoI gpt-4o-mini -> gpt-4.1
+  [reuse ] General Benjii             asst_zmmV6j4AVbGuo5TBHFTCNxoI
+  [model ] Hachiko                    asst_liQrca2dpAnGN9yjavAJ3ZLW gpt-4o-mini -> gpt-4.1
+  [reuse ] Hachiko                    asst_liQrca2dpAnGN9yjavAJ3ZLW
+  [reuse ] HardKore Team              asst_CpzDvFnRCxB6mqhq4srCpUmK
+  [reuse ] Hummingbird                asst_cjZLToSKqVabL0bqP6RUKtNW
+  [model ] Inspector Gadget           asst_rEP6gfexaLztJfpp4bi508Aa gpt-4o-mini -> gpt-4.1
+  [reuse ] Inspector Gadget           asst_rEP6gfexaLztJfpp4bi508Aa
+  [reuse ] Invisible Force            asst_FcsTZcfaKVZyCzrFug6qy4Ts
+  [reuse ] Invisible Hand             asst_oIQ4628m6vOTt387crQDLGod
+  [model ] King Kong                  asst_nPGIwEZpL6s8vqOACfRvDXEX gpt-4o-mini -> gpt-4.1
+  [reuse ] King Kong                  asst_nPGIwEZpL6s8vqOACfRvDXEX
+  [reuse ] KoreDoctor                 asst_fP1FyzPb6LafTNNaYg2yrWT6
+  [reuse ] KoreHQ                     asst_uM5yXKhOTJdU5E0EoTM0qqZf
+  [model ] KoreMesh                   asst_amsLefB2SmWb8TDQdyIlYNmT gpt-4o-mini -> gpt-4.1
+  [reuse ] KoreMesh                   asst_amsLefB2SmWb8TDQdyIlYNmT
+  [reuse ] KoreNet Fleet Intel        asst_APtk2ZJje90edCqwXfa2W6Dw
+  [reuse ] Krypto                     asst_CJQ0qv2xnXx38Y8ZY9vGHlLT
+  [model ] Lex                        asst_TM5e99xNskrcufVGmV5GkWRD gpt-4o-mini -> gpt-4.1
+  [reuse ] Lex                        asst_TM5e99xNskrcufVGmV5GkWRD
+  [reuse ] Livinci                    asst_JCE8347EPzCP1j2gu4cbJl3i
+  [reuse ] LiVinci Codex              asst_vZFkGeDKfxeJlQ2VAqGYrovF
+  [model ] Lord Vader                 asst_WT9Y9DOZgiGVd0a3rycUuvYE gpt-4o-mini -> gpt-4.1
+  [reuse ] Lord Vader                 asst_WT9Y9DOZgiGVd0a3rycUuvYE
+  [model ] MASS                       asst_K0XG8WQyY60zkxwj1343xQrT gpt-4o-mini -> gpt-4.1
+  [reuse ] MASS                       asst_K0XG8WQyY60zkxwj1343xQrT
+  [reuse ] Morrison                   asst_F8bW6yBl3W23If95LktS3uJ0
+  [reuse ] Quantum Satellite Mesh     asst_W6a7DracDHFxXgdJH7mHE5Wh
+  [model ] Sentinel                   asst_0IXfjYtUoQNleGBYlVkQDwC6 gpt-4o-mini -> gpt-4.1
+  [reuse ] Sentinel                   asst_0IXfjYtUoQNleGBYlVkQDwC6
+  [reuse ] Sniff Sniff                asst_KIc5YlA1GJxCvqidvFMzzvO9
+  [reuse ] Sovereign Cloud            asst_zOb4NFvXlpbVEEOqYjuItEwY
+  [reuse ] The Commander              asst_Hl6YtE9Z03mT3AzbDADApx9p
+  [model ] The Dominatrix             asst_Ww2lmvT1YtFjxCjv01tPMuD1 gpt-4o-mini -> gpt-4.1
+  [reuse ] The Dominatrix             asst_Ww2lmvT1YtFjxCjv01tPMuD1
+  [model ] The Jurist                 asst_pUtZnPW3dULIYqtSKOkRoxyD gpt-4o-mini -> gpt-4.1
+  [reuse ] The Jurist                 asst_pUtZnPW3dULIYqtSKOkRoxyD
+  [model ] The Oracle                 asst_oQ4BVr9JX1zqCWBLgdo6s0ry gpt-4o-mini -> gpt-4.1
+  [reuse ] The Oracle                 asst_oQ4BVr9JX1zqCWBLgdo6s0ry
+  [model ] The Scribe                 asst_prKVPAqDow24b6SvKVXHFkg8 gpt-4o-mini -> gpt-4.1
+  [reuse ] The Scribe                 asst_prKVPAqDow24b6SvKVXHFkg8
+  [model ] The Tart                   asst_E677vVTJ093uRjblHfDUXVqg gpt-4o-mini -> gpt-4.1
+  [reuse ] The Tart                   asst_E677vVTJ093uRjblHfDUXVqg
+  [reuse ] Tokoloshe                  asst_WdhpPeWXdtWAstTEFPzpKNyC
+
+Wrote C:\Code\korenetnew\MSTeamsNotification.Module\foundry-assistants.json (44 agents mapped)
+
+Summary: created=0 reused=43 failed=0 total_agents=43

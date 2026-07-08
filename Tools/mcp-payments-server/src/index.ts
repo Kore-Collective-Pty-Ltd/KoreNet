@@ -117,7 +117,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getPaymentStatus',
+    'payments_getPaymentStatus',
     'Read payment status by paymentId or production UETR. READ-ONLY.',
     {
       paymentId: z.string().min(1).optional().describe('KoreNet payment ID'),
@@ -136,7 +136,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getPendingPayments',
+    'payments_getPendingPayments',
     'Read non-terminal or aging payment candidates with stuck-minute calculation. READ-ONLY.',
     {
       olderThanMinutes: z.number().int().min(1).max(10080).default(30),
@@ -158,7 +158,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getPaymentHistory',
+    'payments_getPaymentHistory',
     'Read latest high-value non-terminal payment records for operational history. READ-ONLY.',
     {
       limit: z.number().int().min(1).max(200).default(20),
@@ -172,7 +172,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getPaymentMetrics',
+    'payments_getPaymentMetrics',
     'Read payment metrics including status breakdowns, SA payment reconciliation metrics, and payment service counters. READ-ONLY.',
     {
       includePortfolio: z.boolean().default(true),
@@ -201,7 +201,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getPostSettlementStatus',
+    'payments_getPostSettlementStatus',
     'Read post-settlement payment state, posting visibility, freeze, and rerun posture by KoreID/payment ID. READ-ONLY.',
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
@@ -212,7 +212,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.searchByUetr',
+    'payments_searchByUetr',
     'Search payment and post-settlement records by production UETR. READ-ONLY.',
     { uetr: UetrSchema, correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
@@ -223,7 +223,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getPostSettlementHistory',
+    'payments_getPostSettlementHistory',
     'Read post-settlement payment history by KoreID/payment ID. READ-ONLY.',
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
@@ -234,7 +234,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getPostSettlementEvidence',
+    'payments_getPostSettlementEvidence',
     'Read post-settlement payment evidence artifacts by KoreID/payment ID. READ-ONLY.',
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
@@ -245,7 +245,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getPostCreditPendingQueue',
+    'payments_getPostCreditPendingQueue',
     'Read payments pending post-credit confirmation and visibility posting. READ-ONLY.',
     { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
     async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
@@ -256,7 +256,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getActiveEscalations',
+    'payments_getActiveEscalations',
     'Read active Sentinel escalations created by payment/post-settlement checks. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -267,7 +267,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.getRuntimeEndpoint',
+    'payments_getRuntimeEndpoint',
     'Read health/readiness/metrics/cross-integration endpoints for payment services. READ-ONLY.',
     {
       component: z.enum(['payments', 'paymentExecution', 'postSettlement', 'paymentOps', 'saReconciliation', 'paymentDocumentation']),
@@ -322,7 +322,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'payments.proposeRunbook',
+    'payments_proposeRunbook',
     'Return the approved gated payment runbook and exact confirmation phrase. Does not execute anything.',
     {
       runbookId: z.enum(['RB-PAYMENT-HOLD-001', 'RB-PAYMENT-RELEASE-001']),
@@ -337,7 +337,7 @@ function createMcpServer(): McpServer {
         parameters: { paymentId, reason },
         expectedOutcome: runbookId === 'RB-PAYMENT-HOLD-001' ? 'Payment hold requested through gated runbook' : 'Payment release requested through gated runbook',
         confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-        executionTool: 'runbooks.execute',
+        executionTool: 'runbooks_execute',
         note: 'This payments MCP server is read-only and never executes the runbook directly.',
         correlationId: corrId,
       };

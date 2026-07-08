@@ -148,6 +148,11 @@ public sealed class PaymentsServiceBusConsumer : BackgroundService
         {
             _logger.LogError(ex, "Failed to process message {MessageId} from {Topic}", messageId, topic);
 
+            // KoreNet doctrine: every caught error is logged AND routed to the mapped
+            // Service Bus error topic with correlationId + severity — never silent.
+            var correlationId = string.IsNullOrEmpty(args.Message.CorrelationId) ? messageId : args.Message.CorrelationId;
+            await PublishErrorEventAsync(topic, correlationId, "PAYMENTS_SA_PROCESSING_FAILED", ex.Message, "HIGH", ct);
+
             if (args.Message.DeliveryCount >= _options.MaxDeliveryAttempts)
             {
                 _logger.LogError(
@@ -199,6 +204,58 @@ public sealed class PaymentsServiceBusConsumer : BackgroundService
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Routes a processing failure to the mapped KoreNet error topic
+    /// (<c>korenet-settlement-errors</c> for the settlement corridor,
+    /// <c>korenet-payment-errors</c> otherwise) as a structured JSON event with
+    /// correlationId + severity, per the KoreNet error-routing doctrine. Publishing
+    /// failures are themselves logged and swallowed so the error path can never crash
+    /// the consumer loop.
+    /// </summary>
+    private async Task PublishErrorEventAsync(
+        string sourceTopic, string correlationId, string errorCode, string message, string severity, CancellationToken ct)
+    {
+        if (_client is null)
+        {
+            return;
+        }
+
+        var isSettlement = sourceTopic == "payments-sa-settlement";
+        var errorTopic = isSettlement ? "korenet-settlement-errors" : "korenet-payment-errors";
+        var category = isSettlement ? "settlement" : "payment";
+
+        try
+        {
+            await using var sender = _client.CreateSender(errorTopic);
+            var payload = JsonSerializer.Serialize(new
+            {
+                correlationId,
+                severity,
+                topic = errorTopic,
+                source = "payments-sa-consumer",
+                timestamp = DateTime.UtcNow.ToString("O"),
+                error = new { code = errorCode, message, category },
+                context = new { sourceTopic }
+            });
+
+            var errorMessage = new ServiceBusMessage(payload)
+            {
+                ContentType = "application/json",
+                CorrelationId = correlationId,
+                Subject = errorCode
+            };
+            errorMessage.ApplicationProperties["severity"] = severity;
+
+            await sender.SendMessageAsync(errorMessage, ct);
+        }
+        catch (Exception publishEx)
+        {
+            _logger.LogError(publishEx,
+                "Failed to publish error event to {ErrorTopic}. CorrelationId={CorrelationId}",
+                errorTopic, correlationId);
+        }
     }
 
     public override async Task StopAsync(CancellationToken cancellationToken)

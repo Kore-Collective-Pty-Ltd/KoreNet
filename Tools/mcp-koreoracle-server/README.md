@@ -27,18 +27,18 @@ consume oracle data through a single audited, LICK-signed surface.
 
 | Tool | Backend | Notes |
 |---|---|---|
-| `koreoracle.getPriceFeed` | `/api/v1/price-feed/{pair}/samples` | MAD-filter + TWAP |
-| `koreoracle.getMultiplePriceFeeds` | `/api/v1/price-feed/batch` | per-pair MAD filter |
-| `koreoracle.getHistoricalPrice` | `/api/v1/price-feed/{pair}/historical` | ISO-8601 timestamp |
-| `koreoracle.getExchangeRate` | `/api/v1/fx/rate` | ISO-4217 currency pair |
-| `koreoracle.getCrossRate` | `/api/v1/fx/cross` | 1×N cross-rate matrix |
-| `koreoracle.getMarketData` | `/api/v1/market/{symbol}` | per-symbol depth |
-| `koreoracle.getMarketSummary` | `/api/v1/market/summary` | multi-symbol summary |
-| `koreoracle.getBlockchainData` | `/api/v1/chain/{net}/{type}` | block / tx / balance |
-| `koreoracle.getGasPrice` | `/api/v1/chain/{net}/gas` | ULL cost forecasting |
-| `koreoracle.verifyDataIntegrity` | `/api/v1/integrity/verify` | LICK signature verify |
-| `koreoracle.getDataProvenance` | `/api/v1/provenance/{id}` | source → ULL → ledger |
-| `koreoracle.getHealth` | `/api/v1/health` | upstream health snapshot |
+| `koreoracle_getPriceFeed` | `/api/v1/price-feed/{pair}/samples` | MAD-filter + TWAP |
+| `koreoracle_getMultiplePriceFeeds` | `/api/v1/price-feed/batch` | per-pair MAD filter |
+| `koreoracle_getHistoricalPrice` | `/api/v1/price-feed/{pair}/historical` | ISO-8601 timestamp |
+| `koreoracle_getExchangeRate` | `/api/v1/fx/rate` | ISO-4217 currency pair |
+| `koreoracle_getCrossRate` | `/api/v1/fx/cross` | 1×N cross-rate matrix |
+| `koreoracle_getMarketData` | `/api/v1/market/{symbol}` | per-symbol depth |
+| `koreoracle_getMarketSummary` | `/api/v1/market/summary` | multi-symbol summary |
+| `koreoracle_getBlockchainData` | `/api/v1/chain/{net}/{type}` | block / tx / balance |
+| `koreoracle_getGasPrice` | `/api/v1/chain/{net}/gas` | ULL cost forecasting |
+| `koreoracle_verifyDataIntegrity` | `/api/v1/integrity/verify` | LICK signature verify |
+| `koreoracle_getDataProvenance` | `/api/v1/provenance/{id}` | source → ULL → ledger |
+| `koreoracle_getHealth` | `/api/v1/health` | upstream health snapshot |
 
 All tools are **READ-ONLY**. The server never writes oracle, ledger, or
 settlement state.
