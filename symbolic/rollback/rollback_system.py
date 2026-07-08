@@ -538,14 +538,70 @@ class SymbolicRollbackSystem:
             raise
 
     async def _get_current_component_state(self, component: str) -> Dict[str, Any]:
-        """Get current state of a component by querying its runtime configuration"""
-        state = {
-            "component": component,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "state": "captured",
-            "production": True,
-        }
-        # Query component-specific state from rollback registry
+        """Retrieve the real, live state of a component for a rollback backup point.
+
+        Fail-closed by design: this NEVER fabricates component state. A backup point
+        built from fabricated state would corrupt any subsequent restore, so if a real
+        component-state provider is not configured or is unreachable, this raises
+        instead of returning a placeholder.
+
+        Configure the provider base URL via ``KORENET_COMPONENT_STATE_URL`` (the
+        component name is appended as ``/{component}``); authentication uses the same
+        ``JWT_BEARER`` token as ledger recording. The system's own rollback-registry
+        metadata (last known version/hash, available points) is attached as
+        supplementary context to the authoritative live state.
+        """
+        import os
+
+        state_base = os.environ.get("KORENET_COMPONENT_STATE_URL")
+        if not state_base:
+            raise RuntimeError(
+                "Production enforcement: KORENET_COMPONENT_STATE_URL is not configured, "
+                f"so the live state of component '{component}' cannot be captured. "
+                "Refusing to create a rollback backup point from fabricated state."
+            )
+
+        jwt_token = os.environ.get("JWT_BEARER")
+        if not jwt_token:
+            raise RuntimeError(
+                "Production enforcement: JWT_BEARER is required to read live component "
+                f"state for '{component}'. No fabricated/placeholder state is allowed."
+            )
+
+        state_url = f"{state_base.rstrip('/')}/{component}"
+
+        try:
+            import requests as http_requests
+
+            response = http_requests.get(
+                state_url,
+                headers={
+                    "Authorization": f"Bearer {jwt_token}",
+                    "Accept": "application/json",
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            state = response.json()
+        except Exception as e:
+            raise RuntimeError(
+                f"Failed to retrieve live state for component '{component}' from "
+                f"{state_url}: {e}. Refusing to create a rollback backup from "
+                "fabricated or partial state."
+            ) from e
+
+        if not isinstance(state, dict) or not state:
+            raise RuntimeError(
+                f"Component-state provider returned empty/invalid state for '{component}'. "
+                "Refusing to create a rollback backup from empty state."
+            )
+
+        state.setdefault("component", component)
+        state.setdefault("retrieved_at", datetime.now(timezone.utc).isoformat())
+
+        # Attach the system's own rollback-registry metadata as supplementary context
+        # (real data derived from previously captured points; never a substitute for
+        # the authoritative live state fetched above).
         component_points = [
             p
             for p in self.rollback_points.values()
