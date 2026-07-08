@@ -20,7 +20,7 @@ from azure.keyvault.secrets import SecretClient
 def authenticate_azure():
     """Authenticate with Azure using service principal"""
     client_id = "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
-    client_secret = "w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6"
+    client_secret = "REDACTED_ROTATED_USE_KEYVAULT"
     tenant_id = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 
     os.environ["AZURE_CLIENT_ID"] = client_id

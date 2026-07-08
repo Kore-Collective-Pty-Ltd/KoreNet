@@ -68,9 +68,14 @@ class SettlementFinalityTracker:
         self._finalized_count: int = 0
         self._failed_count: int = 0
 
-    def create(self, transfer_id: str, amount_usd: Decimal,
-               chain: str | None = None, exchange: str | None = None,
-               required_confirmations: int = 1) -> SettlementRecord:
+    def create(
+        self,
+        transfer_id: str,
+        amount_usd: Decimal,
+        chain: str | None = None,
+        exchange: str | None = None,
+        required_confirmations: int = 1,
+    ) -> SettlementRecord:
         """Create a new settlement tracking record."""
         sid = f"SET-{len(self._records) + 1:06d}"
         record = SettlementRecord(
@@ -95,10 +100,34 @@ class SettlementFinalityTracker:
             record.state = FinalityState.ANCHORED
             logger.info("settlement_anchored", sid=settlement_id)
 
-    def finalize(self, settlement_id: str, lick_signature: str | None = None,
-                 anchor_hash: str | None = None) -> None:
-        """Mark settlement as final with LICK proof."""
+    def finalize(
+        self,
+        settlement_id: str,
+        lick_signature: str | None = None,
+        anchor_hash: str | None = None,
+    ) -> None:
+        """Mark settlement FINAL - FAIL-CLOSED.
+
+        Finality is REFUSED (raises ValueError) unless ALL hold:
+          - the settlement is ANCHORED (its required on-chain/exchange
+            confirmations have been met via add_confirmation), and
+          - a non-empty LICK signature proof is supplied, and
+          - a non-empty anchor hash is supplied.
+        There is no fabricated finality and no silent success: a settlement
+        without confirmed anchoring and proof is never marked FINAL.
+        """
         record = self._get(settlement_id)
+        if record.state != FinalityState.ANCHORED:
+            raise ValueError(
+                f"cannot finalize {settlement_id}: state is {record.state.value}, "
+                "not ANCHORED (required confirmations not met)"
+            )
+        if not lick_signature or not str(lick_signature).strip():
+            raise ValueError(
+                f"cannot finalize {settlement_id}: missing LICK signature proof"
+            )
+        if not anchor_hash or not str(anchor_hash).strip():
+            raise ValueError(f"cannot finalize {settlement_id}: missing anchor hash")
         record.state = FinalityState.FINAL
         record.lick_signature = lick_signature
         record.anchor_hash = anchor_hash
@@ -126,7 +155,11 @@ class SettlementFinalityTracker:
         return timed_out
 
     def get_pending(self) -> list[SettlementRecord]:
-        return [r for r in self._records.values() if not r.is_final and r.state != FinalityState.FAILED]
+        return [
+            r
+            for r in self._records.values()
+            if not r.is_final and r.state != FinalityState.FAILED
+        ]
 
     def get_stats(self) -> dict:
         pending = self.get_pending()

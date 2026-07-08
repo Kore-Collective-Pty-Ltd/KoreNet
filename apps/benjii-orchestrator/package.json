@@ -1,0 +1,71 @@
+{
+  "name": "benjii-orchestrator",
+  "productName": "Benjii Quantum Sovereign Orchestrator",
+  "version": "1.0.0",
+  "description": "Windows desktop orchestrator for KoreNet — Benjii quantum-sovereign agent with a Devin-style autonomous coding skillset, wired to the full KoreNet MCP mesh and toolset.",
+  "author": "KoreNet",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "bundle:mcp": "node scripts/bundle-mcp.mjs",
+    "build": "npm run bundle:mcp && tsc -p tsconfig.node.json && vite build && electron-builder --windows",
+    "build:renderer": "vite build",
+    "build:electron": "tsc -p tsconfig.node.json",
+    "start": "electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "package:win": "npm run bundle:mcp && tsc -p tsconfig.node.json && vite build && electron-builder --windows nsis"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.13.1",
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11",
+    "vite-plugin-electron": "^0.29.0",
+    "vite-plugin-electron-renderer": "^0.14.6"
+  },
+  "build": {
+    "appId": "cloud.korenet.benjii.orchestrator",
+    "productName": "Benjii Quantum Sovereign Orchestrator",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "config/**"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/mcp-servers",
+        "to": "mcp-servers",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "BenjiiOrchestrator-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
+  }
+}

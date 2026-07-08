@@ -12,6 +12,10 @@ using Banking.Module.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
+
+// Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /
+// apex-elite / eternal / supreme / omega777)
+builder.Services.AddSingleton<Banking.Module.Services.ISovereignTierService, Banking.Module.Services.SovereignTierService>();
 builder.Services.AddControllers();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
@@ -71,6 +75,7 @@ app.MapControllers();
 app.MapGrpcReflectionService();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Banking", version = "7.7.7" }));
+app.MapGet("/sovereign-tier", (Banking.Module.Services.ISovereignTierService tier) => Results.Ok(tier.GetStatus()));
 app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Banking", version = "7.7.7" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Banking", version = "7.7.7" }));
 

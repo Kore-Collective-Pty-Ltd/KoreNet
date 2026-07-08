@@ -21,7 +21,7 @@ LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(
 if not LICK_HMAC_KEY:
 
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-JWT_TOKEN = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+JWT_TOKEN = "REDACTED_ROTATED_USE_KEYVAULT"
 
 FABRIC_ENDPOINT = "fabric.korenet.cloud:443"
 

@@ -21,6 +21,22 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Orchestration governance (fail-closed): NO standalone isolated orchestrator.
+# Per config/fleet/quantum-sovereign-mesh-topology.option3.yaml
+# (orchestrationGovernance) this service is a SUBORDINATE surface with
+# authority=none: it MUST route every orchestration through an authorised
+# authority (benjii-prime / ops / treasury-ops) AND have durable persistence.
+# It must never act as a standalone, isolated, persistence-less orchestrator.
+# ---------------------------------------------------------------------------
+AUTHORISED_ORCHESTRATION_AUTHORITIES = {"benjii-prime", "ops", "treasury-ops"}
+
+
+class OrchestrationGovernanceError(RuntimeError):
+    """Raised (fail-closed) when this service would orchestrate standalone —
+    without an authorised authority to route through, or without durable
+    persistence. Never suppressed; also emitted CRITICAL to EventBus."""
+
 
 @dataclass
 class OrchestrationContext:
@@ -58,6 +74,19 @@ class KoreNetOrchestrator:
         self.api_base = "https://api.korenet.cloud/api/v1"
         self.modules = self._initialize_modules()
         self.session: Optional[aiohttp.ClientSession] = None
+        # Orchestration-governance binding (enforced fail-closed at orchestration
+        # time): which authorised authority this subordinate surface routes
+        # through, the authority endpoint it delegates to, and its durable
+        # persistence backing. Sourced from env / Workload Identity, never inline.
+        self.orchestration_authority = (
+            os.getenv("ORCHESTRATION_AUTHORITY", "").strip().lower()
+        )
+        self.orchestration_authority_url = os.getenv(
+            "ORCHESTRATION_AUTHORITY_URL"
+        ) or os.getenv("BENJII_PRIME_URL")
+        self.orchestration_persistence = os.getenv(
+            "ORCHESTRATION_PERSISTENCE", ""
+        ).strip()
 
     def _initialize_modules(self) -> Dict[str, ModuleEndpoint]:
         """Initialize all module endpoints"""
@@ -124,12 +153,55 @@ class KoreNetOrchestrator:
         if self.session:
             await self.session.close()
 
+    def _enforce_orchestration_governance(self) -> None:
+        """Fail-closed: refuse to orchestrate standalone. This subordinate surface
+        MUST route through an authorised authority (benjii-prime / ops /
+        treasury-ops) AND declare durable persistence, per the mesh
+        orchestrationGovernance policy. Any violation raises
+        OrchestrationGovernanceError and emits a CRITICAL EventBus event (never
+        silently suppressed)."""
+        violations: List[str] = []
+        if self.orchestration_authority not in AUTHORISED_ORCHESTRATION_AUTHORITIES:
+            violations.append(
+                "ORCHESTRATION_AUTHORITY must be one of "
+                f"{sorted(AUTHORISED_ORCHESTRATION_AUTHORITIES)} "
+                f"(got {self.orchestration_authority!r}) — no standalone authority"
+            )
+        if not self.orchestration_authority_url:
+            violations.append(
+                "ORCHESTRATION_AUTHORITY_URL/BENJII_PRIME_URL required — every "
+                "orchestration must route through the authority"
+            )
+        if not self.orchestration_persistence:
+            violations.append(
+                "ORCHESTRATION_PERSISTENCE required — no orchestrator may run "
+                "without durable state"
+            )
+        if violations:
+            event = {
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "severity": "CRITICAL",
+                "topic": "korenet-infrastructure-errors",
+                "source": "orchestration-service",
+                "error": {
+                    "code": "ORCHESTRATION_GOVERNANCE_VIOLATION",
+                    "message": "standalone/isolated orchestration refused (fail-closed)",
+                    "category": "infrastructure",
+                    "violations": violations,
+                },
+            }
+            logger.critical(json.dumps(event))
+            raise OrchestrationGovernanceError("; ".join(violations))
+
     async def orchestrate_transfer(
         self, context: OrchestrationContext
     ) -> Dict[str, Any]:
         """
         Orchestrate a complete transfer across all integrated modules
         """
+        # Fail-closed governance gate: never orchestrate standalone / persistence-less.
+        self._enforce_orchestration_governance()
+
         logger.info(f"Starting orchestration for {context.transaction_id}")
 
         results = {
@@ -258,7 +330,10 @@ class KoreNetOrchestrator:
             result = await step
             results.append(result)
 
-        return {"workflow_steps": results, "timestamp": datetime.now(timezone.utc).isoformat()}
+        return {
+            "workflow_steps": results,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
 
     async def _phase_escrow(self, context: OrchestrationContext) -> Dict[str, Any]:
         """Phase 5: Escrow Smart Contract Deployment"""

@@ -1,27 +1,40 @@
-# DASHBOARD LAYOUTS
+# Dashboard Layouts — RB-MASTER-SOVEREIGN-FULL-STACK-V1
 
-Runbook: RB-MASTER-SOVEREIGN-FULL-STACK-V1
+> Teams + Web dashboards. `correlationId` visible everywhere; real-time via SignalR `/chatHub`. Shadow banner persistent.
 
-Mode: SHADOW_ONLY
+## Web — Master Control Plane Dashboard
+```
++--------------------------------------------------------------+
+|  SHADOW MODE · ARMED=false        correlationId: {id}        |
++--------------------------------------------------------------+
+|  Posture: HEALTHY        Planes healthy: {n}/27              |
++----------------------------+---------------------------------+
+|  Control-plane health grid |  Recent EventBus (decision log) |
+|  (27 cells, colour-coded)  |  correlationId · subject · ts   |
++----------------------------+---------------------------------+
+|  Settlement totals  |  Mesh posture  |  Compliance feed      |
++--------------------------------------------------------------+
+```
 
-## Layout A - Executive
+## Web — Settlement Dashboard
+- Top: pending / settled-today / exceptions (live).
+- Middle: aging buckets bar chart.
+- Bottom: UETR search + correlated rail messages.
 
-- Header: runbook state, correlationId, timestamp
-- Row 1: control plane health cards
-- Row 2: mesh topology + liveness
-- Row 3: crypto/token reconciliation + settlement evidence
-- Footer: SOURCE_GAP tracker
+## Web — Card Management Portal (shadow)
+- Card list (masked PAN), auth simulator (no live approvals), fraud score column.
 
-## Layout B - Operator
+## Web — Compliance Console
+- Sanctions hits, anomaly feed, SAR narrative drafts.
 
-- Left panel: toggles and policy state
-- Main panel: adapter status, KCM1 stack status
-- Secondary panel: trading pipeline simulation status
-- Bottom panel: EventBus message journal
+## Web — Mesh Status Panel
+- Peer graph, liveness matrix, MTLS attestation.
 
-## Layout C - Compliance
+## Teams
+- Channel tab mirrors the Web Master Control dashboard.
+- Adaptive cards (see `TEAMS_CARDS_SPEC.json`) posted for status/error/incident; each shows `correlationId`.
 
-- Quorum authority summary
-- enforcement plane health
-- KoreChain decision envelope viewer
-- immutable evidence links
+## Invariants
+- `correlationId` on every panel and card.
+- Persistent `shadowMode / armed=false` banner.
+- No control that enables a live-fire toggle is rendered in shadow mode.
