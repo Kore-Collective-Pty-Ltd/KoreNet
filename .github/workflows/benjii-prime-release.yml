@@ -82,7 +82,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/services/shared
           RUNTIME_ENV: staging
           SAFE_MODE: "false"
-        run: pytest tests/test_benjii_prime_runtime.py -q
+        run: pytest tests/test_benjii_prime_runtime.py -q --noconftest -p no:cacheprovider
       - name: Lint (black + isort, non-blocking to match repo CI)
         continue-on-error: true
         run: |
