@@ -63,29 +63,19 @@ kubectl delete secret korenet-secrets -n ${NAMESPACE} --ignore-not-found=true
 echo -e "${YELLOW}🔑 Creating secrets${NC}"
 echo -e "${YELLOW}⚠️  Using environment variables for deployment:${NC}"
 
-if [ -z "$DATABASE_CONNECTION_STRING" ]; then
-    DATABASE_CONNECTION_STRING="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password"
-fi
-if [ -z "$JWT_SECRET_KEY" ]; then
-    JWT_SECRET_KEY="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-fi
-if [ -z "$ENCRYPTION_KEY" ]; then
-    ENCRYPTION_KEY="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ="
-fi
-if [ -z "$PAYLOCKX_API_KEY" ]; then
-    PAYLOCKX_API_KEY="your-paylockx-api-key"
-fi
-if [ -z "$RABBITMQ_PASSWORD" ]; then
-    RABBITMQ_PASSWORD="korenet-rabbitmq-password"
-fi
+# FAIL-CLOSED: secrets must be supplied via the environment (sourced from Azure Key Vault
+# by the deploy pipeline). No hardcoded fallback - refuse to deploy with baked credentials.
+: "${DATABASE_CONNECTION_STRING:?DATABASE_CONNECTION_STRING must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${ENCRYPTION_KEY:?ENCRYPTION_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${PAYLOCKX_API_KEY:?PAYLOCKX_API_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD must be set (Key Vault) - refusing to deploy with a baked default}"
 
 if [ -z "$CONTROLCENTER_ENABLED" ]; then
     CONTROLCENTER_ENABLED="true"
 fi
 
-if [ -z "$CONTROLCENTER_AUTH_TOKEN" ]; then
-    CONTROLCENTER_AUTH_TOKEN="test_superadmin_token_bryan_korenet_cloud"
-fi
+: "${CONTROLCENTER_AUTH_TOKEN:?CONTROLCENTER_AUTH_TOKEN must be set (Key Vault) - refusing to deploy with a baked default}"
 
 echo -e "${YELLOW}📋 Note: Secrets will be managed by Helm during deployment${NC}"
 echo -e "${YELLOW}📋 Note: Skipping Docker builds - using existing images${NC}"
