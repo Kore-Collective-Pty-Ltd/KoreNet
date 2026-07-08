@@ -24,7 +24,11 @@ function expand(input: string): string {
 export function detectRepoRoot(startDir: string): string {
   let dir = startDir;
   for (let i = 0; i < 12; i++) {
-    if (fs.existsSync(path.join(dir, '.github', 'agents', 'benjii.agent.md'))) return dir;
+    if (
+      fs.existsSync(path.join(dir, '.github', 'agents', 'benjii-prime.agent.md')) ||
+      fs.existsSync(path.join(dir, '.github', 'agents', 'benjii.agent.md'))
+    )
+      return dir;
     const parent = path.dirname(dir);
     if (parent === dir) break;
     dir = parent;
