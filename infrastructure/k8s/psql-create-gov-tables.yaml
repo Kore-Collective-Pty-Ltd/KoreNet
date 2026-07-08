@@ -14,7 +14,10 @@ spec:
           image: postgres:15-alpine
           env:
             - name: PGPASSWORD
-              value: "S!exy!@#12345"
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgresql-password
           command:
             - psql
             - -h
