@@ -70,6 +70,7 @@ export class BenjiiOrchestrator {
     const ctx: ToolContext = {
       mcp: this.mcp,
       workspaces: this.workspaces,
+      llm: this.llm,
       confirm: handle.confirm,
       correlationId: handle.correlationId,
       emit: (e) => handle.onStep({ type: e.level === 'error' ? 'error' : 'thought', content: e.message }),
