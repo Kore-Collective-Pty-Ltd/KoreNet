@@ -260,17 +260,6 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     }
 }
 
-public class SuspiciousActivity
-{
-    public Guid Id { get; set; }
-    public Guid EntityId { get; set; }
-    public string ActivityType { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public string RiskLevel { get; set; } = string.Empty;
-    public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
-    public string Status { get; set; } = string.Empty;
-}
-
 public class RemediationAction
 {
     public string ActionType { get; set; } = string.Empty;
