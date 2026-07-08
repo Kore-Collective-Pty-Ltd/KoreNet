@@ -75,7 +75,7 @@ nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: {{ .Values.in
 
 {{- define "korenet-api.zeroTrustMtlsAnnotations" -}}
 nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName | default "ca-secret" }}"
-nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+nginx.ingress.kubernetes.io/auth-tls-verify-client: {{ .Values.ingress.clientAuth.verifyClient | default "optional" | quote }}
 nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
 nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 nginx.ingress.kubernetes.io/enable-modsecurity: "true"
