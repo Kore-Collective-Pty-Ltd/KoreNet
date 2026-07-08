@@ -42,7 +42,7 @@ except ImportError:
     print("Warning: ReportLab not available. PDF generation will be skipped.")
 
 # Configuration
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'REDACTED_ROTATED_USE_KEYVAULT')
 
 # NCD Interest Rate (configurable)
 NCD_INTEREST_RATE = float(os.getenv('BNYM_NCD_5Y_RATE', '4.75'))  # 4.75% per annum default

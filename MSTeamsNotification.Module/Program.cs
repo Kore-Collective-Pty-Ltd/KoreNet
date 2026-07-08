@@ -130,23 +130,8 @@ app.MapPost("/api/proactive", async (
             convRef,
             async (turnContext, ct) =>
             {
-                var cardContent = new
-                {
-                    type = "AdaptiveCard",
-                    version = "1.4",
-                    body = new object[]
-                    {
-                        new { type = "TextBlock", text = title, weight = "Bolder", size = "Large", color = "Accent" },
-                        new { type = "TextBlock", text = req.Message, wrap = true },
-                        new { type = "TextBlock", text = $"KoreNet v8.0.0 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}", size = "Small", isSubtle = true }
-                    }
-                };
-                var attachment = new Microsoft.Bot.Schema.Attachment
-                {
-                    ContentType = "application/vnd.microsoft.card.adaptive",
-                    Content = cardContent
-                };
-                await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Attachment(attachment), ct);
+                var activity = MSTeamsNotification.Module.Services.KoreNetMessageFactory.Card(title, req.Message);
+                await turnContext.SendActivityAsync(activity, ct);
             },
             cancellationToken);
 
@@ -209,16 +194,17 @@ app.MapPost("/api/proactive-message", async (
             {
                 if (req.AdaptiveCard != null)
                 {
-                    var attachment = new Microsoft.Bot.Schema.Attachment
-                    {
-                        ContentType = "application/vnd.microsoft.card.adaptive",
-                        Content = req.AdaptiveCard
-                    };
-                    await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Attachment(attachment), ct);
+                    // Caller-supplied Adaptive Card: send verbatim but attach a
+                    // plain-text fallback (Activity.Summary) so non-card surfaces
+                    // still render readable text.
+                    var activity = MSTeamsNotification.Module.Services.KoreNetMessageFactory
+                        .CardFromContent(req.AdaptiveCard, message);
+                    await turnContext.SendActivityAsync(activity, ct);
                 }
                 else
                 {
-                    await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Text(message), ct);
+                    await turnContext.SendActivityAsync(
+                        MSTeamsNotification.Module.Services.KoreNetMessageFactory.Text(message), ct);
                 }
             },
             cancellationToken);

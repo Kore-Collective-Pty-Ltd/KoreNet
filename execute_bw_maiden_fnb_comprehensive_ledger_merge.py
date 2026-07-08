@@ -66,7 +66,7 @@ except ImportError:
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+    "KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT"
 )
 
 # BW Maiden FNB Account Configuration

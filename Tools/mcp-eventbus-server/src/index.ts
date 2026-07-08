@@ -72,6 +72,36 @@ function log(entry: Omit<LogEntry, 'timestamp' | 'source'>): void {
 }
 
 // ---------------------------------------------------------------------------
+// Error description — never surface an empty reason. The @azure/service-bus
+// SDK throws ServiceBusError instances whose `.message` can be empty for
+// conditions like MessagingEntityNotFound / Unauthorized; the real reason
+// lives in `.code` / `.name`. Collapsing to `err.message` alone silently
+// hides the failure (violates the "no silent failures" doctrine).
+// ---------------------------------------------------------------------------
+function describeError(err: unknown): string {
+  if (err instanceof Error) {
+    // ServiceBusError carries a `.code` (e.g. 'MessagingEntityNotFound').
+    const code = (err as { code?: unknown }).code;
+    const parts = [
+      err.name && err.name !== 'Error' ? err.name : undefined,
+      code !== undefined && code !== null ? `code=${String(code)}` : undefined,
+      err.message && err.message.trim().length > 0 ? err.message : undefined,
+    ].filter((p): p is string => typeof p === 'string' && p.length > 0);
+    if (parts.length > 0) return parts.join(' ');
+    // Last resort: enumerable own props, then the default string form.
+    try {
+      const json = JSON.stringify(err, Object.getOwnPropertyNames(err));
+      if (json && json !== '{}') return `${err.name || 'Error'} ${json}`;
+    } catch {
+      /* fall through */
+    }
+    return err.name || 'Error (no message)';
+  }
+  const s = String(err);
+  return s.length > 0 ? s : 'unknown non-Error thrown';
+}
+
+// ---------------------------------------------------------------------------
 // Configuration (from env — no hardcoded values)
 // ---------------------------------------------------------------------------
 
@@ -237,7 +267,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.publish',
+    'eventbus_publish',
     'Publish a structured event/error to the specified KoreNet Service Bus topic.',
     PublishInputSchema.shape,
     async (input: z.infer<typeof PublishInputSchema>) => {
@@ -296,7 +326,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -312,7 +342,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.peek',
+    'eventbus_peek',
     'Non-destructively peek up to N messages from a KoreNet Service Bus subscription. Does not acquire a lock; messages remain visible to other consumers and to subsequent eventbus.receive calls.',
     PeekInputSchema.shape,
     async (input: z.infer<typeof PeekInputSchema>) => {
@@ -348,7 +378,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -363,7 +393,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.receive',
+    'eventbus_receive',
     'Peek-lock receive up to N messages from a KoreNet Service Bus subscription. Each returned message carries a `lockToken` that the caller MUST pass to eventbus.complete (ack), eventbus.abandon (nack), or eventbus.deadletter (DLQ) within the lock duration. Lock duration is configured on the subscription itself (default 30s).',
     ReceiveInputSchema.shape,
     async (input: z.infer<typeof ReceiveInputSchema>) => {
@@ -402,7 +432,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -417,7 +447,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.complete',
+    'eventbus_complete',
     'Acknowledge (complete) a previously peek-locked message. The message will be removed from the subscription queue. The lockToken must match a message previously returned by eventbus.receive on this server instance.',
     CompleteInputSchema.shape,
     async (input: z.infer<typeof CompleteInputSchema>) => {
@@ -457,7 +487,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -472,7 +502,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.abandon',
+    'eventbus_abandon',
     'Abandon (nack) a previously peek-locked message. The message returns to the subscription queue and becomes immediately available to other consumers. Use this for transient/retryable failures.',
     AbandonInputSchema.shape,
     async (input: z.infer<typeof AbandonInputSchema>) => {
@@ -517,7 +547,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
@@ -532,7 +562,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.deadletter',
+    'eventbus_deadletter',
     'Explicitly dead-letter a previously peek-locked message. The message moves to the subscription\'s DLQ and will NOT be redelivered. Use this for poison messages, schema violations, or any payload the consumer cannot ever process.',
     DeadLetterInputSchema.shape,
     async (input: z.infer<typeof DeadLetterInputSchema>) => {
@@ -583,7 +613,7 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',

@@ -156,7 +156,7 @@ Get-TroubleshootingGuidance -IssueType "card-pairing-failure"
 ```powershell
 $env:JWT_TOKEN = "your_regular_jwt_token"
 $env:EMERGENCY_JWT_TOKEN = "your_emergency_jwt_token"
-$env:JWT_SECRET_KEY = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+$env:JWT_SECRET_KEY = "REDACTED_ROTATED_USE_KEYVAULT"
 ```
 
 ### API Endpoints

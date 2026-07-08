@@ -47,7 +47,9 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentResponse as RailPaymentResponse,
 )
 from korenet_infrastructure.banking_rails.base import PaymentStatus as RailPaymentStatus
-from korenet_infrastructure.banking_rails.base import SlipCapture
+from korenet_infrastructure.banking_rails.base import (
+    SlipCapture,
+)
 from korenet_infrastructure.banking_rails.capitec_connector import (
     CAPITEC_BIC,
     CAPITEC_BRANCH,
@@ -3156,7 +3158,7 @@ class TestKoreNetPGDatabaseInMemory:
         """Test database initialization in in-memory mode."""
         db = self._make_db()
         assert db.is_pg is False
-        assert db.backend == "in_memory"
+        assert db.backend == "dev_volatile"
         stats = db.get_statistics()
         assert stats["total_transactions"] == 0
 
@@ -3666,7 +3668,7 @@ class TestSWIFTConnector:
 
         request = PaymentRequest(
             kore_id="KID-TXN-swift-001",
-            uetr="uetr-swift-001",
+            uetr="11111111-0000-4000-8000-000000000001",
             sender_name="KoreNet Treasury",
             sender_account="0012345678",
             sender_bic="SBZAZAJJ",
@@ -3678,9 +3680,12 @@ class TestSWIFTConnector:
             rail_type=BankingRailType.SWIFT_MT103,
         )
         response = connector.initiate_payment(request)
-        assert response.status == PaymentStatus.COMPLETED
-        assert response.rail_status == "ACCC"
-        assert response.bank_slip_available is True
+        # De-simulated production settlement: SWIFT never synthesizes ACSC/ACCC
+        # finality without live GPI polling. Payment is submitted (ACSP) and
+        # reported PROCESSING, awaiting live gpi tracker finality.
+        assert response.status == PaymentStatus.PROCESSING
+        assert response.rail_status == "ACSP"
+        assert response.bank_slip_available is False
         assert response.fee_amount >= 0
 
     def test_initiate_pacs008_payment(self):
@@ -3697,7 +3702,7 @@ class TestSWIFTConnector:
 
         request = PaymentRequest(
             kore_id="KID-TXN-pacs-001",
-            uetr="uetr-pacs-001",
+            uetr="11111111-0000-4000-8000-000000000002",
             sender_name="KoreNet Treasury",
             sender_account="0012345678",
             sender_bic="SBZAZAJJ",
@@ -3709,7 +3714,7 @@ class TestSWIFTConnector:
             rail_type=BankingRailType.SWIFT_PACS008,
         )
         response = connector.initiate_payment(request)
-        assert response.status == PaymentStatus.COMPLETED
+        assert response.status == PaymentStatus.PROCESSING
         assert "SWIFT" in response.rail_payment_id
 
     def test_gpi_tracker(self):
@@ -3726,7 +3731,7 @@ class TestSWIFTConnector:
 
         request = PaymentRequest(
             kore_id="KID-TXN-gpi",
-            uetr="uetr-gpi-test",
+            uetr="11111111-0000-4000-8000-000000000003",
             sender_bic="SBZAZAJJ",
             beneficiary_bic="BARCGB22",
             amount=100.0,
@@ -3735,10 +3740,11 @@ class TestSWIFTConnector:
         )
         connector.initiate_payment(request)
 
-        tracker = connector.get_gpi_tracker("uetr-gpi-test")
+        tracker = connector.get_gpi_tracker("11111111-0000-4000-8000-000000000003")
         assert tracker is not None
-        assert tracker.is_complete is True
-        assert tracker.uetr == "uetr-gpi-test"
+        # ACSP (in-process) until live GPI finality — not synthetically completed.
+        assert tracker.is_complete is False
+        assert tracker.uetr == "11111111-0000-4000-8000-000000000003"
         assert len(tracker.correspondent_chain) >= 2
 
     def test_gpi_tracker_to_dict(self):
@@ -3832,7 +3838,7 @@ class TestSWIFTConnector:
         for i in range(3):
             request = PaymentRequest(
                 kore_id=f"KID-TXN-list-{i}",
-                uetr=f"uetr-list-{i}",
+                uetr=f"11111111-0000-4000-8000-00000000010{i}",
                 sender_bic="SBZAZAJJ",
                 beneficiary_bic="BARCGB22",
                 amount=100.0,
@@ -3857,7 +3863,7 @@ class TestSWIFTConnector:
 
         request = PaymentRequest(
             kore_id="KID-TXN-chain",
-            uetr="uetr-chain",
+            uetr="11111111-0000-4000-8000-000000000004",
             sender_bic="SBZAZAJJ",
             beneficiary_bic="CHASUS33",
             amount=1000.0,
@@ -3865,7 +3871,7 @@ class TestSWIFTConnector:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         connector.initiate_payment(request)
-        tracker = connector.get_gpi_tracker("uetr-chain")
+        tracker = connector.get_gpi_tracker("11111111-0000-4000-8000-000000000004")
         roles = [b.role for b in tracker.correspondent_chain]
         assert "ORDERING" in roles
         assert "INTERMEDIARY" in roles
@@ -3913,7 +3919,9 @@ class TestSWIFTCoverLeg:
         )
         assert cover["mt202_cov"].uetr == uetr
         assert cover["pacs009_cov"].uetr == uetr
-        assert f":121:{uetr}" in cover["mt202_cov"].content
+        # UETR (field 121) is gpi-critical and MUST live in SWIFT Block 3 as
+        # {121:<uetr>}; a Block-4 :121: placement mis-settles the cover leg.
+        assert f"{{121:{uetr}}}" in cover["mt202_cov"].content
         assert f"<UETR>{uetr}</UETR>" in cover["pacs009_cov"].content
 
     def test_mt202_cov_contains_field_58a_with_nostro(self):
@@ -3921,7 +3929,7 @@ class TestSWIFTCoverLeg:
         identifier (account) on line 1 with leading '/', BIC on line 2."""
         connector = self._connector()
         cover = connector.generate_cover_leg(
-            customer_uetr="uetr-genesis-01",
+            customer_uetr="11111111-0000-4000-8000-000000000301",
             amount=10.00,
             currency="ZAR",
             ordering_institution_bic="SBZAZAJJ",
@@ -3943,7 +3951,7 @@ class TestSWIFTCoverLeg:
         """pacs.009 COV must set SttlmMtd=COVE per ISO 20022 cover payment rules."""
         connector = self._connector()
         cover = connector.generate_cover_leg(
-            customer_uetr="uetr-genesis-02",
+            customer_uetr="11111111-0000-4000-8000-000000000302",
             amount=10.00,
             currency="ZAR",
             ordering_institution_bic="SBZAZAJJ",
@@ -3998,7 +4006,7 @@ class TestSWIFTCoverLeg:
         )
 
         connector = self._connector()
-        uetr = "uetr-cover-tracker-01"
+        uetr = "11111111-0000-4000-8000-000000000303"
         connector.initiate_payment(
             PaymentRequest(
                 kore_id="KID-COV-TR-01",
@@ -4146,13 +4154,13 @@ class TestPostgreSQLPersistenceLayer:
 
         db = KoreNetPGDatabase(connection_string="", database="")
         assert db.is_pg is False
-        assert db.backend == "in_memory"
+        assert db.backend == "dev_volatile"
 
     def test_pg_database_schema_version(self):
-        """Schema version should be 2."""
+        """Schema version should be 4."""
         from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
 
-        assert KoreNetPGDatabase.SCHEMA_VERSION == 3
+        assert KoreNetPGDatabase.SCHEMA_VERSION == 4
 
     def test_parse_connection_string_kv(self):
         """Test Key=Value connection string parsing."""
@@ -4614,7 +4622,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-test",
-            uetr="test-uetr",
+            uetr="11111111-0000-4000-8000-000000000201",
             amount=100.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4626,7 +4634,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         response = connector.initiate_payment(request)
-        assert response.status == RailPS.COMPLETED
+        assert response.status == RailPS.PROCESSING
 
     def test_timeout_failure_path(self):
         """Production mode: even with TIMEOUT configured, payment succeeds (de-simulated)."""
@@ -4642,7 +4650,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-test2",
-            uetr="test-uetr-2",
+            uetr="11111111-0000-4000-8000-000000000202",
             amount=200.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4654,7 +4662,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         response = connector.initiate_payment(request)
-        assert response.status == RailPS.COMPLETED
+        assert response.status == RailPS.PROCESSING
 
     def test_intermediary_rejection_failure_path(self):
         """Production mode: even with INTERMEDIARY_REJECTION, payment succeeds (de-simulated)."""
@@ -4670,7 +4678,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-test3",
-            uetr="test-uetr-3",
+            uetr="11111111-0000-4000-8000-000000000203",
             amount=300.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4682,7 +4690,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         response = connector.initiate_payment(request)
-        assert response.status == RailPS.COMPLETED
+        assert response.status == RailPS.PROCESSING
 
     def test_success_path_still_works(self):
         """With 0% failure rate, payments should succeed normally."""
@@ -4695,7 +4703,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-success",
-            uetr="test-uetr-success",
+            uetr="11111111-0000-4000-8000-000000000204",
             amount=50.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4707,7 +4715,7 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         response = connector.initiate_payment(request)
-        assert response.status == RailPS.COMPLETED
+        assert response.status == RailPS.PROCESSING
 
     def test_failure_rate_env_var(self):
         """Failure rate should be configurable via env var."""
@@ -4735,7 +4743,7 @@ class TestSWIFTFailurePaths:
         connector.connect({"swift_api_key": "", "swift_certificate": ""})
         request = RailPR(
             kore_id="KID-TXN-rjct",
-            uetr="test-uetr-rjct",
+            uetr="11111111-0000-4000-8000-000000000205",
             amount=100.0,
             currency="USD",
             sender_bic="SBZAZAJJ",
@@ -4747,10 +4755,11 @@ class TestSWIFTFailurePaths:
             rail_type=BankingRailType.SWIFT_GPI,
         )
         connector.initiate_payment(request)
-        tracker = connector.get_gpi_tracker("test-uetr-rjct")
+        tracker = connector.get_gpi_tracker("11111111-0000-4000-8000-000000000205")
         assert tracker is not None
-        # Production mode: payment succeeds, tracker status is ACCC (de-simulated)
-        assert tracker.status.value in ("RJCT", "ACSC", "ACCC")
+        # De-simulated: no synthetic RJCT injection. Submitted payment sits at
+        # ACSP until live GPI finality (ACSC/ACCC); RJCT only from a live tracker.
+        assert tracker.status.value in ("RJCT", "ACSC", "ACCC", "ACSP")
 
 
 # ─── Feature 6: Payment Monitoring & Alerting Tests ─────────────────────────
@@ -7280,7 +7289,9 @@ class TestVaultManager:
     def test_release_funds(self):
         from korenet_infrastructure.services.vault_manager import VaultManager
 
-        mgr = VaultManager()
+        # Inject a real-style anchor (a wired KoreChain client would return a
+        # confirmed on-chain reference); never a local-hash fabrication.
+        mgr = VaultManager(anchor_fn=lambda op, payload: f"KORECHAIN-TX-{op}")
         vault = mgr.create_vault(
             name="Treasury", owner_bic="SBZAZAJJ", initial_balance=50000.0
         )
@@ -7292,9 +7303,32 @@ class TestVaultManager:
         )
         assert op.operation_type == "FUND_RELEASE"
         assert op.amount == 10.0
-        assert op.blockchain_anchor  # SHA256 anchor
+        assert op.blockchain_anchor == "KORECHAIN-TX-RELEASE"
         updated = mgr.get_vault(vault.vault_id)
         assert updated.balance == 49990.0
+
+    def test_release_funds_fail_closed_without_korechain(self):
+        import pytest
+
+        from korenet_infrastructure.services.vault_manager import (
+            KoreChainAnchorError,
+            VaultManager,
+        )
+
+        # Default anchor is fail-closed: with no KORECHAIN_ANCHOR_URL wired, a
+        # release must be REFUSED (no fabricated anchor) and the balance untouched.
+        mgr = VaultManager()
+        vault = mgr.create_vault(
+            name="Treasury", owner_bic="SBZAZAJJ", initial_balance=50000.0
+        )
+        with pytest.raises(KoreChainAnchorError):
+            mgr.release_funds(
+                vault_id=vault.vault_id,
+                kore_id="KID-TEST-001",
+                uetr="UETR-001",
+                amount=10.0,
+            )
+        assert mgr.get_vault(vault.vault_id).balance == 50000.0
 
     def test_add_pairing(self):
         from korenet_infrastructure.services.vault_manager import VaultManager
@@ -7310,7 +7344,7 @@ class TestVaultManager:
     def test_dissolve_pairings(self):
         from korenet_infrastructure.services.vault_manager import VaultManager
 
-        mgr = VaultManager()
+        mgr = VaultManager(anchor_fn=lambda op, payload: f"KORECHAIN-TX-{op}")
         vault = mgr.create_vault(name="Settlement", owner_bic="CABLZAJJ")
         mgr.add_pairing(vault_id=vault.vault_id, account_id="ACC-001")
         mgr.add_pairing(vault_id=vault.vault_id, account_id="ACC-002")
@@ -7321,7 +7355,7 @@ class TestVaultManager:
     def test_master_sync(self):
         from korenet_infrastructure.services.vault_manager import VaultManager
 
-        mgr = VaultManager()
+        mgr = VaultManager(anchor_fn=lambda op, payload: f"KORECHAIN-TX-{op}")
         vault = mgr.create_vault(name="Master", owner_bic="SBZAZAJJ")
         op = mgr.master_sync(vault_id=vault.vault_id, kore_id="KID-TEST-003")
         assert op.operation_type == "MASTER_SYNC"
@@ -7332,7 +7366,7 @@ class TestVaultManager:
             VaultStatus,
         )
 
-        mgr = VaultManager()
+        mgr = VaultManager(anchor_fn=lambda op, payload: f"KORECHAIN-TX-{op}")
         vault = mgr.create_vault(name="Test", owner_bic="SBZAZAJJ")
         mgr.lock_vault(vault.vault_id, reason="maintenance")
         locked = mgr.get_vault(vault.vault_id)
@@ -10110,6 +10144,140 @@ class TestEventStreaming:
         mgr = EventStreamingManager()
         topics = mgr.list_topics()
         assert isinstance(topics, list)
+
+    def test_check_eventbus_detects_all_silent_topics(self):
+        from datetime import datetime, timedelta, timezone
+
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "K1"}, topic="fresh")
+        for name, hours in (("stale_a", 2), ("stale_b", 3)):
+            mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": name}, topic=name)
+            mgr._topics[name][-1].timestamp = (
+                datetime.now(timezone.utc) - timedelta(hours=hours)
+            ).isoformat()
+
+        report = mgr.check_eventbus(silence_threshold_seconds=300)
+
+        silent = {s["topic"] for s in report["silent_topics"]}
+        # Both stale topics flagged - the sweep must not stop at the first one.
+        assert silent == {"stale_a", "stale_b"}
+        assert report["healthy_topics"] == ["fresh"]
+        assert report["healthy"] is False
+        assert report["correlation_id"]
+        # One alert routed to the bus per silent topic (never raised).
+        assert len(mgr._topics.get("korenet.alerts", [])) == 2
+
+    def test_check_eventbus_all_healthy(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "K1"}, topic="live")
+
+        report = mgr.check_eventbus(silence_threshold_seconds=300)
+
+        assert report["healthy"] is True
+        assert report["silent_topics"] == []
+        assert "korenet.alerts" not in mgr._topics
+
+    def test_replay_to_subscribers_redelivers_tagged(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        seen = []
+        mgr.subscribe("t", lambda e: seen.append((e.event_id, e.metadata)))
+        e1 = mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "K1"}, topic="t")
+        e2 = mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "K2"}, topic="t")
+        seen.clear()  # subscriber "missed" the originals
+
+        report = mgr.replay_to_subscribers("t")
+
+        # Both buffered events re-delivered, in order, event_id preserved.
+        assert [s[0] for s in seen] == [e1.event_id, e2.event_id]
+        # Every replay is tagged so handlers can dedupe / idempotently apply it.
+        assert all(s[1].get("replayed") == "true" for s in seen)
+        assert all(s[1].get("replay_correlation_id") for s in seen)
+        assert report["events_replayed"] == 2
+        assert report["deliveries"] == 2
+        assert report["failed_deliveries"] == 0
+        assert report["correlation_id"]
+        # Replay must NOT create new stored events (idempotent on the log).
+        assert len(mgr._topics["t"]) == 2
+
+    def test_replay_to_subscribers_offset_range(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        seen = []
+        mgr.subscribe("t", lambda e: seen.append(e.payload["kore_id"]))
+        for i in range(4):
+            mgr.publish(
+                EventType.PAYMENT_CREATED.value, {"kore_id": f"K{i}"}, topic="t"
+            )
+        seen.clear()
+
+        report = mgr.replay_to_subscribers("t", from_offset=1, to_offset=3)
+
+        assert seen == ["K1", "K2"]
+        assert report["events_replayed"] == 2
+
+    def test_replay_dead_letter_recovers_failed_delivery(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        state = {"fail": True}
+
+        def handler(event):
+            if state["fail"]:
+                raise RuntimeError("boom")
+
+        mgr.subscribe("t", handler)
+        # First delivery fails -> event routed to the dead letter queue.
+        mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "X"}, topic="t")
+        assert len(mgr.get_dead_letter_events()) == 1
+
+        # Handler recovers; DLQ replay re-delivers and drains the queue.
+        state["fail"] = False
+        report = mgr.replay_dead_letter()
+
+        assert report["processed"] == 1
+        assert report["redelivered"] == 1
+        assert report["still_failed"] == 0
+        assert report["remaining_in_dlq"] == 0
+        assert report["correlation_id"]
+
+    def test_replay_dead_letter_keeps_still_failing_events(self):
+        from korenet_infrastructure.services.event_streaming import (
+            EventStreamingManager,
+            EventType,
+        )
+
+        mgr = EventStreamingManager()
+        mgr.subscribe("t", lambda e: (_ for _ in ()).throw(RuntimeError("still bad")))
+        mgr.publish(EventType.PAYMENT_CREATED.value, {"kore_id": "X"}, topic="t")
+
+        report = mgr.replay_dead_letter()
+
+        # Never raises; the un-recoverable event is retained for a later attempt.
+        assert report["processed"] == 1
+        assert report["still_failed"] == 1
+        assert report["remaining_in_dlq"] == 1
 
     def test_dashboard(self):
         from korenet_infrastructure.services.event_streaming import (
