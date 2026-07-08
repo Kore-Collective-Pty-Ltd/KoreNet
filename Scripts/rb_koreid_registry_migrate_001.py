@@ -30,12 +30,15 @@ Safety contract (fail-closed):
   * The underlying SQL is idempotent (CREATE TABLE IF NOT EXISTS /
     INSERT ... ON CONFLICT DO NOTHING); re-running is safe.
 
+Database access:
+  MANAGED Postgres only. The apply script reaches the KoreNet database via the
+  libpq connection string in KORENET_PG_CONNECTION_STRING (Key Vault / Workload
+  Identity injected in the executor environment). There is NO in-cluster pod and
+  no kubectl target. Fails closed if the connection string is absent.
+
 Parameters (all optional):
   execute (bool)     : perform the live apply. Default False (dry-run).
   no_snapshot (bool) : skip the pre-apply pg_dump snapshot. Default False.
-  pg_namespace (str) : override PG_NAMESPACE (default "default").
-  pg_pod (str)       : override PG_POD (default "korenet-postgresql-0").
-  pg_db (str)        : override PG_DB (default "korenet_fabric").
 """
 
 from __future__ import annotations
@@ -95,9 +98,13 @@ def main() -> int:
     no_snapshot = _truthy(params.get("no_snapshot", False))
 
     env = dict(os.environ)
-    for key, pkey in (("PG_NAMESPACE", "pg_namespace"), ("PG_POD", "pg_pod"), ("PG_DB", "pg_db")):
-        if params.get(pkey):
-            env[key] = str(params[pkey])
+    # Managed Postgres only — fail closed if the connection string is not present.
+    if not env.get("KORENET_PG_CONNECTION_STRING"):
+        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "REJECTED",
+               "reason": "KORENET_PG_CONNECTION_STRING is not set; this runbook targets the "
+                         "managed Azure PostgreSQL only (no in-cluster pod).",
+               "timestamp": _utcnow()})
+        return 6
 
     args = ["bash", str(APPLY_SCRIPT)]
     if execute:
