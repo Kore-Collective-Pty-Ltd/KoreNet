@@ -74,6 +74,18 @@ const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
 // execution lock, shadow validation) and publishes ONE pnr.ready / pnr.not.ready
 // verdict. READ + PUBLISH only; never moves money, never arms/disarms GO-LIVE.
 const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-001';
+// ONE KORE blueprint integrity + no-stub 5-tier validator (Steps 1/2/9/12).
+// READ + PUBLISH only; never moves money, never deploys, never merges, never
+// cuts over, never arms/disarms GO-LIVE. Emits a single one_kore.go / one_kore.no_go
+// verdict. Fail-closed: any missing/unverified component => NO_GO.
+const ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID = 'RB-ONE-KORE-BLUEPRINT-VALIDATE-001';
+// KoreID lookup registry apply (base kore_* tables + Tier-2 registry). Idempotent,
+// DRY-RUN by default; REFERENCE-DATA only — never moves money, never customer-visible.
+const KOREID_REGISTRY_MIGRATE_RUNBOOK_ID = 'RB-KOREID-REGISTRY-MIGRATE-001';
+// Vector Zulu mTLS client-cert re-issue off the DEPLOYED G2 CA (SKI B9:91:59:F7...).
+// SECURITY/INFRASTRUCTURE only; DRY-RUN by default; fetches CA from Key Vault at
+// runtime, never prints the CA key, hard-guards the CA SKI before signing.
+const VZ_MTLS_CERT_REISSUE_RUNBOOK_ID = 'RB-VZ-MTLS-CERT-REISSUE-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -257,6 +269,36 @@ function dispatchGoliveRemediationValidateRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_golive_remediation_validate_001.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 300_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchOneKoreBlueprintValidateRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_one_kore_blueprint_validate_001.py');
 
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
@@ -641,6 +683,40 @@ function dispatchIngressWaveRunbook(
   }
 
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_ingress_wave_runbook.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+// Shared dispatcher for fail-closed python-script runbooks that follow the
+// standard KORENET_* env-var contract. The invoked script is responsible for its
+// own phrase check, dry-run-by-default posture, and secret hygiene.
+function dispatchSimplePythonRunbook(
+  scriptRelPath: string,
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, scriptRelPath);
 
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
@@ -1577,6 +1653,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
   },
+  {
+    // READ + PUBLISH-only ONE KORE blueprint integrity + no-stub validator.
+    // eligibleOnlyAfterArming is false because it must run BEFORE go-live to
+    // emit the GO / NO_GO verdict. Deploys nothing, moves no money, arms nothing.
+    runbookId: ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID,
+    title: 'ONE KORE Blueprint Integrity + No-Stub Validator (READ + PUBLISH only)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONE_KORE_BLUEPRINT_VALIDATE_001', false),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
+  },
 ];
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
@@ -1933,6 +2020,45 @@ function createMcpServer(): McpServer {
               note: 'READ + PUBLISH only. Fail-closed: any unverified step yields pnr.not.ready. Preflight-exempt so it can run before GO-LIVE arming; confirmation phrase still required.',
             },
             {
+              runbookId: ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID,
+              title: 'ONE KORE Blueprint Integrity + No-Stub Validator — grades 30 blueprint components across 5 tiers (defined/bound/deployed/monitored/audited); publishes one_kore.go / one_kore.no_go',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_one_kore_blueprint_validate_001.py',
+              requiredParams: [],
+              optionalParams: ['requiredTiers', 'componentEndpoints', 'authToken', 'dryRun', 'approvedExecution', 'namespace', 'topic'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'LOW',
+              note: 'READ + PUBLISH only. Validates ONE KORE blueprint Steps 1/2/9/12. NEVER deploys, merges, cuts over, moves money, or arms/disarms GO-LIVE. Fail-closed: any missing blueprint artifact or unverified required tier yields one_kore.no_go (exit 2). Preflight-exempt so it can run before GO-LIVE; confirmation phrase still required. It authorizes nothing — GO-LIVE remains a quorum-gated sovereign act.',
+            },
+            {
+              runbookId: KOREID_REGISTRY_MIGRATE_RUNBOOK_ID,
+              title: 'KoreID Registry Migration — apply base kore_* lookup tables + Tier-2 registry (idempotent)',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_koreid_registry_migrate_001.py',
+              requiredParams: [],
+              optionalParams: ['execute', 'no_snapshot', 'pg_namespace', 'pg_pod', 'pg_db'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'MEDIUM',
+              note: 'REFERENCE-DATA only. DRY-RUN unless params carry {"execute": true}; delegates to the reviewed Scripts/migrations/apply-koreid-registry.sh (idempotent, pre-snapshot, verify). Confirmation phrase + PNR preflight still apply.',
+            },
+            {
+              runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
+              title: 'Vector Zulu mTLS Client-Cert Re-Issue — sign VZ CSR off the DEPLOYED G2 CA (SKI B9:91:59:F7)',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_vz_mtls_cert_reissue_001.py',
+              requiredParams: [],
+              optionalParams: ['execute', 'csr', 'days', 'vault_name', 'ca_cert_secret', 'ca_key_secret', 'expected_ca_ski'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'SECURITY/INFRASTRUCTURE only. DRY-RUN unless {"execute": true}. Fetches the CA from Key Vault at runtime, NEVER prints the CA key, and hard-guards that the CA SKI == the deployed B9:91:59:F7 G2 CA before signing. Only signs VZ\u2019s supplied CSR (VZ keeps its own private key). Confirmation phrase + PNR preflight still apply.',
+            },
+            {
               runbookId: EMP001_PAYROLL_VERIFY_RUNBOOK_ID,
               title: 'EMP-001 January Payroll — VERIFICATION ONLY (no money movement, no visibility change)',
               executable: true,
@@ -1990,7 +2116,11 @@ function createMcpServer(): McpServer {
       // the pnr.ready / pnr.not.ready verdict, so it cannot require state=Armed.
       // It moves no money and changes no gate state; the confirmation-phrase gate
       // (checked just below) still applies.
-      runbookId === GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID;
+      runbookId === GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID ||
+      // READ + PUBLISH-only ONE KORE blueprint validator: same rationale — it
+      // must run BEFORE go-live to emit the one_kore.go / one_kore.no_go verdict.
+      // Deploys nothing, moves no money, arms nothing; phrase gate still applies.
+      runbookId === ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID;
 
     if (pnrBootstrapPreflightExempt && !validateConfirmationPhrase(runbookId, confirmationPhrase)) {
       const rejectionMsg = `Runbook execution REJECTED: confirmation phrase mismatch for runbook "${runbookId}"`;
@@ -2310,6 +2440,95 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout and golive_remediation evidence.`
+        );
+      }
+    } else if (runbookId === ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID) {
+      const dispatched = dispatchOneKoreBlueprintValidateRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout and one_kore_blueprint evidence.`
+        );
+      }
+    } else if (runbookId === KOREID_REGISTRY_MIGRATE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_koreid_registry_migrate_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KOREID_REGISTRY_MIGRATE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KOREID_REGISTRY_MIGRATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout (dry-run unless params carry execute=true).`
+        );
+      }
+    } else if (runbookId === VZ_MTLS_CERT_REISSUE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_vz_mtls_cert_reissue_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(VZ_MTLS_CERT_REISSUE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-vault-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${VZ_MTLS_CERT_REISSUE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout (dry-run unless params carry execute=true; CA key never printed).`
         );
       }
     } else if (runbookId === FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID) {
