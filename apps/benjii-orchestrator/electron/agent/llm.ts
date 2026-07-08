@@ -20,15 +20,78 @@
 import { DefaultAzureCredential } from '@azure/identity';
 
 /**
- * Non-secret defaults for the KoreNet sovereign gpt-4o deployment. These are
- * plain resource identifiers (NOT secrets) so the orchestrator is functional
- * out of the box for any operator authenticated to the KoreNet tenant. Every
- * value is overridable via the matching env var.
+ * Non-secret defaults for the KoreNet sovereign deployment. These are plain
+ * resource identifiers (NOT secrets). Every value is overridable via env.
+ *
+ * Model ladders are NEWEST-first: Benjii auto-upgrades to the newest known model
+ * for its provider. As new models ship, prepend their id here (or set the env
+ * override) and the whole fleet moves up automatically — no code change at the
+ * call sites.
  */
 const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://koreoainew.openai.azure.com';
-const DEFAULT_AZURE_OPENAI_DEPLOYMENT = 'gpt-4o';
-const DEFAULT_AZURE_OPENAI_API_VERSION = '2024-08-01-preview';
+// Benjii Prime primary is gpt-5.5, with a client-side task router (below) that
+// picks the best deployed model per request. No Opus/Claude fallback.
+const AZURE_MODEL_LADDER = ['gpt-5.5'];
+const ANTHROPIC_MODEL_LADDER = ['gpt-5.5'];
+const DEFAULT_AZURE_OPENAI_DEPLOYMENT = AZURE_MODEL_LADDER[0];
+const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
 const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
+
+// Generation-parameter bounds (kept within provider limits). gpt-5.x reasoning
+// models support only the DEFAULT temperature/top_p, so those are NOT sent —
+// only the output-token cap is tunable.
+const MAX_OUTPUT_TOKENS_CEILING = 128_000;
+const DEFAULT_MAX_TOKENS = 16_384;
+
+// ---------------------------------------------------------------------------
+// Client-side MODEL ROUTER. Azure's managed `model-router` isn't available on
+// this account, so Benjii routes per-request across the deployed Azure OpenAI
+// deployments (names below MUST match real deployments on koreoainew). Each
+// class is env-overridable; set BENJII_MODEL_ROUTER=off to pin the default.
+// ---------------------------------------------------------------------------
+const MODEL_ROUTER = {
+  default: () => process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.5',
+  coding: () => process.env.BENJII_MODEL_CODING || 'gpt-5.3', // gpt-5.3-codex
+  reasoning: () => process.env.BENJII_MODEL_REASONING || 'gpt-5-pro',
+  fast: () => process.env.BENJII_MODEL_FAST || 'gpt-5-nano',
+};
+
+const CODING_RE =
+  /\b(code|coding|refactor|refactoring|compile|compiler|build error|stack ?trace|traceback|debug|bug ?fix|typescript|javascript|python|c#|csharp|dotnet|golang|rust|regex|unit ?test|pytest|xunit|jest|function|class |method|api endpoint|sql query|dockerfile|kubernetes yaml|git |pull request|diff)\b/i;
+const REASONING_RE =
+  /\b(deep|thoroughly|rigorous|prove|derive|analy[sz]e in depth|complex reasoning|architect|architecture|strategy|trade-?off|root cause|step by step|reason carefully|think hard)\b/i;
+const FAST_RE =
+  /\b(quick|quickly|tl;?dr|one[- ]liner|short answer|summar(y|ize|ise)|list |status|ping|health check|yes\/no)\b/i;
+
+/** Route a request to the best deployed model based on the latest user intent. */
+function routeDeployment(messages: LlmMessage[], fallback: string): string {
+  if ((process.env.BENJII_MODEL_ROUTER || '').toLowerCase() === 'off') return fallback;
+  const text = messages
+    .filter((m) => m.role === 'user')
+    .map((m) => m.content || '')
+    .join('\n')
+    .slice(0, 4000);
+  if (!text) return fallback;
+  if (CODING_RE.test(text)) return MODEL_ROUTER.coding();
+  if (REASONING_RE.test(text)) return MODEL_ROUTER.reasoning();
+  if (FAST_RE.test(text)) return MODEL_ROUTER.fast();
+  return fallback;
+}
+
+function clamp(n: number, lo: number, hi: number): number {
+  if (!Number.isFinite(n)) return lo;
+  return Math.min(hi, Math.max(lo, n));
+}
+
+/** Resolve the output-token cap from env, clamped within provider bounds. */
+function resolveMaxTokens(): number {
+  return clamp(Number(process.env.BENJII_MAX_TOKENS) || DEFAULT_MAX_TOKENS, 1, MAX_OUTPUT_TOKENS_CEILING);
+}
+
+/** The provider's model ladder (newest first) — for operator visibility / auto-upgrade. */
+export function llmModelLadder(provider: 'azure-openai' | 'anthropic'): string[] {
+  return provider === 'anthropic' ? ANTHROPIC_MODEL_LADDER : AZURE_MODEL_LADDER;
+}
 
 export interface LlmTool {
   name: string;
@@ -64,10 +127,11 @@ export interface LlmConfig {
 
 export function resolveLlmConfig(): LlmConfig {
   const provider = (process.env.BENJII_LLM_PROVIDER as LlmConfig['provider']) || 'azure-openai';
+  // Auto-upgrade: use the env override if given, else the NEWEST model in the ladder.
   const model =
     provider === 'anthropic'
-      ? process.env.ANTHROPIC_MODEL || 'claude-opus-4-20250514'
-      : process.env.AZURE_OPENAI_DEPLOYMENT || DEFAULT_AZURE_OPENAI_DEPLOYMENT;
+      ? process.env.ANTHROPIC_MODEL || ANTHROPIC_MODEL_LADDER[0]
+      : process.env.AZURE_OPENAI_DEPLOYMENT || AZURE_MODEL_LADDER[0];
   const endpoint = (process.env.AZURE_OPENAI_ENDPOINT || DEFAULT_AZURE_OPENAI_ENDPOINT).replace(/\/$/, '');
   const apiVersion = process.env.AZURE_OPENAI_API_VERSION || DEFAULT_AZURE_OPENAI_API_VERSION;
   return { provider, model, endpoint, apiVersion };
@@ -133,9 +197,12 @@ export class LlmClient {
 
   private async chatAzureOpenAI(messages: LlmMessage[], tools: LlmTool[]): Promise<LlmResponse> {
     const endpoint = this.cfg.endpoint;
-    const deployment = this.cfg.model;
+    // Client-side router: pick the best deployed model for this request; the
+    // configured model (env/ladder) is the fallback when no class matches.
+    const deployment = routeDeployment(messages, this.cfg.model);
     const apiVersion = this.cfg.apiVersion;
     const url = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`;
+    const maxTokens = resolveMaxTokens();
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (process.env.AZURE_OPENAI_API_KEY) {
@@ -162,7 +229,8 @@ export class LlmClient {
         function: { name: t.name, description: t.description, parameters: t.parameters },
       })),
       tool_choice: tools.length ? 'auto' : undefined,
-      temperature: 0.2,
+      // gpt-5.5 supports only the default temperature/top_p — omit them.
+      max_completion_tokens: maxTokens,
     };
 
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
@@ -188,7 +256,7 @@ export class LlmClient {
 
     const body = {
       model: this.cfg.model,
-      max_tokens: 4096,
+      max_tokens: resolveMaxTokens(),
       system,
       tools: tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters })),
       messages: convo.map((m) => {

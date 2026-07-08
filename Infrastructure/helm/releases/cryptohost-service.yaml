@@ -1,0 +1,46 @@
+﻿enabled: true
+replicaCount: 1
+image:
+  # Repository must NOT embed a tag and must include the /korenet/ path to match the
+  # live ACR image. The broken legacy value (korenetsacr.azurecr.io/cryptohost-service:7.7.7)
+  # produced a malformed ref and pulled the broken .NET runtime image (exit 155).
+  # Pinned to the verified-healthy Node repair image (see runbook RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612).
+  repository: korenetsacr.azurecr.io/korenet/cryptohost-service
+  tag: node-fix-20260612-0533
+  pullPolicy: Always
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: akv-issuer
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/rate-limit: '1000'
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
+  hosts:
+  - host: btc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert
+    hosts:
+    - btc.korenet.cloud
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2Gi
+  requests:
+    cpu: 200m
+    memory: 512Mi
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-cryptohost-service
