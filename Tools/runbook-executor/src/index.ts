@@ -2039,11 +2039,11 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_koreid_registry_migrate_001.py',
               requiredParams: [],
-              optionalParams: ['execute', 'no_snapshot', 'pg_namespace', 'pg_pod', 'pg_db'],
+              optionalParams: ['execute', 'no_snapshot'],
               movesMoney: false,
               setsCustomerVisible: false,
               risk: 'MEDIUM',
-              note: 'REFERENCE-DATA only. DRY-RUN unless params carry {"execute": true}; delegates to the reviewed Scripts/migrations/apply-koreid-registry.sh (idempotent, pre-snapshot, verify). Confirmation phrase + PNR preflight still apply.',
+              note: 'REFERENCE-DATA only. Targets the MANAGED Azure PostgreSQL via KORENET_PG_CONNECTION_STRING (no in-cluster pod). DRY-RUN unless params carry {"execute": true}; delegates to the reviewed Scripts/migrations/apply-koreid-registry.sh (idempotent, pre-snapshot, verify). Fails closed if the connection string is absent. Confirmation phrase + PNR preflight still apply.',
             },
             {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
