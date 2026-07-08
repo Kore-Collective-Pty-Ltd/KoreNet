@@ -61,10 +61,17 @@ _oracle: Any = None
 def _oracle_client() -> Any:
     global _oracle
     if _oracle is None:
-        from korenet_infrastructure.services.kore_oracle import KoreOracle
+        try:
+            from korenet_infrastructure.services.kore_oracle import KoreOracle
 
-        _oracle = KoreOracle()
-    return _oracle
+            _oracle = KoreOracle()
+        except Exception:
+            # The KoreOracle client is not packaged in every runtime (e.g. the
+            # crm-portal image). FX disclosure is display-only and must never
+            # block payslip/letter generation, so degrade gracefully instead of
+            # raising. The ``False`` sentinel avoids retrying the import per call.
+            _oracle = False
+    return _oracle or None
 
 
 def currency_symbol(ccy: str) -> str:
@@ -91,7 +98,11 @@ def get_usd_to_local_quote(target_ccy: str) -> Optional[PayrollLetterFxQuote]:
     if ccy == "USD":
         return None
 
-    result = _oracle_client().get_exchange_rate("USD", ccy)
+    oracle = _oracle_client()
+    if oracle is None:
+        return None
+
+    result = oracle.get_exchange_rate("USD", ccy)
     rate = result.get("rate")
     if rate is None or float(rate) <= 0:
         return None

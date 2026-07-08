@@ -244,7 +244,7 @@ def call(
     lick_candidates = [
         LICK_SECRET,  # "KoreVault-HMAC-Key-2024-Production" (pod env)
         LICK_SECRET_FALLBACK,  # "A8FspHKr..." (K8s secret decoded)
-        "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=",  # configure-secrets.sh
+        "REDACTED_ROTATED_USE_KEYVAULT",  # configure-secrets.sh
         "kore-lick-hmac-production-key-2024",  # run_production_transfer.sh
     ]
 

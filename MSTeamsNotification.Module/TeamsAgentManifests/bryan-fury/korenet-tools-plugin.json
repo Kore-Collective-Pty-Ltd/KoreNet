@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as Bryan Fury (agentId: 4d21fe5a-6067-4915-b4f3-e51970bb85a5). Set agentId='4d21fe5a-6067-4915-b4f3-e51970bb85a5' and senderAgentId='4d21fe5a-6067-4915-b4f3-e51970bb85a5' on API calls. Error topics (publish errors here): korenet-infrastructure-errors, korenet-settlement-errors. Domain topics (receive events on): korenet-infrastructure-events. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as Bryan Fury (agentId: 1d26a4c3-f0c1-4a3e-bfd1-9b965aaa9836). Set agentId='1d26a4c3-f0c1-4a3e-bfd1-9b965aaa9836' and senderAgentId='1d26a4c3-f0c1-4a3e-bfd1-9b965aaa9836' on API calls. Error topics (publish errors here): korenet-infrastructure-errors, korenet-settlement-errors. Domain topics (receive events on): korenet-infrastructure-events. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",

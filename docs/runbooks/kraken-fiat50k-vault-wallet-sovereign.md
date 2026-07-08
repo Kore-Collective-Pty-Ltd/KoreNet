@@ -1,4 +1,4 @@
-# Kraken Fiat 50K ù Sovereign Vault to Institutional Wallet
+# Kraken Fiat 50K ÔøΩ Sovereign Vault to Institutional Wallet
 
 Operator runbook for moving **50,000 USD fiat** (or EUR per vault config) from the **Kraken treasury sovereign vault** into the **Kraken exchange vault** paired with **KRAKEN-INST-WALLET**, crediting Kraken institutional custody via internal vault-to-vault transfer and exchange balance sync. **Not** a Kraken withdrawal to an external bank.
 
@@ -12,7 +12,7 @@ Operator runbook for moving **50,000 USD fiat** (or EUR per vault config) from t
 | --- | --- |
 | **runbookId** | `RB-KRAKEN-FIAT50K-VAULT-WALLET-001` |
 | **Operator correlationId** | `SOV-FIAT-KRAKEN-GRANT-20260521` (audit reference; not a substitute for confirmation) |
-| **Name** | Kraken Fiat 50K ù Treasury Vault ? Exchange Vault / Institutional Wallet |
+| **Name** | Kraken Fiat 50K ÔøΩ Treasury Vault ? Exchange Vault / Institutional Wallet |
 | **Risk** | CRITICAL |
 | **Requires confirmation** | true |
 | **Error routing** | `korenet-payment-errors` (transfer), `korenet-vault-errors` (balance/draw), `korenet-infrastructure-errors` (KV, API) |
@@ -30,7 +30,7 @@ Single idempotent vault-to-vault transfer of 50,000 USD from the operator-select
 | `VAULT-EXCH-20260202014758-9942DF5B` | Destination exchange vault | `KORE-PAIR-KRAKEN-EXCH-001` in pairing YAML | Always `destVaultId` |
 | `KRAKEN-INST-WALLET` | Kraken institutional custody wallet | Paired to `VAULT-EXCH` | Always `destWalletId`; not a vault ledger source |
 
-`KRAKEN-CRYPTO-SOVEREIGN-VAULT` is defined in `generate_international_banks_kyc_packs.py` (KRAKEN bank_key) and `docs/kyc_pack/INTERNATIONAL_BANKS/` manifest only ù not registered as a `vaultPairings` funding source. Vault-to-vault still posts `fromVaultId` to Fabric; **Fabric gRPC health is required regardless of source vault**.
+`KRAKEN-CRYPTO-SOVEREIGN-VAULT` is defined in `generate_international_banks_kyc_packs.py` (KRAKEN bank_key) and `docs/kyc_pack/INTERNATIONAL_BANKS/` manifest only ÔøΩ not registered as a `vaultPairings` funding source. Vault-to-vault still posts `fromVaultId` to Fabric; **Fabric gRPC health is required regardless of source vault**.
 
 ### Mandatory confirmation gate
 
@@ -38,7 +38,7 @@ Single idempotent vault-to-vault transfer of 50,000 USD from the operator-select
 CONFIRM RUNBOOK EXECUTION: RB-KRAKEN-FIAT50K-VAULT-WALLET-001
 ```
 
-MCP: `runbooks.execute` in `infra/mcp-watchdog/servers/runbook-mcp.js`.
+MCP: `runbooks_execute` in `infra/mcp-watchdog/servers/runbook-mcp.js`.
 
 ---
 
@@ -93,7 +93,7 @@ Payload template: `artifacts/runbooks/kraken-fiat50k-vault-wallet-payload.json`
 ## Hard fail gates
 
 1. Confirmation phrase not exact for `RB-KRAKEN-FIAT50K-VAULT-WALLET-001`.
-2. Evidence file `deployments/sovereign_evidence/kraken_fiat/SOV-FIAT-KRAKEN-GRANT-20260521/execution_complete.json` already exists (idempotency ù no duplicate transfer).
+2. Evidence file `deployments/sovereign_evidence/kraken_fiat/SOV-FIAT-KRAKEN-GRANT-20260521/execution_complete.json` already exists (idempotency ÔøΩ no duplicate transfer).
 3. Source vault aggregated balance &lt; 50,000 USD spendable.
 4. Kraken pairing not `ACTIVE` / `PRODUCTION` in `kraken-vault-pairing.yaml`.
 5. `GET /api/v1/exchange/kraken/balance` returns 401/403 (keys not mounted).
@@ -104,19 +104,19 @@ Payload template: `artifacts/runbooks/kraken-fiat50k-vault-wallet-payload.json`
 
 ## Ordered steps
 
-### Steps 1ù4 (read-only preflight)
+### Steps 1ÔøΩ4 (read-only preflight)
 
 1. Verify global activation includes Kraken treasury pool (when using `KRAKEN-TREASURY-VAULT-20B`).
-2. `GET /api/vault/{sourceVaultId}/aggregated-balance` ù confirm ? 50,000 USD.
-3. `GET /api/vault/VAULT-EXCH-20260202014758-9942DF5B/aggregated-balance` ù baseline dest.
-4. `GET /api/v1/exchange/kraken/balance` ù Kraken API connectivity (Bearer JWT).
-5. Optional: `GET /api/v1/universal-ledger/blockchain-bridge/readiness` ù not required for fiat; record skip if 503.
+2. `GET /api/vault/{sourceVaultId}/aggregated-balance` ÔøΩ confirm ? 50,000 USD.
+3. `GET /api/vault/VAULT-EXCH-20260202014758-9942DF5B/aggregated-balance` ÔøΩ baseline dest.
+4. `GET /api/v1/exchange/kraken/balance` ÔøΩ Kraken API connectivity (Bearer JWT).
+5. Optional: `GET /api/v1/universal-ledger/blockchain-bridge/readiness` ÔøΩ not required for fiat; record skip if 503.
 
-### Step 5 ù Operator confirmation (mandatory)
+### Step 5 ÔøΩ Operator confirmation (mandatory)
 
 Operator must type: `CONFIRM RUNBOOK EXECUTION: RB-KRAKEN-FIAT50K-VAULT-WALLET-001`
 
-### Step 6 ù Single vault-to-vault transfer (state-changing)
+### Step 6 ÔøΩ Single vault-to-vault transfer (state-changing)
 
 `POST /api/Transfer/vault-to-vault`
 
@@ -132,18 +132,18 @@ Operator must type: `CONFIRM RUNBOOK EXECUTION: RB-KRAKEN-FIAT50K-VAULT-WALLET-0
 
 Capture `transferId`. **One transfer only** per `correlationId`.
 
-### Step 7 ù Kraken institutional credit verify (read-only)
+### Step 7 ÔøΩ Kraken institutional credit verify (read-only)
 
-1. `GET /api/v1/exchange/kraken/balance` ù USD/ZUSD increase ? 50,000 net fees.
-2. `GET /api/vault/VAULT-EXCH-20260202014758-9942DF5B/aggregated-balance` ù credited.
+1. `GET /api/v1/exchange/kraken/balance` ÔøΩ USD/ZUSD increase ? 50,000 net fees.
+2. `GET /api/vault/VAULT-EXCH-20260202014758-9942DF5B/aggregated-balance` ÔøΩ credited.
 
-### Step 8 ù Evidence
+### Step 8 ÔøΩ Evidence
 
 Write under `deployments/sovereign_evidence/kraken_fiat/SOV-FIAT-KRAKEN-GRANT-20260521/`:
 
 - `preflight_report.json`
 - `execution_summary.json`
-- `execution_complete.json` (only on success ù blocks retries)
+- `execution_complete.json` (only on success ÔøΩ blocks retries)
 
 ---
 
@@ -181,7 +181,7 @@ python Scripts/kraken/execute_kraken_fiat50k_vault_wallet_grant.py \
   --dry-run
 ```
 
-### CLI (state-changing ù requires confirmation phrase)
+### CLI (state-changing ÔøΩ requires confirmation phrase)
 
 ```bash
 python Scripts/kraken/execute_kraken_fiat50k_vault_wallet_grant.py \

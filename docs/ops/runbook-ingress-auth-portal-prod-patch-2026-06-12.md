@@ -120,4 +120,4 @@ After approved execution:
 
 ## Blocker in this session
 
-The current agent session does not expose the approved `runbooks.execute` tool. Per KoreNet doctrine and repo precedent, do not substitute ad-hoc production `kubectl patch` commands for the gated executor.
+The current agent session does not expose the approved `runbooks_execute` tool. Per KoreNet doctrine and repo precedent, do not substitute ad-hoc production `kubectl patch` commands for the gated executor.

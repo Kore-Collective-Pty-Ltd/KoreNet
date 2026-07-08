@@ -75,6 +75,59 @@ public partial class PersonaViewModel : ObservableObject
         _triggerService = triggerService;
     }
 
+    /// <summary>
+    /// Resolves the KRPT trigger signing credentials from secure configuration.
+    /// Fail-closed: this NEVER fabricates a signature or signer identity. If real
+    /// signing material is not configured, it throws so that no unsigned or
+    /// fake-signed trigger is ever transmitted to the Sentinel API.
+    /// </summary>
+    private static (byte[] Signature, Guid SignerId) ResolveKrptTriggerCredentials()
+    {
+        var signatureB64 =
+            Environment.GetEnvironmentVariable("SENTINEL_KRPT_SIGNATURE")
+            ?? Environment.GetEnvironmentVariable("DEMO_SIGNATURE")
+            ?? Environment.GetEnvironmentVariable("FALLBACK_SIGNATURE");
+
+        if (string.IsNullOrWhiteSpace(signatureB64))
+        {
+            throw new InvalidOperationException(
+                "Fail-closed: KRPT trigger signature is not configured. Set SENTINEL_KRPT_SIGNATURE "
+                + "(base64) to a real signer signature. No fabricated signature will be sent.");
+        }
+
+        byte[] signature;
+        try
+        {
+            signature = Convert.FromBase64String(signatureB64);
+        }
+        catch (FormatException ex)
+        {
+            throw new InvalidOperationException(
+                "Fail-closed: KRPT trigger signature is not valid base64.", ex);
+        }
+
+        if (signature.Length == 0)
+        {
+            throw new InvalidOperationException(
+                "Fail-closed: KRPT trigger signature is empty after decoding.");
+        }
+
+        var signerIdRaw =
+            Environment.GetEnvironmentVariable("SENTINEL_KRPT_SIGNER_ID")
+            ?? Environment.GetEnvironmentVariable("DEMO_SIGNER_ID")
+            ?? Environment.GetEnvironmentVariable("FALLBACK_SIGNER_ID")
+            ?? Environment.GetEnvironmentVariable("DEFAULT_SIGNER_ID");
+
+        if (!Guid.TryParse(signerIdRaw, out var signerId) || signerId == Guid.Empty)
+        {
+            throw new InvalidOperationException(
+                "Fail-closed: KRPT trigger signer id is not configured. Set SENTINEL_KRPT_SIGNER_ID "
+                + "to the real signer's GUID. No placeholder signer id will be used.");
+        }
+
+        return (signature, signerId);
+    }
+
     partial void OnSelectedPersonaChanged(string value)
     {
         if (!string.IsNullOrEmpty(value))
@@ -384,12 +437,13 @@ public partial class PersonaViewModel : ObservableObject
                 TrainingType = "Individual"
             };
 
+            var (krptSignature, krptSignerId) = ResolveKrptTriggerCredentials();
             var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "persona_training",
                 ActionRequired = "TRAIN_MODULE",
-                Signature = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEMO_SIGNATURE") ?? Environment.GetEnvironmentVariable("FALLBACK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 })),
-                SignerId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_SIGNER_ID"), out var parsedId1) ? parsedId1 : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_SIGNER_ID"), out var fallbackId1) ? fallbackId1 : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_SIGNER_ID"), out var defaultSignerId1) ? defaultSignerId1 : new Guid("12345678-1234-5678-9abc-123456789012"),
+                Signature = krptSignature,
+                SignerId = krptSignerId,
                 Payload = JsonSerializer.SerializeToElement(trainingRequest)
             };
 
@@ -433,12 +487,13 @@ public partial class PersonaViewModel : ObservableObject
                 ModuleCount = TrainingModules.Count
             };
 
+            var (krptSignature, krptSignerId) = ResolveKrptTriggerCredentials();
             var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "persona_training",
                 ActionRequired = "TRAIN_ALL_MODULES",
-                Signature = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEMO_SIGNATURE") ?? Environment.GetEnvironmentVariable("FALLBACK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 })),
-                SignerId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_SIGNER_ID"), out var parsedId2) ? parsedId2 : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_SIGNER_ID"), out var fallbackId2) ? fallbackId2 : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_SIGNER_ID"), out var defaultSignerId2) ? defaultSignerId2 : new Guid("12345678-1234-5678-9abc-123456789012"),
+                Signature = krptSignature,
+                SignerId = krptSignerId,
                 Payload = JsonSerializer.SerializeToElement(trainingRequest)
             };
 
@@ -476,12 +531,13 @@ public partial class PersonaViewModel : ObservableObject
                 Action = "Activate"
             };
 
+            var (krptSignature, krptSignerId) = ResolveKrptTriggerCredentials();
             var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "persona_management",
                 ActionRequired = "ACTIVATE_PERSONA",
-                Signature = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEMO_SIGNATURE") ?? Environment.GetEnvironmentVariable("FALLBACK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 })),
-                SignerId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_SIGNER_ID"), out var parsedId3) ? parsedId3 : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_SIGNER_ID"), out var fallbackId3) ? fallbackId3 : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_SIGNER_ID"), out var defaultSignerId3) ? defaultSignerId3 : new Guid("12345678-1234-5678-9abc-123456789012"),
+                Signature = krptSignature,
+                SignerId = krptSignerId,
                 Payload = JsonSerializer.SerializeToElement(activationRequest)
             };
 
@@ -518,12 +574,13 @@ public partial class PersonaViewModel : ObservableObject
                 Action = "Deactivate"
             };
 
+            var (krptSignature, krptSignerId) = ResolveKrptTriggerCredentials();
             var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "persona_management",
                 ActionRequired = "DEACTIVATE_PERSONA",
-                Signature = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEMO_SIGNATURE") ?? Environment.GetEnvironmentVariable("FALLBACK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 })),
-                SignerId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_SIGNER_ID"), out var parsedId4) ? parsedId4 : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_SIGNER_ID"), out var fallbackId4) ? fallbackId4 : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_SIGNER_ID"), out var defaultSignerId4) ? defaultSignerId4 : new Guid("12345678-1234-5678-9abc-123456789012"),
+                Signature = krptSignature,
+                SignerId = krptSignerId,
                 Payload = JsonSerializer.SerializeToElement(deactivationRequest)
             };
 

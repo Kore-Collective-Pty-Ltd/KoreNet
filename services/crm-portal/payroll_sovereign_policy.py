@@ -20,6 +20,21 @@ from typing import Any
 CRM_PAYROLL_EMPLOYEE_HARD_CAP = 500
 
 
+def _kore_repo_root() -> Path:
+    """Return a directory from which ``korenet_infrastructure`` is importable.
+
+    The source tree nests this module 3 levels below the repo root, but the
+    container image flattens it to /app, so a fixed ``parents[2]`` index raises
+    IndexError. Walk the ancestry instead and fall back safely.
+    """
+    here = Path(__file__).resolve()
+    for base in here.parents:
+        if (base / "korenet_infrastructure").is_dir():
+            return base
+    parents = here.parents
+    return parents[2] if len(parents) > 2 else parents[-1]
+
+
 def payroll_employee_cap() -> int:
     """Hard cap at 500 employees; env may only lower the limit."""
     requested = int(os.environ.get("PAYROLL_MAX_EMPLOYEES", str(CRM_PAYROLL_EMPLOYEE_HARD_CAP)))
@@ -304,7 +319,7 @@ def load_emergency_payment_disbursed_amount(
     eid = str(employee_id or "").strip()
     if not eid:
         return None
-    root = repo_root or Path(__file__).resolve().parents[2]
+    root = repo_root or _kore_repo_root()
     evidence = root / "deployments" / "sovereign_evidence" / "emergency_payroll"
     if not evidence.is_dir():
         return None
@@ -407,7 +422,7 @@ def compute_payslip_gross_from_net(
     from decimal import Decimal
     from pathlib import Path
 
-    repo = Path(__file__).resolve().parents[2]
+    repo = _kore_repo_root()
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
     from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
@@ -536,7 +551,7 @@ def compute_payslip_statutory_deductions(
     from decimal import Decimal
     from pathlib import Path
 
-    repo = Path(__file__).resolve().parents[2]
+    repo = _kore_repo_root()
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
     from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
@@ -674,7 +689,7 @@ def build_compliance_settlement_for_run(
     import sys
     from pathlib import Path
 
-    repo = Path(__file__).resolve().parents[2]
+    repo = _kore_repo_root()
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
     from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
