@@ -3263,7 +3263,7 @@
 		{
 			"label": "query-db-stuck",
 			"type": "shell",
-			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-5db8c5c4-8nrz9 -- psql 'Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;' -c \"SELECT payment_id, uetr, status, amount, currency, bank_swift FROM settlement_transactions WHERE status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED','Failed','Reversed','Cancelled','Rejected','Returned','Refunded','Completed') ORDER BY amount DESC LIMIT 20;\" 2>&1",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-5db8c5c4-8nrz9 -- psql 'Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=${env:KORENET_PG_PASSWORD};SSL Mode=Require;' -c \"SELECT payment_id, uetr, status, amount, currency, bank_swift FROM settlement_transactions WHERE status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED','Failed','Reversed','Cancelled','Rejected','Returned','Refunded','Completed') ORDER BY amount DESC LIMIT 20;\" 2>&1",
 			"isBackground": false
 		},
 		{
@@ -3725,7 +3725,7 @@
 		{
 			"label": "fix-kore-secrets-db",
 			"type": "shell",
-			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; $correctDbUrl = 'Server=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;User Id=bryanadmin;Password=S!exy!@#12345;Ssl Mode=Require;'; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($correctDbUrl)); $patch = \"{`\"data`\":{`\"KA_DB_URL`\":`\"$b64`\",`\"KG_DB_URL`\":`\"$b64`\",`\"KQ_DB_URL`\":`\"$b64`\",`\"ORCH_DB_URL`\":`\"$b64`\"}}\"; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe patch secret kore-secrets -n default --type=merge -p $patch 2>&1",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; $correctDbUrl = 'Server=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;User Id=bryanadmin;Password=${env:KORENET_PG_PASSWORD};Ssl Mode=Require;'; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($correctDbUrl)); $patch = \"{`\"data`\":{`\"KA_DB_URL`\":`\"$b64`\",`\"KG_DB_URL`\":`\"$b64`\",`\"KQ_DB_URL`\":`\"$b64`\",`\"ORCH_DB_URL`\":`\"$b64`\"}}\"; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe patch secret kore-secrets -n default --type=merge -p $patch 2>&1",
 			"isBackground": false
 		},
 		{
