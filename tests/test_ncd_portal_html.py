@@ -121,7 +121,9 @@ def test_portal_html_script_passes_node_syntax_check(ncd_app):
     body = _script_body(_rendered_html(ncd_app))
 
     # `node --check` and `-e` are mutually exclusive — write to a temp file.
-    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as tmp:
+    # Use UTF-8 encoding so non-ASCII JS characters (emojis, arrows, etc.) are
+    # preserved correctly on all platforms (Windows defaults to cp1252).
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tmp:
         tmp.write(body)
         tmp_path = tmp.name
 

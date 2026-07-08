@@ -7,7 +7,9 @@ from services.settlement_tracker import SettlementFinalityTracker, FinalityState
 
 def test_settlement_lifecycle():
     tracker = SettlementFinalityTracker()
-    record = tracker.create("TXN-001", Decimal("1_000_000"), chain="ethereum", required_confirmations=12)
+    record = tracker.create(
+        "TXN-001", Decimal("1_000_000"), chain="ethereum", required_confirmations=12
+    )
 
     assert record.state == FinalityState.PENDING
 
@@ -18,7 +20,9 @@ def test_settlement_lifecycle():
     tracker.add_confirmation(record.settlement_id, 6)
     assert record.state == FinalityState.ANCHORED
 
-    tracker.finalize(record.settlement_id, lick_signature="LICK-ABC", anchor_hash="0xDEAD")
+    tracker.finalize(
+        record.settlement_id, lick_signature="LICK-ABC", anchor_hash="0xDEAD"
+    )
     assert record.is_final
     assert record.lick_signature == "LICK-ABC"
 
@@ -44,11 +48,15 @@ def test_timeout_detection():
 
 def test_stats():
     tracker = SettlementFinalityTracker()
-    r1 = tracker.create("T1", Decimal("1_000_000"), chain="eth", required_confirmations=1)
-    r2 = tracker.create("T2", Decimal("2_000_000"), chain="poly", required_confirmations=1)
+    r1 = tracker.create(
+        "T1", Decimal("1_000_000"), chain="eth", required_confirmations=1
+    )
+    r2 = tracker.create(
+        "T2", Decimal("2_000_000"), chain="poly", required_confirmations=1
+    )
 
     tracker.add_confirmation(r1.settlement_id, 1)
-    tracker.finalize(r1.settlement_id)
+    tracker.finalize(r1.settlement_id, lick_signature="LICK-1", anchor_hash="0xBEEF")
     tracker.fail(r2.settlement_id, "error")
 
     stats = tracker.get_stats()

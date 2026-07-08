@@ -10,7 +10,7 @@ Write-Host "🚀 KoreNet Real Bank Transaction Processor v7.7.7" -ForegroundColo
 Write-Host "===================================================="
 
 # Set JWT for authentication
-$env:JWT_SECRET_KEY = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+$env:JWT_SECRET_KEY = "REDACTED_ROTATED_USE_KEYVAULT"
 
 function Write-Log {
     param([string]$Message, [string]$Level = "INFO")

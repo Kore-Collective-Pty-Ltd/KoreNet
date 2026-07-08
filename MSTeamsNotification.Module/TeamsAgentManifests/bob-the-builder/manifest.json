@@ -1,8 +1,8 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
   "manifestVersion": "1.28",
-  "version": "80.0.5",
-  "id": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+  "version": "90.0.0",
+  "id": "6f246856-f2df-47b8-b52c-7dad9b07030d",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -24,7 +24,7 @@
   "accentColor": "#E8A317",
   "bots": [
     {
-      "botId": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+      "botId": "6f246856-f2df-47b8-b52c-7dad9b07030d",
       "scopes": [
         "team",
         "personal",
@@ -190,8 +190,8 @@
     }
   ],
   "webApplicationInfo": {
-    "id": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
-    "resource": "api://teams-bot.korenet.cloud/8c8a3bd1-bb93-45a6-a495-380783e62b49"
+    "id": "6f246856-f2df-47b8-b52c-7dad9b07030d",
+    "resource": "api://teams-bot.korenet.cloud/6f246856-f2df-47b8-b52c-7dad9b07030d"
   },
   "permissions": [
     "identity",
@@ -271,7 +271,7 @@
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-8c8a3bd1-bb93-45a6-a495-380783e62b49",
+        "id": "da-6f246856-f2df-47b8-b52c-7dad9b07030d",
         "file": "declarative-agent-manifest.json"
       }
     ]

@@ -1,29 +1,29 @@
-# USER MANUAL
+# User Manual — RB-MASTER-SOVEREIGN-FULL-STACK-V1
 
-Runbook: RB-MASTER-SOVEREIGN-FULL-STACK-V1
+## 1. System overview
+KoreNet is a sovereign settlement + connectivity platform (Layer 3 connectivity, Layer 4 S.A.T.O.S.H.I settlement). This runbook operates the platform in **shadow mode** — observational only, never armed.
 
-## Purpose
+## 2. How to read dashboards
+- Every screen shows a persistent `shadowMode / armed=false` banner.
+- The Master Control Plane Dashboard shows a health grid of all 27 control planes; green = healthy, amber = degraded, red = fail-closed.
+- `correlationId` appears on every panel — use it to trace any value end-to-end.
 
-This manual explains how users consume shadow-only outputs from the master sovereign runbook.
+## 3. How to interpret cards
+- **Master Control Status** — overall posture + healthy/total planes.
+- **Settlement Status** — pending, settled-today, exceptions, UETR.
+- **Bank Routing** — corridor → selected rail + candidates.
+- **Error** — severity + topic (`korenet-*-errors`) + code + correlationId.
+- **Incident Alert** — HIGH/CRITICAL incidents and whether quorum escalation is required.
 
-## What Users Can Do
+## 4. How to trace a transaction (UETR, hashes)
+1. Copy the `correlationId` or `UETR` from any card.
+2. Use the Settlement Dashboard UETR search → see all correlated rail messages.
+3. For finality, open the Proof-of-Settlement artefact (hash linkage) — verify the hash chain and LICK signature reference.
 
-1. View dashboard summaries.
-2. Review mesh and control plane health.
-3. Read token and settlement evidence.
-4. Track source gaps.
-5. Export reports for governance review.
+## 5. How to monitor settlement
+- Watch the Settlement Dashboard aging buckets and exception count.
+- A rising exception count or a fail-closed plane is your signal to alert the operator.
 
-## What Users Cannot Do
-
-1. Execute phase 23.
-2. Trigger irreversible actions.
-3. Submit direct DB mutations.
-4. Arm this runbook.
-
-## Required Fields in Every Output
-
-- correlationId
-- runbookId
-- timestampUtc
-- status
+## 6. How to use toggles
+- In shadow mode toggles are **read-only**. You can see state but cannot enable live-fire.
+- Enabling any live-fire toggle (`killSwitch`, `atomicSettlement`, `cardAuthorisation`, `tradingExecution`, …) is **out of scope** for this runbook and requires a separate GO-LIVE quorum. **Do not attempt to enable live-fire from this manual.**

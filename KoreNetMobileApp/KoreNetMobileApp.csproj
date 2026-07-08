@@ -16,6 +16,10 @@
 		<ApplicationDisplayVersion>7.7.7</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
+		<!-- Identity (default / standard sovereign build) -->
+		<ApplicationId>cloud.korenet.mobile</ApplicationId>
+		<ApplicationTitle>KoreNet</ApplicationTitle>
+
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
 		
 		<!-- Disable AOT compilation entirely to resolve Microsoft.Build dependency conflicts -->
@@ -33,6 +37,24 @@
 
 	<PropertyGroup Condition="'$(Configuration)' == 'SuperAdmin'">
 		<DefineConstants>SUPER_ADMIN_BUILD</DefineConstants>
+	</PropertyGroup>
+
+	<!--
+		Variant selection independent of build Configuration so Release optimization
+		is preserved. Build with e.g. -c Release -p:AppVariant=SuperAdmin.
+		Each variant gets a distinct ApplicationId + title so all three sovereign
+		builds (Standard, SuperAdmin, InspectorGadget) install side by side.
+	-->
+	<PropertyGroup Condition="'$(AppVariant)' == 'SuperAdmin'">
+		<DefineConstants>$(DefineConstants);SUPER_ADMIN_BUILD</DefineConstants>
+		<ApplicationId>cloud.korenet.mobile.superadmin</ApplicationId>
+		<ApplicationTitle>KoreNet SuperAdmin</ApplicationTitle>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(AppVariant)' == 'InspectorGadget'">
+		<DefineConstants>$(DefineConstants);INSPECTOR_GADGET_BUILD</DefineConstants>
+		<ApplicationId>cloud.korenet.mobile.inspector</ApplicationId>
+		<ApplicationTitle>KoreNet Inspector</ApplicationTitle>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'InspectorGadget'">

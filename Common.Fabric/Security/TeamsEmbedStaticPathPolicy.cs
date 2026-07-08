@@ -15,7 +15,8 @@ namespace Common.Fabric.Security
             "/agent-config.html",
             "/eventbus-dashboard.html",
             "/cards-dashboard.html",
-            "/overdrafts-dashboard.html"
+            "/overdrafts-dashboard.html",
+            "/treasury-compliance-dashboard.html"
         };
 
         public static bool IsAllowed(HttpContext context)
