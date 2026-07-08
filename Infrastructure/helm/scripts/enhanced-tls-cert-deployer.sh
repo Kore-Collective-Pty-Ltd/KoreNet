@@ -91,7 +91,11 @@ extract_certificate_files() {
     local pfx_file="$1"
     local cert_file="$2"
     local key_file="$3"
-    local pfx_password="B0zzwell"
+    # Secret sourced from environment / Key Vault only — never hardcoded.
+    local pfx_password="${KORE_MTLS_CERT_PASSWORD:-}"
+    if [[ -z "$pfx_password" ]]; then
+        log "KORE_MTLS_CERT_PASSWORD not set; attempting password-less PFX extraction only (no hardcoded password)"
+    fi
     
     log "Extracting certificate and key from PFX file"
     
