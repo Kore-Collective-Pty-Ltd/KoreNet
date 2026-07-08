@@ -306,7 +306,9 @@ namespace KoreNet.API.Controllers
 
                 using var clientKey = RSA.Create(2048);
                 var subject = new X500DistinguishedName($"CN={upn}, O=KoreNet, OU=Benjii Orchestrator");
-                var req = new CertificateRequest(subject, clientKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                // Fully-qualify: KoreNet.API.Controllers also declares a DTO named CertificateRequest
+                // (OnboardingController), which would otherwise shadow the X509 type in this namespace.
+                var req = new System.Security.Cryptography.X509Certificates.CertificateRequest(subject, clientKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
 
                 // Client-auth certificate: not a CA, digital signature + key encipherment, clientAuth EKU.
                 req.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, false));
