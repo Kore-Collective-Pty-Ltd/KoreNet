@@ -8,7 +8,7 @@ Human operator confirmation was received with the exact phrase:
 CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-DASHBOARD-ARGO-RECOVERY-001
 ```
 
-This session did **not** execute the runbook because the required `runbooks.execute` capability is not available here.
+This session did **not** execute the runbook because the required `runbooks_execute` capability is not available here.
 
 Per KoreNet operating doctrine, no substitute ad hoc state-changing `kubectl` action was used in place of the runbook executor.
 
@@ -79,4 +79,4 @@ If the live change removes an intended env entry or breaks rollout health, resto
 
 ## Session Limitation
 
-This handoff exists because the exact confirmation gate was satisfied, but the required runbook execution tool is unavailable in this session. Execution must occur in an environment that exposes the approved `runbooks.execute` path.
+This handoff exists because the exact confirmation gate was satisfied, but the required runbook execution tool is unavailable in this session. Execution must occur in an environment that exposes the approved `runbooks_execute` path.

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import ssl
 import subprocess
 import urllib.error
 import urllib.request
@@ -148,6 +149,7 @@ def _http_json(
     headers: Optional[Dict[str, str]] = None,
     body: Optional[bytes] = None,
     timeout: float = 30.0,
+    ssl_context: Optional[ssl.SSLContext] = None,
 ) -> Tuple[int, Any, str]:
     req = urllib.request.Request(
         url,
@@ -155,8 +157,11 @@ def _http_json(
         headers=headers or {},
         method=method,
     )
+    open_kwargs: Dict[str, Any] = {"timeout": timeout}
+    if ssl_context is not None and url.lower().startswith("https"):
+        open_kwargs["context"] = ssl_context
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, **open_kwargs) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             try:
                 return resp.status, json.loads(raw) if raw else {}, raw
@@ -170,6 +175,49 @@ def _http_json(
             return exc.code, {}, raw
     except Exception as exc:
         return 0, {}, str(exc)
+
+
+def _build_governance_tls_context(
+    env: Dict[str, str],
+) -> Tuple[Optional[ssl.SSLContext], Dict[str, Any]]:
+    """Build an mTLS client context for the governance dry-run from env-provided
+    cert/key paths (KV-mounted; never hardcoded). Returns (context, metrics).
+
+    Env:
+      LIFE_GOVERNANCE_CLIENT_CERT  client cert PEM path (required to enable mTLS)
+      LIFE_GOVERNANCE_CLIENT_KEY   client key PEM path (omit if cert bundles key)
+      LIFE_GOVERNANCE_CA_BUNDLE    CA bundle for server verification (optional)
+      LIFE_TLS_INSECURE            skip server verification (default false)
+    """
+    meta: Dict[str, Any] = {"mtls_configured": False}
+    cert = (env.get("LIFE_GOVERNANCE_CLIENT_CERT") or "").strip()
+    key = (env.get("LIFE_GOVERNANCE_CLIENT_KEY") or "").strip()
+    ca = (env.get("LIFE_GOVERNANCE_CA_BUNDLE") or "").strip()
+    if not cert:
+        return None, meta
+    if not Path(cert).is_file():
+        meta["mtls_error"] = f"client cert not found: {cert}"
+        return None, meta
+    if key and not Path(key).is_file():
+        meta["mtls_error"] = f"client key not found: {key}"
+        return None, meta
+    try:
+        ctx = ssl.create_default_context()
+        if ca:
+            if not Path(ca).is_file():
+                meta["mtls_error"] = f"CA bundle not found: {ca}"
+                return None, meta
+            ctx.load_verify_locations(cafile=ca)
+        if _env_bool(env, "LIFE_TLS_INSECURE", False):
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            meta["tls_insecure"] = True
+        ctx.load_cert_chain(certfile=cert, keyfile=key or None)
+        meta["mtls_configured"] = True
+        return ctx, meta
+    except (ssl.SSLError, OSError) as exc:
+        meta["mtls_error"] = f"mTLS context setup failed: {exc}"
+        return None, meta
 
 
 def _kubectl_text(args: List[str], env: Dict[str, str]) -> Optional[str]:
@@ -444,6 +492,11 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     if _env_bool(env, "LIFE_USE_IN_CLUSTER_GOVERNANCE", False):
         url = in_cluster
 
+    tls_ctx, tls_meta = _build_governance_tls_context(env)
+    metrics.update(tls_meta)
+    if tls_meta.get("mtls_error"):
+        findings.append(f"Governance mTLS: {tls_meta['mtls_error']}")
+
     code, body, detail = _http_json(
         url,
         method="POST",
@@ -453,6 +506,7 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
             "X-Correlation-Id": corr,
         },
         body=b"{}",
+        ssl_context=tls_ctx,
     )
     metrics["governance_http_code"] = code
     metrics["governance_detail"] = detail[:500] if detail else ""
