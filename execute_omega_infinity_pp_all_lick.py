@@ -30,8 +30,8 @@ PAYMENT = {
 }
 
 # Authentication
-BEARER_TOKEN = "3e6b641e5bfeb5e3383778d3767071a7526c4ef8efba7377af"
-LICK_HMAC_KEY = "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+BEARER_TOKEN = "REDACTED_ROTATED_USE_KEYVAULT"
+LICK_HMAC_KEY = "REDACTED_ROTATED_USE_KEYVAULT"
 
 # API Endpoints (internal cluster)
 KORENET_API_INTERNAL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"

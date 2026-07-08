@@ -1,0 +1,10 @@
+{
+  "screening_engine": "KoreNet-SanctionsScreener",
+  "screened_at": "2026-06-30T07:14:22.066471+00:00",
+  "screened_by": "crm-batch-screening",
+  "total": 252,
+  "by_status": {
+    "CLEAR": 252
+  },
+  "flagged": []
+}

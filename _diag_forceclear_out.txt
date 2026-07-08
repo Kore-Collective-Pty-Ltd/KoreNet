@@ -1,0 +1,23 @@
+==== Does 'korenet-secrets' exist where forceclear references it? ====
+  ns=sentinel       korenet-secrets: EXISTS
+  ns=default        korenet-secrets: EXISTS
+  ns=korenetprod    korenet-secrets: EXISTS
+  ns=korenet        korenet-secrets: EXISTS
+
+==== Keys inside sentinel ns forceclear envFrom secret (NAMES ONLY) ====
+error: error parsing jsonpath {range $k,$v := .data}{$k}{"\n"}{end}, unrecognized character in action: U+002C ','
+
+==== If korenet-secrets exists in sentinel, its keys (NAMES ONLY) ====
+error: error parsing jsonpath {range $k,$v := .data}{$k}{"\n"}{end}, unrecognized character in action: U+002C ','
+
+==== How do HEALTHY sentinel Cosmos consumers wire Cosmos? (default ns) ====
+-- sentinel-ledger-finality --
+envFrom secret=korenet-secrets
+-- sentinel-inbound-worker --
+envFrom secret=korenet-secrets
+envFrom secret=korenet-servicebus-secret
+-- sentinel --
+envFrom secret=korenet-secrets
+
+==== Compare: is forceclear-secrets' Cosmos value the SAME object as the healthy ones? ====
+(We compare which SECRET each path resolves Cosmos from; values never printed.)

@@ -176,21 +176,21 @@ Get-Content infra\mcp-watchdog\logs\runbook-mcp.log -Tail 50 -Wait
 ## MCP Tools Available
 
 ### korenet-mcp (Port 9091)
-- `korenet.getSettlementTotals` — Read settlement totals by window/corridor
-- `korenet.getPendingSettlements` — Read pending settlement queue
-- `korenet.getReconciliationSummary` — Read reconciliation state
-- `korenet.getExceptionSummary` — Read exception queue
-- `korenet.getSlaStatus` — Read SLA compliance metrics
+- `korenet_getSettlementTotals` — Read settlement totals by window/corridor
+- `korenet_getPendingSettlements` — Read pending settlement queue
+- `korenet_getReconciliationSummary` — Read reconciliation state
+- `korenet_getExceptionSummary` — Read exception queue
+- `korenet_getSlaStatus` — Read SLA compliance metrics
 
 ### eventbus-mcp (Port 9092)
-- `eventbus.publish` — Publish structured error events to Azure Service Bus topics
+- `eventbus_publish` — Publish structured error events to Azure Service Bus topics
 
 ### graph-mcp (Port 9093)
-- `msgraph.postTeamsMessage` — Post operational alerts to Teams channels
+- `msgraph_postTeamsMessage` — Post operational alerts to Teams channels
 
 ### runbook-mcp (Port 9094)
-- `runbooks.execute` — Execute approved state-changing runbooks (gated)
-- `runbooks.listRunbooks` — List available runbooks
+- `runbooks_execute` — Execute approved state-changing runbooks (gated)
+- `runbooks_listRegistered` — List available runbooks
 
 ### Additional MCP Servers (stdio)
 - `azure-mcp` — Full Azure control plane (AKS, ACR, Service Bus, Key Vault, etc.)

@@ -38,7 +38,8 @@ namespace KoreNet.API.Controllers
     ///   - FAIL-CLOSED. The incoming token is proven by calling Microsoft Graph
     ///     /me with it (the app requests Graph scopes); a non-2xx Graph response
     ///     rejects the exchange. No credential is minted for an unproven caller.
-    ///   - Tenant allow-list enforced (BROKER_ALLOWED_TENANT_ID, when set).
+    ///   - Tenant allow-list enforced FAIL-CLOSED (BROKER_ALLOWED_TENANT_ID, defaulting to
+    ///     the sovereign KoreNet tenant — never fail-open to any Entra tenant).
     ///   - The fleet JWT is HMAC-signed with the SAME key + issuer + audience +
     ///     kid that Common.Fabric JwtValidationOptions validates with, so the
     ///     minted token is accepted by the fleet. Signing key is resolved from
@@ -124,15 +125,24 @@ namespace KoreNet.API.Controllers
                 return Unauthorized(new { success = false, error = "SOVEREIGN IDENTITY INVALID - token not accepted by Microsoft Graph", correlationId });
             }
 
-            // 3. Enforce tenant allow-list when configured (fail-closed on mismatch).
+            // 3. Enforce the tenant allow-list — FAIL-CLOSED. The allow-list defaults to the
+            //    sovereign KoreNet tenant when BROKER_ALLOWED_TENANT_ID is not configured, so the
+            //    check is ALWAYS active (never fail-open to any Entra tenant). A caller whose
+            //    tenant cannot be resolved from the token, or does not match, is rejected.
+            const string DefaultKoreNetTenant = "c44685be-fd01-4433-a3b6-c46d3e11b82c";
             var allowedTenant = _configuration["BROKER_ALLOWED_TENANT_ID"]
                                 ?? Environment.GetEnvironmentVariable("BROKER_ALLOWED_TENANT_ID");
-            if (!string.IsNullOrWhiteSpace(allowedTenant) &&
+            if (string.IsNullOrWhiteSpace(allowedTenant))
+            {
+                allowedTenant = DefaultKoreNetTenant;
+            }
+
+            if (string.IsNullOrWhiteSpace(me.TenantId) ||
                 !string.Equals(me.TenantId, allowedTenant, StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogWarning(
-                    "identity.session rejected: tenant {Tenant} not allowed correlationId={CorrelationId}",
-                    me.TenantId, correlationId);
+                    "identity.session rejected: tenant {Tenant} not on allow-list (fail-closed) correlationId={CorrelationId}",
+                    string.IsNullOrWhiteSpace(me.TenantId) ? "<unresolved>" : me.TenantId, correlationId);
                 return StatusCode(403, new { success = false, error = "tenant not authorized", correlationId });
             }
 

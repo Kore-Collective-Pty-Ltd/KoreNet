@@ -12,17 +12,20 @@ public class InspectorGadgetController : ControllerBase
     private readonly IInspectorGadgetService _service;
     private readonly ISS7ExploitationService _ss7Service;
     private readonly IOSINTProfilingService _osintService;
+    private readonly ISovereignTierService _sovereignTierService;
     private readonly ILogger<InspectorGadgetController> _logger;
 
     public InspectorGadgetController(
         IInspectorGadgetService service,
         ISS7ExploitationService ss7Service,
         IOSINTProfilingService osintService,
+        ISovereignTierService sovereignTierService,
         ILogger<InspectorGadgetController> logger)
     {
         _service = service;
         _ss7Service = ss7Service;
         _osintService = osintService;
+        _sovereignTierService = sovereignTierService;
         _logger = logger;
     }
 
@@ -37,11 +40,16 @@ public class InspectorGadgetController : ControllerBase
     [HttpGet("health")]
     public IActionResult GetHealth()
     {
+        var tier = _sovereignTierService.GetStatus();
         return Ok(new
         {
             status = "healthy",
             module = "InspectorGadget",
             version = "7.7.7",
+            sovereignTier = tier.TierId,
+            sovereignProfile = tier.Profile,
+            allTiersActive = tier.AllTiersActive,
+            activeTiers = tier.ActiveTiers,
             capabilities = new[]
             {
                 "SS7 Exploitation",
@@ -66,6 +74,17 @@ public class InspectorGadgetController : ControllerBase
                 }
             }
         });
+    }
+
+    /// <summary>
+    /// Get the fully-resolved sovereign-tier profile this deployment is provisioned with.
+    /// </summary>
+    /// <returns>The live sovereign-tier status (canonical profile + active modes).</returns>
+    /// <response code="200">Success</response>
+    [HttpGet("sovereign-tier")]
+    public IActionResult GetSovereignTier()
+    {
+        return Ok(_sovereignTierService.GetStatus());
     }
 
     /// <summary>

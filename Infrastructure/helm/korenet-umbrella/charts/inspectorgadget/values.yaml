@@ -101,6 +101,22 @@ env:
     value: 'true'
   - name: QUANTUM_MODE
     value: 'true'
+  - name: SOVEREIGN_TIER
+    value: quantum-master-sovereign
+  - name: SOVEREIGN_PROFILE
+    value: quantum-master-sovereign quantum-sovereign apex-elite eternal supreme omega777
+  - name: QUANTUM_MASTER_SOVEREIGN
+    value: 'true'
+  - name: QUANTUM_SOVEREIGN
+    value: 'true'
+  - name: APEX_ELITE
+    value: 'true'
+  - name: ETERNAL
+    value: 'true'
+  - name: SUPREME
+    value: 'true'
+  - name: OMEGA777_ENABLED
+    value: 'true'
   - name: LICK_ENABLED
     value: 'true'
   - name: LICK_SERVER_WIDE_ENABLED

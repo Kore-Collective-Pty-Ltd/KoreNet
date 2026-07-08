@@ -10,12 +10,191 @@ Format: DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
 
 import re
 import random
+import secrets
 import logging
 import hashlib
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional, Tuple, List
 from dataclasses import dataclass
 import uuid
+
+
+# ===========================================================================
+# Structured KoreID Display Number encoding
+# (spec: "KoreID Display Number Generation Specification").
+#
+# The display number is NOT random hex: it deterministically encodes the
+# PARENT and CURRENT (child) network/chain, treasury, ID-type, currency and
+# monthly sequences, so the full liquidity lineage is recoverable from the id
+# itself (parent<-child chain linkage).
+#
+#   <S1>/<S2>-<S3>-<S4>-<S5>-<S6>
+#   S1 (8)  = DDMMYY (UTC issue date) + CT (2-hex current ID-type)
+#   S2 (8)  = PT (2-hex parent ID-type) + T (1-hex parent treasury)
+#             + PNNNNN (5-hex parent network/chain)
+#   S3 (4)  = CCC (3-hex ISO-4217 numeric currency) + CK (1-hex XOR checksum)
+#   S4 (4)  = first 4 hex of the current 8-hex network/chain code
+#   S5 (4)  = last  4 hex of the current 8-hex network/chain code
+#   S6 (12) = PPPP (4-hex parent monthly seq) + T (1-hex current treasury)
+#             + CCCC (4-hex current monthly seq) + RRR (3-hex nonce)
+#
+# Fail-closed (NO_SILENT_FAILURES): every helper RAISES on malformed input
+# rather than fabricating a value.
+# ===========================================================================
+
+
+class KoreIdDisplayError(ValueError):
+    """Raised when a display KoreID is malformed or fails checksum/lineage checks."""
+
+
+# <S1>/<S2>-<S3>-<S4>-<S5>-<S6>. CT (last 2 of S1) is HEX, not decimal, so the
+# date prefix is 6 decimal digits followed by a 2-hex id-type token.
+_DISPLAY_STRUCT_RE = re.compile(
+    r"^(?P<date>\d{6})(?P<ct>[0-9a-f]{2})/"
+    r"(?P<s2>[0-9a-f]{8})-(?P<s3>[0-9a-f]{4})-"
+    r"(?P<s4>[0-9a-f]{4})-(?P<s5>[0-9a-f]{4})-(?P<s6>[0-9a-f]{12})$"
+)
+
+
+def _hexn(value: int, width: int, field: str) -> str:
+    """Format a non-negative int as exactly ``width`` lowercase hex digits, or raise."""
+    if not isinstance(value, int) or value < 0 or value >= (1 << (4 * width)):
+        raise KoreIdDisplayError(
+            f"{field}={value!r} does not fit in {width} hex digits"
+        )
+    return format(value, f"0{width}x")
+
+
+def _norm_hex(value: str, width: int, field: str) -> str:
+    """Validate ``value`` is exactly ``width`` hex digits (case-insensitive), lowered."""
+    v = (value or "").strip().lower()
+    if not re.fullmatch(rf"[0-9a-f]{{{width}}}", v):
+        raise KoreIdDisplayError(
+            f"{field} must be exactly {width} hex digits, got {value!r}"
+        )
+    return v
+
+
+def display_xor_checksum(hex_payload: str) -> str:
+    """Single-nibble XOR checksum over every hex nibble of ``hex_payload``.
+
+    Deterministic and independently recomputable, so any tamper of the
+    preceding segments is detected by :func:`verify_display_number`.
+    """
+    acc = 0
+    for ch in hex_payload.lower():
+        acc ^= int(ch, 16)
+    return format(acc & 0xF, "x")
+
+
+def currency_iso_to_hex(iso_numeric: int) -> str:
+    """ISO-4217 numeric currency code -> 3 hex digits (e.g. USD 840 -> ``348``)."""
+    if not isinstance(iso_numeric, int) or not (0 <= iso_numeric <= 0xFFF):
+        raise KoreIdDisplayError(
+            f"currency must be the ISO-4217 numeric code in [0,4095], got {iso_numeric!r}"
+        )
+    return _hexn(iso_numeric, 3, "currency")
+
+
+def build_display_number(
+    *,
+    current_id_type: str,
+    parent_id_type: str,
+    parent_treasury: str,
+    parent_network: str,
+    currency_iso_numeric: int,
+    current_network: str,
+    current_treasury: str,
+    parent_monthly_seq: int,
+    current_monthly_seq: int,
+    when: Optional[datetime] = None,
+    nonce: Optional[str] = None,
+) -> str:
+    """Deterministically assemble a spec-compliant KoreID display number.
+
+    Encodes the parent lineage (S2 + PPPP) and the current/child network,
+    treasury, currency and sequence (S1/S3/S4/S5/S6). ``nonce`` (RRR, 3 hex)
+    defaults to a cryptographically-random value; pass it explicitly for a
+    fully-deterministic id. Raises :class:`KoreIdDisplayError` on any malformed
+    input (fail-closed) rather than fabricating a segment.
+    """
+    ts = (when or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    s1 = ts.strftime("%d%m%y") + _norm_hex(current_id_type, 2, "current_id_type")
+
+    s2 = (
+        _norm_hex(parent_id_type, 2, "parent_id_type")
+        + _norm_hex(parent_treasury, 1, "parent_treasury")
+        + _norm_hex(parent_network, 5, "parent_network")
+    )
+
+    net8 = _norm_hex(current_network, 8, "current_network")
+    s4, s5 = net8[:4], net8[4:]
+
+    rrr = _norm_hex(nonce, 3, "nonce") if nonce else _hexn(secrets.randbits(12), 3, "nonce")
+    s6 = (
+        _hexn(parent_monthly_seq, 4, "parent_monthly_seq")
+        + _norm_hex(current_treasury, 1, "current_treasury")
+        + _hexn(current_monthly_seq, 4, "current_monthly_seq")
+        + rrr
+    )
+
+    ccc = currency_iso_to_hex(currency_iso_numeric)
+    # CK covers every other segment (S1||S2||CCC||S4||S5||S6) so a tamper of
+    # any part of the id is detected by verify_display_number.
+    s3 = ccc + display_xor_checksum(s1 + s2 + ccc + s4 + s5 + s6)
+
+    return f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
+
+
+def parse_display_number(display: str) -> Dict[str, Any]:
+    """Decode a display number into its parent/child lineage components, or raise."""
+    m = _DISPLAY_STRUCT_RE.match((display or "").strip().lower())
+    if not m:
+        raise KoreIdDisplayError(f"malformed KoreID display number: {display!r}")
+    date, ct, s2, s3, s4, s5, s6 = (
+        m.group("date"), m.group("ct"), m.group("s2"),
+        m.group("s3"), m.group("s4"), m.group("s5"), m.group("s6"),
+    )
+    try:
+        datetime.strptime(date, "%d%m%y")
+    except ValueError:
+        raise KoreIdDisplayError(f"invalid DDMMYY date segment: {date!r}")
+    return {
+        "issue_date_ddmmyy": date,
+        "current_id_type": ct,
+        # parent lineage
+        "parent_id_type": s2[0:2],
+        "parent_treasury": s2[2:3],
+        "parent_network": s2[3:8],
+        "parent_monthly_seq": int(s6[0:4], 16),
+        # currency + checksum
+        "currency_hex": s3[0:3],
+        "currency_iso_numeric": int(s3[0:3], 16),
+        "checksum": s3[3:4],
+        # current/child network + treasury + seq
+        "current_network": s4 + s5,
+        "current_treasury": s6[4:5],
+        "current_monthly_seq": int(s6[5:9], 16),
+        "nonce": s6[9:12],
+    }
+
+
+def verify_display_number(display: str) -> bool:
+    """True iff structurally valid AND the S3 XOR checksum recomputes (never raises)."""
+    try:
+        m = _DISPLAY_STRUCT_RE.match((display or "").strip().lower())
+        if not m:
+            return False
+        parse_display_number(display)  # date validity
+        s1 = m.group("date") + m.group("ct")
+        s2 = m.group("s2")
+        ccc = m.group("s3")[0:3]
+        expected_ck = display_xor_checksum(
+            s1 + s2 + ccc + m.group("s4") + m.group("s5") + m.group("s6")
+        )
+        return m.group("s3")[3:4] == expected_ck
+    except KoreIdDisplayError:
+        return False
 
 
 @dataclass(frozen=True)
@@ -51,8 +230,12 @@ class KoreIdDisplayFormatService:
     """
 
     # IMMUTABLE Official KoreID Display Format Pattern: DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
+    # Note: the 4th group (CT / type code) is HEX per the display-number spec
+    # (e.g. the id-type token may be ``a1``), and hex segments are matched
+    # case-insensitively so both structured (lowercase) and legacy (uppercase)
+    # ids validate.
     DISPLAY_REGEX = re.compile(
-        r"^(\d{2})(\d{2})(\d{2})(\d{2})/([0-9A-F]{8})-([0-9A-F]{4})-([0-9A-F]{4})-([0-9A-F]{4})-([0-9A-F]{12})$"
+        r"^(\d{2})(\d{2})(\d{2})([0-9A-Fa-f]{2})/([0-9A-Fa-f]{8})-([0-9A-Fa-f]{4})-([0-9A-Fa-f]{4})-([0-9A-Fa-f]{4})-([0-9A-Fa-f]{12})$"
     )
     ID_REGEX = DISPLAY_REGEX  # Same format for both display and ID
 
@@ -159,40 +342,39 @@ class KoreIdDisplayFormatService:
         SINGLE POINT: Verify KoreID format compliance
         """
         try:
-            result = KoreIdValidationResult(
-                display_format=display_format,
-                id_format=id_format,
-                verified_at=datetime.now(timezone.utc),
-                verified_by=context,
-                is_valid=False,
-                errors=[],
-                component=component,
-            )
+            # Accumulate errors locally; KoreIdValidationResult is a frozen
+            # (immutable) dataclass, so it is constructed exactly once below.
+            errors: List[str] = []
 
             # Validate display format
             if not display_format:
-                result.errors.append("Display format cannot be null or empty")
+                errors.append("Display format cannot be null or empty")
             elif not self.DISPLAY_REGEX.match(display_format):
-                result.errors.append(
+                errors.append(
                     f"Display format '{display_format}' does not match required pattern 'DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX'"
                 )
 
             # Validate ID format
             if not id_format:
-                result.errors.append("ID format cannot be null or empty")
+                errors.append("ID format cannot be null or empty")
             elif not self.ID_REGEX.match(id_format):
-                result.errors.append(
+                errors.append(
                     f"ID format '{id_format}' does not match required pattern 'DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX'"
                 )
 
             # Validate correspondence between display and ID formats
-            if len(result.errors) == 0:
-                if display_format != id_format:
-                    result.errors.append(
-                        "Display format and ID format must be identical"
-                    )
+            if not errors and display_format != id_format:
+                errors.append("Display format and ID format must be identical")
 
-            result.is_valid = len(result.errors) == 0
+            result = KoreIdValidationResult(
+                display_format=display_format,
+                id_format=id_format,
+                verified_at=datetime.now(timezone.utc),
+                verified_by=context,
+                is_valid=not errors,
+                errors=tuple(errors),
+                component=component,
+            )
 
             # Add to immutable validation history (private attribute)
             self._validation_history.append(result)
@@ -242,6 +424,64 @@ class KoreIdDisplayFormatService:
             return None
         except Exception:
             return None
+
+    async def generate_structured_display_id(
+        self,
+        *,
+        current_id_type: str,
+        parent_id_type: str,
+        parent_treasury: str,
+        parent_network: str,
+        currency_iso_numeric: int,
+        current_network: str,
+        current_treasury: str,
+        parent_monthly_seq: int,
+        current_monthly_seq: int,
+        context: str = "system",
+        when: Optional[datetime] = None,
+        nonce: Optional[str] = None,
+    ) -> KoreIdPair:
+        """Generate a spec-compliant, lineage-bearing KoreID display number.
+
+        Unlike :meth:`generate_kore_id_async` (legacy, unstructured random
+        segments), this encodes the PARENT and CURRENT (child) network/chain,
+        treasury, currency and monthly sequences per the KoreID Display Number
+        specification. Fail-closed: raises on any malformed input.
+        """
+        display = build_display_number(
+            current_id_type=current_id_type,
+            parent_id_type=parent_id_type,
+            parent_treasury=parent_treasury,
+            parent_network=parent_network,
+            currency_iso_numeric=currency_iso_numeric,
+            current_network=current_network,
+            current_treasury=current_treasury,
+            parent_monthly_seq=parent_monthly_seq,
+            current_monthly_seq=current_monthly_seq,
+            when=when,
+            nonce=nonce,
+        )
+        pair = KoreIdPair(
+            display_format=display,
+            id_format=display,
+            generated_at=datetime.now(timezone.utc),
+            generated_by=context,
+            is_valid=verify_display_number(display),
+            context="structured",
+        )
+        self._generation_history.append(pair)
+        self.logger.info(
+            f"Generated structured KoreID display number: {display} (Context: {context})"
+        )
+        return pair
+
+    async def parse_structured_display_id(self, display: str) -> Dict[str, Any]:
+        """Decode a display number into parent/child lineage components (raises if malformed)."""
+        return parse_display_number(display)
+
+    async def verify_structured_display_id(self, display: str) -> bool:
+        """Verify structure + XOR checksum of a display number (never raises)."""
+        return verify_display_number(display)
 
     def _generate_hex_segment(self, length: int) -> str:
         """Generate a hexadecimal segment of specified length"""

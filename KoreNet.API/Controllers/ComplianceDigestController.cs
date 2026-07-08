@@ -389,12 +389,8 @@ graph TD";
         /// <response code="500">Internal Server Error</response>
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
-<<<<<<< HEAD
         [HttpPost("payment/cross-integration/status")]
     public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
-=======
-        public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
->>>>>>> origin/main
             => await ProductionEndpointHelper.ResolveAsync(this, "payment/cross-integration/status", null, ct);
         /// <summary>
         /// Lick Authenticate.
@@ -459,12 +455,7 @@ graph TD";
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-<<<<<<< HEAD
-        [HttpPost("gfo/execute")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-=======
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
->>>>>>> origin/main
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
         /// Cross Integration Sync.
@@ -476,12 +467,7 @@ graph TD";
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-<<<<<<< HEAD
-        [HttpPost("cross-integration/sync")]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-=======
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
->>>>>>> origin/main
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
         /// Orchestrator Execute.
@@ -493,12 +479,7 @@ graph TD";
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-<<<<<<< HEAD
-        [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-=======
-        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
->>>>>>> origin/main
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
 

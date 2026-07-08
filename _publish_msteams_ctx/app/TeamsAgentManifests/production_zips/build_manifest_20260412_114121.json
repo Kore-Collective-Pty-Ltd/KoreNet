@@ -1,0 +1,259 @@
+{
+  "build_type": "PRODUCTION_AGENT_MANIFEST_ZIPS",
+  "build_timestamp": "20260412_114121",
+  "ecosystem_version": "7.7.7",
+  "total_agents": 19,
+  "all_eventbus_integrated": true,
+  "all_graph_api_integrated": true,
+  "all_teams_wired": true,
+  "all_production_armed": true,
+  "no_stubs": true,
+  "no_fallbacks": true,
+  "agents": [
+    {
+      "agent": "admiral-togo",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "admiral-togo_production_20260412_114121.zip",
+      "zip_size": 4777,
+      "eventbus_topics": [
+        "settlement-events",
+        "korenet-payment-errors",
+        "broadcast-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "ananzi",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "ananzi_production_20260412_114121.zip",
+      "zip_size": 5410,
+      "eventbus_topics": [
+        "korenet-infrastructure-errors",
+        "security-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "benjii",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "benjii_production_20260412_114121.zip",
+      "zip_size": 6119,
+      "eventbus_topics": [
+        "agent-fleet-events",
+        "broadcast-events",
+        "korenet-payment-errors"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "bob-the-builder",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "bob-the-builder_production_20260412_114121.zip",
+      "zip_size": 4713,
+      "eventbus_topics": [
+        "korenet-infrastructure-errors",
+        "korenet-topology-sync"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "bryan-fury",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "bryan-fury_production_20260412_114121.zip",
+      "zip_size": 4740,
+      "eventbus_topics": [
+        "enforcement-events",
+        "korenet-payment-errors",
+        "security-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "captain-benton",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "captain-benton_production_20260412_114121.zip",
+      "zip_size": 5842,
+      "eventbus_topics": [
+        "security-events",
+        "enforcement-events",
+        "korenet-payment-errors"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "hachiko",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "hachiko_production_20260412_114121.zip",
+      "zip_size": 3367,
+      "eventbus_topics": [
+        "korenet-payment-errors",
+        "settlement-events",
+        "compliance-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "inspector-gadget",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "inspector-gadget_production_20260412_114121.zip",
+      "zip_size": 5004,
+      "eventbus_topics": [
+        "korenet-infrastructure-errors",
+        "security-events",
+        "korenet-payment-errors"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "king-kong",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "king-kong_production_20260412_114121.zip",
+      "zip_size": 4855,
+      "eventbus_topics": [
+        "settlement-events",
+        "korenet-payment-errors",
+        "broadcast-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "koremesh",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "koremesh_production_20260412_114121.zip",
+      "zip_size": 5549,
+      "eventbus_topics": [
+        "korenet-topology-sync",
+        "korenet-nostro-sync",
+        "broadcast-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "lex",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "lex_production_20260412_114121.zip",
+      "zip_size": 4763,
+      "eventbus_topics": [
+        "compliance-events",
+        "korenet-payment-errors",
+        "enforcement-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "lord-vader",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "lord-vader_production_20260412_114121.zip",
+      "zip_size": 9138,
+      "eventbus_topics": [
+        "enforcement-events",
+        "security-events",
+        "korenet-payment-errors"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "mass",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "mass_production_20260412_114121.zip",
+      "zip_size": 5643,
+      "eventbus_topics": [
+        "broadcast-events",
+        "korenet-payment-errors",
+        "settlement-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "sentinel",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "sentinel_production_20260412_114121.zip",
+      "zip_size": 5245,
+      "eventbus_topics": [
+        "security-events",
+        "korenet-payment-errors",
+        "compliance-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "the-dominatrix",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "the-dominatrix_production_20260412_114121.zip",
+      "zip_size": 4676,
+      "eventbus_topics": [
+        "enforcement-events",
+        "korenet-vault-errors",
+        "korenet-payment-errors"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "the-jurist",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "the-jurist_production_20260412_114121.zip",
+      "zip_size": 3783,
+      "eventbus_topics": [
+        "compliance-events",
+        "enforcement-events",
+        "korenet-payment-errors"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "the-oracle",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "the-oracle_production_20260412_114121.zip",
+      "zip_size": 5363,
+      "eventbus_topics": [
+        "korenet-payment-errors",
+        "settlement-events",
+        "broadcast-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "the-scribe",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "the-scribe_production_20260412_114121.zip",
+      "zip_size": 5209,
+      "eventbus_topics": [
+        "broadcast-events",
+        "korenet-registry-events",
+        "korenet-accreditation-events"
+      ],
+      "files_in_zip": 4
+    },
+    {
+      "agent": "the-tart",
+      "manifest_version": "1113.0.0",
+      "declarative_version": "1112.0.0",
+      "zip": "the-tart_production_20260412_114121.zip",
+      "zip_size": 5221,
+      "eventbus_topics": [
+        "broadcast-events",
+        "agent-fleet-events",
+        "korenet-payment-errors"
+      ],
+      "files_in_zip": 4
+    }
+  ]
+}

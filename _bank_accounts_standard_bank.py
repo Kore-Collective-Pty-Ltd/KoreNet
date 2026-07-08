@@ -129,3 +129,22 @@ VAULT_ACCOUNTS = [
         ],
     },
 ]
+
+BENEFICIARY_ACCOUNTS = [
+    {
+        "account_id": "STDBANK-BENEFICIARY-BWMAIDEN-SIG-001",
+        "account_number": "10277185279",
+        "account_holder": "Bryan Wayne Maiden",
+        "account_type": "Signature Account",
+        "category": "BENEFICIARY",
+        "currency": "ZAR",
+        "swift_code": "SBZAZAJJ",
+        "branch_code": "051001",
+        "is_trusted_beneficiary": True,
+        "linked_employee_id": "EMP-001",
+        "linked_contact": "bryan@korenet.cloud",
+        "onboarded_at": "2026-06-30",
+        "status": "ACTIVE",
+        "apo_state": "SPENDABLE",
+    },
+]
