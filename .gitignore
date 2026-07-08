@@ -267,3 +267,8 @@ _deployments_all.json
 _tmp_koreapi_env*.json
 _alldeploys*.json
 _def_deploys*.txt
+_ucc_rs*.json
+_korenet_apply*.json
+_korenet_api_env_patch*.json
+_bitcoin_node_full*.txt
+helm-values-export*.yaml
