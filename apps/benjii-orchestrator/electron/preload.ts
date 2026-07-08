@@ -38,4 +38,36 @@ contextBridge.exposeInMainWorld('benjii', {
   onAgentStep: (cb: (payload: unknown) => void) => ipcRenderer.on('agent:step', (_e, p) => cb(p)),
   onMeshEvent: (cb: (evt: unknown) => void) => ipcRenderer.on('mesh:event', (_e, evt) => cb(evt)),
   onServerEvent: (cb: (evt: unknown) => void) => ipcRenderer.on('mesh:server-event', (_e, evt) => cb(evt)),
+
+  // Signals the main process that the renderer has mounted and attached its IPC
+  // listeners, so it can (re)send the cached boot state without a race.
+  ready: (): void => ipcRenderer.send('renderer:ready'),
+
+  // Microsoft 365 sign-in from the UI.
+  signIn: (): Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }> =>
+    ipcRenderer.invoke('auth:signin'),
+  configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }): Promise<{ configured: boolean; disabled: boolean }> =>
+    ipcRenderer.invoke('auth:configure', cfg),
+  authStatus: (): Promise<{ configured: boolean; disabled: boolean }> => ipcRenderer.invoke('auth:status'),
+
+  // LICK-signed SQGA envelopes for the auth/credential/settings events.
+  getAuthEnvelopes: (): Promise<unknown[]> => ipcRenderer.invoke('auth:envelopes'),
+  verifyEnvelope: (env: unknown): Promise<{ valid: boolean; checks: Record<string, boolean>; reason?: string }> =>
+    ipcRenderer.invoke('auth:verify-envelope', env),
+
+  // Settings window: read status, save config, pull secrets from KoreConfigSA.
+  getSettings: (): Promise<Record<string, unknown>> => ipcRenderer.invoke('settings:get'),
+  saveSettings: (patch: Record<string, unknown>): Promise<Record<string, unknown>> => ipcRenderer.invoke('settings:set', patch),
+  pullKoreConfigSA: (): Promise<{ ok: boolean; pulled: string[]; error?: string; status: Record<string, unknown> }> =>
+    ipcRenderer.invoke('settings:pull-koreconfigsa'),
+
+  // Open the local korenet_root folder in the OS file explorer.
+  openPath: (path: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('shell:open-path', path),
+  // Open an external https link (e.g. the SharePoint docs site) in the browser.
+  openExternal: (url: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('shell:open-external', url),
+  // Sync korenet_root between the local machine, GitHub, and SharePoint (gated).
+  runSync: (
+    target: 'github' | 'sharepoint' | 'both',
+  ): Promise<{ ok: boolean; cancelled?: boolean; results: Array<{ ok: boolean; target: string; log: string[] }> }> =>
+    ipcRenderer.invoke('sync:run', target),
 });
