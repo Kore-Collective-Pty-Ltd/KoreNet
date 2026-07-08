@@ -211,7 +211,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'github.getRepo',
+    'github_getRepo',
     'Fetch metadata for a single repository the GitHub App is installed on. Returns owner, default branch, visibility, archived state, and the latest commit on the default branch.',
     GetRepoInputSchema.shape,
     async (input: z.infer<typeof GetRepoInputSchema>) => {
@@ -248,7 +248,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'github.listPullRequests',
+    'github_listPullRequests',
     'List pull requests on a repository the GitHub App is installed on. Returns minimal PR metadata (number, title, state, head/base, author).',
     ListPullRequestsInputSchema.shape,
     async (input: z.infer<typeof ListPullRequestsInputSchema>) => {
@@ -294,7 +294,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'github.listIssues',
+    'github_listIssues',
     'List issues on a repository the GitHub App is installed on. Pull requests are filtered out (Octokit returns both).',
     ListIssuesInputSchema.shape,
     async (input: z.infer<typeof ListIssuesInputSchema>) => {
@@ -348,7 +348,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'github.listWorkflowRuns',
+    'github_listWorkflowRuns',
     'List recent GitHub Actions workflow runs on a repository. Useful for the operational SITREP agents to correlate CI failures with bus events.',
     ListWorkflowRunsInputSchema.shape,
     async (input: z.infer<typeof ListWorkflowRunsInputSchema>) => {
@@ -398,7 +398,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'github.commentOnIssue',
+    'github_commentOnIssue',
     'Post a comment on an issue or PR (issues and PRs share the same comment endpoint). GATED \u2014 only the scribe / runbook agents should declare this tool; AGENTS.md lists the authorized set.',
     CommentOnIssueInputSchema.shape,
     async (input: z.infer<typeof CommentOnIssueInputSchema>) => {

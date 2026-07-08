@@ -263,43 +263,5 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     }
 
     private static IActivity CreateAdaptiveCard(string title, string body)
-    {
-        var cardContent = new
-        {
-            type = "AdaptiveCard",
-            version = "1.4",
-            body = new object[]
-            {
-                new
-                {
-                    type = "TextBlock",
-                    text = title,
-                    weight = "Bolder",
-                    size = "Large",
-                    color = "Accent"
-                },
-                new
-                {
-                    type = "TextBlock",
-                    text = body,
-                    wrap = true
-                },
-                new
-                {
-                    type = "TextBlock",
-                    text = $"KoreNet v8.0.0 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}",
-                    size = "Small",
-                    isSubtle = true
-                }
-            }
-        };
-
-        var attachment = new Attachment
-        {
-            ContentType = "application/vnd.microsoft.card.adaptive",
-            Content = cardContent
-        };
-
-        return MessageFactory.Attachment(attachment);
-    }
+        => KoreNetMessageFactory.Card(title, body);
 }

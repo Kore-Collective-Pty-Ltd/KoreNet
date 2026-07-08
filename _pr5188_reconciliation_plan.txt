@@ -1,0 +1,71 @@
+PR #5188 RECONCILIATION PLAN  (recovery/api-master-sovereign -> main)
+Generated 2026-07-05  |  READ-ONLY analysis; nothing below has been executed.
+
+STATUS SNAPSHOT
+  base            = 83d1cdc0
+  recovery        = 145 commits ahead / 910 behind main
+  total conflicts = 477   (149 auto-resolvable, 328 need human merge)
+  GitHub          = mergeable=UNKNOWN (recomputing after concurrent pushes)
+  WARNING: PR head is a MOVING TARGET (bcfce158 -> 8e7ec933 -> 402810f5 during
+           analysis). Freeze the branch before reconciling, or the merge will
+           re-conflict continuously.
+
+--------------------------------------------------------------------------
+STEP 0 - FREEZE + COORDINATE  (owner: go-live lead)
+  - Announce a short freeze on recovery/api-master-sovereign so concurrent
+    sessions stop pushing during reconciliation.
+  - Confirm the intended merge DIRECTION: bring main INTO recovery
+    (git checkout recovery && git merge origin/main), since main is 910 ahead
+    and holds the newer controller work.
+
+STEP 1 - AUTO-RESOLVABLE (149 files, low risk)  (owner: any engineer)
+  Teams manifests (79) + .github/agents (34):
+    - These are generator OUTPUT. Do NOT hand-merge.
+    - git checkout --theirs (main) for TeamsAgentManifests/** and .github/agents/**
+      then re-run MSTeamsNotification.Module/Build-AgentManifests.ps1 to
+      regenerate from source, and re-validate.
+  docs/runbooks + *.md (21):
+    - Mostly add/add. Keep-both (concatenate) unless same file edited; then
+      take the superset.
+  packages.lock.json (14):
+    - Do NOT hand-merge. Delete conflicted lock, run `dotnet restore` per
+      module, commit regenerated lock.
+
+STEP 2 - HUMAN MERGE, CONTROLLERS (266 .cs)  (owner: KoreNet.API owner)
+  - This is the PRIMARY effort. main rewrote many controllers over 910 commits.
+  - Per controller, decide: does recovery add NEW endpoints/logic not in main,
+    or is it superseded? Prefer main's version + re-apply only recovery-unique
+    additions.
+  - Build gate: dotnet build KoreNet.API/KoreNet.API.csproj MUST be clean after
+    each batch. Do not proceed with red build.
+  - Governance gate (per repo doctrine): verify NO financial-execution logic is
+    (re)introduced, correlationId + fail-closed paths preserved, EventBus/Teams
+    error routing intact.
+
+STEP 3 - HUMAN MERGE, REMAINING SOURCE (62 files)
+  - 37 .py, 3 .ts, 3 .ps1, 3 .yaml, 2 .json, 2 .sh, misc.
+  - .py: run `python -m pytest` on touched modules; black + isort --profile black.
+  - .ts (Tools/runbook-executor, mcp-settlement-server): `tsc` clean; preserve
+    the confirmation-phrase + PNR preflight gates - do NOT weaken them.
+
+STEP 4 - VALIDATE BEFORE PUSH
+  - Full build: dotnet build KoreNet.Solution.sln  (needs .NET SDK 10.0.100).
+  - Python: pytest on changed areas.
+  - Confirm `git diff --check` (no leftover conflict markers).
+  - Re-scan for secrets before commit (NEVER commit secrets; NEVER git add -A).
+
+STEP 5 - PUSH + CI
+  - Push the reconciled recovery branch.
+  - The 4 Azure Pipelines deploy checks are ACTION_REQUIRED = they need MANUAL
+    APPROVAL to run (production go-live deploy gate) - a human with Azure DevOps
+    perms must approve. They are NOT code failures.
+  - Merge to main ONLY when: conflict-free + build green + pipelines approved-green
+    + explicit human go-ahead.
+
+NOTES / GUARDRAILS
+  - Do NOT auto-arm PNR. Go-live arming needs the confirmation phrase + sovereign
+    signature from a human.
+  - Reconciliation collides with active concurrent sessions; Step 0 freeze is
+    mandatory or the effort will thrash.
+  - Effort concentration: ~56% of conflicts (266/477) are in KoreNet.API/Controllers.
+    Staffing the API owner on that alone unblocks the majority.

@@ -1,0 +1,7 @@
+RUN ID    TASK    PLATFORM    STATUS     TRIGGER    STARTED               DURATION
+--------  ------  ----------  ---------  ---------  --------------------  ----------
+df3d1             linux       Succeeded  Manual     2026-07-03T04:18:20Z  00:08:13
+df3d0             linux       Failed     Manual     2026-07-03T03:42:57Z  00:05:23
+df3cy             linux       Succeeded  Manual     2026-07-03T03:19:29Z  00:00:55
+df3cx             linux       Succeeded  Manual     2026-07-03T03:13:59Z  00:01:11
+df3cw             linux       Succeeded  Manual     2026-07-03T02:24:31Z  00:06:07

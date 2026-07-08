@@ -6,7 +6,8 @@
 **/obj
 bank_docs_output
 bank_packs_v777
-artifacts
+artifacts/**
+!artifacts/isin_registration_proof_20260424T121636Z.json
 _publish
 global_sovereign_binder_output
 whitepapers
@@ -34,6 +35,7 @@ agent-transcripts
 *.py
 !korenet_infrastructure/
 !korenet_infrastructure/**
+!korenet_infrastructure/**/*.py
 !korenet_mtls_config.py
 !scripts/pay_pack_v7_7_7_locked_template.py
 !Scripts/

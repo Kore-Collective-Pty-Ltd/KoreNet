@@ -52,7 +52,7 @@ KoreSafe (KoreChain KUSD)
 
 ## Execution (approved executor only)
 
-Do **not** run ad-hoc scripts against production. Use `runbooks.execute`:
+Do **not** run ad-hoc scripts against production. Use `runbooks_execute`:
 
 ```json
 {

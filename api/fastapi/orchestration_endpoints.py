@@ -27,7 +27,9 @@ class OrchestrationInitiateRequest(BaseModel):
     amount: float = Field(..., description="Payment amount")
     currency: str = Field(..., description="Currency code")
     workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
-    auto_approval: bool = Field(True, description="Auto approval for internal operations")
+    auto_approval: bool = Field(
+        True, description="Auto approval for internal operations"
+    )
     timestamp: str = Field(..., description="Request timestamp")
 
 
@@ -40,16 +42,14 @@ class OrchestrationResponse(BaseModel):
     message: str
 
 
-def verify_lick_signature(
-    body: str,
-    timestamp: str,
-    signature: str
-) -> bool:
+def verify_lick_signature(body: str, timestamp: str, signature: str) -> bool:
     """Verify LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
-        logger.warning("LICK_HMAC_KEY not configured, skipping signature verification")
-        return True
-    
+        logger.error(
+            "LICK_HMAC_KEY not configured - failing signature verification closed"
+        )
+        return False
+
     try:
         canonical = f"{body}{timestamp}"
         expected_signature = hmac.new(
@@ -57,7 +57,7 @@ def verify_lick_signature(
             canonical.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
-        
+
         return hmac.compare_digest(signature, expected_signature)
     except Exception as e:
         logger.error(f"Signature verification failed: {e}")
@@ -73,41 +73,41 @@ async def initiate_orchestration(
 ):
     """
     Initiate payment orchestration with KoreRouter and KoreOrchestrator
-    
+
     This endpoint:
     1. Routes the payment through KoreRouter to determine optimal payment rails
     2. Initiates KoreOrchestrator workflow for payment execution
     3. Sets up monitoring and tracking for the payment
     4. Returns orchestration status and workflow stage
     """
-    
+
     if x_lick_ts and x_lick_sig:
         body = request.json()
         if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
             raise HTTPException(status_code=401, detail="Invalid LICK signature")
-    
+
     orchestration_id = f"ORCH-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
+
     kore_router_status = "ROUTED"
     payment_rail = "SWIFT"  # Could be SWIFT, SEPA, FEDWIRE, etc.
-    
+
     if request.currency == "EUR":
         payment_rail = "SEPA"
     elif request.currency == "GBP":
         payment_rail = "FASTER_PAYMENTS"
     elif request.currency == "ZAR":
         payment_rail = "SASWITCH"
-    
+
     kore_orchestrator_status = "INITIATED"
     workflow_stage = "ROUTING_COMPLETE"
-    
+
     logger.info(
         f"Orchestration initiated: {orchestration_id} | "
         f"KoreID: {kore_id} | "
         f"Amount: {request.amount} {request.currency} | "
         f"Rail: {payment_rail}"
     )
-    
+
     return OrchestrationResponse(
         status="success",
         orchestration_id=orchestration_id,
@@ -123,8 +123,7 @@ async def get_orchestration_status(kore_id: str):
     """
     Get current orchestration status for a payment
     """
-    
-    
+
     return {
         "kore_id": kore_id,
         "orchestration_status": "IN_PROGRESS",
@@ -141,8 +140,7 @@ async def get_orchestration_events(kore_id: str):
     """
     Get orchestration events for a payment
     """
-    
-    
+
     return {
         "kore_id": kore_id,
         "events": [

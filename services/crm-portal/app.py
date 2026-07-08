@@ -193,6 +193,21 @@ def _parse_pg_connect_kwargs(
     return params
 
 
+def _kore_repo_root() -> Path:
+    """Return a directory from which ``korenet_infrastructure`` is importable.
+
+    The source tree nests this module 3 levels below the repo root, but the
+    container image flattens it to /app, so a fixed ``parents[2]`` index raises
+    IndexError. Walk the ancestry instead and fall back safely.
+    """
+    here = Path(__file__).resolve()
+    for base in here.parents:
+        if (base / "korenet_infrastructure").is_dir():
+            return base
+    parents = here.parents
+    return parents[2] if len(parents) > 2 else parents[-1]
+
+
 def _normalize_pg_dsn(raw: str, *, database: str | None = None) -> str:
     """Convert ADO-style connection strings to asyncpg/libpq URIs."""
     from urllib.parse import quote_plus
@@ -8825,9 +8840,8 @@ def _build_welcome_email_html(profile: dict) -> str:
     payroll_ccy = str(emp.get("currency") or "USD").upper()
 
     import sys
-    from pathlib import Path as _Path
 
-    _repo = _Path(__file__).resolve().parents[2]
+    _repo = _kore_repo_root()
     if str(_repo) not in sys.path:
         sys.path.insert(0, str(_repo))
     from korenet_infrastructure.sovereign.payroll_letter_fx import (
@@ -9236,9 +9250,8 @@ def _build_payslip_html(
     payroll_ccy = str(ccy).upper()
 
     import sys
-    from pathlib import Path as _Path
 
-    _repo = _Path(__file__).resolve().parents[2]
+    _repo = _kore_repo_root()
     if str(_repo) not in sys.path:
         sys.path.insert(0, str(_repo))
     from korenet_infrastructure.sovereign.payroll_letter_fx import (
@@ -9598,7 +9611,7 @@ def generate_all_payslips():
         for f in (body.get("formats") or ["html", "docx", "pdf"])
         if str(f).lower() in {"html", "docx", "pdf"}
     ) or ("html", "docx", "pdf")
-    repo = Path(__file__).resolve().parents[2]
+    repo = _kore_repo_root()
     out_rel = body.get("output_dir") or f"artifacts/payroll_payslips/{period_label}"
     output_dir = Path(out_rel)
     if not output_dir.is_absolute():

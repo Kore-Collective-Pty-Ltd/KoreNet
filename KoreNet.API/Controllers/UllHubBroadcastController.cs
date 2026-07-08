@@ -201,20 +201,12 @@ public class UllBroadcastController : ControllerBase
     /// GFO Execute — broadcast forced override operation across ULL network.
     /// </summary>
     [HttpPost("gfo/execute")]
-<<<<<<< HEAD
-    [HttpPost("gfo/execute")]
-=======
->>>>>>> origin/main
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
     /// <summary>
     /// Cross-Integration Sync — synchronise ULL broadcast state across all connected modules.
     /// </summary>
     [HttpPost("cross-integration/sync")]
-<<<<<<< HEAD
-    [HttpPost("cross-integration/sync")]
-=======
->>>>>>> origin/main
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
     /// <summary>
@@ -236,35 +228,31 @@ public class UllBroadcastController : ControllerBase
     /// Orchestrator Execute — route orchestration command through LICK-signed ULL channel.
     /// </summary>
     [HttpPost("orchestrator/execute")]
-<<<<<<< HEAD
-    [HttpPost("orchestrator/execute")]
-=======
->>>>>>> origin/main
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
-    // ── Private helper ────────────────────────────────────────────────────────
-
-    private async Task<IActionResult> BroadcastToHubAsync(string hub, object request, CancellationToken ct)
-    {
-        _logger.LogInformation("[ULL] Broadcast to hub {Hub}", hub);
-        var payload = JsonSerializer.Serialize(request ?? new { });
-        var lickResult = await _lickService.GenerateLickSignatureAsync($"{hub}:{payload}", $"ull-hub-{hub}", ct);
-        await _visibilityService.BroadcastOperationAsync($"ull-broadcast-{hub}", new Dictionary<string, object>
-        {
-            ["hub"] = hub,
-            ["lickSignature"] = lickResult.Signature,
-            ["timestamp"] = DateTime.UtcNow
-        });
-        return Ok(new
-        {
-            hub,
-            status = "ACK_POSITIVE",
-            uetr_alive = true,
-            common_ledger_commit = true,
-            vault_release_ack = true,
-            lick_signature = lickResult.Signature,
-            timestamp = DateTime.UtcNow
-        });
-    }
-}
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+
+    // ── Private helper ────────────────────────────────────────────────────────
+
+    private async Task<IActionResult> BroadcastToHubAsync(string hub, object request, CancellationToken ct)
+    {
+        _logger.LogInformation("[ULL] Broadcast to hub {Hub}", hub);
+        var payload = JsonSerializer.Serialize(request ?? new { });
+        var lickResult = await _lickService.GenerateLickSignatureAsync($"{hub}:{payload}", $"ull-hub-{hub}", ct);
+        await _visibilityService.BroadcastOperationAsync($"ull-broadcast-{hub}", new Dictionary<string, object>
+        {
+            ["hub"] = hub,
+            ["lickSignature"] = lickResult.Signature,
+            ["timestamp"] = DateTime.UtcNow
+        });
+        return Ok(new
+        {
+            hub,
+            status = "ACK_POSITIVE",
+            uetr_alive = true,
+            common_ledger_commit = true,
+            vault_release_ack = true,
+            lick_signature = lickResult.Signature,
+            timestamp = DateTime.UtcNow
+        });
+    }
+}
