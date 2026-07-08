@@ -68,6 +68,37 @@ identity, not into this document.**
 
 ---
 
+### 3.5 mTLS client-certificate trust -- the G2 CA (api.korenet.cloud handshake)
+
+If VZ's client sees a TLS handshake failure / HTTP 400 against `api.korenet.cloud`, the cause
+is a **CA trust mismatch on the KoreNet edge**, not a defect in VZ's client. Diagnosis
+(2026-07-08):
+
+- The `api.korenet.cloud` ingress trusts exactly one **KoreNet mTLS CA G2** -- Subject Key
+  Identifier **`B9:91:59:F7:4C:8D:57:C4:E9:EB:E2:92:4A:AC:00:22:91:C8:07:FE`**. This CA is
+  present consistently in both ingress trust stores; it is the CA already delivered in VZ's
+  onboarding bundle, and it is the correct one to pin.
+- A VZ client certificate was mis-issued from a **second, non-deployed** CA that shares the
+  same subject `CN=KoreNet mTLS CA G2` but a **different key** -- SKI
+  `37:19:FB:E4:5F:5D:33:9C:A0:B4:63:17:19:DD:7D:E4:EF:D4:F7:B1`. The edge does **not** trust
+  this CA, so the client-cert verification (and therefore the handshake) is rejected.
+
+**Why sending the `37:19...` CA cert does not fix it:** the mismatch is on the **server trust**
+side. The edge's client-CA bundle contains only the `B9:91:59:F7` G2 CA; a client cert chaining
+to `37:19:FB:E4` fails verification regardless of which CA file VZ holds locally.
+
+**Resolution (KoreNet-side action):** VZ is **re-issued a client certificate off the deployed
+`B9:91:59:F7` G2 CA** through the secure provisioning flow (see 3.1). The re-issue uses the CA
+private key held in Key Vault and is performed by the KoreNet operator; the new cert is
+delivered to VZ's own identity -- never pasted into this document. Once re-issued, VZ's cert
+chain roots to `B9:91:59:F7` and the `api.korenet.cloud` mTLS handshake succeeds. (KoreNet is
+separately consolidating the duplicate `CN=KoreNet mTLS CA G2` CAs so a client cert can never
+again be minted off the non-deployed key.)
+
+> The Subject Key Identifiers above are public certificate fingerprints (safe to quote). No
+> private key and no certificate bundle is included here -- see 9.
+
+---
 ## 4. EventBus contract (structure only)
 
 VZ emits an event envelope on every action (per runbook). Envelope fields VZ must populate:
