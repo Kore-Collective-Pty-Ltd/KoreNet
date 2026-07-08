@@ -1,9 +1,9 @@
 ﻿# Bryan Fury  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.5
-**Bot ID / App ID**: `4d21fe5a-6067-4915-b4f3-e51970bb85a5`
+**Version**: 90.0.0
+**Bot ID / App ID**: `1d26a4c3-f0c1-4a3e-bfd1-9b965aaa9836`
 **Folder**: `bryan-fury`
-**Generated**: 20260628_220611
+**Generated**: 20260704_174629
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-BRYAN-FURY-20260616-0F369BFF` (catalog-published package attestation)
+
 
 ## EventBus Topics
 

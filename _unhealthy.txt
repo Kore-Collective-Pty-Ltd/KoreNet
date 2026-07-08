@@ -1,0 +1,16 @@
+default  settlement-module-settlement  ready=0/1
+korenet-copilot  mcp-fabric-proxy  ready=0/2
+korenet-copilot  mcp-foundry-toolkit  ready=0/2
+korenet-copilot  mcp-postgres  ready=0/2
+korenet-umbrella  korenet-akskoreneet-aegis  ready=0/1
+korenet-umbrella  korenet-akskoreneet-diplomat  ready=0/1
+korenet-umbrella  korenet-akskoreneet-praetor  ready=0/1
+korenet-umbrella  korenet-akskoreneet-veritas  ready=0/1
+korenet  customer-portal  ready=0/2
+korenet  korechain-api  ready=0/1
+korenet  korenet-akskoreneet-korechain-blockscout-backend  ready=0/1
+korenet  liquiditycard  ready=3/10
+korenet  reconciliation-cron  ready=0/1
+korenet  treasury-dashboard-build  ready=0/1
+sentinel  sentinel-forceclear-engine  ready=0/1
+sentinel  sentinel-forceclear-service  ready=0/1

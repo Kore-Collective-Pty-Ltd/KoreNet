@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
@@ -50,11 +50,11 @@ namespace Fabric.Data.Services
                 // Step 1: Get Bearer token and LICK HMAC key from configuration/environment
                 var bearerToken = _configuration["KoreNet:ProdToken"] 
                     ?? Environment.GetEnvironmentVariable("KORENET_PROD_TOKEN")
-                    ?? "3e6b641e5bfeb5e3383778d3767071a7526c4ef8efba7377af";
+                    ?? "REDACTED_ROTATED_USE_KEYVAULT";
                 
                 var lickHmacKey = _configuration["KoreNet:LickHmacKey"]
                     ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
-                    ?? "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=";
+                    ?? "REDACTED_ROTATED_USE_KEYVAULT";
                 
                 _logger.LogInformation("UNIVERSAL SETTLEMENT API: Using Bearer token (length: {BearerLen}) and LICK key (length: {LickLen})", 
                     bearerToken.Length, lickHmacKey.Length);

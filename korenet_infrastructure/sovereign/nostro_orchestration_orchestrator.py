@@ -21,9 +21,14 @@ from korenet_infrastructure.sovereign._evidence import (
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import publish_nostro
 except ImportError:
-
+    # event_bus_singleton unavailable (optional dependency). Surface a warning
+    # rather than silently dropping the event (NO_SILENT_FAILURES).
     def publish_nostro(event_type: str, details: dict, severity: str = "INFO") -> None:
-        pass
+        logging.getLogger("korenet.nostro_orchestration").warning(
+            "event_bus_singleton unavailable - nostro event '%s' not published (severity=%s)",
+            event_type,
+            severity,
+        )
 
 
 logger = logging.getLogger("korenet.nostro_orchestration")

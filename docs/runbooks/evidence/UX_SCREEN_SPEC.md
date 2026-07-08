@@ -1,22 +1,19 @@
-# UX SCREEN SPEC
+# UX Screen Spec — RB-MASTER-SOVEREIGN-FULL-STACK-V1
 
-Runbook: RB-MASTER-SOVEREIGN-FULL-STACK-V1
-
-Mode: SHADOW_ONLY
+> All screens show `correlationId` and real-time state. Shadow mode: toggles are display/read-only; no live-fire enablement.
 
 ## Screens
+| Screen | Purpose | Key widgets | Data source |
+|---|---|---|---|
+| Master Control Plane Dashboard | overall posture of 27 planes | health grid, posture badge, armed=false banner | control-plane health probe |
+| Settlement Dashboard | pending/settled/exceptions | totals, aging buckets, UETR search | settlement MCP |
+| Trading Dashboard | order/liquidity/execution (forward design) | order book, routing, fills | trading services (SOURCE_GAP) |
+| Card Management Portal | issuing + auth (shadow) | card list, auth simulator, fraud score | cardportal |
+| Compliance Console | screening + anomalies | sanctions hits, anomaly feed, SAR drafts | compliance |
+| Mesh Status Panel | topology + liveness + MTLS | peer graph, liveness matrix, MTLS attest | mesh telemetry |
 
-1. Master Sovereign Dashboard
-2. Control Plane Health Matrix
-3. Mesh Topology and MTLS Attestation
-4. Adapter Status Board
-5. Crypto and Token Reconciliation
-6. Cards and Issuing Operations
-7. Source Gap Tracker
-
-## Screen Rules
-
-- All screens display correlationId.
-- No action button may trigger irreversible operations.
-- Any action with mutation semantics must be disabled.
-- Phase 23 controls are hidden and non-actionable.
+## Cross-cutting requirements
+- `correlationId` visible on every screen and every card.
+- `armed=false` / `shadowMode` banner persistent.
+- Real-time via SignalR `/chatHub`.
+- Toggles render current state but are **locked** in shadow mode (see `SYSTEM_TOGGLES_MATRIX.md`).

@@ -1,4 +1,5 @@
 """Searchable identifier persistence (UETR UUIDv4, ISIN, CUSIP, CINS) in korenet_persistence."""
+
 from __future__ import annotations
 
 import os
@@ -107,12 +108,16 @@ def _isin_luhn_valid(isin: str) -> bool:
     total = 0
     for i, d in enumerate(reversed(digits)):
         n = int(d)
-        if i % 2 == 0:
+        if i % 2 == 1:  # double every second digit from right, NOT the check digit
             n *= 2
             if n > 9:
                 n -= 9
         total += n
-    return (10 - (total % 10)) % 10 == int(isin_clean[11])
+    # `digits` is the FULL 12-char ISIN expanded (check digit included), so a
+    # valid ISIN's Luhn sum is congruent to 0 mod 10 (ISO 6166). Do NOT re-derive
+    # the check digit here — that conflates validation with computation and
+    # wrongly rejects valid ISINs (e.g. US0378331005).
+    return total % 10 == 0
 
 
 def isin_validation_error(isin: str) -> str | None:
