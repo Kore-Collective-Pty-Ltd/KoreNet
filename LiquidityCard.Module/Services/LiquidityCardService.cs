@@ -8,6 +8,8 @@ using Microsoft.Extensions.Logging;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+
+// Disambiguate KoreIdType (also defined in Fabric.Data.Data.Models) to the IKoreIdService enum.
 using KoreIdType = Common.Fabric.Services.KoreIdType;
 
 namespace LiquidityCard.Module.Services;
@@ -260,8 +262,16 @@ public class LiquidityCardService : ILiquidityCardService
         _logger.LogInformation("PRODUCTION: Getting linked pool for card {CardId}", cardId);
         var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE");
         if (pairing == null) return new PoolInfo("NONE", "No Linked Pool", "ZAR", 0, 0, 0m, "INACTIVE");
-        await _auditTrail.LogAsync("PoolInfoQuery", new { cardId, poolId = pairing.VaultId });
-        return new PoolInfo(pairing.VaultId ?? "POOL-DEFAULT", "KoreLiquidity Pool", "ZAR", 100000000, 50000000, 5.5m, "ACTIVE");
+        var vaultId = pairing.VaultId ?? string.Empty;
+        var vault = await _dbContext.Vaults.FirstOrDefaultAsync(v => v.Id == vaultId);
+        var vaultBalance = await _dbContext.VaultBalances.FirstOrDefaultAsync(b => b.VaultId == vaultId);
+        var poolCurrency = vault?.Currency ?? vaultBalance?.Currency ?? "ZAR";
+        var totalLiquidity = vaultBalance != null ? vaultBalance.AvailableBalance + vaultBalance.ReservedBalance : (decimal)(vault?.Balance ?? 0);
+        var availableLiquidity = vaultBalance?.AvailableBalance ?? (decimal)(vault?.Balance ?? 0);
+        var poolName = string.IsNullOrEmpty(vault?.VaultName) ? "KoreLiquidity Pool" : vault!.VaultName;
+        var poolStatus = vault == null ? "UNKNOWN" : (vault.IsLocked ? "LOCKED" : "ACTIVE");
+        await _auditTrail.LogAsync("PoolInfoQuery", new { cardId, poolId = vaultId });
+        return new PoolInfo(string.IsNullOrEmpty(vaultId) ? "POOL-DEFAULT" : vaultId, poolName, poolCurrency, totalLiquidity, availableLiquidity, 0m, poolStatus);
     }
 
     public Task<IEnumerable<AvailablePool>> GetAvailablePoolsAsync(string currency)
@@ -425,16 +435,25 @@ public class LiquidityCardService : ILiquidityCardService
         
         var virtualResponse = await response.Content.ReadFromJsonAsync<VirtualCardApiResponse>();
         var virtualCardNumber = virtualResponse?.VirtualCardNumber ?? throw new InvalidOperationException("Card issuer API did not return virtual card number"); // Production: operation guard
+        var virtualCardCvv = virtualResponse.Cvv ?? throw new InvalidOperationException("Card issuer API did not return virtual card CVV"); // Production: operation guard
+        var virtualCardExpiry = virtualResponse.ExpiryDate ?? throw new InvalidOperationException("Card issuer API did not return virtual card expiry"); // Production: operation guard
         
         await _auditTrail.LogAsync("VirtualCardCreated", new { virtualCardId, parentCardId = cardId, purpose = request.Purpose });
         
-        return new VirtualCardResult(true, virtualCardId, virtualCardNumber, null, null, null);
+        return new VirtualCardResult(true, virtualCardId, virtualCardNumber, virtualCardCvv, virtualCardExpiry, null);
     }
     
     private class VirtualCardApiResponse
     {
         public string VirtualCardNumber { get; set; } = string.Empty;
         public string VirtualCardId { get; set; } = string.Empty;
+        public string? Cvv { get; set; }
+        public string? ExpiryDate { get; set; }
+        public string? Purpose { get; set; }
+        public decimal? SpendingLimit { get; set; }
+        public string? Status { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public DateTime? ExpiresAt { get; set; }
         public bool Success { get; set; }
     }
     public async Task<VirtualCardInfo> GetVirtualCardAsync(string virtualCardId)
@@ -445,7 +464,7 @@ public class LiquidityCardService : ILiquidityCardService
         response.EnsureSuccessStatusCode();
         var cardData = await response.Content.ReadFromJsonAsync<VirtualCardApiResponse>();
         var lastFour = cardData?.VirtualCardNumber is { Length: >= 4 } cn ? cn[^4..] : "****";
-        return new VirtualCardInfo(virtualCardId, cardData?.VirtualCardId ?? "", $"****-****-****-{lastFour}", "GENERAL", null, "ACTIVE", DateTime.UtcNow, DateTime.UtcNow.AddYears(2));
+        return new VirtualCardInfo(virtualCardId, cardData?.VirtualCardId ?? "", $"****-****-****-{lastFour}", cardData?.Purpose ?? "GENERAL", cardData?.SpendingLimit, cardData?.Status ?? "ACTIVE", cardData?.CreatedAt ?? DateTime.UtcNow, cardData?.ExpiresAt ?? DateTime.UtcNow.AddYears(2));
     }
     public async Task<bool> DeleteVirtualCardAsync(string virtualCardId)
     {

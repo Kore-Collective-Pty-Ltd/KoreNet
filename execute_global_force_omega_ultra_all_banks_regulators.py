@@ -32,7 +32,7 @@ import requests
 
 # Configuration
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+    "KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT"
 )
 
 # Environment defaults for production

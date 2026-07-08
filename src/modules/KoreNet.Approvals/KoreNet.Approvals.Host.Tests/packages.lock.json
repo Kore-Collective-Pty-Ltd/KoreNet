@@ -80,6 +80,18 @@
           "System.Reflection.TypeExtensions": "4.7.0"
         }
       },
+      "Azure.Messaging.EventHubs.Processor": {
+        "type": "Transitive",
+        "resolved": "5.11.5",
+        "contentHash": "c0ROPOBgzQ8PLvhG9YNBaq+zMMXRWCLr1C/oPgJqxQMsGxHRfuxvYWNvxTVYe96caiBaGkDDLAUb3wsIWJaw2w==",
+        "dependencies": {
+          "Azure.Messaging.EventHubs": "5.11.5",
+          "Azure.Storage.Blobs": "12.21.1",
+          "Microsoft.Azure.Amqp": "2.6.7",
+          "Microsoft.Bcl.AsyncInterfaces": "6.0.0",
+          "System.Reflection.TypeExtensions": "4.7.0"
+        }
+      },
       "Azure.Messaging.ServiceBus": {
         "type": "Transitive",
         "resolved": "7.18.2",
@@ -106,6 +118,23 @@
         "contentHash": "tmcIgo+de2K5+PTBRNlnFLQFbmSoyuT9RpDr5MwKS6mIfNxLPQpARkRAP91r3tmeiJ9j/UCO0F+hTlk1Bk7HNQ==",
         "dependencies": {
           "Azure.Core": "1.46.2"
+        }
+      },
+      "Azure.Storage.Blobs": {
+        "type": "Transitive",
+        "resolved": "12.22.2",
+        "contentHash": "/BK63qx31dhXjnqOXB90DP8mJM+pHbti45+v/D3SiEgP2A+ekvJlGWGLVGQznriT5UAOerM+3vAAEJNKolVSIQ==",
+        "dependencies": {
+          "Azure.Storage.Common": "12.21.1"
+        }
+      },
+      "Azure.Storage.Common": {
+        "type": "Transitive",
+        "resolved": "12.21.1",
+        "contentHash": "NgDJw/upcro33AgGf91sPIG+BU2pFTgGDBzWEp8HctGwzmbjG80eYTl4CJMIwgxVOQWnEXnQZXLY7w3k+BQ9ig==",
+        "dependencies": {
+          "Azure.Core": "1.44.1",
+          "System.IO.Hashing": "6.0.0"
         }
       },
       "FluentValidation": {
@@ -844,6 +873,11 @@
           "Microsoft.IdentityModel.Tokens": "8.19.1"
         }
       },
+      "System.IO.Hashing": {
+        "type": "Transitive",
+        "resolved": "6.0.0",
+        "contentHash": "Rfm2jYCaUeGysFEZjDe7j1R4x6Z6BzumS/vUT5a1AA/AWJuGX71PoGB0RmpyX3VmrGqVnAwtfMn39OHR8Y/5+g=="
+      },
       "System.Memory.Data": {
         "type": "Transitive",
         "resolved": "6.0.1",
@@ -977,9 +1011,13 @@
       "korenet.approvals.host": {
         "type": "Project",
         "dependencies": {
+          "Azure.Messaging.EventHubs.Processor": "[5.11.5, )",
+          "Azure.Messaging.ServiceBus": "[7.18.2, )",
+          "Azure.Storage.Blobs": "[12.22.2, )",
           "Common.Fabric": "[1.0.0, )",
           "KoreNet.Approvals.Application": "[7.7.7, )",
           "KoreNet.Approvals.Infrastructure": "[7.7.7, )",
+          "KoreNet.Common.Eventing": "[1.0.0, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
@@ -1005,6 +1043,12 @@
           "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
+        }
+      },
+      "KoreNet.Common.Eventing": {
+        "type": "Project",
+        "dependencies": {
+          "Azure.Messaging.ServiceBus": "[7.18.2, )"
         }
       },
       "korenet.persistence.postgres": {

@@ -1,9 +1,9 @@
 ﻿# The Jurist  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.5
+**Version**: 90.0.0
 **Bot ID / App ID**: `9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8`
 **Folder**: `the-jurist`
-**Generated**: 20260628_220611
+**Generated**: 20260704_174629
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-THE-JURIST-20260616-E4D92B2B` (catalog-published package attestation)
+
 
 ## EventBus Topics
 

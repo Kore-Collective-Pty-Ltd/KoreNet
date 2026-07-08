@@ -5,7 +5,7 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/component: bus-provisioner
-    korenet.io/tier: omega-ultra-sovereign
+    korenet.cloud/tier: omega-ultra-sovereign
     version: "7.7.7"
 spec:
   ttlSecondsAfterFinished: 7200
@@ -70,7 +70,7 @@ spec:
               "korenet-lick-events": ["control-plane","mcp-korenet","lick-consumer","audit-consumer"],
               "korenet-gbcc-events": ["control-plane","mcp-koreoracle","mcp-korenet","gbcc-consumer","mcp-graph-gbcc","ops-integration"],
               "korenet-kors-events": ["control-plane","mcp-korenet","kors-consumer","compliance-consumer"],
-              "korenet-teams-events": ["control-plane","mcp-graph-outbound","mcp-eventbus","teams-dispatcher"],
+              "korenet-teams-events": ["control-plane","mcp-graph-outbound","mcp-eventbus","teams-dispatcher","teams-integration"],
               "quest-campaign-events": ["control-plane","mcp-korenet","quest-consumer","ops-integration"],
               "quest-decision-log": ["control-plane","mcp-korenet","quest-archiver"],
               "korenet-payment-errors": ["ops-integration","control-plane","mcp-korenet","error-archiver","alert-dispatcher"],
@@ -94,8 +94,8 @@ spec:
             }
 
             from azure.servicebus.management import ServiceBusAdministrationClient
-            sb_conn = os.environ.get("SERVICE_BUS_CONNECTION_STRING") or os.environ.get("BOND_SERVICEBUS_CONNECTION_STRING")
-            sb = ServiceBusAdministrationClient.from_connection_string(sb_conn)
+            bond_conn = os.environ["BOND_SERVICEBUS_CONNECTION_STRING"]
+            sb = ServiceBusAdministrationClient.from_connection_string(bond_conn)
 
             t_created=0; t_skip=0; s_created=0; s_skip=0
             for t in TOPICS:
@@ -149,18 +149,11 @@ spec:
             python3 /tmp/provision.py
             echo "Wireup complete"
         env:
-        - name: SERVICE_BUS_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              name: mcp-bus-secrets
-              key: SERVICE_BUS_CONNECTION_STRING
-              optional: true
         - name: BOND_SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: mcp-bus-secrets
               key: BOND_SERVICEBUS_CONNECTION_STRING
-              optional: true
         - name: EVENTHUB_CONNECTION_STRING
           valueFrom:
             secretKeyRef:

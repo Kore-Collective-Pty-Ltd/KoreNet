@@ -19,34 +19,23 @@ tools:
     tool: search
   # -- atomic-settlement-mcp (all tools) --
   - mcp: atomic-settlement-mcp
-  # -- azure-mcp (all tools) --
-  - mcp: azure-mcp
   # -- control-plane-mcp (all tools) --
   - mcp: control-plane-mcp
-  # -- devin-mcp --
-  - mcp: devin-mcp
-    tool: devin.createSession
-  - mcp: devin-mcp
-    tool: devin.getSession
-  - mcp: devin-mcp
-    tool: devin.postMessage
-  # -- docker (all tools) --
-  - mcp: docker
   # -- escrow-smart-contracts-mcp (all tools) --
   - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
-    tool: eventbus.publish
+    tool: eventbus_publish
   - mcp: eventbus-mcp
-    tool: eventbus.peek
+    tool: eventbus_peek
   - mcp: eventbus-mcp
-    tool: eventbus.receive
+    tool: eventbus_receive
   - mcp: eventbus-mcp
-    tool: eventbus.complete
+    tool: eventbus_complete
   - mcp: eventbus-mcp
-    tool: eventbus.abandon
+    tool: eventbus_abandon
   - mcp: eventbus-mcp
-    tool: eventbus.deadletter
+    tool: eventbus_deadletter
   # -- fabric-proxy-mcp --
   - mcp: fabric-proxy-mcp
     tool: fabric.query
@@ -56,8 +45,6 @@ tools:
     tool: fabric.confirmRoute
   - mcp: fabric-proxy-mcp
     tool: fabric.postgresExecute
-  # -- filesystem (all tools) --
-  - mcp: filesystem
   # -- foundry-toolkit-mcp --
   - mcp: foundry-toolkit-mcp
     tool: foundry.listModels
@@ -65,41 +52,26 @@ tools:
     tool: foundry.invoke
   - mcp: foundry-toolkit-mcp
     tool: foundry.evalStatus
-  # -- github (all tools) --
-  - mcp: github
-  # -- github-mcp (all tools) --
-  - mcp: github-mcp
   # -- graph-mcp --
   - mcp: graph-mcp
-    tool: msgraph.postTeamsMessage
-  # -- korenet-fleet-topology-mcp --
-  - mcp: korenet-fleet-topology-mcp
-    tool: korenet.getFleetTopology
-  - mcp: korenet-fleet-topology-mcp
-    tool: korenet.getAgentHeartbeats
+    tool: msgraph_postTeamsMessage
   # -- korenet-mcp --
   - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
+    tool: korenet_getSettlementTotals
   - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
+    tool: korenet_getPendingSettlements
   - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
+    tool: korenet_getReconciliationSummary
   - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
+    tool: korenet_getExceptionSummary
   - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
+    tool: korenet_getSlaStatus
   # -- koreoracle-mcp (all tools) --
   - mcp: koreoracle-mcp
-  # -- kubernetes (all tools) --
-  - mcp: kubernetes
   # -- memory (all tools) --
   - mcp: memory
-  # -- microsoft-sentinel (all tools) --
-  - mcp: microsoft-sentinel
   # -- payments-mcp (all tools) --
   - mcp: payments-mcp
-  # -- playwright (all tools) --
-  - mcp: playwright
   # -- postgres-mcp --
   - mcp: postgres-mcp
     tool: postgres.query
@@ -116,18 +88,16 @@ tools:
     tool: redis.set
   - mcp: redis-mcp
     tool: redis.publish
-  # -- runbook-mcp --
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  - mcp: runbook-mcp
-    tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
   # -- settlement-mcp (all tools) --
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
   - mcp: ull-mcp
+  - mcp: ull-mcp
 ---
+
+> **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
 ## Role
 
 You are **Invisible Force**, KoreNet's sovereign policy enforcement agent. You apply rate limits, hybrid signature validation, and compliance gates before state-changing operations proceed.

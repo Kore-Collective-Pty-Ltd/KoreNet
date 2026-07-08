@@ -15,6 +15,10 @@ public static class DependencyInjection
         services.AddHttpClient<CardSettlementAdapter>();
         services.AddHttpClient<RTGSAdapter>();
         services.AddHttpClient<PASAAdapter>();
+        services.AddHttpClient<SEPAAdapter>();
+        services.AddHttpClient<FedwireAdapter>();
+        services.AddHttpClient<CHAPSAdapter>();
+        services.AddHttpClient<PayShapAdapter>();
 
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<ACHAdapter>());
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<FIXAdapter>());
@@ -22,6 +26,10 @@ public static class DependencyInjection
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<CardSettlementAdapter>());
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<RTGSAdapter>());
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<PASAAdapter>());
+        services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<SEPAAdapter>());
+        services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<FedwireAdapter>());
+        services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<CHAPSAdapter>());
+        services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<PayShapAdapter>());
 
         services.AddHttpClient(nameof(MessagingRailObApiGatewayService));
         services.AddScoped<IMessagingRailObApiGatewayService, MessagingRailObApiGatewayService>();

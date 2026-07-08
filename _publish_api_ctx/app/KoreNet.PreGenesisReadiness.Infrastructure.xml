@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.PreGenesisReadiness.Infrastructure</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.PreGenesisReadiness.Infrastructure.Migrations.InitialPreGenesisReadiness">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PreGenesisReadiness.Infrastructure.Migrations.InitialPreGenesisReadiness.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PreGenesisReadiness.Infrastructure.Migrations.InitialPreGenesisReadiness.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PreGenesisReadiness.Infrastructure.Migrations.InitialPreGenesisReadiness.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Infrastructure.Migrations.PendingModelSync_ReadinessDbContext">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PreGenesisReadiness.Infrastructure.Migrations.PendingModelSync_ReadinessDbContext.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PreGenesisReadiness.Infrastructure.Migrations.PendingModelSync_ReadinessDbContext.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PreGenesisReadiness.Infrastructure.Migrations.PendingModelSync_ReadinessDbContext.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Infrastructure.Persistence.DesignTimeReadinessDbContextFactory">
+            <summary>
+            Design-time factory for EF Core migrations.
+            Uses Azure PostgreSQL as per KoreNet requirements.
+            </summary>
+        </member>
+    </members>
+</doc>

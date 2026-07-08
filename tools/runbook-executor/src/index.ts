@@ -23,7 +23,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import * as fs from 'node:fs';
+import fs from 'node:fs';
 import { v4 as uuidv4 } from 'uuid';
 import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
 import {
@@ -42,14 +42,6 @@ const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
 const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
-const MTLS_ROTATE_RUNBOOK_ID = 'RB-MTLS-ROTATE-001';
-const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
-const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
-const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
-const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
-const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
-const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
-  'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
@@ -57,18 +49,37 @@ const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
 const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
-const INGRESS_WAVE_PARALLEL30_RUNBOOK_PATTERN =
-  /^RB-INGRESS-WAVE(\d+)-PARALLEL30-(\d{4}-\d{2}-\d{2}|\d{8})$/;
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
+const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
+const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
+const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
-const STRIPE_BAAS_KOREONE_SETTLEMENT_RUNBOOK_ID =
-  'RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001';
+const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
+  'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
+const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
+const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
+const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
+// Verification-only EMP-001 payroll runbook. CANNOT move money or set
+// customer-visible state. Always dispatched with forced dry-run.
+const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
+const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
+  'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
+// Recalculate corridor scoring — recomputes liquidity-coverage score per corridor
+// and publishes corridor.scored events. READ + PUBLISH only; never moves money.
+const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
+// Go-Live 6-step readiness validator — reads observability/status endpoints,
+// grades the six remediation steps (CRM anchor, event replay, oracle proof,
+// execution lock, shadow validation) and publishes ONE pnr.ready / pnr.not.ready
+// verdict. READ + PUBLISH only; never moves money, never arms/disarms GO-LIVE.
+const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-ZA_STANDARD-\d{14}$/;
+const INGRESS_WAVE_PARALLEL30_RUNBOOK_PATTERN =
+  /^RB-INGRESS-WAVE(\d+)-PARALLEL30-(\d{4}-\d{2}-\d{2}|\d{8})$/;
 
 type GodmodeExecutableRunbook = {
   runbookId: string;
@@ -205,7 +216,7 @@ function dispatchGlobalVaultSyncPairingRunbook(
   };
 }
 
-function dispatchStripeBaasKoreoneSettlementRunbook(
+function dispatchFnbEnloproxLocalBookTransferRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
@@ -214,7 +225,7 @@ function dispatchStripeBaasKoreoneSettlementRunbook(
   const scriptPath = path.join(
     REPO_ROOT,
     'Scripts',
-    'execute_korenet_stripe_baas_koreone_settlement_runbook.py'
+    'execute_fnb_enloprox_local_book_transfer_29_9m.py'
   );
 
   const proc = spawnSync('python', [scriptPath], {
@@ -239,22 +250,48 @@ function dispatchStripeBaasKoreoneSettlementRunbook(
   };
 }
 
-function dispatchFnbEnloproxLocalBookTransferRunbook(
+function dispatchGoliveRemediationValidateRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  const scriptPath = path.join(
-    REPO_ROOT,
-    'Scripts',
-    'execute_fnb_enloprox_local_book_transfer_29_9m.py'
-  );
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_golive_remediation_validate_001.py');
 
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
-    timeout: 1_800_000,
+    timeout: 300_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchCorridorRescoreRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_corridor_rescore_001.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 300_000,
     env: {
       ...process.env,
       REPO_ROOT,
@@ -332,6 +369,137 @@ function dispatchStandardBankOperationalTreasuryH2HIntracompanyLiquidityRunbook(
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
       FOURONE7_DISPATCH_CHANNEL: 'STANDARD_BANK_H2H',
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchKorenetGoLiveProdRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_korenet_go_live_prod_001.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+      GOLIVE_API_URL: process.env['GOLIVE_API_URL'] ?? 'https://kors-golive.korenet.cloud/api/v1/golive',
+      PNR_PREFLIGHT_URL: process.env['PNR_PREFLIGHT_URL'] ?? 'https://pnr.korenet.cloud',
+      JWT__SecretKey: process.env['JWT__SecretKey'] ?? '',
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchKoresafeKusd10kEthUsdcSwapT0Runbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'runbooks',
+    'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py'
+  );
+
+  const proc = spawnSync('python', [scriptPath, confirmationPhrase], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchStripeCardIssuingRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'runbooks', 'RB-STRIPE-CARD-ISSUING-001.py');
+
+  const proc = spawnSync('python', [scriptPath, confirmationPhrase], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+      // Stripe key injected from Key Vault by the operator at runtime via STRIPE_ISSUING_SECRET_KEY env var
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchEmergencyPayrollRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_emergency_payroll_dispatch.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
     },
   });
 
@@ -667,6 +835,150 @@ function dispatchIngressWave1Parallel30Runbook(
   };
 }
 
+/**
+ * Quantum Sovereign Mesh wire-up deployment (manual kubeconfig).
+ *
+ * Rolls out KoreMesh + Quantum Satellite Mesh (via the KoreNet umbrella helm
+ * chart) and the KoreOps comms manifests, wiring the control planes described
+ * in config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
+ *
+ * Safety posture:
+ * - PNR preflight is enforced by the caller before this dispatcher runs.
+ * - Defaults to dryRun=TRUE (server-side dry-run). A live apply requires an
+ *   explicit dryRun=false. This matches the runbook's shadow/dry-run default.
+ * - Requires an explicit `kubeconfig` path parameter; no ambient cluster
+ *   context is assumed. Every kubectl/helm invocation passes --kubeconfig.
+ * - Moves no money; touches only infrastructure workloads.
+ */
+function dispatchQuantumSovereignMeshWireupRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const namespace =
+    typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
+      ? parameters['namespace'].trim()
+      : 'default';
+  const kubeconfig =
+    typeof parameters['kubeconfig'] === 'string' && parameters['kubeconfig'].trim().length > 0
+      ? parameters['kubeconfig'].trim()
+      : '';
+  const release =
+    typeof parameters['release'] === 'string' && parameters['release'].trim().length > 0
+      ? parameters['release'].trim()
+      : 'koremesh';
+  const chartPath =
+    typeof parameters['chartPath'] === 'string' && parameters['chartPath'].trim().length > 0
+      ? parameters['chartPath'].trim()
+      : 'Infrastructure/helm/KoreNet-umbrella/charts/koremesh';
+  // Fail-safe default: dry-run unless explicitly disabled.
+  const dryRun = !(parameters['dryRun'] === false || parameters['dry_run'] === false);
+
+  // kubeconfig is OPTIONAL: when omitted the executor uses in-cluster config
+  // (service account) — required for self-execution from inside the pod. When
+  // provided (operator workstation), it is validated and passed explicitly.
+  if (kubeconfig && !fs.existsSync(kubeconfig)) {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: `kubeconfig not found at path: ${kubeconfig}`,
+    };
+  }
+
+  const childEnv = {
+    ...process.env,
+    REPO_ROOT,
+    ...(kubeconfig ? { KUBECONFIG: kubeconfig } : {}),
+    KORENET_RUNBOOK_ID: runbookId,
+    KORENET_CORRELATION_ID: correlationId,
+    KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+    KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+  };
+
+  const kubeconfigArgs = kubeconfig ? ['--kubeconfig', kubeconfig] : [];
+
+  const helmArgs = [
+    'upgrade',
+    '--install',
+    release,
+    chartPath,
+    ...kubeconfigArgs,
+    '-n',
+    namespace,
+  ];
+  if (dryRun) {
+    helmArgs.push('--dry-run');
+  } else {
+    helmArgs.push('--wait', '--timeout', '10m');
+  }
+
+  const helmProc = spawnSync('helm', helmArgs, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 900_000,
+    env: childEnv,
+  });
+
+  if (helmProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: helmProc.status,
+      stdoutTail: (helmProc.stdout ?? '').slice(-8000),
+      stderrTail: (helmProc.stderr ?? '').slice(-3000),
+    };
+  }
+
+  if (dryRun) {
+    const summary = {
+      runbookId,
+      correlationId,
+      mode: 'DRY_RUN',
+      namespace,
+      release,
+      chartPath,
+      note: 'Quantum Sovereign Mesh wire-up validated (server-side dry-run). Execute with dryRun=false to apply.',
+    };
+    return {
+      status: 'COMPLETED',
+      exitCode: 0,
+      stdoutTail: `${JSON.stringify(summary)}\n${(helmProc.stdout ?? '').slice(-6000)}`,
+      stderrTail: (helmProc.stderr ?? '').slice(-2000),
+    };
+  }
+
+  // Live apply: KoreOps comms manifests, then verify mesh rollout.
+  const koreopsManifests = ['koreops-deployment.yaml', 'koreops-service.yaml', 'koreops-configmap.yaml'];
+  const applyProc = spawnSync(
+    'kubectl',
+    [...kubeconfigArgs, '-n', namespace, 'apply', ...koreopsManifests.flatMap((m) => ['-f', m])],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 300_000, env: childEnv }
+  );
+
+  if (applyProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: applyProc.status,
+      stdoutTail: `${(helmProc.stdout ?? '').slice(-3000)}\n${(applyProc.stdout ?? '').slice(-5000)}`,
+      stderrTail: (applyProc.stderr ?? '').slice(-3000),
+    };
+  }
+
+  const rolloutProc = spawnSync(
+    'kubectl',
+    [...kubeconfigArgs, '-n', namespace, 'rollout', 'status', 'deployment/koreops', '--timeout=300s'],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 360_000, env: childEnv }
+  );
+
+  return {
+    status: rolloutProc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: rolloutProc.status,
+    stdoutTail: `${(helmProc.stdout ?? '').slice(-3000)}\n${(applyProc.stdout ?? '').slice(-2000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}`,
+    stderrTail: `${(applyProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
+  };
+}
+
 function dispatchApiDeploymentRolloutRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -912,26 +1224,41 @@ function dispatchRunbookExecutorRolloutRunbook(
   };
 }
 
-function isIngressWaveRunbookId(runbookId: string): boolean {
-  return INGRESS_WAVE_PARALLEL30_RUNBOOK_PATTERN.test(runbookId);
-}
-
-function dispatchMtlsRotateRunbook(
+function dispatchCryptoHostServiceImageRepairRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  // Security-credential rotation. The python script is dry-run by default and
-  // only performs live rotation when parameters carry an explicit execute flag.
-  // Secret values are generated and handled inside the script only — never
-  // passed through here, logged, or returned in the tails.
-  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_mtls_rotate_001.py');
+  return dispatchApiDeploymentRolloutRunbook(correlationId, confirmationPhrase, runbookId, {
+    ...parameters,
+    namespace:
+      typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
+        ? parameters['namespace']
+        : 'default',
+    deployment:
+      typeof parameters['deployment'] === 'string' && parameters['deployment'].trim().length > 0
+        ? parameters['deployment']
+        : 'cryptohost-cryptohost-service',
+    container:
+      typeof parameters['container'] === 'string' && parameters['container'].trim().length > 0
+        ? parameters['container']
+        : 'cryptohost-service',
+  });
+}
+
+function dispatchPnrGoLiveRouteRepairRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_pnr_golive_route_repair_20260612.py');
 
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
-    timeout: 900_000,
+    timeout: 600_000,
     env: {
       ...process.env,
       REPO_ROOT,
@@ -950,18 +1277,18 @@ function dispatchMtlsRotateRunbook(
   };
 }
 
-function dispatchEmergencyPayrollRunbook(
+function dispatchPnrGoLiveArmRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_emergency_payroll_dispatch.py');
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_pnr_golive_arm_20260612.py');
 
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
-    timeout: 1_800_000,
+    timeout: 600_000,
     env: {
       ...process.env,
       REPO_ROOT,
@@ -1023,6 +1350,43 @@ function dispatchGodmodeOrchestrator(
     stderrTail: stubSignalDetected
       ? (stderr + '\n[ANTI-STUB] Stub/mock execution signal detected in production verify path.').slice(-3000)
       : stderr.slice(-3000),
+  };
+}
+
+/**
+ * Dispatch the EMP-001 payroll VERIFICATION-ONLY runbook.
+ *
+ * This path is intentionally incapable of moving money or setting customer-visible
+ * state. It ALWAYS forces KORENET_DRY_RUN=1 and KORENET_VERIFICATION_ONLY=1 (no
+ * caller parameter can disable this). The script runs preflight gates, checks for
+ * an independent Standard Bank credit confirmation, and emits the honest
+ * reconciliation. There is deliberately no "live" counterpart wired here.
+ */
+function dispatchEmp001PayrollVerify(
+  runbookId: string,
+  correlationId: string
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'verify_emp001_january_payroll_runbook.py');
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_DRY_RUN: '1',
+      KORENET_VERIFICATION_ONLY: '1',
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_RUNBOOK_CORRELATION_ID: correlationId,
+    },
+  });
+  const stdout = proc.stdout ?? '';
+  const stderr = proc.stderr ?? '';
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: stdout.slice(-8000),
+    stderrTail: stderr.slice(-3000),
   };
 }
 
@@ -1166,13 +1530,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
-    runbookId: STRIPE_BAAS_KOREONE_SETTLEMENT_RUNBOOK_ID,
-    title: 'Stripe Service + Card Issuing + KoreOne Settlement Rail Activation',
+    runbookId: QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID,
+    title: 'Quantum Sovereign Mesh Wire-Up Deployment (manual kubeconfig)',
     registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_STRIPE_BAAS_KOREONE_SETTLEMENT_001',
-      false
-    ),
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
@@ -1206,15 +1567,30 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
+  {
+    // READ + PUBLISH-only go-live readiness validator. eligibleOnlyAfterArming
+    // is false because it must run BEFORE arming to emit the readiness verdict.
+    runbookId: GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID,
+    title: 'Go-Live 6-Step Readiness Validator (READ + PUBLISH only)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GOLIVE_REMEDIATION_VALIDATE_001', false),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
+  },
 ];
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
   return (
     runbookId === EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID ||
     runbookId === EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID ||
+    runbookId === CRM_INITIATED_PAYROLL_RUNBOOK_ID ||
     EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN.test(runbookId) ||
     EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN.test(runbookId)
   );
+}
+
+function isIngressWaveRunbookId(runbookId: string): boolean {
+  return INGRESS_WAVE_PARALLEL30_RUNBOOK_PATTERN.test(runbookId);
 }
 
 function parseBooleanEnv(name: string, defaultValue: boolean): boolean {
@@ -1296,79 +1672,8 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
   );
 }
 
-
-class RunbookDispatchError extends Error {
-  readonly script?: { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string };
-  readonly guidance?: string;
-  constructor(
-    message: string,
-    options?: {
-      script?: { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string };
-      guidance?: string;
-      cause?: unknown;
-    }
-  ) {
-    super(message);
-    this.name = 'RunbookDispatchError';
-    this.script = options?.script;
-    this.guidance = options?.guidance;
-    if (options?.cause !== undefined) {
-      (this as { cause?: unknown }).cause = options.cause;
-    }
-  }
-}
-
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-// Always render the full exception + inner-exception chain in a single
-// human-readable string so clients that only surface `message` (and the
-// VS Code tool layer) still show the root cause, not just the outer error.
-function errorMessageWithChain(error: unknown): string {
-  const chain = buildErrorChain(error);
-  if (chain.length <= 1) {
-    return errorMessage(error);
-  }
-  return chain.join(' | caused by: ');
-}
-
-function errorWithInnerException(error: unknown): Record<string, unknown> {
-  const visible: Record<string, unknown> = {
-    name: error instanceof Error ? error.name : typeof error,
-    message: errorMessage(error),
-    fullMessage: errorMessageWithChain(error),
-    innerExceptionChain: buildErrorChain(error),
-  };
-
-  if (error instanceof RunbookDispatchError) {
-    visible['scriptDiagnostics'] = error.script;
-    visible['guidance'] = error.guidance;
-  }
-
-  return visible;
-}
-
-function buildVisibleRunbookError(
-  runbookId: string,
-  correlationId: string,
-  severity: Severity,
-  error: unknown
-): Record<string, unknown> {
-  const visible: Record<string, unknown> = {
-    status: 'FAILED',
-    runbookId,
-    correlationId,
-    severity,
-    message: errorMessageWithChain(error),
-    error: errorWithInnerException(error),
-  };
-
-  if (error instanceof RunbookDispatchError) {
-    visible['scriptDiagnostics'] = error.script;
-  }
-
-  return visible;
 }
 
 function primaryScriptDetail(dispatched: {
@@ -1447,8 +1752,10 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
 // ---------------------------------------------------------------------------
 
 const SB_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
-if (!SB_NAMESPACE_FQDN) {
-  log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN env var is required');
+const SB_CONNECTION_STRING =
+  process.env['SERVICEBUS_CONNECTION_STRING'] ?? process.env['AZURE_SERVICEBUS_CONNECTION_STRING'];
+if (!SB_NAMESPACE_FQDN && !SB_CONNECTION_STRING) {
+  log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN or SERVICEBUS_CONNECTION_STRING env var is required');
   process.exit(1);
 }
 
@@ -1456,8 +1763,10 @@ if (!SB_NAMESPACE_FQDN) {
 // Service Bus + credential
 // ---------------------------------------------------------------------------
 
-const credential = new DefaultAzureCredential();
-const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
+const credential = SB_CONNECTION_STRING ? undefined : new DefaultAzureCredential();
+const sbClient = SB_CONNECTION_STRING
+  ? new ServiceBusClient(SB_CONNECTION_STRING)
+  : new ServiceBusClient(SB_NAMESPACE_FQDN!, credential!);
 
 async function publishAuditEvent(
   correlationId: string,
@@ -1511,15 +1820,15 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-  'runbooks.listRegistered',
+  'runbooks_listRegistered',
   'List registered runbooks including emergency payroll entries and executable GODMODE verification runbooks.',
   {},
   async () => ({
     content: [
       {
         type: 'text',
-        text: JSON.stringify({
-          runbooks: [
+        text: JSON.stringify((() => {
+          const listedRunbooks = [
             ...EMERGENCY_PAYROLL_RUNBOOKS,
             {
               runbookIdPattern: 'RB-EMERGENCY-PAYROLL-MORGAN_US_CA-<yyyyMMddHHmmss>',
@@ -1544,18 +1853,52 @@ function createMcpServer(): McpServer {
               executionIntentRequired: true,
             },
             {
+              runbookIdPattern: 'RB-INGRESS-WAVE<1..N>-PARALLEL30-<yyyy-MM-dd|yyyyMMdd>',
+              title: 'Ingress Wave Parallel30 Execution Wiring',
+              registered: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+            },
+            {
               runbookId: GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID,
               title: 'Global Vault Sync and Pairing Orchestrator',
               executable: true,
               executionPath: 'python-script',
             },
             {
-              runbookId: MTLS_ROTATE_RUNBOOK_ID,
-              title: 'Sovereign mTLS Certificate Credential Rotation and Reissuance',
+              runbookId: KORENET_GO_LIVE_PROD_RUNBOOK_ID,
+              title: 'KoreNet Production Go-Live (KORS 16-Section Pipeline)',
               executable: true,
-              defaultDryRun: true,
-              risk: 'HIGH',
               executionPath: 'python-script',
+            },
+            {
+              runbookId: STRIPE_CARD_ISSUING_RUNBOOK_ID,
+              title: 'Stripe Card Issuing — KoreOne Production Activation',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'runbooks/RB-STRIPE-CARD-ISSUING-001.py',
+              requiredParams: ['cardholder_name', 'cardholder_email'],
+              keyVaultSecret: 'koreconfigsa/STRIPE-SECRET-KEY (via STRIPE_ISSUING_SECRET_KEY env var)',
+            },
+            {
+              runbookId: KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID,
+              title: 'KoreSafe 10K KUSD Bridge to Ethereum USDC + T+0 ETH/WBTC Swap',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py',
+              requiredParams: ['swap_target'],
+              optionalParams: ['dry_run'],
+              risk: 'CRITICAL',
+              sovereignProtocols: [
+                'Omega-Ultra-Apex-Sovereign',
+                'Omega777',
+                'Godmode',
+                'Eternal',
+                'Life-Omega-Ultra-Apex-Sovereign',
+                'Supreme-Satoshi-Omega-Ultra-Apex-Sovereign',
+                'Genesis',
+              ],
             },
             ...GODMODE_EXECUTABLE_RUNBOOKS.map((runbook) => ({
               runbookId: runbook.runbookId,
@@ -1564,9 +1907,53 @@ function createMcpServer(): McpServer {
               defaultDryRun: runbook.forceDryRun,
               executionPath: 'python-script',
             })),
-          ],
-          count: EMERGENCY_PAYROLL_RUNBOOKS.length + GODMODE_EXECUTABLE_RUNBOOKS.length + 4,
-        }),
+            {
+              runbookId: CORRIDOR_RESCORE_RUNBOOK_ID,
+              title: 'Recalculate Corridor Scoring — liquidity-coverage rescore + publish corridor.scored',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_corridor_rescore_001.py',
+              requiredParams: ['corridors'],
+              optionalParams: ['dryRun', 'approvedExecution', 'namespace', 'topic'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'MEDIUM',
+            },
+            {
+              runbookId: GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID,
+              title: 'Go-Live 6-Step Readiness Validator — grades CRM anchor, event replay, oracle proof, execution lock, shadow validation; publishes pnr.ready / pnr.not.ready',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_golive_remediation_validate_001.py',
+              requiredParams: [],
+              optionalParams: ['apiBase', 'authToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'LOW',
+              note: 'READ + PUBLISH only. Fail-closed: any unverified step yields pnr.not.ready. Preflight-exempt so it can run before GO-LIVE arming; confirmation phrase still required.',
+            },
+            {
+              runbookId: EMP001_PAYROLL_VERIFY_RUNBOOK_ID,
+              title: 'EMP-001 January Payroll — VERIFICATION ONLY (no money movement, no visibility change)',
+              executable: true,
+              verificationOnly: true,
+              forcedDryRun: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/verify_emp001_january_payroll_runbook.py',
+              note: 'Runs preflight gates + honest reconciliation. Customer-visible is '
+                + 'withheld unless an independent Standard Bank credit confirmation '
+                + '(KORENET_STDBANK_CREDIT_CONFIRMATION) is supplied. KMIRROR/ETH and '
+                + 'ASSUMED_FULL_BANK_CREDIT never satisfy this.',
+            },
+          ];
+
+          return {
+            runbooks: listedRunbooks,
+            count: listedRunbooks.length,
+          };
+        })()),
       },
     ],
   })
@@ -1574,7 +1961,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-  'runbooks.execute',
+  'runbooks_execute',
   [
     'Execute an approved KoreNet runbook.',
     'REQUIRES exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
@@ -1596,6 +1983,34 @@ function createMcpServer(): McpServer {
 
     try {
 
+    const pnrBootstrapPreflightExempt =
+      runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID ||
+      runbookId === PNR_GOLIVE_ARM_RUNBOOK_ID ||
+      // READ + PUBLISH-only readiness validator: must run BEFORE arming to emit
+      // the pnr.ready / pnr.not.ready verdict, so it cannot require state=Armed.
+      // It moves no money and changes no gate state; the confirmation-phrase gate
+      // (checked just below) still applies.
+      runbookId === GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID;
+
+    if (pnrBootstrapPreflightExempt && !validateConfirmationPhrase(runbookId, confirmationPhrase)) {
+      const rejectionMsg = `Runbook execution REJECTED: confirmation phrase mismatch for runbook "${runbookId}"`;
+      log(corrId, 'CRITICAL', rejectionMsg, { runbookId });
+
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_REJECTED',
+        runbookId,
+        reason: 'CONFIRMATION_PHRASE_MISMATCH',
+        message: rejectionMsg,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+
+      throw new Error(
+        `[SECURITY] Runbook execution rejected. Confirmation phrase did not match. ` +
+        `Required: "CONFIRM RUNBOOK EXECUTION: ${runbookId}"`
+      );
+    }
+
     // ------------------------------------------------------------------
     // GATE 0 (Slice E): PNR preflight
     //
@@ -1605,8 +2020,15 @@ function createMcpServer(): McpServer {
     // switch, every runbook execution is refused here even if the
     // operator's confirmation phrase is perfect.
     // ------------------------------------------------------------------
-    const preflight = await checkPnrPreflight(loadPreflightConfigFromEnv());
-    if (!preflight.allowed) {
+    const preflight = pnrBootstrapPreflightExempt
+      ? { allowed: true as const, state: 'Armed' as const, killSwitchArmed: false as const, rawStatus: { bootstrapExemption: true, runbookId } }
+      : await checkPnrPreflight(loadPreflightConfigFromEnv());
+    if (pnrBootstrapPreflightExempt) {
+      log(corrId, 'CRITICAL', 'PNR bootstrap runbook bypassing PNR preflight for PNR self-repair/arming only', {
+        runbookId,
+        bootstrapExemption: true,
+      });
+    } else if (!preflight.allowed) {
       const rejectionMsg = `Runbook execution REJECTED: PNR preflight gate closed (${preflight.reason})`;
       log(corrId, 'CRITICAL', rejectionMsg, { runbookId, preflight });
 
@@ -1629,7 +2051,7 @@ function createMcpServer(): McpServer {
     // ------------------------------------------------------------------
     // GATE: Validate confirmation phrase (constant-time)
     // ------------------------------------------------------------------
-    if (!validateConfirmationPhrase(runbookId, confirmationPhrase)) {
+    if (!pnrBootstrapPreflightExempt && !validateConfirmationPhrase(runbookId, confirmationPhrase)) {
       const rejectionMsg = `Runbook execution REJECTED: confirmation phrase mismatch for runbook "${runbookId}"`;
       log(corrId, 'CRITICAL', rejectionMsg, { runbookId });
 
@@ -1691,30 +2113,7 @@ function createMcpServer(): McpServer {
     });
 
     let result: RunbookExecutionResult;
-    if (runbookId === MTLS_ROTATE_RUNBOOK_ID) {
-      const dispatched = dispatchMtlsRotateRunbook(corrId, confirmationPhrase, runbookId, parameters);
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(MTLS_ROTATE_RUNBOOK_ID, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-vault-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${MTLS_ROTATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review script output tail in audit event/logs.`
-        );
-      }
-    } else if (runbookId === SOVEREIGN_CUTOVER_RUNBOOK_ID) {
+    if (runbookId === SOVEREIGN_CUTOVER_RUNBOOK_ID) {
       const dispatched = dispatchSovereignCutoverV1(corrId, confirmationPhrase, parameters);
       result = {
         status: dispatched.status,
@@ -1797,6 +2196,35 @@ function createMcpServer(): McpServer {
             `stderrTail=${JSON.stringify(stderrSnippet)} stdoutTail=${JSON.stringify(stdoutSnippet)}`
         );
       }
+    } else if (runbookId === KORENET_GO_LIVE_PROD_RUNBOOK_ID) {
+      const dispatched = dispatchKorenetGoLiveProdRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KORENET_GO_LIVE_PROD_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KORENET_GO_LIVE_PROD_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review KORS validate/execute output and evidence under korenet_go_live_prod_001/.`
+        );
+      }
     } else if (runbookId === FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID) {
       const dispatched = dispatchFnbEnloproxLocalBookTransferRunbook(
         corrId,
@@ -1824,6 +2252,64 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout and evidence artifacts.`
+        );
+      }
+    } else if (runbookId === CORRIDOR_RESCORE_RUNBOOK_ID) {
+      const dispatched = dispatchCorridorRescoreRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(CORRIDOR_RESCORE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${CORRIDOR_RESCORE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout and corridor_rescore evidence.`
+        );
+      }
+    } else if (runbookId === GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID) {
+      const dispatched = dispatchGoliveRemediationValidateRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout and golive_remediation evidence.`
         );
       }
     } else if (runbookId === FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID) {
@@ -1914,6 +2400,38 @@ function createMcpServer(): McpServer {
             `Review dispatcher stderr/stdout for artifact and guardrail details.`
         );
       }
+    } else if (runbookId === QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchQuantumSovereignMeshWireupRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Verify kubeconfig path, PNR Armed, helm/kubectl reachability. Review stdout/stderr tails.`
+        );
+      }
     } else if (runbookId === API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchApiDeploymentRolloutRunbook(
         corrId,
@@ -1943,6 +2461,93 @@ function createMcpServer(): McpServer {
             `Review kubectl output in stdout/stderr tails.`
         );
       }
+    } else if (runbookId === CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchCryptoHostServiceImageRepairRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review kubectl output in stdout/stderr tails.`
+        );
+      }
+      } else if (runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID) {
+        const dispatched = dispatchPnrGoLiveRouteRepairRunbook(
+          corrId,
+          confirmationPhrase,
+          runbookId,
+          parameters
+        );
+        result = {
+          status: dispatched.status,
+          message: buildRunbookExecutionMessage(PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID, dispatched),
+          runbookId,
+          correlationId: corrId,
+          executedAt: new Date().toISOString(),
+          script: dispatched,
+        };
+
+        if (dispatched.status !== 'COMPLETED') {
+          await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+            event: 'RUNBOOK_EXECUTION_FAILED',
+            runbookId,
+            severity,
+            status: dispatched.status,
+            script: dispatched,
+          });
+          throw new Error(
+            `[RUNBOOK] ${PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+              `Review kubectl verification output in stdout/stderr tails.`
+          );
+        }
+      } else if (runbookId === PNR_GOLIVE_ARM_RUNBOOK_ID) {
+        const dispatched = dispatchPnrGoLiveArmRunbook(
+          corrId,
+          confirmationPhrase,
+          runbookId,
+          parameters
+        );
+        result = {
+          status: dispatched.status,
+          message: buildRunbookExecutionMessage(PNR_GOLIVE_ARM_RUNBOOK_ID, dispatched),
+          runbookId,
+          correlationId: corrId,
+          executedAt: new Date().toISOString(),
+          script: dispatched,
+        };
+
+        if (dispatched.status !== 'COMPLETED') {
+          await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+            event: 'RUNBOOK_EXECUTION_FAILED',
+            runbookId,
+            severity,
+            status: dispatched.status,
+            script: dispatched,
+          });
+          throw new Error(
+            `[RUNBOOK] ${PNR_GOLIVE_ARM_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+              `stdoutTail=${dispatched.stdoutTail.slice(-3000)} stderrTail=${dispatched.stderrTail.slice(-1000)}`
+          );
+        }
     } else if (runbookId === RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchRunbookExecutorRolloutRunbook(
         corrId,
@@ -1972,35 +2577,6 @@ function createMcpServer(): McpServer {
             `Review kubectl output in stdout/stderr tails.`
         );
       }
-    } else if (runbookId === STRIPE_BAAS_KOREONE_SETTLEMENT_RUNBOOK_ID) {
-      const dispatched = dispatchStripeBaasKoreoneSettlementRunbook(
-        corrId,
-        confirmationPhrase,
-        runbookId,
-        parameters
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(STRIPE_BAAS_KOREONE_SETTLEMENT_RUNBOOK_ID, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${STRIPE_BAAS_KOREONE_SETTLEMENT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review script stdout/stderr tails and evidence payload.`
-        );
-      }
     } else if (isEmergencyPayrollRunbookId(runbookId)) {
       const dispatched = dispatchEmergencyPayrollRunbook(
         corrId,
@@ -2008,30 +2584,6 @@ function createMcpServer(): McpServer {
         runbookId,
         parameters
       );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
-            `Review script stderr/stdout and evidence artifacts.`
-        );
-      }
-    } else if (lookupGodmodeRunbook(runbookId)) {
-      const dispatched = dispatchGodmodeOrchestrator(runbookId, corrId, parameters);
       result = {
         status: dispatched.status,
         message: buildRunbookExecutionMessage(runbookId, dispatched),
@@ -2105,6 +2657,98 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout and evidence artifacts.`
+        );
+      }
+    } else if (runbookId === EMP001_PAYROLL_VERIFY_RUNBOOK_ID) {
+      // Verification-only: never moves money, never sets customer-visible.
+      const dispatched = dispatchEmp001PayrollVerify(runbookId, corrId);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} verification failed (exit ${dispatched.exitCode}). ` +
+            `This runbook moves no money; review script stderr for the gate/recon failure.`
+        );
+      }
+    } else if (runbookId === STRIPE_CARD_ISSUING_RUNBOOK_ID) {
+      const dispatched = dispatchStripeCardIssuingRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(STRIPE_CARD_ISSUING_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${STRIPE_CARD_ISSUING_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Verify STRIPE_ISSUING_SECRET_KEY env var is set from Key Vault koreconfigsa/STRIPE-SECRET-KEY ` +
+            `and that PNR is Armed. Review script stderr for details.`
+        );
+      }
+    } else if (runbookId === KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID) {
+      const swapTarget = parameters['swap_target'] ?? parameters['swapTarget'];
+      if (typeof swapTarget !== 'string' || !['ETH', 'WBTC'].includes(swapTarget.toUpperCase())) {
+        throw new Error(
+          `[RUNBOOK] ${KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID} requires parameters.swap_target = ETH or WBTC`
+        );
+      }
+
+      const dispatched = dispatchKoresafeKusd10kEthUsdcSwapT0Runbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Verify PNR Armed, KoreBridge/Omega777 reachability, and swap_target (ETH|WBTC). ` +
+            `Review script stderr for details.`
         );
       }
     } else {
@@ -2209,7 +2853,18 @@ async function handleMcpHttpRequest(
     };
 
     session = { server, transport };
-    await server.connect(transport);
+    try {
+      await server.connect(transport);
+    } catch (connectErr: unknown) {
+      sessions.delete(transport.sessionId ?? '');
+      await transport.close().catch(() => undefined);
+      res.status(500).json({
+        jsonrpc: '2.0',
+        error: { code: -32603, message: 'Internal error: transport connect failed' },
+        id: null,
+      });
+      return;
+    }
   } else {
     res.status(400).json({
       jsonrpc: '2.0',
@@ -2226,10 +2881,24 @@ async function handleMcpHttpRequest(
 // Health endpoints
 // ---------------------------------------------------------------------------
 
+function ensureStreamableMcpAcceptHeader(req: Request): void {
+  const rawAccept = req.headers['accept'];
+  const values = Array.isArray(rawAccept) ? rawAccept.flatMap((v) => v.split(',')) : typeof rawAccept === 'string' ? rawAccept.split(',') : [];
+  const normalized = values.map((v) => v.trim().toLowerCase()).filter(Boolean);
+  if (normalized.some((v) => v.includes('application/json')) && normalized.some((v) => v.includes('text/event-stream'))) return;
+  const merged = Array.from(new Set([...values.map((v) => v.trim()).filter(Boolean), 'application/json', 'text/event-stream']));
+  const accept = merged.join(', ');
+  req.headers['accept'] = accept;
+  const rh = req.rawHeaders;
+  let patched = false;
+  for (let i = 0; i < rh.length; i += 2) { if (rh[i]?.toLowerCase() === 'accept') { rh[i + 1] = accept; patched = true; break; } }
+  if (!patched) { rh.push('accept', accept); }
+}
+
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-app.get('/healthz', (_req, res) => {
+app.get(['/health', '/healthz'], (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'runbook-executor', timestamp: new Date().toISOString() });
 });
 
@@ -2252,6 +2921,7 @@ async function main(): Promise<void> {
     const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
+        ensureStreamableMcpAcceptHeader(req);
         await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         const correlationId = req.header('mcp-session-id') ?? 'mcp-http';

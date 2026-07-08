@@ -128,6 +128,8 @@ def test_production_auth_env_status_without_secrets(monkeypatch):
     monkeypatch.delenv("KORENET_JWT_SECRET", raising=False)
     monkeypatch.delenv("JWT_SECRET", raising=False)
     monkeypatch.delenv("KORE_LICK_HMAC_KEY", raising=False)
+    monkeypatch.delenv("LICK_HMAC_KEY", raising=False)
+    monkeypatch.delenv("UNIVERSAL_LICK_HMAC_KEY", raising=False)
     status = runbook.production_auth_env_status()
     assert status["lickKeyConfigured"] is False
     assert status["jwtAvailable"] is False
