@@ -1,17 +1,60 @@
-import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { McpManager } from './mcp/manager.js';
 import { LlmClient } from './agent/llm.js';
 import { loadBenjiiPersona } from './agent/benjii-persona.js';
-import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig } from './agent/workspace.js';
+import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig, ResolvedWorkspace } from './agent/workspace.js';
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
+import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config, setM365Password, getM365Config } from './auth/m365.js';
+import { provisionUserCredentials, credentialStatus, provisionFromEnv } from './auth/credentials.js';
+import { lickKeyAvailable } from './agent/lick.js';
+import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope.js';
+import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
+import { runSync } from './agent/sync.js';
+import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA } from './agent/config-store.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
 let orchestrator: BenjiiOrchestrator;
 let mesh: MeshBridge | undefined;
+let identity: M365Identity | null = null;
+// Cache the latest boot payloads so we can (re)send them once the renderer has
+// actually attached its IPC listeners — otherwise a fast bootstrap races the
+// renderer and the boot:state message is dropped, leaving an empty scaffold.
+let lastBoot: unknown = null;
+let lastBootError: string | null = null;
+/** Active presence windows (other environments/users on the shared mesh). */
+let presenceWindows: PresenceWindow[] = [];
+/**
+ * In-memory ring of LICK-signed SQGA envelopes for the auth / credential /
+ * settings events (the "above" features). Bounded; audit records only — never
+ * carries secrets. Surfaced to the renderer via the `auth:envelopes` IPC.
+ */
+const authEnvelopes: SqgaEnvelope[] = [];
+function recordEnvelope(eventType: string, payload: unknown, correlationId?: string): SqgaEnvelope {
+  const env = generateEnvelope(eventType, payload, { correlationId, actor: 'benjii-prime' });
+  authEnvelopes.push(env);
+  if (authEnvelopes.length > 100) authEnvelopes.shift();
+  // Structured, non-secret audit line to stdout (the app log).
+  console.log(
+    JSON.stringify({
+      korenet_event: 'sqga.envelope',
+      eventType: env.eventType,
+      correlationId: env.correlationId,
+      signed: env.signed,
+      keySource: env.lick?.keySource,
+      payloadSha256: env.payloadSha256,
+      ts: env.ts,
+    }),
+  );
+  return env;
+}
+/** Latest resolved workspaces (so the sync IPC can find the korenet_root path). */
+let resolvedWorkspaces: ResolvedWorkspace[] = [];
+/** Re-send the current boot state to the renderer (assigned inside bootstrap). */
+let refreshBoot: (() => void) | null = null;
 
 const APP_DIR = path.resolve(__dirname, '..');
 const repoRoot = detectRepoRoot(APP_DIR);
@@ -31,7 +74,15 @@ function loadConfig(): WorkspaceConfig & Record<string, any> {
 }
 
 function send(channel: string, payload: unknown): void {
+  if (channel === 'boot:state') lastBoot = payload;
+  if (channel === 'boot:error') lastBootError = payload as string;
   win?.webContents.send(channel, payload);
+}
+
+/** Resend the cached boot state/error to the renderer (after it is ready). */
+function resendBoot(): void {
+  if (lastBoot) win?.webContents.send('boot:state', lastBoot);
+  if (lastBootError) win?.webContents.send('boot:error', lastBootError);
 }
 
 async function bootstrap(): Promise<void> {
@@ -43,6 +94,7 @@ async function bootstrap(): Promise<void> {
   const config = loadConfig();
   const persona = loadBenjiiPersona(repoRoot);
   const workspaces = resolveWorkspaces(repoRoot, config);
+  resolvedWorkspaces = workspaces;
   const llm = new LlmClient();
 
   mcp = new McpManager({
@@ -51,7 +103,6 @@ async function bootstrap(): Promise<void> {
     envDefaults: config.serverEnv ?? {},
     onEvent: (evt) => send('mesh:server-event', evt),
   });
-  await mcp.connectAll();
 
   orchestrator = new BenjiiOrchestrator({
     persona,
@@ -68,11 +119,11 @@ async function bootstrap(): Promise<void> {
       pollSeconds: config.mesh.eventStream.pollSeconds ?? 15,
       onEvent: (evt: MeshEvent) => send('mesh:event', evt),
     });
-    mesh.start();
   }
 
-  // Push initial state to the renderer.
-  send('boot:state', {
+  // Build the boot payload from the CURRENT mesh state (servers may still be
+  // connecting). This is a snapshot so it can be re-sent as the mesh comes up.
+  const buildBootPayload = () => ({
     persona: {
       name: persona.name,
       description: persona.description,
@@ -80,7 +131,22 @@ async function bootstrap(): Promise<void> {
       sovereigntyTier: persona.sovereigntyTier,
       sourcePath: persona.sourcePath,
       toolCount: persona.toolBindings.length,
+      subAgents: persona.subAgents.map((a) => ({
+        name: a.name,
+        role: a.role,
+        toolsets: a.toolsets,
+        gatedCommit: a.gatedCommit,
+        kind: a.kind ?? 'worker',
+        devinCapable: Boolean(a.devinCapable),
+        capabilities: a.capabilities ?? [],
+      })),
     },
+    desks: persona.desks.map((d) => ({
+      name: d.name,
+      focus: d.focus,
+      toolsets: d.toolsets,
+      readOnly: d.readOnly,
+    })),
     workspaces,
     servers: mcp.listServers().map((s) => ({
       id: s.spec.id,
@@ -92,10 +158,189 @@ async function bootstrap(): Promise<void> {
     })),
     tools: mcp.allTools().map((t) => ({ serverId: t.serverId, name: t.name, gated: t.gated, description: t.description })),
     llm: { provider: llm.config.provider, model: llm.config.model, configured: llm.isConfigured() },
+    identity: identity ?? { authenticated: false },
+    lick: lickKeyAvailable(),
+    credentials: credentialStatus(),
+    memory: memoryStatus(),
+    environments: presenceWindows,
+    docs: {
+      sharepointUrl:
+        process.env[config.docs?.sharepointUrlEnv ?? 'BENJII_SHAREPOINT_DOCS_URL'] ||
+        config.docs?.sharepointUrl ||
+        'https://4one7.sharepoint.com/sites/Docs',
+    },
   });
+
+  // Env / Key Vault credential fallback: provision LICK / fleet JWT / mTLS from
+  // the OS environment up front, so those integrations work even when the M365
+  // credential broker is unavailable and before interactive sign-in completes.
+  provisionFromEnv();
+
+  // Push initial state to the renderer IMMEDIATELY — never gate the whole UI
+  // behind mesh connectivity. The mesh then connects in the background and we
+  // refresh the panels as servers come up.
+  refreshBoot = () => send('boot:state', buildBootPayload());
+  send('boot:state', buildBootPayload());
+
+  // Provision the signed-in user's sovereign credentials + shared memory/presence
+  // in the background (skipped for the dev bypass / when not signed in yet).
+  void provisionCurrentIdentity();
+
+  void mcp
+    .connectAll()
+    .then(() => {
+      send('boot:state', buildBootPayload());
+      mesh?.start();
+    })
+    .catch((err) => {
+      // A mesh failure must not blank the app; surface it and keep the UI live.
+      send('boot:state', buildBootPayload());
+      send('mesh:server-event', {
+        type: 'error',
+        serverId: '*',
+        detail: err instanceof Error ? err.message : String(err),
+      });
+    });
+}
+
+
+/**
+ * Provision the current identity's sovereign credentials (LICK / fleet JWT /
+ * mTLS) + connect shared memory + register presence, refreshing the boot state.
+ * Fail-closed and a no-op when not signed in or on the dev bypass.
+ */
+async function provisionCurrentIdentity(): Promise<void> {
+  try {
+    if (identity?.authenticated && !identity.bypass) {
+      await provisionUserCredentials(identity);
+      refreshBoot?.();
+      await memoryPing();
+      await registerPresence(identity);
+      presenceWindows = (await listPresence()).windows;
+      const cs = credentialStatus();
+      recordEnvelope('credentials.provisioned', {
+        upn: identity.username,
+        hasLick: cs.lick,
+        hasJwt: cs.jwt,
+        hasMtls: cs.mtls,
+        source: cs.source,
+      });
+    }
+  } catch {
+    /* fail-closed: leave credentials/memory unprovisioned */
+  }
+  refreshBoot?.();
+}
+
+/** Run the M365 sign-in on demand (from the UI), then provision. */
+async function signInAndProvision(): Promise<M365Identity> {
+  identity = await m365Login();
+  recordEnvelope(identity.authenticated ? 'm365.signin.success' : 'm365.signin.failure', {
+    authenticated: identity.authenticated,
+    upn: identity.username,
+    tenantId: identity.tenantId,
+    bypass: Boolean(identity.bypass),
+    error: identity.error,
+  });
+  await provisionCurrentIdentity();
+  return identity;
 }
 
 function registerIpc(): void {
+  // Renderer handshake: once React has mounted and attached its IPC listeners it
+  // calls this, and we (re)send the cached boot state so nothing is lost to the race.
+  ipcMain.on('renderer:ready', () => resendBoot());
+
+  // On-demand Microsoft 365 sign-in from the UI (returns the identity result).
+  ipcMain.handle('auth:signin', async () => {
+    const id = await signInAndProvision();
+    return { authenticated: id.authenticated, name: id.name, username: id.username, tenantId: id.tenantId, bypass: id.bypass, error: id.error };
+  });
+
+  // Configure (and persist) the M365 client id / tenant / username the operator
+  // entered, plus the session password (held in main-process memory only).
+  ipcMain.handle(
+    'auth:configure',
+    async (_e, cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }) => {
+      setRuntimeM365Config(cfg?.clientId, cfg?.tenantId, cfg?.username);
+      if (cfg?.password !== undefined) setM365Password(cfg.password);
+      recordEnvelope('m365.config.changed', {
+        clientIdSet: Boolean(cfg?.clientId),
+        tenantIdSet: Boolean(cfg?.tenantId),
+        usernameSet: Boolean(cfg?.username),
+        passwordSet: Boolean(cfg?.password),
+      });
+      return m365Configured();
+    },
+  );
+
+  // Return the recent LICK-signed SQGA envelopes (audit records, no secrets).
+  ipcMain.handle('auth:envelopes', async () => authEnvelopes.slice(-50).reverse());
+  // Verify a LICK-signed SQGA envelope (recompute digest + verify HMAC).
+  ipcMain.handle('auth:verify-envelope', async (_e, env: SqgaEnvelope) => verifyEnvelope(env));
+
+  // Report whether M365 is configured (a client id is present) / disabled.
+  ipcMain.handle('auth:status', async () => m365Configured());
+
+  // Settings window: read status, save config, and pull secrets from KoreConfigSA.
+  ipcMain.handle('settings:get', async () => ({ ...settingsStatus(), m365: getM365Config() }));
+  ipcMain.handle('settings:set', async (_e, patch: Record<string, unknown>) => {
+    const p = patch as {
+      m365?: { clientId?: string; tenantId?: string; username?: string; password?: string };
+      github?: { org?: string; user?: string; apiUrl?: string; token?: string };
+      devops?: { org?: string; project?: string; apiUrl?: string; token?: string };
+      sharepoint?: { url?: string };
+      azure?: { tenantId?: string; subscriptionId?: string; clientId?: string; clientSecret?: string };
+      koreconfigsa?: { account?: string; container?: string; blob?: string };
+    };
+    if (p.m365) {
+      setRuntimeM365Config(p.m365.clientId, p.m365.tenantId, p.m365.username);
+      if (p.m365.password !== undefined) setM365Password(p.m365.password);
+    }
+    setSettings(p);
+    refreshBoot?.();
+    return { ...settingsStatus(), m365: getM365Config() };
+  });
+  ipcMain.handle('settings:pull-koreconfigsa', async () => {
+    const r = await pullFromKoreConfigSA();
+    refreshBoot?.();
+    return { ...r, status: { ...settingsStatus(), m365: getM365Config() } };
+  });
+
+  // Open the local korenet_root folder in the OS file explorer.
+  ipcMain.handle('shell:open-path', async (_e, p: string) => {
+    if (!p || typeof p !== 'string') return { ok: false, error: 'no path' };
+    const err = await shell.openPath(p);
+    return err ? { ok: false, error: err } : { ok: true };
+  });
+
+  // Open an external https link (e.g. the SharePoint docs site) in the browser.
+  // Only http(s) is permitted — never file:, javascript:, or other schemes.
+  ipcMain.handle('shell:open-external', async (_e, url: string) => {
+    if (!/^https?:\/\//i.test(url ?? '')) return { ok: false, error: 'only http(s) links are allowed' };
+    await shell.openExternal(url);
+    return { ok: true };
+  });
+
+  // Sync korenet_root between the local machine, GitHub, and SharePoint. This is
+  // state-changing (git push + SharePoint docs-sync) so it is operator-gated.
+  ipcMain.handle('sync:run', async (_e, target: 'github' | 'sharepoint' | 'both') => {
+    const ws = resolvedWorkspaces.find((w) => w.id === 'korenet_root');
+    const root = ws?.path;
+    const res = await dialog.showMessageBox(win!, {
+      type: 'warning',
+      buttons: ['Sync', 'Cancel'],
+      defaultId: 1,
+      cancelId: 1,
+      title: `Sync korenet_root → ${target}`,
+      message: `Sync the shared korenet_root folder to ${target === 'both' ? 'GitHub and SharePoint' : target}?`,
+      detail: `Folder: ${root ?? '(not resolved / not connected)'}\n\nGitHub: two-way git sync (pull --rebase, then commit + push).\nSharePoint: triggers the KoreNet docs-sync service.\nBoth are state-changing.`,
+    });
+    if (res.response !== 0) return { ok: false, cancelled: true, results: [] };
+    const results = await runSync(target, root);
+    return { ok: results.length > 0 && results.every((r) => r.ok), results };
+  });
+
   ipcMain.handle('agent:run', async (_e, message: string) => {
     const correlationId = BenjiiOrchestrator.newCorrelationId();
     send('agent:step', { correlationId, step: { type: 'thought', content: `Correlation ${correlationId}` } as OrchestratorStep });
@@ -180,8 +425,8 @@ function createWindow(): void {
   win = new BrowserWindow({
     width: 1440,
     height: 900,
-    backgroundColor: '#0a0e1a',
-    title: 'Benjii Quantum Sovereign Orchestrator',
+    backgroundColor: '#0a1628',
+    title: 'KoreNation · Benjii Prime Quantum Sovereign Orchestrator',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -192,9 +437,28 @@ function createWindow(): void {
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl) void win.loadURL(devUrl);
   else void win.loadFile(path.join(APP_DIR, 'dist', 'index.html'));
+
+  // Belt-and-suspenders: as soon as the page finishes loading, push the cached
+  // boot state (covers the case where bootstrap finished before the window did).
+  win.webContents.on('did-finish-load', () => resendBoot());
 }
 
 app.whenReady().then(async () => {
+  // M365 authentication — attempt sign-in up front if a client id is configured.
+  // We do NOT hard-quit when it is unconfigured or cancelled: the app opens and
+  // the operator can sign in from the UI (the 'Sign in with Microsoft 365'
+  // button). Every privileged action stays credential-gated / fail-closed until
+  // sign-in provisions the LICK key / fleet JWT / mTLS cert.
+  loadPersistedM365Config();
+  loadSettings();
+  const authCfg = m365Configured();
+  if (authCfg.configured && !authCfg.disabled) {
+    identity = await m365Login();
+  } else if (authCfg.disabled) {
+    identity = await m365Login(); // dev bypass -> authenticated:true, bypass:true
+  } else {
+    identity = { authenticated: false, error: 'Sign in with Microsoft 365 to provision your sovereign credentials.' };
+  }
   registerIpc();
   createWindow();
   try {
