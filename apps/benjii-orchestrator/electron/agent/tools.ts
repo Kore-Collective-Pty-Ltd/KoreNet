@@ -2,12 +2,22 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { McpManager } from '../mcp/manager.js';
-import { LlmTool } from './llm.js';
+import { LlmTool, LlmClient } from './llm.js';
 import { ResolvedWorkspace, isWithinWorkspaces } from './workspace.js';
+import { ALL_COMMANDABLE_AGENTS, findAgent, DESKS, findDesk } from './subagents.js';
+import { lickSign, lickVerify, lickKeyAvailable } from './lick.js';
+import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './envelope.js';
+import { proposeBridgeKusd, proposeCreateFundedWallet } from './treasury.js';
+import { crmList, crmGet, crmOpen, crmUpdate, CrmKind } from './crm.js';
+import { memoryRead, memoryWrite, memorySearch, listPresence, memoryStatus } from './memory.js';
+import { azureWhoami, azureArmGet, azureListResourceGroups, keyVaultListSecrets, keyVaultGetSecret } from './azure.js';
+import { koreGet, korePost, KoreService } from './korenet-api.js';
 
 export interface ToolContext {
   mcp: McpManager;
   workspaces: ResolvedWorkspace[];
+  /** LLM client, used by route_to_agent / devin_task to run scoped sub-agent loops. */
+  llm: LlmClient;
   /** Ask the operator to confirm a gated/dangerous action. Resolves true if approved. */
   confirm: (request: { title: string; detail: string; kind: 'gated-tool' | 'write-outside-repo' | 'terminal' | 'git' }) => Promise<boolean>;
   correlationId: string;
@@ -34,8 +44,625 @@ function resolveInWorkspace(p: string, ctx: ToolContext): { abs: string; ws: Res
   return { abs, ws };
 }
 
+/** Shared handler for the crm_case / crm_incident tools (read-only list/get; gated open/update). */
+async function crmHandler(kind: CrmKind, args: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult> {
+  const action = String(args.action ?? 'list');
+  const id = args.id ? String(args.id) : '';
+  try {
+    if (action === 'list') {
+      const r = await crmList(kind, ctx.correlationId, (args.query as Record<string, string>) ?? undefined);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : (r.error ?? 'error') };
+    }
+    if (action === 'get') {
+      if (!id) return { ok: false, output: `${kind} get requires an id.` };
+      const r = await crmGet(kind, id, ctx.correlationId);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : (r.error ?? 'error') };
+    }
+    if (action === 'open' || action === 'update') {
+      const approved = await ctx.confirm({
+        kind: 'gated-tool',
+        title: `CRM ${kind} ${action}`,
+        detail: `State-changing CRM ${kind} ${action}${id ? ` (id ${id})` : ''}.\nPayload:\n${JSON.stringify(args.payload ?? {}, null, 2)}`,
+      });
+      if (!approved) return { ok: false, output: `Operator declined the CRM ${kind} ${action}.` };
+      const payload = (args.payload as Record<string, unknown>) ?? {};
+      const r =
+        action === 'open'
+          ? await crmOpen(kind, payload, ctx.correlationId)
+          : await crmUpdate(kind, id, payload, ctx.correlationId);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : (r.error ?? 'error') };
+    }
+    return { ok: false, output: `Unknown CRM action '${action}'.` };
+  } catch (err) {
+    return { ok: false, output: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 /** Host tools = the Devin skillset's local hands (files, terminal, git). */
 export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHandler }> = {
+  list_agents: {
+    schema: {
+      name: 'list_agents',
+      description:
+        'List the full roster Benjii Prime commands: the 8 orchestration workers plus attached fleet specialists (Inspector Gadget, MASS, Quantum Satellite Mesh, KoreNet Prime). Returns each agent\'s role, toolsets and per-agent commands.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async () => {
+      const rows = ALL_COMMANDABLE_AGENTS.map(
+        (a) =>
+          `- ${a.name} [${a.kind ?? 'worker'}${a.devinCapable ? ' • devin' : ''}] — ${a.role}\n    toolsets: ${a.toolsets.join(', ')}${a.capabilities?.length ? `\n    commands: ${a.capabilities.join(', ')}` : ''}`,
+      );
+      return { ok: true, output: `Benjii Prime commandable roster (${ALL_COMMANDABLE_AGENTS.length}):\n${rows.join('\n')}` };
+    },
+  },
+  route_to_agent: {
+    schema: {
+      name: 'route_to_agent',
+      description:
+        'Delegate a scoped task to ONE named agent (a worker or a specialist). The agent runs a bounded plan→act→observe loop restricted to its own MCP toolsets and returns a result for Benjii Prime to aggregate. Use whenever the operator says "route to agent X" or names a specific agent.',
+      parameters: {
+        type: 'object',
+        properties: {
+          agent: { type: 'string', description: 'Agent name or slug, e.g. "MASS", "Inspector Gadget", "TopologyAgent".' },
+          task: { type: 'string', description: 'The specific task to delegate to that agent.' },
+        },
+        required: ['agent', 'task'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const agent = findAgent(String(args.agent ?? ''));
+      if (!agent) {
+        return {
+          ok: false,
+          output: `No agent named '${args.agent}'. Known: ${ALL_COMMANDABLE_AGENTS.map((a) => a.name).join(', ')}.`,
+        };
+      }
+      const { runAgentTask } = await import('./agent-router.js');
+      const res = await runAgentTask({ agent, task: String(args.task ?? ''), llm: ctx.llm, ctx });
+      return { ok: true, output: `=== ${res.agent} (${res.steps} steps) ===\n${res.answer}` };
+    },
+  },
+  devin_task: {
+    schema: {
+      name: 'devin_task',
+      description:
+        'Run an autonomous multi-step software-engineering task via KoreNet Prime\'s Devin capability (plan → implement → run tests → propose commit). KoreNet Prime gets the full local hands (files/terminal/git) plus its engineering MCP toolsets. Every gated tool, out-of-repo write, terminal and git action still requires operator confirmation.',
+      parameters: {
+        type: 'object',
+        properties: {
+          task: { type: 'string', description: 'The engineering task, e.g. "add a health endpoint and a test, then propose a commit".' },
+        },
+        required: ['task'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const agent = findAgent('korenet-prime');
+      if (!agent) return { ok: false, output: 'KoreNet Prime (Devin) specialist not found in the roster.' };
+      const { runAgentTask } = await import('./agent-router.js');
+      const res = await runAgentTask({ agent, task: String(args.task ?? ''), llm: ctx.llm, ctx, devin: true });
+      return { ok: true, output: `=== KoreNet Prime · Devin (${res.steps} steps) ===\n${res.answer}` };
+    },
+  },
+  swarm_status: {
+    schema: {
+      name: 'swarm_status',
+      description:
+        'Probe every commandable agent\'s primary MCP servers and report up/down health so Benjii Prime knows which parts of the swarm are live.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async (_args, ctx) => {
+      const servers = new Map(ctx.mcp.listServers().map((s) => [s.spec.id, s.status]));
+      const rows = ALL_COMMANDABLE_AGENTS.map((a) => {
+        const states = a.toolsets.map((t) => `${t}:${servers.get(t) ?? 'absent'}`);
+        const up = a.toolsets.every((t) => servers.get(t) === 'connected');
+        return `${up ? '●' : '○'} ${a.name} — ${states.join(' ')}`;
+      });
+      return { ok: true, output: `Swarm status (${ALL_COMMANDABLE_AGENTS.length} agents):\n${rows.join('\n')}` };
+    },
+  },
+  broadcast_to_swarm: {
+    schema: {
+      name: 'broadcast_to_swarm',
+      description:
+        'Fan a READ-ONLY task out to multiple agents at once and aggregate their answers. Optionally restrict to a subset by name; default is all attached specialists.',
+      parameters: {
+        type: 'object',
+        properties: {
+          task: { type: 'string' },
+          agents: { type: 'array', items: { type: 'string' }, description: 'Optional subset of agent names/slugs.' },
+        },
+        required: ['task'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const requested = Array.isArray(args.agents) ? (args.agents as string[]) : [];
+      const targets = requested.length
+        ? requested.map((n) => findAgent(n)).filter((a): a is NonNullable<typeof a> => Boolean(a))
+        : ALL_COMMANDABLE_AGENTS.filter((a) => a.kind === 'specialist');
+      if (!targets.length) return { ok: false, output: 'No matching agents to broadcast to.' };
+      const { runAgentTask } = await import('./agent-router.js');
+      const results = await Promise.all(
+        targets.map((agent) => runAgentTask({ agent, task: String(args.task ?? ''), llm: ctx.llm, ctx, maxSteps: 8 })),
+      );
+      return { ok: true, output: results.map((r) => `=== ${r.agent} ===\n${r.answer}`).join('\n\n') };
+    },
+  },
+  list_desks: {
+    schema: {
+      name: 'list_desks',
+      description:
+        'List the operational desks Benjii Prime observes (Ops, Treasury, GBCC, GBA, KORS, PNR, Watchdog, Sentinel, KoreOps). These are READ/OBSERVE surfaces; none arm, approve, or move money.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async () => {
+      const rows = DESKS.map((d) => `- ${d.name} — ${d.focus} [toolsets: ${d.toolsets.join(', ')}${d.readOnly ? '; read-only' : ''}]`);
+      return { ok: true, output: `Operational desks (${DESKS.length}, read/observe only):\n${rows.join('\n')}` };
+    },
+  },
+  desk_brief: {
+    schema: {
+      name: 'desk_brief',
+      description:
+        'Produce a READ-ONLY situation report for one operational desk (Ops, Treasury, GBCC, GBA, KORS, PNR, Watchdog, Sentinel, KoreOps) over that desk\'s live mesh toolsets. NEVER arms, approves, activates, or moves money — the GO-LIVE arming chain (PNR/GBCC/KORS) is only observed.',
+      parameters: {
+        type: 'object',
+        properties: {
+          desk: { type: 'string', description: 'Desk name or slug, e.g. "Treasury", "PNR", "Sentinel".' },
+          focus: { type: 'string', description: 'Optional specific question for the desk.' },
+        },
+        required: ['desk'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const desk = findDesk(String(args.desk ?? ''));
+      if (!desk) {
+        return { ok: false, output: `No desk named '${args.desk}'. Known: ${DESKS.map((d) => d.name).join(', ')}.` };
+      }
+      const agent = {
+        slug: `desk-${desk.slug}`,
+        name: `${desk.name} desk`,
+        role: desk.focus,
+        toolsets: desk.toolsets,
+        gatedCommit: false,
+        kind: 'specialist' as const,
+        capabilities: ['read-only situation report'],
+      };
+      const { runAgentTask } = await import('./agent-router.js');
+      const task = `Provide a concise READ-ONLY situation report for the ${desk.name} desk (${desk.focus}). ${String(args.focus ?? 'Summarise current status.')} Do NOT arm, approve, activate, or change any state; only observe.`;
+      const res = await runAgentTask({ agent, task, llm: ctx.llm, ctx, maxSteps: 8 });
+      return { ok: true, output: `=== ${desk.name} desk brief ===\n${res.answer}` };
+    },
+  },
+  lick_sign: {
+    schema: {
+      name: 'lick_sign',
+      description:
+        'Produce a LICK signature (KoreNet per-agent HMAC-SHA256: X-Kore-LICK-Signature/-Timestamp/-Nonce) over a request (method, path, body). The signing key comes from the environment (Key Vault) only. Fail-closed: with no key it errors and NEVER fabricates a signature.',
+      parameters: {
+        type: 'object',
+        properties: {
+          method: { type: 'string', description: 'HTTP method, default POST.' },
+          path: { type: 'string', description: 'Request path being signed.' },
+          body: { type: 'string', description: 'Raw request body (optional).' },
+          agent: { type: 'string', description: 'Signing agent id (optional).' },
+        },
+        required: ['path'],
+      },
+    },
+    handler: async (args) => {
+      const avail = lickKeyAvailable();
+      if (!avail.available) {
+        return { ok: false, output: 'LICK signing unavailable: no LICK HMAC key in the environment (fail-closed; no signature produced).' };
+      }
+      try {
+        const sig = lickSign({
+          method: args.method ? String(args.method) : undefined,
+          path: String(args.path),
+          body: args.body ? String(args.body) : undefined,
+          agent: args.agent ? String(args.agent) : 'benjii-prime',
+        });
+        return {
+          ok: true,
+          output: JSON.stringify(
+            { algorithm: sig.algorithm, keySource: sig.keySource, headers: sig.headers },
+            null,
+            2,
+          ),
+        };
+      } catch (err) {
+        return { ok: false, output: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  },
+  lick_verify: {
+    schema: {
+      name: 'lick_verify',
+      description:
+        'Verify a LICK signature (HMAC-SHA256) over a request (method, path, body) against the provisioned/env key. Returns valid true/false. Fail-closed: with no key it errors.',
+      parameters: {
+        type: 'object',
+        properties: {
+          method: { type: 'string', description: 'HTTP method, default POST.' },
+          path: { type: 'string', description: 'Request path that was signed.' },
+          body: { type: 'string', description: 'Raw request body (optional).' },
+          timestamp: { type: 'string', description: 'X-Kore-LICK-Timestamp from the signature.' },
+          nonce: { type: 'string', description: 'X-Kore-LICK-Nonce from the signature.' },
+          signature: { type: 'string', description: 'X-Kore-LICK-Signature (hex) to verify.' },
+        },
+        required: ['path', 'timestamp', 'nonce', 'signature'],
+      },
+    },
+    handler: async (args) => {
+      if (!lickKeyAvailable().available) {
+        return { ok: false, output: 'LICK verify unavailable: no LICK HMAC key (fail-closed).' };
+      }
+      try {
+        const valid = lickVerify({
+          method: args.method ? String(args.method) : undefined,
+          path: String(args.path),
+          body: args.body ? String(args.body) : undefined,
+          timestamp: String(args.timestamp),
+          nonce: String(args.nonce),
+          signature: String(args.signature),
+        });
+        return { ok: true, output: JSON.stringify({ valid }, null, 2) };
+      } catch (err) {
+        return { ok: false, output: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  },
+  generate_envelope: {
+    schema: {
+      name: 'generate_envelope',
+      description:
+        'Generate a LICK-signed SQGA audit envelope for an event (eventType + non-secret JSON payload). Returns the full signed envelope. Fail-closed: with no LICK key the envelope is produced but marked signed=false (not authoritative). Payload MUST NOT contain secrets.',
+      parameters: {
+        type: 'object',
+        properties: {
+          eventType: { type: 'string', description: 'e.g. "m365.signin.success", "crm.case.opened".' },
+          payload: { type: 'object', description: 'Non-secret, JSON-serialisable event payload.' },
+          correlationId: { type: 'string', description: 'Optional correlation id (else a new UUID).' },
+        },
+        required: ['eventType'],
+      },
+    },
+    handler: async (args) => {
+      const env = generateEnvelope(String(args.eventType), args.payload ?? {}, {
+        correlationId: args.correlationId ? String(args.correlationId) : undefined,
+      });
+      return { ok: true, output: JSON.stringify(env, null, 2) };
+    },
+  },
+  verify_envelope: {
+    schema: {
+      name: 'verify_envelope',
+      description:
+        'Verify a LICK-signed SQGA envelope: recompute the payload digest and verify the LICK HMAC over the canonical form. Returns { valid, checks }. Fail-closed on any missing/tampered part.',
+      parameters: {
+        type: 'object',
+        properties: {
+          envelope: { type: 'object', description: 'A full SQGA envelope previously produced by generate_envelope.' },
+        },
+        required: ['envelope'],
+      },
+    },
+    handler: async (args) => {
+      try {
+        const res = verifyEnvelope(args.envelope as unknown as SqgaEnvelope);
+        return { ok: true, output: JSON.stringify(res, null, 2) };
+      } catch (err) {
+        return { ok: false, output: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  },
+  treasury_propose_bridge_kusd: {
+    schema: {
+      name: 'treasury_propose_bridge_kusd',
+      description:
+        'SHADOW-MODE ONLY. Build a fail-closed, LICK-signed gated PROPOSAL to move kUSD from the Royal Dragon Vault across the ETH LIFE bridge (linked to VALE) into a koresage wallet. It NEVER moves funds, calls a bridge, or signs anything (MACHINE LAW forbids AI fund movement). Repeatable. Execution requires a human operator to run the exact CONFIRM RUNBOOK EXECUTION phrase + a passing PNR preflight on a real runbook outside this app.',
+      parameters: {
+        type: 'object',
+        properties: {
+          kusdAmount: { type: 'string', description: 'Exact kUSD amount to bridge (never guessed).' },
+          sourceVault: { type: 'string', description: 'Default royal-dragon-vault.' },
+          bridge: { type: 'string', description: 'Default eth-life-bridge.' },
+          bridgeLink: { type: 'string', description: 'Default VALE.' },
+          targetWallet: { type: 'string', description: 'Default koresage.' },
+          targetChain: { type: 'string', description: 'Default ethereum.' },
+          note: { type: 'string' },
+        },
+      },
+    },
+    handler: async (args, ctx) => {
+      const proposal = proposeBridgeKusd({
+        kusdAmount: args.kusdAmount as number | string | undefined,
+        sourceVault: args.sourceVault ? String(args.sourceVault) : undefined,
+        bridge: args.bridge ? String(args.bridge) : undefined,
+        bridgeLink: args.bridgeLink ? String(args.bridgeLink) : undefined,
+        targetWallet: args.targetWallet ? String(args.targetWallet) : undefined,
+        targetChain: args.targetChain ? String(args.targetChain) : undefined,
+        note: args.note ? String(args.note) : undefined,
+        correlationId: ctx.correlationId,
+      });
+      ctx.emit({ level: 'warn', message: `⛔ treasury execution BLOCKED (shadow proposal) — ${proposal.step.runbookId}` });
+      return { ok: true, output: JSON.stringify(proposal, null, 2) };
+    },
+  },
+  treasury_propose_create_wallet: {
+    schema: {
+      name: 'treasury_propose_create_wallet',
+      description:
+        'SHADOW-MODE ONLY. Build a fail-closed, LICK-signed gated PROPOSAL to create a koresafe wallet and fund it with KORE (default 250,000) on Ethereum. It NEVER creates a wallet, funds, or mints (MACHINE LAW forbids AI asset minting). Repeatable. Execution requires a human operator to run the exact CONFIRM RUNBOOK EXECUTION phrase + a passing PNR preflight on a real runbook outside this app.',
+      parameters: {
+        type: 'object',
+        properties: {
+          walletName: { type: 'string', description: 'Default koresafe.' },
+          koreAmount: { type: 'string', description: 'KORE to fund. Default 250000.' },
+          chain: { type: 'string', description: 'Default ethereum.' },
+          note: { type: 'string' },
+        },
+      },
+    },
+    handler: async (args, ctx) => {
+      const proposal = proposeCreateFundedWallet({
+        walletName: args.walletName ? String(args.walletName) : undefined,
+        koreAmount: args.koreAmount as number | string | undefined,
+        chain: args.chain ? String(args.chain) : undefined,
+        note: args.note ? String(args.note) : undefined,
+        correlationId: ctx.correlationId,
+      });
+      ctx.emit({ level: 'warn', message: `⛔ treasury execution BLOCKED (shadow proposal) — ${proposal.step.runbookId}` });
+      return { ok: true, output: JSON.stringify(proposal, null, 2) };
+    },
+  },
+  crm_case: {
+    schema: {
+      name: 'crm_case',
+      description:
+        'CRM case management. action=list|get|open|update. list/get are read-only; open/update are STATE-CHANGING and require operator confirmation. Fail-closed on API errors (never fabricates a case).',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['list', 'get', 'open', 'update'] },
+          id: { type: 'string', description: 'Case id (for get/update).' },
+          query: { type: 'object', description: 'Filter for list (e.g. {status:"open"}).' },
+          payload: { type: 'object', description: 'Case fields for open/update (subject, priority, description, ...).' },
+        },
+        required: ['action'],
+      },
+    },
+    handler: (args, ctx) => crmHandler('case', args, ctx),
+  },
+  crm_incident: {
+    schema: {
+      name: 'crm_incident',
+      description:
+        'CRM incident management. action=list|get|open|update. list/get are read-only; open/update are STATE-CHANGING and require operator confirmation. Fail-closed on API errors (never fabricates an incident).',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['list', 'get', 'open', 'update'] },
+          id: { type: 'string', description: 'Incident id (for get/update).' },
+          query: { type: 'object', description: 'Filter for list (e.g. {severity:"high"}).' },
+          payload: { type: 'object', description: 'Incident fields for open/update (title, severity, impact, ...).' },
+        },
+        required: ['action'],
+      },
+    },
+    handler: (args, ctx) => crmHandler('incident', args, ctx),
+  },
+  memory_search: {
+    schema: {
+      name: 'memory_search',
+      description:
+        "Vector-search Benjii's SHARED memory on the KoreNet VectorMesh (quantum-sovereign mesh). This memory is shared across ALL Benjii users on every machine and is the SAME memory the real fleet Benjii uses (namespace-linked) — use it to recall prior context, decisions, and notes written by any operator. Read-only; fail-closed.",
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'What to recall from shared memory.' },
+          topK: { type: 'number', description: 'Max results (default 8).' },
+        },
+        required: ['query'],
+      },
+    },
+    handler: async (args) => {
+      const r = await memorySearch(String(args.query ?? ''), typeof args.topK === 'number' ? args.topK : 8);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.results, null, 2) : `shared memory search unavailable (fail-closed): ${r.error}` };
+    },
+  },
+  memory_read: {
+    schema: {
+      name: 'memory_read',
+      description: "Read a specific key from Benjii's shared VectorMesh memory (shared across users/machines). Fail-closed; never fabricates.",
+      parameters: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] },
+    },
+    handler: async (args) => {
+      const r = await memoryRead(String(args.key ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.value, null, 2) : `shared memory read unavailable (fail-closed): ${r.error}` };
+    },
+  },
+  memory_write: {
+    schema: {
+      name: 'memory_write',
+      description:
+        "Write a note/decision/context into Benjii's SHARED VectorMesh memory so every Benjii user on every machine (and the real fleet Benjii) can recall it later. Fail-closed if the mesh is unavailable.",
+      parameters: {
+        type: 'object',
+        properties: {
+          key: { type: 'string' },
+          value: { description: 'The content to remember (string or object).' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['key', 'value'],
+      },
+    },
+    handler: async (args) => {
+      const r = await memoryWrite(String(args.key ?? ''), args.value, {
+        tags: Array.isArray(args.tags) ? (args.tags as string[]) : [],
+        author: 'benjii-prime',
+      });
+      return { ok: r.ok, output: r.ok ? `remembered '${String(args.key)}' in shared memory.` : `shared memory write failed (fail-closed): ${r.error}` };
+    },
+  },
+  env_windows: {
+    schema: {
+      name: 'env_windows',
+      description:
+        'List the active Benjii "windows" — the other environments, machines, and users currently connected to the shared quantum-sovereign mesh. Use to be aware of who else is operating Benjii and in which environment. Read-only; fail-closed.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async () => {
+      const st = memoryStatus();
+      const r = await listPresence();
+      if (!r.ok) return { ok: false, output: `presence unavailable (fail-closed): ${r.error}` };
+      const rows = r.windows.map(
+        (w) => `- ${w.upn ?? 'unknown'} @ ${w.machine ?? '?'} [${w.environment ?? '?'}]${w.lastSeen ? ` (last seen ${w.lastSeen})` : ''}`,
+      );
+      return {
+        ok: true,
+        output: `This window: ${st.machine} [${st.environment}].\nActive Benjii windows (${r.windows.length}):\n${rows.join('\n') || '(none reported)'}`,
+      };
+    },
+  },
+  agent_status: {
+    schema: {
+      name: 'agent_status',
+      description:
+        'Get KoreNet fleet agent status \u2014 per-agent heartbeats + fleet topology from the korenet mesh. Use to answer "which agents are up", "get agent status", or check a specific agent. Read-only; fail-closed if the korenet mesh server is not connected.',
+      parameters: { type: 'object', properties: { agent: { type: 'string', description: 'Optional agent id to focus on.' } } },
+    },
+    handler: async (args, ctx) => {
+      const tools = ctx.mcp.allTools();
+      const hb = tools.find((t) => /heartbeat/i.test(t.name));
+      const topo = tools.find((t) => /fleettopology|topology/i.test(t.name));
+      if (!hb && !topo) {
+        return { ok: false, output: 'Fleet status unavailable (fail-closed): the korenet mesh server is not connected, so no agent-heartbeat / fleet-topology tool is available. Sign in and ensure the korenet MCP server is up.' };
+      }
+      const out: string[] = [];
+      const call = async (ref: typeof hb) => {
+        if (!ref) return;
+        try {
+          const raw = (await ctx.mcp.callTool(ref.serverId, ref.name, { correlationId: ctx.correlationId, ...(args.agent ? { agent: args.agent } : {}) })) as { content?: Array<{ type: string; text?: string }> };
+          out.push(`=== ${ref.name} ===\n${(raw?.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('\n')}`);
+        } catch (err) {
+          out.push(`=== ${ref.name} (error) ===\n${err instanceof Error ? err.message : String(err)}`);
+        }
+      };
+      await call(hb);
+      await call(topo);
+      return { ok: true, output: out.join('\n\n') };
+    },
+  },
+  azure_status: {
+    schema: {
+      name: 'azure_status',
+      description:
+        'Report the signed-in Azure identity, tenants, and subscriptions (via az login / Managed Identity). Read-only; fail-closed if not signed in to Azure.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async () => {
+      const r = await azureWhoami();
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Azure not available (fail-closed): ${r.error}` };
+    },
+  },
+  azure_query: {
+    schema: {
+      name: 'azure_query',
+      description:
+        'Run a READ-ONLY Azure Resource Manager GET, e.g. "/subscriptions?api-version=2022-12-01" or a full resource id with api-version. Authenticated via DefaultAzureCredential. Fail-closed; never mutates.',
+      parameters: { type: 'object', properties: { path: { type: 'string', description: 'ARM path (must include ?api-version=...).' } }, required: ['path'] },
+    },
+    handler: async (args) => {
+      const r = await azureArmGet(String(args.path ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2).slice(0, 12_000) : `Azure query failed (fail-closed): ${r.error}` };
+    },
+  },
+  azure_resource_groups: {
+    schema: {
+      name: 'azure_resource_groups',
+      description: 'List Azure resource groups in a subscription. Read-only; fail-closed.',
+      parameters: { type: 'object', properties: { subscriptionId: { type: 'string' } }, required: ['subscriptionId'] },
+    },
+    handler: async (args) => {
+      const r = await azureListResourceGroups(String(args.subscriptionId ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Azure RG list failed (fail-closed): ${r.error}` };
+    },
+  },
+  keyvault_list_secrets: {
+    schema: {
+      name: 'keyvault_list_secrets',
+      description:
+        'List the secret NAMES (metadata only, NO values) in an Azure Key Vault. Read-only; fail-closed. Provide the vault name or full https URL.',
+      parameters: { type: 'object', properties: { vault: { type: 'string' } }, required: ['vault'] },
+    },
+    handler: async (args) => {
+      const r = await keyVaultListSecrets(String(args.vault ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Key Vault list failed (fail-closed): ${r.error}` };
+    },
+  },
+  keyvault_get_secret: {
+    schema: {
+      name: 'keyvault_get_secret',
+      description:
+        'Get an Azure Key Vault secret VALUE. This is sensitive and STATE-adjacent \u2014 it requires operator confirmation. Fail-closed.',
+      parameters: { type: 'object', properties: { vault: { type: 'string' }, name: { type: 'string' } }, required: ['vault', 'name'] },
+    },
+    handler: async (args, ctx) => {
+      const approved = await ctx.confirm({
+        kind: 'gated-tool',
+        title: 'Read Key Vault secret',
+        detail: `Reveal the value of secret '${String(args.name)}' from Key Vault '${String(args.vault)}'?`,
+      });
+      if (!approved) return { ok: false, output: 'Operator declined the Key Vault secret read.' };
+      const r = await keyVaultGetSecret(String(args.vault ?? ''), String(args.name ?? ''));
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2) : `Key Vault get failed (fail-closed): ${r.error}` };
+    },
+  },
+  korenet_api: {
+    schema: {
+      name: 'korenet_api',
+      description:
+        'READ-ONLY GET against a KoreNet control-plane service — service = korechain | koreoracle | korerouter | api. Authenticated with the provisioned fleet JWT + mTLS + LICK. Use for KoreChain ledger/anchors, KoreOracle rates/provenance, KoreRouter routing, and the full KoreNet API. Fail-closed.',
+      parameters: {
+        type: 'object',
+        properties: {
+          service: { type: 'string', enum: ['korechain', 'koreoracle', 'korerouter', 'api'] },
+          path: { type: 'string', description: 'Request path, e.g. /api/v1/chain/status.' },
+        },
+        required: ['service', 'path'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const r = await koreGet(String(args.service ?? 'api') as KoreService, String(args.path ?? '/'), ctx.correlationId);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2).slice(0, 12_000) : `${args.service} call failed (fail-closed): ${r.error}` };
+    },
+  },
+  korenet_api_post: {
+    schema: {
+      name: 'korenet_api_post',
+      description:
+        'STATE-CHANGING POST against a KoreNet control-plane service (korechain | koreoracle | korerouter | api). Requires operator confirmation. Authenticated with fleet JWT + mTLS + LICK. Fail-closed; never fabricates a result.',
+      parameters: {
+        type: 'object',
+        properties: {
+          service: { type: 'string', enum: ['korechain', 'koreoracle', 'korerouter', 'api'] },
+          path: { type: 'string' },
+          body: { type: 'object' },
+        },
+        required: ['service', 'path'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const approved = await ctx.confirm({
+        kind: 'gated-tool',
+        title: `KoreNet ${String(args.service)} POST`,
+        detail: `State-changing POST to ${String(args.service)} ${String(args.path)}.\nBody:\n${JSON.stringify(args.body ?? {}, null, 2)}`,
+      });
+      if (!approved) return { ok: false, output: `Operator declined the ${String(args.service)} POST.` };
+      const r = await korePost(String(args.service ?? 'api') as KoreService, String(args.path ?? '/'), args.body ?? {}, ctx.correlationId);
+      return { ok: r.ok, output: r.ok ? JSON.stringify(r.data, null, 2).slice(0, 12_000) : `${args.service} POST failed (fail-closed): ${r.error}` };
+    },
+  },
   read_file: {
     schema: {
       name: 'read_file',
