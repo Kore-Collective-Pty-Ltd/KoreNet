@@ -1,0 +1,13 @@
+korenet-copilot/mcp-fabric-proxy 0/2
+korenet-copilot/mcp-foundry-toolkit 0/2
+korenet-copilot/mcp-postgres 0/2
+korenet-umbrella/korenet-akskoreneet-aegis 0/1
+korenet-umbrella/korenet-akskoreneet-diplomat 0/1
+korenet-umbrella/korenet-akskoreneet-praetor 0/1
+korenet-umbrella/korenet-akskoreneet-veritas 0/1
+korenet/korenet-akskoreneet-korechain-blockscout-backend 0/1
+korenet/liquiditycard 3/10
+korenet/reconciliation-cron 0/1
+korenet/treasury-dashboard-build 0/1
+sentinel/sentinel-forceclear-engine 0/1
+sentinel/sentinel-forceclear-service 0/1

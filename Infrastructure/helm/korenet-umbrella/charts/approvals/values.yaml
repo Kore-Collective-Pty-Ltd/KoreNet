@@ -234,9 +234,34 @@ secretProvider:
   enabled: true
   keyVaultName: koreconfigsa
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
-  objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n\
-    \  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n\
-    \  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+  objects: |
+    array:
+      - |
+        objectName: FabricDb-ConnectionString
+        objectType: secret
+        objectAlias: POSTGRES_CONNECTION_STRING
+      - |
+        objectName: ServiceBus-ConnectionString
+        objectType: secret
+        objectAlias: SERVICEBUS_CONNECTION_STRING
+      - |
+        objectName: AppInsights-ConnectionString
+        objectType: secret
+        objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING
+      - |
+        objectName: KORENET-APPROVALS-SB-CONNECTION
+        objectType: secret
+        objectAlias: APPROVALS_SERVICEBUS_CONNECTION_STRING
+      - |
+        objectName: KORENET-APPROVALS-EH-CONNECTION
+        objectType: secret
+        objectAlias: APPROVALS_EVENTHUB_CONNECTION_STRING
+  # Aliases projected from the mounted CSI secrets into the
+  # {release}-{chart}-env Secret consumed by the deployment via envFrom.
+  # Each entry must match an objectAlias present in `objects` above.
+  envSecretKeys:
+    - APPROVALS_SERVICEBUS_CONNECTION_STRING
+    - APPROVALS_EVENTHUB_CONNECTION_STRING
 probes:
   readiness:
     path: /health/ready

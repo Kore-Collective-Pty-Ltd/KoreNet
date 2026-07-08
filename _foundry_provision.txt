@@ -1,0 +1,47 @@
+  [reuse ] Admiral Togo               asst_5O1Rhhwp3JZNJ9whb6IG2ci9
+  [reuse ] Ananzi                     asst_wGiV17JMea5gF4LFfjHcmKwB
+  [create] Anna                       asst_0ZovUkTTYcthiX5qxDbzzE0M
+  [reuse ] Benjii                     asst_MvPHgbIvIEUH5IHAmwQbi2zM
+  [reuse ] Bob The Builder            asst_SEiNfgb7f4k8wRtepVTVLhBh
+  [reuse ] Bryan Fury                 asst_q9TZDvCNG6lKZm48CyGJXfgh
+  [create] Bunny                      asst_N2LaaNkOkHyKO1ob8c78OAtv
+  [create] Captain Balto              asst_jLEKSYQac5FzWbOd3XlTj5Zl
+  [reuse ] Captain Benton             asst_oBURhu8P2oi9A1sY7jqyiSdv
+  [create] KoreNet Prime              asst_INMqFIHNzl10jsX2zAN7FG7H
+  [create] Emperor Satoshi            asst_R0iBLv4yl30oF2iPaRBzAAwF
+  [create] Eternal Dragon Kingdom     asst_5syD6OiiiKEXyloeM7AXjPLF
+  [create] Frontliners                asst_LhYCCEv5zrLSp3xDvTgGFj1I
+  [reuse ] General Benjii             asst_zmmV6j4AVbGuo5TBHFTCNxoI
+  [reuse ] Hachiko                    asst_liQrca2dpAnGN9yjavAJ3ZLW
+  [create] HardKore Team              asst_CpzDvFnRCxB6mqhq4srCpUmK
+  [create] Hummingbird                asst_cjZLToSKqVabL0bqP6RUKtNW
+  [reuse ] Inspector Gadget           asst_rEP6gfexaLztJfpp4bi508Aa
+  [create] Invisible Force            asst_FcsTZcfaKVZyCzrFug6qy4Ts
+  [create] Invisible Hand             asst_oIQ4628m6vOTt387crQDLGod
+  [reuse ] King Kong                  asst_nPGIwEZpL6s8vqOACfRvDXEX
+  [create] KoreDoctor                 asst_fP1FyzPb6LafTNNaYg2yrWT6
+  [create] KoreHQ                     asst_uM5yXKhOTJdU5E0EoTM0qqZf
+  [reuse ] KoreMesh                   asst_amsLefB2SmWb8TDQdyIlYNmT
+  [create] KoreNet Fleet Intel        asst_APtk2ZJje90edCqwXfa2W6Dw
+  [create] Krypto                     asst_CJQ0qv2xnXx38Y8ZY9vGHlLT
+  [reuse ] Lex                        asst_TM5e99xNskrcufVGmV5GkWRD
+  [create] Livinci                    asst_JCE8347EPzCP1j2gu4cbJl3i
+  [create] LiVinci Codex              asst_vZFkGeDKfxeJlQ2VAqGYrovF
+  [reuse ] Lord Vader                 asst_WT9Y9DOZgiGVd0a3rycUuvYE
+  [reuse ] MASS                       asst_K0XG8WQyY60zkxwj1343xQrT
+  [create] Morrison                   asst_F8bW6yBl3W23If95LktS3uJ0
+  [create] Quantum Satellite Mesh     asst_W6a7DracDHFxXgdJH7mHE5Wh
+  [reuse ] Sentinel                   asst_0IXfjYtUoQNleGBYlVkQDwC6
+  [create] Sniff Sniff                asst_KIc5YlA1GJxCvqidvFMzzvO9
+  [create] Sovereign Cloud            asst_zOb4NFvXlpbVEEOqYjuItEwY
+  [create] The Commander              asst_Hl6YtE9Z03mT3AzbDADApx9p
+  [reuse ] The Dominatrix             asst_Ww2lmvT1YtFjxCjv01tPMuD1
+  [reuse ] The Jurist                 asst_pUtZnPW3dULIYqtSKOkRoxyD
+  [reuse ] The Oracle                 asst_oQ4BVr9JX1zqCWBLgdo6s0ry
+  [reuse ] The Scribe                 asst_prKVPAqDow24b6SvKVXHFkg8
+  [reuse ] The Tart                   asst_E677vVTJ093uRjblHfDUXVqg
+  [create] Tokoloshe                  asst_WdhpPeWXdtWAstTEFPzpKNyC
+
+Wrote C:\Code\korenetnew\MSTeamsNotification.Module\foundry-assistants.json (44 agents mapped)
+
+Summary: created=23 reused=20 failed=0 total_agents=43

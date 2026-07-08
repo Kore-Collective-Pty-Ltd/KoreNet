@@ -402,7 +402,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getPriceFeed',
+    'koreoracle_getPriceFeed',
     'Read latest LICK-anchored price feed for an asset pair (e.g. ETH/USD). Returns MAD-filtered TWAP and evidence. READ-ONLY.',
     {
       assetPair: z.string().describe('Asset pair (e.g. "ETH/USD", "BTC/ZAR")'),
@@ -434,7 +434,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getMultiplePriceFeeds',
+    'koreoracle_getMultiplePriceFeeds',
     'Batch price feed lookup with shared LICK envelope; per-pair MAD filtering. READ-ONLY.',
     {
       assetPairs: z.array(z.string()).min(1).max(50).describe('Up to 50 asset pairs'),
@@ -470,7 +470,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getHistoricalPrice',
+    'koreoracle_getHistoricalPrice',
     'Historical price at an ISO timestamp for an asset pair. READ-ONLY.',
     {
       assetPair: z.string(),
@@ -493,7 +493,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getExchangeRate',
+    'koreoracle_getExchangeRate',
     'Exchange rate from currency A to currency B with LICK anchor. READ-ONLY.',
     {
       fromCurrency: z.string().length(3).describe('ISO-4217 currency (e.g. "ZAR")'),
@@ -516,7 +516,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getCrossRate',
+    'koreoracle_getCrossRate',
     'Cross rates from one base currency to multiple targets. READ-ONLY.',
     {
       baseCurrency: z.string().length(3),
@@ -546,7 +546,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getMarketData',
+    'koreoracle_getMarketData',
     'Per-symbol market data (volume, depth, last). READ-ONLY.',
     { symbol: z.string() },
     async ({ symbol }: { symbol: string }) => {
@@ -568,7 +568,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getMarketSummary',
+    'koreoracle_getMarketSummary',
     'Multi-symbol market summary. READ-ONLY.',
     { symbols: z.array(z.string()).min(1).max(100) },
     async ({ symbols }: { symbols: string[] }) => {
@@ -589,7 +589,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getBlockchainData',
+    'koreoracle_getBlockchainData',
     'Per-network blockchain data (block height, hash rate, fees). READ-ONLY.',
     {
       network: z.string().describe('e.g. "ethereum", "bitcoin", "tron"'),
@@ -614,7 +614,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getGasPrice',
+    'koreoracle_getGasPrice',
     'Per-network gas price for ULL cost forecasting. READ-ONLY.',
     { network: z.string() },
     async ({ network }: { network: string }) => {
@@ -636,7 +636,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.verifyDataIntegrity',
+    'koreoracle_verifyDataIntegrity',
     'Verify a data_id against an expected hash. Returns LICK-signed verification envelope. READ-ONLY.',
     {
       dataId: z.string(),
@@ -700,7 +700,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getDataProvenance',
+    'koreoracle_getDataProvenance',
     'Fetch the full provenance chain (source → ULL anchor → ledger proof) for a data_id. READ-ONLY.',
     { dataId: z.string() },
     async ({ dataId }: { dataId: string }) => {
@@ -722,13 +722,13 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getHealth',
+    'koreoracle_getHealth',
     'KoreOracle health snapshot — sources reachable, last-tick age, error counters. READ-ONLY.',
     {},
     async () => {
       const correlationId = uuidv4();
       try {
-        const data = await oracleGet<unknown>('/api/v1/health', correlationId);
+        const data = await oracleGet<unknown>(KORE_ORACLE_HEALTH_PATH, correlationId);
         log(correlationId, 'LOW', 'koreoracle.getHealth');
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {

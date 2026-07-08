@@ -11,7 +11,11 @@ service:
   targetPort: 8080
 
 ingress:
-  enabled: true
+  # DISABLED: this subchart runs the korenet-api image (see image.repository above),
+  # NOT the ONE.KoreNet dashboard. When enabled it hijacked one.korenet.cloud and
+  # served the KoreNet.API JSON instead of the dashboard. The one.korenet.cloud host
+  # is owned by the default-ns `one-korenet` deployment/ingress (the real dashboard).
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
