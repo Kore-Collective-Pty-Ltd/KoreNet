@@ -256,6 +256,17 @@ async function provisionCurrentIdentity(): Promise<void> {
     if (identity?.authenticated && !identity.bypass) {
       await provisionUserCredentials(identity);
       refreshBoot?.();
+      // Credentials (LICK signing key / GitHub token) are now in the process
+      // environment. Any MCP server that fail-closed at first boot — before the
+      // koreconfigsa blob was pulled (e.g. koreoracle needs KORE_LICK_HMAC_KEY,
+      // github needs a token) — is retried now that its secret is available.
+      // connectAll() is idempotent: already-connected servers are skipped.
+      try {
+        await mcp?.connectAll();
+        refreshBoot?.();
+      } catch {
+        /* fail-open: a reconnect failure is surfaced via server events */
+      }
       await memoryPing();
       if (koreIdSatisfied()) {
         await registerPresence(identity);
