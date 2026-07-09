@@ -30,10 +30,12 @@
  *                                        `korenet-graph-events`.
  *
  * Authentication: Workload Identity (DefaultAzureCredential). Graph requires
- * application permissions: ChannelMessage.Send + Mail.ReadWrite +
+ * application permissions: ChannelMessage.Send + Mail.ReadWrite + Mail.Send +
  * Subscription.ReadWrite.All (admin consent). Service Bus requires Azure Service
  * Bus Data Sender on the
- * `korenet-graph-events` topic.
+ * `korenet-graph-events` topic. NOTE: msgraph.sendMail requires the Mail.Send
+ * application permission with admin consent (fleet gated-pack step G1); it fails
+ * closed until that consent is granted.
  *
  * INVARIANT: This server only sends Teams messages and manages its own Graph
  * subscriptions. It never reads message content directly; the only message
@@ -368,6 +370,61 @@ function createMcpServer(): McpServer {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.postTeamsMessage failed: ${msg}`);
         throw new Error(`msgraph.postTeamsMessage [correlationId=${corrId}]: ${msg}`);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'msgraph_sendMail',
+    'Send an email via Microsoft Graph from a configured KoreNet mailbox (app-only). Requires the Mail.Send application permission with admin consent (fleet gated-pack G1); fails closed until granted.',
+    {
+      to: z.array(z.string().email()).min(1).describe('Recipient email address(es).'),
+      subject: z.string().min(1).describe('Email subject line.'),
+      body: z.string().min(1).describe('Email body (plain text or HTML per bodyType).'),
+      bodyType: z.enum(['Text', 'HTML']).default('Text').describe('Body content type.'),
+      from: z.string().email().optional().describe('Sender mailbox UPN (defaults to OPS_MAILBOX_UPN env var).'),
+      cc: z.array(z.string().email()).optional().describe('CC recipients.'),
+      saveToSentItems: z.boolean().default(true).describe('Save a copy in the sender Sent Items.'),
+      correlationId: z.string().uuid().optional().describe('Correlation ID for tracing.'),
+    },
+    async ({ to, subject, body, bodyType, from, cc, saveToSentItems, correlationId }: { to: string[]; subject: string; body: string; bodyType: 'Text' | 'HTML'; from?: string; cc?: string[]; saveToSentItems: boolean; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const sender = from ?? OPS_MAILBOX_UPN;
+      if (!sender) {
+        throw new Error(`msgraph.sendMail [correlationId=${corrId}]: sender required (pass 'from' or set OPS_MAILBOX_UPN env var)`);
+      }
+      try {
+        const mail = {
+          message: {
+            subject,
+            body: { contentType: bodyType, content: body },
+            toRecipients: to.map((a) => ({ emailAddress: { address: a } })),
+            ...(cc && cc.length ? { ccRecipients: cc.map((a) => ({ emailAddress: { address: a } })) } : {}),
+          },
+          saveToSentItems,
+        };
+        await graphClient.api(`/users/${encodeURIComponent(sender)}/sendMail`).post(mail);
+        log(corrId, 'LOW', 'Graph mail sent', { from: sender, recipients: to.length, subject });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                from: sender,
+                to,
+                subject,
+                timestamp: new Date().toISOString(),
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `msgraph.sendMail failed: ${msg}`);
+        throw new Error(`msgraph.sendMail [correlationId=${corrId}]: ${msg}`);
       }
     }
   );
