@@ -40,6 +40,7 @@ export interface BootState {
   llm: { provider: string; model: string; configured: boolean };
   desks: Array<{ name: string; focus: string; toolsets: string[]; readOnly: boolean }>;
   identity: { authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string };
+  koreId: { koreId?: string; present: boolean; required: boolean };
   lick: { available: boolean; source?: string };
   credentials: {
     provisioned: boolean;
@@ -141,10 +142,28 @@ declare global {
       onAgentStep: (cb: (payload: { correlationId: string; step: AgentStep }) => void) => void;
       onMeshEvent: (cb: (evt: MeshEvent) => void) => void;
       onServerEvent: (cb: (evt: { type: string; serverId: string; detail?: string }) => void) => void;
+      onMemoryStatus: (cb: (status: BootState['memory']) => void) => void;
+      onMemoryChanges: (
+        cb: (
+          changes: Array<{
+            key: string;
+            value?: unknown;
+            op?: string;
+            author?: string;
+            machine?: string;
+            environment?: string;
+            tags?: string[];
+            updatedAt?: string;
+          }>,
+        ) => void,
+      ) => void;
+      onPresenceWindows: (cb: (windows: BootState['environments']) => void) => void;
       ready: () => void;
       signIn: () => Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }>;
       configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }) => Promise<{ configured: boolean; disabled: boolean }>;
       authStatus: () => Promise<{ configured: boolean; disabled: boolean }>;
+      getKoreId: () => Promise<{ koreId?: string; present: boolean; required: boolean }>;
+      setKoreId: (id: string) => Promise<{ koreId?: string; present: boolean; required: boolean }>;
       getAuthEnvelopes: () => Promise<SqgaEnvelope[]>;
       verifyEnvelope: (env: SqgaEnvelope) => Promise<{ valid: boolean; checks: Record<string, boolean>; reason?: string }>;
       getSettings: () => Promise<SettingsStatus>;
