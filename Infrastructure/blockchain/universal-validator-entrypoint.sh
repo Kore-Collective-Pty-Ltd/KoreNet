@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 
-set -euo pipefail
+# pipefail keeps pipe error visibility, but we intentionally do NOT use -e:
+# a single chain failing to start must not tear down the whole multi-chain
+# supervisor (the other chains and the health loop must keep running).
+set -uo pipefail
 
 CONFIG_FILE="${CONFIG_FILE:-/etc/validator/config.yaml}"
 VALIDATOR_MODE="${VALIDATOR_MODE:-production}"
@@ -41,7 +44,6 @@ start_bitcoin() {
         log "Starting Bitcoin validator..."
         bitcoind \
             -datadir=/var/lib/bitcoin \
-            -conf=/etc/validator/bitcoin.conf \
             -daemon \
             -server=1 \
             -txindex=1 \
@@ -73,6 +75,8 @@ start_ethereum() {
             --ws.addr 0.0.0.0 \
             --ws.port 8546 \
             --ws.api eth,net,web3 \
+            --authrpc.addr 127.0.0.1 \
+            --authrpc.port 8551 \
             --maxpeers 100 \
             --gcmode archive \
             &
@@ -95,6 +99,8 @@ start_bsc() {
             --ws.addr 0.0.0.0 \
             --ws.port 8576 \
             --ws.api eth,net,web3 \
+            --authrpc.addr 127.0.0.1 \
+            --authrpc.port 8552 \
             --maxpeers 100 \
             --port 30311 \
             &
@@ -125,7 +131,8 @@ start_tron() {
     if [ "$(is_chain_enabled tron)" = "true" ]; then
         log "Starting Tron validator..."
         java -jar /usr/local/bin/tron-fullnode.jar \
-            -c /etc/validator/tron-config.conf \
+            -c /opt/tron-config.conf \
+            -d /var/lib/tron \
             &
         log "Tron validator started"
     fi
@@ -266,8 +273,13 @@ health_check() {
     fi
     
     log "Health check: $healthy/$total validators healthy"
-    
-    if [ $healthy -eq $total ] && [ $total -gt 0 ]; then
+
+    # Liveness/readiness semantics: the pod is considered live as long as at
+    # least one chain validator is responding. Chains sync at very different
+    # rates (and some require external components), so requiring all-of-N would
+    # crashloop a legitimately-syncing multi-chain node. The true per-chain
+    # ratio is logged above for observability.
+    if [ $healthy -ge 1 ]; then
         return 0
     else
         return 1
