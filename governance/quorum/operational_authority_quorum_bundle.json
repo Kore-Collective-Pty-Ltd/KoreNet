@@ -1,0 +1,120 @@
+{
+  "bundleType": "quorum_signing_bundle",
+  "schemaVersion": "1.0.0",
+  "plane": "SQGA",
+  "fabric": "nexus-quantum-sovereign-mesh-fabric",
+  "chainRoot": "GENESIS-07",
+  "correlationId": "160e0579-2b62-499f-b879-8843d72d9953",
+  "createdAt": "2026-07-06T22:01:58.196500+00:00",
+  "access": {
+    "authorizedRecipient": "Bryan Maiden",
+    "restriction": "Confidential – Authorized access only",
+    "handling": "Do not open or distribute without authorization"
+  },
+  "authorizedSigners": [
+    { "signerId": "bryan-maiden", "displayName": "Bryan Maiden", "role": "Primary Signatory", "slot": 1, "approved": true },
+    { "signerId": "zaheer", "displayName": "Zaheer", "role": "Board Director", "slot": 2, "approved": true },
+    { "signerId": "millicent", "displayName": "Millicent", "role": "Board Director", "slot": 3, "approved": true },
+    { "signerId": "buddy", "displayName": "Buddy", "role": "Board Director", "slot": 4, "approved": true },
+    { "signerId": "guy", "displayName": "Guy", "role": "Board Director", "slot": 5, "approved": true }
+  ],
+  "quorumPolicy": {
+    "scheme": "M-of-N",
+    "threshold": 5,
+    "total": 5,
+    "distinctSignersRequired": true,
+    "signatureAlg": "LICK-HMAC-SHA256",
+    "digestAlg": "SHA-256"
+  },
+  "documents": [
+    {
+      "messageType": "operational_authority_confirmation",
+      "canonicalPayload": "{\"access\":{\"authorized_recipient\":\"Bryan Maiden\",\"restriction\":\"Confidential – Authorized access only\"},\"content\":{\"approval\":{\"board_members\":5,\"foundational_elements_complete\":true,\"status\":\"Unanimous Approval\",\"structure_reviewed\":true},\"documentation\":[\"Board Resolution (executed)\",\"Provisional Operational License (executed)\",\"Meeting Minutes\",\"Governance Package\"],\"operational_status\":{\"authority\":\"Clear and Unified\",\"readiness\":\"Confirmed\",\"state\":\"Active\"},\"statement\":\"Full authority has been confirmed and operational status has been duly granted.\"},\"issued_by\":{\"authorization_status\":\"Primary Signatory\",\"entity\":\"Kore Collective Pty Ltd\",\"name\":\"Bryan Maiden\",\"role\":\"On behalf of the Board of Directors\"},\"message_type\":\"operational_authority_confirmation\",\"timestamp\":\"2026-07-06\"}",
+      "canonicalSha256": "dce99e2a2672ca31470a8fc57857dd9db0889fb640fc5c6b781d80dc7d711318",
+      "byteLength": 801
+    },
+    {
+      "messageType": "sealed_operational_authority",
+      "canonicalPayload": "{\"date\":\"2026-07-06\",\"issued_by\":\"Board of Directors\",\"message_type\":\"sealed_operational_authority\",\"payload\":{\"board_status\":\"Unanimous (5/5)\",\"documentation_complete\":true,\"operational_state\":\"Active\",\"statement\":\"Full authority has been confirmed and operational status has been granted.\"},\"security\":{\"access_rule\":\"Decryptable only by the designated recipient\",\"handling\":\"Do not open or distribute without authorization\",\"intended_recipient\":\"Bryan Maiden\",\"status\":\"ENCRYPTION_REQUIRED\"}}",
+      "canonicalSha256": "ec362c13de4a67dad6908ffc7883410095e12d79b128723f21af1165fea0ae39",
+      "byteLength": 495
+    }
+  ],
+  "signingCoreCanonical": "{\"chainRoot\":\"GENESIS-07\",\"correlationId\":\"160e0579-2b62-499f-b879-8843d72d9953\",\"documents\":[{\"canonicalSha256\":\"dce99e2a2672ca31470a8fc57857dd9db0889fb640fc5c6b781d80dc7d711318\",\"messageType\":\"operational_authority_confirmation\"},{\"canonicalSha256\":\"ec362c13de4a67dad6908ffc7883410095e12d79b128723f21af1165fea0ae39\",\"messageType\":\"sealed_operational_authority\"}],\"fabric\":\"nexus-quantum-sovereign-mesh-fabric\",\"plane\":\"SQGA\",\"quorumPolicy\":{\"threshold\":5,\"total\":5}}",
+  "signingDigest": "d356d368851f2fc6769b96c5f8054641f20d702777db14b24203104d58db3507",
+  "signers": [
+    {
+      "slot": 1,
+      "role": "Primary Signatory",
+      "koreId": "kore:person:bryan-maiden",
+      "displayName": "Bryan Maiden",
+      "signatureAlg": "LICK-HMAC-SHA256",
+      "signatureHex": "7291500da3122489fda446cd686f2d3094341bfd6b068f7bc85351cd0e8a9fd5",
+      "signedAt": "2026-07-06T22:03:47.563463+00:00",
+      "nonce": "8972bdb448234a13ba21740cab2a6e89",
+      "status": "SIGNED",
+      "signedMessageTemplate": "{signingDigest}:{koreId}:{slot}:{nonce}"
+    },
+    {
+      "slot": 2,
+      "role": "Board Director",
+      "koreId": "kore:person:zaheer",
+      "displayName": "Zaheer",
+      "signatureAlg": "LICK-HMAC-SHA256",
+      "signatureHex": null,
+      "signedAt": null,
+      "nonce": null,
+      "status": "PENDING"
+    },
+    {
+      "slot": 3,
+      "role": "Board Director",
+      "koreId": "kore:person:millicent",
+      "displayName": "Millicent",
+      "signatureAlg": "LICK-HMAC-SHA256",
+      "signatureHex": null,
+      "signedAt": null,
+      "nonce": null,
+      "status": "PENDING"
+    },
+    {
+      "slot": 4,
+      "role": "Board Director",
+      "koreId": "kore:person:buddy",
+      "displayName": "Buddy",
+      "signatureAlg": "LICK-HMAC-SHA256",
+      "signatureHex": null,
+      "signedAt": null,
+      "nonce": null,
+      "status": "PENDING"
+    },
+    {
+      "slot": 5,
+      "role": "Board Director",
+      "koreId": "kore:person:guy",
+      "displayName": "Guy",
+      "signatureAlg": "LICK-HMAC-SHA256",
+      "signatureHex": null,
+      "signedAt": null,
+      "nonce": null,
+      "status": "PENDING"
+    }
+  ],
+  "quorumState": {
+    "signaturesCollected": 1,
+    "signaturesRequired": 5,
+    "signable": true,
+    "presignBlockers": [],
+    "status": "PENDING_QUORUM",
+    "authoritative": false
+  },
+  "anchor": {
+    "anchorState": "PENDING-KORECHAIN-ANCHOR",
+    "anchorIndex": null,
+    "anchorBlockHash": null
+  },
+  "verification": {
+    "howToSign": "Each of the 5 board KoreIDs computes HMAC-SHA256(key=<their LICK key>, msg=signingDigest) and writes the hex to their slot's signatureHex with koreId, nonce, signedAt, status=SIGNED.",
+    "howToVerify": "Recompute signingDigest from signingCoreCanonical; for each slot verify HMAC using that KoreID's LICK key; require 5 distinct SIGNED slots before treating the bundle as authoritative."
+  }
+}
