@@ -1,9 +1,9 @@
 ﻿# HardKore Team  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.5
+**Version**: 90.0.0
 **Bot ID / App ID**: `84e5a88f-f0a9-418a-91a9-0a989221f761`
 **Folder**: `hardkore-team`
-**Generated**: 20260628_220611
+**Generated**: 20260704_174629
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-HARDKORE-TEAM-20260616-6137A067` (catalog-published package attestation)
+
 
 ## EventBus Topics
 

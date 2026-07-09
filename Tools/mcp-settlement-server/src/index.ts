@@ -6,6 +6,9 @@
  */
 
 import { DefaultAzureCredential } from '@azure/identity';
+import { createHmac } from 'node:crypto';
+import { request as httpsRequest } from 'node:https';
+import { readFileSync } from 'node:fs';
 import { ServiceBusClient } from '@azure/service-bus';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -14,8 +17,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import https from 'node:https';
-import fs from 'node:fs';
+
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -32,6 +34,97 @@ const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+
+// In-cluster JWT auth (preferred): the KoreNet API validates a kid-less HS256
+// token signed with KORENET_JWT_SECRET (Common.Fabric.Auth.JwtManualValidator).
+// Using it avoids the cross-tenant Entra dependency (api://korenet-api) that is
+// unavailable to the mcp-korenet-sa workload identity. Falls back to Workload
+// Identity (DefaultAzureCredential) when KORENET_JWT_SECRET is not set.
+const KORENET_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
+const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
+const KORENET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
+const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-settlement-observability';
+
+function base64Url(input: string | Buffer): string {
+  return Buffer.from(input).toString('base64url');
+}
+
+function mintKorenetJwt(secret: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(
+    JSON.stringify({
+      sub: KORENET_JWT_SUBJECT,
+      iss: KORENET_JWT_ISSUER,
+      aud: KORENET_JWT_AUDIENCE,
+      role: 'observer',
+      iat: now,
+      nbf: now,
+      exp: now + 300,
+    }),
+  );
+  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${signature}`;
+}
+
+async function getBearerToken(): Promise<string> {
+  if (KORENET_API_BEARER) {
+    return KORENET_API_BEARER;
+  }
+  if (KORENET_JWT_SECRET) {
+    return mintKorenetJwt(KORENET_JWT_SECRET);
+  }
+  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
+  if (!tokenResponse?.token) {
+    throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  }
+  return tokenResponse.token;
+}
+
+// The public KoreNet API ingress enforces mutual TLS. Present the client
+// certificate mounted at KORENET_CLIENT_CERT_FILE / KORENET_CLIENT_KEY_FILE so
+// requests are not rejected with "400 No required SSL certificate was sent".
+const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'];
+const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'];
+let clientCert: Buffer | undefined;
+let clientKey: Buffer | undefined;
+try {
+  if (CLIENT_CERT_FILE && CLIENT_KEY_FILE) {
+    clientCert = readFileSync(CLIENT_CERT_FILE);
+    clientKey = readFileSync(CLIENT_KEY_FILE);
+  }
+} catch {
+  clientCert = undefined;
+  clientKey = undefined;
+}
+
+function httpsGetJson(
+  url: string,
+  headers: Record<string, string>,
+): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = httpsRequest(
+      {
+        hostname: u.hostname,
+        port: u.port ? Number(u.port) : 443,
+        path: `${u.pathname}${u.search}`,
+        method: 'GET',
+        servername: u.hostname,
+        headers,
+        ...(clientCert && clientKey ? { cert: clientCert, key: clientKey } : {}),
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (c) => (data += c));
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: data }));
+      },
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
@@ -55,55 +148,19 @@ async function routeError(correlationId: string, errorCode: string, message: str
   }
 }
 
-const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'];
-const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'];
-const CA_FILE = process.env['KORENET_CA_FILE'];
-
-let mtlsAgent: https.Agent | undefined;
-if (CLIENT_CERT_FILE && CLIENT_KEY_FILE) {
-  try {
-    mtlsAgent = new https.Agent({
-      cert: fs.readFileSync(CLIENT_CERT_FILE),
-      key: fs.readFileSync(CLIENT_KEY_FILE),
-      ...(CA_FILE ? { ca: fs.readFileSync(CA_FILE) } : {}),
-    });
-    log('startup', 'LOW', 'mTLS client certificate loaded for outbound KoreNet API calls', { certFile: CLIENT_CERT_FILE });
-  } catch (err) {
-    log('startup', 'CRITICAL', `Failed to load mTLS client certificate: ${err instanceof Error ? err.message : String(err)}`);
-  }
-}
-
-function korenetRequest(path: string, correlationId: string, token: string): Promise<{ status: number; body: string }> {
-  return new Promise((resolve, reject) => {
-    const url = new URL(`${KORENET_API_BASE_URL}${path}`);
-    const req = https.request(
-      {
-        hostname: url.hostname,
-        port: url.port ? Number(url.port) : 443,
-        path: `${url.pathname}${url.search}`,
-        method: 'GET',
-        agent: mtlsAgent,
-        headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
-      },
-      (res) => {
-        let data = '';
-        res.setEncoding('utf8');
-        res.on('data', (chunk) => { data += chunk; });
-        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: data }));
-      }
-    );
-    req.on('error', reject);
-    req.end();
-  });
-}
-
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-  if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-  const response = await korenetRequest(path, correlationId, tokenResponse.token);
-  if (response.status < 200 || response.status >= 300) throw new Error(`KoreNet API error ${response.status} for ${path}: ${response.body}`);
-  return JSON.parse(response.body) as unknown;
+  const token = await getBearerToken();
+  const url = `${KORENET_API_BASE_URL}${path}`;
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' };
+  if (url.startsWith('https://')) {
+    const { status, body } = await httpsGetJson(url, headers);
+    if (status < 200 || status >= 300) throw new Error(`KoreNet API error ${status} for ${path}: ${body}`);
+    return JSON.parse(body) as unknown;
+  }
+  const response = await fetch(url, { method: 'GET', headers });
+  if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
+  return response.json() as Promise<unknown>;
 }
 
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
@@ -124,7 +181,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getTotals',
+    'settlement_getTotals',
     'Read settlement totals for a settlement window and optional corridor. READ-ONLY.',
     { window: z.string().min(1), corridor: z.string().optional(), correlationId: z.string().uuid().optional() },
     async ({ window, corridor, correlationId }: { window: string; corridor?: string; correlationId?: string }) => {
@@ -137,7 +194,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getPending',
+    'settlement_getPending',
     'Read pending settlement queue with aging buckets. READ-ONLY.',
     { window: z.string().min(1), agingBuckets: z.boolean().default(true), correlationId: z.string().uuid().optional() },
     async ({ window, agingBuckets, correlationId }: { window: string; agingBuckets: boolean; correlationId?: string }) => {
@@ -149,7 +206,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getReconciliation',
+    'settlement_getReconciliation',
     'Read reconciliation summary for a settlement window. READ-ONLY.',
     { window: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ window, correlationId }: { window: string; correlationId?: string }) => {
@@ -160,7 +217,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getExceptions',
+    'settlement_getExceptions',
     'Read settlement exception summary with optional type filter. READ-ONLY.',
     { window: z.string().min(1), type: z.string().optional(), correlationId: z.string().uuid().optional() },
     async ({ window, type, correlationId }: { window: string; type?: string; correlationId?: string }) => {
@@ -173,7 +230,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getSlaStatus',
+    'settlement_getSlaStatus',
     'Read settlement SLA compliance metrics. READ-ONLY.',
     { window: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ window, correlationId }: { window: string; correlationId?: string }) => {
@@ -184,7 +241,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getPendingForPost',
+    'settlement_getPendingForPost',
     'Read settlement transactions pending customer/GL post. READ-ONLY.',
     { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
     async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
@@ -195,7 +252,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getReleasedToBeneficiary',
+    'settlement_getReleasedToBeneficiary',
     'Read transactions released to beneficiary ledger but not yet posted. READ-ONLY.',
     { limit: z.number().int().min(1).max(500).default(100), correlationId: z.string().uuid().optional() },
     async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
@@ -206,7 +263,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getSettlementServiceMetrics',
+    'settlement_getSettlementServiceMetrics',
     'Read settlement service metrics. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -217,7 +274,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.getUniversalRuntimeEndpoint',
+    'settlement_getUniversalRuntimeEndpoint',
     'Read Universal Settlement health/readiness/metrics/cross-integration endpoints. READ-ONLY.',
     { endpoint: z.enum(['health', 'readiness', 'metrics', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
     async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'metrics' | 'crossIntegrationStatus'; correlationId?: string }) => {
@@ -234,7 +291,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'settlement.proposeRunbook',
+    'settlement_proposeRunbook',
     'Return an approved gated settlement runbook and exact confirmation phrase. Does not execute anything.',
     {
       runbookId: z.enum(['RB-SETTLEMENT-RETRY-001', 'RB-RECONCILIATION-FORCE-001', 'RB-EXCEPTION-CLEAR-001']),
@@ -248,7 +305,7 @@ function createMcpServer(): McpServer {
         parameters,
         expectedOutcome: 'Settlement operation submitted only through runbook-mcp after human confirmation',
         confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-        executionTool: 'runbooks.execute',
+        executionTool: 'runbooks_execute',
         note: 'This settlement MCP server is observability-only and never executes state changes directly.',
         correlationId: corrId,
       };

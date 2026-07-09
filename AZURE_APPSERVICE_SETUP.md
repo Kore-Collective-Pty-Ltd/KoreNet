@@ -25,7 +25,7 @@ Add the following secrets:
    ```json
    {
      "clientId": "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288",
-     "clientSecret": "w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6",
+     "clientSecret": "REDACTED_ROTATED_USE_KEYVAULT",
      "subscriptionId": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
      "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
    }
@@ -48,7 +48,7 @@ Add the following secrets:
 
 5. **AZURE_CLIENT_SECRET**
    ```
-   w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6
+   REDACTED_ROTATED_USE_KEYVAULT
    ```
 
 6. **AZURE_TENANT_ID**

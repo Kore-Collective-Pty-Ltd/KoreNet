@@ -18,8 +18,8 @@ builder.WebHost.ConfigureKestrel(options =>
         listenOptions.Protocols = HttpProtocols.Http2;
     });
 
-    // HTTP/1.1 and HTTP/2 for REST API on port 5000
-    options.ListenAnyIP(5000, listenOptions =>
+    // HTTP/1.1 and HTTP/2 for REST API on port 8080 (matches container port + health probes)
+    options.ListenAnyIP(8080, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
     });

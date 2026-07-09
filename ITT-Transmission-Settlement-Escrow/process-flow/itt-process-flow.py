@@ -3,8 +3,8 @@
 ITT Transmission & Settlement Process Flow
 KoreNet Integration for Post-BlockSync to Settlement
 
-This module implements the complete ITT (International Trade Transmission) 
-process flow from post-blocksync through transmission to settlement and 
+This module implements the complete ITT (International Trade Transmission)
+process flow from post-blocksync through transmission to settlement and
 smart contract release.
 """
 
@@ -123,6 +123,18 @@ class ITTProcessFlow:
         self.escrow_contract_address = config.get("escrow_contract_address")
         self.oracle_address = config.get("oracle_address")
         self.admin_address = config.get("admin_address")
+        # Real integrations are INJECTED (never simulated). When absent, the
+        # settlement/escrow steps fail closed rather than fabricating success.
+        #   transport(packet)          -> real BankBridge/SWIFT send
+        #   escrow_oracle(kore_id, ref)-> real smart-contract escrow release
+        # Each returns a truthy result or a dict {'delivered'|'released': bool, ...}.
+        self.transport = config.get("transport")
+        self.escrow_oracle = config.get("escrow_oracle")
+        # compliance_provider(transaction_data) -> real KYC/AML/sanctions screening
+        # returning {'kyc_status','aml_status','sanctions_check','risk_score'}.
+        # When absent, create_compliance_snapshot fails closed (never fabricates
+        # a VERIFIED/CLEAR/PASSED result).
+        self.compliance_provider = config.get("compliance_provider")
 
     def generate_kore_id(self) -> str:
         """Generate a unique Kore transaction ID"""
@@ -148,15 +160,42 @@ class ITTProcessFlow:
             ),
         )
 
-    def create_compliance_snapshot(self) -> ComplianceSnapshot:
-        """Create a compliance snapshot"""
-        return ComplianceSnapshot(
-            kyc_status="VERIFIED",
-            aml_status="CLEAR",
-            sanctions_check="PASSED",
-            risk_score=25,
-            last_updated=datetime.now(timezone.utc).isoformat() + "Z",
-        )
+    def create_compliance_snapshot(
+        self, transaction_data: Optional[Dict[str, Any]] = None
+    ) -> ComplianceSnapshot:
+        """Create a compliance snapshot from a REAL screening provider.
+
+        FAIL-CLOSED: if no real ``config['compliance_provider']`` is wired this
+        raises rather than fabricating KYC=VERIFIED / AML=CLEAR /
+        sanctions=PASSED. The snapshot reflects exactly what the provider
+        returns (no forcing to a clear result), and a provider error propagates
+        (never a silent pass).
+        """
+        if not callable(self.compliance_provider):
+            raise RuntimeError(
+                "No real compliance provider configured (config['compliance_provider']); "
+                "refusing to fabricate KYC/AML/sanctions screening (fail-closed)"
+            )
+
+        result = self.compliance_provider(transaction_data or {})
+        if not isinstance(result, dict):
+            raise RuntimeError(
+                "compliance_provider must return a dict with kyc_status/aml_status/"
+                "sanctions_check/risk_score (fail-closed)"
+            )
+        try:
+            return ComplianceSnapshot(
+                kyc_status=str(result["kyc_status"]),
+                aml_status=str(result["aml_status"]),
+                sanctions_check=str(result["sanctions_check"]),
+                risk_score=int(result["risk_score"]),
+                last_updated=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        except (KeyError, TypeError, ValueError) as e:
+            raise RuntimeError(
+                f"compliance_provider returned an incomplete/invalid screening result: {e} "
+                "(fail-closed)"
+            )
 
     def create_routing_info(
         self, source_bank: str, destination_bank: str, corridor: str
@@ -180,7 +219,7 @@ class ITTProcessFlow:
         vault_snapshot = self.create_vault_snapshot(
             "korevaulteastus2", transaction_data.get("amount", "1000000000000000000000")
         )
-        compliance_snapshot = self.create_compliance_snapshot()
+        compliance_snapshot = self.create_compliance_snapshot(transaction_data)
         routing_info = self.create_routing_info(
             transaction_data.get("source_bank", "KoreVault"),
             transaction_data.get("destination_bank", "HSBC_HK"),
@@ -200,7 +239,8 @@ class ITTProcessFlow:
             compliance_snapshot=compliance_snapshot,
             routing_info=routing_info,
             issued_at=datetime.now(timezone.utc).isoformat() + "Z",
-            expires_at=(datetime.now(timezone.utc) + timedelta(hours=12)).isoformat() + "Z",
+            expires_at=(datetime.now(timezone.utc) + timedelta(hours=12)).isoformat()
+            + "Z",
             signature=signature,
             signer=self.config.get(
                 "vault_address", "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6"
@@ -244,6 +284,21 @@ class ITTProcessFlow:
             },
         }
 
+        # Compliance attestation is DERIVED from the real screening snapshot,
+        # never hardcoded. compliance_verified is only true when the provider
+        # actually returned a clear KYC + AML + sanctions result.
+        _cs = dit.compliance_snapshot
+        _compliance_verified = (
+            _cs.kyc_status.upper() == "VERIFIED"
+            and _cs.aml_status.upper() == "CLEAR"
+            and _cs.sanctions_check.upper() == "PASSED"
+        )
+        _risk_assessment = (
+            "LOW"
+            if _cs.risk_score < 34
+            else "MEDIUM" if _cs.risk_score < 67 else "HIGH"
+        )
+
         attestations = {
             "vault_attestation": {
                 "vault": dit.vault_snapshot.vault,
@@ -253,8 +308,8 @@ class ITTProcessFlow:
                 "signature": dit.signature,
             },
             "compliance_attestation": {
-                "compliance_verified": True,
-                "risk_assessment": "LOW",
+                "compliance_verified": _compliance_verified,
+                "risk_assessment": _risk_assessment,
                 "attestation_time": dit.compliance_snapshot.last_updated,
                 "signature": "0x"
                 + hashlib.sha256(f"{dit.kore_id}_compliance".encode()).hexdigest(),
@@ -277,16 +332,41 @@ class ITTProcessFlow:
         return packet
 
     def transmit_packet(self, packet: DispatchPacket) -> bool:
-        """Transmit packet via BankBridge/SWIFT"""
+        """Transmit packet via a real BankBridge/SWIFT transport.
+
+        FAIL-CLOSED: if no real transport callable is wired (``config['transport']``)
+        this refuses to fabricate a transmission and returns ``False`` (marking the
+        transaction FAILED) instead of sleeping and reporting a fake success. The
+        transaction is only marked TRANSMITTING when the real transport confirms
+        delivery.
+        """
+        kore_id = packet.header["koreId"]
+
+        if not callable(self.transport):
+            logger.error(
+                "No real BankBridge/SWIFT transport configured (config['transport']); "
+                f"refusing to fabricate transmission for koreId: {kore_id} (fail-closed)"
+            )
+            if kore_id in self.active_transactions:
+                self.active_transactions[kore_id]["status"] = ProcessStatus.FAILED.value
+            return False
+
         try:
-            # In production, this would integrate with BankBridge/SWIFT
-            logger.info(f"Transmitting packet for koreId: {packet.header['koreId']}")
+            logger.info(f"Transmitting packet for koreId: {kore_id}")
+            result = self.transport(packet)
+            delivered = (
+                bool(result.get("delivered"))
+                if isinstance(result, dict)
+                else bool(result)
+            )
+            if not delivered:
+                logger.error(f"Transport reported non-delivery for koreId: {kore_id}")
+                if kore_id in self.active_transactions:
+                    self.active_transactions[kore_id][
+                        "status"
+                    ] = ProcessStatus.FAILED.value
+                return False
 
-            # Simulate transmission delay
-            time.sleep(1)
-
-            # Update transaction status
-            kore_id = packet.header["koreId"]
             if kore_id in self.active_transactions:
                 self.active_transactions[kore_id][
                     "status"
@@ -294,6 +374,10 @@ class ITTProcessFlow:
                 self.active_transactions[kore_id]["transmitted_at"] = (
                     datetime.now(timezone.utc).isoformat() + "Z"
                 )
+                if isinstance(result, dict) and result.get("transport_ref"):
+                    self.active_transactions[kore_id]["transport_ref"] = result[
+                        "transport_ref"
+                    ]
 
             logger.info(f"Packet transmitted successfully for koreId: {kore_id}")
             return True
@@ -302,6 +386,8 @@ class ITTProcessFlow:
             logger.error(
                 f"Transmission failed for koreId: {packet.header['koreId']} - {str(e)}"
             )
+            if kore_id in self.active_transactions:
+                self.active_transactions[kore_id]["status"] = ProcessStatus.FAILED.value
             return False
 
     def process_settlement_callback(
@@ -338,13 +424,34 @@ class ITTProcessFlow:
         return callback
 
     def trigger_escrow_release(self, kore_id: str, settlement_ref: str) -> bool:
-        """Trigger escrow contract release via oracle"""
-        try:
-            # In production, this would call the smart contract via oracle
-            logger.info(f"Triggering escrow release for koreId: {kore_id}")
+        """Trigger escrow contract release via a real oracle.
 
-            # Simulate oracle call
-            time.sleep(0.5)
+        FAIL-CLOSED: if no real escrow oracle callable is wired
+        (``config['escrow_oracle']``) this refuses to fabricate a release and
+        returns ``False`` instead of sleeping and reporting a fake success. The
+        transaction is only marked ESCROW_RELEASED when the real oracle confirms
+        the on-chain release.
+        """
+        if not callable(self.escrow_oracle):
+            logger.error(
+                "No real escrow oracle configured (config['escrow_oracle']); refusing "
+                f"to fabricate escrow release for koreId: {kore_id} (fail-closed)"
+            )
+            return False
+
+        try:
+            logger.info(f"Triggering escrow release for koreId: {kore_id}")
+            result = self.escrow_oracle(kore_id, settlement_ref)
+            released = (
+                bool(result.get("released"))
+                if isinstance(result, dict)
+                else bool(result)
+            )
+            if not released:
+                logger.error(
+                    f"Escrow oracle reported non-release for koreId: {kore_id}"
+                )
+                return False
 
             # Update transaction status
             if kore_id in self.active_transactions:
@@ -354,6 +461,10 @@ class ITTProcessFlow:
                 self.active_transactions[kore_id]["escrow_released_at"] = (
                     datetime.now(timezone.utc).isoformat() + "Z"
                 )
+                if isinstance(result, dict) and result.get("release_tx"):
+                    self.active_transactions[kore_id]["escrow_release_tx"] = result[
+                        "release_tx"
+                    ]
 
             logger.info(f"Escrow released successfully for koreId: {kore_id}")
             return True
@@ -406,7 +517,12 @@ class ITTProcessFlow:
 
 # Example usage and testing
 if __name__ == "__main__":
-    # Configuration
+    # Configuration. NOTE: no 'transport' / 'escrow_oracle' callables are wired
+    # here, so transmit/escrow steps FAIL CLOSED (start_itt_process raises
+    # "Transmission failed") rather than fabricating success. In production,
+    # inject real integrations, e.g.:
+    #   config['transport']     = bankbridge_swift_send   # -> {'delivered': bool, 'transport_ref': ...}
+    #   config['escrow_oracle'] = escrow_contract_release # -> {'released': bool, 'release_tx': ...}
     config = {
         "escrow_contract_address": "0x1234567890123456789012345678901234567890",
         "oracle_address": "0x0987654321098765432109876543210987654321",

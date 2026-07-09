@@ -1,44 +1,33 @@
-[
-  {
-    "topic": "korenet-ops-events",
-    "eventType": "RUNBOOK_REGISTERED",
-    "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
-    "mode": "SHADOW_ONLY",
-    "executeMode": false,
-    "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
-    "timestampUtc": "{{UTC_ISO8601}}",
-    "payload": {
-      "status": "registered",
-      "phase23Allowed": false,
-      "armed": false
+{
+  "schema": "korenet.eventbus.runbook/v1",
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+  "messages": [
+    {
+      "topic": "quest-decision-log",
+      "subject": "runbook.registered",
+      "body": {
+        "correlationId": "RB-MSF-V1-00000000-0000-4000-8000-000000000000",
+        "causationId": "REGISTRATION-REQUEST-00000000-0000-4000-8000-000000000000",
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "mode": "shadowMode",
+        "armed": false,
+        "decision": "REGISTERED_READY_FOR_SHADOW",
+        "timestamp": "TEMPLATE-ISO8601-UTC"
+      }
+    },
+    {
+      "topic": "quest-campaign-events",
+      "subject": "runbook.shadow.prepared",
+      "body": {
+        "correlationId": "RB-MSF-V1-00000000-0000-4000-8000-000000000000",
+        "causationId": "RB-MSF-V1-00000000-0000-4000-8000-000000000000",
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "mode": "shadowMode",
+        "armed": false,
+        "phases": 11,
+        "phase23": "ABSENT",
+        "timestamp": "TEMPLATE-ISO8601-UTC"
+      }
     }
-  },
-  {
-    "topic": "korenet-ops-events",
-    "eventType": "RUNBOOK_SHADOW_PREPARED",
-    "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
-    "mode": "SHADOW_ONLY",
-    "executeMode": false,
-    "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
-    "timestampUtc": "{{UTC_ISO8601}}",
-    "payload": {
-      "mesh": "prepared",
-      "controlPlanes": "prepared",
-      "adapters": "prepared"
-    }
-  },
-  {
-    "topic": "korenet-infrastructure-errors",
-    "eventType": "RUNBOOK_EXECUTION_REJECTED",
-    "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
-    "mode": "SHADOW_ONLY",
-    "executeMode": false,
-    "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
-    "timestampUtc": "{{UTC_ISO8601}}",
-    "payload": {
-      "reason": "armed-execution-not-allowed",
-      "phase23Allowed": false,
-      "failClosed": true
-    }
-  }
-]
+  ]
+}

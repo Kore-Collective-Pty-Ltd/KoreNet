@@ -44,7 +44,7 @@ except ImportError:
     print("Warning: fpdf not installed. PDF generation will be skipped.")
 
 # Configuration
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'REDACTED_ROTATED_USE_KEYVAULT')
 
 # NCD Configuration
 NCD_INTEREST_RATE = float(os.getenv('ABC_NCD_5Y_RATE', '5.25'))

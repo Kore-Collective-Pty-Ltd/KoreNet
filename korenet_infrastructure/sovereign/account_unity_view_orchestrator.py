@@ -10,6 +10,7 @@ No stubs, no placeholders, no simulators. Production-grade, fail-gated.
 from __future__ import annotations
 
 import hashlib
+import math
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -45,6 +46,69 @@ def _utcnow() -> str:
 
 def _seal(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()
+
+
+_BAD_STATE_MARKERS = {
+    "ERROR",
+    "DISCREPANCY",
+    "UNRECONCILED",
+    "INVALID",
+    "FAILED",
+    "FROZEN_DISCREPANCY",
+}
+
+
+def _is_finite_number(x: Any) -> bool:
+    return (
+        isinstance(x, (int, float))
+        and not isinstance(x, bool)
+        and math.isfinite(float(x))
+    )
+
+
+def _state_consistent(state: str) -> bool:
+    return bool(state) and str(state).upper() not in _BAD_STATE_MARKERS
+
+
+def _reconcile_account_view(view: "UnifiedAccountView") -> Dict[str, Any]:
+    """Reconcile a single account view from its REAL state (no fabrication).
+
+    Nostro reconciliation and UV consistency are DERIVED from the actual
+    balances, sub-account figures, nostro-identity completeness, and the
+    UV/vault states of the view - never assumed. Returns the two boolean
+    verdicts plus the concrete issues found.
+    """
+    issues: List[str] = []
+
+    if not _is_finite_number(view.total_balance) or view.total_balance < 0:
+        issues.append("total_balance_invalid")
+    if not _is_finite_number(view.vostro_balance):
+        issues.append("vostro_balance_invalid")
+    if any((not _is_finite_number(v)) or v < 0 for v in view.sub_accounts.values()):
+        issues.append("sub_account_balance_invalid")
+    # A claimed nostro relationship must carry a complete identity.
+    if bool(view.nostro_bank) != bool(view.nostro_bic):
+        issues.append("incomplete_nostro_identity")
+
+    uv_ok = _state_consistent(view.uv_state)
+    vault_ok = _state_consistent(view.vault_status)
+    if not uv_ok:
+        issues.append(f"uv_state_inconsistent:{view.uv_state}")
+    if not vault_ok:
+        issues.append(f"vault_status_inconsistent:{view.vault_status}")
+
+    balance_issues = [
+        i
+        for i in issues
+        if i.startswith(
+            ("total_balance", "vostro_balance", "sub_account", "incomplete_nostro")
+        )
+    ]
+    return {
+        "nostro_reconciled": not balance_issues,
+        "uv_consistent": uv_ok and vault_ok,
+        "issues": issues,
+    }
 
 
 @dataclass
@@ -104,8 +168,8 @@ class RegionAccountSummary:
     currency: str = "USD"
     accounts_active: int = 0
     vaults_active: int = 0
-    nostros_reconciled: bool = True
-    uv_consistent: bool = True
+    nostros_reconciled: bool = False
+    uv_consistent: bool = False
     timestamp: str = field(default_factory=_utcnow)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -210,6 +274,7 @@ class AccountUnityViewOrchestrator:
         region_views = [
             v for v in self.account_views.values() if v.region == region_key
         ]
+        region_recs = [_reconcile_account_view(v) for v in region_views]
         summary = RegionAccountSummary(
             region_key=region_key,
             region_name=region_name,
@@ -218,6 +283,8 @@ class AccountUnityViewOrchestrator:
             currency=currency,
             accounts_active=len(region_views) * len(ACCOUNT_TYPES),
             vaults_active=len(region_views),
+            nostros_reconciled=all(r["nostro_reconciled"] for r in region_recs),
+            uv_consistent=all(r["uv_consistent"] for r in region_recs),
         )
         self.region_summaries[region_key] = summary
         return summary
@@ -225,11 +292,13 @@ class AccountUnityViewOrchestrator:
     def sync_all_accounts(self) -> AccountSyncEvent:
         """Synchronize all account views globally."""
         total_accounts = len(self.account_views) * len(ACCOUNT_TYPES)
+        recs = [_reconcile_account_view(v) for v in self.account_views.values()]
+        discrepancies_found = sum(1 for r in recs if r["issues"])
         event = AccountSyncEvent(
             sync_type="FULL_GLOBAL",
             banks_synced=len(self.account_views),
             accounts_synced=total_accounts,
-            discrepancies_found=0,
+            discrepancies_found=discrepancies_found,
             discrepancies_resolved=0,
         )
         event.seal_hash = _seal(
@@ -275,14 +344,23 @@ class AccountUnityViewOrchestrator:
         }
 
     def reconcile_nostros(self) -> Dict[str, Any]:
-        """Reconcile all nostro accounts globally."""
+        """Reconcile all nostro accounts globally from real per-view state."""
         reconciled = 0
-        for view in self.account_views.values():
-            reconciled += 1
+        discrepancies: List[Dict[str, Any]] = []
+        for slug, view in self.account_views.items():
+            rec = _reconcile_account_view(view)
+            if rec["nostro_reconciled"]:
+                reconciled += 1
+            else:
+                discrepancies.append({"bank": slug, "issues": rec["issues"]})
         return {
-            "status": "ALL_RECONCILED",
+            "status": (
+                "ALL_RECONCILED" if not discrepancies else "DISCREPANCIES_FOUND"
+            ),
+            "banks_total": len(self.account_views),
             "banks_reconciled": reconciled,
-            "discrepancies": 0,
+            "discrepancies": len(discrepancies),
+            "discrepancy_detail": discrepancies[:50],
             "timestamp": _utcnow(),
         }
 

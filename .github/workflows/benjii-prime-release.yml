@@ -78,10 +78,6 @@ jobs:
       - name: Install test deps
         run: pip install pytest fastapi "pydantic>=2" httpx
       - name: Run Benjii Prime runtime tests
-        # --noconftest bypasses the repo-root tests/conftest.py (heavy global
-        # HTTP-mock + korenet_infrastructure fixtures). The Benjii Prime runtime
-        # tests are fully self-contained: the test module inserts services/shared
-        # on sys.path itself and imports only the pure-stdlib benjii_* modules.
         env:
           PYTHONPATH: ${{ github.workspace }}/services/shared
           RUNTIME_ENV: staging
@@ -170,13 +166,19 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
-        run: az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
+          # already-authenticated az CLI (OIDC) token.
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
       - name: Helm upgrade (staging overlay)
         run: |
           helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
             -n ${{ env.NAMESPACE }} \
             -f ${{ env.CHART_DIR }}/values-staging.yaml \
             --set image.tag=${{ needs.build.outputs.image_tag }} \
+            --take-ownership \
             --wait --timeout 5m
       - name: Staging smoke — runtime health + simulation suite
         run: |
@@ -242,7 +244,12 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
-        run: az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
+          # already-authenticated az CLI (OIDC) token.
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
       - name: Deploy canary (production overlay, canary enabled)
         run: |
           helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
@@ -251,6 +258,7 @@ jobs:
             --set image.tag=${{ needs.build.outputs.image_tag }} \
             --set canary.enabled=true \
             --set canary.weight=${{ github.event.inputs.canary_weight }} \
+            --take-ownership \
             --wait --timeout 5m
       - name: Validate canary health
         run: |
@@ -279,7 +287,12 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
-        run: az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
+          # already-authenticated az CLI (OIDC) token.
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
       - name: Promote to full production
         run: |
           helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
@@ -287,6 +300,7 @@ jobs:
             -f ${{ env.CHART_DIR }}/values-production.yaml \
             --set image.tag=${{ needs.build.outputs.image_tag }} \
             --set canary.enabled=false \
+            --take-ownership \
             --wait --timeout 5m
           kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=300s
       - name: Logout
@@ -309,7 +323,12 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
-        run: az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
+          # already-authenticated az CLI (OIDC) token.
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
       - name: Helm rollback
         run: |
           REV="${{ github.event.inputs.rollback_revision }}"

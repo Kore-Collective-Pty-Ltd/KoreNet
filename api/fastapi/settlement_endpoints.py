@@ -17,6 +17,82 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Settlement"])
 
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+
+# Real KoreChain anchoring service. There is NO local-hash fallback: a settlement
+# is anchored only by the configured KoreChain anchor service, and finality is
+# refused (fail-closed) when that service is absent or does not confirm.
+KORECHAIN_ANCHOR_URL = os.getenv("KORECHAIN_ANCHOR_URL", "").strip()
+KORECHAIN_ANCHOR_TIMEOUT_S = float(os.getenv("KORECHAIN_ANCHOR_TIMEOUT_S", "10"))
+
+
+def _require_lick(body: str, ts: Optional[str], sig: Optional[str]) -> None:
+    """Fail-closed LICK gate. No headers / no key / bad signature => reject.
+
+    There is no bypass: a settlement request that cannot be LICK-verified is
+    rejected, never silently accepted.
+    """
+    if not LICK_HMAC_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="LICK signing is not configured (KORE_LICK_HMAC_KEY); "
+            "refusing settlement (fail-closed)",
+        )
+    if not ts or not sig:
+        raise HTTPException(
+            status_code=401,
+            detail="Missing LICK signature headers (X-LICK-Timestamp / X-LICK-Signature)",
+        )
+    if not verify_lick_signature(body, ts, sig):
+        raise HTTPException(status_code=401, detail="Invalid LICK signature")
+
+
+async def _anchor_to_korechain(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Anchor a settlement to KoreChain via the configured anchor service.
+
+    FAIL-CLOSED: raises HTTPException when KORECHAIN_ANCHOR_URL is not
+    configured, the service is unreachable/errors, or it does not confirm the
+    anchor. A local hash is NEVER presented as a blockchain anchor, and finality
+    is never fabricated.
+    """
+    if not KORECHAIN_ANCHOR_URL:
+        raise HTTPException(
+            status_code=503,
+            detail="KoreChain anchoring is not configured (KORECHAIN_ANCHOR_URL); "
+            "refusing to fabricate a blockchain anchor (fail-closed)",
+        )
+    import aiohttp
+
+    try:
+        timeout = aiohttp.ClientTimeout(total=KORECHAIN_ANCHOR_TIMEOUT_S)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(KORECHAIN_ANCHOR_URL, json=payload) as resp:
+                status = resp.status
+                data = await resp.json(content_type=None)
+    except HTTPException:
+        raise
+    except Exception as exc:  # network / timeout / decode
+        raise HTTPException(
+            status_code=502,
+            detail=f"KoreChain anchor service unreachable: {exc}",
+        ) from exc
+    if status not in (200, 201):
+        raise HTTPException(
+            status_code=502,
+            detail=f"KoreChain anchor rejected settlement (HTTP {status})",
+        )
+    data = data or {}
+    anchor_hash = (
+        data.get("anchorHash") or data.get("anchor_hash") or data.get("txHash")
+    )
+    confirmed = bool(data.get("confirmed") or data.get("anchored"))
+    if not anchor_hash or not confirmed:
+        raise HTTPException(
+            status_code=502,
+            detail="KoreChain did not confirm the settlement anchor (fail-closed)",
+        )
+    return {"anchor_hash": str(anchor_hash), "confirmed": True, "raw": data}
+
 
 class EscrowSettlementRequest(BaseModel):
     operation: str = Field(..., description="Operation type")
@@ -26,7 +102,9 @@ class EscrowSettlementRequest(BaseModel):
     currency: str = Field(..., description="Currency code")
     settlement_type: str = Field("T+0", description="Settlement type (T+0, T+1, etc.)")
     workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
-    auto_approval: bool = Field(True, description="Auto approval for internal operations")
+    auto_approval: bool = Field(
+        True, description="Auto approval for internal operations"
+    )
     timestamp: str = Field(..., description="Request timestamp")
 
 
@@ -35,8 +113,12 @@ class SettlementCompleteRequest(BaseModel):
     kore_id: str = Field(..., description="KoreID of the transaction")
     payment_reference: str = Field(..., description="Payment reference")
     workflow_reference: Optional[str] = Field(None, description="Workflow reference ID")
-    enable_monitoring: bool = Field(True, description="Enable post-settlement monitoring")
-    monitoring_duration_hours: int = Field(24, description="Monitoring duration in hours")
+    enable_monitoring: bool = Field(
+        True, description="Enable post-settlement monitoring"
+    )
+    monitoring_duration_hours: int = Field(
+        24, description="Monitoring duration in hours"
+    )
     timestamp: str = Field(..., description="Request timestamp")
 
 
@@ -58,28 +140,18 @@ class SettlementCompleteResponse(BaseModel):
     message: str
 
 
-def verify_lick_signature(
-    body: str,
-    timestamp: str,
-    signature: str
-) -> bool:
-    """Verify LICK HMAC-SHA256 signature (fail-closed in production)."""
+def verify_lick_signature(body: str, timestamp: str, signature: str) -> bool:
+    """Verify LICK HMAC-SHA256 signature"""
+    if not LICK_HMAC_KEY:
+        logger.error(
+            "LICK_HMAC_KEY not configured - failing signature verification closed"
+        )
+        return False
+
     try:
-        try:
-            from .lick_env import lick_key_string
-        except ImportError:
-            from lick_env import lick_key_string
-
-        lick_key = lick_key_string()
-        if not lick_key:
-            if os.environ.get("KORENET_DEV_VOLATILE"):
-                logger.warning("LICK key not configured; skipping verification (dev volatile)")
-                return True
-            raise RuntimeError("LICK HMAC key is required but not configured")
-
         canonical = f"{body}{timestamp}"
         expected_signature = hmac.new(
-            lick_key.encode("utf-8"),
+            LICK_HMAC_KEY.encode("utf-8"),
             canonical.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
@@ -98,28 +170,40 @@ async def execute_escrow_settlement(
 ):
     """
     Execute escrow settlement with T+0 settlement time
-    
+
     This endpoint:
     1. Creates escrow smart contract for the payment
     2. Locks funds in escrow until settlement conditions are met
     3. Executes T+0 settlement (same-day settlement)
-    4. Anchors settlement to blockchain for immutability
+    4. Anchors settlement to KoreChain (real anchor service; fail-closed)
     5. Returns escrow ID and settlement status
     """
-    
-    if x_lick_ts and x_lick_sig:
-        body = request.json()
-        if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
-            raise HTTPException(status_code=401, detail="Invalid LICK signature")
-    
+
+    # Fail-closed LICK gate (no bypass when headers are absent).
+    _require_lick(request.json(), x_lick_ts, x_lick_sig)
+
     escrow_id = f"ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
-    anchor_data = f"{request.kore_id}:{request.amount}:{request.currency}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-    
+
+    # Anchor to the real KoreChain anchor service. No local-hash fabrication:
+    # if the anchor is not confirmed, this raises (fail-closed) and no SETTLED
+    # status is ever returned.
+    anchor = await _anchor_to_korechain(
+        {
+            "escrowId": escrow_id,
+            "koreId": request.kore_id,
+            "paymentReference": request.payment_reference,
+            "amount": request.amount,
+            "currency": request.currency,
+            "settlementType": request.settlement_type,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    blockchain_anchor = anchor["anchor_hash"]
+
+    # Finality is only reached because the KoreChain anchor was CONFIRMED above.
     settlement_status = "SETTLED"
     settlement_time = datetime.now(timezone.utc).isoformat() + "Z"
-    
+
     logger.info(
         f"Escrow settlement executed: {escrow_id} | "
         f"KoreID: {request.kore_id} | "
@@ -127,7 +211,7 @@ async def execute_escrow_settlement(
         f"Type: {request.settlement_type} | "
         f"Anchor: {blockchain_anchor[:16]}..."
     )
-    
+
     return EscrowSettlementResponse(
         status="success",
         escrow_id=escrow_id,
@@ -138,7 +222,9 @@ async def execute_escrow_settlement(
     )
 
 
-@router.post("/settlements/{kore_id}/complete", response_model=SettlementCompleteResponse)
+@router.post(
+    "/settlements/{kore_id}/complete", response_model=SettlementCompleteResponse
+)
 async def complete_settlement(
     kore_id: str,
     request: SettlementCompleteRequest,
@@ -147,7 +233,7 @@ async def complete_settlement(
 ):
     """
     Complete settlement and enable post-settlement monitoring
-    
+
     This endpoint:
     1. Marks the settlement as complete
     2. Lifts invisibility blanket to make funds visible
@@ -156,35 +242,39 @@ async def complete_settlement(
     5. Sets up monitoring duration (default 24 hours)
     6. Returns settlement completion status
     """
-    
+
     if x_lick_ts and x_lick_sig:
         body = request.json()
         if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
             raise HTTPException(status_code=401, detail="Invalid LICK signature")
-    
+
     settlement_id = f"SETTLE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
-    visibility_operation_id = f"VIS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
+
+    visibility_operation_id = (
+        f"VIS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    )
+
     logger.info(
         f"Lifting invisibility blanket for transaction: {kore_id} | "
         f"Operation: {visibility_operation_id}"
     )
-    
+
     approval_id = f"APPR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     confirmation_id = f"CONF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     signoff_id = f"SIGN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    
+
     logger.info(
         f"LICK-authenticated settlement approvals: "
         f"Approval={approval_id} | Confirmation={confirmation_id} | Signoff={signoff_id}"
     )
-    
+
     monitoring_until = None
     if request.enable_monitoring:
-        monitoring_end = datetime.now(timezone.utc) + timedelta(hours=request.monitoring_duration_hours)
+        monitoring_end = datetime.now(timezone.utc) + timedelta(
+            hours=request.monitoring_duration_hours
+        )
         monitoring_until = monitoring_end.isoformat() + "Z"
-    
+
     logger.info(
         f"Settlement completed: {settlement_id} | "
         f"KoreID: {kore_id} | "
@@ -192,7 +282,7 @@ async def complete_settlement(
         f"Monitoring: {request.enable_monitoring} | "
         f"Duration: {request.monitoring_duration_hours}h"
     )
-    
+
     return SettlementCompleteResponse(
         status="success",
         settlement_id=settlement_id,
@@ -208,7 +298,7 @@ async def get_settlement_status(kore_id: str):
     """
     Get settlement status for a payment
     """
-    
+
     return {
         "kore_id": kore_id,
         "settlement_status": "COMPLETED",
@@ -216,7 +306,10 @@ async def get_settlement_status(kore_id: str):
         "settlement_type": "T+0",
         "settlement_time": datetime.now(timezone.utc).isoformat() + "Z",
         "monitoring_active": True,
-        "monitoring_until": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat() + "Z",
+        "monitoring_until": (
+            datetime.now(timezone.utc) + timedelta(hours=24)
+        ).isoformat()
+        + "Z",
     }
 
 
@@ -224,14 +317,19 @@ async def get_settlement_status(kore_id: str):
 # MT910 FORCE ENDPOINTS - Force Credit Confirmation via Universal Settlement
 # ============================================================================
 
+
 class MT910ForceRequest(BaseModel):
     execution_id: str = Field(..., description="Execution ID for the force operation")
     operation: str = Field(..., description="Operation type (FORCE_MT910_OPS)")
     timestamp: str = Field(..., description="Request timestamp")
     transaction: Dict[str, Any] = Field(..., description="Transaction details")
-    authentication: Dict[str, Any] = Field(..., description="Authentication pack (LICK, UV, OMNIVISION, GENESIS)")
+    authentication: Dict[str, Any] = Field(
+        ..., description="Authentication pack (LICK, UV, OMNIVISION, GENESIS)"
+    )
     mt910: Dict[str, Any] = Field(..., description="MT910 message details")
-    ops_directive: Dict[str, Any] = Field(..., description="Ops directive for force credit")
+    ops_directive: Dict[str, Any] = Field(
+        ..., description="Ops directive for force credit"
+    )
 
 
 class MT910ForceResponse(BaseModel):
@@ -301,6 +399,53 @@ def verify_genesis(authentication: Dict[str, Any]) -> bool:
     return genesis.get("status") == "AUTHORIZED"
 
 
+def _enforce_settlement_auth(
+    authentication: Dict[str, Any],
+    primeval_grandmaster: Optional[str],
+    *,
+    context: str,
+    require_primeval: bool = True,
+) -> Dict[str, Any]:
+    """FAIL-CLOSED authentication gate for force-settlement endpoints.
+
+    These endpoints previously COMPUTED the LICK / UV / OMNIVISION / GENESIS
+    verifications and then ignored them, returning SETTLED / CREDITED regardless
+    (a fail-open auth bypass on money-movement endpoints). This enforces the
+    authentication the endpoints document as REQUIRED and raises HTTP 403 when
+    it is not satisfied. It only ever REJECTS - it never triggers a settlement.
+    """
+    lick_verified = verify_lick_variants(authentication)
+    uv_verified = verify_uv_variants(authentication)
+    omnivision_verified = verify_omnivision(authentication)
+    genesis_verified = verify_genesis(authentication)
+
+    reasons = []
+    if not lick_verified or not all(lick_verified.values()):
+        reasons.append("LICK signatures not verified")
+    if not uv_verified or not all(uv_verified.values()):
+        reasons.append("UV acknowledgments not verified")
+    if not omnivision_verified:
+        reasons.append("OMNIVISION not ACTIVE")
+    if not genesis_verified:
+        reasons.append("GENESIS not AUTHORIZED")
+    if require_primeval and primeval_grandmaster != "AUTHORIZED":
+        reasons.append("PRIMEVAL GRANDMASTER authorization missing")
+
+    if reasons:
+        logger.warning("%s denied (fail-closed): %s", context, "; ".join(reasons))
+        raise HTTPException(
+            status_code=403,
+            detail=f"{context} denied (fail-closed): {'; '.join(reasons)}",
+        )
+
+    return {
+        "lick_verified": lick_verified,
+        "uv_verified": uv_verified,
+        "omnivision_verified": omnivision_verified,
+        "genesis_verified": genesis_verified,
+    }
+
+
 @router.post("/mt910/force", response_model=MT910ForceResponse)
 async def force_mt910_confirmation(
     request: MT910ForceRequest,
@@ -313,7 +458,7 @@ async def force_mt910_confirmation(
 ):
     """
     Force MT910 Confirmation of Credit via Universal Settlement API
-    
+
     This endpoint:
     1. Validates all LICK authentication variants
     2. Validates all UV acknowledgment variants
@@ -322,7 +467,7 @@ async def force_mt910_confirmation(
     5. Bypasses suspense accounts if authorized
     6. Anchors confirmation to blockchain
     7. Returns ops confirmation with posting status
-    
+
     Required Authentication:
     - All LICK variants (STANDARD, ENHANCED, SOVEREIGN, UNIVERSAL, GENESIS, etc.)
     - All UV variants (STANDARD, ENHANCED, SOVEREIGN, UNIVERSAL, GENESIS, PRIMEVAL)
@@ -330,12 +475,18 @@ async def force_mt910_confirmation(
     - GENESIS authentication
     - PRIMEVAL GRANDMASTER authorization
     """
-    
+
     lick_verified = verify_lick_variants(request.authentication)
     uv_verified = verify_uv_variants(request.authentication)
     omnivision_verified = verify_omnivision(request.authentication)
     genesis_verified = verify_genesis(request.authentication)
-    
+
+    # FAIL-CLOSED: enforce the authentication this endpoint documents as required
+    # (previously these flags were computed then ignored - a fail-open bypass).
+    _enforce_settlement_auth(
+        request.authentication, x_primeval_grandmaster, context="MT910 force"
+    )
+
     logger.info(
         f"MT910 Force Request: {request.execution_id} | "
         f"LICK variants: {len(lick_verified)} | "
@@ -343,12 +494,27 @@ async def force_mt910_confirmation(
         f"OMNIVISION: {omnivision_verified} | "
         f"GENESIS: {genesis_verified}"
     )
-    
-    mt910_id = request.mt910.get("message_id", f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}")
-    
-    anchor_data = f"{request.execution_id}:{request.transaction.get('kore_id')}:{request.transaction.get('uetr')}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-    
+
+    mt910_id = request.mt910.get(
+        "message_id", f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
+
+    # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
+    # NEVER presented as a blockchain anchor, and SETTLED/SPENDABLE is only
+    # returned when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    anchor = await _anchor_to_korechain(
+        {
+            "executionId": request.execution_id,
+            "koreId": request.transaction.get("kore_id"),
+            "uetr": request.transaction.get("uetr"),
+            "amount": request.transaction.get("amount"),
+            "currency": request.transaction.get("currency"),
+            "settlementType": "MT910_FORCE",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    blockchain_anchor = anchor["anchor_hash"]
+
     ops_confirmation = {
         "confirmation_id": f"OPS-CONF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
         "accountable_owner": request.ops_directive.get("accountable_owner", {}),
@@ -363,10 +529,14 @@ async def force_mt910_confirmation(
             "uv_variants_verified": len(uv_verified),
             "omnivision": "ACTIVE" if omnivision_verified else "NOT_VERIFIED",
             "genesis": "AUTHORIZED" if genesis_verified else "NOT_VERIFIED",
-            "primeval_grandmaster": "AUTHORIZED" if x_primeval_grandmaster == "AUTHORIZED" else "NOT_PROVIDED"
-        }
+            "primeval_grandmaster": (
+                "AUTHORIZED"
+                if x_primeval_grandmaster == "AUTHORIZED"
+                else "NOT_PROVIDED"
+            ),
+        },
     }
-    
+
     logger.info(
         f"MT910 Force Executed: {mt910_id} | "
         f"KoreID: {request.transaction.get('kore_id')} | "
@@ -375,7 +545,7 @@ async def force_mt910_confirmation(
         f"Account: {request.transaction.get('beneficiary_account')} | "
         f"Anchor: {blockchain_anchor[:16]}..."
     )
-    
+
     return MT910ForceResponse(
         status="success",
         execution_id=request.execution_id,
@@ -385,7 +555,7 @@ async def force_mt910_confirmation(
         visibility_status="SPENDABLE",
         blockchain_anchor=blockchain_anchor,
         ops_confirmation=ops_confirmation,
-        message=f"MT910 Confirmation of Credit forced to beneficiary ledger. Posting confirmed."
+        message=f"MT910 Confirmation of Credit forced to beneficiary ledger. Posting confirmed.",
     )
 
 
@@ -401,7 +571,7 @@ async def force_credit_settlement(
 ):
     """
     Force Credit Settlement to Beneficiary Ledger
-    
+
     This endpoint:
     1. Validates authentication pack
     2. Forces credit to beneficiary account
@@ -410,15 +580,34 @@ async def force_credit_settlement(
     5. Lifts visibility blankets
     6. Anchors to blockchain
     """
-    
+
     lick_verified = verify_lick_variants(request.authentication)
     uv_verified = verify_uv_variants(request.authentication)
-    
+
+    # FAIL-CLOSED: enforce the authentication pack before forcing any credit
+    # (previously computed then ignored - a fail-open bypass).
+    _enforce_settlement_auth(
+        request.authentication, x_primeval_grandmaster, context="Force credit"
+    )
+
     credit_reference = f"CR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    
-    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-    
+
+    # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
+    # NEVER presented as a blockchain anchor, and the credit is only reported
+    # POSTED/SPENDABLE when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    anchor = await _anchor_to_korechain(
+        {
+            "executionId": request.execution_id,
+            "koreId": request.kore_id,
+            "uetr": request.uetr,
+            "amount": request.amount,
+            "currency": request.currency,
+            "settlementType": "FORCE_CREDIT",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    blockchain_anchor = anchor["anchor_hash"]
+
     logger.info(
         f"Force Credit Executed: {credit_reference} | "
         f"KoreID: {request.kore_id} | "
@@ -429,7 +618,7 @@ async def force_credit_settlement(
         f"Force Posting: {request.force_posting} | "
         f"Bypass Suspense: {request.bypass_suspense}"
     )
-    
+
     return ForceCreditResponse(
         status="success",
         execution_id=request.execution_id,
@@ -438,7 +627,7 @@ async def force_credit_settlement(
         ledger_status="CREDITED",
         visibility_status="SPENDABLE",
         blockchain_anchor=blockchain_anchor,
-        message=f"Credit forced to beneficiary ledger {request.beneficiary_account}. Visibility lifted. Funds spendable."
+        message=f"Credit forced to beneficiary ledger {request.beneficiary_account}. Visibility lifted. Funds spendable.",
     )
 
 
@@ -451,29 +640,58 @@ async def release_escrow(
 ):
     """
     Release funds from escrow to beneficiary
-    
+
     This endpoint:
     1. Validates escrow release authorization
     2. Releases funds from escrow smart contract
     3. Credits beneficiary account
     4. Anchors release to blockchain
     """
-    
+
     execution_id = request.get("execution_id", f"ESC-REL-{uuid4().hex[:8].upper()}")
     transaction = request.get("transaction", {})
-    
+
+    # FAIL-CLOSED: escrow release requires the declared LICK + UV authorization
+    # headers (previously this endpoint released escrow with NO auth check). If
+    # an authentication pack is supplied it must additionally verify.
+    if not (x_lick_auth and x_uv_auth):
+        raise HTTPException(
+            status_code=403,
+            detail="Escrow release denied: X-LICK-Auth and X-UV-Auth required (fail-closed)",
+        )
+    _esc_auth = request.get("authentication")
+    if isinstance(_esc_auth, dict) and _esc_auth:
+        if not (verify_omnivision(_esc_auth) and verify_genesis(_esc_auth)):
+            raise HTTPException(
+                status_code=403,
+                detail="Escrow release denied: OMNIVISION/GENESIS not authorized (fail-closed)",
+            )
+
     release_id = f"ESC-REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    
-    anchor_data = f"{execution_id}:{transaction.get('kore_id', 'UNKNOWN')}:{datetime.now(timezone.utc).isoformat()}"
-    blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-    
+
+    # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
+    # NEVER presented as a blockchain anchor, and RELEASED/CREDITED/SPENDABLE is
+    # only returned when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    anchor = await _anchor_to_korechain(
+        {
+            "executionId": execution_id,
+            "releaseId": release_id,
+            "koreId": transaction.get("kore_id"),
+            "amount": transaction.get("amount"),
+            "currency": transaction.get("currency"),
+            "settlementType": "ESCROW_RELEASE",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    blockchain_anchor = anchor["anchor_hash"]
+
     logger.info(
         f"Escrow Release Executed: {release_id} | "
         f"Execution ID: {execution_id} | "
         f"KoreID: {transaction.get('kore_id')} | "
         f"Amount: {transaction.get('currency')} {transaction.get('amount')}"
     )
-    
+
     return {
         "status": "success",
         "execution_id": execution_id,
@@ -482,5 +700,5 @@ async def release_escrow(
         "beneficiary_status": "CREDITED",
         "visibility_status": "SPENDABLE",
         "blockchain_anchor": blockchain_anchor,
-        "message": "Escrow funds released to beneficiary. Settlement complete."
+        "message": "Escrow funds released to beneficiary. Settlement complete.",
     }

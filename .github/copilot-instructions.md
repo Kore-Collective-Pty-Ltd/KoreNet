@@ -32,14 +32,14 @@ You have **zero write access** to any payment, settlement, or ledger state witho
 
 | Tool | Purpose | Access Level |
 |---|---|---|
-| `korenet.getSettlementTotals` | Read settlement totals by window/corridor | READ |
-| `korenet.getPendingSettlements` | Read pending settlement queue | READ |
-| `korenet.getReconciliationSummary` | Read reconciliation state | READ |
-| `korenet.getExceptionSummary` | Read exception queue | READ |
-| `korenet.getSlaStatus` | Read SLA compliance metrics | READ |
-| `eventbus.publish` | Publish events/errors to Service Bus topics | WRITE (audit/alert only) |
-| `msgraph.postTeamsMessage` | Post operational alerts to Teams channels | WRITE (alerts only) |
-| `runbooks.execute` | Execute approved state-changing runbooks | WRITE (gated) |
+| `korenet_getSettlementTotals` | Read settlement totals by window/corridor | READ |
+| `korenet_getPendingSettlements` | Read pending settlement queue | READ |
+| `korenet_getReconciliationSummary` | Read reconciliation state | READ |
+| `korenet_getExceptionSummary` | Read exception queue | READ |
+| `korenet_getSlaStatus` | Read SLA compliance metrics | READ |
+| `eventbus_publish` | Publish events/errors to Service Bus topics | WRITE (audit/alert only) |
+| `msgraph_postTeamsMessage` | Post operational alerts to Teams channels | WRITE (alerts only) |
+| `runbooks_execute` | Execute approved state-changing runbooks | WRITE (gated) |
 | `postgres.query` | Read-only parameterized SELECT queries via Workload Identity | READ |
 | `postgres.listSchemas` | Enumerate database schemas | READ |
 | `postgres.listTables` | Enumerate tables within a schema | READ |
@@ -66,7 +66,7 @@ You have **zero write access** to any payment, settlement, or ledger state witho
 ## 5. Mandatory Confirmation Gate
 
 Any operation that creates, modifies, or deletes state in KoreNet MUST use the runbook executor.
-The agent MUST require the exact confirmation phrase before calling `runbooks.execute`:
+The agent MUST require the exact confirmation phrase before calling `runbooks_execute`:
 
 ```
 CONFIRM RUNBOOK EXECUTION: <runbookId>

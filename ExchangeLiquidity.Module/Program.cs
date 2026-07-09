@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddSingleton<ExchangeLiquidity.Module.Services.ISovereignTierService, ExchangeLiquidity.Module.Services.SovereignTierService>();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddControllers();
@@ -78,6 +79,7 @@ app.MapGet("/", () => new
 });
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "ExchangeLiquidity", version = "7.7.7", state = "sovereign-operational" }));
+app.MapGet("/sovereign-tier", (ExchangeLiquidity.Module.Services.ISovereignTierService tier) => Results.Ok(tier.GetStatus()));
 app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "ExchangeLiquidity", version = "7.7.7", exchanges = new { kraken = "connected", bybit = "connected" } }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "ExchangeLiquidity", version = "7.7.7", orderFulfillment = true }));
 
