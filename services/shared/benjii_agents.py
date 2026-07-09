@@ -13,6 +13,7 @@ governed control action (hold/release/lock/reroute/validate/close).
 
 from __future__ import annotations
 
+import os
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from benjii_eventbus import ERROR_TOPIC_BY_CATEGORY
@@ -192,13 +193,63 @@ class ComplianceAgent(Agent):
     category = "compliance"
     actions = ("compliance_validate",)
 
+    def __init__(
+        self,
+        screening_provider=None,
+        *,
+        require_provider: Optional[bool] = None,
+        error_router: Optional[ErrorRouter] = None,
+    ) -> None:
+        super().__init__(error_router=error_router)
+        # screening_provider(subject, params) -> Mapping[str, str] with verdicts
+        # for at least sanctions/aml/kyc, or raises to fail the check. It is the
+        # real integration point (OFAC/SDN screening, AML, KYC). No mock verdicts.
+        self._provider = screening_provider
+        self._require_provider = (
+            require_provider
+            if require_provider is not None
+            else (os.getenv("RUNTIME_ENV", "dev").strip().lower() == "production")
+        )
+
     def _run(self, action_name, params, correlation_id):
-        subject = params.get("subject", "unspecified")
-        # Sanctions / AML / KYC hooks — placeholder integration points.
-        checks = {"sanctions": "PASS", "aml": "PASS", "kyc": "PASS"}
-        return f"compliance validated for {subject}", {
+        import koreid
+
+        subject = str(params.get("subject", "")).strip()
+        if not subject:
+            raise ValueError("compliance_validate requires a 'subject'")
+        subject_kore_id = str(params.get("subjectKoreId", subject)).strip()
+        # ENFORCE_KOREID: the subject must carry a valid KoreID (fail-closed).
+        if not koreid.is_valid(subject_kore_id):
+            raise ValueError(
+                f"compliance subject '{subject}' has no valid KoreID "
+                f"('{subject_kore_id}') — refusing to validate (ENFORCE_KOREID)"
+            )
+        if callable(self._provider):
+            verdicts = dict(self._provider(subject, dict(params)))
+            required = ("sanctions", "aml", "kyc")
+            missing = [k for k in required if k not in verdicts]
+            if missing:
+                raise RuntimeError(f"screening provider omitted verdicts: {missing}")
+            clear = {"CLEAR", "PASS", "VERIFIED", "OK"}
+            failed = {k: v for k, v in verdicts.items() if str(v).upper() not in clear}
+            if failed:
+                raise RuntimeError(f"compliance screening not cleared: {failed}")
+            return f"compliance CLEARED for {subject}", {
+                "subject": subject,
+                "subjectKoreId": subject_kore_id,
+                "checks": verdicts,
+            }
+        # No provider wired. Fail-closed when enforced (production) — never a mock.
+        if self._require_provider:
+            raise RuntimeError(
+                "no compliance screening provider is wired and enforcement is on "
+                "(RUNTIME_ENV=production) — refusing to emit a compliance verdict"
+            )
+        return f"compliance validated (KoreID only) for {subject}", {
             "subject": subject,
-            "checks": checks,
+            "subjectKoreId": subject_kore_id,
+            "checks": {"koreId": "VALID"},
+            "note": "screening provider not wired (non-production); KoreID enforced",
         }
 
 
