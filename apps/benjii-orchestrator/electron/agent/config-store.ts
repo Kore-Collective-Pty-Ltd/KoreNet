@@ -182,7 +182,10 @@ export async function pullFromKoreConfigSA(): Promise<{ ok: boolean; pulled: str
     }
     let j: Record<string, unknown>;
     try {
-      j = JSON.parse(res.text) as Record<string, unknown>;
+      // Strip a leading UTF-8 BOM (some writers, e.g. PowerShell 5.1
+      // `Set-Content -Encoding utf8`, prepend EF BB BF) before the strict parse —
+      // otherwise JSON.parse throws and NO credentials are provisioned.
+      j = JSON.parse(res.text.replace(/^\uFEFF/, '')) as Record<string, unknown>;
     } catch {
       lastError = 'koreconfigsa blob is not valid JSON (fail-closed)';
       return { ok: false, pulled: [], error: lastError };

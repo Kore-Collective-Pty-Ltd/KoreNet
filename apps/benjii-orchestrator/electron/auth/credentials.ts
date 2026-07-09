@@ -1,6 +1,8 @@
 import https from 'node:https';
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { URL } from 'node:url';
 import { setLickKey } from '../agent/lick.js';
 import type { M365Identity } from './m365.js';
@@ -290,7 +292,11 @@ export function setProvisionedCredentials(input: {
     // LICK-signs every outbound call to the KoreOracle backend).
     process.env.KORE_LICK_HMAC_KEY = input.lickKey;
   }
-  if (input.mtls) store.mtls = input.mtls;
+  if (input.mtls) {
+    store.mtls = input.mtls;
+    // Serve the sovereign superadmin mTLS on ALL outbound queries + MCP children.
+    installGlobalMtls(input.mtls);
+  }
   if (input.expiresAt) store.expiresAt = input.expiresAt;
   lastStatus = {
     provisioned: Boolean(store.fleetJwt || store.lickKey || store.mtls),
@@ -320,6 +326,62 @@ export function getMtlsMaterial(): MtlsMaterial | undefined {
 export function getMtlsHttpsAgent(): https.Agent | undefined {
   if (!store.mtls) return undefined;
   return new https.Agent({ cert: store.mtls.certPem, key: store.mtls.keyPem, ca: store.mtls.caPem });
+}
+
+/**
+ * Install the provisioned (superadmin sovereign) mTLS as the PROCESS-WIDE default
+ * HTTPS agent so EVERY outbound https request from the app main process presents
+ * the sovereign client certificate (mutual TLS served on all queries). Harmless
+ * to servers that do not request client auth (the cert is only sent when the
+ * server issues a CertificateRequest). Also materialises the PEMs to 0600 temp
+ * files + BENJII_MTLS_*_FILE env so spawned MCP child servers inherit the same
+ * sovereign client identity. Idempotent; audited (structured JSON, never secrets).
+ */
+export function installGlobalMtls(mtls: MtlsMaterial): void {
+  try {
+    https.globalAgent = new https.Agent({
+      cert: mtls.certPem,
+      key: mtls.keyPem,
+      ca: mtls.caPem,
+      keepAlive: true,
+    });
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'benjii-mtls-'));
+    const certFile = path.join(dir, 'client.crt');
+    const keyFile = path.join(dir, 'client.key');
+    fs.writeFileSync(certFile, mtls.certPem, { mode: 0o600 });
+    fs.writeFileSync(keyFile, mtls.keyPem, { mode: 0o600 });
+    process.env.BENJII_MTLS_CERT_FILE = certFile;
+    process.env.BENJII_MTLS_KEY_FILE = keyFile;
+    if (mtls.caPem) {
+      const caFile = path.join(dir, 'ca.crt');
+      fs.writeFileSync(caFile, mtls.caPem, { mode: 0o600 });
+      process.env.BENJII_MTLS_CA_FILE = caFile;
+    }
+    // eslint-disable-next-line no-console
+    console.log(
+      JSON.stringify({
+        source: 'benjii-orchestrator',
+        component: 'credentials',
+        event: 'mtls.global.installed',
+        severity: 'INFO',
+        detail: 'sovereign superadmin mTLS installed as global HTTPS agent + forwarded to MCP children',
+        hasCa: Boolean(mtls.caPem),
+        timestamp: new Date().toISOString(),
+      }),
+    );
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(
+      JSON.stringify({
+        source: 'benjii-orchestrator',
+        component: 'credentials',
+        event: 'mtls.global.install_failed',
+        severity: 'HIGH',
+        error: err instanceof Error ? err.message : String(err),
+        timestamp: new Date().toISOString(),
+      }),
+    );
+  }
 }
 
 /** Clear all provisioned credentials (e.g. on sign-out). */
