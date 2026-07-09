@@ -376,7 +376,14 @@ class SimulationSuiteResult:
 
 @dataclass(frozen=True)
 class AuditRecord:
-    """Append-only audit record. ``prev_hash``/``record_hash`` chain the trail."""
+    """Append-only audit record. ``prev_hash``/``record_hash`` chain the trail.
+
+    When the trail runs under the Sovereign Quantum Global Audit (SQGA), each
+    record additionally carries a LICK-HMAC signature over its ``record_hash``
+    (``sqga_signature`` + ``sqga_timestamp`` + ``sqga_nonce``) and the KoreChain
+    GENESIS-07 anchor (``chain_index`` + ``chain_block_hash``) proving it was
+    committed to the tamper-evident, quantum-resistant audit plane.
+    """
 
     index: int
     record_id: str
@@ -388,6 +395,11 @@ class AuditRecord:
     timestamp: datetime
     prev_hash: str
     record_hash: str
+    sqga_signature: Optional[str] = None
+    sqga_timestamp: Optional[str] = None
+    sqga_nonce: Optional[str] = None
+    chain_index: Optional[int] = None
+    chain_block_hash: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return _clean(asdict(self))
