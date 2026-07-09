@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent } from 'react';
 import type { AgentStep, BootState, MeshEvent, SettingsStatus, SettingsPatch } from './global';
 
 interface ChatEntry {
@@ -20,6 +20,68 @@ export function App(): JSX.Element {
   const [showSettings, setShowSettings] = useState(false);
   const [koreIdInput, setKoreIdInput] = useState('');
   const streamRef = useRef<HTMLDivElement>(null);
+  // Voice (TTS/STT) + file upload for the chat.
+  const [speakOn, setSpeakOn] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [attachment, setAttachment] = useState<{ name: string; text: string } | null>(null);
+  const mediaRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function blobToBase64(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
+      fr.onerror = reject;
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  async function speak(text: string): Promise<void> {
+    try {
+      const r = await window.benjii.tts(text);
+      if (r.ok && r.audioBase64) {
+        const audio = new Audio(`data:${r.mimeType || 'audio/mpeg'};base64,${r.audioBase64}`);
+        void audio.play();
+      }
+    } catch {
+      /* voice is best-effort */
+    }
+  }
+
+  async function toggleRecord(): Promise<void> {
+    if (recording) {
+      mediaRef.current?.stop();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      chunksRef.current = [];
+      mr.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setRecording(false);
+        const blob = new Blob(chunksRef.current, { type: mr.mimeType || 'audio/webm' });
+        const b64 = await blobToBase64(blob);
+        const r = await window.benjii.stt(b64, blob.type);
+        if (r.ok && r.text) setInput((v) => (v ? v + ' ' : '') + r.text);
+      };
+      mr.start();
+      mediaRef.current = mr;
+      setRecording(true);
+    } catch {
+      setRecording(false);
+    }
+  }
+
+  async function onFile(e: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const text = await f.text().catch(() => '');
+    setAttachment({ name: f.name, text: text.slice(0, 200_000) });
+    e.target.value = '';
+  }
 
   async function submitKoreId(): Promise<void> {
     const id = koreIdInput.trim();
@@ -78,14 +140,19 @@ export function App(): JSX.Element {
 
   async function send(): Promise<void> {
     const message = input.trim();
-    if (!message || busy) return;
-    setChat((c) => [...c, { kind: 'user', text: message }]);
+    if ((!message && !attachment) || busy) return;
+    const full = attachment
+      ? `${message}\n\n[Attached file: ${attachment.name}]\n${attachment.text}`
+      : message;
+    setChat((c) => [...c, { kind: 'user', text: attachment ? `${message} \uD83D\uDCCE ${attachment.name}` : message }]);
     setInput('');
+    setAttachment(null);
     setBusy(true);
     setSteps([]);
     try {
-      const { answer } = await window.benjii.run(message);
+      const { answer } = await window.benjii.run(full);
       setChat((c) => [...c, { kind: 'answer', text: answer }]);
+      if (speakOn) void speak(answer);
     } finally {
       setBusy(false);
     }
@@ -386,10 +453,26 @@ export function App(): JSX.Element {
                 }
               }}
             />
+            <input ref={fileRef} type="file" style={{ display: 'none' }} onChange={(e) => void onFile(e)} />
+            <button className="btn" title="Attach a file" disabled={busy} onClick={() => fileRef.current?.click()}>
+              {'\uD83D\uDCCE'}
+            </button>
+            <button className={`btn ${recording ? 'primary' : ''}`} title="Voice input (speech-to-text)" onClick={() => void toggleRecord()}>
+              {recording ? '\u23FA' : '\uD83C\uDFA4'}
+            </button>
+            <button className={`btn ${speakOn ? 'primary' : ''}`} title="Speak replies (text-to-speech)" onClick={() => setSpeakOn((v) => !v)}>
+              {speakOn ? '\uD83D\uDD0A' : '\uD83D\uDD08'}
+            </button>
             <button className="btn primary" disabled={busy} onClick={() => void send()}>
-              {busy ? '…' : 'Send'}
+              {busy ? '\u2026' : 'Send'}
             </button>
           </div>
+          {attachment && (
+            <div className="muted" style={{ padding: '4px 8px' }}>
+              {'\uD83D\uDCCE'} {attachment.name} attached {'\u2014'}{' '}
+              <a href="#" onClick={(e) => { e.preventDefault(); setAttachment(null); }}>remove</a>
+            </div>
+          )}
         </div>
 
         {/* RIGHT: live mesh events + toolset */}
