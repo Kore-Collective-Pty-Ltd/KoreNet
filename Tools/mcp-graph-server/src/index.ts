@@ -105,6 +105,14 @@ const GRAPH_CLIENT_STATE_SECRET = process.env['GRAPH_CLIENT_STATE_SECRET'];
 const OPS_MAILBOX_UPN = process.env['OPS_MAILBOX_UPN'];
 const GRAPH_EVENTS_TOPIC = 'korenet-graph-events';
 
+// Observability/desktop mode (e.g. the Benjii Prime orchestrator spawns this
+// server locally with KORENET_MCP_MODE=observability). In this mode the inbound
+// Graph-webhook / subscription features are not used, so their pre-shared
+// secrets are NOT required at startup — the read/outbound tools (e.g.
+// msgraph_postTeamsMessage) still work. The subscription tools remain gated and
+// will error clearly at call time if invoked without the secrets.
+const OBSERVABILITY_MODE = process.env['KORENET_MCP_MODE'] === 'observability';
+
 if (!TEAMS_TEAM_ID || !TEAMS_CHANNEL_ID) {
   log('startup', 'CRITICAL', 'TEAMS_TEAM_ID and TEAMS_CHANNEL_ID env vars are required');
   process.exit(1);
@@ -117,7 +125,7 @@ if (!SB_NAMESPACE_FQDN) {
   );
   process.exit(1);
 }
-if (!GRAPH_NOTIFICATION_URL) {
+if (!OBSERVABILITY_MODE && !GRAPH_NOTIFICATION_URL) {
   log(
     'startup',
     'CRITICAL',
@@ -125,7 +133,7 @@ if (!GRAPH_NOTIFICATION_URL) {
   );
   process.exit(1);
 }
-if (!GRAPH_CLIENT_STATE_SECRET || GRAPH_CLIENT_STATE_SECRET.length < 16) {
+if (!OBSERVABILITY_MODE && (!GRAPH_CLIENT_STATE_SECRET || GRAPH_CLIENT_STATE_SECRET.length < 16)) {
   log(
     'startup',
     'CRITICAL',

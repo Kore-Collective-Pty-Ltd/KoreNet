@@ -109,6 +109,9 @@
     "KORENET_API_BASE_URL": "https://api.korenet.cloud",
     "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net",
     "KOREORACLE_BASE_URL": "https://koreoracle.korenet.cloud",
+    "KORE_ORACLE_ENDPOINT": "https://koreoracle.korenet.cloud",
+    "TEAMS_TEAM_ID": "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4",
+    "TEAMS_CHANNEL_ID": "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2",
     "PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud",
     "_note": "Non-secret endpoint defaults so observability servers start. Secrets (Service Bus auth, GRAPH_CLIENT_STATE_SECRET, GITHUB_WEBHOOK_SECRET, bearer tokens) and any overrides come from the OS environment / Key Vault only. Servers needing secrets will show as 'error' until those are provided."
   },
