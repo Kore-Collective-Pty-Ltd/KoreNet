@@ -1075,12 +1075,11 @@ foreach ($entry in $TargetFleet) {
             }
         }
 
-        # 'supportsChannelFeatures' is NOT a valid Microsoft Teams manifest v1.28
-        # property and causes a "channelFeatures not supported" schema rejection on
-        # publish/update. Strip it wherever it appears (top level or bot object).
-        if ($manifest.PSObject.Properties.Name -contains 'supportsChannelFeatures') {
-            $manifest.PSObject.Properties.Remove('supportsChannelFeatures')
-        }
+        # 'supportsChannelFeatures' (enum: "tier1") is REQUIRED by the Graph
+        # publish API for manifest v1.25+ apps that support the 'team' scope
+        # ("must include the 'supportsChannelFeatures' property"). Keep it at the
+        # TOP LEVEL and strip any stale copy from the bot object.
+        $manifest | Add-Member -NotePropertyName 'supportsChannelFeatures' -NotePropertyValue 'tier1' -Force
         if ($manifest.PSObject.Properties.Name -contains 'supportedChannelTypes') {
             $manifest.PSObject.Properties.Remove('supportedChannelTypes')
         }
