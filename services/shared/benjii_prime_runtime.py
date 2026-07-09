@@ -42,6 +42,9 @@ from benjii_policy import PolicyEngine
 from benjii_release import ReleasePlanner
 from benjii_runtime_domain import Environment, EventEnvelope
 from benjii_simulation import SimulationRunner
+from benjii_sqga import build_sqga_plane
+from korechain import KoreChain
+from koreid import GENESIS_ROOT, mint
 
 __all__ = ["BenjiiRuntime", "build_runtime"]
 
@@ -154,6 +157,7 @@ class BenjiiRuntime:
             "knownActions": len(self.registry.actions()),
             "auditRecords": len(self.audit),
             "auditIntact": self.audit.validate(),
+            "sqga": self.audit.sqga_status(),
         }
 
 
@@ -175,7 +179,22 @@ def build_runtime(
     policy = PolicyEngine(environment=environment)
     approvals = ApprovalManager()
     break_glass = BreakGlassManager()
-    audit = AuditTrail(path=os.getenv("BENJII_AUDIT_PATH") or None)
+    # Sovereign Quantum Global Audit (SQGA): the audit trail is LICK-signed and
+    # KoreChain-anchored (GENESIS-07). The SQGA KoreChain uses its OWN durable
+    # path (SQGA_CHAIN_PATH) so it never contends with any other KoreChain
+    # writer. In production the plane is ENFORCED (fail-closed) unless
+    # SQGA_ENFORCE=false; a missing LICK-HMAC key then refuses every audit
+    # append, and therefore every authoritative action (NO_SILENT_FAILURES).
+    sqga_authority = mint(
+        "SQGA", "BENJII", {"authority": "benjii-prime-audit", "root": GENESIS_ROOT}
+    )
+    sqga_chain = KoreChain(path=(os.getenv("SQGA_CHAIN_PATH") or None))
+    sqga_plane = build_sqga_plane(
+        authority_kore_id=sqga_authority,
+        korechain=sqga_chain,
+        agent_id="benjii-prime",
+    )
+    audit = AuditTrail(path=os.getenv("BENJII_AUDIT_PATH") or None, sqga=sqga_plane)
     planner = ReleasePlanner()
 
     # Error router: publish an error envelope to the mapped topic (fail-loud).
