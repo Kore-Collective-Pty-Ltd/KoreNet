@@ -1,7 +1,7 @@
 {
   "generatedAt": null,
   "version": "80.0.0",
-  "agentCount": 44,
+  "agentCount": 42,
   "agents": [
     {
       "folder": "admiral-togo",
@@ -45,22 +45,6 @@
       ],
       "gtCode": "GT-L0-ANNA-20260616-55579B55",
       "lickHmacKeyRef": "agents/anna/lick-hmac-key"
-    },
-    {
-      "folder": "benjii",
-      "botId": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
-      "shortName": "Benjii",
-      "accentColor": "#1B3A4B",
-      "errorTopics": [
-        "korenet-infrastructure-errors",
-        "korenet-settlement-errors"
-      ],
-      "domainTopics": [
-        "settlement.route.decided",
-        "settlement.state.changed"
-      ],
-      "gtCode": "GT-L0-BENJII-20260509-E3B4C5D6",
-      "lickHmacKeyRef": "agents/benjii/lick-hmac-key"
     },
     {
       "folder": "benjii-prime",
@@ -216,21 +200,6 @@
       ],
       "gtCode": "GT-L0-FRONTLINERS-20260616-A78278A1",
       "lickHmacKeyRef": "agents/frontliners/lick-hmac-key"
-    },
-    {
-      "folder": "general-benjii",
-      "botId": "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
-      "shortName": "General Benjii",
-      "accentColor": "#4E342E",
-      "errorTopics": [
-        "korenet-settlement-errors",
-        "korenet-compliance-errors"
-      ],
-      "domainTopics": [
-        "settlement.route.decided"
-      ],
-      "gtCode": "GT-L0-GENERAL-BENJII-20260509-3C8B1A9E",
-      "lickHmacKeyRef": "agents/general-benjii/lick-hmac-key"
     },
     {
       "folder": "hachiko",
