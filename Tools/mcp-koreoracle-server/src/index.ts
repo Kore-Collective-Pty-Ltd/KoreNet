@@ -243,7 +243,21 @@ async function oracleGet<T>(path: string, correlationId: string): Promise<T> {
     throw new Error(`KoreOracle ${response.status} for ${path}: ${body.slice(0, 256)}`);
   }
 
-  return response.json() as Promise<T>;
+  // Tolerant parse: most KoreOracle endpoints return JSON, but health probes
+  // (e.g. ASP.NET health checks) emit the plain-text literal "Healthy". Calling
+  // response.json() on that throws `Unexpected token 'H'` and breaks
+  // koreoracle.getHealth. Read once as text, parse JSON when possible, and
+  // otherwise wrap the raw body in a structured, JSON-serialisable shape so
+  // callers get a usable result instead of a parse error.
+  const text = await response.text();
+  if (text.length === 0) {
+    return {} as T;
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return { status: text.trim(), raw: text } as unknown as T;
+  }
 }
 
 // ---------------------------------------------------------------------------
