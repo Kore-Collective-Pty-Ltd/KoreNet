@@ -18,7 +18,15 @@ export function App(): JSX.Element {
   const [syncLog, setSyncLog] = useState('');
   const [signingIn, setSigningIn] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [koreIdInput, setKoreIdInput] = useState('');
   const streamRef = useRef<HTMLDivElement>(null);
+
+  async function submitKoreId(): Promise<void> {
+    const id = koreIdInput.trim();
+    if (!id) return;
+    await window.benjii.setKoreId(id);
+    setKoreIdInput('');
+  }
 
   async function doSignIn(): Promise<void> {
     const st = await window.benjii.authStatus();
@@ -114,6 +122,21 @@ export function App(): JSX.Element {
               {signingIn ? 'Signing in…' : 'Sign in with Microsoft 365'}
             </button>
           )
+        )}
+        {boot && boot.koreId.required && !boot.koreId.present && (
+          <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }} title="Enter your KoreID to self-register to the sovereign mesh (presence + shared memory).">
+            <input
+              placeholder="Enter your KoreID…"
+              value={koreIdInput}
+              onChange={(e) => setKoreIdInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') void submitKoreId(); }}
+              style={{ fontSize: 12, padding: '3px 8px', borderRadius: 8, width: 150 }}
+            />
+            <button className="btn primary" style={{ padding: '3px 10px', fontSize: 12 }} onClick={() => void submitKoreId()}>Register</button>
+          </span>
+        )}
+        {boot && boot.koreId.present && (
+          <span className="pill ok" title={`KoreID: ${boot.koreId.koreId}`}>KoreID ●</span>
         )}
         {boot && (
           <span className={`pill ${boot.lick.available ? 'ok' : 'err'}`}>

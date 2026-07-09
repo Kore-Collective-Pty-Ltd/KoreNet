@@ -40,6 +40,7 @@ export interface BootState {
   llm: { provider: string; model: string; configured: boolean };
   desks: Array<{ name: string; focus: string; toolsets: string[]; readOnly: boolean }>;
   identity: { authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string };
+  koreId: { koreId?: string; present: boolean; required: boolean };
   lick: { available: boolean; source?: string };
   credentials: {
     provisioned: boolean;
@@ -161,6 +162,8 @@ declare global {
       signIn: () => Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }>;
       configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }) => Promise<{ configured: boolean; disabled: boolean }>;
       authStatus: () => Promise<{ configured: boolean; disabled: boolean }>;
+      getKoreId: () => Promise<{ koreId?: string; present: boolean; required: boolean }>;
+      setKoreId: (id: string) => Promise<{ koreId?: string; present: boolean; required: boolean }>;
       getAuthEnvelopes: () => Promise<SqgaEnvelope[]>;
       verifyEnvelope: (env: SqgaEnvelope) => Promise<{ valid: boolean; checks: Record<string, boolean>; reason?: string }>;
       getSettings: () => Promise<SettingsStatus>;

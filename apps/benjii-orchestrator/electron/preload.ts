@@ -56,6 +56,8 @@ contextBridge.exposeInMainWorld('benjii', {
   configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }): Promise<{ configured: boolean; disabled: boolean }> =>
     ipcRenderer.invoke('auth:configure', cfg),
   authStatus: (): Promise<{ configured: boolean; disabled: boolean }> => ipcRenderer.invoke('auth:status'),
+  getKoreId: (): Promise<{ koreId?: string; present: boolean; required: boolean }> => ipcRenderer.invoke('koreid:get'),
+  setKoreId: (id: string): Promise<{ koreId?: string; present: boolean; required: boolean }> => ipcRenderer.invoke('koreid:set', id),
 
   // LICK-signed SQGA envelopes for the auth/credential/settings events.
   getAuthEnvelopes: (): Promise<unknown[]> => ipcRenderer.invoke('auth:envelopes'),

@@ -10,6 +10,7 @@ import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig, ResolvedWorkspace }
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
 import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config, setM365Password, getM365Config } from './auth/m365.js';
+import { loadPersistedKoreId, setKoreId, koreIdStatus, koreIdSatisfied } from './auth/koreid.js';
 import { provisionUserCredentials, credentialStatus, provisionFromEnv } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope.js';
@@ -164,6 +165,7 @@ async function bootstrap(): Promise<void> {
     tools: mcp.allTools().map((t) => ({ serverId: t.serverId, name: t.name, gated: t.gated, description: t.description })),
     llm: { provider: llm.config.provider, model: llm.config.model, configured: llm.isConfigured() },
     identity: identity ?? { authenticated: false },
+    koreId: koreIdStatus(),
     lick: lickKeyAvailable(),
     credentials: credentialStatus(),
     memory: memoryStatus(),
@@ -215,6 +217,8 @@ async function bootstrap(): Promise<void> {
  * live to this window. Idempotent and fail-closed.
  */
 function startMemorySync(): void {
+  // Fail-closed: no presence/sync until the operator's KoreID is entered up front.
+  if (!koreIdSatisfied()) return;
   if (!memorySync) {
     memorySync = new MemorySyncEngine({
       onStatus: (status) => {
@@ -244,9 +248,11 @@ async function provisionCurrentIdentity(): Promise<void> {
       await provisionUserCredentials(identity);
       refreshBoot?.();
       await memoryPing();
-      await registerPresence(identity);
-      presenceWindows = (await listPresence()).windows;
-      startMemorySync();
+      if (koreIdSatisfied()) {
+        await registerPresence(identity);
+        presenceWindows = (await listPresence()).windows;
+        startMemorySync();
+      }
       const cs = credentialStatus();
       recordEnvelope('credentials.provisioned', {
         upn: identity.username,
@@ -311,6 +317,17 @@ function registerIpc(): void {
 
   // Report whether M365 is configured (a client id is present) / disabled.
   ipcMain.handle('auth:status', async () => m365Configured());
+
+  // KoreID (entered up front): read status; set + self-register presence/sync.
+  ipcMain.handle('koreid:get', async () => koreIdStatus());
+  ipcMain.handle('koreid:set', async (_e, id: string) => {
+    setKoreId(id);
+    // Now a KoreID is present: provision presence + start real-time sync (fail-open on errors).
+    void provisionCurrentIdentity();
+    startMemorySync();
+    refreshBoot?.();
+    return koreIdStatus();
+  });
 
   // Settings window: read status, save config, and pull secrets from KoreConfigSA.
   ipcMain.handle('settings:get', async () => ({ ...settingsStatus(), m365: getM365Config() }));
@@ -498,6 +515,7 @@ app.whenReady().then(async () => {
   // button). Every privileged action stays credential-gated / fail-closed until
   // sign-in provisions the LICK key / fleet JWT / mTLS cert.
   loadPersistedM365Config();
+  loadPersistedKoreId();
   loadSettings();
   const authCfg = m365Configured();
   if (authCfg.configured && !authCfg.disabled) {
