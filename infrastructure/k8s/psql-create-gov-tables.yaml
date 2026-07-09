@@ -17,7 +17,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgresql-password
+                  key: postgres-password
           command:
             - psql
             - -h
