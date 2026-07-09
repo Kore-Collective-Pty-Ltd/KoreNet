@@ -67,6 +67,98 @@ INTERNATIONAL_BANK_REGISTRY: Dict[str, Dict[str, Any]] = {
         "chips_uid": "0008",
         "status": "INTEGRATION_READY",
     },
+    # --- US major banks (BIC authoritative from usa_topology.py; ABA/CHIPS only where verified) ---
+    "WFBIUS6SXXX": {
+        "name": "Wells Fargo Bank, N.A.",
+        "country": "US",
+        "city": "San Francisco",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "aba_routing": "121000248",
+        "chips_uid": "0407",
+        "status": "INTEGRATION_READY",
+    },
+    "GSCMUS33XXX": {
+        "name": "Goldman Sachs Bank USA",
+        "country": "US",
+        "city": "New York",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
+    "MSTCUS33XXX": {
+        "name": "Morgan Stanley Private Bank, N.A.",
+        "country": "US",
+        "city": "New York",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "chips_uid": "MS01",
+        "status": "INTEGRATION_READY",
+    },
+    "USBKUS44XXX": {
+        "name": "U.S. Bank National Association",
+        "country": "US",
+        "city": "Minneapolis",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
+    "PNCCUS33XXX": {
+        "name": "PNC Bank, N.A.",
+        "country": "US",
+        "city": "Pittsburgh",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
+    "SNTRUS3AXXX": {
+        "name": "Truist Bank",
+        "country": "US",
+        "city": "Charlotte",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
+    "HIBKUS3EXXX": {
+        "name": "Capital One, N.A.",
+        "country": "US",
+        "city": "McLean",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
+    "TDOMUS33XXX": {
+        "name": "TD Bank, N.A.",
+        "country": "US",
+        "city": "Cherry Hill",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
+    "IRVTUS3NXXX": {
+        "name": "BNY Mellon",
+        "country": "US",
+        "city": "New York",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
+    "SBOSUS33XXX": {
+        "name": "State Street Bank & Trust",
+        "country": "US",
+        "city": "Boston",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
+    "CNORUS44XXX": {
+        "name": "Northern Trust",
+        "country": "US",
+        "city": "Chicago",
+        "currency": "USD",
+        "domestic_rails": ["ACH", "FEDWIRE", "CHIPS"],
+        "status": "INTEGRATION_READY",
+    },
     "BARCGB2LXXX": {
         "name": "Barclays Bank",
         "country": "GB",
@@ -192,7 +284,9 @@ class InternationalConnector(BankingRailConnector):
             self._connectivity_status = "CONNECTED"
             logger.info(
                 "Connected to %s (%s): rail=%s",
-                self._bank_name, self._bic, self._rail_type.value,
+                self._bank_name,
+                self._bic,
+                self._rail_type.value,
             )
             return True
         except Exception as exc:
@@ -294,12 +388,17 @@ class InternationalConnector(BankingRailConnector):
             rail_payment_id=rail_payment_id,
             rail_reference=swift_ref,
             status=status_map.get(api_status, PaymentStatus.DISPATCHED),
-            rail_status=body.get("rail_status") or body.get("railStatus") or "ACCEPTED_SETTLEMENT_IN_PROCESS",
-            status_message=body.get("status_message") or f"Payment submitted via {self._bank_name} API",
+            rail_status=body.get("rail_status")
+            or body.get("railStatus")
+            or "ACCEPTED_SETTLEMENT_IN_PROCESS",
+            status_message=body.get("status_message")
+            or f"Payment submitted via {self._bank_name} API",
             rail_type=self._rail_type,
-            settlement_date=body.get("settlement_date") or (now + timedelta(days=1)).strftime("%Y-%m-%d"),
+            settlement_date=body.get("settlement_date")
+            or (now + timedelta(days=1)).strftime("%Y-%m-%d"),
             settlement_reference=swift_ref,
-            confirmation_number=body.get("confirmation_number") or body.get("confirmationNumber", ""),
+            confirmation_number=body.get("confirmation_number")
+            or body.get("confirmationNumber", ""),
             bank_slip_available=True,
             submitted_at=now.isoformat(),
             acknowledged_at=now.isoformat(),
@@ -423,7 +522,11 @@ class InternationalConnector(BankingRailConnector):
 
         from .sovereign_override_gate import allow_sovereign_override, is_production
 
-        if self._is_sovereign_override() and is_production() and not allow_sovereign_override():
+        if (
+            self._is_sovereign_override()
+            and is_production()
+            and not allow_sovereign_override()
+        ):
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -515,9 +618,11 @@ class InternationalConnector(BankingRailConnector):
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
-        base.update({
-            "country": self._country,
-            "currency": self._currency,
-            "supported_rails": [r.value for r in self._supported_rails],
-        })
+        base.update(
+            {
+                "country": self._country,
+                "currency": self._currency,
+                "supported_rails": [r.value for r in self._supported_rails],
+            }
+        )
         return base
