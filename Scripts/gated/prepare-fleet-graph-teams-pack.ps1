@@ -32,7 +32,7 @@
 #>
 [CmdletBinding()]
 param(
-  [ValidateSet('consent','teams','webhooks','all')] [string]$Step = 'all',
+  [ValidateSet('register','consent','teams','webhooks','all')] [string]$Step = 'all',
   [switch]$Apply,
   [string]$GraphAppSp = '6237e6fc-45a7-4883-98dd-1bfddbd3c2aa',
   [string]$TenantId   = 'c44685be-fd01-4433-a3b6-c46d3e11b82c'
@@ -47,6 +47,31 @@ function Log($m){ Write-Host ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $m) 
 $mode = if($Apply){'APPLY'}else{'DRY-RUN'}
 Log "GATED PACK  step=$Step  mode=$mode"
 if($Apply){ Log "WARNING: -Apply requires the caller to hold the required admin role; steps fail-closed otherwise." }
+
+# ---------------------------------------------------------------------------
+# 0. REGISTER - every outstanding operator-gated item (this session). Read-only.
+# ---------------------------------------------------------------------------
+if($Step -in 'register','all'){
+  Log "OUTSTANDING GATED ITEMS (operator action required):"
+  Log "  [G1] Entra admin consent: Graph Mail.Send + Mail.Read on app 71ab2b92 (Global Admin)."
+  Log "       Mail.Send is currently NOT consented.  ->  this pack -Step consent -Apply"
+  Log "  [G2] Teams/Copilot: re-publish all 43 fleet agent manifests (M365/Teams admin)."
+  Log "       ->  this pack -Step teams -Apply   (Scripts/Publish-AndEnable-FleetInTeams.ps1)"
+  Log "  [G3] Graph webhooks: (re)subscribe ops mailbox + channels -> korenet-graph-events."
+  Log "       ->  this pack -Step webhooks   (mcp-graph-server tools)"
+  Log "  [G4] Cert/DNS: korenet.cloud CanNotDelete lock breaks cert-manager DNS-01 cleanup"
+  Log "       (wildcard cert stuck -> ArgoCD umbrella OutOfSync; existing cert valid to 2026-08-19)."
+  Log "       ->  Scripts/cert/enable-acme-delegated-zone.ps1 -Apply  (PR #5238), then apply"
+  Log "           clusterissuer-azure-sp-issuer-cname.yaml; validate on the -STAGING issuer first (PR #5242)."
+  Log "  [G5] ArgoCD: de-noise besu/bitcoin/korebtc StatefulSet OutOfSync (cpu str-vs-int)."
+  Log "       ->  Scripts/argocd/apply-statefulset-ignorediffs.ps1 -Apply  (PR #5242)"
+  Log "       ->  ALSO reconcile REAL env drift on those STS (live 24 env vars vs chart 8)."
+  Log "  [G6] benjii contract: fold fleetReporting hub + mail_send/mail_read tools into"
+  Log "       config/fleet/benjii-prime-fleet-inheritance.option3.yaml (handed to PR #5239; not on main)."
+  Log "  [G7] mail_send MCP tool: add msgraph_sendMail to mcp-graph-server AFTER G1 consent lands."
+  Log "  Note: benjii-prime endstate (memory/SQGA/Send-role) is mid-build by parallel sessions."
+  Log ""
+}
 
 # ---------------------------------------------------------------------------
 # 1. Entra admin consent: Mail.Send (+ Mail.Read) application permission
