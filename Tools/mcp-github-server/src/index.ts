@@ -84,11 +84,20 @@ const GITHUB_APP_PRIVATE_KEY = process.env['GITHUB_APP_PRIVATE_KEY'];
 const GITHUB_APP_INSTALLATION_ID = process.env['GITHUB_APP_INSTALLATION_ID'];
 const GITHUB_EVENTS_TOPIC = 'korenet-github-events';
 
+// Observability/desktop mode (e.g. Benjii Prime spawns this server locally with
+// KORENET_MCP_MODE=observability). In this mode the inbound GitHub-webhook
+// receiver is not used, so GITHUB_WEBHOOK_SECRET is not required, and the read
+// tools may authenticate with a GITHUB_TOKEN (PAT) fallback when full GitHub App
+// installation credentials are not provisioned on the desktop.
+const OBSERVABILITY_MODE = process.env['KORENET_MCP_MODE'] === 'observability';
+const GITHUB_TOKEN = process.env['GITHUB_TOKEN'] ?? process.env['GH_TOKEN'];
+const HAS_APP_CREDS = Boolean(GITHUB_APP_ID && GITHUB_APP_PRIVATE_KEY && GITHUB_APP_INSTALLATION_ID);
+
 if (!SB_NAMESPACE_FQDN) {
   log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN env var is required');
   process.exit(1);
 }
-if (!GITHUB_WEBHOOK_SECRET || GITHUB_WEBHOOK_SECRET.length < 16) {
+if (!OBSERVABILITY_MODE && (!GITHUB_WEBHOOK_SECRET || GITHUB_WEBHOOK_SECRET.length < 16)) {
   log(
     'startup',
     'CRITICAL',
@@ -96,11 +105,11 @@ if (!GITHUB_WEBHOOK_SECRET || GITHUB_WEBHOOK_SECRET.length < 16) {
   );
   process.exit(1);
 }
-if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
+if (!HAS_APP_CREDS && !(OBSERVABILITY_MODE && GITHUB_TOKEN)) {
   log(
     'startup',
     'CRITICAL',
-    'GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY / GITHUB_APP_INSTALLATION_ID env vars are required (sourced from Key Vault; used to mint installation tokens for the read MCP tools).'
+    'GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY / GITHUB_APP_INSTALLATION_ID env vars are required (sourced from Key Vault; used to mint installation tokens for the read MCP tools). In observability mode a GITHUB_TOKEN (PAT) may be supplied instead.'
   );
   process.exit(1);
 }
@@ -113,14 +122,16 @@ const credential: TokenCredential = new DefaultAzureCredential();
 const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
 const githubEventsSender = sbClient.createSender(GITHUB_EVENTS_TOPIC);
 
-const octokit = new Octokit({
-  authStrategy: createAppAuth,
-  auth: {
-    appId: GITHUB_APP_ID,
-    privateKey: GITHUB_APP_PRIVATE_KEY,
-    installationId: GITHUB_APP_INSTALLATION_ID,
-  },
-});
+const octokit = HAS_APP_CREDS
+  ? new Octokit({
+      authStrategy: createAppAuth,
+      auth: {
+        appId: GITHUB_APP_ID,
+        privateKey: GITHUB_APP_PRIVATE_KEY,
+        installationId: GITHUB_APP_INSTALLATION_ID,
+      },
+    })
+  : new Octokit({ auth: GITHUB_TOKEN });
 
 // ---------------------------------------------------------------------------
 // MCP Server
