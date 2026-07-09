@@ -4,8 +4,20 @@ config:
   RUNTIME_ENV: "production"
   SAFE_MODE: "true"          # safe-mode ON by default; disabled deliberately only
   BENJII_GATE_ENFORCE: "true"
-  QUEST_ENFORCE: "true"      # full mTLS + JWT + LICK + KoreID enforcement
-  BENJII_REQUIRE_SERVICE_BUS: "true"
+  # TODO(provision): flip QUEST_ENFORCE back to "true" once the Key Vault JWT
+  # public key + per-agent LICK keys are provisioned. Kept "false" to match the
+  # current live benjii-prime (Quest not enforced); enforcing it without the KV
+  # keys would 503/401 every non-open API call incl. the canary /api/v1/runtime
+  # health smoke-check, failing the rollout.
+  QUEST_ENFORCE: "false"
+  # TODO(provision): flip back to "true" once a Service Bus namespace is reachable
+  # by benjii-prime's Workload Identity (Data Sender role) AND the
+  # benjii-prime-secrets secret carries SERVICE_BUS_NAMESPACE_FQDN. Kept "false"
+  # so the runtime uses the in-process bus (matching the current live pod, whose
+  # SERVICE_BUS_NAMESPACE_FQDN is empty). With "true" + no FQDN the pod raises
+  # EventBusError on boot -> CrashLoopBackOff -> with Recreate strategy that is a
+  # live outage of the single-authority Prime.
+  BENJII_REQUIRE_SERVICE_BUS: "false"
   BENJII_LIVE_CONNECTORS: "false"  # live/irreversible connectors stay OFF here
   AKS_CLUSTER_NAME: "akskoreneet"
   AKS_NAMESPACE: "default"
