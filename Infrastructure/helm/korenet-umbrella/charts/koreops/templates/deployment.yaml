@@ -43,7 +43,7 @@ spec:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
-            # Critical secret-backed env vars — always injected regardless of
+            # Critical secret-backed env vars ΓÇö always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
             - name: SERVICEBUS_CONNECTION_STRING
@@ -53,7 +53,7 @@ spec:
                   key: azure-servicebus-connection-string
             # KoreNet.API Program.cs reads the Service Bus connection via
             # Configuration.GetConnectionString("ServiceBus") with a fallback to
-            # AZURE_SERVICEBUS_CONNECTION_STRING — it does NOT read the legacy
+            # AZURE_SERVICEBUS_CONNECTION_STRING ΓÇö it does NOT read the legacy
             # SERVICEBUS_CONNECTION_STRING var. Without these two the fail-closed
             # OmegaEngine throws at startup ("Azure Service Bus connection string
             # is required ... Set ConnectionStrings__ServiceBus or
@@ -138,6 +138,14 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            # Azure Cache for Redis (managed). Program.cs RedisManagedServicePolicy
+            # rejects in-cluster / :6379 endpoints fail-closed; this points the app
+            # at the *.redis.cache.windows.net endpoint held in korenet-secrets.
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__Redis
           volumeMounts:
             - name: sentinel-config
               mountPath: /app/config/sentinel
