@@ -20,6 +20,7 @@ import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow, MemorySyncEngine, MemoryChange } from './agent/memory.js';
 import { runSync } from './agent/sync.js';
 import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA, provisionFromCache } from './agent/config-store.js';
+import { synthesizeSpeech, transcribeAudio } from './agent/speech.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
@@ -446,6 +447,26 @@ function registerIpc(): void {
   ipcMain.handle('agent:reset', async () => {
     orchestrator.reset();
     return { ok: true };
+  });
+
+  // Voice: TTS (gpt-4o-mini-tts) + STT (whisper) on the sovereign OpenAI
+  // deployment. Fail-closed: a provider error is returned to the renderer, never
+  // fabricated audio/text.
+  ipcMain.handle('speech:tts', async (_e, text: string, voice?: string) => {
+    try {
+      const r = await synthesizeSpeech(text, voice);
+      return { ok: true, audioBase64: r.audioBase64, mimeType: r.mimeType };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
+  ipcMain.handle('speech:stt', async (_e, audioBase64: string, mimeType: string) => {
+    try {
+      const r = await transcribeAudio(audioBase64, mimeType);
+      return { ok: true, text: r.text };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
   });
 
   // Live read-only mesh panel data. Only non-gated READ tools are callable here;
