@@ -9,6 +9,13 @@ contextBridge.exposeInMainWorld('benjii', {
   run: (message: string): Promise<{ correlationId: string; answer: string }> =>
     ipcRenderer.invoke('agent:run', message),
   reset: (): Promise<{ ok: boolean }> => ipcRenderer.invoke('agent:reset'),
+
+  // Voice — TTS (gpt-4o-mini-tts) + STT (whisper) via the sovereign OpenAI
+  // deployment. Available to every agent the orchestrator drives.
+  tts: (text: string, voice?: string): Promise<{ ok: boolean; audioBase64?: string; mimeType?: string; error?: string }> =>
+    ipcRenderer.invoke('speech:tts', text, voice),
+  stt: (audioBase64: string, mimeType: string): Promise<{ ok: boolean; text?: string; error?: string }> =>
+    ipcRenderer.invoke('speech:stt', audioBase64, mimeType),
   pickKorenetRoot: (): Promise<{ ok: boolean; path?: string }> =>
     ipcRenderer.invoke('workspace:pick-korenet-root'),
 
