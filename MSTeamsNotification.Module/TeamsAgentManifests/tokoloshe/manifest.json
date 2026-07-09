@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
   "manifestVersion": "1.28",
   "version": "90.0.7",
@@ -138,7 +138,6 @@
       ]
     }
   },
-  "supportsChannelFeatures": "tier1",
   "activities": {
     "activityTypes": [
       {
