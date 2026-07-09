@@ -120,6 +120,8 @@ declare global {
     benjii: {
       run: (message: string) => Promise<{ correlationId: string; answer: string }>;
       reset: () => Promise<{ ok: boolean }>;
+      tts: (text: string, voice?: string) => Promise<{ ok: boolean; audioBase64?: string; mimeType?: string; error?: string }>;
+      stt: (audioBase64: string, mimeType: string) => Promise<{ ok: boolean; text?: string; error?: string }>;
       pickKorenetRoot: () => Promise<{ ok: boolean; path?: string }>;
       meshCall: (
         serverId: string,
