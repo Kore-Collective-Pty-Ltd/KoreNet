@@ -1,0 +1,56 @@
+{
+  "runbookId": "RB-GOLIVE-REMEDIATION-VALIDATE-001",
+  "correlationId": "COR-test0001",
+  "timestamp": "2026-07-04T23:55:24.459746+00:00",
+  "status": "COMPLETED",
+  "mode": "DRY_RUN",
+  "movesMoney": false,
+  "setsCustomerVisible": false,
+  "verdict": "NOT_READY",
+  "ready": false,
+  "emitted": "pnr.not.ready",
+  "failing": [],
+  "unverified": [
+    "1-force-crm-anchor",
+    "2-replay-events",
+    "3-enable-oracle",
+    "4-lock-execution",
+    "5-shadow-validation"
+  ],
+  "publish": {
+    "published": 0,
+    "skipped": "dryRun"
+  },
+  "steps": [
+    {
+      "step": "1-force-crm-anchor",
+      "status": "UNVERIFIED",
+      "detail": "PNR status unreadable (unreachable: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>); no crmStatusUrl supplied",
+      "source": "pnr.go-live.status"
+    },
+    {
+      "step": "2-replay-events",
+      "status": "UNVERIFIED",
+      "detail": "reconciliation (unreachable: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>) / exceptions (unreachable: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>) not readable",
+      "source": "settlement.reconciliation+exceptions"
+    },
+    {
+      "step": "3-enable-oracle",
+      "status": "UNVERIFIED",
+      "detail": "PNR status unreadable (unreachable: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>); no oracleStatusUrl supplied",
+      "source": "pnr.go-live.status"
+    },
+    {
+      "step": "4-lock-execution",
+      "status": "UNVERIFIED",
+      "detail": "PNR go-live status not readable (unreachable: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>)",
+      "source": "pnr.go-live.status"
+    },
+    {
+      "step": "5-shadow-validation",
+      "status": "UNVERIFIED",
+      "detail": "PNR status unreadable (unreachable: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>); no shadowStatusUrl supplied",
+      "source": "pnr.go-live.status"
+    }
+  ]
+}
