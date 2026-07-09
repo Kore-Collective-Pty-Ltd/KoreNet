@@ -38,6 +38,13 @@ contextBridge.exposeInMainWorld('benjii', {
   onAgentStep: (cb: (payload: unknown) => void) => ipcRenderer.on('agent:step', (_e, p) => cb(p)),
   onMeshEvent: (cb: (evt: unknown) => void) => ipcRenderer.on('mesh:event', (_e, evt) => cb(evt)),
   onServerEvent: (cb: (evt: unknown) => void) => ipcRenderer.on('mesh:server-event', (_e, evt) => cb(evt)),
+  // Real-time shared-memory + presence sync (primary-identity awareness).
+  onMemoryStatus: (cb: (status: unknown) => void) => ipcRenderer.on('memory:status', (_e, s) => cb(s)),
+  onMemoryChanges: (cb: (changes: unknown) => void) => ipcRenderer.on('memory:changes', (_e, c) => cb(c)),
+  onPresenceWindows: (cb: (windows: unknown) => void) => ipcRenderer.on('presence:windows', (_e, w) => cb(w)),
+  // Auto-update lifecycle (sovereign install feed).
+  onUpdateAvailable: (cb: (info: { version: string }) => void) => ipcRenderer.on('update:available', (_e, i) => cb(i)),
+  onUpdateReady: (cb: (info: { version: string }) => void) => ipcRenderer.on('update:ready', (_e, i) => cb(i)),
 
   // Signals the main process that the renderer has mounted and attached its IPC
   // listeners, so it can (re)send the cached boot state without a race.

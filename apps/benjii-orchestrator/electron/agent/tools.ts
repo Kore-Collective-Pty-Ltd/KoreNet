@@ -2,9 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { McpManager } from '../mcp/manager.js';
-import { LlmTool, LlmClient } from './llm.js';
+import { LlmTool, LlmClient, LlmMessage, circuitSnapshot } from './llm.js';
 import { ResolvedWorkspace, isWithinWorkspaces } from './workspace.js';
-import { ALL_COMMANDABLE_AGENTS, findAgent, DESKS, findDesk } from './subagents.js';
+import { ALL_COMMANDABLE_AGENTS, findAgent, DESKS, findDesk, BenjiiSubAgent } from './subagents.js';
 import { lickSign, lickVerify, lickKeyAvailable } from './lick.js';
 import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './envelope.js';
 import { proposeBridgeKusd, proposeCreateFundedWallet } from './treasury.js';
@@ -185,6 +185,170 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
         targets.map((agent) => runAgentTask({ agent, task: String(args.task ?? ''), llm: ctx.llm, ctx, maxSteps: 8 })),
       );
       return { ok: true, output: results.map((r) => `=== ${r.agent} ===\n${r.answer}`).join('\n\n') };
+    },
+  },
+  spawn_swarm: {
+    schema: {
+      name: 'spawn_swarm',
+      description:
+        'SELF-GENERATING swarm: decompose an objective into up to 6 ephemeral worker agents (each given a scoped role + read-only mesh toolsets), spawn them in PARALLEL, and aggregate their findings. The swarm designs itself — the model plans the workers from the objective. Read/observe only: spawned workers are non-Devin and every gated mesh tool still prompts operator confirmation. Use for broad, multi-part investigations (e.g. "assess settlement + liquidity + chain health across the fleet").',
+      parameters: {
+        type: 'object',
+        properties: {
+          objective: { type: 'string', description: 'The high-level objective to decompose and swarm.' },
+          size: { type: 'number', description: 'Desired worker count (1–6). Default: the model decides, capped at 6.' },
+        },
+        required: ['objective'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const objective = String(args.objective ?? '').trim();
+      if (!objective) return { ok: false, output: 'spawn_swarm requires an objective.' };
+      const CAP = 6;
+      const requested = Number(args.size);
+      const available = ctx.mcp.listServers().filter((s) => s.status === 'connected').map((s) => s.spec.id);
+      if (!available.length) return { ok: false, output: 'No connected mesh servers — cannot spawn a swarm.' };
+
+      // 1) Self-generate the swarm plan via the LLM (strict JSON, fail-closed).
+      const planPrompt: LlmMessage[] = [
+        {
+          role: 'system',
+          content:
+            `You are Benjii Prime's swarm planner. Decompose the objective into distinct, non-overlapping worker agents. ` +
+            `Reply with ONLY a JSON array (no prose) of up to ${CAP} objects: ` +
+            `{"name": string, "role": string, "task": string, "toolsets": string[]}. ` +
+            `Each toolsets entry MUST be chosen from these available mesh servers: ${available.join(', ')}. ` +
+            `Keep each worker focused and read-only.`,
+        },
+        {
+          role: 'user',
+          content:
+            `Objective: ${objective}` +
+            (Number.isFinite(requested) && requested > 0
+              ? `\nDesired worker count: ${Math.min(CAP, Math.max(1, Math.floor(requested)))}`
+              : ''),
+        },
+      ];
+      let plan: Array<{ name?: string; role?: string; task?: string; toolsets?: string[] }>;
+      try {
+        const resp = await ctx.llm.chat(planPrompt, []);
+        const jsonText = resp.content.match(/\[[\s\S]*\]/)?.[0] ?? resp.content;
+        plan = JSON.parse(jsonText);
+      } catch (err) {
+        return { ok: false, output: `Swarm planning failed (fail-closed): ${err instanceof Error ? err.message : String(err)}` };
+      }
+      if (!Array.isArray(plan) || !plan.length) return { ok: false, output: 'Swarm planner produced no workers.' };
+
+      // 2) Build ephemeral, read-only, non-Devin sub-agents (gates preserved).
+      const workers = plan.slice(0, CAP).map((w, i) => {
+        const toolsets = (Array.isArray(w.toolsets) ? w.toolsets : []).filter((t) => available.includes(t));
+        const agent: BenjiiSubAgent = {
+          slug: `swarm-${Date.now()}-${i}`,
+          name: String(w.name || `SwarmWorker-${i + 1}`),
+          role: String(w.role || 'ephemeral swarm worker'),
+          toolsets: toolsets.length ? toolsets : available.slice(0, 2),
+          gatedCommit: false,
+          kind: 'worker',
+        };
+        return { agent, task: String(w.task || objective) };
+      });
+      ctx.emit({ level: 'info', message: `⇢ spawning self-generated swarm of ${workers.length} worker(s)` });
+
+      // 3) Fan out in parallel, bounded per worker.
+      const { runAgentTask } = await import('./agent-router.js');
+      const results = await Promise.all(
+        workers.map((w) => runAgentTask({ agent: w.agent, task: w.task, llm: ctx.llm, ctx, maxSteps: 8 })),
+      );
+      const header = workers.map((w) => `• ${w.agent.name} [${w.agent.toolsets.join(', ')}] — ${w.agent.role}`).join('\n');
+      return {
+        ok: true,
+        output:
+          `=== Self-generated swarm (${workers.length}) ===\n${header}\n\n` +
+          results.map((r) => `### ${r.agent} (${r.steps} steps)\n${r.answer}`).join('\n\n'),
+      };
+    },
+  },
+  model_status: {
+    schema: {
+      name: 'model_status',
+      description:
+        'READ-ONLY: the active LLM provider + default model, the router classes (coding / reasoning / fast / premium / default), cumulative token usage this session, and any circuit-broken (quarantined) deployments. Use to see exactly how Benjii is routing + how much it has spent.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async (_args, ctx) => {
+      const cfg = ctx.llm.config;
+      const usage = ctx.llm.getUsageTotals();
+      const broken = circuitSnapshot();
+      const routerEnabled = (process.env.BENJII_MODEL_ROUTER || '').toLowerCase() !== 'off';
+      const router = {
+        default: process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.5',
+        coding: process.env.BENJII_MODEL_CODING || 'gpt-5.3',
+        reasoning: process.env.BENJII_MODEL_REASONING || 'gpt-5-pro',
+        fast: process.env.BENJII_MODEL_FAST || 'gpt-5-nano',
+        premium: process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
+      };
+      const lines = [
+        `provider: ${cfg.provider}`,
+        `endpoint: ${cfg.endpoint}`,
+        `default model: ${cfg.model}`,
+        `router: ${routerEnabled ? 'on' : 'off'} — coding=${router.coding} reasoning=${router.reasoning} fast=${router.fast} premium=${router.premium} default=${router.default}`,
+        `usage: ${usage.calls} calls · ${usage.promptTokens} prompt + ${usage.completionTokens} completion = ${usage.totalTokens} tokens`,
+        broken.length
+          ? `quarantined: ${broken.map((b) => `${b.model} (${Math.ceil(b.quarantinedForMs / 1000)}s)`).join(', ')}`
+          : 'quarantined: none',
+      ];
+      return { ok: true, output: lines.join('\n') };
+    },
+  },
+  health_check: {
+    schema: {
+      name: 'health_check',
+      description:
+        'One-shot self-diagnostic (READ-ONLY): mesh MCP servers up/down, shared-memory link to the LIVE primary Benjii, presence windows, LICK signing, and cumulative LLM usage. Use for a fast “am I healthy?” snapshot.',
+      parameters: { type: 'object', properties: {} },
+    },
+    handler: async (_args, ctx) => {
+      const servers = ctx.mcp.listServers();
+      const up = servers.filter((s) => s.status === 'connected').length;
+      const mem = memoryStatus();
+      const pres = await listPresence();
+      const lick = lickKeyAvailable();
+      const usage = ctx.llm.getUsageTotals();
+      const lines = [
+        `mesh: ${up}/${servers.length} servers connected`,
+        ...servers.map((s) => `  ${s.status === 'connected' ? '●' : '○'} ${s.spec.id} (${s.status})`),
+        `memory: ${mem.connected ? '● linked to live primary Benjii' : '○ not linked'} (${mem.namespace} @ ${mem.endpoint})`,
+        `presence: ${pres.ok ? pres.windows.length : '?'} window(s)`,
+        `LICK: ${lick.available ? '● signing' : '○ no key'}`,
+        `usage: ${usage.calls} calls · ${usage.totalTokens} tokens`,
+      ];
+      return { ok: true, output: lines.join('\n') };
+    },
+  },
+  memory_pin: {
+    schema: {
+      name: 'memory_pin',
+      description:
+        'Pin an important fact/decision to the SHARED Benjii memory — visible to every connected window and the live primary Benjii across users. Convenience over memory_write. Fail-closed when memory is disabled/unreachable.',
+      parameters: {
+        type: 'object',
+        properties: {
+          key: { type: 'string', description: 'Optional stable key; defaults to a timestamped id.' },
+          note: { type: 'string', description: 'The fact/decision to pin.' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['note'],
+      },
+    },
+    handler: async (args, ctx) => {
+      const key = String(args.key ?? `pin-${Date.now()}`);
+      const r = await memoryWrite(
+        key,
+        { note: String(args.note ?? ''), pinnedAt: new Date().toISOString() },
+        { tags: Array.isArray(args.tags) ? (args.tags as string[]) : ['pin'], author: 'benjii-prime' },
+      );
+      ctx.emit({ level: r.ok ? 'info' : 'warn', message: r.ok ? `pinned '${key}' to shared memory` : `pin failed: ${r.error}` });
+      return { ok: r.ok, output: r.ok ? `Pinned to shared memory as '${key}'.` : `Pin failed (fail-closed): ${r.error}` };
     },
   },
   list_desks: {

@@ -1,4 +1,6 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
+import electronUpdater from 'electron-updater';
+const { autoUpdater } = electronUpdater;
 import path from 'node:path';
 import fs from 'node:fs';
 import { McpManager } from './mcp/manager.js';
@@ -11,7 +13,7 @@ import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRu
 import { provisionUserCredentials, credentialStatus, provisionFromEnv } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope.js';
-import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
+import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow, MemorySyncEngine, MemoryChange } from './agent/memory.js';
 import { runSync } from './agent/sync.js';
 import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA } from './agent/config-store.js';
 
@@ -27,6 +29,9 @@ let lastBoot: unknown = null;
 let lastBootError: string | null = null;
 /** Active presence windows (other environments/users on the shared mesh). */
 let presenceWindows: PresenceWindow[] = [];
+
+/** Real-time shared-memory + presence sync engine (started after provisioning). */
+let memorySync: MemorySyncEngine | undefined;
 /**
  * In-memory ring of LICK-signed SQGA envelopes for the auth / credential /
  * settings events (the "above" features). Bounded; audit records only — never
@@ -205,6 +210,30 @@ async function bootstrap(): Promise<void> {
 
 
 /**
+ * Start (or re-point) the real-time shared-memory + presence sync engine so the
+ * primary identity stays PRESENT across every user and shared memories stream
+ * live to this window. Idempotent and fail-closed.
+ */
+function startMemorySync(): void {
+  if (!memorySync) {
+    memorySync = new MemorySyncEngine({
+      onStatus: (status) => {
+        send('memory:status', status);
+        refreshBoot?.();
+      },
+      onPresence: (windows: PresenceWindow[]) => {
+        presenceWindows = windows;
+        send('presence:windows', windows);
+        refreshBoot?.();
+      },
+      onMemory: (changes: MemoryChange[]) => send('memory:changes', changes),
+    });
+  }
+  memorySync.setIdentity(identity);
+  if (!memorySync.isRunning()) memorySync.start(identity);
+}
+
+/**
  * Provision the current identity's sovereign credentials (LICK / fleet JWT /
  * mTLS) + connect shared memory + register presence, refreshing the boot state.
  * Fail-closed and a no-op when not signed in or on the dev bypass.
@@ -217,6 +246,7 @@ async function provisionCurrentIdentity(): Promise<void> {
       await memoryPing();
       await registerPresence(identity);
       presenceWindows = (await listPresence()).windows;
+      startMemorySync();
       const cs = credentialStatus();
       recordEnvelope('credentials.provisioned', {
         upn: identity.username,
@@ -421,6 +451,24 @@ function registerIpc(): void {
   });
 }
 
+/**
+ * Self-updating client: check the sovereign install feed for a newer build and
+ * download it in the background. Fail-safe — update problems NEVER block the app,
+ * and it is a no-op in dev (unpackaged) or when BENJII_AUTO_UPDATE=off.
+ */
+function initAutoUpdate(): void {
+  if (process.env.BENJII_AUTO_UPDATE === 'off' || !app.isPackaged) return;
+  try {
+    autoUpdater.autoDownload = true;
+    autoUpdater.on('update-available', (info) => send('update:available', { version: info.version }));
+    autoUpdater.on('update-downloaded', (info) => send('update:ready', { version: info.version }));
+    autoUpdater.on('error', (err) => send('update:error', err instanceof Error ? err.message : String(err)));
+    void autoUpdater.checkForUpdatesAndNotify();
+  } catch (err) {
+    send('update:error', err instanceof Error ? err.message : String(err));
+  }
+}
+
 function createWindow(): void {
   win = new BrowserWindow({
     width: 1440,
@@ -461,6 +509,7 @@ app.whenReady().then(async () => {
   }
   registerIpc();
   createWindow();
+  initAutoUpdate();
   try {
     await bootstrap();
   } catch (err) {
@@ -472,6 +521,7 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', async () => {
+  memorySync?.stop();
   mesh?.stop();
   await mcp?.shutdown();
   if (process.platform !== 'darwin') app.quit();

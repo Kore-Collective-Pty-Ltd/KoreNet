@@ -57,6 +57,9 @@ export function App(): JSX.Element {
     window.benjii.onBootError((m) => setBootError(m));
     window.benjii.onAgentStep(({ step }) => setSteps((prev) => [...prev, step]));
     window.benjii.onMeshEvent((evt) => setMesh((prev) => [evt, ...prev].slice(0, 100)));
+    // Real-time primary-identity awareness: live shared-memory status + presence.
+    window.benjii.onMemoryStatus?.((memory) => setBoot((b) => (b ? { ...b, memory } : b)));
+    window.benjii.onPresenceWindows?.((environments) => setBoot((b) => (b ? { ...b, environments } : b)));
     // Tell main we've attached listeners so it (re)sends the cached boot state.
     window.benjii.ready?.();
   }, []);
@@ -125,6 +128,23 @@ export function App(): JSX.Element {
         {boot && (
           <span className={`pill ${boot.credentials.mtls ? 'ok' : 'err'}`} title={boot.credentials.expiresAt ? `expires ${boot.credentials.expiresAt}` : ''}>
             mTLS {boot.credentials.mtls ? '●' : '○'}
+          </span>
+        )}
+        {boot && (
+          <span
+            className={`pill ${boot.memory.connected && boot.memory.linkedToRealBenjii ? 'ok' : 'err'}`}
+            title={
+              boot.memory.connected && boot.memory.linkedToRealBenjii
+                ? `Connected to the LIVE primary Benjii Prime · ${boot.environments?.length ?? 0} window(s) present · ${boot.memory.namespace}`
+                : (boot.memory.error ?? 'Not linked to the live primary Benjii Prime')
+            }
+          >
+            Benjii Prime{' '}
+            {boot.memory.connected && boot.memory.linkedToRealBenjii
+              ? `● LIVE (${boot.environments?.length ?? 0})`
+              : boot.memory.disabled
+                ? '○ local'
+                : '○ offline'}
           </span>
         )}
         {boot && (

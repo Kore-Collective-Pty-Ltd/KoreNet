@@ -141,6 +141,22 @@ declare global {
       onAgentStep: (cb: (payload: { correlationId: string; step: AgentStep }) => void) => void;
       onMeshEvent: (cb: (evt: MeshEvent) => void) => void;
       onServerEvent: (cb: (evt: { type: string; serverId: string; detail?: string }) => void) => void;
+      onMemoryStatus: (cb: (status: BootState['memory']) => void) => void;
+      onMemoryChanges: (
+        cb: (
+          changes: Array<{
+            key: string;
+            value?: unknown;
+            op?: string;
+            author?: string;
+            machine?: string;
+            environment?: string;
+            tags?: string[];
+            updatedAt?: string;
+          }>,
+        ) => void,
+      ) => void;
+      onPresenceWindows: (cb: (windows: BootState['environments']) => void) => void;
       ready: () => void;
       signIn: () => Promise<{ authenticated: boolean; name?: string; username?: string; tenantId?: string; bypass?: boolean; error?: string }>;
       configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }) => Promise<{ configured: boolean; disabled: boolean }>;
