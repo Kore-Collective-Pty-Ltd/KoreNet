@@ -258,6 +258,14 @@ plannedIntegrations:
   dataFabric:
     role: unified data virtualization + governance plane across durable backends
     state: planned
+  entanglementKoreId:
+    # Future concept: an "entanglement" (a bound relationship / edge between two
+    # entities) carries its OWN KoreID, generalising the passport (which is
+    # already an actor->entity edge KoreID) so the sovereign identity chain
+    # becomes a full identity GRAPH - every node AND every edge is KoreID'd.
+    role: edge/relationship identity - KoreID for a binding between two entities
+    firstInstance: passport (actor <-> target-entity edge)
+    state: planned
 
 
 # ---------------------------------------------------------------------------
@@ -451,6 +459,49 @@ fleet:
         keySource: key-vault           # per-agent LICK key derived from Key Vault, never inline
         verifyOnInbound: true
         signOnOutbound: true
+      biometrics:
+        enabled: true
+        required: true
+        perAgent: true                 # each agent carries its own biometric identity
+        model: KoreDNA                 # Common.Fabric KoreDnaIdentityService
+        koreIdType: KORE-BIO           # BiometricIdentity KoreID (KORE-BIO-XXXXXXXX-XXXX)
+        boundTo: agent-koreid          # biometric identity is linked to the agent's KoreID
+        keySource: key-vault           # biometric template ref in Key Vault, never inline
+      koreId:
+        # EVERYTHING has a KoreID - no entity connects to the network without one.
+        # The gate is MUTUAL and fail-closed: the operating app AND the actor must
+        # both present a valid, ACTIVE KoreID, or access is refused. Issued by the
+        # live KoreIDService (Scripts/issue_fleet_koreids.py); records persist in
+        # the mesh persistence fabric (VectorMesh + Postgres/Cosmos).
+        appliesTo: everything
+        compulsory: true
+        uniform: true
+        entityClasses:
+          - fleet-agents               # all 42 agents (FLEET_AGENT)
+          - platform-apps              # copilot, korenet, teams (PLATFORM_APP)
+          - control-planes             # control-plane-mcp, KoreOps.PNR, GBCC, KORS
+          - master-control-planes      # benjii-prime single-authority control plane
+          - swarms                     # orchestration sub-agent swarms
+          - fleets                     # the fleet itself + sub-fleets
+          - mcp-servers                # every MCP surface in the mesh
+        onMissing: quarantine-and-alert  # non-KoreID => not accepted; koreid.policy.violation
+        passportForCrossEntity: required # operating in a non-home entity requires a passport
+        fieldLevel:
+          # Field-level enforcement: EVERY name-value pair in a financial message
+          # carries its own KoreID. A field without a valid KoreID is rejected.
+          enabled: true
+          scope: every-name-value-pair-in-a-financial-message
+          onMissingField: reject          # NO_FIELD_WITHOUT_KOREID_REJECT
+          format: KID-<TYPE>-<DOMAIN>-<DATE>-<HASH>   # canonical field KoreID
+          parentLinkRequired: true        # each field KoreID links to its parent (message/txn) KoreID
+          validatedBy: [VectorZulu, LICK] # VectorZulu validates KoreID + preserves hash/signature/lineage
+        broadcast:
+          # KoreOracle broadcasts the field-level KoreIDs across the mesh, LICK-signed,
+          # with source -> ULL anchor -> ledger provenance, anchored to KoreChain.
+          via: koreoracle
+          signed: lick-hmac               # every broadcast is LICK-HMAC signed
+          provenance: koreoracle_getDataProvenance   # source -> ULL anchor -> ledger proof
+          anchoredTo: korechain           # GENESIS-07 rooted decision ledger
     selfHealing:
       enabled: true
       concept: KoreDoctor
