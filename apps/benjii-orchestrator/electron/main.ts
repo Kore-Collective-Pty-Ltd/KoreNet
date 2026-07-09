@@ -19,7 +19,7 @@ import { lickKeyAvailable } from './agent/lick.js';
 import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope.js';
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow, MemorySyncEngine, MemoryChange } from './agent/memory.js';
 import { runSync } from './agent/sync.js';
-import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA } from './agent/config-store.js';
+import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA, provisionFromCache } from './agent/config-store.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
@@ -253,6 +253,19 @@ function startMemorySync(): void {
  */
 async function provisionCurrentIdentity(): Promise<void> {
   try {
+    // Auto-load the sovereign identity + secrets from the ENCRYPTED local cache
+    // (written by the last successful koreconfigsa pull) so LICK/JWT/mTLS +
+    // GitHub creds are available IMMEDIATELY on this launch, before/without a
+    // live broker or koreconfigsa round-trip. Fail-closed: no cache = no-op.
+    try {
+      const cached = provisionFromCache();
+      if (cached.ok && cached.pulled.length) {
+        await mcp?.connectAll();
+        refreshBoot?.();
+      }
+    } catch {
+      /* fail-closed: cache miss/decrypt failure leaves creds unprovisioned */
+    }
     if (identity?.authenticated && !identity.bypass) {
       await provisionUserCredentials(identity);
       refreshBoot?.();
