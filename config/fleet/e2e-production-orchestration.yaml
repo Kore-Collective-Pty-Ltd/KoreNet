@@ -1,10 +1,10 @@
-# End-to-end production orchestration - LIFE = KoreNet under General Benjii quorum.
+# End-to-end production orchestration - LIFE = KoreNet under Benjii Prime quorum.
 version: "1.0.0"
 mode: FAIL_CLOSED
 updatedAt: 2026-06-18T00:00:00Z
 orchestratorId: e2e-production-orchestrator-v1
 commandTriad:
-  quorumAuthority: general-benjii
+  quorumAuthority: benjii-prime
   executionEngine: copilot-prime
   sitrepCorrelation: mass
   apexOversight: sovereign-cloud
