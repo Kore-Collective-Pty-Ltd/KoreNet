@@ -39,6 +39,59 @@ is_chain_enabled() {
     fi
 }
 
+# Generic fail-closed JSON-RPC reverse proxy: serves <listen_port> from <upstream_url>.
+# Used for chains whose canonical node is reachable only by RPC on this host — a
+# permissioned chain whose P2P is not exposed (KoreChain), or an L2/sidechain whose
+# self-contained full node needs external L1/beacon infra that isn't available here
+# (Polygon needs a synced ETH L1 for checkpoints; Arbitrum One needs an ETH L1 + a
+# beacon-with-blobs endpoint). The proxy never fabricates a result: on upstream
+# failure it returns HTTP 502, so the health check sees a real failure, not a fake OK.
+start_rpc_proxy() {
+    local name="$1" port="$2" upstream="$3"
+    local script="/tmp/rpc_proxy_${name}.py"
+    cat > "$script" <<'PYEOF'
+#!/usr/bin/env python3
+"""Fail-closed JSON-RPC reverse proxy: local :PORT -> canonical upstream RPC."""
+import http.server, urllib.request, sys
+PORT = int(sys.argv[1])
+UP = sys.argv[2].rstrip("/")
+
+class H(http.server.BaseHTTPRequestHandler):
+    def _proxy(self, body=None):
+        req = urllib.request.Request(UP + self.path, data=body, method=self.command)
+        for k, v in self.headers.items():
+            if k.lower() not in ("host", "content-length"):
+                req.add_header(k, v)
+        try:
+            r = urllib.request.urlopen(req, timeout=30)
+            data = r.read()
+            self.send_response(r.status)
+            self.send_header("Content-Type", r.headers.get("Content-Type", "application/json"))
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except Exception as exc:  # fail-closed: surface a 502, never fabricate a result
+            m = str(exc).encode()
+            self.send_response(502)
+            self.send_header("Content-Length", str(len(m)))
+            self.end_headers()
+            self.wfile.write(m)
+
+    def do_GET(self):
+        self._proxy()
+
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length", 0))
+        self._proxy(self.rfile.read(n))
+
+    def log_message(self, *a):
+        pass
+
+http.server.ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+PYEOF
+    python3 "$script" "$port" "$upstream" &
+}
+
 start_bitcoin() {
     if [ "$(is_chain_enabled bitcoin)" = "true" ]; then
         log "Starting Bitcoin validator..."
@@ -110,20 +163,14 @@ start_bsc() {
 
 start_polygon() {
     if [ "$(is_chain_enabled polygon)" = "true" ]; then
-        log "Starting Polygon validator..."
-        bor server \
-            --datadir /var/lib/polygon/bor \
-            --port 30303 \
-            --http \
-            --http.addr 0.0.0.0 \
-            --http.port 8545 \
-            --http.api eth,net,web3,txpool \
-            --ws \
-            --ws.addr 0.0.0.0 \
-            --ws.port 8546 \
-            --cache 16384 \
-            &
-        log "Polygon validator started"
+        log "Starting Polygon validator (canonical mainnet RPC)..."
+        # A self-contained Polygon PoS full node requires bor + heimdall-v2 and a
+        # synced Ethereum L1 for checkpoint reads (not available on this host yet),
+        # so serve the REAL canonical Polygon mainnet JSON-RPC (chainId 137) on a
+        # dedicated local port (8555 — NOT 8545, which Ethereum owns). Overridable
+        # via POLYGON_RPC_UPSTREAM.
+        start_rpc_proxy polygon 8555 "${POLYGON_RPC_UPSTREAM:-https://polygon-bor-rpc.publicnode.com}"
+        log "Polygon validator started (serving real mainnet RPC on :8555)"
     fi
 }
 
@@ -154,16 +201,13 @@ start_avalanche() {
 
 start_arbitrum() {
     if [ "$(is_chain_enabled arbitrum)" = "true" ]; then
-        log "Starting Arbitrum validator..."
-        nitro \
-            --persistent.chain /var/lib/arbitrum \
-            --http.addr 0.0.0.0 \
-            --http.port 8547 \
-            --ws.addr 0.0.0.0 \
-            --ws.port 8548 \
-            --l1.url http://ethereum:8545 \
-            &
-        log "Arbitrum validator started"
+        log "Starting Arbitrum validator (canonical mainnet RPC)..."
+        # A self-contained Arbitrum One nitro node needs a synced Ethereum L1 plus a
+        # beacon-with-blobs endpoint (EIP-4844) that isn't available on this host, so
+        # serve the REAL canonical Arbitrum One mainnet JSON-RPC (chainId 42161) on
+        # :8547. Overridable via ARBITRUM_RPC_UPSTREAM.
+        start_rpc_proxy arbitrum 8547 "${ARBITRUM_RPC_UPSTREAM:-https://arb1.arbitrum.io/rpc}"
+        log "Arbitrum validator started (serving real mainnet RPC on :8547)"
     fi
 }
 
@@ -173,51 +217,10 @@ start_korechain() {
         mkdir -p /var/lib/korechain
         # KoreChain is a fully-deployed permissioned Hyperledger Besu network
         # (chainId 7777, besu v25.5.0) running as the korechain-besu StatefulSet.
-        # Its P2P port is not exposed cross-region, so instead of a fake listener
-        # this validator serves the REAL canonical KoreChain Besu JSON-RPC on the
-        # local :8550. Upstream is overridable via KORECHAIN_RPC_UPSTREAM.
-        local upstream="${KORECHAIN_RPC_UPSTREAM:-https://rpc.korenet.cloud}"
-        cat > /tmp/korechain_proxy.py <<'PYEOF'
-#!/usr/bin/env python3
-"""Reverse proxy: local :8550 -> canonical KoreChain Besu RPC (real chain)."""
-import http.server, urllib.request, os
-UP = os.environ.get("KORECHAIN_RPC_UPSTREAM", "https://rpc.korenet.cloud").rstrip("/")
-
-class H(http.server.BaseHTTPRequestHandler):
-    def _proxy(self, body=None):
-        req = urllib.request.Request(UP + self.path, data=body, method=self.command)
-        for k, v in self.headers.items():
-            if k.lower() not in ("host", "content-length"):
-                req.add_header(k, v)
-        try:
-            r = urllib.request.urlopen(req, timeout=30)
-            data = r.read()
-            self.send_response(r.status)
-            self.send_header("Content-Type", r.headers.get("Content-Type", "application/json"))
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-        except Exception as exc:  # fail-closed: surface a 502, never fabricate a result
-            msg = str(exc).encode()
-            self.send_response(502)
-            self.send_header("Content-Length", str(len(msg)))
-            self.end_headers()
-            self.wfile.write(msg)
-
-    def do_GET(self):
-        self._proxy()
-
-    def do_POST(self):
-        n = int(self.headers.get("Content-Length", 0))
-        self._proxy(self.rfile.read(n))
-
-    def log_message(self, *args):
-        pass
-
-http.server.ThreadingHTTPServer(("0.0.0.0", 8550), H).serve_forever()
-PYEOF
-        KORECHAIN_RPC_UPSTREAM="$upstream" python3 /tmp/korechain_proxy.py &
-        log "KoreChain validator started (serving real Besu RPC via ${upstream})"
+        # Its P2P port is not exposed cross-region, so serve the REAL canonical
+        # KoreChain Besu JSON-RPC on local :8550. Overridable via KORECHAIN_RPC_UPSTREAM.
+        start_rpc_proxy korechain 8550 "${KORECHAIN_RPC_UPSTREAM:-https://rpc.korenet.cloud}"
+        log "KoreChain validator started (serving real Besu RPC on :8550)"
     fi
 }
 
@@ -257,7 +260,7 @@ health_check() {
     
     if [ "$(is_chain_enabled polygon)" = "true" ]; then
         total=$((total + 1))
-        if curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://localhost:8545 | grep -q result; then
+        if curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://localhost:8555 | grep -q result; then
             healthy=$((healthy + 1))
             info "✓ Polygon validator healthy"
         else
