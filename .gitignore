@@ -7,3 +7,47 @@ _blueprint_*.py
 _rd.txt
 _enable_all_result.txt
 **/Untitled-*.go
+
+# --- artifact/venv/scratch exclusions (protective; added by ops) ---
+__pycache__/
+**/__pycache__/
+korenet-env/
+*-env/
+venv/
+.venv/
+_publish_api_ctx/
+_publish_msteams_ctx/
+_publish_*_ctx/
+**/_bf.log
+_bf.log
+
+# --- build outputs / deps / signing material (protective, newline-clean) ---
+**/bin/
+**/obj/
+**/publish/
+**/node_modules/
+node_modules/
+**/dist/
+dist/
+.playwright-mcp/
+*.keystore
+*.jks
+bank_docs_output/
+**/bank_docs_output/
+
+*.zip
+*.apk
+KoreNet-Mobile-APKs-Signed.zip
+
+# --- logs / certs / scratch / build (newline-clean; existing rules were on a malformed line) ---
+*.log
+*.pem
+*.jks
+_*.log
+_*.txt
+**/build/
+**/logs/
+infra/mcp-watchdog/logs/
+rollback_certificates_*/
+_keytool_path.txt
+_def_deploys.txt
