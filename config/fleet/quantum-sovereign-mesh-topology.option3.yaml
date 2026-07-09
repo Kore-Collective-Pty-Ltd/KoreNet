@@ -463,6 +463,15 @@ liveIntegrations:
     mcp: postgres-mcp
     tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
     credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
+  valeBridge:
+    role: liquidity bridge (Vale Generic Bridge) — cross-rail / BTC + crypto liquidity movement
+    endpoint: vale.korenet.svc:80          # VALE_ENDPOINT; port 5000 upstream
+    deployment: vale-generic-bridge
+    readPath: liquidity/quote + bridge status (observability)
+    writePath: bridge transfers are STATE-CHANGING — always gated by the
+      confirmation phrase + PNR preflight (governance.stateChangeGate, failClosed);
+      never a direct/ungated money movement.
+    anchoring: KoreChain (transfers anchored + KoreID-stamped)
   devin:
     role: autonomous software-engineering automation (multi-step build / test / refactor sessions)
     mcp: devin-mcp
