@@ -95,17 +95,26 @@ There are two existing GitHub workflows for the pinning model:
 
 ### Option A — Deliver the existing self-signed credential (fastest, matches current model)
 
-Vector Zulu is **already provisioned** as `vz-client-cert` in `koreconfigsa`. To hand it over:
+Vector Zulu is **already provisioned** as `vz-client-cert` in `koreconfigsa` (self-signed `CN=KoreNet-Partner-VectorZulu`, **issued 2026-07-07, valid to 2027-07-07**, SHA-256 `17:6C:D6:62…58:D5`, EKU serverAuth+clientAuth, has private key).
 
-1. As KoreNet-Deploy (or `bryan`, who is Certificates Officer on `koreconfigsa`), export the PFX:
+**DONE this session:** a password-protected delivery PFX was produced at `C:\Code\_vz_issue\vz-client-delivery.pfx` (protected with the existing `koreconfigsa/portal-vector-zulu-pfx-passphrase`; the unprotected PEM was shredded). To hand it over:
+
+1. (Already produced — or reproduce) export + package:
    ```bash
-   az keyvault secret show --vault-name koreconfigsa --name vz-client-cert \
-     --query value -o tsv | base64 -d > vz-client.pfx
+   az keyvault secret show --vault-name koreconfigsa --name vz-client-cert --query value -o tsv \
+     | base64 -d > vz-client.p12         # KV PKCS12 is UNPROTECTED
    PFX_PASS=$(az keyvault secret show --vault-name koreconfigsa \
      --name portal-vector-zulu-pfx-passphrase --query value -o tsv)
+   openssl pkcs12 -in vz-client.p12 -nodes | \
+     openssl pkcs12 -export -passout "pass:$PFX_PASS" -name KoreNet-Partner-VectorZulu -out vz-client-delivery.pfx
    ```
-2. Deliver `vz-client.pfx` + passphrase to Vector Zulu over the **secure provisioning channel** (never this thread / never email in clear).
-3. Confirm the cert's public thumbprint is present in the enforcing trust store; if not, pin it (see Option B step 4).
+2. Deliver `vz-client-delivery.pfx` and the passphrase to Vector Zulu over the **secure provisioning channel**, in **separate** channels (never this thread / never email in clear).
+3. **TRUST-PINNING (verified — pinning NOT required):** `api.korenet.cloud` ingresses run **`auth-tls-verify-client: optional`** (or `off`) with the real gate at the **app-layer** zero-trust endpoint `/api/v1/fleet/zero-trust/validate` (trust secret `korenet/korenet-client-mtls`, depth 1-2). Because verify is *optional*, the self-signed `vz-client-cert` is **accepted at the TLS handshake without CA pinning**; authorization is decided by the app. Therefore the correct completion is the **app-layer allowlist**, not a trust-store change:
+   - **The effective gate is an IP allowlist, not the cert.** (`KoreNet.API/Controllers/ZeroTrustController.cs` + `Common.Fabric/Security/ZeroTrustMiddleware.cs`.) The mTLS cert is Vector Zulu's *presented identity*; access is granted by registering their **operator egress public IP** on the dynamic allowlist.
+   - `POST /api/v1/zero-trust/register-ip` **requires superadmin Bearer JWT OR valid LICK headers** (`x-lick-sig` + `x-lick-ts`) to authorize — presenting the client PFX alone is not sufficient auth for the registration call. Use `.github/workflows/register-zero-trust-ip.yaml` (which runs as an authorized identity) with `ip_address = <Vector Zulu operator public IPv4>`.
+   - `GET /api/v1/zero-trust/validate-ip` then confirms the caller IP is allowed.
+   - No `ingress-nginx` restart or `ca.crt` mutation is needed for `api.korenet.cloud`.
+   - (Only if a host with `verify-client: on` is targeted would CA pinning be required — none of the `api.korenet.cloud` paths are.)
 4. mTLS smoke test (Section 8).
 
 ### Option B — Mint a NEW self-signed Vector Zulu client cert and pin it (org pattern for a fresh key)
