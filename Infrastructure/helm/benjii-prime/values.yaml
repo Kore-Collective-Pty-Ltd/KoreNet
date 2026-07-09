@@ -49,16 +49,24 @@ config:
   VECTORMESH_PATH: "/data/vectormesh.snapshot.json"
   BENJII_AUDIT_PATH: "/data/benjii-audit.jsonl"
   BREAK_GLASS_PATH: "/data/breakglass.state.json"
+  # SQGA (Sovereign Quantum Global Audit) KoreChain anchor ledger (own durable
+  # path so it never contends with any other KoreChain writer).
+  SQGA_CHAIN_PATH: "/data/sqga-chain.jsonl"
 
 # Secret references ONLY — no values here. Keys are read from an existing
 # Kubernetes secret (created out-of-band from Key Vault / Workload Identity).
+# All secretKeyRefs are optional (missing key -> env unset) so dev/staging can
+# run without the full set; production provisions them all.
 secretRefs:
   existingSecret: "benjii-prime-secrets"
   # env var name -> secret key
   keys:
-    SERVICE_BUS_NAMESPACE_FQDN: SERVICE_BUS_NAMESPACE_FQDN
     TEAMS_WEBHOOK_URL: TEAMS_WEBHOOK_URL
+    # Quest JWT verification key (HS256 secret from Key Vault JWT-SECRET-KEY).
+    KORENET_JWT_SECRET: KORENET_JWT_SECRET
     KORENET_JWT_PUBLIC_KEY: KORENET_JWT_PUBLIC_KEY
+    # SQGA LICK-HMAC signing key (from Key Vault LICK-HMAC-KEY).
+    KORENET_LICK_HMAC_KEY: KORENET_LICK_HMAC_KEY
 
 # Feature flags for high-risk capabilities (default off / safe).
 featureFlags:
