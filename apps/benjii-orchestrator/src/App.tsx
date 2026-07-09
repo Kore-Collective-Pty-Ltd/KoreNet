@@ -18,7 +18,15 @@ export function App(): JSX.Element {
   const [syncLog, setSyncLog] = useState('');
   const [signingIn, setSigningIn] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [koreIdInput, setKoreIdInput] = useState('');
   const streamRef = useRef<HTMLDivElement>(null);
+
+  async function submitKoreId(): Promise<void> {
+    const id = koreIdInput.trim();
+    if (!id) return;
+    await window.benjii.setKoreId(id);
+    setKoreIdInput('');
+  }
 
   async function doSignIn(): Promise<void> {
     const st = await window.benjii.authStatus();
@@ -57,6 +65,9 @@ export function App(): JSX.Element {
     window.benjii.onBootError((m) => setBootError(m));
     window.benjii.onAgentStep(({ step }) => setSteps((prev) => [...prev, step]));
     window.benjii.onMeshEvent((evt) => setMesh((prev) => [evt, ...prev].slice(0, 100)));
+    // Real-time primary-identity awareness: live shared-memory status + presence.
+    window.benjii.onMemoryStatus?.((memory) => setBoot((b) => (b ? { ...b, memory } : b)));
+    window.benjii.onPresenceWindows?.((environments) => setBoot((b) => (b ? { ...b, environments } : b)));
     // Tell main we've attached listeners so it (re)sends the cached boot state.
     window.benjii.ready?.();
   }, []);
@@ -112,6 +123,21 @@ export function App(): JSX.Element {
             </button>
           )
         )}
+        {boot && boot.koreId.required && !boot.koreId.present && (
+          <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }} title="Enter your KoreID to self-register to the sovereign mesh (presence + shared memory).">
+            <input
+              placeholder="Enter your KoreID…"
+              value={koreIdInput}
+              onChange={(e) => setKoreIdInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') void submitKoreId(); }}
+              style={{ fontSize: 12, padding: '3px 8px', borderRadius: 8, width: 150 }}
+            />
+            <button className="btn primary" style={{ padding: '3px 10px', fontSize: 12 }} onClick={() => void submitKoreId()}>Register</button>
+          </span>
+        )}
+        {boot && boot.koreId.present && (
+          <span className="pill ok" title={`KoreID: ${boot.koreId.koreId}`}>KoreID ●</span>
+        )}
         {boot && (
           <span className={`pill ${boot.lick.available ? 'ok' : 'err'}`}>
             LICK {boot.lick.available ? '● signing' : '○ no key'}
@@ -125,6 +151,23 @@ export function App(): JSX.Element {
         {boot && (
           <span className={`pill ${boot.credentials.mtls ? 'ok' : 'err'}`} title={boot.credentials.expiresAt ? `expires ${boot.credentials.expiresAt}` : ''}>
             mTLS {boot.credentials.mtls ? '●' : '○'}
+          </span>
+        )}
+        {boot && (
+          <span
+            className={`pill ${boot.memory.connected && boot.memory.linkedToRealBenjii ? 'ok' : 'err'}`}
+            title={
+              boot.memory.connected && boot.memory.linkedToRealBenjii
+                ? `Connected to the LIVE primary Benjii Prime · ${boot.environments?.length ?? 0} window(s) present · ${boot.memory.namespace}`
+                : (boot.memory.error ?? 'Not linked to the live primary Benjii Prime')
+            }
+          >
+            Benjii Prime{' '}
+            {boot.memory.connected && boot.memory.linkedToRealBenjii
+              ? `● LIVE (${boot.environments?.length ?? 0})`
+              : boot.memory.disabled
+                ? '○ local'
+                : '○ offline'}
           </span>
         )}
         {boot && (
