@@ -158,14 +158,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            # Azure Cache for Redis (managed). Program.cs RedisManagedServicePolicy
-            # rejects in-cluster / :6379 endpoints fail-closed; this points the app
-            # at the *.redis.cache.windows.net endpoint held in korenet-secrets.
-            - name: ConnectionStrings__Redis
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: ConnectionStrings__Redis
           volumeMounts:
             - name: sentinel-config
               mountPath: /app/config/sentinel
