@@ -42,6 +42,7 @@
   "build": {
     "appId": "cloud.korenation.benjii-prime.orchestrator",
     "productName": "KoreNation Benjii Prime Quantum Sovereign Orchestrator",
+    "executableName": "BenjiiPrime",
     "icon": "build/icon.png",
     "directories": {
       "output": "release"
@@ -65,11 +66,11 @@
         "nsis"
       ],
       "artifactName": "BenjiiOrchestrator-${version}-Setup.${ext}",
+      "publisherName": "korenet.cloud",
       "azureSignOptions": {
-        "publisherName": "Kore Collective Pty Ltd",
         "endpoint": "https://eus.codesigning.azure.net",
         "codeSigningAccountName": "korenet-signing",
-        "certificateProfileName": "korenet-private"
+        "certificateProfileName": "KoreCollective"
       }
     },
     "nsis": {
