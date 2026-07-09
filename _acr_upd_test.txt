@@ -1,0 +1,21 @@
+{
+  "architecture": "amd64",
+  "changeableAttributes": {
+    "deleteEnabled": false,
+    "listEnabled": true,
+    "readEnabled": true,
+    "writeEnabled": true
+  },
+  "configMediaType": "application/vnd.docker.container.image.v1+json",
+  "createdTime": "2026-05-18T20:04:31.6693446Z",
+  "digest": "sha256:332442bdd7bbfa57601776f095f862c7791c644f4536e791fd6f791afc3d2223",
+  "imageSize": 409977148,
+  "lastUpdateTime": "2026-05-18T20:04:31.6693446Z",
+  "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+  "os": "linux",
+  "tags": [
+    "7.7.7",
+    "7.7.7-emergency-payroll-pnr-c42ab5f330",
+    "pinned-inuse-protect"
+  ]
+}
