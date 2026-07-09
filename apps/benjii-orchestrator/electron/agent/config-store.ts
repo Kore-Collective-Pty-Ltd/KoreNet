@@ -194,7 +194,13 @@ export async function pullFromKoreConfigSA(): Promise<{ ok: boolean; pulled: str
     const az = (j.azure ?? {}) as Record<string, unknown>;
 
     const ghToken = s(j.githubToken) ?? s(gh.token);
-    if (ghToken) { secrets.githubToken = ghToken; pulled.push('githubToken'); }
+    if (ghToken) {
+      secrets.githubToken = ghToken;
+      // Forward to the github MCP child server (observability PAT fallback) via
+      // the env passthrough allow-list; operator-set OS value still wins.
+      process.env.GITHUB_TOKEN ??= ghToken;
+      pulled.push('githubToken');
+    }
     const dvToken = s(j.devopsToken) ?? s(dv.token);
     if (dvToken) { secrets.devopsToken = dvToken; pulled.push('devopsToken'); }
     const azSecret = s(j.azureClientSecret) ?? s(az.clientSecret);

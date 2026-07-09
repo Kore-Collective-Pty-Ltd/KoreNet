@@ -285,6 +285,10 @@ export function setProvisionedCredentials(input: {
   if (input.lickKey) {
     store.lickKey = input.lickKey;
     setLickKey(input.lickKey, input.source ?? 'koreconfigsa');
+    // Forward the LICK signing key to spawned MCP child servers via the env
+    // passthrough allow-list (e.g. koreoracle fail-closes without it, since it
+    // LICK-signs every outbound call to the KoreOracle backend).
+    process.env.KORE_LICK_HMAC_KEY = input.lickKey;
   }
   if (input.mtls) store.mtls = input.mtls;
   if (input.expiresAt) store.expiresAt = input.expiresAt;
