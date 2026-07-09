@@ -11,7 +11,7 @@ swiftGpi:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: deploy-20260613-prime-infinity
+  tag: broker-20260709e
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
