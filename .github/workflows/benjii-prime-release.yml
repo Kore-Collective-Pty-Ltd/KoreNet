@@ -179,6 +179,7 @@ jobs:
             -f ${{ env.CHART_DIR }}/values-staging.yaml \
             --set image.tag=${{ needs.build.outputs.image_tag }} \
             --take-ownership \
+            --force-conflicts \
             --wait --timeout 5m
       - name: Staging smoke — runtime health + simulation suite
         run: |
@@ -259,6 +260,7 @@ jobs:
             --set canary.enabled=true \
             --set canary.weight=${{ github.event.inputs.canary_weight }} \
             --take-ownership \
+            --force-conflicts \
             --wait --timeout 5m
       - name: Validate canary health
         run: |
@@ -301,6 +303,7 @@ jobs:
             --set image.tag=${{ needs.build.outputs.image_tag }} \
             --set canary.enabled=false \
             --take-ownership \
+            --force-conflicts \
             --wait --timeout 5m
           kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=300s
       - name: Logout
