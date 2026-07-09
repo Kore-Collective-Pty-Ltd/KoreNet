@@ -210,6 +210,23 @@ persistenceFabric:
     writePath: fabric-proxy-mcp               # all writes routed through the Fabric proxy
     failClosed: true                          # unavailable durable backend => fail-closed, no silent loss
 
+# ---------------------------------------------------------------------------
+# Planned integrations — declared roadmap, NOT yet wired. Recorded so the mesh
+# contract is forward-declared; each requires its own PR + wiring before it can
+# be relied on. Until then they are inert (no code path depends on them).
+# ---------------------------------------------------------------------------
+plannedIntegrations:
+  status: roadmap                             # declared future; not implemented
+  hyperledgerFabric:
+    role: permissioned DLT ledger surface (chaincode / channels) into the mesh
+    state: planned
+  hyperledgerQuantum:
+    role: quantum-resistant DLT / post-quantum ledger tier
+    state: planned
+  dataFabric:
+    role: unified data virtualization + governance plane across durable backends
+    state: planned
+
 
 # ---------------------------------------------------------------------------
 # Control planes + orchestrators wired into the mesh
