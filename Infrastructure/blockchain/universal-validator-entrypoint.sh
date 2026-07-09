@@ -169,22 +169,55 @@ start_arbitrum() {
 
 start_korechain() {
     if [ "$(is_chain_enabled korechain)" = "true" ]; then
-        log "Starting KoreChain validator..."
+        log "Starting KoreChain validator (canonical Besu RPC)..."
         mkdir -p /var/lib/korechain
-        # KoreChain production validator will be implemented here
-        # Using netcat-based stub for health checks until production binary is available
-        cat > /tmp/korechain-stub.sh <<'EOF'
-#!/bin/bash
-while true; do
-    echo "HTTP/1.1 200 OK
-Content-Type: application/json
+        # KoreChain is a fully-deployed permissioned Hyperledger Besu network
+        # (chainId 7777, besu v25.5.0) running as the korechain-besu StatefulSet.
+        # Its P2P port is not exposed cross-region, so instead of a fake listener
+        # this validator serves the REAL canonical KoreChain Besu JSON-RPC on the
+        # local :8550. Upstream is overridable via KORECHAIN_RPC_UPSTREAM.
+        local upstream="${KORECHAIN_RPC_UPSTREAM:-https://rpc.korenet.cloud}"
+        cat > /tmp/korechain_proxy.py <<'PYEOF'
+#!/usr/bin/env python3
+"""Reverse proxy: local :8550 -> canonical KoreChain Besu RPC (real chain)."""
+import http.server, urllib.request, os
+UP = os.environ.get("KORECHAIN_RPC_UPSTREAM", "https://rpc.korenet.cloud").rstrip("/")
 
-{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x1\"}" | nc -l -p 8550 -q 1
-done
-EOF
-        chmod +x /tmp/korechain-stub.sh
-        /tmp/korechain-stub.sh &
-        log "KoreChain validator started (stub mode - awaiting production binary)"
+class H(http.server.BaseHTTPRequestHandler):
+    def _proxy(self, body=None):
+        req = urllib.request.Request(UP + self.path, data=body, method=self.command)
+        for k, v in self.headers.items():
+            if k.lower() not in ("host", "content-length"):
+                req.add_header(k, v)
+        try:
+            r = urllib.request.urlopen(req, timeout=30)
+            data = r.read()
+            self.send_response(r.status)
+            self.send_header("Content-Type", r.headers.get("Content-Type", "application/json"))
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except Exception as exc:  # fail-closed: surface a 502, never fabricate a result
+            msg = str(exc).encode()
+            self.send_response(502)
+            self.send_header("Content-Length", str(len(msg)))
+            self.end_headers()
+            self.wfile.write(msg)
+
+    def do_GET(self):
+        self._proxy()
+
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length", 0))
+        self._proxy(self.rfile.read(n))
+
+    def log_message(self, *args):
+        pass
+
+http.server.ThreadingHTTPServer(("0.0.0.0", 8550), H).serve_forever()
+PYEOF
+        KORECHAIN_RPC_UPSTREAM="$upstream" python3 /tmp/korechain_proxy.py &
+        log "KoreChain validator started (serving real Besu RPC via ${upstream})"
     fi
 }
 
