@@ -20,6 +20,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Mapping, Optional
 
 from benjii_runtime_domain import AuditRecord, iso, new_id, utcnow
+from benjii_sqga import SqgaError, SqgaPlane
 
 __all__ = ["AuditError", "AuditTrail", "GENESIS_HASH"]
 
@@ -58,11 +59,21 @@ def _hash_record(
 
 
 class AuditTrail:
-    """Thread-safe, append-only, hash-chained audit log."""
+    """Thread-safe, append-only, hash-chained audit log.
 
-    def __init__(self, path: Optional[str] = None) -> None:
+    When a :class:`~benjii_sqga.SqgaPlane` is supplied, every appended record is
+    additionally LICK-signed and KoreChain-anchored on the Sovereign Quantum
+    Global Audit plane before it is returned — fail-closed: an SQGA failure
+    raises :class:`AuditError`, so the authoritative action that produced the
+    record is refused (no unauditable authoritative act proceeds).
+    """
+
+    def __init__(
+        self, path: Optional[str] = None, *, sqga: Optional[SqgaPlane] = None
+    ) -> None:
         self._lock = threading.RLock()
         self._records: List[AuditRecord] = []
+        self._sqga = sqga
         self._path = (path or "").strip() or None
         if self._path and os.path.exists(self._path):
             self._load()
@@ -93,6 +104,26 @@ class AuditTrail:
                 ts_iso,
                 prev_hash,
             )
+            # Sovereign Quantum Global Audit: LICK-sign + KoreChain-anchor BEFORE
+            # the record is treated as authoritative. Fail-closed.
+            sig = sig_ts = sig_nonce = chain_bh = None
+            chain_idx = None
+            if self._sqga is not None:
+                try:
+                    sig, sig_ts, sig_nonce, chain_idx, chain_bh = (
+                        self._sqga.sign_and_anchor(
+                            record_hash,
+                            {
+                                "correlationId": correlation_id,
+                                "category": category,
+                                "action": action,
+                            },
+                        )
+                    )
+                except SqgaError as exc:
+                    raise AuditError(
+                        f"SQGA commit refused audit record: {exc}"
+                    ) from exc
             record = AuditRecord(
                 index=index,
                 record_id=new_id("aud"),
@@ -104,6 +135,11 @@ class AuditTrail:
                 timestamp=ts,
                 prev_hash=prev_hash,
                 record_hash=record_hash,
+                sqga_signature=sig,
+                sqga_timestamp=sig_ts,
+                sqga_nonce=sig_nonce,
+                chain_index=chain_idx,
+                chain_block_hash=chain_bh,
             )
             self._records.append(record)
             if self._path:
@@ -149,6 +185,39 @@ class AuditTrail:
         with self._lock:
             return len(self._records)
 
+    # ----------------------------------------------------------------- SQGA
+    @property
+    def sqga_enforced(self) -> bool:
+        return bool(self._sqga is not None and self._sqga.enforced)
+
+    def sqga_status(self) -> Dict[str, Any]:
+        """SQGA plane state: signed-record count, LICK verification, chain proof."""
+        with self._lock:
+            signed = [r for r in self._records if r.sqga_signature]
+            verified = True
+            if self._sqga is not None:
+                for rec in signed:
+                    if not self._sqga.verify(
+                        rec.record_hash,
+                        rec.sqga_signature,
+                        rec.sqga_timestamp,
+                        rec.sqga_nonce,
+                    ):
+                        verified = False
+                        break
+            head = self._sqga.chain_head() if self._sqga is not None else None
+            return {
+                "enabled": self._sqga is not None,
+                "enforced": self.sqga_enforced,
+                "records": len(self._records),
+                "signedRecords": len(signed),
+                "lickVerified": verified,
+                "chainValid": (
+                    self._sqga.chain_valid() if self._sqga is not None else None
+                ),
+                "chainHead": head,
+            }
+
     # ------------------------------------------------------------- persistence
     def _persist(self, record: AuditRecord) -> None:
         try:
@@ -179,6 +248,11 @@ class AuditTrail:
                             timestamp=datetime.fromisoformat(d["timestamp"]),
                             prev_hash=d["prev_hash"],
                             record_hash=d["record_hash"],
+                            sqga_signature=d.get("sqga_signature"),
+                            sqga_timestamp=d.get("sqga_timestamp"),
+                            sqga_nonce=d.get("sqga_nonce"),
+                            chain_index=d.get("chain_index"),
+                            chain_block_hash=d.get("chain_block_hash"),
                         )
                     )
         except Exception as exc:  # noqa: BLE001 - fail-closed on corrupt trail
