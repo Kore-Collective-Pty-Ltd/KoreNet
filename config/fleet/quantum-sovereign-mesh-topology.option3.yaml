@@ -133,6 +133,38 @@ commsFabric:
       transports: [grpc, servicebus, signalr]
 
 # ---------------------------------------------------------------------------
+# Wire-level transport protocols the mesh speaks. Higher-level transports above
+# (mcp, eventbus, graph, botframework, signalr) ride on these. mTLS (min TLS
+# v1.3) is required on every server-to-server hop; plaintext variants are only
+# permitted inside an authenticated/encrypted tunnel, never on the open wire.
+# ---------------------------------------------------------------------------
+transportProtocols:
+  grpc:
+    role: primary low-latency RPC (settlement, orchestrator, MCP streaming)
+    tls: mtls-required
+  http:
+    role: legacy/plain HTTP — tunnelled/mesh-internal only, never public
+    tls: tunnel-only
+  http2:
+    role: multiplexed HTTP/2 (gRPC transport + modern APIs)
+    tls: mtls-required
+  https:
+    role: default public + service API transport
+    tls: required                     # min TLS v1.3
+  ssh:
+    role: operator/admin secure shell + git transport
+    tls: key-based-auth
+  ftp:
+    role: legacy file transfer — tunnelled only, never on the open wire
+    tls: tunnel-only
+  sftp:
+    role: secure file transfer (bank/counterparty file exchange)
+    tls: ssh-encrypted
+  s2s:
+    role: server-to-server (site-to-site) — mutual-TLS mesh hop between services
+    tls: mtls-required                # min TLS v1.3, client cert required
+
+# ---------------------------------------------------------------------------
 # Azure eventing surfaces the mesh binds to (via Common.Fabric)
 # ---------------------------------------------------------------------------
 eventingSurfaces:
