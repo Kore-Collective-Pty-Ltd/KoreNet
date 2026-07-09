@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -37,6 +37,7 @@ import payment_validator as pv
 import quest_diagnostics as qd
 import quest_security as qs
 import vectormesh as vm
+import vectormesh_ingest as vmi
 import vectorzulu as vz
 from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
 from korechain import KoreChain, KoreChainError
@@ -213,6 +214,27 @@ CHAIN = KoreChain(path=os.getenv("KORECHAIN_PATH") or None)
 # KoreChain; configured via FABRIC_PROXY_URL. Best-effort - a Fabric-plane hiccup
 # is reported (NO_SILENT_FAILURES) but never blocks Benjii's sovereign-memory path.
 FABRIC = fb.FabricBinding(source=SERVICE)
+
+
+# VectorMesh ingest gate — the KoreID-attested envelope contract (schema 1.0).
+# Validates the full envelope, enforces koreId.valid AND
+# classification.trainingAllowed, stores verified records for training and
+# quarantines the rest (STORE_ALL) while emitting koreid.policy.violation ->
+# korenet-compliance-errors (NO_SILENT_FAILURES).
+class _IngestEventBus:
+    """Adapter binding vectormesh_ingest.publish() to the app _event_sink."""
+
+    @staticmethod
+    def publish(envelope: Any) -> None:
+        if isinstance(envelope, dict):
+            _event_sink(envelope)
+        elif hasattr(envelope, "to_dict"):
+            _event_sink(envelope.to_dict())
+        else:
+            _event_sink({"eventType": "koreid.policy.violation", "raw": str(envelope)})
+
+
+INGESTOR = vmi.VectorMeshIngestor(MESH, _IngestEventBus())
 
 
 # ---------------------------------------------------------------- VectorMesh persistence
@@ -1035,6 +1057,33 @@ def ingest_cycle(req: IngestCycleReq) -> Dict[str, Any]:
     return result
 
 
+@app.post("/api/v1/prime/ingest-envelope")
+def ingest_envelope(envelope: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Ingest a single KoreID-attested VectorMesh envelope (schema 1.0).
+
+    Validates the full envelope, enforces the koreId.valid AND
+    classification.trainingAllowed gate, stores verified records for the training
+    set and quarantines everything else (STORE_ALL) while emitting
+    koreid.policy.violation -> korenet-compliance-errors. Additive alongside
+    /api/v1/prime/ingest-cycle; the mesh is persisted and the outcome anchored.
+    """
+    result = INGESTOR.ingest(envelope)
+    _persist_mesh()
+    out = result.to_dict()
+    out["anchor"] = _anchor(
+        PRIME.authority_kore_id,
+        {
+            "kind": "ingest_envelope",
+            "accepted": result.accepted,
+            "quarantined": result.quarantined,
+            "blobPath": result.blob_path,
+        },
+    )
+    out["trainSetTotal"] = len(MESH.training_set())
+    out["quarantineTotal"] = len(MESH.quarantined())
+    return out
+
+
 @app.get("/api/v1/mesh/records")
 def mesh_records(verified_only: bool = True) -> List[Dict[str, Any]]:
     return [
@@ -1594,11 +1643,15 @@ def scenario_kill_switch(req: KillSwitchScenarioReq) -> Dict[str, Any]:
 # else an in-process event bus (dev/staging). All flows are fail-closed and
 # fully audited (NO_SILENT_FAILURES).
 # ============================================================================
-RUNTIME = bpr.build_runtime(health_provider=lambda: {"service": SERVICE, "version": VERSION})
+RUNTIME = bpr.build_runtime(
+    health_provider=lambda: {"service": SERVICE, "version": VERSION}
+)
 
 
 class CommandRequest(BaseModel):
-    command: str = Field(..., description="A CommandClass value, e.g. RUN_FULL_SIMULATION_SUITE")
+    command: str = Field(
+        ..., description="A CommandClass value, e.g. RUN_FULL_SIMULATION_SUITE"
+    )
     params: Dict[str, Any] = Field(default_factory=dict)
     correlationId: Optional[str] = None
     requestedBy: Optional[str] = None
@@ -1666,7 +1719,9 @@ def runtime_breakglass() -> Dict[str, Any]:
 
 
 @app.get("/api/v1/runtime/audit")
-def runtime_audit(correlationId: Optional[str] = None, limit: int = 200) -> Dict[str, Any]:
+def runtime_audit(
+    correlationId: Optional[str] = None, limit: int = 200
+) -> Dict[str, Any]:
     """Append-only audit trail (hash-chained, tamper-evident)."""
     return {
         "intact": RUNTIME.audit.validate(),
@@ -1683,7 +1738,9 @@ def runtime_simulation_phase(phase: str) -> Dict[str, Any]:
     try:
         p = SimulationPhase(phase.upper())
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"unknown simulation phase '{phase}'")
+        raise HTTPException(
+            status_code=400, detail=f"unknown simulation phase '{phase}'"
+        )
     return RUNTIME.simulation.run_phase(p).to_dict()
 
 
@@ -1692,4 +1749,3 @@ def runtime_readiness(body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Produce a deployment-readiness report for the AKS package."""
     packaging = (body or {}).get("packaging")
     return RUNTIME.planner.validate_readiness(packaging).to_dict()
-
