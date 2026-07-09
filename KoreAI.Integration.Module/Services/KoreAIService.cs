@@ -9,21 +9,35 @@ namespace KoreAI.Integration.Module.Services;
 /// </summary>
 public class KoreAIService : IKoreAIService
 {
+    // Output-token bounds (kept within provider limits). gpt-5.x reasoning models
+    // support only the DEFAULT temperature, so temperature is NOT sent.
+    private const int MaxOutputTokensCeiling = 128_000;
+    private const int DefaultMaxTokens = 16_384;
+
     private readonly ILogger<KoreAIService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly string _openAiEndpoint;
     private readonly string _openAiApiKey;
     private readonly string _deploymentName;
+    private readonly string _apiVersion;
 
     public KoreAIService(ILogger<KoreAIService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
-        _openAiEndpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT")
-            ?? throw new InvalidOperationException("AZURE_OPENAI_ENDPOINT environment variable is required for production AI integration");
+        _openAiEndpoint = (Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT")
+            ?? "https://koreoainew.openai.azure.com").TrimEnd('/');
         _openAiApiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY")
             ?? throw new InvalidOperationException("AZURE_OPENAI_API_KEY environment variable is required for production AI integration");
-        _deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT") ?? "gpt-4";
+        _deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT") ?? "gpt-5.5";
+        _apiVersion = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_VERSION") ?? "2025-04-01-preview";
+    }
+
+    /// <summary>Clamp a requested output-token count within provider bounds.</summary>
+    private static int ClampMaxTokens(int? requested)
+    {
+        var n = requested ?? DefaultMaxTokens;
+        return Math.Min(MaxOutputTokensCeiling, Math.Max(1, n));
     }
 
     public async Task<ChatCompletionResult> GetChatCompletionAsync(ChatCompletionRequest request)
@@ -33,13 +47,14 @@ public class KoreAIService : IKoreAIService
         var client = _httpClientFactory.CreateClient();
         client.DefaultRequestHeaders.Add("api-key", _openAiApiKey);
 
-        var endpoint = $"{_openAiEndpoint}/openai/deployments/{request.Model ?? _deploymentName}/chat/completions?api-version=2024-02-15-preview";
+        var endpoint = $"{_openAiEndpoint}/openai/deployments/{request.Model ?? _deploymentName}/chat/completions?api-version={_apiVersion}";
 
+        // gpt-5.x uses max_completion_tokens (clamped within bounds) and supports
+        // only the DEFAULT temperature, so temperature is intentionally omitted.
         var payload = new
         {
             messages = request.Messages.Select(m => new { role = m.Role, content = m.Content }),
-            max_tokens = request.MaxTokens ?? 4096,
-            temperature = request.Temperature ?? 0.7
+            max_completion_tokens = ClampMaxTokens(request.MaxTokens)
         };
 
         var response = await client.PostAsJsonAsync(endpoint, payload);
