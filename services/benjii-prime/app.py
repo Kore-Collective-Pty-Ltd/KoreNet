@@ -155,7 +155,24 @@ app = FastAPI(
 # KoreID, or is rejected fail-closed. Keys are sourced from Key Vault via env.
 _QUEST = QuestValidator(QuestConfig.from_env())
 _QUEST_ENFORCE = os.getenv("QUEST_ENFORCE", "false").strip().lower() == "true"
-_QUEST_OPEN_PATHS = {"/health", "/healthz", "/openapi.json", "/docs", "/redoc", "/"}
+_QUEST_OPEN_PATHS = {
+    "/health",
+    "/healthz",
+    "/openapi.json",
+    "/docs",
+    "/redoc",
+    "/",
+    # Observability read endpoints are open (in-cluster ClusterIP, needed by
+    # probes + the canary smoke-check). State-changing endpoints
+    # (/api/v1/runtime/command, /simulation/*, /release/*) remain Quest-enforced.
+    "/metrics",
+    "/api/v1/runtime/health",
+    "/api/v1/runtime/metrics",
+    "/api/v1/runtime/policy/actions",
+    "/api/v1/runtime/approvals",
+    "/api/v1/runtime/breakglass",
+    "/api/v1/runtime/audit",
+}
 
 
 @app.middleware("http")
