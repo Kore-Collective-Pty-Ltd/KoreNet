@@ -83,6 +83,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            # Redis (Azure Cache for Redis). koreops fail-closes if it targets an
+            # in-cluster Redis (redis-service/redis-master/:6379 are forbidden), so
+            # these MUST point at managed Azure Redis. koreconfigsa/REDIS_CONNECTION_STRING
+            # is the same managed-Redis secret the healthy korenet-api siblings
+            # (e.g. treasury-sa) use. Without these the pod crashloops on boot.
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
+            - name: Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
             - name: HMAC_KEY
               valueFrom:
                 secretKeyRef:
