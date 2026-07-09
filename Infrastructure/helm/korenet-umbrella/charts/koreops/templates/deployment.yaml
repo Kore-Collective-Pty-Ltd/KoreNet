@@ -51,23 +51,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
-            # KoreNet.API Program.cs reads the Service Bus connection via
-            # Configuration.GetConnectionString("ServiceBus") with a fallback to
-            # AZURE_SERVICEBUS_CONNECTION_STRING — it does NOT read the legacy
-            # SERVICEBUS_CONNECTION_STRING var. Without these two the fail-closed
-            # OmegaEngine throws at startup ("Azure Service Bus connection string
-            # is required ... Set ConnectionStrings__ServiceBus or
-            # AZURE_SERVICEBUS_CONNECTION_STRING"). (SOV-FIX-KOREOPS-SB-20260624)
-            - name: ConnectionStrings__ServiceBus
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
-            - name: AZURE_SERVICEBUS_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: AZURE_SERVICEBUS_CONNECTION_STRING
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -83,6 +66,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            # Redis (Azure Cache for Redis). koreops fail-closes if it targets an
+            # in-cluster Redis (redis-service/redis-master/:6379 are forbidden), so
+            # these MUST point at managed Azure Redis. koreconfigsa/REDIS_CONNECTION_STRING
+            # is the same managed-Redis secret the healthy korenet-api siblings
+            # (e.g. treasury-sa) use. Without these the pod crashloops on boot.
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
+            - name: Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
             - name: HMAC_KEY
               valueFrom:
                 secretKeyRef:
