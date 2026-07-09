@@ -160,15 +160,79 @@ async function runReadOnly<T extends QueryResultRow = QueryResultRow>(
   }
 }
 
+/**
+ * Unwrap an error into its human-readable message plus the full inner-exception
+ * (cause) chain and any Postgres / Node system error fields. This is what lets
+ * the MCP caller see the REAL failure (e.g. ECONNREFUSED, 28P01 invalid
+ * password, 42P01 undefined table) instead of an opaque top-level message.
+ */
+function describeError(err: unknown): { message: string; detail: Record<string, unknown> } {
+  const detail: Record<string, unknown> = {};
+  const parts: string[] = [];
+  const PG_FIELDS = [
+    'code', 'detail', 'hint', 'severity', 'schema', 'table', 'column',
+    'constraint', 'dataType', 'routine', 'position', 'internalQuery', 'where',
+    'errno', 'syscall', 'address', 'port',
+  ] as const;
+  let current: unknown = err;
+  let depth = 0;
+  while (current != null && depth < 6) {
+    if (current instanceof Error) {
+      if (current.message) parts.push(current.message);
+      for (const key of PG_FIELDS) {
+        const v = (current as Record<string, unknown>)[key];
+        if (v !== undefined && v !== null && v !== '') {
+          detail[`${depth === 0 ? '' : `cause${depth}.`}${key}`] = v;
+        }
+      }
+      current = (current as { cause?: unknown }).cause;
+    } else {
+      parts.push(String(current));
+      current = undefined;
+    }
+    depth += 1;
+  }
+  return { message: parts.filter(Boolean).join(' <- caused by: ') || 'Unknown error', detail };
+}
+
 async function pgTool<T>(tool: string, correlationId: string, op: () => Promise<T>, context?: unknown) {
   try {
     const data = await op();
     log(correlationId, 'LOW', tool, context);
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    throw new Error(`${tool} [correlationId=${correlationId}]: ${message}`);
+    const { message, detail } = describeError(err);
+    const stack = err instanceof Error && err.stack ? err.stack.split('\n').slice(0, 8).join('\n') : undefined;
+    await routeError(
+      correlationId,
+      `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`,
+      `${tool} failed: ${message}`,
+      { context, detail }
+    );
+    // Return a proper isError result rather than throwing a bare Error. A thrown
+    // Error surfaces to MCP clients as an opaque failure (often rendered as a
+    // "cancelled" tool call); an isError result carries the REAL message, the
+    // full inner-exception (cause) chain, the Postgres error fields, and a stack
+    // snippet back to the caller so the true failure is visible.
+    return {
+      isError: true as const,
+      content: [
+        {
+          type: 'text' as const,
+          text: JSON.stringify(
+            {
+              error: `${tool} failed`,
+              correlationId,
+              message,
+              ...(Object.keys(detail).length ? { detail } : {}),
+              ...(stack ? { stack } : {}),
+            },
+            null,
+            2
+          ),
+        },
+      ],
+    };
   }
 }
 
