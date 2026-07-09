@@ -477,10 +477,18 @@ function initAutoUpdate(): void {
   if (process.env.BENJII_AUTO_UPDATE === 'off' || !app.isPackaged) return;
   try {
     autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.on('update-available', (info) => send('update:available', { version: info.version }));
     autoUpdater.on('update-downloaded', (info) => send('update:ready', { version: info.version }));
     autoUpdater.on('error', (err) => send('update:error', err instanceof Error ? err.message : String(err)));
-    void autoUpdater.checkForUpdatesAndNotify();
+    // checkForUpdatesAndNotify() both emits 'error' AND rejects its promise; the
+    // rejection MUST be caught or a packaged app shows the native "A JavaScript
+    // error occurred in the main process" dialog on first launch (transient
+    // network, unreachable feed, or signature/hash edge cases). Fail-soft: the
+    // updater is best-effort and never blocks or crashes app startup.
+    autoUpdater.checkForUpdatesAndNotify().catch((err) => {
+      send('update:error', err instanceof Error ? err.message : String(err));
+    });
   } catch (err) {
     send('update:error', err instanceof Error ? err.message : String(err));
   }
