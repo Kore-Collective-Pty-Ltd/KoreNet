@@ -87,11 +87,19 @@ if($Step -in 'consent','all'){
     $body = @{ principalId=$GraphAppSp; resourceId=$graphSp; appRoleId=$r.id } | ConvertTo-Json -Compress
     if($Apply){
       Log "  granting $($r.n) ..."
-      az rest --method POST --url "https://graph.microsoft.com/v1.0/servicePrincipals/$GraphAppSp/appRoleAssignments" --headers 'Content-Type=application/json' --body $body --only-show-errors 2>&1 | Out-Null
-      Log "  $($r.n): grant submitted (verify below)"
+      # NOTE: az.cmd on Windows mangles inline --body JSON ("Unable to read JSON request
+      # payload"). Pass the body via a temp file (--body @file) so the payload survives, and
+      # DO NOT swallow stderr - a failed grant must surface, never report a false success.
+      $bf = Join-Path ([System.IO.Path]::GetTempPath()) ("grant_" + $r.n + ".json")
+      [System.IO.File]::WriteAllText($bf, $body, (New-Object System.Text.UTF8Encoding($false)))
+      $out = (az rest --method POST --url "https://graph.microsoft.com/v1.0/servicePrincipals/$GraphAppSp/appRoleAssignments" --headers 'Content-Type=application/json' --body "@$bf" --query id -o tsv --only-show-errors 2>&1)
+      Remove-Item $bf -Force -ErrorAction SilentlyContinue
+      $verify = (az rest --method GET --url "https://graph.microsoft.com/v1.0/servicePrincipals/$GraphAppSp/appRoleAssignments" --query "value[?appRoleId=='$($r.id)'] | [0].appRoleId" -o tsv --only-show-errors 2>$null)
+      if($verify -eq $r.id){ Log "  $($r.n): GRANTED (assignmentId=$out)" }
+      else { Log "  $($r.n): FAILED - grant did not land. az response: $out"; $script:GateFailed = $true }
     } else {
-      Log "  DRY-RUN would grant $($r.n) via:"
-      Log "    az rest --method POST --url https://graph.microsoft.com/v1.0/servicePrincipals/$GraphAppSp/appRoleAssignments --headers 'Content-Type=application/json' --body '$body'"
+      Log "  DRY-RUN would grant $($r.n) via (body passed as @tempfile to survive az.cmd quoting):"
+      Log "    az rest --method POST --url https://graph.microsoft.com/v1.0/servicePrincipals/$GraphAppSp/appRoleAssignments --headers 'Content-Type=application/json' --body '@<tempfile>'  # body=$body"
     }
   }
   if($Apply){ Log "  post-grant Mail.Send state:"; az rest --method GET --url "https://graph.microsoft.com/v1.0/servicePrincipals/$GraphAppSp/appRoleAssignments" --query "value[?appRoleId=='$ROLE_MAIL_SEND'].appRoleId" -o tsv --only-show-errors 2>&1 | ForEach-Object { Log "    consented=$_" } }
