@@ -1,4 +1,4 @@
-# Benjii Prime — default (baseline) values.
+# Benjii Prime ΓÇö default (baseline) values.
 # Environment overlays: values-dev.yaml, values-staging.yaml, values-production.yaml.
 # SINGLE_AUTHORITY: exactly one Prime. The Deployment uses replicas=1 + Recreate.
 # Secrets are referenced ONLY (never inline values) via existingSecret.
@@ -53,7 +53,7 @@ config:
   # path so it never contends with any other KoreChain writer).
   SQGA_CHAIN_PATH: "/data/sqga-chain.jsonl"
 
-# Secret references ONLY — no values here. Keys are read from an existing
+# Secret references ONLY ΓÇö no values here. Keys are read from an existing
 # Kubernetes secret (created out-of-band from Key Vault / Workload Identity).
 # All secretKeyRefs are optional (missing key -> env unset) so dev/staging can
 # run without the full set; production provisions them all.
@@ -79,8 +79,7 @@ persistence:
   # RWX so the single Prime is reschedulable with no Multi-Attach lock.
   storageClassName: "azurefile-csi"
   accessModes: ["ReadWriteMany"]
-  size: 1Gi
-  mountPath: /data
+  size: 2Gi   # >= existing benjii-prime-data PVC (2Gi); PVC storage cannot shrink
 
 resources:
   requests:
