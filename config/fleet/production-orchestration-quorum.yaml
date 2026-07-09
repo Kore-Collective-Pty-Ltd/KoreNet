@@ -1,13 +1,14 @@
-# Fleet production orchestration quorum - all 43 production agents (Option 3 baseline).
+# Fleet production orchestration quorum - all 42 production agents (Option 3 baseline).
 # Used by bank-integration and sovereign go-live orchestrators for BPM routing + evidence.
+# Benjii Prime is the sovereign quorum authority (supersedes benjii + general-benjii).
 version: "1.0.0"
 mode: FAIL_CLOSED
 updatedAt: 2026-06-18T00:00:00Z
 registryRef: infra/agent-registry/agents.yaml
-expectedAgentCount: 43
+expectedAgentCount: 42
 
 commandTriad:
-  quorumAuthority: general-benjii
+  quorumAuthority: benjii-prime
   executionEngine: copilot-prime
   sitrepCorrelation: mass
   apexOversight: sovereign-cloud
@@ -15,7 +16,7 @@ commandTriad:
 phases:
   - id: PNR_GOVERNANCE
     title: PNR preflight and runbook gate
-    primary: general-benjii
+    primary: benjii-prime
     support: [sovereign-cloud, sentinel, the-dominatrix, inspector-gadget]
 
   - id: SITREP_CORRELATION
@@ -36,7 +37,7 @@ phases:
   - id: CRYPTO_TREASURY
     title: Digital-asset treasury and bridge settlement
     primary: emperor-satoshi
-    support: [krypto, benjii, eternal-dragon-kingdom]
+    support: [krypto, benjii-prime, eternal-dragon-kingdom]
 
   - id: BATCH_SETTLEMENT
     title: Bulk batch aggregation and high-volume ops
@@ -73,7 +74,7 @@ phases:
   - id: INTELLIGENCE
     title: Predictive analytics and ML pipeline context
     primary: the-oracle
-    support: [livinci, livinci-codex, sniff-sniff, benjii]
+    support: [livinci, livinci-codex, sniff-sniff, benjii-prime]
 
   - id: CUSTOMER_FRONTLINE
     title: Customer-visible layer and frontline triage
