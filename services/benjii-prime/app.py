@@ -1097,6 +1097,190 @@ def mesh_stats() -> Dict[str, Any]:
     return MESH.stats()
 
 
+# ---------------------------------------------------------------- shared memory + presence
+# Cross-instance shared memory + presence API consumed by the Benjii Prime
+# desktop orchestrator (electron/agent/memory.ts). Shared memory is backed by
+# the durable VectorMesh (persisted via VECTORMESH_PATH); presence is an
+# ephemeral in-memory roster with a TTL. Fail-closed: missing entries 404, never
+# fabricated. These endpoints are what make the desktop windows report
+# "connected / linked to the real Benjii" and see each other's presence.
+_PRESENCE: Dict[str, Dict[str, Any]] = {}
+_PRESENCE_TTL_S = 600
+_presence_lock = threading.Lock()
+
+
+def _mem_kore_id(namespace: str, key: str) -> str:
+    return f"mem::{namespace}::{key}"
+
+
+def _parse_since(value: Optional[str]) -> Optional[datetime]:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except Exception:  # noqa: BLE001 - malformed cursor -> treat as no cursor
+        return None
+
+
+def _memory_records(namespace: str, key: Optional[str] = None) -> List[Any]:
+    out = []
+    for r in MESH.retrieve(verified_only=False, namespace=namespace):
+        p = r.payload
+        if not isinstance(p, dict) or p.get("kind") != "memory":
+            continue
+        if key is not None and p.get("key") != key:
+            continue
+        out.append(r)
+    return out
+
+
+@app.get("/api/v1/memory/{namespace}/status")
+def memory_status(namespace: str) -> Dict[str, Any]:
+    """Shared-memory liveness for a namespace. A 2xx here is what the desktop
+    reads as connected + linked-to-real-Benjii."""
+    ns_stats = MESH.stats().get("namespaces", {}).get(namespace, {})
+    return {
+        "connected": True,
+        "namespace": namespace,
+        "linkedToRealBenjii": True,
+        "authority": PRIME.authority_kore_id,
+        "entries": len(_memory_records(namespace)),
+        "meshTotal": ns_stats.get("total", 0),
+        "ts": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.post("/api/v1/memory/{namespace}/entries")
+def memory_write(namespace: str, body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Write a shared-memory entry (visible to every Benjii window on this namespace)."""
+    key = body.get("key")
+    if not key or not isinstance(key, str):
+        raise HTTPException(status_code=422, detail="'key' (string) is required")
+    payload = {
+        "kind": "memory",
+        "namespace": namespace,
+        "key": key,
+        "value": body.get("value"),
+        "tags": body.get("tags") or [],
+        "author": body.get("author"),
+        "machine": body.get("machine"),
+        "environment": body.get("environment"),
+        "op": "put",
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    MESH.store(_mem_kore_id(namespace, key), payload, namespace=namespace)
+    return {"ok": True, "key": key, "namespace": namespace, "updatedAt": payload["updatedAt"]}
+
+
+@app.get("/api/v1/memory/{namespace}/entries/{key}")
+def memory_read(namespace: str, key: str) -> Dict[str, Any]:
+    """Read the latest value for a shared-memory key. 404 if absent (no fabrication)."""
+    recs = _memory_records(namespace, key)
+    if not recs:
+        raise HTTPException(status_code=404, detail=f"No memory entry {key!r} in {namespace!r}")
+    latest = max(recs, key=lambda r: r.stored_at)
+    p = latest.payload
+    return {
+        "key": key,
+        "value": p.get("value"),
+        "tags": p.get("tags", []),
+        "author": p.get("author"),
+        "namespace": namespace,
+        "updatedAt": p.get("updatedAt") or latest.stored_at.isoformat(),
+    }
+
+
+@app.post("/api/v1/memory/{namespace}/search")
+def memory_search(namespace: str, body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Ranked retrieval over shared memory (BM25 text, or cosine if a vector is given)."""
+    query = body.get("query") or ""
+    top_k = int(body.get("topK") or 8)
+    vector = body.get("vector")
+    hits = MESH.search(
+        query_text=query or None,
+        query_vector=vector if (isinstance(vector, list) and vector) else None,
+        k=top_k,
+        verified_only=False,
+        namespace=namespace,
+        metric="auto",
+    )
+    results = []
+    for rec, score in hits:
+        p = rec.payload
+        if not isinstance(p, dict) or p.get("kind") != "memory":
+            continue
+        results.append(
+            {
+                "key": p.get("key"),
+                "value": p.get("value"),
+                "tags": p.get("tags", []),
+                "score": round(float(score), 6),
+                "updatedAt": p.get("updatedAt") or rec.stored_at.isoformat(),
+            }
+        )
+    return {"results": results, "namespace": namespace, "query": query}
+
+
+@app.get("/api/v1/memory/{namespace}/changes")
+def memory_changes(namespace: str, since: Optional[str] = None) -> Dict[str, Any]:
+    """Shared-memory change feed since a cursor — the desktop's real-time sync tick."""
+    cutoff = _parse_since(since)
+    changes = []
+    for r in sorted(_memory_records(namespace), key=lambda r: r.stored_at):
+        if cutoff is not None and r.stored_at <= cutoff:
+            continue
+        p = r.payload
+        changes.append(
+            {
+                "key": p.get("key"),
+                "value": p.get("value"),
+                "op": p.get("op", "put"),
+                "author": p.get("author"),
+                "machine": p.get("machine"),
+                "environment": p.get("environment"),
+                "tags": p.get("tags", []),
+                "updatedAt": p.get("updatedAt") or r.stored_at.isoformat(),
+            }
+        )
+    return {"changes": changes, "cursor": datetime.now(timezone.utc).isoformat()}
+
+
+@app.post("/api/v1/presence")
+def presence_register(body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Register/refresh a presence window (user + machine + environment)."""
+    namespace = body.get("namespace") or "benjii-prime"
+    ident = body.get("upn") or body.get("koreId") or body.get("machine") or "unknown"
+    window = {
+        "upn": body.get("upn"),
+        "koreId": body.get("koreId"),
+        "machine": body.get("machine"),
+        "environment": body.get("environment"),
+        "agent": body.get("agent") or "benjii-prime",
+        "lastSeen": datetime.now(timezone.utc).isoformat(),
+    }
+    with _presence_lock:
+        _PRESENCE[f"{namespace}::{ident}"] = window
+    return {"ok": True, "namespace": namespace}
+
+
+@app.get("/api/v1/presence")
+def presence_list(namespace: Optional[str] = None) -> Dict[str, Any]:
+    """List active presence windows (within the TTL) for a namespace."""
+    now = datetime.now(timezone.utc)
+    windows = []
+    prefix = f"{namespace}::" if namespace else None
+    with _presence_lock:
+        for pkey, w in list(_PRESENCE.items()):
+            if prefix and not pkey.startswith(prefix):
+                continue
+            seen = _parse_since(w.get("lastSeen"))
+            if seen is not None and (now - seen).total_seconds() > _PRESENCE_TTL_S:
+                _PRESENCE.pop(pkey, None)
+                continue
+            windows.append(w)
+    return {"windows": windows}
+
+
 @app.get("/api/v1/mesh/get/{kore_id}")
 def mesh_get(kore_id: str) -> Dict[str, Any]:
     """Retrieve a single verified record by KoreID."""
