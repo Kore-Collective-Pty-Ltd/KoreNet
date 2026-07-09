@@ -49,12 +49,16 @@ const DEFAULT_MAX_TOKENS = 16_384;
 // deployments (names below MUST match real deployments on koreoainew). Each
 // class is env-overridable; set BENJII_MODEL_ROUTER=off to pin the default.
 // ---------------------------------------------------------------------------
+// Defaults MUST be real deployments on the orchestrator's endpoint (koreoainew).
+// Deployed interactive models there: 'gpt-5.5' (cap 100) and 'gpt-4o' (cap 50).
+// Undeployed names (gpt-5-nano / gpt-5.3 / gpt-5-pro / claude-*) fail closed at
+// call time, so every tier falls back to a deployed model unless overridden.
 const MODEL_ROUTER = {
   default: () => process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.5',
-  coding: () => process.env.BENJII_MODEL_CODING || 'gpt-5.3', // gpt-5.3-codex
-  reasoning: () => process.env.BENJII_MODEL_REASONING || 'gpt-5-pro',
-  fast: () => process.env.BENJII_MODEL_FAST || 'gpt-5-nano',
-  premium: () => process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
+  coding: () => process.env.BENJII_MODEL_CODING || 'gpt-5.5',
+  reasoning: () => process.env.BENJII_MODEL_REASONING || 'gpt-5.5',
+  fast: () => process.env.BENJII_MODEL_FAST || 'gpt-4o',
+  premium: () => process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'gpt-5.5',
 };
 
 const CODING_RE =
@@ -82,11 +86,11 @@ function routeTarget(messages: LlmMessage[], cfg: LlmConfig): RouteTarget {
     .join('\n')
     .slice(0, 4000);
   if (!text) return fallback;
-  // Premium/Opus route — deepest reasoning via Claude Opus 4.8. Only when the
-  // Anthropic key is present; otherwise fall through to the strongest Azure
-  // reasoning model (gpt-5-pro) so the route never fails closed on config.
+  // Premium route — deepest reasoning via Claude Opus 4.8 ONLY when the
+  // Anthropic key is present; otherwise fall through to the strongest deployed
+  // Azure model (gpt-5.5) so the route never fails closed on config.
   if (PREMIUM_RE.test(text)) {
-    if (process.env.ANTHROPIC_API_KEY) return { provider: 'anthropic', model: MODEL_ROUTER.premium() };
+    if (process.env.ANTHROPIC_API_KEY) return { provider: 'anthropic', model: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8' };
     return { provider: 'azure-openai', model: MODEL_ROUTER.reasoning() };
   }
   if (CODING_RE.test(text)) return { provider: 'azure-openai', model: MODEL_ROUTER.coding() };

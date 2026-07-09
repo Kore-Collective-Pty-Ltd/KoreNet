@@ -202,10 +202,10 @@
       "router": {
         "enabled": true,
         "default": "gpt-5.5",
-        "coding": "gpt-5.3",
-        "reasoning": "gpt-5-pro",
-        "fast": "gpt-5-nano",
-        "premium": "claude-opus-4-8",
+        "coding": "gpt-5.5",
+        "reasoning": "gpt-5.5",
+        "fast": "gpt-4o",
+        "premium": "gpt-5.5",
         "disableEnv": "BENJII_MODEL_ROUTER=off",
         "resilience": {
           "retries": 3,
@@ -217,7 +217,7 @@
         },
         "overrideEnv": ["AZURE_OPENAI_DEPLOYMENT", "BENJII_MODEL_CODING", "BENJII_MODEL_REASONING", "BENJII_MODEL_FAST", "BENJII_MODEL_PREMIUM", "ANTHROPIC_MODEL"]
       },
-      "note": "Provider-aware client-side model router (electron/agent/llm.ts routeTarget) picks the best model per request: coding->gpt-5.3(codex), deep-reasoning->gpt-5-pro, fast->gpt-5-nano, premium/opus->Anthropic claude-opus-4-8 (requires ANTHROPIC_API_KEY; falls back to gpt-5-pro if unset), default->gpt-5.5. Azure managed model-router is not available on koreoainew, so routing is client-side. gpt-5.4-pro does NOT exist in the catalog and gpt-5.4 base is quota-exhausted; gpt-5-pro is the pro tier. Deployed Azure fleet: gpt-5.5, gpt-5.3(codex), gpt-5-pro, gpt-5.2, gpt-5.1, gpt-5-codex, gpt-5.1-codex, gpt-5.2-codex, gpt-5-nano, o3, gpt-4.1, gpt-4o, o4-mini. Only the output-token cap is tunable (max_completion_tokens clamped [1,128000], default 16384 via BENJII_MAX_TOKENS); temperature/top_p are NOT sent. Set BENJII_MODEL_ROUTER=off to pin the default."
+      "note": "Provider-aware client-side model router (electron/agent/llm.ts routeTarget) picks the best model per request. All tiers default to models actually deployed on the orchestrator endpoint (koreoainew): coding/reasoning/premium/default->gpt-5.5, fast->gpt-4o. premium/opus routes to Anthropic claude-opus-4-8 ONLY when ANTHROPIC_API_KEY is set, otherwise falls back to gpt-5.5. Undeployed names (gpt-5-nano/gpt-5.3/gpt-5-pro/claude-*) previously caused the router to fail closed at call time; every default is now a real koreoainew interactive deployment. Deployed koreoainew interactive models: gpt-5.5 (cap 100), gpt-4o (cap 50). Only the output-token cap is tunable (max_completion_tokens clamped [1,128000], default 16384 via BENJII_MAX_TOKENS); temperature/top_p are NOT sent. Any tier is env-overridable; set BENJII_MODEL_ROUTER=off to pin the default."
     },
     "controlPlane": {
       "masterOrchestration": true,
