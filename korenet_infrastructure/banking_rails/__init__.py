@@ -14,6 +14,7 @@ All connectors implement the BankingRailConnector interface.
 """
 
 from .absa_connector import ABSAConnector
+from .bank_zero_connector import BankZeroConnector
 from .base import (
     BankingRailConnector,
     BankingRailType,
@@ -43,6 +44,7 @@ from .stanlib_connector import StanlibConnector
 from .state_street_connector import StateStreetConnector
 from .td_bank_us_connector import TDBankUSConnector
 from .truist_connector import TruistConnector
+from .tyme_bank_connector import TymeBankConnector
 from .us_bancorp_connector import USBancorpConnector
 from .wells_fargo_connector import WellsFargoConnector
 from .zig_rail_connector import ZIGRailConnector
@@ -78,5 +80,8 @@ __all__ = [
     "TDBankUSConnector",
     "BNYMellonConnector",
     "StateStreetConnector",
+    "NedbankConnector",
+    "TymeBankConnector",
+    "BankZeroConnector",
     "RailDispatcher",
 ]
