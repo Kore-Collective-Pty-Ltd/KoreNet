@@ -1,6 +1,9 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
-import electronUpdater from 'electron-updater';
-const { autoUpdater } = electronUpdater;
+// electron-updater is CommonJS with `__esModule` set but NO `default` export, so a
+// default import compiles to `electron_updater_1.default` which is `undefined` and
+// throws "Cannot destructure property 'autoUpdater' of undefined" at module load.
+// Use the named import so it binds to the real `autoUpdater` export.
+import { autoUpdater } from 'electron-updater';
 import path from 'node:path';
 import fs from 'node:fs';
 import { McpManager } from './mcp/manager.js';
