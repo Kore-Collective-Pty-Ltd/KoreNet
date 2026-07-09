@@ -566,7 +566,10 @@ app.post(
   async (req: RawBodyRequest, res: Response) => {
     const headers = extractGitHubHeaders(req.headers as Record<string, unknown>);
     if (!headers) {
-      log('webhook-noheaders', 'HIGH', 'GitHub webhook missing required headers');
+      // A request without the X-GitHub-* headers is a benign client error
+      // (health probes, port scanners, misdirected traffic) — reject with 400
+      // but log at LOW so it does not flood the HIGH-severity error stream.
+      log('webhook-noheaders', 'LOW', 'GitHub webhook missing required headers (rejected)');
       res.status(400).json({ error: 'missing required X-GitHub-* headers' });
       return;
     }
