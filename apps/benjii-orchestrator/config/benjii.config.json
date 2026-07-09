@@ -113,7 +113,10 @@
     "TEAMS_TEAM_ID": "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4",
     "TEAMS_CHANNEL_ID": "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2",
     "PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud",
-    "_note": "Non-secret endpoint defaults so observability servers start. Secrets (Service Bus auth, GRAPH_CLIENT_STATE_SECRET, GITHUB_WEBHOOK_SECRET, bearer tokens) and any overrides come from the OS environment / Key Vault only. Servers needing secrets will show as 'error' until those are provided."
+    "BENJII_MEMORY_URL": "https://benjii-prime.korenet.cloud",
+    "BENJII_MEMORY_NAMESPACE": "benjii-prime",
+    "VECTORMESH_URL": "https://benjii-prime.korenet.cloud",
+    "_note": "Non-secret endpoint defaults so observability servers start. BENJII_MEMORY_URL/VECTORMESH_URL point the shared-memory + presence engine at the LIVE primary Benjii Prime (realtime shared VectorMesh). Redis cache + Service Bus auth, GRAPH_CLIENT_STATE_SECRET, GITHUB_WEBHOOK_SECRET, REDIS_URL and any bearer tokens come from the OS environment / Key Vault only. Servers needing secrets will show as 'error' until those are provided."
   },
   "safety": {
     "routeErrorsToEventBus": true,
