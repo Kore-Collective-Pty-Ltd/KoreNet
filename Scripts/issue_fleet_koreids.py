@@ -57,6 +57,35 @@ PLATFORM_APPS: List[Dict[str, str]] = [
 ]
 
 AGENT_IDENTITY_CLASS = "FLEET_AGENT"
+BIOMETRIC_IDENTITY_CLASS = "BIOMETRIC"
+
+# Infrastructure entities that also hold a KoreID. The sovereign identity chain
+# covers EVERYTHING, not just agents/apps: control planes, the master
+# orchestration control plane, swarms, fleets, and every MCP server. Each is
+# issued its own KoreID; operating across two of them still requires a passport.
+# (slug, display name, identity_class)
+INFRA_ENTITIES: List[Dict[str, str]] = [
+    {"slug": "benjii-prime-mcp", "name": "Benjii Prime Master Orchestration Control Plane", "class": "MASTER_CONTROL_PLANE"},
+    {"slug": "control-plane", "name": "KoreNet Control Plane", "class": "CONTROL_PLANE"},
+    {"slug": "koreops-pnr", "name": "KoreOps PNR Control Plane", "class": "CONTROL_PLANE"},
+    {"slug": "gbcc", "name": "GBCC Operational Authority", "class": "CONTROL_PLANE"},
+    {"slug": "kors", "name": "KORS Orchestrator", "class": "CONTROL_PLANE"},
+    {"slug": "orchestration-swarm", "name": "Benjii Prime Orchestration Swarm", "class": "SWARM"},
+    {"slug": "korenet-fleet-plane", "name": "KoreNet Fleet (fleet-level identity)", "class": "FLEET"},
+    {"slug": "korenet-mcp", "name": "KoreNet MCP Server", "class": "MCP_SERVER"},
+    {"slug": "postgres-mcp", "name": "PostgreSQL MCP Server", "class": "MCP_SERVER"},
+    {"slug": "github-mcp", "name": "GitHub MCP Server", "class": "MCP_SERVER"},
+    {"slug": "devin-mcp", "name": "Devin MCP Server", "class": "MCP_SERVER"},
+    {"slug": "koreoracle-mcp", "name": "KoreOracle MCP Server", "class": "MCP_SERVER"},
+    {"slug": "graph-mcp", "name": "Microsoft Graph MCP Server", "class": "MCP_SERVER"},
+    {"slug": "eventbus-mcp", "name": "EventBus MCP Server", "class": "MCP_SERVER"},
+    {"slug": "fabric-proxy-mcp", "name": "Fabric Proxy MCP Server", "class": "MCP_SERVER"},
+    {"slug": "control-plane-mcp", "name": "Control Plane MCP Server", "class": "MCP_SERVER"},
+    {"slug": "settlement-mcp", "name": "Settlement MCP Server", "class": "MCP_SERVER"},
+    {"slug": "ull-mcp", "name": "ULL MCP Server", "class": "MCP_SERVER"},
+    {"slug": "atomic-settlement-mcp", "name": "Atomic Settlement MCP Server", "class": "MCP_SERVER"},
+    {"slug": "runbook-executor-mcp", "name": "Runbook Executor MCP Server", "class": "MCP_SERVER"},
+]
 
 
 def _load_registry_agents() -> List[Dict[str, Any]]:
@@ -133,6 +162,15 @@ def _plan() -> List[Dict[str, str]]:
                 "botId": str(a.get("botId", "")),
             }
         )
+    for e in INFRA_ENTITIES:
+        plan.append(
+            {
+                "slug": e["slug"],
+                "name": e["name"],
+                "identity_class": e["class"],
+                "kind": "infrastructure",
+            }
+        )
     return plan
 
 
@@ -163,11 +201,41 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
         rec = svc.issue_identity(item["name"], item["identity_class"], claims)
         issued.append({"slug": slug, "kore_id": rec.identity_id, "class": item["identity_class"]})
 
+    # Second pass: mint a chained biometric (KORE-BIO) KoreID for every fleet
+    # agent, linked to that agent's KoreID as its parent in the sovereign
+    # identity chain (KoreID -> biometric -> passport). Idempotent via koreSlug.
+    biometrics: List[Dict[str, str]] = []
+    existing_after = existing if dry_run else _index_by_slug(svc)
+    for item in plan:
+        if item.get("kind") != "agent":
+            continue
+        agent_slug = item["slug"]
+        bio_slug = f"{agent_slug}-bio"
+        if bio_slug in existing_after:
+            continue
+        parent = existing_after.get(agent_slug)
+        parent_kid = parent["identity_id"] if parent else None
+        if dry_run:
+            biometrics.append({"slug": bio_slug, "kore_id": "(dry-run)", "parent": agent_slug})
+            continue
+        bio_claims = {
+            "koreSlug": bio_slug,
+            "kind": "biometric",
+            "koreIdType": "KORE-BIO",
+            "holder": agent_slug,
+            "parentKoreId": parent_kid,          # chain link to the agent's KoreID
+            "chain": "sovereign-identity",
+            "requiresKoreIdToOperate": True,
+        }
+        bio = svc.issue_identity(f"Biometric: {item['name']}", BIOMETRIC_IDENTITY_CLASS, bio_claims)
+        biometrics.append({"slug": bio_slug, "kore_id": bio.identity_id, "parent": parent_kid or agent_slug})
+
     return {
         "dry_run": dry_run,
         "planned": len(plan),
         "issued": issued,
         "skipped_already_active": skipped,
+        "biometrics_issued": biometrics,
         "forbidden": sorted(FORBIDDEN_SLUGS),
     }
 
