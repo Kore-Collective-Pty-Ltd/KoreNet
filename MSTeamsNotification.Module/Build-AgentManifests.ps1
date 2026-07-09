@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     KoreNet Foundry Toolkit Fleet  -  Manifest Generator & ZIP Packager
     Version: 80.0.0
@@ -1075,7 +1075,12 @@ foreach ($entry in $TargetFleet) {
             }
         }
 
-        $manifest | Add-Member -NotePropertyName 'supportsChannelFeatures' -NotePropertyValue 'tier1' -Force
+        # 'supportsChannelFeatures' is NOT a valid Microsoft Teams manifest v1.28
+        # property and causes a "channelFeatures not supported" schema rejection on
+        # publish/update. Strip it wherever it appears (top level or bot object).
+        if ($manifest.PSObject.Properties.Name -contains 'supportsChannelFeatures') {
+            $manifest.PSObject.Properties.Remove('supportsChannelFeatures')
+        }
         if ($manifest.PSObject.Properties.Name -contains 'supportedChannelTypes') {
             $manifest.PSObject.Properties.Remove('supportedChannelTypes')
         }
