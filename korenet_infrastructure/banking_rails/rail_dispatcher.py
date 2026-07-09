@@ -43,17 +43,27 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
+from .bny_mellon_connector import BNYMellonConnector
 from .bofa_connector import BofaConnector
+from .capital_one_connector import CapitalOneConnector
 from .capitec_connector import CapitecConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
+from .goldman_sachs_connector import GoldmanSachsConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .investec_connector import InvestecConnector
+from .jpmorgan_connector import JPMorganConnector
+from .nedbank_connector import NedbankConnector
+from .pnc_connector import PNCConnector
 from .sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES, SARailConnector
 from .standard_bank_connector import StandardBankConnector
 from .stanlib_connector import StanlibConnector
+from .state_street_connector import StateStreetConnector
+from .td_bank_us_connector import TDBankUSConnector
+from .truist_connector import TruistConnector
+from .us_bancorp_connector import USBancorpConnector
 from .wells_fargo_connector import WellsFargoConnector
 from .zig_rail_connector import ZIGRailConnector
 
@@ -101,7 +111,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
     "NEDSZAJJ": {
         "name": "Nedbank",
         "branch": "198765",
-        "connector": "SARailConnector",
+        "connector": "NedbankConnector",
         "status": "INTEGRATION_READY",
     },
     "IVESZAJJ": {
@@ -221,16 +231,20 @@ class RailDispatcher:
             "status": capitec_connector.connectivity_status,
         }
 
-        # Initialize other SA banks with generic SA rail connector
+        # Initialize other SA banks with their dedicated connector where available,
+        # else the generic SA rail connector.
         for bic, info in SA_BANK_REGISTRY.items():
             if bic in ("SBZAZAJJ", "CABLZAJJ"):
                 continue  # Already initialized above
 
-            connector = SARailConnector(
-                bank_name=info["name"],
-                bic=bic,
-                rail_type=BankingRailType.SAMOS_RTGS,
-            )
+            if bic == "NEDSZAJJ":
+                connector = NedbankConnector(rail_type=BankingRailType.SAMOS_RTGS)
+            else:
+                connector = SARailConnector(
+                    bank_name=info["name"],
+                    bic=bic,
+                    rail_type=BankingRailType.SAMOS_RTGS,
+                )
             connected = _safe_connect(connector, credentials, info["name"])
             self._connectors[bic] = connector
             results[bic] = {
@@ -296,17 +310,35 @@ class RailDispatcher:
             "fail_gated": True,
         }
 
-        # Initialize international banks
+        # Initialize international banks. Major US banks use their dedicated
+        # connector class (Fedwire default); everyone else uses the generic
+        # InternationalConnector (SWIFT gpi). Banks initialized explicitly above
+        # (Citi, BofA, Wells Fargo) are skipped so they are not overwritten.
+        us_dedicated = {
+            "CHASUS33XXX": JPMorganConnector,
+            "GSCMUS33XXX": GoldmanSachsConnector,
+            "USBKUS44XXX": USBancorpConnector,
+            "PNCCUS33XXX": PNCConnector,
+            "SNTRUS3AXXX": TruistConnector,
+            "HIBKUS3EXXX": CapitalOneConnector,
+            "TDOMUS33XXX": TDBankUSConnector,
+            "IRVTUS3NXXX": BNYMellonConnector,
+            "SBOSUS33XXX": StateStreetConnector,
+        }
         for intl_bic, intl_info in INTERNATIONAL_BANK_REGISTRY.items():
-            if intl_bic in ("CITIUS33XXX", "BOFAUS3NXXX"):
+            if intl_bic in ("CITIUS33XXX", "BOFAUS3NXXX", "WFBIUS6SXXX"):
                 continue
-            intl_connector = InternationalConnector(
-                bank_name=intl_info["name"],
-                bic=intl_bic,
-                country=intl_info["country"],
-                currency=intl_info["currency"],
-                rail_type=BankingRailType.SWIFT_GPI,
-            )
+            dedicated_cls = us_dedicated.get(intl_bic)
+            if dedicated_cls is not None:
+                intl_connector = dedicated_cls(rail_type=BankingRailType.FEDWIRE)
+            else:
+                intl_connector = InternationalConnector(
+                    bank_name=intl_info["name"],
+                    bic=intl_bic,
+                    country=intl_info["country"],
+                    currency=intl_info["currency"],
+                    rail_type=BankingRailType.SWIFT_GPI,
+                )
             intl_connected = _safe_connect(
                 intl_connector, credentials, intl_info["name"]
             )
