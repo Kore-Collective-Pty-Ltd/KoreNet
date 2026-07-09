@@ -213,7 +213,14 @@ export interface LlmConfig {
 }
 
 export function resolveLlmConfig(): LlmConfig {
-  const provider = (process.env.BENJII_LLM_PROVIDER as LlmConfig['provider']) || 'azure-openai';
+  // MAIN MODEL: Benjii Prime + the prime-tier agents run Claude Opus 4.8 as the
+  // primary model whenever an Anthropic key is provisioned (from the koreconfigsa
+  // blob / env). An explicit BENJII_LLM_PROVIDER always wins; with no Anthropic
+  // key we fail SAFE to the sovereign Azure OpenAI default (gpt-5.5) so the
+  // orchestrator never fails closed on a missing key.
+  const explicit = process.env.BENJII_LLM_PROVIDER as LlmConfig['provider'] | undefined;
+  const provider: LlmConfig['provider'] =
+    explicit || (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'azure-openai');
   // Auto-upgrade: use the env override if given, else the NEWEST model in the ladder.
   const model =
     provider === 'anthropic'
