@@ -162,9 +162,54 @@ eventingSurfaces:
   signalr:
     role: real-time push to portals, Teams bridge, ops dashboards
     consumers: [MSTeamsNotification.Module, koreops-comms, portals]
+  eventGrid:
+    role: outbound domain events + inbound callbacks (publishEventGridEvent / handleEventGridCallback)
+    endpoint: eventgrid.korenet.cloud
+  kafka:
+    role: high-volume streaming ingest/egress fan-out (interop rail)
+    note: interop with external streaming producers/consumers; mirrored to Event Hub
   fabric:
     role: analytics + write-back via Fabric proxy (write routed, never direct)
     proxy: fabric-proxy-mcp
+    surfaces:
+      - koreFabric          # KoreNet Fabric (internal analytics/write-back plane)
+      - microsoftFabric     # Microsoft Fabric (managed analytics)
+
+# ---------------------------------------------------------------------------
+# Persistence fabric — the mesh's durable + cache tiers. Every orchestrator's
+# state, agent memory, and KoreID/passport identity records land here. Cache
+# fronts durable; durable is backed by managed services (choose per workload).
+# VectorMesh is the sovereign durable-memory tier and is itself part of the
+# Quantum Sovereign Mesh. Writes are routed through the Fabric proxy, never
+# direct mutations.
+# ---------------------------------------------------------------------------
+persistenceFabric:
+  memory:
+    vectormesh:
+      role: sovereign durable memory + experiential learning (VectorZulu) tier
+      snapshotPathEnv: VECTORMESH_PATH        # durable writable RWX volume, survives restarts
+      partOfMesh: true
+  cache:
+    redis:
+      role: low-latency cache fronting the durable tiers (sessions, hot state, rate buckets)
+  durable:
+    postgres:
+      role: primary relational persistence (KoreIDService/ScaffoldStore, ledger, registry)
+      connectionEnv: KORENET_PG_CONNECTION_STRING   # Key Vault / Workload Identity, never inline
+    cosmos:
+      role: globally-distributed document/state store (when relational is not the fit)
+    managedServicesNote: >-
+      Postgres and Cosmos are the default managed durable backends; other managed
+      services may be substituted per workload where they suit better.
+  storage:
+    blob:
+      role: object storage for artifacts, evidence packs, snapshots
+    vector:
+      role: vector storage for embeddings / semantic retrieval (VectorMesh-backed)
+  discipline:
+    writePath: fabric-proxy-mcp               # all writes routed through the Fabric proxy
+    failClosed: true                          # unavailable durable backend => fail-closed, no silent loss
+
 
 # ---------------------------------------------------------------------------
 # Control planes + orchestrators wired into the mesh
