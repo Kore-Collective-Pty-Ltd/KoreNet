@@ -85,13 +85,19 @@ function loadConfig(): WorkspaceConfig & Record<string, any> {
 function send(channel: string, payload: unknown): void {
   if (channel === 'boot:state') lastBoot = payload;
   if (channel === 'boot:error') lastBootError = payload as string;
-  win?.webContents.send(channel, payload);
+  // On shutdown `win` is still a non-null reference but its webContents is torn
+  // down, so a late send() (from timers/updater) throws "Object has been
+  // destroyed". A null-check alone is insufficient; check isDestroyed() too.
+  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
+    win.webContents.send(channel, payload);
+  }
 }
 
 /** Resend the cached boot state/error to the renderer (after it is ready). */
 function resendBoot(): void {
-  if (lastBoot) win?.webContents.send('boot:state', lastBoot);
-  if (lastBootError) win?.webContents.send('boot:error', lastBootError);
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+  if (lastBoot) win.webContents.send('boot:state', lastBoot);
+  if (lastBootError) win.webContents.send('boot:error', lastBootError);
 }
 
 async function bootstrap(): Promise<void> {
@@ -517,6 +523,12 @@ function createWindow(): void {
   // Belt-and-suspenders: as soon as the page finishes loading, push the cached
   // boot state (covers the case where bootstrap finished before the window did).
   win.webContents.on('did-finish-load', () => resendBoot());
+
+  // Null out the reference on close so any late timer/updater send() no-ops
+  // instead of touching a destroyed webContents ("Object has been destroyed").
+  win.on('closed', () => {
+    win = null;
+  });
 }
 
 app.whenReady().then(async () => {
