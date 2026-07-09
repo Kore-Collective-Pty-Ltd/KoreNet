@@ -56,7 +56,20 @@ PLATFORM_APPS: List[Dict[str, str]] = [
     {"slug": "teams", "name": "Microsoft Teams (KoreNet)", "class": "PLATFORM_APP"},
 ]
 
+# Human users. KoreNet doctrine: EVERYTHING has a KoreID, and no user connects
+# to the network without one (the mutual gate rejects an actor whose KoreID is
+# missing/inactive). Each human is also minted a chained biometric (KORE-BIO)
+# KoreID -- humans are the primary biometric holders in the sovereign chain.
+HUMAN_USERS: List[Dict[str, str]] = [
+    {"slug": "guy-vandal", "name": "Guy Vandal"},
+    {"slug": "buddy-ford", "name": "Buddy Ford"},
+    {"slug": "millicent", "name": "Millicent"},
+    {"slug": "brett", "name": "Brett"},
+    {"slug": "sarah", "name": "Sarah"},
+]
+
 AGENT_IDENTITY_CLASS = "FLEET_AGENT"
+USER_IDENTITY_CLASS = "HUMAN_USER"
 BIOMETRIC_IDENTITY_CLASS = "BIOMETRIC"
 
 # Infrastructure entities that also hold a KoreID. The sovereign identity chain
@@ -162,6 +175,15 @@ def _plan() -> List[Dict[str, str]]:
                 "botId": str(a.get("botId", "")),
             }
         )
+    for u in HUMAN_USERS:
+        plan.append(
+            {
+                "slug": u["slug"],
+                "name": u["name"],
+                "identity_class": USER_IDENTITY_CLASS,
+                "kind": "user",
+            }
+        )
     for e in INFRA_ENTITIES:
         plan.append(
             {
@@ -202,12 +224,13 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
         issued.append({"slug": slug, "kore_id": rec.identity_id, "class": item["identity_class"]})
 
     # Second pass: mint a chained biometric (KORE-BIO) KoreID for every fleet
-    # agent, linked to that agent's KoreID as its parent in the sovereign
-    # identity chain (KoreID -> biometric -> passport). Idempotent via koreSlug.
+    # agent AND every human user, linked to that subject's KoreID as its parent
+    # in the sovereign identity chain (KoreID -> biometric -> passport).
+    # Idempotent via koreSlug.
     biometrics: List[Dict[str, str]] = []
     existing_after = existing if dry_run else _index_by_slug(svc)
     for item in plan:
-        if item.get("kind") != "agent":
+        if item.get("kind") not in ("agent", "user"):
             continue
         agent_slug = item["slug"]
         bio_slug = f"{agent_slug}-bio"
