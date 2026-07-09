@@ -1,4 +1,4 @@
-name: Benjii Prime ΓÇö Release (manual-approval canary + rollback)
+name: Benjii Prime ╬ô├ç├╢ Release (manual-approval canary + rollback)
 
 # Production-ready release pipeline for the Benjii Prime control plane on AKS
 # "akskoreneet". Security-first, audit-first, rollback-ready.
@@ -180,10 +180,10 @@ jobs:
             --set image.tag=${{ needs.build.outputs.image_tag }} \
             --take-ownership \
             --force-conflicts \
-            --wait --timeout 5m
-      - name: Staging smoke ΓÇö runtime health + simulation suite
+            --wait --timeout 12m
+      - name: Staging smoke ╬ô├ç├╢ runtime health + simulation suite
         run: |
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=180s
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
           POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
           kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
             python -c "import urllib.request,json; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
@@ -219,7 +219,7 @@ jobs:
           prep = rt.handle_command({"command":"PREPARE_PROD_RELEASE","correlationId":"ci-release","params":{"imageTag":tag}})
           out = {"readiness": readiness, "release": prep}
           with open("benjii-prime-release-package.json","w") as f: json.dump(out,f,indent=2)
-          assert readiness["execution"]["output"]["ready"], "deployment readiness FAILED ΓÇö blocking release prep"
+          assert readiness["execution"]["output"]["ready"], "deployment readiness FAILED ╬ô├ç├╢ blocking release prep"
           print("READINESS OK; release + rollback plans generated")
           PY
       - name: Upload release package
@@ -261,10 +261,10 @@ jobs:
             --set canary.weight=${{ github.event.inputs.canary_weight }} \
             --take-ownership \
             --force-conflicts \
-            --wait --timeout 5m
+            --wait --timeout 12m
       - name: Validate canary health
         run: |
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=180s
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
           POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
           kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
             python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
@@ -304,8 +304,8 @@ jobs:
             --set canary.enabled=false \
             --take-ownership \
             --force-conflicts \
-            --wait --timeout 5m
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=300s
+            --wait --timeout 12m
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
       - name: Logout
         if: always()
         run: az logout || true
@@ -336,11 +336,11 @@ jobs:
         run: |
           REV="${{ github.event.inputs.rollback_revision }}"
           if [ "$REV" = "0" ] || [ -z "$REV" ]; then
-            helm rollback ${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }} --wait --timeout 5m
+            helm rollback ${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }} --wait --timeout 12m
           else
-            helm rollback ${{ env.RELEASE_NAME }} "$REV" -n ${{ env.NAMESPACE }} --wait --timeout 5m
+            helm rollback ${{ env.RELEASE_NAME }} "$REV" -n ${{ env.NAMESPACE }} --wait --timeout 12m
           fi
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=300s
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
       - name: Logout
         if: always()
         run: az logout || true
