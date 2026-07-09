@@ -201,6 +201,18 @@ export async function pullFromKoreConfigSA(): Promise<{ ok: boolean; pulled: str
       process.env.GITHUB_TOKEN ??= ghToken;
       pulled.push('githubToken');
     }
+    // GitHub App installation credentials (preferred over a PAT — same auth the
+    // cluster mcp-github uses). Forwarded to the github MCP child via the env
+    // passthrough allow-list so its read tools mint installation tokens.
+    const ghAppId = s(j.githubAppId) ?? s(gh.appId);
+    const ghAppInstall = s(j.githubAppInstallationId) ?? s(gh.installationId);
+    const ghAppKey = s(j.githubAppPrivateKey) ?? s(gh.privateKey);
+    if (ghAppId && ghAppInstall && ghAppKey) {
+      process.env.GITHUB_APP_ID ??= ghAppId;
+      process.env.GITHUB_APP_INSTALLATION_ID ??= ghAppInstall;
+      process.env.GITHUB_APP_PRIVATE_KEY ??= ghAppKey;
+      pulled.push('githubApp');
+    }
     const dvToken = s(j.devopsToken) ?? s(dv.token);
     if (dvToken) { secrets.devopsToken = dvToken; pulled.push('devopsToken'); }
     const azSecret = s(j.azureClientSecret) ?? s(az.clientSecret);
