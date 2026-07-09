@@ -1,4 +1,4 @@
-name: Benjii Prime — Release (manual-approval canary + rollback)
+name: Benjii Prime ΓÇö Release (manual-approval canary + rollback)
 
 # Production-ready release pipeline for the Benjii Prime control plane on AKS
 # "akskoreneet". Security-first, audit-first, rollback-ready.
@@ -76,7 +76,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install test deps
-        run: pip install pytest fastapi "pydantic>=2" httpx
+        run: pip install pytest fastapi "pydantic>=2" httpx "pyjwt[crypto]"
       - name: Run Benjii Prime runtime tests
         env:
           PYTHONPATH: ${{ github.workspace }}/services/shared
@@ -181,7 +181,7 @@ jobs:
             --take-ownership \
             --force-conflicts \
             --wait --timeout 5m
-      - name: Staging smoke — runtime health + simulation suite
+      - name: Staging smoke ΓÇö runtime health + simulation suite
         run: |
           kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=180s
           POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
@@ -219,7 +219,7 @@ jobs:
           prep = rt.handle_command({"command":"PREPARE_PROD_RELEASE","correlationId":"ci-release","params":{"imageTag":tag}})
           out = {"readiness": readiness, "release": prep}
           with open("benjii-prime-release-package.json","w") as f: json.dump(out,f,indent=2)
-          assert readiness["execution"]["output"]["ready"], "deployment readiness FAILED — blocking release prep"
+          assert readiness["execution"]["output"]["ready"], "deployment readiness FAILED ΓÇö blocking release prep"
           print("READINESS OK; release + rollback plans generated")
           PY
       - name: Upload release package
