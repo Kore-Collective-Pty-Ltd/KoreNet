@@ -57,3 +57,10 @@ canary:
   enabled: true
   weight: 10
   steps: [10, 25, 50, 100]
+
+# Workload Identity: benjii-prime uses the fleet default-ns WI (VERIFIED to reach
+# korenet-servicebus ? benjii.bus.connected). Enables the real Azure Service Bus.
+serviceAccount:
+  create: true
+  name: "benjii-prime"
+  workloadIdentityClientId: "806affba-91cf-427b-b5bd-2442e24b4961"
