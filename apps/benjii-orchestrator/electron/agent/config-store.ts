@@ -238,6 +238,17 @@ function applyBlobText(text: string): { ok: boolean; pulled: string[]; error?: s
   const azSecret = s(j.azureClientSecret) ?? s(az.clientSecret);
   if (azSecret) { secrets.azureClientSecret = azSecret; pulled.push('azureClientSecret'); }
 
+  // Anthropic (Claude Opus 4.8) key — provisioning it makes Opus 4.8 the MAIN
+  // model for Benjii Prime + the prime-tier agents (see resolveLlmConfig). An
+  // optional model override picks a specific Claude deployment.
+  const anthropicKey = s(j.anthropicApiKey) ?? s(j.anthropicKey) ?? s(j.claudeApiKey);
+  if (anthropicKey) {
+    process.env.ANTHROPIC_API_KEY ??= anthropicKey;
+    pulled.push('anthropicApiKey');
+  }
+  const anthropicModel = s(j.anthropicModel) ?? s(j.claudeModel);
+  if (anthropicModel) process.env.ANTHROPIC_MODEL ??= anthropicModel;
+
   const mtlsRaw = ((j.mtls ?? j.omega777Mtls ?? j.superadminMtls) ?? {}) as Record<string, unknown>;
   const lickKey = s(j.lickKey) ?? s(j.lick) ?? s(j.sovereignLickKey) ?? s(j.omega777LickKey) ?? s(j.universalLickKey);
   const fleetJwt =
