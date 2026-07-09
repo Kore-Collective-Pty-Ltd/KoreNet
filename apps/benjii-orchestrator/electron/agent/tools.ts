@@ -629,9 +629,15 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
         required: ['query'],
       },
     },
-    handler: async (args) => {
-      const r = await memorySearch(String(args.query ?? ''), typeof args.topK === 'number' ? args.topK : 8);
-      return { ok: r.ok, output: r.ok ? JSON.stringify(r.results, null, 2) : `shared memory search unavailable (fail-closed): ${r.error}` };
+    handler: async (args, ctx) => {
+      const query = String(args.query ?? '');
+      const topK = typeof args.topK === 'number' ? args.topK : 8;
+      // Semantic ranking: embed the query with text-embedding-3-large when
+      // available; fail-open to server-side keyword ranking otherwise.
+      const vector = await ctx.llm.embed(query);
+      const r = await memorySearch(query, topK, vector);
+      const label = r.semantic ? ' (semantic)' : '';
+      return { ok: r.ok, output: r.ok ? `results${label}:\n${JSON.stringify(r.results, null, 2)}` : `shared memory search unavailable (fail-closed): ${r.error}` };
     },
   },
   memory_read: {

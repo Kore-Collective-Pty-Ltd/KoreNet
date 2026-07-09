@@ -230,15 +230,23 @@ export async function memoryRead(key: string): Promise<{ ok: boolean; value?: un
   }
 }
 
-/** Vector search over the shared Benjii memory (VectorMesh). */
-export async function memorySearch(query: string, topK = 8): Promise<{ ok: boolean; results?: unknown[]; error?: string }> {
+/** Vector search over the shared Benjii memory (VectorMesh). Pass a precomputed
+ * embedding `vector` for true semantic ranking; otherwise the server ranks the
+ * raw query text. Fail-closed (no fabrication). */
+export async function memorySearch(
+  query: string,
+  topK = 8,
+  vector?: number[],
+): Promise<{ ok: boolean; results?: unknown[]; error?: string; semantic?: boolean }> {
   const c = cfg();
   if (c.disabled) return { ok: false, error: 'shared memory disabled (dev)' };
   try {
-    const res = await request('POST', `${c.base}/api/v1/memory/${encodeURIComponent(c.namespace)}/search`, { query, topK });
+    const body: Record<string, unknown> = { query, topK };
+    if (vector && vector.length) body.vector = vector;
+    const res = await request('POST', `${c.base}/api/v1/memory/${encodeURIComponent(c.namespace)}/search`, body);
     if (res.status < 200 || res.status >= 300) return { ok: false, error: `search HTTP ${res.status}` };
     const j = res.json as { results?: unknown[] } | null;
-    return { ok: true, results: j?.results ?? (Array.isArray(j) ? j : []) };
+    return { ok: true, results: j?.results ?? (Array.isArray(j) ? j : []), semantic: Boolean(vector && vector.length) };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }

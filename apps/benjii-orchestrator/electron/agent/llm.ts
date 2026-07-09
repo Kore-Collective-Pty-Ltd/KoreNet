@@ -268,6 +268,30 @@ export class LlmClient {
     return { ...this.usageTotals };
   }
 
+  /**
+   * Embed text with the deployed embeddings model (default text-embedding-3-large)
+   * for semantic search. FAIL-OPEN: returns undefined on any error so callers can
+   * fall back to keyword search rather than failing the request.
+   */
+  async embed(text: string): Promise<number[] | undefined> {
+    if (this.cfg.provider !== 'azure-openai' || !text.trim()) return undefined;
+    const deployment = process.env.AZURE_OPENAI_EMBEDDING_DEPLOYMENT || 'text-embedding-3-large';
+    const url = `${this.cfg.endpoint}/openai/deployments/${deployment}/embeddings?api-version=${this.cfg.apiVersion}`;
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (process.env.AZURE_OPENAI_API_KEY) headers['api-key'] = process.env.AZURE_OPENAI_API_KEY;
+      else if (process.env.AZURE_OPENAI_AD_TOKEN) headers['Authorization'] = `Bearer ${process.env.AZURE_OPENAI_AD_TOKEN}`;
+      else headers['Authorization'] = `Bearer ${await this.getEntraToken()}`;
+      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ input: text }) });
+      if (!res.ok) return undefined;
+      const json = (await res.json()) as any;
+      const vec = json?.data?.[0]?.embedding;
+      return Array.isArray(vec) ? (vec as number[]) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   /** Mint (and cache) a short-lived Entra bearer for the Cognitive Services scope. */
   private async getEntraToken(): Promise<string> {
     const now = Date.now();
