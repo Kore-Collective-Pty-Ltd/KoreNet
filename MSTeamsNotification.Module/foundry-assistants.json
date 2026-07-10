@@ -1,6 +1,6 @@
 {
   "generatedBy": "provision_foundry_assistants.py",
-  "model": "gpt-4.1",
+  "model": "gpt-5.4-pro",
   "assistants": {
     "ec240c51-f030-4c33-8691-55d7a9dffb0b": "asst_gvK1HwmX3WJgHuV4wTdA3Vo4",
     "7178fbe6-a8a9-4637-b28b-89f55ee03307": "asst_MvPHgbIvIEUH5IHAmwQbi2zM",
