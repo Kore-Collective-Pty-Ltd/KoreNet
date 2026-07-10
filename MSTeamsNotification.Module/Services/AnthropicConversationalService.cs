@@ -112,9 +112,9 @@ public sealed class AnthropicConversationalService : IConversationalAIService
                 var messages = new List<object>();
                 foreach (var m in history)
                 {
-                    var (role, text) = MapMessage(m);
-                    if (role is null || string.IsNullOrWhiteSpace(text)) continue;
-                    messages.Add(new { role, content = text });
+                    var (role, msgText) = MapMessage(m);
+                    if (role is null || string.IsNullOrWhiteSpace(msgText)) continue;
+                    messages.Add(new { role, content = msgText });
                 }
                 messages.Add(new { role = "user", content = $"[{userName}]: {userMessage}" });
 
