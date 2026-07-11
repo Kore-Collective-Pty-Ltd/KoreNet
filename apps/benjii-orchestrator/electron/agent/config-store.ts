@@ -237,6 +237,13 @@ function applyBlobText(text: string): { ok: boolean; pulled: string[]; error?: s
   if (dvToken) { secrets.devopsToken = dvToken; pulled.push('devopsToken'); }
   const azSecret = s(j.azureClientSecret) ?? s(az.clientSecret);
   if (azSecret) { secrets.azureClientSecret = azSecret; pulled.push('azureClientSecret'); }
+  const azureOpenAiEndpoint = s(j.azureOpenAiEndpoint) ?? s(j.azureOpenAIEndpoint) ?? s(az.openAiEndpoint);
+  if (azureOpenAiEndpoint) {
+    process.env.AZURE_OPENAI_ENDPOINT ??= azureOpenAiEndpoint;
+    pulled.push('azureOpenAiEndpoint');
+  }
+  const azureOpenAiDeployment = s(j.azureOpenAiDeployment) ?? s(j.azureOpenAIDeployment) ?? s(az.openAiDeployment);
+  if (azureOpenAiDeployment) process.env.AZURE_OPENAI_DEPLOYMENT ??= azureOpenAiDeployment;
 
   // Anthropic (Claude Opus 4.8) key — provisioning it makes Opus 4.8 the MAIN
   // model for Benjii Prime + the prime-tier agents (see resolveLlmConfig). An
@@ -248,6 +255,13 @@ function applyBlobText(text: string): { ok: boolean; pulled: string[]; error?: s
   }
   const anthropicModel = s(j.anthropicModel) ?? s(j.claudeModel);
   if (anthropicModel) process.env.ANTHROPIC_MODEL ??= anthropicModel;
+  const anthropicEndpoint = s(j.azureAnthropicEndpoint) ?? s(j.anthropicEndpoint) ?? s(j.claudeEndpoint);
+  if (anthropicEndpoint) {
+    process.env.AZURE_ANTHROPIC_ENDPOINT ??= anthropicEndpoint;
+    pulled.push('anthropicEndpoint');
+  }
+  const anthropicVersion = s(j.azureAnthropicVersion) ?? s(j.anthropicVersion);
+  if (anthropicVersion) process.env.AZURE_ANTHROPIC_VERSION ??= anthropicVersion;
 
   const mtlsRaw = ((j.mtls ?? j.omega777Mtls ?? j.superadminMtls) ?? {}) as Record<string, unknown>;
   const lickKey = s(j.lickKey) ?? s(j.lick) ?? s(j.sovereignLickKey) ?? s(j.omega777LickKey) ?? s(j.universalLickKey);
