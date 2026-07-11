@@ -16,8 +16,7 @@ namespace Common.Fabric.RetroOps.Resilience
     {
         private readonly ILogger<PollyConnectorResilience> _logger;
         private readonly ResilienceConfig _config;
-        private readonly ConcurrentDictionary<ConnectorType, ResiliencePipeline<ConnectorResult>> _pipelines = new();
-        private readonly ConcurrentDictionary<ConnectorType, CircuitBreakerStateProvider> _circuitBreakerStates = new();
+        private readonly ConcurrentDictionary<ConnectorType, ConnectorPipelineState> _pipelineStates = new();
         private readonly ConcurrentDictionary<ConnectorType, ConnectorMetrics> _metrics = new();
 
         public PollyConnectorResilience(
@@ -26,6 +25,7 @@ namespace Common.Fabric.RetroOps.Resilience
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
             _config = config ?? new ResilienceConfig();
+            ValidateConfig(_config);
 
             InitializePipelines();
         }
@@ -34,34 +34,43 @@ namespace Common.Fabric.RetroOps.Resilience
         {
             foreach (ConnectorType connectorType in Enum.GetValues<ConnectorType>())
             {
-                var stateProvider = new CircuitBreakerStateProvider();
-                _circuitBreakerStates[connectorType] = stateProvider;
                 _metrics[connectorType] = new ConnectorMetrics();
+                ReplacePipeline(connectorType);
+            }
+        }
 
-                var pipeline = new ResiliencePipelineBuilder<ConnectorResult>()
-                    .AddTimeout(TimeSpan.FromMilliseconds(_config.TimeoutMs))
-                    .AddRetry(new RetryStrategyOptions<ConnectorResult>
+        private void ReplacePipeline(ConnectorType connectorType)
+        {
+            var stateProvider = new CircuitBreakerStateProvider();
+            var pipelineBuilder = new ResiliencePipelineBuilder<ConnectorResult>()
+                .AddTimeout(TimeSpan.FromMilliseconds(_config.TimeoutMs));
+
+            if (_config.MaxRetries > 0)
+            {
+                pipelineBuilder.AddRetry(new RetryStrategyOptions<ConnectorResult>
+                {
+                    MaxRetryAttempts = _config.MaxRetries,
+                    Delay = TimeSpan.FromMilliseconds(_config.InitialBackoffMs),
+                    MaxDelay = TimeSpan.FromMilliseconds(_config.MaxBackoffMs),
+                    BackoffType = DelayBackoffType.Exponential,
+                    UseJitter = true,
+                    ShouldHandle = new PredicateBuilder<ConnectorResult>()
+                        .Handle<Exception>()
+                        .HandleResult(r => !r.Success && IsRetryable(r.ErrorCode)),
+                    OnRetry = args =>
                     {
-                        MaxRetryAttempts = _config.MaxRetries,
-                        Delay = TimeSpan.FromMilliseconds(_config.InitialBackoffMs),
-                        MaxDelay = TimeSpan.FromMilliseconds(_config.MaxBackoffMs),
-                        BackoffType = DelayBackoffType.Exponential,
-                        UseJitter = true,
-                        ShouldHandle = new PredicateBuilder<ConnectorResult>()
-                            .Handle<Exception>()
-                            .HandleResult(r => !r.Success && IsRetryable(r.ErrorCode)),
-                        OnRetry = args =>
-                        {
-                            _logger.LogWarning(
-                                "Retry {RetryCount} for {ConnectorType} after {Delay}ms. Error: {Error}",
-                                args.AttemptNumber,
-                                connectorType,
-                                args.RetryDelay.TotalMilliseconds,
-                                args.Outcome.Exception?.Message ?? args.Outcome.Result?.ErrorMessage);
-                            return ValueTask.CompletedTask; // Production: value task completed
-                        }
-                    })
-                    .AddCircuitBreaker(new CircuitBreakerStrategyOptions<ConnectorResult>
+                        _logger.LogWarning(
+                            "Retry {RetryCount} for {ConnectorType} after {Delay}ms. Error: {Error}",
+                            args.AttemptNumber,
+                            connectorType,
+                            args.RetryDelay.TotalMilliseconds,
+                            args.Outcome.Exception?.Message ?? args.Outcome.Result?.ErrorMessage);
+                        return ValueTask.CompletedTask;
+                    }
+                });
+            }
+
+            var pipeline = pipelineBuilder.AddCircuitBreaker(new CircuitBreakerStrategyOptions<ConnectorResult>
                     {
                         FailureRatio = 0.5,
                         MinimumThroughput = _config.CircuitBreakerThreshold,
@@ -99,8 +108,20 @@ namespace Common.Fabric.RetroOps.Resilience
                     })
                     .Build();
 
-                _pipelines[connectorType] = pipeline;
-            }
+            _pipelineStates[connectorType] = new ConnectorPipelineState(pipeline, stateProvider);
+        }
+
+        private static void ValidateConfig(ResilienceConfig config)
+        {
+            if (config.MaxRetries < 0)
+                throw new ArgumentOutOfRangeException(nameof(config.MaxRetries), "MaxRetries cannot be negative");
+            if (config.TimeoutMs < 1000 || config.TimeoutMs > 86_400_000)
+                throw new ArgumentOutOfRangeException(nameof(config.TimeoutMs), "TimeoutMs must be between 1000 and 86400000");
+            if (config.InitialBackoffMs < 0 || config.MaxBackoffMs < config.InitialBackoffMs)
+                throw new ArgumentOutOfRangeException(nameof(config.InitialBackoffMs), "Backoff values are invalid");
+            if (config.CircuitBreakerThreshold < 2 || config.CircuitBreakerDurationMs <= 0 ||
+                config.CircuitBreakerSamplingDurationMs <= 0)
+                throw new ArgumentOutOfRangeException(nameof(config.CircuitBreakerThreshold), "Circuit breaker values are invalid");
         }
 
         private static bool IsRetryable(string? errorCode)
@@ -127,7 +148,7 @@ namespace Common.Fabric.RetroOps.Resilience
             string operationName,
             CancellationToken cancellationToken = default)
         {
-            var pipeline = _pipelines[connectorType];
+            var pipeline = _pipelineStates[connectorType].Pipeline;
             var metrics = _metrics[connectorType];
             var stopwatch = Stopwatch.StartNew();
 
@@ -194,33 +215,43 @@ namespace Common.Fabric.RetroOps.Resilience
                     LatencyMs = stopwatch.ElapsedMilliseconds
                 };
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "An error occurred.");
-                throw;
+                stopwatch.Stop();
+                metrics.RecordFailure();
+                _logger.LogError(ex,
+                    "Operation {Operation} on {ConnectorType} failed after resilience handling",
+                    operationName, connectorType);
+                return new ConnectorResult
+                {
+                    Success = false,
+                    ConnectorType = connectorType.ToString(),
+                    ErrorCode = "OPERATION_FAILED",
+                    ErrorMessage = ex.Message,
+                    LatencyMs = stopwatch.ElapsedMilliseconds
+                };
             }
         }
 
         public bool IsCircuitBreakerOpen(ConnectorType connectorType)
         {
-            return _circuitBreakerStates.TryGetValue(connectorType, out var state) && state.IsOpen;
+            return _pipelineStates.TryGetValue(connectorType, out var state) && state.BreakerState.IsOpen;
         }
 
         public void ResetCircuitBreaker(ConnectorType connectorType)
         {
-            if (_circuitBreakerStates.TryGetValue(connectorType, out var state))
-            {
-                state.IsOpen = false;
-                state.OpenedAt = null;
-            }
-            
+            ReplacePipeline(connectorType);
             _logger.LogInformation("Circuit breaker manually reset for {ConnectorType}", connectorType);
         }
 
         public ConnectorHealthStatus GetHealthStatus(ConnectorType connectorType)
         {
             var metrics = _metrics.GetOrAdd(connectorType, _ => new ConnectorMetrics());
-            var circuitState = _circuitBreakerStates.GetOrAdd(connectorType, _ => new CircuitBreakerStateProvider());
+            var circuitState = _pipelineStates[connectorType].BreakerState;
 
             TimeSpan? remainingTime = null;
             if (circuitState.IsOpen && circuitState.OpenedAt.HasValue)
@@ -252,6 +283,10 @@ namespace Common.Fabric.RetroOps.Resilience
             public bool IsOpen { get; set; }
             public DateTime? OpenedAt { get; set; }
         }
+
+        private sealed record ConnectorPipelineState(
+            ResiliencePipeline<ConnectorResult> Pipeline,
+            CircuitBreakerStateProvider BreakerState);
 
         private class ConnectorMetrics
         {
