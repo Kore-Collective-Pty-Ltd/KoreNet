@@ -11,17 +11,27 @@ namespace KoreMessages.Core.Pipeline;
 public sealed class IngestPipeline
 {
     private readonly ILogger<IngestPipeline> _logger;
+    private readonly CanonicalSchemaRegistry _registry;
 
-    public IngestPipeline(ILogger<IngestPipeline> logger) => _logger = logger;
+    public IngestPipeline(ILogger<IngestPipeline> logger, CanonicalSchemaRegistry? registry = null)
+    {
+        _logger = logger;
+        _registry = registry ?? KnownSchemas.Registry;
+    }
 
-    public MessageEnvelope Process(string rawPayload, string schemaType, string? correlationId = null)
+    public MessageEnvelope Process(string rawPayload, string schemaType, string? correlationId = null, string? schemaVersion = null)
     {
         // Step 1: Validate schema
-        if (!KnownSchemas.All.ContainsKey(schemaType))
-            throw new InvalidOperationException($"Unknown schema type: {schemaType}. Fail closed.");
+        var schema = _registry.Resolve(schemaType, schemaVersion);
 
         // Step 2: Canonicalize
-        var canonical = Canonicalize(rawPayload);
+        var canonical = CanonicalizePayload(rawPayload);
+        var payload = JsonNode.Parse(canonical) as JsonObject
+            ?? throw new ArgumentException("Message payload must be a JSON object", nameof(rawPayload));
+        var missingFields = schema.RequiredFields.Where(field => !payload.ContainsKey(field)).ToArray();
+        if (missingFields.Length > 0)
+            throw new InvalidOperationException($"Schema validation failed; missing required fields: {string.Join(",", missingFields)}");
+        ValidateFieldConstraints(payload, schema.FieldConstraints);
         var hash = ComputeHash(canonical);
 
         // Step 3: Create envelope (LICK signing done externally)
@@ -30,7 +40,7 @@ public sealed class IngestPipeline
             EnvelopeId = Guid.NewGuid().ToString("N"),
             MessageType = schemaType,
             SchemaType = schemaType,
-            SchemaVersion = KnownSchemas.All[schemaType].Version,
+            SchemaVersion = schema.Version,
             RawPayload = rawPayload,
             CanonicalPayload = canonical,
             CanonicalHash = hash,
@@ -42,7 +52,7 @@ public sealed class IngestPipeline
         return envelope;
     }
 
-    private static string Canonicalize(string json)
+    public string CanonicalizePayload(string json)
     {
         var node = JsonNode.Parse(json) ?? throw new ArgumentException("Invalid JSON");
         var sorted = SortNode(node);
@@ -57,6 +67,33 @@ public sealed class IngestPipeline
     {
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(canonical));
         return Convert.ToHexStringLower(hash);
+    }
+
+    private static void ValidateFieldConstraints(JsonObject payload, IReadOnlyList<SchemaFieldConstraint> constraints)
+    {
+        foreach (var constraint in constraints)
+        {
+            JsonNode? current = payload;
+            foreach (var segment in constraint.JsonPath.Split('.', StringSplitOptions.RemoveEmptyEntries))
+            {
+                current = current is JsonObject currentObject && currentObject.TryGetPropertyValue(segment, out var child)
+                    ? child
+                    : null;
+                if (current is null) break;
+            }
+
+            if (current is null)
+            {
+                if (constraint.Required)
+                    throw new InvalidOperationException($"Schema validation failed; missing required path: {constraint.JsonPath}");
+                continue;
+            }
+
+            var actualKind = JsonSerializer.SerializeToElement(current).ValueKind;
+            if (actualKind != constraint.ExpectedKind)
+                throw new InvalidOperationException(
+                    $"Schema validation failed; path {constraint.JsonPath} expected {constraint.ExpectedKind} but was {actualKind}");
+        }
     }
 
     private static JsonNode SortNode(JsonNode node)
