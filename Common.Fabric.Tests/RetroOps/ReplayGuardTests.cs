@@ -106,7 +106,8 @@ namespace Common.Fabric.Tests.RetroOps
                 FromDate = DateTime.UtcNow.AddDays(-30),
                 ToDate = DateTime.UtcNow,
                 ReplayOverride = true,
-                OperatorRole = "OpsController"
+                OperatorRole = "OpsController",
+                TwoPersonEnabled = true
             };
 
             var result = await _guard.ValidateReplayRequestAsync(config);
@@ -166,7 +167,8 @@ namespace Common.Fabric.Tests.RetroOps
                 FromDate = DateTime.MinValue,
                 ToDate = DateTime.UtcNow,
                 ReplayOverride = true,
-                OperatorRole = "OpsController"
+                OperatorRole = "OpsController",
+                TwoPersonEnabled = true
             };
 
             var result = await _guard.ValidateReplayRequestAsync(config);
