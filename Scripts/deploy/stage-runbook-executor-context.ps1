@@ -47,8 +47,11 @@ New-Item -ItemType Directory -Path $StageRoot -Force | Out-Null
 Copy-RepoPath "Tools/runbook-executor/package.json"
 Copy-RepoPath "Tools/runbook-executor/package-lock.json"
 Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
+Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
+Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
 Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
+Copy-RepoPath "deployments/sovereign_evidence" -Recurse
 
 $scriptFiles = @(
     "Scripts/sovereign_cutover_v1_runbook.py",
@@ -64,7 +67,14 @@ $scriptFiles = @(
     "Scripts/execute_korenet_go_live_prod_001.py",
     "Scripts/execute_customer_visible_full_stack_go_live_v1.py",
     "Scripts/probe_life_ladder_phase0.py",
-    "Scripts/execute_ingress_wave_runbook.py"
+    "Scripts/execute_ingress_wave_runbook.py",
+    "Scripts/rb_corridor_rescore_001.py",
+    "Scripts/rb_golive_remediation_validate_001.py",
+    "Scripts/rb_koreid_registry_migrate_001.py",
+    "Scripts/rb_koreid_workforce_issue_001.py",
+    "Scripts/rb_mcp_fleet_digest_rollout_001.py",
+    "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
+    "Scripts/issue_fleet_koreids.py"
 )
 foreach ($rel in $scriptFiles) {
     Copy-RepoPath $rel
@@ -77,8 +87,18 @@ Copy-RepoPath "kore_lick_key_shim.py"
 Copy-RepoPath "generate_superadmin_jwt_token.py"
 Copy-RepoPath "korenet_infrastructure/__init__.py"
 Copy-RepoPath "korenet_infrastructure/sovereign" -Recurse
-Copy-RepoPath "korenet_infrastructure/services/__init__.py"
+Copy-RepoPath "korenet_infrastructure/services/scaffold_persistence.py"
+Copy-RepoPath "korenet_infrastructure/services/scaffold_redis_cache.py"
 Copy-RepoPath "korenet_infrastructure/services/sovereign_stack_orchestrator.py"
+Copy-RepoPath "korenet_infrastructure/persistence/__init__.py"
+Copy-RepoPath "korenet_infrastructure/persistence/pg_database.py"
+Copy-RepoPath "korenet_infrastructure/persistence/sync_ledger_schema.py"
+Copy-RepoPath "korenet_infrastructure/middleware/event_bus_singleton.py"
+Copy-RepoPath "symbolic/core/koreid_display_service.py"
+Copy-RepoPath "_all_employees_extracted.json"
+Copy-RepoPath "infra/agent-registry/agents.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
