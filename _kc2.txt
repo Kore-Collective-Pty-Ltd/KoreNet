@@ -1,8 +1,0 @@
-checking rebuild-202607030513 ...
-FOUND=True
-recent runs:
-Status     Img
----------  --------------------
-Succeeded  rebuild-202607030513
-Succeeded  obsv-202607030417
-Succeeded  obsv-202607030417
