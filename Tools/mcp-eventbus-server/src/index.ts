@@ -41,6 +41,7 @@ import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 
 import { ReceiverRegistry, serializeMessage } from './receivers.js';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
@@ -274,8 +275,9 @@ function createMcpServer(): McpServer {
       const correlationId = input.correlationId ?? uuidv4();
       const causationId = input.causationId ?? correlationId;
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.publish rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.publish', correlationId, { topic: input.topic },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
       const sender = sbClient.createSender(input.topic);
@@ -332,8 +334,7 @@ function createMcpServer(): McpServer {
           severity: 'CRITICAL',
           message: `Failed to publish to ${input.topic}: ${errorMessage}`,
         });
-        // Surface error to caller — do not silence
-        throw new Error(`eventbus.publish failed [topic=${input.topic}, correlationId=${correlationId}]: ${errorMessage}`);
+        return createToolFailureResult('eventbus.publish', correlationId, { topic: input.topic }, err);
       } finally {
         await sender.close();
       }
@@ -348,8 +349,9 @@ function createMcpServer(): McpServer {
     async (input: z.infer<typeof PeekInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.peek rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.peek', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
       const { receiver } = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
@@ -384,8 +386,11 @@ function createMcpServer(): McpServer {
           severity: 'CRITICAL',
           message: `eventbus.peek failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.peek failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.peek',
+          correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName },
+          err,
         );
       }
     }
@@ -399,8 +404,9 @@ function createMcpServer(): McpServer {
     async (input: z.infer<typeof ReceiveInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.receive rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.receive', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
       const state = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
@@ -438,8 +444,9 @@ function createMcpServer(): McpServer {
           severity: 'CRITICAL',
           message: `eventbus.receive failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.receive failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.receive', correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName }, err,
         );
       }
     }
@@ -453,16 +460,15 @@ function createMcpServer(): McpServer {
     async (input: z.infer<typeof CompleteInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.complete rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.complete', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
-      const { state, message } = receiverRegistry.takeLockedMessage(
-        input.topic,
-        input.subscriptionName,
-        input.lockToken
-      );
       try {
+        const { state, message } = receiverRegistry.takeLockedMessage(
+          input.topic, input.subscriptionName, input.lockToken
+        );
         await state.receiver.completeMessage(message);
         receiverRegistry.releaseLockedMessage(state, input.lockToken);
         log({
@@ -493,8 +499,9 @@ function createMcpServer(): McpServer {
           severity: 'CRITICAL',
           message: `eventbus.complete failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.complete failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.complete', correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken }, err,
         );
       }
     }
@@ -508,16 +515,15 @@ function createMcpServer(): McpServer {
     async (input: z.infer<typeof AbandonInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.abandon rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.abandon', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
-      const { state, message } = receiverRegistry.takeLockedMessage(
-        input.topic,
-        input.subscriptionName,
-        input.lockToken
-      );
       try {
+        const { state, message } = receiverRegistry.takeLockedMessage(
+          input.topic, input.subscriptionName, input.lockToken
+        );
         if (input.reason) {
           await state.receiver.abandonMessage(message, { abandonReason: input.reason });
         } else {
@@ -553,8 +559,9 @@ function createMcpServer(): McpServer {
           severity: 'CRITICAL',
           message: `eventbus.abandon failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.abandon failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.abandon', correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken }, err,
         );
       }
     }
@@ -568,16 +575,15 @@ function createMcpServer(): McpServer {
     async (input: z.infer<typeof DeadLetterInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.deadletter rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.deadletter', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
-      const { state, message } = receiverRegistry.takeLockedMessage(
-        input.topic,
-        input.subscriptionName,
-        input.lockToken
-      );
       try {
+        const { state, message } = receiverRegistry.takeLockedMessage(
+          input.topic, input.subscriptionName, input.lockToken
+        );
         await state.receiver.deadLetterMessage(message, {
           deadLetterReason: input.reason,
           deadLetterErrorDescription: input.description ?? '',
@@ -619,8 +625,9 @@ function createMcpServer(): McpServer {
           severity: 'CRITICAL',
           message: `eventbus.deadletter failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.deadletter failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.deadletter', correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken }, err,
         );
       }
     }

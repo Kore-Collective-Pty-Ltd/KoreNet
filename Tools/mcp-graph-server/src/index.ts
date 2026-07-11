@@ -53,6 +53,7 @@ import { ServiceBusClient } from '@azure/service-bus';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -377,7 +378,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.postTeamsMessage failed: ${msg}`);
-        throw new Error(`msgraph.postTeamsMessage [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.postTeamsMessage', corrId, { severity, channelId }, err);
       }
     }
   );
@@ -400,7 +401,7 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       const sender = from ?? OPS_MAILBOX_UPN;
       if (!sender) {
-        throw new Error(`msgraph.sendMail [correlationId=${corrId}]: sender required (pass 'from' or set OPS_MAILBOX_UPN env var)`);
+        return createToolFailureResult('msgraph.sendMail', corrId, { recipientCount: to.length }, new Error("sender required (pass 'from' or set OPS_MAILBOX_UPN env var)"));
       }
       try {
         const mail = {
@@ -432,7 +433,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.sendMail failed: ${msg}`);
-        throw new Error(`msgraph.sendMail [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.sendMail', corrId, { sender, recipientCount: to.length }, err);
       }
     }
   );
@@ -478,7 +479,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.subscribeToChannel failed: ${msg}`);
-        throw new Error(`msgraph.subscribeToChannel [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.subscribeToChannel', corrId, { teamId: input.teamId, channelId: input.channelId }, err);
       }
     }
   );
@@ -493,7 +494,7 @@ function createMcpServer(): McpServer {
       const corrId = input.correlationId ?? uuidv4();
       const mailboxUpn = input.mailboxUpn ?? OPS_MAILBOX_UPN;
       if (!mailboxUpn) {
-        throw new Error(`msgraph.subscribeToOpsMailbox [correlationId=${corrId}]: OPS_MAILBOX_UPN env var is required when mailboxUpn is not provided`);
+        return createToolFailureResult('msgraph.subscribeToOpsMailbox', corrId, {}, new Error('OPS_MAILBOX_UPN env var is required when mailboxUpn is not provided'));
       }
       try {
         const body = buildCreateMailSubscriptionRequest({
@@ -528,7 +529,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.subscribeToOpsMailbox failed: ${msg}`);
-        throw new Error(`msgraph.subscribeToOpsMailbox [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.subscribeToOpsMailbox', corrId, { mailboxUpn }, err);
       }
     }
   );
@@ -567,7 +568,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.renewSubscription failed: ${msg}`);
-        throw new Error(`msgraph.renewSubscription [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.renewSubscription', corrId, { subscriptionId: input.subscriptionId, resourceType: input.resourceType }, err);
       }
     }
   );
@@ -602,7 +603,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.listSubscriptions failed: ${msg}`);
-        throw new Error(`msgraph.listSubscriptions [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.listSubscriptions', corrId, {}, err);
       }
     }
   );
@@ -632,7 +633,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.deleteSubscription failed: ${msg}`);
-        throw new Error(`msgraph.deleteSubscription [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.deleteSubscription', corrId, { subscriptionId: input.subscriptionId }, err);
       }
     }
   );
