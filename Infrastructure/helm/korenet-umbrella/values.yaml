@@ -5,7 +5,13 @@ global:
       enabled: false
     certificates:
       cloud:
-        certManagerEnabled: true
+        # false: the *.korenet.cloud wildcard is served by the GoDaddy fullchain cert
+        # synced from korenet-kv (secret wildcardcloudcert-fullchain, issuer "Go Daddy
+        # Secure Certificate Authority - G2"). A cert-manager ACME Certificate here fights
+        # that secret and fails closed with IncorrectIssuer (it must NOT overwrite the
+        # GoDaddy cert with Let's Encrypt). GoDaddy renewal is handled out-of-band (KV
+        # re-import + sync) before the cert's notAfter.
+        certManagerEnabled: false
         secretName: wildcardcloudcert-fullchain
       vip:
         certManagerEnabled: false
