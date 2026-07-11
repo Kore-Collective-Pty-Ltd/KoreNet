@@ -93,23 +93,25 @@ jobs:
           kubectl get pods -n "${{ env.NS }}" -o jsonpath='{..image}' 2>/dev/null \
             | tr -s '[:space:]' '\n' | sort -u > aks_images.txt || true
 
-      - name: Seed list from spec (incl. KIP/sync/Wise/Vale)
-        run: |
-          cat > seed.json <<'JSON'
-          ${{ secrets.Base_Modules }}
-          JSON
-
       - name: Build inventories (no synthetic repos)
         id: base
         run: |
           set -euo pipefail
-          jq -r '.[]' seed.json 2>/dev/null | sed '/^$/d' | sort -u > seed_list.txt || true
-          jq -R . < seed_list.txt | jq -s . > seed_list.json
+          jq -cer '
+            if type != "array" or any(.[];
+              type != "object" or
+              (.name | type != "string") or
+              (.name | test("^[a-z0-9][a-z0-9._-]{0,62}$") | not)
+            )
+            then error("modules.json must contain objects with safe module names")
+            else [.[].name] | unique | sort
+            end
+          ' modules.json > seed_list.json
           jq -R . < acr_repos.txt | jq -s . > acr_repos.json
           jq -R . < aks_images.txt | jq -s . > aks_images.json
-          echo "seed=$(cat seed_list.json | jq -c .)" >> "$GITHUB_OUTPUT"
-          echo "acr=$(cat acr_repos.json | jq -c .)"   >> "$GITHUB_OUTPUT"
-          echo "aks=$(cat aks_images.json | jq -c .)"   >> "$GITHUB_OUTPUT"
+          echo "seed=$(jq -c . seed_list.json)" >> "$GITHUB_OUTPUT"
+          echo "acr=$(jq -c . acr_repos.json)" >> "$GITHUB_OUTPUT"
+          echo "aks=$(jq -c . aks_images.json)" >> "$GITHUB_OUTPUT"
 
       - name: Patch MODULE chart values.yaml (tag only; safe ingress/TLS/mTLS)
         env:
