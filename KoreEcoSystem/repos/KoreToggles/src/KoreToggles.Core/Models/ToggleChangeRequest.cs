@@ -43,6 +43,6 @@ public sealed record ResolveRequest
     public string? InstitutionId { get; init; }
     public string? CorridorId { get; init; }
     public string? RailId { get; init; }
-    public string? CoreId { get; init; }
+    public string? KoreId { get; init; }
     public string? CurrencyCode { get; init; }
 }

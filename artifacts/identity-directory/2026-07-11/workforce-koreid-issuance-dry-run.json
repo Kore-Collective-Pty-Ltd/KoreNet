@@ -1,0 +1,2572 @@
+{
+  "eventType": "koreid.workforce.issuance",
+  "timestampUtc": "2026-07-11T14:34:58.274876+00:00",
+  "runbookId": "RB-KOREID-WORKFORCE-ISSUE-001",
+  "correlationId": "18b7c080-215a-4f24-96c8-f2e70da6a0d6",
+  "status": "COMPLETED",
+  "reason": "Workforce KoreID dry-run completed",
+  "movesMoney": false,
+  "setsCustomerVisible": false,
+  "mode": "DRY_RUN",
+  "exitCode": 0,
+  "issuanceSummary": {
+    "planned": 297,
+    "issued": 225,
+    "skippedAlreadyActive": 72,
+    "biometricsIssued": 225
+  },
+  "issuanceResult": {
+    "dry_run": true,
+    "planned": 297,
+    "issued": [
+      {
+        "slug": "employee-emp-753139",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-759150",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-321908",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-011",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-322473",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-209706",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-509702",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-725504",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-457020",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-518112",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-523696",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-638081",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-670742",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-651744",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-720997",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-001",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-892579",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-810285",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-516825",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-829087",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-893038",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-308924",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-435922",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-291442",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-866958",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-328366",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-868882",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-885943",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-110513",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-523141",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-855182",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-110028",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-457552",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-589181",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-547711",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-842947",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-809316",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-839218",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-332930",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-128622",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-772411",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-009",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-282783",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-170543",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-717931",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-444615",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-951812",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-967716",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-660964",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-642968",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-199932",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-258069",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-993518",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-660774",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-569101",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-817167",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-206049",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-455192",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-555654",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-663215",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-988624",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-776165",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-653293",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-398832",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-308736",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-264795",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-382517",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-893130",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-457485",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-311660",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-381933",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-355287",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-185581",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-406077",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-484172",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-181911",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-589457",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-660782",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-889662",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-014",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-004",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-811549",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-117433",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-790816",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-565211",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-951788",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-656468",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-276770",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-466482",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-299451",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-163941",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-919906",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-682523",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-651474",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-279075",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-846649",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-748726",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-964152",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-790746",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-674114",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-500204",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-685119",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-583352",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-797228",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-132681",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-015",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-925835",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-143105",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-374197",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-673441",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-612512",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-159104",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-333910",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-179450",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-778718",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-761967",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-704462",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-488431",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-987497",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-547289",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-844692",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-945150",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-882899",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-217511",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-267344",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-388448",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-180054",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-854309",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-600634",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-238490",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-231181",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-311256",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-659993",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-784656",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-668960",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-388952",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-010",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-012",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-518510",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-244653",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-236355",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-996444",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-937760",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-882972",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-013",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-106523",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-268769",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-483642",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-867624",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-396062",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-201436",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-494692",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-726869",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-732172",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-420258",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-982501",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-954948",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-640177",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-006",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-902618",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-243160",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-735074",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-671624",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-163536",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-190564",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-649117",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-557505",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-783484",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-816729",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-160975",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-003",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-810945",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-805272",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-608725",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-696850",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-237221",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-725665",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-387406",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-284096",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-412967",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-436908",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-206771",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-910412",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-145062",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-130602",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-130308",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-335703",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-445563",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-972306",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-856569",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-334202",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-386428",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-447049",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-509203",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-908049",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-852730",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-204929",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-644622",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-396879",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-623879",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-780478",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-340196",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-120789",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-310525",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-118522",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-761748",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-536072",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-863032",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-551423",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-225297",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-554665",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-314663",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-290085",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-715100",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-762056",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-958810",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-532273",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-161767",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-580720",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-630002",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-670858",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-972025",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-669320",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-696386",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      },
+      {
+        "slug": "employee-emp-896610",
+        "kore_id": "(dry-run)",
+        "class": "HUMAN_USER"
+      }
+    ],
+    "skipped_already_active": [
+      {
+        "slug": "copilot",
+        "kore_id": "09072605/05540001-348b-0a1b-03e8-000050000a04"
+      },
+      {
+        "slug": "korenet",
+        "kore_id": "09072605/05540001-348f-0a1b-03e8-000150001a11"
+      },
+      {
+        "slug": "teams",
+        "kore_id": "09072605/05540001-348d-0a1b-03e8-000250002fad"
+      },
+      {
+        "slug": "admiral-togo",
+        "kore_id": "09072605/05540001-3486-0a1b-03e8-000350003715"
+      },
+      {
+        "slug": "ananzi",
+        "kore_id": "09072605/05540001-3489-0a1b-03e8-000450004cff"
+      },
+      {
+        "slug": "anna",
+        "kore_id": "09072605/05540001-3483-0a1b-03e8-00055000538d"
+      },
+      {
+        "slug": "bob-the-builder",
+        "kore_id": "09072605/05540001-348b-0a1b-03e8-00065000651a"
+      },
+      {
+        "slug": "bryan-fury",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-0007500076d9"
+      },
+      {
+        "slug": "bunny",
+        "kore_id": "09072605/05540001-3481-0a1b-03e8-000850008d5c"
+      },
+      {
+        "slug": "captain-balto",
+        "kore_id": "09072605/05540001-348c-0a1b-03e8-000950009f35"
+      },
+      {
+        "slug": "captain-benton",
+        "kore_id": "09072605/05540001-3481-0a1b-03e8-000a5000a675"
+      },
+      {
+        "slug": "copilot-prime",
+        "kore_id": "09072605/05540001-3482-0a1b-03e8-000b5000b788"
+      },
+      {
+        "slug": "eternal-dragon-kingdom",
+        "kore_id": "09072605/05540001-348c-0a1b-03e8-000c5000c7f1"
+      },
+      {
+        "slug": "emperor-satoshi",
+        "kore_id": "09072605/05540001-348b-0a1b-03e8-000d5000d1f0"
+      },
+      {
+        "slug": "frontliners",
+        "kore_id": "09072605/05540001-348e-0a1b-03e8-000e5000e45a"
+      },
+      {
+        "slug": "benjii-prime",
+        "kore_id": "09072605/05540001-348f-0a1b-03e8-000f5000f903"
+      },
+      {
+        "slug": "hachiko",
+        "kore_id": "09072605/05540001-3484-0a1b-03e8-001050010cb6"
+      },
+      {
+        "slug": "hardkore-team",
+        "kore_id": "09072605/05540001-348f-0a1b-03e8-001150011318"
+      },
+      {
+        "slug": "hummingbird",
+        "kore_id": "09072605/05540001-3486-0a1b-03e8-001250012704"
+      },
+      {
+        "slug": "invisible-force",
+        "kore_id": "09072605/05540001-3482-0a1b-03e8-001350013a2f"
+      },
+      {
+        "slug": "invisible-hand",
+        "kore_id": "09072605/05540001-3485-0a1b-03e8-001450014d6b"
+      },
+      {
+        "slug": "inspector-gadget",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-001550015b5c"
+      },
+      {
+        "slug": "king-kong",
+        "kore_id": "09072605/05540001-3489-0a1b-03e8-001650016628"
+      },
+      {
+        "slug": "korehq",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-001750017cf1"
+      },
+      {
+        "slug": "koremesh",
+        "kore_id": "09072605/05540001-348f-0a1b-03e8-00185001861d"
+      },
+      {
+        "slug": "korenet-fleet",
+        "kore_id": "09072605/05540001-3485-0a1b-03e8-001950019198"
+      },
+      {
+        "slug": "koredoctor",
+        "kore_id": "09072605/05540001-3485-0a1b-03e8-001a5001a94d"
+      },
+      {
+        "slug": "krypto",
+        "kore_id": "09072605/05540001-3483-0a1b-03e8-001b5001bcb1"
+      },
+      {
+        "slug": "lex",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-001c5001c6ea"
+      },
+      {
+        "slug": "livinci",
+        "kore_id": "09072605/05540001-3484-0a1b-03e8-001d5001dc3e"
+      },
+      {
+        "slug": "livinci-codex",
+        "kore_id": "09072605/05540001-3482-0a1b-03e8-001e5001e070"
+      },
+      {
+        "slug": "lord-vader",
+        "kore_id": "09072605/05540001-3483-0a1b-03e8-001f5001f2ae"
+      },
+      {
+        "slug": "mass",
+        "kore_id": "09072605/05540001-3484-0a1b-03e8-002050020188"
+      },
+      {
+        "slug": "morrison",
+        "kore_id": "09072605/05540001-348d-0a1b-03e8-002150021679"
+      },
+      {
+        "slug": "quantum-satellite-mesh",
+        "kore_id": "09072605/05540001-3480-0a1b-03e8-002250022d7f"
+      },
+      {
+        "slug": "sentinel",
+        "kore_id": "09072605/05540001-348a-0a1b-03e8-002350023a72"
+      },
+      {
+        "slug": "sniff-sniff",
+        "kore_id": "09072605/05540001-3483-0a1b-03e8-002450024767"
+      },
+      {
+        "slug": "sovereign-cloud",
+        "kore_id": "09072605/05540001-3481-0a1b-03e8-002550025567"
+      },
+      {
+        "slug": "the-commander",
+        "kore_id": "09072605/05540001-348e-0a1b-03e8-002650026adc"
+      },
+      {
+        "slug": "the-dominatrix",
+        "kore_id": "09072605/05540001-348b-0a1b-03e8-002750027b8d"
+      },
+      {
+        "slug": "the-jurist",
+        "kore_id": "09072605/05540001-348f-0a1b-03e8-00285002870d"
+      },
+      {
+        "slug": "the-oracle",
+        "kore_id": "09072605/05540001-3481-0a1b-03e8-0029500299c1"
+      },
+      {
+        "slug": "the-scribe",
+        "kore_id": "09072605/05540001-3489-0a1b-03e8-002a5002a2b5"
+      },
+      {
+        "slug": "the-tart",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-002b5002bb2b"
+      },
+      {
+        "slug": "tokoloshe",
+        "kore_id": "09072605/05540001-3486-0a1b-03e8-002c5002cc1e"
+      },
+      {
+        "slug": "brett",
+        "kore_id": "09072605/05540001-348d-0a1b-03e8-003050030ebd"
+      },
+      {
+        "slug": "buddy-ford",
+        "kore_id": "09072605/05540001-3480-0a1b-03e8-002e5002ec5c"
+      },
+      {
+        "slug": "guy-vandal",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-002d5002de7b"
+      },
+      {
+        "slug": "millicent",
+        "kore_id": "09072605/05540001-3484-0a1b-03e8-002f5002fe4b"
+      },
+      {
+        "slug": "millicent",
+        "kore_id": "09072605/05540001-3484-0a1b-03e8-002f5002fe4b"
+      },
+      {
+        "slug": "guy-vandal",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-002d5002de7b"
+      },
+      {
+        "slug": "millicent",
+        "kore_id": "09072605/05540001-3484-0a1b-03e8-002f5002fe4b"
+      },
+      {
+        "slug": "benjii-prime-mcp",
+        "kore_id": "09072605/05540001-3481-0a1b-03e8-003250032ca2"
+      },
+      {
+        "slug": "control-plane",
+        "kore_id": "09072605/05540001-3481-0a1b-03e8-003350033ce6"
+      },
+      {
+        "slug": "koreops-pnr",
+        "kore_id": "09072605/05540001-3483-0a1b-03e8-0034500349b4"
+      },
+      {
+        "slug": "gbcc",
+        "kore_id": "09072605/05540001-348b-0a1b-03e8-003550035d74"
+      },
+      {
+        "slug": "kors",
+        "kore_id": "09072605/05540001-348a-0a1b-03e8-003650036285"
+      },
+      {
+        "slug": "orchestration-swarm",
+        "kore_id": "09072605/05540001-3485-0a1b-03e8-003750037d49"
+      },
+      {
+        "slug": "korenet-fleet-plane",
+        "kore_id": "09072605/05540001-348d-0a1b-03e8-00385003865b"
+      },
+      {
+        "slug": "korenet-mcp",
+        "kore_id": "09072605/05540001-348c-0a1b-03e8-003950039081"
+      },
+      {
+        "slug": "postgres-mcp",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-003a5003af3e"
+      },
+      {
+        "slug": "github-mcp",
+        "kore_id": "09072605/05540001-3483-0a1b-03e8-003b5003bc5f"
+      },
+      {
+        "slug": "devin-mcp",
+        "kore_id": "09072605/05540001-3487-0a1b-03e8-003c5003cb90"
+      },
+      {
+        "slug": "koreoracle-mcp",
+        "kore_id": "09072605/05540001-348d-0a1b-03e8-003d5003de53"
+      },
+      {
+        "slug": "graph-mcp",
+        "kore_id": "09072605/05540001-3485-0a1b-03e8-003e5003e29b"
+      },
+      {
+        "slug": "eventbus-mcp",
+        "kore_id": "09072605/05540001-348d-0a1b-03e8-003f5003f822"
+      },
+      {
+        "slug": "fabric-proxy-mcp",
+        "kore_id": "09072605/05540001-348b-0a1b-03e8-00405004033e"
+      },
+      {
+        "slug": "control-plane-mcp",
+        "kore_id": "09072605/05540001-3483-0a1b-03e8-004150041a7b"
+      },
+      {
+        "slug": "settlement-mcp",
+        "kore_id": "09072605/05540001-348a-0a1b-03e8-004250042953"
+      },
+      {
+        "slug": "ull-mcp",
+        "kore_id": "09072605/05540001-3485-0a1b-03e8-004350043202"
+      },
+      {
+        "slug": "atomic-settlement-mcp",
+        "kore_id": "09072605/05540001-3481-0a1b-03e8-0044500449e3"
+      },
+      {
+        "slug": "runbook-executor-mcp",
+        "kore_id": "09072605/05540001-348a-0a1b-03e8-0045500454a1"
+      }
+    ],
+    "biometrics_issued": [
+      {
+        "slug": "employee-emp-753139-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-753139"
+      },
+      {
+        "slug": "employee-emp-759150-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-759150"
+      },
+      {
+        "slug": "employee-emp-321908-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-321908"
+      },
+      {
+        "slug": "employee-emp-011-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-011"
+      },
+      {
+        "slug": "employee-emp-322473-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-322473"
+      },
+      {
+        "slug": "employee-emp-209706-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-209706"
+      },
+      {
+        "slug": "employee-emp-509702-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-509702"
+      },
+      {
+        "slug": "employee-emp-725504-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-725504"
+      },
+      {
+        "slug": "employee-emp-457020-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-457020"
+      },
+      {
+        "slug": "employee-emp-518112-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-518112"
+      },
+      {
+        "slug": "employee-emp-523696-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-523696"
+      },
+      {
+        "slug": "employee-emp-638081-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-638081"
+      },
+      {
+        "slug": "employee-emp-670742-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-670742"
+      },
+      {
+        "slug": "employee-emp-651744-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-651744"
+      },
+      {
+        "slug": "employee-emp-720997-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-720997"
+      },
+      {
+        "slug": "employee-emp-001-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-001"
+      },
+      {
+        "slug": "employee-emp-892579-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-892579"
+      },
+      {
+        "slug": "employee-emp-810285-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-810285"
+      },
+      {
+        "slug": "employee-emp-516825-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-516825"
+      },
+      {
+        "slug": "employee-emp-829087-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-829087"
+      },
+      {
+        "slug": "employee-emp-893038-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-893038"
+      },
+      {
+        "slug": "employee-emp-308924-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-308924"
+      },
+      {
+        "slug": "employee-emp-435922-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-435922"
+      },
+      {
+        "slug": "employee-emp-291442-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-291442"
+      },
+      {
+        "slug": "employee-emp-866958-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-866958"
+      },
+      {
+        "slug": "employee-emp-328366-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-328366"
+      },
+      {
+        "slug": "employee-emp-868882-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-868882"
+      },
+      {
+        "slug": "employee-emp-885943-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-885943"
+      },
+      {
+        "slug": "employee-emp-110513-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-110513"
+      },
+      {
+        "slug": "employee-emp-523141-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-523141"
+      },
+      {
+        "slug": "employee-emp-855182-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-855182"
+      },
+      {
+        "slug": "employee-emp-110028-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-110028"
+      },
+      {
+        "slug": "employee-emp-457552-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-457552"
+      },
+      {
+        "slug": "employee-emp-589181-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-589181"
+      },
+      {
+        "slug": "employee-emp-547711-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-547711"
+      },
+      {
+        "slug": "employee-emp-842947-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-842947"
+      },
+      {
+        "slug": "employee-emp-809316-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-809316"
+      },
+      {
+        "slug": "employee-emp-839218-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-839218"
+      },
+      {
+        "slug": "employee-emp-332930-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-332930"
+      },
+      {
+        "slug": "employee-emp-128622-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-128622"
+      },
+      {
+        "slug": "employee-emp-772411-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-772411"
+      },
+      {
+        "slug": "employee-emp-009-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-009"
+      },
+      {
+        "slug": "employee-emp-282783-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-282783"
+      },
+      {
+        "slug": "employee-emp-170543-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-170543"
+      },
+      {
+        "slug": "employee-emp-717931-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-717931"
+      },
+      {
+        "slug": "employee-emp-444615-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-444615"
+      },
+      {
+        "slug": "employee-emp-951812-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-951812"
+      },
+      {
+        "slug": "employee-emp-967716-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-967716"
+      },
+      {
+        "slug": "employee-emp-660964-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-660964"
+      },
+      {
+        "slug": "employee-emp-642968-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-642968"
+      },
+      {
+        "slug": "employee-emp-199932-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-199932"
+      },
+      {
+        "slug": "employee-emp-258069-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-258069"
+      },
+      {
+        "slug": "employee-emp-993518-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-993518"
+      },
+      {
+        "slug": "employee-emp-660774-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-660774"
+      },
+      {
+        "slug": "employee-emp-569101-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-569101"
+      },
+      {
+        "slug": "employee-emp-817167-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-817167"
+      },
+      {
+        "slug": "employee-emp-206049-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-206049"
+      },
+      {
+        "slug": "employee-emp-455192-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-455192"
+      },
+      {
+        "slug": "employee-emp-555654-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-555654"
+      },
+      {
+        "slug": "employee-emp-663215-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-663215"
+      },
+      {
+        "slug": "employee-emp-988624-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-988624"
+      },
+      {
+        "slug": "employee-emp-776165-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-776165"
+      },
+      {
+        "slug": "employee-emp-653293-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-653293"
+      },
+      {
+        "slug": "employee-emp-398832-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-398832"
+      },
+      {
+        "slug": "employee-emp-308736-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-308736"
+      },
+      {
+        "slug": "employee-emp-264795-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-264795"
+      },
+      {
+        "slug": "employee-emp-382517-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-382517"
+      },
+      {
+        "slug": "employee-emp-893130-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-893130"
+      },
+      {
+        "slug": "employee-emp-457485-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-457485"
+      },
+      {
+        "slug": "employee-emp-311660-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-311660"
+      },
+      {
+        "slug": "employee-emp-381933-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-381933"
+      },
+      {
+        "slug": "employee-emp-355287-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-355287"
+      },
+      {
+        "slug": "employee-emp-185581-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-185581"
+      },
+      {
+        "slug": "employee-emp-406077-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-406077"
+      },
+      {
+        "slug": "employee-emp-484172-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-484172"
+      },
+      {
+        "slug": "employee-emp-181911-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-181911"
+      },
+      {
+        "slug": "employee-emp-589457-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-589457"
+      },
+      {
+        "slug": "employee-emp-660782-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-660782"
+      },
+      {
+        "slug": "employee-emp-889662-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-889662"
+      },
+      {
+        "slug": "employee-emp-014-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-014"
+      },
+      {
+        "slug": "employee-emp-004-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-004"
+      },
+      {
+        "slug": "employee-emp-811549-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-811549"
+      },
+      {
+        "slug": "employee-emp-117433-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-117433"
+      },
+      {
+        "slug": "employee-emp-790816-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-790816"
+      },
+      {
+        "slug": "employee-emp-565211-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-565211"
+      },
+      {
+        "slug": "employee-emp-951788-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-951788"
+      },
+      {
+        "slug": "employee-emp-656468-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-656468"
+      },
+      {
+        "slug": "employee-emp-276770-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-276770"
+      },
+      {
+        "slug": "employee-emp-466482-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-466482"
+      },
+      {
+        "slug": "employee-emp-299451-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-299451"
+      },
+      {
+        "slug": "employee-emp-163941-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-163941"
+      },
+      {
+        "slug": "employee-emp-919906-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-919906"
+      },
+      {
+        "slug": "employee-emp-682523-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-682523"
+      },
+      {
+        "slug": "employee-emp-651474-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-651474"
+      },
+      {
+        "slug": "employee-emp-279075-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-279075"
+      },
+      {
+        "slug": "employee-emp-846649-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-846649"
+      },
+      {
+        "slug": "employee-emp-748726-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-748726"
+      },
+      {
+        "slug": "employee-emp-964152-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-964152"
+      },
+      {
+        "slug": "employee-emp-790746-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-790746"
+      },
+      {
+        "slug": "employee-emp-674114-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-674114"
+      },
+      {
+        "slug": "employee-emp-500204-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-500204"
+      },
+      {
+        "slug": "employee-emp-685119-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-685119"
+      },
+      {
+        "slug": "employee-emp-583352-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-583352"
+      },
+      {
+        "slug": "employee-emp-797228-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-797228"
+      },
+      {
+        "slug": "employee-emp-132681-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-132681"
+      },
+      {
+        "slug": "employee-emp-015-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-015"
+      },
+      {
+        "slug": "employee-emp-925835-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-925835"
+      },
+      {
+        "slug": "employee-emp-143105-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-143105"
+      },
+      {
+        "slug": "employee-emp-374197-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-374197"
+      },
+      {
+        "slug": "employee-emp-673441-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-673441"
+      },
+      {
+        "slug": "employee-emp-612512-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-612512"
+      },
+      {
+        "slug": "employee-emp-159104-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-159104"
+      },
+      {
+        "slug": "employee-emp-333910-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-333910"
+      },
+      {
+        "slug": "employee-emp-179450-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-179450"
+      },
+      {
+        "slug": "employee-emp-778718-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-778718"
+      },
+      {
+        "slug": "employee-emp-761967-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-761967"
+      },
+      {
+        "slug": "employee-emp-704462-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-704462"
+      },
+      {
+        "slug": "employee-emp-488431-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-488431"
+      },
+      {
+        "slug": "employee-emp-987497-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-987497"
+      },
+      {
+        "slug": "employee-emp-547289-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-547289"
+      },
+      {
+        "slug": "employee-emp-844692-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-844692"
+      },
+      {
+        "slug": "employee-emp-945150-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-945150"
+      },
+      {
+        "slug": "employee-emp-882899-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-882899"
+      },
+      {
+        "slug": "employee-emp-217511-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-217511"
+      },
+      {
+        "slug": "employee-emp-267344-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-267344"
+      },
+      {
+        "slug": "employee-emp-388448-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-388448"
+      },
+      {
+        "slug": "employee-emp-180054-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-180054"
+      },
+      {
+        "slug": "employee-emp-854309-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-854309"
+      },
+      {
+        "slug": "employee-emp-600634-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-600634"
+      },
+      {
+        "slug": "employee-emp-238490-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-238490"
+      },
+      {
+        "slug": "employee-emp-231181-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-231181"
+      },
+      {
+        "slug": "employee-emp-311256-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-311256"
+      },
+      {
+        "slug": "employee-emp-659993-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-659993"
+      },
+      {
+        "slug": "employee-emp-784656-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-784656"
+      },
+      {
+        "slug": "employee-emp-668960-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-668960"
+      },
+      {
+        "slug": "employee-emp-388952-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-388952"
+      },
+      {
+        "slug": "employee-emp-010-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-010"
+      },
+      {
+        "slug": "employee-emp-012-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-012"
+      },
+      {
+        "slug": "employee-emp-518510-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-518510"
+      },
+      {
+        "slug": "employee-emp-244653-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-244653"
+      },
+      {
+        "slug": "employee-emp-236355-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-236355"
+      },
+      {
+        "slug": "employee-emp-996444-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-996444"
+      },
+      {
+        "slug": "employee-emp-937760-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-937760"
+      },
+      {
+        "slug": "employee-emp-882972-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-882972"
+      },
+      {
+        "slug": "employee-emp-013-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-013"
+      },
+      {
+        "slug": "employee-emp-106523-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-106523"
+      },
+      {
+        "slug": "employee-emp-268769-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-268769"
+      },
+      {
+        "slug": "employee-emp-483642-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-483642"
+      },
+      {
+        "slug": "employee-emp-867624-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-867624"
+      },
+      {
+        "slug": "employee-emp-396062-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-396062"
+      },
+      {
+        "slug": "employee-emp-201436-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-201436"
+      },
+      {
+        "slug": "employee-emp-494692-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-494692"
+      },
+      {
+        "slug": "employee-emp-726869-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-726869"
+      },
+      {
+        "slug": "employee-emp-732172-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-732172"
+      },
+      {
+        "slug": "employee-emp-420258-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-420258"
+      },
+      {
+        "slug": "employee-emp-982501-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-982501"
+      },
+      {
+        "slug": "employee-emp-954948-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-954948"
+      },
+      {
+        "slug": "employee-emp-640177-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-640177"
+      },
+      {
+        "slug": "employee-emp-006-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-006"
+      },
+      {
+        "slug": "employee-emp-902618-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-902618"
+      },
+      {
+        "slug": "employee-emp-243160-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-243160"
+      },
+      {
+        "slug": "employee-emp-735074-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-735074"
+      },
+      {
+        "slug": "employee-emp-671624-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-671624"
+      },
+      {
+        "slug": "employee-emp-163536-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-163536"
+      },
+      {
+        "slug": "employee-emp-190564-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-190564"
+      },
+      {
+        "slug": "employee-emp-649117-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-649117"
+      },
+      {
+        "slug": "employee-emp-557505-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-557505"
+      },
+      {
+        "slug": "employee-emp-783484-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-783484"
+      },
+      {
+        "slug": "employee-emp-816729-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-816729"
+      },
+      {
+        "slug": "employee-emp-160975-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-160975"
+      },
+      {
+        "slug": "employee-emp-003-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-003"
+      },
+      {
+        "slug": "employee-emp-810945-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-810945"
+      },
+      {
+        "slug": "employee-emp-805272-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-805272"
+      },
+      {
+        "slug": "employee-emp-608725-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-608725"
+      },
+      {
+        "slug": "employee-emp-696850-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-696850"
+      },
+      {
+        "slug": "employee-emp-237221-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-237221"
+      },
+      {
+        "slug": "employee-emp-725665-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-725665"
+      },
+      {
+        "slug": "employee-emp-387406-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-387406"
+      },
+      {
+        "slug": "employee-emp-284096-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-284096"
+      },
+      {
+        "slug": "employee-emp-412967-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-412967"
+      },
+      {
+        "slug": "employee-emp-436908-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-436908"
+      },
+      {
+        "slug": "employee-emp-206771-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-206771"
+      },
+      {
+        "slug": "employee-emp-910412-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-910412"
+      },
+      {
+        "slug": "employee-emp-145062-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-145062"
+      },
+      {
+        "slug": "employee-emp-130602-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-130602"
+      },
+      {
+        "slug": "employee-emp-130308-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-130308"
+      },
+      {
+        "slug": "employee-emp-335703-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-335703"
+      },
+      {
+        "slug": "employee-emp-445563-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-445563"
+      },
+      {
+        "slug": "employee-emp-972306-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-972306"
+      },
+      {
+        "slug": "employee-emp-856569-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-856569"
+      },
+      {
+        "slug": "employee-emp-334202-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-334202"
+      },
+      {
+        "slug": "employee-emp-386428-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-386428"
+      },
+      {
+        "slug": "employee-emp-447049-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-447049"
+      },
+      {
+        "slug": "employee-emp-509203-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-509203"
+      },
+      {
+        "slug": "employee-emp-908049-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-908049"
+      },
+      {
+        "slug": "employee-emp-852730-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-852730"
+      },
+      {
+        "slug": "employee-emp-204929-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-204929"
+      },
+      {
+        "slug": "employee-emp-644622-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-644622"
+      },
+      {
+        "slug": "employee-emp-396879-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-396879"
+      },
+      {
+        "slug": "employee-emp-623879-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-623879"
+      },
+      {
+        "slug": "employee-emp-780478-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-780478"
+      },
+      {
+        "slug": "employee-emp-340196-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-340196"
+      },
+      {
+        "slug": "employee-emp-120789-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-120789"
+      },
+      {
+        "slug": "employee-emp-310525-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-310525"
+      },
+      {
+        "slug": "employee-emp-118522-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-118522"
+      },
+      {
+        "slug": "employee-emp-761748-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-761748"
+      },
+      {
+        "slug": "employee-emp-536072-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-536072"
+      },
+      {
+        "slug": "employee-emp-863032-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-863032"
+      },
+      {
+        "slug": "employee-emp-551423-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-551423"
+      },
+      {
+        "slug": "employee-emp-225297-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-225297"
+      },
+      {
+        "slug": "employee-emp-554665-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-554665"
+      },
+      {
+        "slug": "employee-emp-314663-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-314663"
+      },
+      {
+        "slug": "employee-emp-290085-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-290085"
+      },
+      {
+        "slug": "employee-emp-715100-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-715100"
+      },
+      {
+        "slug": "employee-emp-762056-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-762056"
+      },
+      {
+        "slug": "employee-emp-958810-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-958810"
+      },
+      {
+        "slug": "employee-emp-532273-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-532273"
+      },
+      {
+        "slug": "employee-emp-161767-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-161767"
+      },
+      {
+        "slug": "employee-emp-580720-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-580720"
+      },
+      {
+        "slug": "employee-emp-630002-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-630002"
+      },
+      {
+        "slug": "employee-emp-670858-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-670858"
+      },
+      {
+        "slug": "employee-emp-972025-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-972025"
+      },
+      {
+        "slug": "employee-emp-669320-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-669320"
+      },
+      {
+        "slug": "employee-emp-696386-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-696386"
+      },
+      {
+        "slug": "employee-emp-896610-bio",
+        "kore_id": "(dry-run)",
+        "parent": "employee-emp-896610"
+      }
+    ],
+    "forbidden": [
+      "benjii",
+      "general-benjii"
+    ]
+  },
+  "stdoutTail": "",
+  "stderrTail": "{\"ts\":\"2026-07-11 16:34:57,350\",\"level\":\"INFO\",\"source\":\"KoreNet.KoreOracle\",\"msg\":\"[RATE_FEED_FALLBACK] Using hardcoded fallback exchange rates. Set KORENET_USE_LIVE_RATES=true to enable live rate feeds in production.\"}\n{\"ts\":\"2026-07-11 16:34:57,735\",\"level\":\"INFO\",\"source\":\"KoreNet.PostgreSQL\",\"msg\":\"KoreNetPGDatabase: no connection string configured -- using volatile dev store (no-PG mode)\"}\n{\"ts\":\"2026-07-11 16:34:57,738\",\"level\":\"WARNING\",\"source\":\"KoreNet.KoreID.FleetIssuance\",\"msg\":\"Using DEV LICK HMAC key (KOREID_ALLOW_DEV_KEY=1) -- not for production.\"}\n{\"ts\":\"2026-07-11 16:34:57,739\",\"level\":\"INFO\",\"source\":\"KoreNet.PostgreSQL\",\"msg\":\"KoreNetPGDatabase: no connection string configured -- using volatile dev store (no-PG mode)\"}\n"
+}

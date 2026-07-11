@@ -46,8 +46,8 @@ public sealed class ToggleHierarchyResolver
 
         if (!string.IsNullOrEmpty(req.CurrencyCode))
             scopes.Add($"Currency:{req.CurrencyCode}");
-        if (!string.IsNullOrEmpty(req.CoreId))
-            scopes.Add($"Core:{req.CoreId}");
+        if (!string.IsNullOrEmpty(req.KoreId))
+            scopes.Add($"KoreID:{req.KoreId}");
         if (!string.IsNullOrEmpty(req.RailId))
             scopes.Add($"Rail:{req.RailId}");
         if (!string.IsNullOrEmpty(req.CorridorId))

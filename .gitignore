@@ -51,3 +51,10 @@ infra/mcp-watchdog/logs/
 rollback_certificates_*/
 _keytool_path.txt
 _def_deploys.txt
+
+# Generated ACR docker build contexts (regenerated per build, never source of truth)
+.acr/
+# Generated KoreID scaffold identity records (regenerated on demand)
+data/scaffold/koreid_identities/
+# Local secret-upload helper scratch script
+_upload_benjii_secrets.ps1
