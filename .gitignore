@@ -61,3 +61,6 @@ _upload_benjii_secrets.ps1
 
 # Plaintext Kubernetes Secret manifest (private key material) - never track
 k8s/secrets.yaml
+
+# Generated per-entity banking deliverables (PII: account numbers/statements) - never track
+Complete_Deliverables_*/
