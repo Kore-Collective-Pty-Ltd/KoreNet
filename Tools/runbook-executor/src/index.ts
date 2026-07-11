@@ -6,7 +6,7 @@
  * Security model:
  * - Requires exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>"
  * - Every execution attempt (success or rejection) emits an audit event to Service Bus
- * - HIGH/CRITICAL executions also post Teams alert
+ * - Every failed/rejected/error event and every HIGH/CRITICAL event also posts a Teams alert
  * - No execution without confirmation; no exceptions
  *
  * INVARIANT: confirmationPhrase must match "CONFIRM RUNBOOK EXECUTION: <runbookId>"
@@ -36,6 +36,7 @@ import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
 import { evaluateChangeFreeze } from './changeFreeze';
 import { createRunbookFailureResult, serializeRunbookErrorChain } from './runbookFailureResult';
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
+import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   type InstitutionalWalletAccessResult,
@@ -1867,6 +1868,11 @@ if (!SB_NAMESPACE_FQDN && !SB_CONNECTION_STRING) {
   log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN or SERVICEBUS_CONNECTION_STRING env var is required');
   process.exit(1);
 }
+const TEAMS_WEBHOOK_URL = process.env['TEAMS_WEBHOOK_URL'] ?? '';
+if (!TEAMS_WEBHOOK_URL) {
+  log('startup', 'CRITICAL', 'TEAMS_WEBHOOK_URL is required');
+  process.exit(1);
+}
 
 // ---------------------------------------------------------------------------
 // Service Bus + credential
@@ -1883,22 +1889,43 @@ async function publishAuditEvent(
   topic: string,
   eventData: Record<string, unknown>
 ): Promise<void> {
+  const event = String(eventData['event'] ?? 'runbook-audit');
   const sender = sbClient.createSender(topic);
-  try {
-    await sender.sendMessages({
-      messageId: `${correlationId}:${String(eventData['event'] ?? 'runbook-audit')}:${uuidv4()}`,
-      body: {
-        timestamp: new Date().toISOString(),
-        source: 'runbook-executor',
-        correlationId,
-        severity,
-        ...eventData,
-      },
-      contentType: 'application/json',
+  const deliveries: Promise<unknown>[] = [
+    (async () => {
+      try {
+        await sender.sendMessages({
+          messageId: `${correlationId}:${event}:${uuidv4()}`,
+          body: {
+            timestamp: new Date().toISOString(),
+            source: 'runbook-executor',
+            correlationId,
+            severity,
+            ...eventData,
+          },
+          contentType: 'application/json',
+          correlationId,
+        });
+      } finally {
+        await sender.close();
+      }
+    })(),
+  ];
+  if (requiresTeamsAlert(severity, event)) {
+    deliveries.push(postTeamsAlert(TEAMS_WEBHOOK_URL, {
       correlationId,
-    });
-  } finally {
-    await sender.close();
+      severity,
+      topic,
+      event,
+      runbookId: typeof eventData['runbookId'] === 'string' ? eventData['runbookId'] : undefined,
+      status: typeof eventData['status'] === 'string' ? eventData['status'] : undefined,
+    }));
+  }
+
+  const results = await Promise.allSettled(deliveries);
+  const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+  if (failures.length > 0) {
+    throw new AggregateError(failures.map((failure) => failure.reason), 'Audit event delivery failed');
   }
 }
 
