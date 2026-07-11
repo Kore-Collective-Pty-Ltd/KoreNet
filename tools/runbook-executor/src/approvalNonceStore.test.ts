@@ -1,0 +1,90 @@
+import type { TableClient } from '@azure/data-tables';
+import { AzureTableApprovalNonceStore, loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
+import { type ApprovalProvenanceClaim, sealApprovalProvenanceClaim } from './approvalProvenance';
+
+const claim: ApprovalProvenanceClaim = {
+  schemaVersion: 1,
+  eventType: 'RUNBOOK_APPROVAL_ACCEPTED',
+  recordedAt: '2026-07-11T10:00:00.000Z',
+  nonceSha256: 'a'.repeat(64),
+  authorityId: 'koreid:authority:board-001',
+  authorityRole: 'sovereign-approver',
+  sourceChannel: 'teams-governance',
+  runbookId: 'RB-TEST-001',
+  correlationId: '5cfdb02c-2fec-4e72-ae30-adacfc805450',
+  parametersSha256: 'b'.repeat(64),
+  algorithm: 'RS256',
+  issuedAt: '2026-07-11T09:59:00.000Z',
+  expiresAt: '2026-07-11T10:04:00.000Z',
+  envelopeSha256: 'c'.repeat(64),
+  signature: 'signed-envelope',
+  acceptanceReceiptJson: JSON.stringify({
+    schemaVersion: 1,
+    eventType: 'APPROVAL_ACCEPTANCE_RECEIPT',
+    acceptedAt: '2026-07-11T10:00:00.000Z',
+    correlationId: '5cfdb02c-2fec-4e72-ae30-adacfc805450',
+    runbookId: 'RB-TEST-001',
+    authorityId: 'koreid:authority:board-001',
+    nonceSha256: 'a'.repeat(64),
+    envelopeSha256: 'c'.repeat(64),
+    signerKeyId: 'https://test.vault.azure.net/keys/approval-receipt/version1',
+    algorithm: 'RS256',
+    signature: 'signed-receipt',
+  }),
+};
+
+describe('AzureTableApprovalNonceStore', () => {
+  it('claims a nonce using an irreversible hash instead of storing the raw nonce', async () => {
+    const createEntity = jest.fn().mockResolvedValue(undefined);
+    const store = new AzureTableApprovalNonceStore({ createEntity } as unknown as TableClient);
+    await expect(store.consume(claim)).resolves.toBe(true);
+    expect(createEntity).toHaveBeenCalledWith(expect.objectContaining({
+      partitionKey: 'approval-envelope-v1',
+      rowKey: expect.stringMatching(/^[a-f0-9]{64}$/),
+      eventType: 'RUNBOOK_APPROVAL_ACCEPTED',
+      authorityId: 'koreid:authority:board-001',
+      recordSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+    }));
+    expect(JSON.stringify(createEntity.mock.calls[0][0])).not.toContain('nonce-000000000001');
+  });
+
+  it('treats an atomic create conflict as a replay', async () => {
+    const createEntity = jest.fn().mockRejectedValue({ statusCode: 409, code: 'EntityAlreadyExists' });
+    const store = new AzureTableApprovalNonceStore({ createEntity } as unknown as TableClient);
+    await expect(store.consume(claim)).resolves.toBe(false);
+  });
+
+  it('returns bounded filtered records with integrity status', async () => {
+    const entity = {
+      partitionKey: 'approval-envelope-v1',
+      rowKey: claim.nonceSha256,
+      ...sealApprovalProvenanceClaim(claim),
+    };
+    const listEntities = jest.fn().mockReturnValue((async function* () { yield entity; })());
+    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
+
+    await expect(store.query({ runbookId: 'RB-TEST-001', limit: 10 })).resolves.toEqual([
+      expect.objectContaining({ runbookId: 'RB-TEST-001', integrityValid: true }),
+    ]);
+  });
+
+  it('rejects unbounded direct queries', async () => {
+    const store = new AzureTableApprovalNonceStore({} as unknown as TableClient);
+    await expect(store.query({ limit: 101 })).rejects.toThrow(/1 to 100/);
+  });
+
+  it('fails closed when durable-store configuration is missing', () => {
+    expect(() => loadApprovalNonceStoreFromEnv(undefined, undefined)).toThrow(/required/);
+  });
+
+  it('proves table availability without writing an entity', async () => {
+    const next = jest.fn().mockResolvedValue({ done: true });
+    const byPage = jest.fn().mockReturnValue({ next });
+    const listEntities = jest.fn().mockReturnValue({ byPage });
+    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
+    await expect(store.assertReady()).resolves.toBeUndefined();
+    expect(listEntities).toHaveBeenCalledWith({
+      queryOptions: { filter: "PartitionKey eq 'approval-envelope-v1'" },
+    });
+  });
+});
