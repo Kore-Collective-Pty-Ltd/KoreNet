@@ -1,5 +1,5 @@
 param(
-    [string]$SbConn = "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=korenet-api-rule;SharedAccessKey=C0+hnYG+owYImVqEl878IXoZ4dRXcetGv+ASbMwfL4M="
+    [string]$SbConn = "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=korenet-api-rule;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__"
 )
 
 $contexts = kubectl config get-contexts --no-headers |
