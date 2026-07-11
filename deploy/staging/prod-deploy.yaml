@@ -5601,9 +5601,9 @@ items:
                 key: ConnectionStrings__SentinelDb
                 name: korenet-secrets
           - name: ConnectionStrings__ServiceBus
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__
           - name: SERVICEBUS_CONNECTION_STRING
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__
           - name: ConnectionStrings__ReconcileDb
             valueFrom:
               secretKeyRef:
@@ -5663,7 +5663,7 @@ items:
           - name: POSTGRES_USER
             value: bryanadmin
           - name: AzureServiceBus__ConnectionString
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__
           - name: OTEL_EXPORTER_OTLP_ENDPOINT
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -9888,7 +9888,7 @@ items:
           - name: BLOCKCHAIN_MODE
             value: PRODUCTION
           - name: ConnectionStrings__ServiceBus
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: NO_MOCKS
@@ -10078,14 +10078,14 @@ items:
           - name: Azure__Storage__ConnectionString
             value: DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
           - name: SERVICEBUS_CONNECTION_STRING
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 key: azure-servicebus-connection-string
                 name: korenet-secrets
           - name: AzureServiceBus__ConnectionString
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__
           - name: AZURE_TENANT_ID
             valueFrom:
               secretKeyRef:
