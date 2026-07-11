@@ -145,7 +145,8 @@ def generate_btc_transfer_plan() -> Dict[str, Any]:
             "amount": 836.5,  # Reduced from 861.5
             "address": "bc1qp4urfte2hfeg4655naweg5dntegjn8ukuxtzlw",
             "type": "KoreSafe Wallet",
-            "private_key": "KySo23QLuqGg1wtidShgKND2Rg6FXrhzkMW79d8gtf9FPhSXGse6",
+            # Never hardcode private keys. Sourced from env / Key Vault at runtime.
+            "private_key": os.getenv("KORESAFE_BRYAN_WIF", ""),
         },
     ]
 
@@ -157,7 +158,8 @@ def generate_btc_transfer_plan() -> Dict[str, Any]:
         if "email" in rec:
             print(f"   Email: {rec['email']}")
         if "private_key" in rec:
-            print(f"   Private Key: {rec['private_key']}")
+            # Never print private key material.
+            print("   Private Key: [provided via KORESAFE_BRYAN_WIF env — redacted]")
         print()
 
     total = sum(rec["amount"] for rec in allocation)

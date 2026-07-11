@@ -64,3 +64,7 @@ k8s/secrets.yaml
 
 # Generated per-entity banking deliverables (PII: account numbers/statements) - never track
 Complete_Deliverables_*/
+
+# BTC key material / generated compliance reports embedding key snippets
+_korebtc_miner_key.json
+compliance_audit_report_*.json
