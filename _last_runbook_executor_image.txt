@@ -1,1 +1,0 @@
-korenetsacr.azurecr.io/mcp/runbook-executor:actual-errors-lazy-20260622
