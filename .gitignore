@@ -58,3 +58,6 @@ _def_deploys.txt
 data/scaffold/koreid_identities/
 # Local secret-upload helper scratch script
 _upload_benjii_secrets.ps1
+
+# Plaintext Kubernetes Secret manifest (private key material) - never track
+k8s/secrets.yaml
