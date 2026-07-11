@@ -63,9 +63,9 @@ meshCore:
     namespace: default
     grpcPort: 50051
     httpPort: 8080
-    deployment: Infrastructure/helm/KoreNet-umbrella/charts/koremesh/templates/deployment.yaml
-    service: Infrastructure/helm/KoreNet-umbrella/charts/koremesh/templates/service.yaml
-    chart: Infrastructure/helm/KoreNet-umbrella/charts/koremesh
+    deployment: Infrastructure/helm/korenet-umbrella/charts/koremesh/templates/deployment.yaml
+    service: Infrastructure/helm/korenet-umbrella/charts/koremesh/templates/service.yaml
+    chart: Infrastructure/helm/korenet-umbrella/charts/koremesh
     role: service-discovery + distributed-state-sync + inter-corridor-routing
     agent: .github/agents/koremesh.agent.md
   outOfBandRelay:
