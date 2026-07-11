@@ -1,5 +1,0 @@
-
-== korenet ==
-== korenet-prod-sbus ==
-== sb-jpm-module-prod ==
-== korenet-bond-servicebus ==
