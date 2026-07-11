@@ -27,7 +27,16 @@ import fs from 'node:fs';
 import { v4 as uuidv4 } from 'uuid';
 import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
 import {
-  executeInstitutionalWalletAccessRunbook,
+  type ApprovalEnvelope,
+  loadTrustedAuthoritiesFromEnv,
+  verifyApprovalEnvelope,
+} from './approvalEnvelope';
+import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
+import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
+import { evaluateChangeFreeze } from './changeFreeze';
+import { createRunbookFailureResult, serializeRunbookErrorChain } from './runbookFailureResult';
+import { runbookExecuteInputSchema } from './runbookExecuteSchema';
+import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   type InstitutionalWalletAccessResult,
 } from './institutionalWalletAccessRunbook';
@@ -38,6 +47,9 @@ type StatefulMcpSession = {
 };
 
 const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
+const approvalNonceStore = loadApprovalNonceStoreFromEnv();
+const approvalReceiptSigner = loadApprovalReceiptSignerFromEnv();
+const trustedAuthorities = loadTrustedAuthoritiesFromEnv();
 
 const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
@@ -54,6 +66,8 @@ const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-
 const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
 const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
+const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
+const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
@@ -82,6 +96,7 @@ const ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID = 'RB-ONE-KORE-BLUEPRINT-VALIDATE-0
 // KoreID lookup registry apply (base kore_* tables + Tier-2 registry). Idempotent,
 // DRY-RUN by default; REFERENCE-DATA only — never moves money, never customer-visible.
 const KOREID_REGISTRY_MIGRATE_RUNBOOK_ID = 'RB-KOREID-REGISTRY-MIGRATE-001';
+const KOREID_WORKFORCE_ISSUE_RUNBOOK_ID = 'RB-KOREID-WORKFORCE-ISSUE-001';
 // Vector Zulu mTLS client-cert re-issue off the DEPLOYED G2 CA (SKI B9:91:59:F7...).
 // SECURITY/INFRASTRUCTURE only; DRY-RUN by default; fetches CA from Key Vault at
 // runtime, never prints the CA key, hard-guards the CA SKI before signing.
@@ -1503,6 +1518,22 @@ function isInstitutionalWalletAccessResult(result: RunbookExecutionResult): resu
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
+    runbookId: KOREID_REGISTRY_MIGRATE_RUNBOOK_ID,
+    title: 'KoreID Registry Migration',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREID_REGISTRY_MIGRATE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: KOREID_WORKFORCE_ISSUE_RUNBOOK_ID,
+    title: 'KoreID Workforce Issuance',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREID_WORKFORCE_ISSUE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
     runbookId: EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID,
     title: 'Emergency Payroll - New Run (T+0)',
     registered: true,
@@ -1602,6 +1633,22 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     title: 'MCP Runbook Executor Deployment Rollout',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_RUNBOOK_EXECUTOR_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
+    title: 'MCP Fleet Immutable Digest Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_FLEET_DIGEST_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
+    title: 'Azure DevOps MCP Fleet Pipeline Setup',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ADO_MCP_FLEET_PIPELINE_SETUP', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
@@ -1787,31 +1834,6 @@ function buildRunbookExecutionMessage(
 
   return `${runbookId} execution ${dispatched.status} (exitCode=${dispatched.exitCode ?? 'null'}). ` +
     `Detail: ${primaryScriptDetail(dispatched)}`;
-}
-
-function buildErrorChain(error: unknown): string[] {
-  const chain: string[] = [];
-  const seen = new Set<unknown>();
-  let current: unknown = error;
-
-  for (let depth = 0; depth < 12; depth++) {
-    if (current === undefined || current === null || seen.has(current)) {
-      break;
-    }
-
-    seen.add(current);
-
-    if (current instanceof Error) {
-      chain.push(current.message || current.name || 'Error');
-      current = (current as Error & { cause?: unknown }).cause;
-      continue;
-    }
-
-    chain.push(String(current));
-    break;
-  }
-
-  return chain;
 }
 
 function runbookResultLogSummary(result: RunbookExecutionResult): Record<string, unknown> {
@@ -2046,6 +2068,45 @@ function createMcpServer(): McpServer {
               note: 'REFERENCE-DATA only. Targets the MANAGED Azure PostgreSQL via KORENET_PG_CONNECTION_STRING (no in-cluster pod). DRY-RUN unless params carry {"execute": true}; delegates to the reviewed Scripts/migrations/apply-koreid-registry.sh (idempotent, pre-snapshot, verify). Fails closed if the connection string is absent. Confirmation phrase + PNR preflight still apply.',
             },
             {
+              runbookId: KOREID_WORKFORCE_ISSUE_RUNBOOK_ID,
+              title: 'KoreID Workforce Issuance — idempotently issue KoreID + chained biometric identity to the canonical roster',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_koreid_workforce_issue_001.py',
+              requiredParams: [],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Live issuance requires execute=true, durable managed PostgreSQL, production LICK signing, no dev/volatile flags, confirmation phrase, signed approval envelope, PNR preflight, and execution intent.',
+            },
+            {
+              runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
+              title: 'MCP Fleet Immutable Digest Rollout — preflight all 17 deployments, roll sequentially, restore prior images on failure',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_mcp_fleet_digest_rollout_001.py',
+              requiredParams: ['images'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Requires exactly 17 korenetsacr.azurecr.io/mcp/*@sha256 digests. Live execution requires execute=true, signed approval envelope, exact phrase, PNR preflight, and execution intent.',
+            },
+            {
+              runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
+              title: 'Azure DevOps MCP Fleet Pipeline Setup — fixed KoreNet project/repository/YAML, idempotent conflict detection',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py',
+              requiredParams: [],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Uses DefaultAzureCredential for Azure DevOps REST. Creates only mcp-fleet-go-live-deploy bound to pipelines/go-live-mcp-fleet.yml; rejects conflicts.',
+            },
+            {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
               title: 'Vector Zulu mTLS Client-Cert Re-Issue — sign VZ CSR off the DEPLOYED G2 CA (SKI B9:91:59:F7)',
               executable: true,
@@ -2087,27 +2148,133 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'runbooks_getAuthorityProvenance',
+    'Read bounded, tamper-evident accepted-approval records. This tool cannot approve or execute a runbook.',
+    {
+      requestCorrelationId: z.string().uuid().describe('Correlation ID for this read and its audit event'),
+      approvalCorrelationId: z.string().uuid().optional().describe('Filter by the approved request correlation ID'),
+      runbookId: z.string().min(1).max(200).optional(),
+      authorityId: z.string().min(1).max(200).optional(),
+      limit: z.number().int().min(1).max(100).default(50),
+    },
+    async ({ requestCorrelationId, approvalCorrelationId, runbookId, authorityId, limit }: {
+      requestCorrelationId: string;
+      approvalCorrelationId?: string;
+      runbookId?: string;
+      authorityId?: string;
+      limit: number;
+    }) => {
+      try {
+        const records = await approvalNonceStore.query({
+          correlationId: approvalCorrelationId,
+          runbookId,
+          authorityId,
+          limit,
+        });
+        await publishAuditEvent(requestCorrelationId, 'LOW', 'korenet-infrastructure-errors', {
+          event: 'AUTHORITY_PROVENANCE_QUERIED',
+          causationId: 'runbooks_getAuthorityProvenance',
+          recordCount: records.length,
+          filters: { approvalCorrelationId, runbookId, authorityId },
+        });
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({
+              eventType: 'authority.provenance.queried',
+              timestampUtc: new Date().toISOString(),
+              correlationId: requestCorrelationId,
+              causationId: 'runbooks_getAuthorityProvenance',
+              count: records.length,
+              records,
+            }),
+          }],
+        };
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'Authority provenance query failed';
+        log(requestCorrelationId, 'HIGH', message, { causationId: 'runbooks_getAuthorityProvenance' });
+        await publishAuditEvent(requestCorrelationId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'AUTHORITY_PROVENANCE_QUERY_FAILED',
+          causationId: 'runbooks_getAuthorityProvenance',
+          errorCode: 'AUTHORITY_PROVENANCE_QUERY_FAILED',
+          message,
+        });
+        throw new Error(`Authority provenance query failed: ${message}`);
+      }
+    },
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
   'runbooks_execute',
   [
     'Execute an approved KoreNet runbook.',
+    'REQUIRES an RS256-signed approval envelope from an enabled authority in the trusted registry.',
     'REQUIRES exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
     'Every call — success or failure — emits an immutable audit event to Service Bus.',
     'HIGH/CRITICAL runbooks also post Teams alert.',
     'DO NOT call this without human operator confirmation.',
   ].join(' '),
-  {
-    runbookId: z.string().describe('Runbook identifier (e.g. RB-SETTLEMENT-RETRY-001)'),
-    parameters: z.object({}).passthrough().describe('Runbook-specific parameters — arbitrary JSON object'),
-    confirmationPhrase: z
-      .string()
-      .describe('Must be exactly: "CONFIRM RUNBOOK EXECUTION: <runbookId>"'),
-    correlationId: z.string().uuid().optional().describe('Correlation ID for tracing'),
-    severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('HIGH'),
-  },
-  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' }) => {
-    const corrId = correlationId ?? uuidv4();
+  runbookExecuteInputSchema,
+  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope }) => {
+    const corrId = correlationId ?? approvalEnvelope.correlationId;
 
     try {
+
+    let approvalDecision;
+    try {
+      approvalDecision = await verifyApprovalEnvelope(
+        approvalEnvelope,
+        trustedAuthorities,
+        approvalNonceStore,
+        { runbookId, correlationId: corrId, parameters },
+        approvalReceiptSigner,
+      );
+    } catch (error: unknown) {
+      approvalDecision = {
+        allowed: false as const,
+        reason: 'APPROVAL_REGISTRY_INVALID',
+        detail: error instanceof Error ? error.message : 'Trusted authority registry is invalid',
+      };
+    }
+    if (!approvalDecision.allowed) {
+      const rejectionMsg = `Runbook execution REJECTED: approval envelope gate closed (${approvalDecision.reason})`;
+      log(corrId, 'CRITICAL', rejectionMsg, { runbookId, reason: approvalDecision.reason });
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_REJECTED',
+        runbookId,
+        reason: approvalDecision.reason,
+        detail: approvalDecision.detail,
+        authorityId: approvalEnvelope.authorityId,
+        message: rejectionMsg,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish approval-gate audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+      throw new Error(`[AUTHORITY-GATE] Runbook execution refused. Reason: ${approvalDecision.reason}`);
+    }
+
+    log(corrId, 'HIGH', 'Signed approval envelope accepted', {
+      runbookId,
+      authorityId: approvalDecision.authorityId,
+      authorityRole: approvalDecision.authorityRole,
+      nonceSha256: approvalDecision.nonceSha256,
+    });
+
+    const freezeDecision = evaluateChangeFreeze(runbookId);
+    if (!freezeDecision.allowed) {
+      log(corrId, 'CRITICAL', 'Runbook execution rejected by the Phase 0 change freeze', {
+        runbookId,
+        reason: freezeDecision.reason,
+      });
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_REJECTED',
+        runbookId,
+        reason: freezeDecision.reason,
+        detail: freezeDecision.detail,
+        message: 'Phase 0 change freeze is active',
+      });
+      throw new Error(`[CHANGE-FREEZE] Runbook execution refused. ${freezeDecision.detail}`);
+    }
 
     const pnrBootstrapPreflightExempt =
       runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID ||
@@ -2231,13 +2398,20 @@ function createMcpServer(): McpServer {
       throw new Error('[SECURITY] Emergency Payroll runbook is ARMED-eligible but execution-disabled.');
     }
 
-    log(corrId, severity, `Runbook execution AUTHORIZED: ${runbookId}`, { runbookId, parameters });
+    log(corrId, severity, `Runbook execution AUTHORIZED: ${runbookId}`, {
+      runbookId,
+      parametersSha256: approvalEnvelope.parametersSha256,
+    });
 
     // Publish audit event BEFORE execution (pre-execution record)
     await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
       event: 'RUNBOOK_EXECUTION_AUTHORIZED',
       runbookId,
-      parameters,
+      parametersSha256: approvalEnvelope.parametersSha256,
+      approvalAuthorityId: approvalDecision.authorityId,
+      approvalAuthorityRole: approvalDecision.authorityRole,
+      approvalNonceSha256: approvalDecision.nonceSha256,
+      approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt,
       severity,
       status: 'PENDING',
     });
@@ -2499,6 +2673,36 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${KOREID_REGISTRY_MIGRATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout (dry-run unless params carry execute=true).`
+        );
+      }
+    } else if (runbookId === KOREID_WORKFORCE_ISSUE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_koreid_workforce_issue_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KOREID_WORKFORCE_ISSUE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KOREID_WORKFORCE_ISSUE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review issuance diagnostics; live mode requires durable PostgreSQL and production LICK signing.`
         );
       }
     } else if (runbookId === VZ_MTLS_CERT_REISSUE_RUNBOOK_ID) {
@@ -2796,6 +3000,26 @@ function createMcpServer(): McpServer {
             `Review kubectl output in stdout/stderr tails.`
         );
       }
+    } else if (runbookId === MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_mcp_fleet_digest_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review digest rollout diagnostics.`);
+      }
+    } else if (runbookId === ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_ado_mcp_fleet_pipeline_setup_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Azure DevOps pipeline setup diagnostics.`);
+      }
     } else if (isEmergencyPayrollRunbookId(runbookId)) {
       const dispatched = dispatchEmergencyPayrollRunbook(
         corrId,
@@ -2991,15 +3215,20 @@ function createMcpServer(): McpServer {
         content: [
           {
             type: 'text',
-            text: JSON.stringify(result),
+            text: JSON.stringify({
+              ...result,
+              approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt,
+            }),
           },
         ],
       };
     } catch (err: unknown) {
       const failureMessage = errorMessage(err);
+      const failureChain = serializeRunbookErrorChain(err);
       log(corrId, 'CRITICAL', `Runbook execution FAILED: ${runbookId}`, {
         runbookId,
-        error: failureMessage,
+        error: failureChain[0],
+        innerError: failureChain[1] ?? null,
       });
 
       await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
@@ -3009,12 +3238,14 @@ function createMcpServer(): McpServer {
         status: 'FAILED',
         reason: 'DISPATCH_ERROR',
         message: failureMessage,
-        innerExceptionChain: buildErrorChain(err),
+        error: failureChain[0],
+        innerError: failureChain[1] ?? null,
+        innerExceptionChain: failureChain.slice(1),
       }).catch((pubErr: unknown) => {
         log(corrId, 'CRITICAL', `Failed to publish runbook failure audit event: ${errorMessage(pubErr)}`);
       });
 
-      throw err;
+      return createRunbookFailureResult(runbookId, corrId, severity, err);
     }
   }
 );
@@ -3121,9 +3352,17 @@ app.get(['/health', '/healthz'], (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'runbook-executor', timestamp: new Date().toISOString() });
 });
 
-app.get('/readyz', (_req, res) => {
+app.get('/readyz', async (_req, res) => {
   if (!SB_NAMESPACE_FQDN) {
     return res.status(503).json({ status: 'not ready', reason: 'SERVICE_BUS_NAMESPACE_FQDN not set' });
+  }
+  try {
+    await approvalNonceStore.assertReady();
+  } catch (error: unknown) {
+    log(uuidv4(), 'CRITICAL', 'Approval replay store readiness check failed', {
+      error: errorMessage(error),
+    });
+    return res.status(503).json({ status: 'not ready', reason: 'approval replay store unavailable' });
   }
   return res.status(200).json({ status: 'ready', service: 'runbook-executor' });
 });

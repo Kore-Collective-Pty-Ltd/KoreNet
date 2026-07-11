@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "artifactType": "RUNBOOK_APPROVAL_REQUEST",
+  "executable": false,
+  "status": "AWAITING_GITHUB_SOURCE_PUBLISH_GOVERNED_ACR_BUILD_AND_FRESH_AUTHORITY_SIGNATURE",
+  "updatedAtUtc": "2026-07-11T19:25:00Z",
+  "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+  "operatorConfirmationObserved": false,
+  "requiredOperatorConfirmation": "CONFIRM RUNBOOK EXECUTION: RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+  "target": {
+    "namespace": "korenet-copilot",
+    "deployment": "mcp-runbook-executor",
+    "container": "mcp-runbook-executor",
+    "image": "AWAITING_IMMUTABLE_ACR_DIGEST",
+    "dryRun": false,
+    "executionIntentObject": {
+      "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+      "intent": "Deploy structured MCP errors, full-roster KoreID issuance, immutable fleet rollout, and GitHub-sourced Azure DevOps pipeline setup runbooks",
+      "requestedScope": "MCP_RUNBOOK_EXECUTOR_ROLLOUT",
+      "sourceBundleSha256": "62ca083d5c4a94307fc7f485089f3c2b463dad7106465de8d2e980d899706364"
+    }
+  },
+  "sourceEvidence": {
+    "baseCommit": "09e5da90a84ed120847ff1b6e78b3fa53cb490ac",
+    "sourceBundleSha256": "62ca083d5c4a94307fc7f485089f3c2b463dad7106465de8d2e980d899706364",
+    "localImageDigest": "sha256:e352aaa195e6058bf347ca000228a0bfd41d48e2e9390a51cd17dc0135031d01",
+    "localImageIsDeployableReference": false,
+    "files": {
+      ".dockerignore": "0e41c0a1eb8175314a13bdc502094e97240beffc4cddfca044f2b339853292b1",
+      "Tools/runbook-executor/Dockerfile": "3884d4e92cbcb870d1549d05c408ee23060573bba85a1f4c7de6f7f906250403",
+      "Tools/runbook-executor/src/index.ts": "3378b7698a400a0261f52069ff5659f1ebdeaa7761fefd15006bdac745b8321f",
+      "Scripts/deploy/stage-runbook-executor-context.ps1": "ac14518d1ce975a59036d77347b5f2b682f9793da7c01c8c66ff5503618e3c3d",
+      "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py": "7d30d10abba75cb81c1feaabc7946d1d8ee74761cf4269e249a3bc765d024303",
+      "Scripts/rb_mcp_fleet_digest_rollout_001.py": "c36b810c32535deb5696e8ec0cb860e4779a5cfc5ee414bac1b3fd640ff4c93e",
+      "Scripts/issue_fleet_koreids.py": "023bb2e4538c56e744ebd7719e79e82da9e55d90804ceba5bba4a93ea85fec1e",
+      "Scripts/rb_koreid_workforce_issue_001.py": "6e4884d848771ac9deb102fbed94bce4a333b20dad44d0102085877341669d2a",
+      "pipelines/go-live-mcp-fleet.yml": "75a58694140a999795c10e213889bdea37854c822b75a5a4fa4fb71f92e52d54",
+      "deploy/k8s/mcp-runbook-executor/deployment.yaml": "9573bee9e2e4019954c384fb61dc4d0d23cd11fdeef2bd0f3389f1461091902b",
+      "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml": "0bf1dadc59ab047a5b221262b9dfa5c4355bd20dc292496a39f8e11aa6011201",
+      "_all_employees_extracted.json": "c3a63f28f06d5012ce3329e7e4e21e091aba50ef9edbbdf942474cc750c5e703"
+    }
+  },
+  "validation": {
+    "pythonTestsPassed": 7,
+    "jestTestsPassed": 60,
+    "typecheck": "PASSED",
+    "lint": "PASSED_WITH_TYPESCRIPT_VERSION_WARNING",
+    "dockerBuild": "PASSED",
+    "minimalAcrStagingContext": "PASSED_1.12MB_CONTEXT",
+    "minimalAcrStagedDockerBuild": "PASSED_62_OF_62_STEPS",
+    "containerizedPipelineSetupDryRun": "COMPLETED_AS_NON_ROOT",
+    "pipelineSourceProvider": "GitHub",
+    "pipelineSourceRepository": "Kore-Collective-Pty-Ltd/KoreNet",
+    "pipelineGitHubServiceConnectionReady": true,
+    "pipelineExecutorOnlyBuildSelection": "PASSED",
+    "pipelineDirectAksDeployDefault": false,
+    "containerizedWorkforceKoreIdDryRun": "COMPLETED",
+    "canonicalWorkforceRows": 232,
+    "uniqueEmployeeIds": 232,
+    "cleanContainerPlannedSubjects": 297,
+    "cleanContainerChainedBiometrics": 274,
+    "serverSideManifestDryRun": "PASSED",
+    "postgresSecretReference": "mcp-postgres-db/POSTGRES_CONNECTION_STRING",
+    "authorityRegistrySecretReference": "korenet-trusted-authorities/registry-json",
+    "lickSecretReference": "kore-lick-hmac/KORE_LICK_HMAC_KEY",
+    "inlineLickValuePresent": false,
+    "movesMoney": false,
+    "setsCustomerVisible": false
+  },
+  "requiredNextSteps": [
+    "Commit and push the bound source bundle to GitHub before any Azure DevOps build; local working-tree content is not a deployable source",
+    "Use a separately approved one-time build-only bootstrap because the GitHub pipeline setup runbook is not present in the currently deployed executor",
+    "Create mcp-fleet-go-live-deploy through RB-ADO-MCP-FLEET-PIPELINE-SETUP-001 after the updated executor is live",
+    "Queue the GitHub-backed pipeline with mcpServers=runbook-executor and allowPipelineDeploy=false",
+    "Resolve the published image to korenetsacr.azurecr.io/mcp/runbook-executor@sha256:<digest>",
+    "Replace target.image and bind the final parameter hash",
+    "Have an existing enabled authority sign a short-lived RS256 approval envelope",
+    "Invoke the rollout runbook while PNR is Armed and the kill switch is clear",
+    "Verify live digest, readiness, health, and advertised runbooks_execute schema",
+    "Separately confirm and approve RB-KOREID-WORKFORCE-ISSUE-001 for live issuance"
+  ],
+  "securityConstraints": [
+    "Do not reuse the approval acceptance receipt key as an authority signing key",
+    "Do not reuse a LICK HMAC key as an authority signing key",
+    "Do not grant the interactive desktop identity Key Vault access",
+    "Do not use a mutable image tag",
+    "Do not build local uncommitted source while claiming GitHub provenance",
+    "Do not enable allowPipelineDeploy for the executor bootstrap build",
+    "Do not issue production KoreIDs with dev or volatile flags"
+  ]
+}
