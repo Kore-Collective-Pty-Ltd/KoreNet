@@ -20,6 +20,6 @@ public enum ToggleScopeLevel
     Institution = 1,
     Corridor = 2,
     Rail = 3,
-    Core = 4,
+    KoreId = 4,
     Currency = 5
 }
