@@ -8,7 +8,8 @@
 #   Pipelines > New pipeline > GitHub > Kore-Collective-Pty-Ltd/KoreNet
 #   > Existing Azure Pipelines YAML > pipelines/go-live-mcp-fleet.yml
 #   Name: mcp-fleet-go-live-deploy
-#   Service connection: korenet-azure-connection
+#   Source connection: GitHub connection for Kore-Collective-Pty-Ltd/KoreNet
+#   Azure deployment connection: AzureServiceConnection
 #   Environment: korenet-production
 #
 # Run (CLI with az login):
@@ -41,6 +42,10 @@ parameters:
     displayName: Skip ACR build (rollout existing images only)
     type: boolean
     default: false
+  - name: allowPipelineDeploy
+    displayName: Allow direct pipeline AKS deployment (normally false; use signed runbook rollout)
+    type: boolean
+    default: false
   - name: namespace
     displayName: Target namespace
     type: string
@@ -68,6 +73,7 @@ stages:
         displayName: Build MCP fleet container images
         steps:
           - checkout: self
+            # self is the GitHub repository bound by RB-ADO-MCP-FLEET-PIPELINE-SETUP-001.
             fetchDepth: 1
 
           - task: AzureCLI@2
@@ -99,28 +105,71 @@ stages:
                   IFS=',' read -ra SERVERS <<< "${MCP_SERVERS_PARAM}"
                 fi
 
+                declare -A ALLOWED_SERVERS=()
+                for SERVER in "${ALL_SERVERS[@]}"; do
+                  ALLOWED_SERVERS["${SERVER}"]=1
+                done
+                declare -A SELECTED_SERVERS=()
+                VALIDATED_SERVERS=()
+                for SERVER in "${SERVERS[@]}"; do
+                  SERVER="$(echo "${SERVER}" | xargs)"
+                  test -n "${SERVER}" || { echo "Empty MCP server selection"; exit 1; }
+                  test "${ALLOWED_SERVERS[${SERVER}]:-}" = "1" || { echo "Unknown MCP server: ${SERVER}"; exit 1; }
+                  test -z "${SELECTED_SERVERS[${SERVER}]:-}" || { echo "Duplicate MCP server: ${SERVER}"; exit 1; }
+                  SELECTED_SERVERS["${SERVER}"]=1
+                  VALIDATED_SERVERS+=("${SERVER}")
+                done
+                SERVERS=("${VALIDATED_SERVERS[@]}")
+                EXPECTED_COUNT="${#SERVERS[@]}"
+                export EXPECTED_COUNT
+                test "${EXPECTED_COUNT}" -ge 1 || { echo "At least one MCP server must be selected"; exit 1; }
+
                 BUILT=0
+                : > mcp-image-digests.tsv
                 for SERVER in "${SERVERS[@]}"; do
                   SERVER="$(echo "${SERVER}" | xargs)"
                   IMAGE="mcp/${SERVER}"
-                  DOCKERFILE="Infrastructure/mcp/mcp-${SERVER}/Dockerfile"
-                  if [ ! -f "${DOCKERFILE}" ]; then
-                    DOCKERFILE="deploy/k8s/mcp-${SERVER}/Dockerfile"
+                  if [ "${SERVER}" = "runbook-executor" ]; then
+                    DOCKERFILE="Tools/runbook-executor/Dockerfile"
+                    CONTEXT="."
+                  else
+                    DOCKERFILE="Tools/mcp-${SERVER}-server/Dockerfile"
+                    CONTEXT="Tools/mcp-${SERVER}-server"
                   fi
-                  if [ ! -f "${DOCKERFILE}" ]; then
-                    echo "WARN: No Dockerfile for mcp-${SERVER}, skipping build"
-                    continue
-                  fi
+                  test -f "${DOCKERFILE}" || { echo "Missing Dockerfile: ${DOCKERFILE}"; exit 1; }
                   echo "Building ${IMAGE}:${TAG}"
                   az acr build \
                     --registry "$(REGISTRY)" \
                     --image "${IMAGE}:${TAG}" \
                     --file "${DOCKERFILE}" \
-                    . || echo "WARN: Build failed for mcp-${SERVER}"
+                    "${CONTEXT}"
+                  DIGEST="$(az acr repository show-manifests --name "$(REGISTRY)" --repository "${IMAGE}" --query "[?contains(tags, '${TAG}')].digest | [0]" -o tsv)"
+                  test "${DIGEST}" != "" && test "${DIGEST}" != "null" || { echo "Digest resolution failed for ${IMAGE}:${TAG}"; exit 1; }
+                  printf '%s\t%s.azurecr.io/%s@%s\n' "${SERVER}" "$(REGISTRY)" "${IMAGE}" "${DIGEST}" >> mcp-image-digests.tsv
                   BUILT=$((BUILT + 1))
                 done
-                echo "Built ${BUILT} MCP server image(s)"
+                  test "${BUILT}" -eq "${EXPECTED_COUNT}" || { echo "Expected ${EXPECTED_COUNT} images, built ${BUILT}"; exit 1; }
+                python - <<'PY'
+                import json
+                  import os
+                from pathlib import Path
+                images = {}
+                for line in Path('mcp-image-digests.tsv').read_text().splitlines():
+                    server, image = line.split('\t', 1)
+                    images[server] = image
+                  expected_count = int(os.environ['EXPECTED_COUNT'])
+                  if len(images) != expected_count:
+                    raise SystemExit(f'Expected {expected_count} image digests, got {len(images)}')
+                Path('mcp-image-digests.json').write_text(json.dumps({'images': images, 'execute': True}, indent=2) + '\n')
+                PY
+                echo "Built and resolved ${BUILT} immutable MCP image(s)"
             name: buildStep
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish immutable MCP digest map
+            inputs:
+              targetPath: mcp-image-digests.json
+              artifact: mcp-image-digests
 
   # ---------------------------------------------------------------
   # Stage 2: Deploy all MCP servers to AKS
@@ -128,7 +177,7 @@ stages:
   - stage: DeployMcpFleet
     displayName: Deploy MCP server fleet to AKS
     dependsOn: BuildMcpFleet
-    condition: or(eq('${{ parameters.skipBuild }}', 'true'), succeeded('BuildMcpFleet'))
+    condition: and(eq('${{ parameters.allowPipelineDeploy }}', 'true'), or(eq('${{ parameters.skipBuild }}', 'true'), succeeded('BuildMcpFleet')))
     jobs:
       - deployment: RolloutMcpFleet
         displayName: Roll out MCP fleet deployments
