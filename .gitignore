@@ -73,3 +73,6 @@ compliance_audit_report_*.json
 *.key
 *.pfx
 *.p12
+
+# Generated identity-directory roster snapshots (PII: names + KV secret refs)
+artifacts/identity-directory/
