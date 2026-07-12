@@ -68,3 +68,8 @@ Complete_Deliverables_*/
 # BTC key material / generated compliance reports embedding key snippets
 _korebtc_miner_key.json
 compliance_audit_report_*.json
+
+# Private key material - NEVER track (root cause of repeated re-adds: patterns were missing)
+*.key
+*.pfx
+*.p12
