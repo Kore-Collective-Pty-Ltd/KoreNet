@@ -3,7 +3,8 @@ $k = 'C:\Users\BryanMaiden\.kube\kubectl.exe'
 function b64s([string]$s) { [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($s)) }
 
 # --- Fix 1: Add azure-servicebus-connection-string to korenet-secrets ---
-$sbConn = 'Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__'
+$sbConn = $env:AZURE_SERVICEBUS_CONNECTION_STRING
+if ([string]::IsNullOrWhiteSpace($sbConn)) { throw 'AZURE_SERVICEBUS_CONNECTION_STRING is not set (source it from Key Vault; never hardcode)' }
 $sb64 = b64s $sbConn
 
 $patch = '{"data":{"azure-servicebus-connection-string":"' + $sb64 + '"}}'

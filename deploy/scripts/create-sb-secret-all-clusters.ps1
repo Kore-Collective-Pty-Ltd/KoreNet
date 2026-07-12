@@ -1,6 +1,10 @@
 param(
-    [string]$SbConn = "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=korenet-api-rule;SharedAccessKey=__ROTATED_RETRIEVE_FROM_KEYVAULT__"
+    [string]$SbConn = $env:AZURE_SERVICEBUS_CONNECTION_STRING
 )
+
+if ([string]::IsNullOrWhiteSpace($SbConn)) {
+    throw "SbConn is empty: set AZURE_SERVICEBUS_CONNECTION_STRING (sourced from Azure Key Vault) or pass -SbConn. Never hardcode the Service Bus key."
+}
 
 $contexts = kubectl config get-contexts --no-headers |
     Where-Object { $_ -match "clusterUser" -and $_ -match "akskoreneet" } |
