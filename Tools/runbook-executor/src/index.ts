@@ -1929,8 +1929,16 @@ if (!SB_NAMESPACE_FQDN && !SB_CONNECTION_STRING) {
 }
 const TEAMS_WEBHOOK_URL = process.env['TEAMS_WEBHOOK_URL'] ?? '';
 if (!TEAMS_WEBHOOK_URL) {
-  log('startup', 'CRITICAL', 'TEAMS_WEBHOOK_URL is required');
-  process.exit(1);
+  if (DEFER_PHASE0_ARTIFACTS) {
+    // Deferred (pre-Phase-0) bring-up: the Teams webhook secret may not exist yet.
+    // Boot read-only WITHOUT Teams alerting — the mandatory Service Bus audit
+    // channel (enforced above) is unaffected. Teams alerts resume automatically
+    // once TEAMS_WEBHOOK_URL is provisioned and the pod is restarted by Phase-0.
+    log('startup', 'MEDIUM', 'TEAMS_WEBHOOK_URL not set; deferred mode boots without Teams alerting (Service Bus audit still enforced)');
+  } else {
+    log('startup', 'CRITICAL', 'TEAMS_WEBHOOK_URL is required');
+    process.exit(1);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1970,7 +1978,7 @@ async function publishAuditEvent(
       }
     })(),
   ];
-  if (requiresTeamsAlert(severity, event)) {
+  if (TEAMS_WEBHOOK_URL && requiresTeamsAlert(severity, event)) {
     deliveries.push(postTeamsAlert(TEAMS_WEBHOOK_URL, {
       correlationId,
       severity,
