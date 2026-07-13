@@ -69,7 +69,7 @@ commandModel:
     restrictions:
       - no_unilateral_override_without_commander
   operators:
-    - name: Guy Vandal
+    - name: The Operator
       role: operator
       authority:
         - operational_execution_coordination
@@ -142,6 +142,22 @@ authentication:
       - all_korenet_api_calls
       - all_mcp_calls
       - all_graph_integrated_workflows
+  # Entra identity Benjii Prime authenticates as, plus his mail relay alias.
+  # This is the declarative source of truth; Key material stays in Key Vault.
+  entraIdentity:
+    linkedForEntraAccess: benjii777@korenet.cloud          # UPN / login (Entra access)
+    userPrincipalName: benjii777@korenet.cloud
+    objectId: a7d16a63-e742-415a-85a3-0d105a473522
+    displayName: General Benjii 777
+    # Mail relay/alias: mail to/from benjiiprime@korenet.cloud is delivered to the
+    # benjii777 mailbox. Provisioned as a SECONDARY Exchange proxy address
+    # (smtp:benjiiprime@korenet.cloud) on the benjii777 identity — the login/UPN
+    # and primary SMTP stay benjii777@korenet.cloud. proxyAddresses is
+    # Exchange-managed (read-only in Graph), so the alias is added via
+    # Exchange Online: Set-Mailbox benjii777@korenet.cloud
+    #   -EmailAddresses @{Add='smtp:benjiiprime@korenet.cloud'}
+    relayEmail: benjiiprime@korenet.cloud
+    relayIsPrimary: false
   lick:
     enabled: true
     agentId: 0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35

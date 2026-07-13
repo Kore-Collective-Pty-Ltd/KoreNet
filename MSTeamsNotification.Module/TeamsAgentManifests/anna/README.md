@@ -1,9 +1,9 @@
 ﻿# Anna  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 100.1.1
+**Version**: 90.0.0
 **Bot ID / App ID**: `5b263293-e22b-42ae-8fa0-64e29c765b1c`
 **Folder**: `anna`
-**Generated**: 20260709_203925
+**Generated**: 20260713_162854
 
 ## Endpoints
 
@@ -69,7 +69,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

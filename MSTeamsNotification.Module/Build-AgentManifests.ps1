@@ -34,9 +34,12 @@ param(
     [string]$NewVersion = "90.0.0"
 )
 
-# Teams / M365 manifest schema (1.28 is current GA; validDomains maxItems remains 16)
-$TeamsManifestVersion = "1.28"
-$TeamsSchemaUrl = "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json"
+# Teams / M365 manifest schema. Pinned to 1.24 — the ceiling BELOW 1.25, at which
+# Teams begins REQUIRING the 'supportsChannelFeatures' property for team-scoped apps.
+# That property is not viable in this tenant, so we stay at 1.24 (copilotAgents,
+# activities, and RSC are all supported well below 1.25). validDomains maxItems = 16.
+$TeamsManifestVersion = "1.24"
+$TeamsSchemaUrl = "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json"
 $TeamsValidDomainsMaxItems = 16
 
 Set-StrictMode -Version 2
@@ -58,6 +61,7 @@ $Fleet = @($fleetPayload.agents | ForEach-Object {
     [pscustomobject]@{
         Folder             = $_.Folder
         BotId              = $_.BotId
+        TeamsBotRegistrationId = if ($_.TeamsBotRegistrationId) { $_.TeamsBotRegistrationId } else { $_.BotId }
         Short              = $_.Short
         Accent             = $_.Accent
         ErrorTopics        = @($_.ErrorTopics)
@@ -622,7 +626,7 @@ function Initialize-AgentManifestScaffold([object]$entry) {
             accentColor      = $entry.Accent
             bots             = @(
                 [pscustomobject]@{
-                    botId              = $entry.BotId
+                    botId              = $entry.TeamsBotRegistrationId
                     scopes             = @("team", "personal", "groupChat")
                     supportsFiles      = $true
                     isNotificationOnly = $false
@@ -635,8 +639,8 @@ function Initialize-AgentManifestScaffold([object]$entry) {
                 }
             )
             webApplicationInfo = [pscustomobject]@{
-                id       = $entry.BotId
-                resource = "api://teams-bot.korenet.cloud/$($entry.BotId)"
+                id       = $entry.TeamsBotRegistrationId
+                resource = "api://teams-bot.korenet.cloud/$($entry.TeamsBotRegistrationId)"
             }
             permissions      = @("identity", "messageTeamMembers")
             validDomains     = @($StandardValidDomains)
@@ -736,7 +740,12 @@ function Initialize-AgentManifestScaffold([object]$entry) {
                 [pscustomobject]@{ name = "Email" }
                 [pscustomobject]@{ name = "Meetings" }
                 [pscustomobject]@{ name = "CodeInterpreter" }
-                [pscustomobject]@{ name = "GraphConnectors"; connections = @() }
+                # Omit 'connections' entirely: an empty connections array ("connections": [])
+                # means ZERO connectors and makes the Copilot chat renderer crash with
+                # "Cannot read properties of undefined (reading 'map')". Omitting the key
+                # keeps the GraphConnectors capability and defaults to all connectors the
+                # user can access — no invented connection_ids required.
+                [pscustomobject]@{ name = "GraphConnectors" }
             )
         }
         Set-SafeJson $da $daManifestF
@@ -824,7 +833,9 @@ $StandardRsc = @(
     [pscustomobject]@{ name = "TeamMember.Read.Group";       type = "Application" }
     [pscustomobject]@{ name = "ChatMessage.Read.Chat";       type = "Delegated" }
     [pscustomobject]@{ name = "Sites.ReadWrite.All.Group";   type = "Application" }
-    [pscustomobject]@{ name = "Files.Read.Group";            type = "Delegated" }
+    # NOTE: "Files.Read.Group" / "File.Read.Group" is NOT a valid Teams RSC permission.
+    # Teams app-package validation rejects it with "InvalidPermissions" at install time,
+    # which blocks the entire team install. File access uses the Sites.* RSC instead.
 )
 
 # Teams caps validDomains at 16 — use wildcards so all KoreNet MCP/integration hosts fit.
@@ -955,7 +966,14 @@ $RequiredPluginFunctions = @(
     "getDevinAccess",
     "getGitHubRepositoryAccess",
     "getClusterRuntimeAccess",
-    "getEntraAgents365Access"
+    "getEntraAgents365Access",
+    "listControlPlanes",
+    "getControlPlaneStatus",
+    "getMeshStatus",
+    "retrieveMemory",
+    "writeMemory",
+    "listMcpServers",
+    "invokeMcp"
 )
 
 # ── Standard activities block (Activity Protocol endpoint) ──────────────────────
@@ -1096,7 +1114,7 @@ foreach ($entry in $TargetFleet) {
         $manifest.version = $NewVersion
         $manifest.id = $entry.BotId
         if ($manifest.bots -and $manifest.bots.Count -gt 0) {
-            $manifest.bots[0].botId = $entry.BotId
+            $manifest.bots[0].botId = $entry.TeamsBotRegistrationId
             foreach ($bot in @($manifest.bots)) {
                 if ($bot.PSObject.Properties.Name -contains 'supportsChannelFeatures') {
                     $bot.PSObject.Properties.Remove('supportsChannelFeatures')
@@ -1104,11 +1122,12 @@ foreach ($entry in $TargetFleet) {
             }
         }
 
-        # 'supportsChannelFeatures' (enum: "tier1") is REQUIRED by the Graph
-        # publish API for manifest v1.25+ apps that support the 'team' scope
-        # ("must include the 'supportsChannelFeatures' property"). Keep it at the
-        # TOP LEVEL and strip any stale copy from the bot object.
-        $manifest | Add-Member -NotePropertyName 'supportsChannelFeatures' -NotePropertyValue 'tier1' -Force
+        # 'supportsChannelFeatures' is a manifest v1.25+ property and is NOT viable in
+        # this tenant. Because the schema is pinned to 1.24, the property is neither
+        # required nor allowed — strip any copy from the top level (and bot level above).
+        if ($manifest.PSObject.Properties.Name -contains 'supportsChannelFeatures') {
+            $manifest.PSObject.Properties.Remove('supportsChannelFeatures')
+        }
         if ($manifest.PSObject.Properties.Name -contains 'supportedChannelTypes') {
             $manifest.PSObject.Properties.Remove('supportedChannelTypes')
         }
@@ -1134,10 +1153,11 @@ foreach ($entry in $TargetFleet) {
             )
         }
 
-        # 2c. Normalize webApplicationInfo id + resource URL (must equal manifest.id == bots[0].botId)
+        # 2c. Normalize webApplicationInfo id + resource URL (bots[0].botId == the
+        # registered Bot Service AAD app; may differ from the Teams app id manifest.id)
         if ($manifest.PSObject.Properties.Name -contains 'webApplicationInfo') {
-            $manifest.webApplicationInfo.id = $entry.BotId
-            $manifest.webApplicationInfo.resource = "api://teams-bot.korenet.cloud/$($entry.BotId)"
+            $manifest.webApplicationInfo.id = $entry.TeamsBotRegistrationId
+            $manifest.webApplicationInfo.resource = "api://teams-bot.korenet.cloud/$($entry.TeamsBotRegistrationId)"
             Write-Ok "webApplicationInfo.id + resource normalized"
         }
 
@@ -1243,7 +1263,12 @@ foreach ($entry in $TargetFleet) {
                 [pscustomobject]@{ name = "Email" }
                 [pscustomobject]@{ name = "Meetings" }
                 [pscustomobject]@{ name = "CodeInterpreter" }
-                [pscustomobject]@{ name = "GraphConnectors"; connections = @() }
+                # Omit 'connections' entirely: an empty connections array ("connections": [])
+                # means ZERO connectors and makes the Copilot chat renderer crash with
+                # "Cannot read properties of undefined (reading 'map')". Omitting the key
+                # keeps the GraphConnectors capability and defaults to all connectors the
+                # user can access — no invented connection_ids required.
+                [pscustomobject]@{ name = "GraphConnectors" }
             ) -Force
             Write-Ok "Capabilities set (WebSearch + OneDriveAndSharePoint + TeamsMessages + Email + Meetings + CodeInterpreter + GraphConnectors)"
 
