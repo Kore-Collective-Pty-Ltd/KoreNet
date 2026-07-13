@@ -89,10 +89,26 @@ export function bootstrap(): void {
     });
     jwtKeyResolver = (kid) => jwks.resolve(kid);
   }
+
+  // Allowed JWT algorithms. Default: RS256 only (doctrine target). HS256 is an
+  // explicit opt-in for interop with the current KoreNet HS256 token scheme; its
+  // shared secret is read from Key Vault (JWT_HMAC_SECRET_NAME, default
+  // JWT-SECRET-KEY) via Workload Identity — never inline.
+  const jwtAlgorithms = (process.env["JWT_ALGORITHMS"] ?? "RS256")
+    .split(",")
+    .map((a) => a.trim().toUpperCase())
+    .filter(Boolean);
+  const hmacSecretName = process.env["JWT_HMAC_SECRET_NAME"] ?? "JWT-SECRET-KEY";
+  const hmacKeyResolver = jwtAlgorithms.includes("HS256")
+    ? async (): Promise<Buffer> => Buffer.from(await secrets.get(hmacSecretName), "utf8")
+    : undefined;
+
   const jwt = new JwtVerifier(clock, {
     issuer: jwtIssuer,
     audience: jwtAudience,
     keyResolver: jwtKeyResolver,
+    algorithms: jwtAlgorithms,
+    ...(hmacKeyResolver ? { hmacKeyResolver } : {}),
   });
 
   const status = new AgentStatusService(
