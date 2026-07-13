@@ -101,6 +101,8 @@ openssl x509 -in "$LEAF" -noout -ext basicConstraints 2>/dev/null | grep -q 'CA:
   || fail "leaf missing CA:FALSE"
 openssl x509 -in "$LEAF" -noout -ext subjectAltName 2>/dev/null | grep -q 'vector.korenet.cloud' \
   || fail "leaf missing SAN vector.korenet.cloud"
+openssl x509 -in "$LEAF" -noout -ext subjectAltName 2>/dev/null | grep -q 'api.korenet.cloud' \
+  || fail "leaf missing SAN api.korenet.cloud"
 LEAF_AKI="$(openssl x509 -in "$LEAF" -noout -ext authorityKeyIdentifier 2>/dev/null | grep -Eo '([0-9A-Fa-f]{2}:){10,}[0-9A-Fa-f]{2}' | head -n1 | norm_ski)"
 [ "$LEAF_AKI" = "$EXPECTED_HEX" ] || fail "leaf AKI $LEAF_AKI != $CA_LABEL SKI $EXPECTED_HEX"
 
