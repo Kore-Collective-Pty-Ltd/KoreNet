@@ -29,6 +29,11 @@ data:
   ENFORCE_AUTH: "true"
   JWT_ISSUER: "https://auth.korenet.cloud"
   JWT_AUDIENCE: "korenet-fleet"
+  # Interop with the current KoreNet HS256 token scheme. The shared secret is
+  # read from Key Vault (JWT_HMAC_SECRET_NAME) at runtime via Workload Identity
+  # — never inline. RS256/JWKS remains supported; HS256 is explicitly enabled here.
+  JWT_ALGORITHMS: "HS256"
+  JWT_HMAC_SECRET_NAME: "JWT-SECRET-KEY"
   SERVICE_BUS_NAMESPACE_FQDN: "REPLACE_SERVICEBUS_FQDN"
   KEY_VAULT_URL: "REPLACE_KEY_VAULT_URL"
   FABRIC_PROXY_URL: "http://127.0.0.1:9101/mcp"
