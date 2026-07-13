@@ -2531,6 +2531,19 @@ def create_app(
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
 
+    # Segregated Treasury Clearing Core — clearing-based, fail-closed treasury
+    # operating model (Treasury Core / Clearing / Switch / Settlement / Payroll /
+    # Corporate Ops). Read routes are pure; flow routes drive the governed
+    # clearing pipeline (settle-before-post, no-bypass) on the internal sub-ledger.
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
+
+    app.include_router(
+        treasury_clearing_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+
     # Read-only virtual card readiness & compliance verification (licensed issuers)
     app.include_router(
         virtual_card_readiness_router,
