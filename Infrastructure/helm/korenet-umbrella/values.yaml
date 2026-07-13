@@ -409,6 +409,14 @@ settlementPolicy:
     maxWindowMinutes: 15
   maxDriftMinutes: 5
 
+# bank-dashboard is served canonically by the separate default-namespace Helm
+# release ("korenet"), image bank-dashboard:20260713-finalize-hop2 (SameSite=Lax
+# session cookie + first-party /auth/finalize hop that survives OAuth cookie
+# purge). This umbrella subchart deployed a duplicate into the korenet namespace
+# with a stale image and a second bank.korenet.cloud ingress, creating a host
+# conflict. Disabled so Argo prunes the duplicate and stops resurrecting it.
+bank-dashboard:
+  enabled: false
 common-fabric:
   enabled: true
 kcsa:
