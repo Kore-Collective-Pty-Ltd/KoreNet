@@ -9,7 +9,10 @@ CANONICAL_PREFIX = "Infrastructure/helm/korenet-umbrella/"
 
 def _tracked_umbrella_paths() -> list[str]:
     result = subprocess.run(
-        ["git", "-c", "core.ignorecase=false", "ls-files"],
+        # safe.directory=* keeps `git ls-files` working on CI runners where the
+        # checkout tree is owned by a different user than the test process
+        # (git otherwise aborts with "detected dubious ownership", exit 128).
+        ["git", "-c", "safe.directory=*", "-c", "core.ignorecase=false", "ls-files"],
         cwd=ROOT,
         capture_output=True,
         check=True,
