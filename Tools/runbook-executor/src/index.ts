@@ -39,6 +39,7 @@ import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
+  executeInstitutionalWalletAccessRunbook,
   type InstitutionalWalletAccessResult,
 } from './institutionalWalletAccessRunbook';
 
@@ -48,9 +49,44 @@ type StatefulMcpSession = {
 };
 
 const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
-const approvalNonceStore = loadApprovalNonceStoreFromEnv();
-const approvalReceiptSigner = loadApprovalReceiptSignerFromEnv();
-const trustedAuthorities = loadTrustedAuthoritiesFromEnv();
+
+// Phase-0 governed artifacts (approval nonce store, receipt signer, trusted
+// authority registry) are REQUIRED for any state-changing runbook execution.
+// Historically they loaded eagerly at module import, so the process refused to
+// start until Phase-0 was provisioned. That is a hard fail-closed posture, but
+// it also pins the whole executor (incl. read-only tools + registration listing)
+// to Phase-0. Setting RUNBOOK_EXECUTOR_DEFER_PHASE0=true defers construction to
+// first use: the server boots and serves health + read-only tools, while any
+// runbooks_execute call still fails CLOSED (verifyApprovalEnvelope throws ->
+// APPROVAL_REGISTRY_INVALID -> REJECTED) and /readyz returns 503 until the
+// governed artifacts exist. The state-change gate is never weakened.
+const DEFER_PHASE0_ARTIFACTS = process.env['RUNBOOK_EXECUTOR_DEFER_PHASE0'] === 'true';
+
+let _approvalNonceStore: ReturnType<typeof loadApprovalNonceStoreFromEnv> | undefined;
+let _approvalReceiptSigner: ReturnType<typeof loadApprovalReceiptSignerFromEnv> | undefined;
+let _trustedAuthorities: ReturnType<typeof loadTrustedAuthoritiesFromEnv> | undefined;
+
+function getApprovalNonceStore(): ReturnType<typeof loadApprovalNonceStoreFromEnv> {
+  if (!_approvalNonceStore) _approvalNonceStore = loadApprovalNonceStoreFromEnv();
+  return _approvalNonceStore;
+}
+function getApprovalReceiptSigner(): ReturnType<typeof loadApprovalReceiptSignerFromEnv> {
+  if (!_approvalReceiptSigner) _approvalReceiptSigner = loadApprovalReceiptSignerFromEnv();
+  return _approvalReceiptSigner;
+}
+function getTrustedAuthorities(): ReturnType<typeof loadTrustedAuthoritiesFromEnv> {
+  if (!_trustedAuthorities) _trustedAuthorities = loadTrustedAuthoritiesFromEnv();
+  return _trustedAuthorities;
+}
+
+// Preserve the historical fail-closed-at-startup contract UNLESS the operator has
+// explicitly opted into deferral. In eager mode a missing artifact still crashes
+// the process at boot exactly as before.
+if (!DEFER_PHASE0_ARTIFACTS) {
+  getApprovalNonceStore();
+  getApprovalReceiptSigner();
+  getTrustedAuthorities();
+}
 
 const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
@@ -98,6 +134,11 @@ const ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID = 'RB-ONE-KORE-BLUEPRINT-VALIDATE-0
 // DRY-RUN by default; REFERENCE-DATA only — never moves money, never customer-visible.
 const KOREID_REGISTRY_MIGRATE_RUNBOOK_ID = 'RB-KOREID-REGISTRY-MIGRATE-001';
 const KOREID_WORKFORCE_ISSUE_RUNBOOK_ID = 'RB-KOREID-WORKFORCE-ISSUE-001';
+// Onboarding backfill/seed row purge (bank + entity applications). DATA
+// MAINTENANCE only; DRY-RUN by default; internal-submitter-ONLY eligibility with
+// a fail-closed external-domain abort guard. Transactional with in-transaction
+// count verification. movesMoney=false, setsCustomerVisible=false.
+const ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID = 'RB-ONBOARDING-BACKFILL-PURGE-001';
 // Vector Zulu mTLS client-cert re-issue off the DEPLOYED G2 CA (SKI B9:91:59:F7...).
 // SECURITY/INFRASTRUCTURE only; DRY-RUN by default; fetches CA from Key Vault at
 // runtime, never prints the CA key, hard-guards the CA SKI before signing.
@@ -1712,6 +1753,19 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
   },
+  {
+    // DATA-MAINTENANCE onboarding backfill/seed purge. DRY-RUN by default;
+    // internal-submitter-ONLY with a fail-closed external-domain abort guard;
+    // transactional with in-transaction count verification. eligibleOnlyAfterArming
+    // is false because it is non-financial reference/operational cleanup unrelated
+    // to go-live arming. Moves no money, touches no ledger/settlement state.
+    runbookId: ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID,
+    title: 'Onboarding Backfill / Seed Row Purge (bank + entity applications)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001', false),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
+  },
 ];
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
@@ -1795,7 +1849,12 @@ function hasExecutionIntentObject(parameters: Record<string, unknown>): boolean 
 }
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
-  process.stdout.write(
+  // MUST write to stderr, NOT stdout: under StdioServerTransport, stdout is
+  // reserved exclusively for the JSON-RPC protocol stream. Writing logs to
+  // stdout interleaves non-protocol bytes into that stream, corrupting it and
+  // causing the MCP client to abort every tool call. stderr is the correct
+  // channel for structured logs in a stdio MCP server.
+  process.stderr.write(
     JSON.stringify({
       timestamp: new Date().toISOString(),
       source: 'runbook-executor',
@@ -1959,7 +2018,9 @@ function createMcpServer(): McpServer {
   'runbooks_listRegistered',
   'List registered runbooks including emergency payroll entries and executable GODMODE verification runbooks.',
   {},
-  async () => ({
+  async () => {
+   try {
+    return {
     content: [
       {
         type: 'text',
@@ -2035,6 +2096,16 @@ function createMcpServer(): McpServer {
                 'Supreme-Satoshi-Omega-Ultra-Apex-Sovereign',
                 'Genesis',
               ],
+            },
+            {
+              runbookId: INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
+              title: 'Institutional Wallet Access Issuance — Bryan (governed): mint deposit + treasury API credentials into Key Vault, stage dual-approval break-glass wallet-export envelope',
+              executable: true,
+              executionPath: 'keyvault-issuance',
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'CRITICAL',
+              note: 'Issues API credentials to Azure Key Vault (one-time RBAC operator reveal). Requires a signed approval envelope + exact confirmation phrase + PNR preflight. Wallet PRIVATE KEYS ARE NEVER EXPORTED; break-glass export stays PENDING_DUAL_APPROVAL until HSM release. Fails closed unless RUNBOOK_KEY_VAULT_URL (or KEY_VAULT_URL) is set.',
             },
             ...GODMODE_EXECUTABLE_RUNBOOKS.map((runbook) => ({
               runbookId: runbook.runbookId,
@@ -2170,7 +2241,23 @@ function createMcpServer(): McpServer {
         })()),
       },
     ],
-  })
+    };
+   } catch (err) {
+    // Fail-safe: always return a well-formed MCP CallToolResult so the client
+    // never sees a rejected/aborted call. An internal failure surfaces as a
+    // structured error message with isError=true instead of an invalid message.
+    const message = err instanceof Error ? err.message : String(err);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({ error: 'runbooks_listRegistered_failed', message }),
+        },
+      ],
+      isError: true,
+    };
+   }
+  }
 );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -2192,7 +2279,7 @@ function createMcpServer(): McpServer {
       limit: number;
     }) => {
       try {
-        const records = await approvalNonceStore.query({
+        const records = await getApprovalNonceStore().query({
           correlationId: approvalCorrelationId,
           runbookId,
           authorityId,
@@ -2252,10 +2339,10 @@ function createMcpServer(): McpServer {
     try {
       approvalDecision = await verifyApprovalEnvelope(
         approvalEnvelope,
-        trustedAuthorities,
-        approvalNonceStore,
+        getTrustedAuthorities(),
+        getApprovalNonceStore(),
         { runbookId, correlationId: corrId, parameters },
-        approvalReceiptSigner,
+        getApprovalReceiptSigner(),
       );
     } catch (error: unknown) {
       approvalDecision = {
@@ -2699,6 +2786,36 @@ function createMcpServer(): McpServer {
         });
         throw new Error(
           `[RUNBOOK] ${KOREID_REGISTRY_MIGRATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout (dry-run unless params carry execute=true).`
+        );
+      }
+    } else if (runbookId === ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_onboarding_backfill_purge_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout (dry-run unless params carry execute=true).`
         );
       }
@@ -3221,6 +3338,18 @@ function createMcpServer(): McpServer {
             `Review script stderr for details.`
         );
       }
+    } else if (runbookId === INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID) {
+      // Key Vault credential issuance (no in-cluster script). The runbook mints
+      // deposit + treasury API credentials into Azure Key Vault and stages a
+      // dual-approval break-glass wallet-export envelope. Wallet private keys
+      // are NEVER exported here. Fails closed if RUNBOOK_KEY_VAULT_URL /
+      // KEY_VAULT_URL is unset. All governance gates above (signed approval
+      // envelope, confirmation phrase, PNR preflight) have already passed.
+      result = await executeInstitutionalWalletAccessRunbook({
+        parameters,
+        correlationId: corrId,
+        credential: new DefaultAzureCredential(),
+      });
     } else {
       throw new Error(
         `[RUNBOOK] No dispatcher for runbookId=${runbookId}. ` +
@@ -3384,7 +3513,7 @@ app.get('/readyz', async (_req, res) => {
     return res.status(503).json({ status: 'not ready', reason: 'SERVICE_BUS_NAMESPACE_FQDN not set' });
   }
   try {
-    await approvalNonceStore.assertReady();
+    await getApprovalNonceStore().assertReady();
   } catch (error: unknown) {
     log(uuidv4(), 'CRITICAL', 'Approval replay store readiness check failed', {
       error: errorMessage(error),
