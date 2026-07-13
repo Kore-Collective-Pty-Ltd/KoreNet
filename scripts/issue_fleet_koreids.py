@@ -41,6 +41,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 REGISTRY_YAML = REPO_ROOT / "infra" / "agent-registry" / "agents.yaml"
+WORKFORCE_ROSTER_JSON = REPO_ROOT / "_all_employees_extracted.json"
 
 logger = logging.getLogger("KoreNet.KoreID.FleetIssuance")
 
@@ -56,7 +57,18 @@ PLATFORM_APPS: List[Dict[str, str]] = [
     {"slug": "teams", "name": "Microsoft Teams (KoreNet)", "class": "PLATFORM_APP"},
 ]
 
+# Preserve slugs already issued by the earlier five-person plan. New roster
+# identities use the immutable employee ID so email/name changes do not mint a
+# second identity.
+LEGACY_USER_SLUG_BY_EMAIL = {
+    "guy@korenet.cloud": "guy-vandal",
+    "buddyf@korenet.cloud": "buddy-ford",
+    "millicent@korenet.cloud": "millicent",
+    "brett.riley@korenet.cloud": "brett",
+}
+
 AGENT_IDENTITY_CLASS = "FLEET_AGENT"
+USER_IDENTITY_CLASS = "HUMAN_USER"
 BIOMETRIC_IDENTITY_CLASS = "BIOMETRIC"
 
 # Infrastructure entities that also hold a KoreID. The sovereign identity chain
@@ -112,6 +124,40 @@ def _load_registry_agents() -> List[Dict[str, Any]]:
     return out
 
 
+def _load_workforce_roster() -> List[Dict[str, str]]:
+    """Load every canonical workforce row with a stable, unique KoreID slug."""
+    if not WORKFORCE_ROSTER_JSON.exists():
+        raise FileNotFoundError(f"Missing canonical workforce roster: {WORKFORCE_ROSTER_JSON}")
+
+    raw: Any = json.loads(WORKFORCE_ROSTER_JSON.read_text(encoding="utf-8"))
+    if not isinstance(raw, list) or not raw:
+        raise ValueError("Canonical workforce roster must be a non-empty JSON array")
+
+    users: List[Dict[str, str]] = []
+    seen_employee_ids: set[str] = set()
+    for index, candidate in enumerate(raw):
+        if not isinstance(candidate, dict):
+            raise ValueError(f"Workforce roster row {index} must be an object")
+        employee_id = str(candidate.get("employee_id") or "").strip().upper()
+        name = str(candidate.get("full_name") or "").strip()
+        email = str(candidate.get("email") or "").strip().lower()
+        if not employee_id or not name:
+            raise ValueError(f"Workforce roster row {index} is missing employee_id or full_name")
+        if employee_id in seen_employee_ids:
+            raise ValueError(f"Duplicate workforce employee_id: {employee_id}")
+        seen_employee_ids.add(employee_id)
+        slug = LEGACY_USER_SLUG_BY_EMAIL.get(email, f"employee-{employee_id.lower()}")
+        users.append(
+            {
+                "slug": slug,
+                "name": name,
+                "employee_id": employee_id,
+                "email": email,
+            }
+        )
+    return users
+
+
 def _build_service():
     from korenet_infrastructure.sovereign.koreid_service import KoreIDService
 
@@ -162,6 +208,17 @@ def _plan() -> List[Dict[str, str]]:
                 "botId": str(a.get("botId", "")),
             }
         )
+    for u in _load_workforce_roster():
+        plan.append(
+            {
+                "slug": u["slug"],
+                "name": u["name"],
+                "identity_class": USER_IDENTITY_CLASS,
+                "kind": "user",
+                "employeeId": u["employee_id"],
+                "email": u["email"],
+            }
+        )
     for e in INFRA_ENTITIES:
         plan.append(
             {
@@ -198,16 +255,21 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
         }
         if item.get("botId"):
             claims["botId"] = item["botId"]
+        if item.get("employeeId"):
+            claims["employeeId"] = item["employeeId"]
+        if item.get("email"):
+            claims["email"] = item["email"]
         rec = svc.issue_identity(item["name"], item["identity_class"], claims)
         issued.append({"slug": slug, "kore_id": rec.identity_id, "class": item["identity_class"]})
 
     # Second pass: mint a chained biometric (KORE-BIO) KoreID for every fleet
-    # agent, linked to that agent's KoreID as its parent in the sovereign
-    # identity chain (KoreID -> biometric -> passport). Idempotent via koreSlug.
+    # agent AND every human user, linked to that subject's KoreID as its parent
+    # in the sovereign identity chain (KoreID -> biometric -> passport).
+    # Idempotent via koreSlug.
     biometrics: List[Dict[str, str]] = []
     existing_after = existing if dry_run else _index_by_slug(svc)
     for item in plan:
-        if item.get("kind") != "agent":
+        if item.get("kind") not in ("agent", "user"):
             continue
         agent_slug = item["slug"]
         bio_slug = f"{agent_slug}-bio"

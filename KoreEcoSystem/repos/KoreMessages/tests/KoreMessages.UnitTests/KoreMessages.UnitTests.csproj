@@ -12,6 +12,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2"><PrivateAssets>all</PrivateAssets></PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/KoreMessages.Api/KoreMessages.Api.csproj" />
     <ProjectReference Include="../../src/KoreMessages.Core/KoreMessages.Core.csproj" />
   </ItemGroup>
 </Project>

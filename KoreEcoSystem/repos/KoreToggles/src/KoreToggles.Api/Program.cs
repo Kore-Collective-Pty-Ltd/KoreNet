@@ -34,13 +34,13 @@ if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
 app.MapHealthChecks("/health");
 
 app.MapGet("/resolve", async (string toggleName, string? institutionId, string? corridorId,
-    string? railId, string? coreId, string? currencyCode,
+    string? railId, string? koreId, string? currencyCode,
     ToggleHierarchyResolver resolver, CancellationToken ct) =>
 {
     var req = new ResolveRequest
     {
         ToggleName = toggleName, InstitutionId = institutionId,
-        CorridorId = corridorId, RailId = railId, CoreId = coreId, CurrencyCode = currencyCode
+        CorridorId = corridorId, RailId = railId, KoreId = koreId, CurrencyCode = currencyCode
     };
     var result = await resolver.ResolveAsync(req, ct);
     return Results.Ok(result);

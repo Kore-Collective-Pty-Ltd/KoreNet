@@ -26,6 +26,7 @@ import type {
   Logger,
 } from "../../core/ports";
 import type { AuthorityGuard } from "../../security/authorityGuard";
+import type { PolicyEngine } from "../../security/policy";
 
 const WRITE_TOPIC = "korenet-agent-tasks";
 
@@ -47,6 +48,12 @@ export class SignedWriteGateway {
     private readonly errors: ErrorPublisherPort,
     private readonly clock: Clock,
     private readonly log: Logger,
+    /**
+     * Optional attribute-based policy layer (#39). When supplied it runs AFTER
+     * the role-based authority check and BEFORE signing, and denies fail-closed
+     * (e.g. cross-tenant writes). Absent => role-based authority only (back-compat).
+     */
+    private readonly policy?: PolicyEngine,
   ) {}
 
   async write(
@@ -68,6 +75,36 @@ export class SignedWriteGateway {
         context: { entity: req.entity },
       });
       return err(e);
+    }
+
+    // (1b) Attribute-based policy (fail-closed) — tenant isolation, obligations.
+    if (this.policy) {
+      const decision = this.policy.evaluate({
+        action: action,
+        ctx,
+        resource: { entity: req.entity, ...req.payload },
+      });
+      if (!decision.permitted) {
+        await this.errors.publishError(ctx, {
+          errorCode: "POLICY_DENIED",
+          message: decision.reason,
+          category: "compliance",
+          component: "SignedWriteGateway",
+          retryable: false,
+          context: { entity: req.entity, ruleId: decision.matchedRuleId },
+        });
+        return err(
+          new ControlPlaneError(
+            decision.reason,
+            "POLICY_DENIED",
+            "compliance",
+            "CRITICAL",
+            ctx.correlationId,
+            false,
+            { entity: req.entity, ruleId: decision.matchedRuleId },
+          ),
+        );
+      }
     }
 
     // Canonical body that gets signed + written (stable serialisation).

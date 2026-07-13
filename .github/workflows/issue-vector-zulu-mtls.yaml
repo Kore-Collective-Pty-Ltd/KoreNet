@@ -41,7 +41,7 @@ concurrency:
 
 jobs:
   sign:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     # Gated: requires environment approval before the CA key is ever touched.
     environment: production
     steps:
