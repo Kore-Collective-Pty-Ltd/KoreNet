@@ -44,6 +44,13 @@ function ctx(actorRole: CorrelationContext["actorRole"]): CorrelationContext {
   return { correlationId: "c1", actorRole, initiatedAt: clock.nowIso() };
 }
 
+function ctxSub(
+  actorRole: CorrelationContext["actorRole"],
+  subject: string,
+): CorrelationContext {
+  return { correlationId: "c1", actorRole, subject, initiatedAt: clock.nowIso() };
+}
+
 let counter = 0;
 function build() {
   const events = new CapturingEvents();
@@ -116,5 +123,55 @@ describe("ApprovalWorkflowEngine", () => {
     const r2 = await engine.resolve(ctx("commander"), approvalId, phrase);
     expect(r2.ok).toBe(true);
     if (r2.ok) expect(r2.value.approved).toBe(true);
+  });
+
+  it("denies self-approval by identity (maker≠checker, fail-closed)", async () => {
+    const { engine, errors } = build();
+    const { approvalId } = await engine.request(ctxSub("operator", "user-A"), {
+      runbookId: "RB-5",
+      action: "route",
+    });
+    const res = await engine.resolve(
+      ctxSub("operator", "user-A"),
+      approvalId,
+      confirmationPhrase("RB-5"),
+    );
+    expect(res.ok).toBe(false);
+    expect(errors.codes).toContain("SOD_MAKER_CHECKER_VIOLATION");
+  });
+
+  it("allows a different subject to approve another's request", async () => {
+    const { engine } = build();
+    const { approvalId } = await engine.request(ctxSub("operator", "user-A"), {
+      runbookId: "RB-6",
+      action: "route",
+    });
+    const res = await engine.resolve(
+      ctxSub("operator", "user-B"),
+      approvalId,
+      confirmationPhrase("RB-6"),
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.value.approved).toBe(true);
+  });
+
+  it("rejects one subject providing two required sign-offs (release)", async () => {
+    const { engine, errors } = build();
+    const { approvalId } = await engine.request(ctxSub("system", "requester"), {
+      runbookId: "RB-7",
+      action: "release",
+    });
+    const phrase = confirmationPhrase("RB-7");
+    const r1 = await engine.resolve(ctxSub("treasurer", "user-C"), approvalId, phrase);
+    expect(r1.ok).toBe(true);
+    if (r1.ok) expect(r1.value.approved).toBe(false); // commander still missing
+    // Same subject tries to also sign off as commander → duplicate approver.
+    const r2 = await engine.resolve(ctxSub("commander", "user-C"), approvalId, phrase);
+    expect(r2.ok).toBe(false);
+    expect(errors.codes).toContain("SOD_DUPLICATE_APPROVER");
+    // A distinct commander subject completes it.
+    const r3 = await engine.resolve(ctxSub("commander", "user-D"), approvalId, phrase);
+    expect(r3.ok).toBe(true);
+    if (r3.ok) expect(r3.value.approved).toBe(true);
   });
 });
