@@ -42,7 +42,10 @@ env:
 jobs:
   build:
     name: Build & push image (ACR)
-    runs-on: [self-hosted, linux]
+    # Runner-posture exemption (governance-approved 2026-07-13): GitHub-hosted to
+    # bypass a hung self-hosted runner fleet. Build only does OIDC login + `az acr
+    # build` (offloaded to ACR Tasks). See .github/runner-posture-exemptions.yml.
+    runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.tag.outputs.tag }}
     steps:
@@ -74,7 +77,11 @@ jobs:
     name: Deploy to AKS (MANUAL APPROVAL)
     needs: build
     if: github.event.inputs.action == 'build-and-deploy'
-    runs-on: [self-hosted, linux]
+    # Runner-posture exemption (governance-approved 2026-07-13): GitHub-hosted
+    # apply reaches the public AKS API via OIDC + kubelogin; the production gate
+    # remains the protected environment approval below. See
+    # .github/runner-posture-exemptions.yml.
+    runs-on: ubuntu-latest
     environment: benjii-controlplane-production # <- protected: required reviewers
     steps:
       - uses: actions/checkout@v4
