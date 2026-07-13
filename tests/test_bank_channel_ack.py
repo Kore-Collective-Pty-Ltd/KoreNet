@@ -85,7 +85,7 @@ def test_env_corridor_ack_satisfies_gate():
         env = {
             "PAYROLL_RUNBOOK_ID": "EPR-TEST-ACK",
             "PAYROLL_CORRIDOR_BANK_ACK": "MT199-ACK-UNIT-TEST",
-            "PAYROLL_CORRIDOR_BANK_ACK_BY": "Guy Vandal Ops",
+            "PAYROLL_CORRIDOR_BANK_ACK_BY": "The Operator Ops",
         }
         ok, ack, detail = assert_corridor_bank_channel_ack(
             config=cfg, corridor=corridor, pack_dir=Path(td), env=env
