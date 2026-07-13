@@ -69,7 +69,7 @@ commandModel:
     restrictions:
       - no_unilateral_override_without_commander
   operators:
-    - name: Guy Vandal
+    - name: The Operator
       role: operator
       authority:
         - operational_execution_coordination

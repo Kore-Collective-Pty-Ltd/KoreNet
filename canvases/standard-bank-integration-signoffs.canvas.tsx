@@ -103,7 +103,7 @@ const ROWS: HeatmapRow[] = [
     cells: [
       { state: 'signed', note: 'od_activate' },
       { state: 'signed' },
-      { state: 'signed', note: 'Guy Vandal process_ack' },
+      { state: 'signed', note: 'The Operator process_ack' },
       { state: 'signed' },
       { state: 'signed', note: 'ops accounts' },
       { state: 'na' },
