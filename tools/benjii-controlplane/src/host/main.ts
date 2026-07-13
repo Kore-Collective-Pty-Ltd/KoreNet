@@ -25,6 +25,7 @@ import {
 } from "../infrastructure/fleet/jsonFleetRegistry";
 import { JsonLogger } from "../infrastructure/logging/jsonLogger";
 import { KeyVaultSecretProvider, CachingSecretProvider } from "../infrastructure/secrets/keyVaultSecretProvider";
+import { JwksKeyResolver } from "../infrastructure/auth/jwksKeyResolver";
 import { LickSigner } from "../security/lickSigner";
 import { JwtVerifier } from "../security/jwtVerifier";
 import type { IntentResolver } from "../interfaces/controlPlaneRouter";
@@ -64,7 +65,6 @@ export function bootstrap(): void {
   // naming (`fleet-<agent>-lick-hmac-key`); override via env for other vaults.
   const lickKeyPrefix = process.env["LICK_KEY_SECRET_PREFIX"] ?? "fleet-";
   const lickKeySuffix = process.env["LICK_KEY_SECRET_SUFFIX"] ?? "-lick-hmac-key";
-  const jwtKeyPrefix = process.env["JWT_PUBLIC_KEY_SECRET_PREFIX"] ?? "jwt-signing-public-";
 
   const signer = new LickSigner(clock, {
     keyResolver: async (agentId) =>
@@ -73,10 +73,26 @@ export function bootstrap(): void {
         "utf8",
       ),
   });
+
+  // JWT signing-key resolution. Default: Entra JWKS (public keys discovered from
+  // the issuer, or an explicit JWT_JWKS_URI) — no secret material needed. Set
+  // JWT_KEY_SOURCE=keyvault to instead read `jwt-signing-public-<kid>` secrets.
+  const jwtKeySource = (process.env["JWT_KEY_SOURCE"] ?? "jwks").toLowerCase();
+  let jwtKeyResolver: (kid: string) => Promise<string>;
+  if (jwtKeySource === "keyvault") {
+    const jwtKeyPrefix = process.env["JWT_PUBLIC_KEY_SECRET_PREFIX"] ?? "jwt-signing-public-";
+    jwtKeyResolver = (kid) => secrets.get(`${jwtKeyPrefix}${kid}`);
+  } else {
+    const jwks = new JwksKeyResolver({
+      issuer: jwtIssuer,
+      jwksUri: process.env["JWT_JWKS_URI"]?.trim() || undefined,
+    });
+    jwtKeyResolver = (kid) => jwks.resolve(kid);
+  }
   const jwt = new JwtVerifier(clock, {
     issuer: jwtIssuer,
     audience: jwtAudience,
-    keyResolver: (kid) => secrets.get(`${jwtKeyPrefix}${kid}`),
+    keyResolver: jwtKeyResolver,
   });
 
   const status = new AgentStatusService(
