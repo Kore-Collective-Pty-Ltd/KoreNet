@@ -2561,6 +2561,26 @@ items:
             value: http://kors-golive.default.svc.cluster.local:8080/api/v1/golive
           - name: KORENET_ULL_API_BASE
             value: http://sahara-sands-service.default.svc.cluster.local:80
+          # Phase-0 governed artifacts (approval nonce store, receipt signer,
+          # trusted-authority registry). Deferred construction => the executor
+          # boots read-only + health while runbooks_execute stays fail-closed
+          # (verifyApprovalEnvelope throws -> REJECTED) until the trusted-authority
+          # registry secret is provisioned through governance. See
+          # deploy/k8s/mcp-runbook-executor/deployment.deferred.yaml.
+          - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
+            value: "true"
+          - name: KORENET_APPROVAL_NONCE_TABLE_ENDPOINT
+            value: https://koreconfigsa.table.core.windows.net
+          - name: KORENET_APPROVAL_NONCE_TABLE_NAME
+            value: RunbookApprovalNonces
+          - name: KORENET_APPROVAL_RECEIPT_KEY_ID
+            value: https://koreconfigsa.vault.azure.net/keys/runbook-approval-receipt-signing/f476717c86df4644b00c0eee339805a1
+          - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON
+            valueFrom:
+              secretKeyRef:
+                name: korenet-trusted-authorities
+                key: registry-json
+                optional: true
           envFrom:
           - configMapRef:
               name: mcp-common-config
@@ -2569,7 +2589,7 @@ items:
               optional: true
           - secretRef:
               name: mcp-bus-secrets
-          image: korenetsacr.azurecr.io/mcp/runbook-executor:golive-remediation-202607050228
+          image: korenetsacr.azurecr.io/mcp/runbook-executor:20260713-runbook-stderr-dispatcher-f055782816
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 5

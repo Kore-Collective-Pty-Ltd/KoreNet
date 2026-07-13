@@ -3,7 +3,7 @@
 **Version**: 90.0.0
 **Bot ID / App ID**: `15d501a1-c147-40b5-b071-a9b8fb22d198`
 **Folder**: `eternal-treasury-kingdom`
-**Generated**: 20260704_174629
+**Generated**: 20260713_162854
 
 ## Endpoints
 
@@ -71,7 +71,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |
