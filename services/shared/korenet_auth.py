@@ -147,6 +147,76 @@ def _load_oauth_flow(state: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+# ── Server-side login-ticket store (first-party session finalize) ────────────
+# The session cookie set on the /auth/callback response is silently dropped by
+# browsers that purge cookies set during a cross-site OAuth redirect ("bounce
+# tracking"/third-party-cookie protection) — the callback succeeds server-side
+# but the browser never keeps the cookie, so the next request bounces back to
+# /auth/login. To make login independent of that, /auth/callback stashes the
+# verified identity server-side under a single-use, short-lived ticket and hands
+# the browser a FIRST-PARTY interstitial that navigates to /auth/finalize. That
+# finalize request is same-site, so the session cookie it sets is kept.
+_LOGIN_TICKET_DIR = os.path.join(tempfile.gettempdir(), "korenet_login_tickets")
+_LOGIN_TICKET_TTL = 120  # seconds — the handoff is immediate
+
+_FINALIZE_HTML = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="refresh" content="0; url={{ finalize_url }}">
+<title>Completing sign-in...</title>
+<script>window.location.replace({{ finalize_url|tojson }});</script>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#cbd5e1;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}.c{text-align:center}a{color:#60a5fa;text-decoration:none}</style>
+</head><body><div class="c"><p>Completing sign-in...</p>
+<p><a href="{{ finalize_url }}">Continue &rarr;</a></p></div></body></html>"""
+
+
+def _store_login_ticket(ticket: str, identity: Dict[str, Any]) -> None:
+    key = _safe_state_key(ticket)
+    if not key:
+        return
+    try:
+        os.makedirs(_LOGIN_TICKET_DIR, exist_ok=True)
+        cutoff = time.time() - _LOGIN_TICKET_TTL
+        for stale in glob.glob(os.path.join(_LOGIN_TICKET_DIR, "*.json")):
+            try:
+                if os.path.getmtime(stale) < cutoff:
+                    os.remove(stale)
+            except OSError:
+                pass
+        path = os.path.join(_LOGIN_TICKET_DIR, key + ".json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(identity, fh)
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+    except Exception:  # noqa: BLE001
+        log.warning("could not persist login ticket server-side")
+
+
+def _load_login_ticket(ticket: str) -> Optional[Dict[str, Any]]:
+    key = _safe_state_key(ticket)
+    if not key:
+        return None
+    path = os.path.join(_LOGIN_TICKET_DIR, key + ".json")
+    try:
+        if not os.path.exists(path):
+            return None
+        if os.path.getmtime(path) < time.time() - _LOGIN_TICKET_TTL:
+            os.remove(path)
+            return None
+        with open(path, "r", encoding="utf-8") as fh:
+            identity = json.load(fh)
+        try:
+            os.remove(path)  # single use
+        except OSError:
+            pass
+        return identity
+    except Exception:  # noqa: BLE001
+        return None
+
+
 _PUBLIC_METHODS = {"OPTIONS"}
 _DEFAULT_SUPERADMIN_EMAILS = {
     "bryan@korenet.cloud",
@@ -665,7 +735,6 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             "auth_method": "m365",
             "roles": roles,
             "tenant": claims.get("tid", tenant_id),
-            "claims": claims,
         }
 
     # ── Helper: build identity dict from JWT claims ───────────────────────────
@@ -685,7 +754,6 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             "email": email,
             "auth_method": method,
             "roles": roles,
-            "claims": claims,
         }
 
     # ── Auth blueprint ────────────────────────────────────────────────────────
@@ -799,7 +867,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         identity = _m365_identity(id_token_claims)
         session.permanent = True
-        session["user"] = identity
+        session["user"] = identity  # accepted directly by permissive browsers
         session.pop("auth_state", None)
 
         next_url = session.pop("auth_next", "/")
@@ -808,6 +876,34 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             identity["email"],
             identity["sub"],
         )
+        # The Set-Cookie on this cross-site OAuth-return response is purged by
+        # browsers with bounce-tracking / third-party-cookie protection, which
+        # manifests as a login loop (callback OK, then bounced to /auth/login).
+        # Hand off to a FIRST-PARTY /auth/finalize navigation (client-initiated,
+        # same-site) that re-establishes the session cookie in a context the
+        # browser keeps. A single-use, short-lived server-side ticket carries the
+        # identity across the hop so it never rides a cross-site cookie.
+        ticket = secrets.token_urlsafe(32)
+        _store_login_ticket(ticket, identity)
+        finalize_url = "/auth/finalize?" + urlencode({"t": ticket, "next": next_url})
+        return render_template_string(_FINALIZE_HTML, finalize_url=finalize_url)
+
+    @auth_bp.route("/finalize")
+    def finalize():
+        # First-party continuation of the OAuth login. Reached via a client-side
+        # navigation from /auth/callback (not a server 3xx in the IdP chain), so
+        # the session cookie set here is same-site and survives bounce-tracking.
+        identity = _load_login_ticket(request.args.get("t", ""))
+        if not identity:
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Sign-in link expired — please sign in again",
+                )
+            )
+        session.permanent = True
+        session["user"] = identity
+        next_url = _safe_ui_next_url(request.args.get("next", "/"))
         return redirect(next_url)
 
     @auth_bp.route("/jwt", methods=["POST"])
