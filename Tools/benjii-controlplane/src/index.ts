@@ -103,6 +103,22 @@ export {
   JwtVerificationError,
   type JwtVerifierConfig,
 } from "./security/jwtVerifier";
+export {
+  PolicyEngine,
+  CommonPolicyRules,
+  rule,
+  type PolicyRule,
+  type PolicyInput,
+  type PolicyDecision,
+  type PolicyEffect,
+  type PolicyEngineOptions,
+} from "./security/policy";
+export {
+  GovernanceGate,
+  failClosed,
+  type GovernanceStep,
+  type GovernanceGateDeps,
+} from "./security/failClosed";
 
 // Interfaces (ingress)
 export {
@@ -160,6 +176,14 @@ export {
   type CircuitBreakerConfig,
   type BreakerState,
 } from "./infrastructure/resilience/policies";
+export {
+  CopilotStabilitySupervisor,
+  type CopilotStabilityConfig,
+  type CopilotStabilityDeps,
+  type StabilityState,
+  type StabilitySnapshot,
+  type ExecuteOptions,
+} from "./infrastructure/resilience/copilotStability";
 export { JsonLogger } from "./infrastructure/logging/jsonLogger";
 export { AuditPublisher, type AnchorFn } from "./infrastructure/audit/auditPublisher";
 export { InMemoryEventBus } from "./infrastructure/eventbus/inMemoryEventBus";

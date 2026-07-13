@@ -14,6 +14,10 @@ import {
   CommandModelAuthorityPolicy,
 } from "../../src/security/authorityGuard";
 import { SignedWriteGateway } from "../../src/application/services/signedWriteGateway";
+import {
+  CommonPolicyRules,
+  PolicyEngine,
+} from "../../src/security/policy";
 
 const clock: Clock = { nowIso: () => "2026-07-13T00:00:00.000Z" };
 const noopLog: Logger = {
@@ -172,5 +176,46 @@ describe("SignedWriteGateway", () => {
     expect(audit.appended).toHaveLength(0); // no audit on failed write
     expect(events.types).toContain("signed.write.requested");
     expect(events.types).not.toContain("signed.write.completed");
+  });
+
+  it("fails closed via PolicyEngine (cross-tenant) WITHOUT signing or writing", async () => {
+    const signer = new FakeSigner();
+    const fabric = new FakeFabric({ ok: true, id: "x" });
+    const audit = new FakeAudit();
+    const events = new CapturingEvents();
+    const errors = new CapturingErrors();
+    const guard = new AuthorityGuard(new CommandModelAuthorityPolicy());
+    const policy = new PolicyEngine([
+      CommonPolicyRules.requireSealForWrites(),
+      CommonPolicyRules.denyCrossTenant(),
+    ]);
+    const gw = new SignedWriteGateway(
+      guard,
+      signer,
+      fabric,
+      audit,
+      events,
+      errors,
+      clock,
+      noopLog,
+      policy,
+    );
+    const callerCtx: CorrelationContext = {
+      correlationId: "c1",
+      actorRole: "operator",
+      initiatedAt: clock.nowIso(),
+      tenantId: "tenant-a",
+    };
+    const res = await gw.write(callerCtx, {
+      entity: "settlement",
+      operation: "upsert",
+      payload: { tenantId: "tenant-b", amount: 1 },
+      agentId: "benjii-prime",
+    });
+    expect(res.ok).toBe(false);
+    expect(signer.signed).toHaveLength(0); // never signed
+    expect(fabric.calls).toHaveLength(0); // never written
+    expect(audit.appended).toHaveLength(0); // never audited
+    expect(errors.codes).toContain("POLICY_DENIED");
   });
 });
