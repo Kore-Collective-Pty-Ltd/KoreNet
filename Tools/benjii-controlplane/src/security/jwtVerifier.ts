@@ -1,19 +1,34 @@
 /**
- * JwtVerifier — RS256 JWT verification (Entra). The signing public key is
- * resolved by `kid` from a JWKS/Key Vault-backed resolver (never inline). Fails
+ * JwtVerifier — JWT verification. Default algorithm is RS256 (Entra), with the
+ * signing public key resolved by `kid` from a JWKS/Key Vault-backed resolver
+ * (never inline). An OPT-IN, default-off HS256 mode (shared secret from Key
+ * Vault via `hmacKeyResolver`) exists only for interop with the current KoreNet
+ * HS256 token scheme; it must be explicitly enabled via `algorithms`. Fails
  * closed on any defect: bad signature, wrong issuer/audience, expiry, or an
- * unsupported algorithm. This is the AuthN decision point for APIs/MCP/Graph.
+ * algorithm not on the allow-list. This is the AuthN decision point.
  */
 
-import { createPublicKey, verify as cryptoVerify } from "node:crypto";
+import {
+  createHmac,
+  createPublicKey,
+  timingSafeEqual,
+  verify as cryptoVerify,
+} from "node:crypto";
 
 import type { Clock, JwtVerifierPort } from "../core/ports";
 
 export interface JwtVerifierConfig {
   readonly issuer: string;
   readonly audience: string | readonly string[];
-  /** Resolve a signing public key (PEM or JWK) by `kid`. From Key Vault. */
+  /** Resolve a signing public key (PEM or JWK) by `kid`. From JWKS/Key Vault. */
   readonly keyResolver: (kid: string) => Promise<string>;
+  /** Allowed signature algorithms. Default: RS256 only (doctrine target). */
+  readonly algorithms?: readonly string[];
+  /**
+   * Resolve the shared HMAC secret for HS256. Only invoked when "HS256" is on
+   * the `algorithms` allow-list. From Key Vault — never inline.
+   */
+  readonly hmacKeyResolver?: () => Promise<Buffer>;
   /** Allowed clock skew for exp/nbf, ms. */
   readonly clockSkewMs?: number;
 }
@@ -59,23 +74,41 @@ export class JwtVerifier implements JwtVerifierPort {
     const [headerB64, payloadB64, sigB64] = parts as [string, string, string];
 
     const header = decodeJson<JwtHeader>(headerB64);
-    if (header.alg !== "RS256") {
+    const allowedAlgs = this.cfg.algorithms ?? ["RS256"];
+    if (!allowedAlgs.includes(header.alg)) {
       throw new JwtVerificationError(`unsupported alg ${header.alg}`);
     }
-    if (!header.kid) throw new JwtVerificationError("missing kid");
 
     // Signature check (fail-closed before trusting any claim).
-    const pem = await this.cfg.keyResolver(header.kid);
     const signingInput = `${headerB64}.${payloadB64}`;
     const signature = Buffer.from(sigB64, "base64url");
-    const keyObject = createPublicKey(pem);
-    const valid = cryptoVerify(
-      "RSA-SHA256",
-      Buffer.from(signingInput),
-      keyObject,
-      signature,
-    );
-    if (!valid) throw new JwtVerificationError("bad signature");
+
+    if (header.alg === "RS256") {
+      if (!header.kid) throw new JwtVerificationError("missing kid");
+      const pem = await this.cfg.keyResolver(header.kid);
+      const keyObject = createPublicKey(pem);
+      const valid = cryptoVerify(
+        "RSA-SHA256",
+        Buffer.from(signingInput),
+        keyObject,
+        signature,
+      );
+      if (!valid) throw new JwtVerificationError("bad signature");
+    } else if (header.alg === "HS256") {
+      if (!this.cfg.hmacKeyResolver) {
+        throw new JwtVerificationError("HS256 not configured");
+      }
+      const key = await this.cfg.hmacKeyResolver();
+      const expected = createHmac("sha256", key).update(signingInput).digest();
+      if (
+        expected.length !== signature.length ||
+        !timingSafeEqual(expected, signature)
+      ) {
+        throw new JwtVerificationError("bad signature");
+      }
+    } else {
+      throw new JwtVerificationError(`unsupported alg ${header.alg}`);
+    }
 
     const payload = decodeJson<JwtPayload>(payloadB64);
     const now = Date.parse(this.clock.nowIso());
