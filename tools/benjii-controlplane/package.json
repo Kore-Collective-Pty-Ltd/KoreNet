@@ -12,7 +12,8 @@
     "test": "jest",
     "test:unit": "jest tests/unit",
     "test:contract": "jest tests/contract",
-    "test:integration": "jest tests/integration"
+    "test:integration": "jest tests/integration",
+    "scaffold:runbook": "ts-node scripts/scaffold-runbook.ts"
   },
   "dependencies": {
     "@azure/identity": "^4.4.1",

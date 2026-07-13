@@ -48,6 +48,8 @@ import {
   ControlPlaneRouter,
   type IntentResolver,
 } from "../interfaces/controlPlaneRouter";
+import { CopilotStabilitySupervisor } from "../infrastructure/resilience/copilotStability";
+import type { PolicyEngine } from "../security/policy";
 
 export interface ControlPlaneDeps {
   // Required infrastructure adapters.
@@ -65,9 +67,20 @@ export interface ControlPlaneDeps {
   readonly telemetrySink?: TelemetrySink;
   readonly errors?: ErrorPublisherPort;
   readonly authorityPolicy?: AuthorityPolicy;
+  /**
+   * Optional attribute-based policy engine (#39). When supplied it is enforced
+   * by the SignedWriteGateway after authority and before signing (fail-closed).
+   */
+  readonly policy?: PolicyEngine;
   readonly jwt?: JwtVerifierPort;
   readonly enforceAuth?: boolean;
   readonly source?: string;
+  /**
+   * Copilot stability supervisor. When omitted a default is constructed and
+   * every route runs under a per-capability circuit breaker. Pass `false` to
+   * disable supervision (e.g. deterministic tests that assert raw routing).
+   */
+  readonly stability?: CopilotStabilitySupervisor | false;
 }
 
 export interface ControlPlane {
@@ -84,6 +97,7 @@ export interface ControlPlane {
   readonly handoff: ContextHandoff;
   readonly telemetrySink: TelemetrySink;
   readonly authority: AuthorityGuard;
+  readonly stability?: CopilotStabilitySupervisor;
 }
 
 const systemClock: Clock = { nowIso: () => new Date().toISOString() };
@@ -118,6 +132,18 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
     clock,
     logger,
   );
+  const stability =
+    deps.stability === false
+      ? undefined
+      : deps.stability ??
+        new CopilotStabilitySupervisor(
+          {
+            failureThreshold: 5,
+            cooldownMs: 30_000,
+            retry: { maxAttempts: 2, baseDelayMs: 100, maxDelayMs: 2_000 },
+          },
+          { telemetry, errors, logger },
+        );
   const router = new ControlPlaneRouter(
     deps.intents,
     route,
@@ -127,6 +153,7 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
     logger,
     { enforceAuth: deps.enforceAuth ?? false },
     deps.jwt,
+    stability,
   );
   const signedWrite = new SignedWriteGateway(
     authority,
@@ -137,6 +164,7 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
     errors,
     clock,
     logger,
+    deps.policy,
   );
   const approvals = new ApprovalWorkflowEngine(sod, deps.bus, errors, clock, logger);
   const collaboration = new MultiAgentCollaborationCoordinator(route, clock, logger);
@@ -155,5 +183,6 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
     handoff: new ContextHandoff(clock),
     telemetrySink,
     authority,
+    ...(stability ? { stability } : {}),
   };
 }

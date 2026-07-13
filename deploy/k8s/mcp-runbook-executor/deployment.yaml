@@ -56,6 +56,41 @@ spec:
                 name: mcp-common-config
 
           env:
+            # Phase 0 containment: all runbooks are blocked except the explicit
+            # read/repair allow-list enforced by changeFreeze.ts.
+            - name: KORENET_CHANGE_FREEZE
+              value: "true"
+            # Trusted approval authorities are provisioned through the governed
+            # Key Vault sync process. Missing registry data prevents pod startup.
+            - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-trusted-authorities
+                  key: registry-json
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-teams
+                  key: TEAMS_WEBHOOK_URL
+            # Atomic nonce claims prevent approval replay across all HPA replicas.
+            - name: KORENET_APPROVAL_NONCE_TABLE_ENDPOINT
+              value: "https://koreconfigsa.table.core.windows.net"
+            - name: KORENET_APPROVAL_NONCE_TABLE_NAME
+              value: "RunbookApprovalNonces"
+            # Durable KoreID issuance must never fall back to volatile storage.
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-postgres-db
+                  key: POSTGRES_CONNECTION_STRING
+            # Required non-secret, versioned Key Vault key URI. Populate the
+            # ConfigMap from phase0-runbook-executor.bicep output
+            # receiptSigningKeyId. Missing config blocks pod startup.
+            - name: KORENET_APPROVAL_RECEIPT_KEY_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: runbook-executor-crypto-config
+                  key: approval-receipt-key-id
             - name: PNR_PREFLIGHT_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -67,6 +102,12 @@ spec:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
+            - name: KORE_LICK_HMAC_KEY
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: kore-lick-hmac
+                  key: KORE_LICK_HMAC_KEY
             # --- LIFE ladder F (Finality) rung ---
             # Use the in-cluster governance dry-run URL so the probe bypasses the
             # nginx edge mTLS requirement (the cause of the "400 No required SSL
@@ -119,25 +160,28 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            # --- LIFE ladder L (Liquidity) CSI mount ---
-            # Uncomment ONLY after: (1) KV secret STD-BANK-LEDGER-BALANCE-ZAR exists,
-            # and (2) secretproviderclass.yaml is applied. A CSI mount crashes the pod
-            # if the referenced KV object is missing. Mounting triggers the sync that
-            # populates the korenet-life-ladder secret consumed by STD_BANK_LEDGER_BALANCE_ZAR.
-            # - name: life-ladder-kv
-            #   mountPath: /mnt/life-ladder
-            #   readOnly: true
+            - name: runbook-executor-kv
+              mountPath: /mnt/runbook-executor-kv
+              readOnly: true
+              # This single mount uses the korenet-life-ladder SecretProviderClass,
+              # which triggers the sync for every executor secret — including the
+              # STD_BANK_LEDGER_BALANCE_ZAR L-rung. No separate life-ladder mount is
+              # needed. A CSI mount crashes the pod if any referenced KV object is
+              # missing, so apply ONLY after all KV objects are provisioned.
 
       volumes:
         - name: tmp
           emptyDir: {}
-        # --- LIFE ladder L (Liquidity) CSI volume (uncomment with the mount above) ---
-        # - name: life-ladder-kv
-        #   csi:
-        #     driver: secrets-store.csi.x-k8s.io
-        #     readOnly: true
-        #     volumeAttributes:
-        #       secretProviderClass: korenet-life-ladder
+        - name: runbook-executor-kv
+          csi:
+            driver: secrets-store.csi.x-k8s.io
+            readOnly: true
+            volumeAttributes:
+              # Comprehensive Phase-0 sync: korenet-life-ladder materialises all
+              # four executor secrets (korenet-life-ladder, korenet-trusted-authorities,
+              # kore-lick-hmac, runbook-executor-teams). Apply ONLY after every
+              # referenced KV object exists, or the CSI mount crashes the pod.
+              secretProviderClass: korenet-life-ladder
 
       topologySpreadConstraints:
         - maxSkew: 1
