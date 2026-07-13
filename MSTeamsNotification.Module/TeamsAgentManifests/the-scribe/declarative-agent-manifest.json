@@ -48,8 +48,7 @@
       "name": "CodeInterpreter"
     },
     {
-      "name": "GraphConnectors",
-      "connections": []
+      "name": "GraphConnectors"
     }
   ]
 }
