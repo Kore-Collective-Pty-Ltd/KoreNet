@@ -3568,7 +3568,7 @@ items:
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud
           - name: AUTH_SESSION_COOKIE_SAMESITE
             value: Lax
-          image: korenetsacr.azurecr.io/bank-dashboard:20260704-flowstore
+          image: korenetsacr.azurecr.io/bank-dashboard:20260713-finalize-hop2
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -3655,7 +3655,7 @@ items:
                 name: bank-dashboard-pg
           - name: AUTH_SESSION_COOKIE_SAMESITE
             value: Lax
-          image: korenetsacr.azurecr.io/bank-dashboard:20260704-flowstore
+          image: korenetsacr.azurecr.io/bank-dashboard:20260713-finalize-hop2
           imagePullPolicy: IfNotPresent
           name: bank-dashboard
           resources: {}
