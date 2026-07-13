@@ -1,4 +1,4 @@
-import { generateKeyPairSync, sign as cryptoSign } from "node:crypto";
+import { generateKeyPairSync, sign as cryptoSign, createHmac } from "node:crypto";
 
 import type { Clock } from "../../src/core/ports";
 import { JwtVerifier, JwtVerificationError } from "../../src/security/jwtVerifier";
@@ -77,5 +77,59 @@ describe("JwtVerifier", () => {
     const t = mint(base);
     const tampered = `${t.slice(0, -4)}AAAA`;
     await expect(verifier.verify(tampered)).rejects.toThrow(JwtVerificationError);
+  });
+});
+
+describe("JwtVerifier — opt-in HS256 mode", () => {
+  const secret = Buffer.from("korenet-hs256-shared-secret-for-tests-only");
+
+  function mintHs(
+    payload: Record<string, unknown>,
+    opts: { alg?: string } = {},
+  ): string {
+    const header = { alg: opts.alg ?? "HS256", typ: "JWT" };
+    const data = `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(payload))}`;
+    const sig = createHmac("sha256", secret)
+      .update(data)
+      .digest("base64url");
+    return `${data}.${sig}`;
+  }
+
+  const hsVerifier = new JwtVerifier(clock, {
+    issuer: "https://auth.korenet.cloud",
+    audience: "korenet-fleet",
+    keyResolver: async () => pubPem, // present but unused for HS256
+    algorithms: ["HS256"],
+    hmacKeyResolver: async () => secret,
+  });
+
+  it("verifies a valid HS256 token when explicitly enabled", async () => {
+    const res = await hsVerifier.verify(mintHs(base));
+    expect(res.subject).toBe("benjii-prime");
+    expect(res.scopes).toEqual(["fleet.route", "fleet.read"]);
+  });
+
+  it("rejects an HS256 token with a bad signature", async () => {
+    const t = mintHs(base);
+    const tampered = `${t.slice(0, -4)}AAAA`;
+    await expect(hsVerifier.verify(tampered)).rejects.toThrow(/bad signature/);
+  });
+
+  it("rejects RS256 when only HS256 is allowed (alg confusion both ways)", async () => {
+    await expect(hsVerifier.verify(mint(base))).rejects.toThrow(
+      /unsupported alg/,
+    );
+  });
+
+  it("fails closed on HS256 when no hmacKeyResolver is configured", async () => {
+    const misconfigured = new JwtVerifier(clock, {
+      issuer: "https://auth.korenet.cloud",
+      audience: "korenet-fleet",
+      keyResolver: async () => pubPem,
+      algorithms: ["HS256"],
+    });
+    await expect(misconfigured.verify(mintHs(base))).rejects.toThrow(
+      /HS256 not configured/,
+    );
   });
 });
