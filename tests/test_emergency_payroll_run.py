@@ -207,7 +207,7 @@ def envelope_for(schedule, final_release=True, concurrency=25, whitelist=()):
             policy_version="emergency-payroll-v7.7.7",
             signing_key_ref="keyvault://signing-key",
         ),
-        process_ack=gate("Guy Vandal Ops", "OPS", "sig-ref-ops"),
+        process_ack=gate("The Operator Ops", "OPS", "sig-ref-ops"),
         constraints=EnvelopeConstraints(
             bounded_concurrency=concurrency,
             max_retry_attempts_per_payment=2,
