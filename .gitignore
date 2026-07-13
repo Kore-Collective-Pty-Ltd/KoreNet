@@ -76,3 +76,13 @@ compliance_audit_report_*.json
 
 # Generated identity-directory roster snapshots (PII: names + KV secret refs)
 artifacts/identity-directory/
+
+# PII / evidence exports (applicant PII, KoreIDs, LICK signatures) - never commit
+**/sovereign_evidence/
+koreid-allocation*.json
+koreid-allocation*.csv
+
+# Transient local scratch/result artifacts - never commit
+_dossier_*.xml
+_rbx.tar
+_rbx*.tar

@@ -3,7 +3,7 @@
 **Version**: 90.0.0
 **Bot ID / App ID**: `cef5ab42-f3da-429e-b6d4-593c69a9946b`
 **Folder**: `inspector-gadget`
-**Generated**: 20260704_174629
+**Generated**: 20260713_162854
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-
+- GT training certificate: `GT-L0-INSPECTOR-GADGET-20260616-750B7EF6` (catalog-published package attestation)
 
 ## EventBus Topics
 
@@ -70,7 +70,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

@@ -67,9 +67,46 @@ LEGACY_USER_SLUG_BY_EMAIL = {
     "brett.riley@korenet.cloud": "brett",
 }
 
+# Canonicalization (2026-07-12): exactly ONE human KoreID per named person,
+# pinned to a stable slug, primary email and display name (keyed by the
+# immutable employee_id). Overrides the roster row so a canonical person is
+# never anonymized and always resolves the primary email.
+CANONICAL_PEOPLE: Dict[str, Dict[str, str]] = {
+    "EMP-002":    {"slug": "buddy-ford",     "name": "David Andrew Ford",      "email": "buddyf@korenet.cloud"},
+    "EMP-008":    {"slug": "millicent",      "name": "Millicent E Bozeman",    "email": "millicent@korenet.cloud"},
+    "EMP-001":    {"slug": "bryan-maiden",   "name": "Bryan Wayne Maiden",     "email": "bryan@korenet.cloud"},
+    "EMP-005":    {"slug": "guy-vandal",     "name": "Guy R Vandal",           "email": "guy@korenet.cloud"},
+    "EMP-003":    {"slug": "zaheer-sheikh",  "name": "Zaheer Mohammed Sheikh", "email": "zaheer@korenet.cloud"},
+    "EMP-007":    {"slug": "brett",          "name": "Brett Riley",            "email": "brett@korenet.cloud"},
+    "EMP-013":    {"slug": "sarah-thompson", "name": "Sarah Thompson",         "email": "sarah@korenet.cloud"},
+    "EMP-110513": {"slug": "superman",       "name": "Daniel Venges",          "email": "superman@korenet.cloud"},
+    "EMP-308736": {"slug": "jesse-brookes",  "name": "Jesse Brookes",          "email": "jesse@korenet.cloud"},
+}
+
+# Duplicate roster rows for a canonical person (same primary email, different
+# employee_id). These are DROPPED at load time and their prior KoreIDs REVOKED.
+DUPLICATE_EMPLOYEE_IDS = frozenset({"EMP-480554", "EMP-191538", "EMP-366705"})
+
+# Anonymized slugs from earlier runs that a named canonical slug now supersedes.
+# The old anonymized KoreID (and its bio/passport/esim children) is REVOKED and
+# re-issued under the canonical slug during --canonicalize + issuance.
+RENAMED_ANONYMIZED_SLUGS: Dict[str, str] = {
+    "employee-emp-001":    "bryan-maiden",
+    "employee-emp-003":    "zaheer-sheikh",
+    "employee-emp-013":    "sarah-thompson",
+    "employee-emp-110513": "superman",
+    "employee-emp-308736": "jesse-brookes",
+}
+
 AGENT_IDENTITY_CLASS = "FLEET_AGENT"
 USER_IDENTITY_CLASS = "HUMAN_USER"
 BIOMETRIC_IDENTITY_CLASS = "BIOMETRIC"
+ESIM_IDENTITY_CLASS = "ESIM"
+
+# Key Vault path of the LICK HMAC key that seals every KoreID evidence pack
+# (env LICK_HMAC_KEY <- k8s korenet-secrets/LICK_HMAC_KEY <- Azure Key Vault).
+# Byte-identical key across the sovereign stack (resolve_lick_hmac_key).
+LICK_KEY_KV_PATH = "https://koreconfigsa.vault.azure.net/secrets/KORE-LICK-HMAC-KEY"
 
 # Infrastructure entities that also hold a KoreID. The sovereign identity chain
 # covers EVERYTHING, not just agents/apps: control planes, the master
@@ -146,7 +183,22 @@ def _load_workforce_roster() -> List[Dict[str, str]]:
         if employee_id in seen_employee_ids:
             raise ValueError(f"Duplicate workforce employee_id: {employee_id}")
         seen_employee_ids.add(employee_id)
-        slug = LEGACY_USER_SLUG_BY_EMAIL.get(email, f"employee-{employee_id.lower()}")
+        # Canonicalization: drop known duplicate rows (same person as a canonical
+        # survivor under a different employee_id).
+        if employee_id in DUPLICATE_EMPLOYEE_IDS:
+            logger.warning(
+                "SKIP duplicate roster row %s (%s) -- merged into canonical identity.",
+                employee_id, name,
+            )
+            continue
+        # Pin canonical people to their stable slug / primary email / display name.
+        canon = CANONICAL_PEOPLE.get(employee_id)
+        if canon:
+            slug = canon["slug"]
+            name = canon["name"]
+            email = canon["email"]
+        else:
+            slug = LEGACY_USER_SLUG_BY_EMAIL.get(email, f"employee-{employee_id.lower()}")
         users.append(
             {
                 "slug": slug,
@@ -155,7 +207,17 @@ def _load_workforce_roster() -> List[Dict[str, str]]:
                 "email": email,
             }
         )
-    return users
+    # Final guard: exactly one row per slug (first/canonical survivor wins).
+    deduped: Dict[str, Dict[str, str]] = {}
+    for u in users:
+        if u["slug"] not in deduped:
+            deduped[u["slug"]] = u
+        else:
+            logger.warning(
+                "SKIP slug collision '%s' (employee_id %s) -- kept first.",
+                u["slug"], u["employee_id"],
+            )
+    return list(deduped.values())
 
 
 def _build_service():
@@ -292,14 +354,187 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
         bio = svc.issue_identity(f"Biometric: {item['name']}", BIOMETRIC_IDENTITY_CLASS, bio_claims)
         biometrics.append({"slug": bio_slug, "kore_id": bio.identity_id, "parent": parent_kid or agent_slug})
 
+    # Third pass: mint a chained PASSPORT (KORE-PASS) for every fleet agent AND
+    # every human user, parented to that subject's biometric — completing the
+    # sovereign identity chain (KoreID -> biometric -> passport). Idempotent.
+    # Fourth pass: mint a chained eSIM (KORE-ESIM) sovereign device credential
+    # bound to the subject's KoreID. Idempotent via koreSlug.
+    passports: List[Dict[str, str]] = []
+    esims: List[Dict[str, str]] = []
+    index_after_bio = existing if dry_run else _index_by_slug(svc)
+    for item in plan:
+        if item.get("kind") not in ("agent", "user"):
+            continue
+        subject_slug = item["slug"]
+        if subject_slug in FORBIDDEN_SLUGS:
+            continue
+        identity_rec = index_after_bio.get(subject_slug)
+        identity_kid = identity_rec["identity_id"] if identity_rec else None
+        bio_rec = index_after_bio.get(f"{subject_slug}-bio")
+        bio_kid = bio_rec["identity_id"] if bio_rec else None
+
+        pass_slug = f"{subject_slug}-passport"
+        if pass_slug not in index_after_bio:
+            if dry_run:
+                passports.append({"slug": pass_slug, "kore_id": "(dry-run)", "parent": subject_slug})
+            else:
+                p_claims = {
+                    "koreSlug": pass_slug,
+                    "kind": "passport",
+                    "koreIdType": "KORE-PASS",
+                    "holder": subject_slug,
+                    "parentKoreId": bio_kid or identity_kid,  # chain: bio -> passport
+                    "chain": "sovereign-identity",
+                    "requiresKoreIdToOperate": True,
+                }
+                p = svc.issue_identity(f"Passport: {item['name']}", PASSPORT_IDENTITY_CLASS, p_claims)
+                passports.append({"slug": pass_slug, "kore_id": p.identity_id, "parent": bio_kid or identity_kid or subject_slug})
+
+        esim_slug = f"{subject_slug}-esim"
+        if esim_slug not in index_after_bio:
+            if dry_run:
+                esims.append({"slug": esim_slug, "kore_id": "(dry-run)", "parent": subject_slug})
+            else:
+                e_claims = {
+                    "koreSlug": esim_slug,
+                    "kind": "esim",
+                    "koreIdType": "KORE-ESIM",
+                    "holder": subject_slug,
+                    "parentKoreId": identity_kid,  # eSIM bound to the KoreID
+                    "chain": "sovereign-identity",
+                    "requiresKoreIdToOperate": True,
+                }
+                e = svc.issue_identity(f"eSIM: {item['name']}", ESIM_IDENTITY_CLASS, e_claims)
+                esims.append({"slug": esim_slug, "kore_id": e.identity_id, "parent": identity_kid or subject_slug})
+
     return {
         "dry_run": dry_run,
         "planned": len(plan),
         "issued": issued,
         "skipped_already_active": skipped,
         "biometrics_issued": biometrics,
+        "passports_issued": passports,
+        "esims_issued": esims,
         "forbidden": sorted(FORBIDDEN_SLUGS),
     }
+
+
+def build_register() -> Dict[str, Any]:
+    """Read-only: emit the full enriched sovereign identity register.
+
+    One row per PRIMARY identity (platform/agent/user/infrastructure) with its
+    LICK signature, the Key Vault path of the sealing LICK key, and its chained
+    biometric / passport / eSIM KoreIDs. No issuance occurs.
+    """
+    svc = _build_service()
+    records = svc.list_identities().get("identities", [])
+    children: Dict[str, Dict[str, str]] = {"biometric": {}, "passport": {}, "esim": {}}
+    primaries: List[Dict[str, Any]] = []
+    for r in records:
+        # Register reflects the live canonical set: exclude revoked identities
+        # (e.g. anonymized-slug ancestors and deduplicated rows) entirely.
+        if (r.get("status") or "").upper() == "REVOKED":
+            continue
+        claims = r.get("claims") or {}
+        kind = claims.get("kind")
+        holder = claims.get("holder")
+        if kind in children and holder:
+            children[kind][holder] = r["identity_id"]
+        elif kind in ("platform", "agent", "user", "infrastructure"):
+            primaries.append(r)
+    rows: List[Dict[str, Any]] = []
+    for r in sorted(primaries, key=lambda x: (x["identity_class"], ((x.get("claims") or {}).get("koreSlug") or ""))):
+        claims = r.get("claims") or {}
+        slug = claims.get("koreSlug")
+        rows.append({
+            "name": r["subject"],
+            "slug": slug,
+            "class": r["identity_class"],
+            "status": r.get("status", "ACTIVE"),
+            "kore_id": r["identity_id"],
+            "lick_signature_hex": r.get("lick_signature_hex", ""),
+            "canonical_sha256": r.get("canonical_sha256", ""),
+            "lick_key_kv_path": LICK_KEY_KV_PATH,
+            "biometric_kore_id": children["biometric"].get(slug, ""),
+            "passport_kore_id": children["passport"].get(slug, ""),
+            "esim_kore_id": children["esim"].get(slug, ""),
+            "email": claims.get("email", ""),
+        })
+    return {"total_primary": len(rows), "register": rows}
+
+
+def canonicalize(dry_run: bool = False) -> Dict[str, Any]:
+    """Enforce one KoreID per named person.
+
+    1. Revoke anonymized primaries superseded by a canonical named slug, plus
+       their bio/passport/esim children.
+    2. Revoke duplicate identities (extra employee_id for a canonical person),
+       but NOT the shared bio/passport/esim child (it belongs to the survivor).
+    3. Reconcile surviving canonical identities' subject + primary email.
+
+    Fail-closed; idempotent. Revocation sets status=REVOKED (reversible).
+    """
+    svc = _build_service()
+    actions: Dict[str, Any] = {
+        "dry_run": dry_run,
+        "revoked_renamed": [],
+        "revoked_children": [],
+        "revoked_duplicates": [],
+        "reconciled": [],
+    }
+    index = _index_by_slug(svc)  # ACTIVE only, keyed by claims.koreSlug
+
+    # 1. Revoke superseded anonymized primaries + their children.
+    for anon_slug, new_slug in RENAMED_ANONYMIZED_SLUGS.items():
+        rec = index.get(anon_slug)
+        if not rec:
+            continue
+        for suffix in ("bio", "passport", "esim"):
+            child = index.get(f"{anon_slug}-{suffix}")
+            if child:
+                if not dry_run:
+                    svc.revoke_identity(child["identity_id"])
+                actions["revoked_children"].append(
+                    {"slug": f"{anon_slug}-{suffix}", "kore_id": child["identity_id"]}
+                )
+        if not dry_run:
+            svc.revoke_identity(rec["identity_id"])
+        actions["revoked_renamed"].append(
+            {"slug": anon_slug, "kore_id": rec["identity_id"], "renamed_to": new_slug}
+        )
+
+    # 2. Revoke duplicate identities (by claims.employeeId).
+    for r in svc.list_identities().get("identities", []):
+        if r.get("status") != "ACTIVE":
+            continue
+        claims = r.get("claims") or {}
+        if str(claims.get("employeeId") or "").upper() in DUPLICATE_EMPLOYEE_IDS:
+            if not dry_run:
+                svc.revoke_identity(r["identity_id"])
+            actions["revoked_duplicates"].append(
+                {"employeeId": claims.get("employeeId"), "kore_id": r["identity_id"], "slug": claims.get("koreSlug")}
+            )
+
+    # 3. Reconcile surviving canonical identities' subject + primary email.
+    index2 = index if dry_run else _index_by_slug(svc)
+    for emp, spec in CANONICAL_PEOPLE.items():
+        rec = index2.get(spec["slug"])
+        if not rec:
+            continue  # not yet active (will be minted with canonical values)
+        cur = rec.get("claims") or {}
+        if cur.get("email") == spec["email"] and rec.get("subject") == spec["name"]:
+            continue
+        if not dry_run:
+            svc.reconcile_identity(
+                rec["identity_id"],
+                subject=spec["name"],
+                claims_update={"email": spec["email"], "employeeId": emp},
+            )
+        actions["reconciled"].append(
+            {"slug": spec["slug"], "kore_id": rec["identity_id"], "email": spec["email"], "name": spec["name"]}
+        )
+
+    return actions
 
 
 PASSPORT_IDENTITY_CLASS = "PASSPORT"
@@ -422,6 +657,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Issue fleet + platform KoreIDs and test the mutual gate.")
     parser.add_argument("--dry-run", action="store_true", help="Show the issuance plan without issuing.")
     parser.add_argument("--list", action="store_true", help="List current KoreIDs and exit.")
+    parser.add_argument("--register", action="store_true", help="Emit the full enriched identity register (read-only) and exit.")
+    parser.add_argument("--canonicalize", action="store_true", help="Revoke duplicate/superseded identities and reconcile canonical survivors.")
+    parser.add_argument("--canonicalize-dry-run", action="store_true", help="Show the canonicalization plan without changing anything.")
     parser.add_argument(
         "--verify",
         nargs=2,
@@ -474,6 +712,14 @@ def main() -> int:
             for r in listing.get("identities", [])
         ]
         print(json.dumps({"total": listing.get("total"), "identities": rows}, indent=2))
+        return 0
+
+    if args.register:
+        print(json.dumps(build_register(), indent=2))
+        return 0
+
+    if args.canonicalize or args.canonicalize_dry_run:
+        print(json.dumps(canonicalize(dry_run=args.canonicalize_dry_run), indent=2))
         return 0
 
     result = issue_all(dry_run=args.dry_run)

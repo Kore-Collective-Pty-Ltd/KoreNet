@@ -595,11 +595,10 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
 
         if (gate == SovereignSignatureGateTypes.KorenetTreasuryProcessAck
             && !string.IsNullOrWhiteSpace(request.AttestedBy)
-            && request.AttestedBy.IndexOf("guy", StringComparison.OrdinalIgnoreCase) < 0
-            && request.AttestedBy.IndexOf("vandal", StringComparison.OrdinalIgnoreCase) < 0
+            && request.AttestedBy.IndexOf("operator", StringComparison.OrdinalIgnoreCase) < 0
             && request.AttestedBy.IndexOf("treasury", StringComparison.OrdinalIgnoreCase) < 0)
         {
-            return ("PROCESS_ACK_AUTHORITY_HINT", "process_ack attestation should reference Guy Vandal Ops or KoreNet Treasury");
+            return ("PROCESS_ACK_AUTHORITY_HINT", "process_ack attestation should reference The Operator Ops or KoreNet Treasury");
         }
 
         return null;

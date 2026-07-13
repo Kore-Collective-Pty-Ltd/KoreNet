@@ -394,6 +394,52 @@ class KoreIDService:
         )
         return {"ok": True, "kore_id": identity_id, "identity_id": identity_id, "status": "REVOKED"}
 
+    def reconcile_identity(
+        self,
+        identity_id: str,
+        subject: Optional[str] = None,
+        claims_update: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Reconcile a surviving KoreID's subject/claims to canonical values.
+
+        Preserves the identity_id (KoreID display number never changes), merges
+        the supplied claims, and RE-SEALS the LICK evidence over the updated
+        canonical payload so lick_signature_hex stays valid. Fail-closed.
+        """
+        self._kill_check()
+        record = self._identities.get(identity_id)
+        if not record:
+            return {"ok": False, "error": f"KoreID {identity_id} not found"}
+        if subject:
+            record.subject = subject
+        if claims_update:
+            record.claims = {**(record.claims or {}), **claims_update}
+        sealed = self._seal(
+            "koreid_" + identity_id.replace("/", "_").replace("-", "_"),
+            {
+                "identity_id": identity_id,
+                "subject": record.subject,
+                "identity_class": record.identity_class,
+                "version": VERSION,
+            },
+        )
+        record.canonical_sha256 = sealed.get("canonical_sha256", "")
+        record.lick_signature_hex = sealed.get("lick_signature_hex", "")
+        record.evidence_path = sealed.get("evidence_path", "")
+        self._persist_identity(record)
+        _eb_publish(
+            "koreid-events",
+            {
+                "event": "identity_reconciled",
+                "identity_id": identity_id,
+                "kore_id": identity_id,
+                "subject": record.subject,
+                "version": VERSION,
+                "ts": utcnow(),
+            },
+        )
+        return {"ok": True, "identity_id": identity_id, "subject": record.subject}
+
     def get_identity(self, identity_id: str) -> Optional[KoreIDRecord]:
         """Retrieve a registered identity."""
         self._kill_check()

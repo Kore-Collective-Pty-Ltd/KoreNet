@@ -2,7 +2,7 @@
   "expo": {
     "name": "KoreNation",
     "slug": "korenation-mobile",
-    "version": "99.9.9",
+    "version": "100.2.0",
     "orientation": "portrait",
     "scheme": "korenation",
     "userInterfaceStyle": "dark",
