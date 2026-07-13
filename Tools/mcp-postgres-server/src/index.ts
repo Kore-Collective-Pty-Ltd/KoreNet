@@ -22,6 +22,7 @@ import { Pool } from 'pg';
 import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -180,7 +181,7 @@ function describeError(err: unknown): { message: string; detail: Record<string, 
     if (current instanceof Error) {
       if (current.message) parts.push(current.message);
       for (const key of PG_FIELDS) {
-        const v = (current as Record<string, unknown>)[key];
+        const v = (current as unknown as Record<string, unknown>)[key];
         if (v !== undefined && v !== null && v !== '') {
           detail[`${depth === 0 ? '' : `cause${depth}.`}${key}`] = v;
         }
@@ -209,30 +210,12 @@ async function pgTool<T>(tool: string, correlationId: string, op: () => Promise<
       `${tool} failed: ${message}`,
       { context, detail }
     );
-    // Return a proper isError result rather than throwing a bare Error. A thrown
-    // Error surfaces to MCP clients as an opaque failure (often rendered as a
-    // "cancelled" tool call); an isError result carries the REAL message, the
-    // full inner-exception (cause) chain, the Postgres error fields, and a stack
-    // snippet back to the caller so the true failure is visible.
-    return {
-      isError: true as const,
-      content: [
-        {
-          type: 'text' as const,
-          text: JSON.stringify(
-            {
-              error: `${tool} failed`,
-              correlationId,
-              message,
-              ...(Object.keys(detail).length ? { detail } : {}),
-              ...(stack ? { stack } : {}),
-            },
-            null,
-            2
-          ),
-        },
-      ],
-    };
+    return createToolFailureResult(
+      tool,
+      correlationId,
+      { context, detail, ...(stack ? { stack } : {}) },
+      err,
+    );
   }
 }
 

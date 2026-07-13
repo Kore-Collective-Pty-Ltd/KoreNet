@@ -158,4 +158,4 @@ pipelineApexMesh:
 deployArtifacts:
   omega777: korenet-omega777/deploy/k8s-omega777.yaml
   apiConfigMap: k8s/korenet-api-configmap.yaml
-  helmApi: Infrastructure/helm/KoreNet-umbrella/charts/korenet-api/values.yaml
+  helmApi: Infrastructure/helm/korenet-umbrella/charts/korenet-api/values.yaml

@@ -67,7 +67,21 @@ builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.
 builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
 builder.Services.AddSingleton<IConversationReferenceStore, ConversationReferenceStore>();
 builder.Services.AddHttpClient("foundry");
-builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
+builder.Services.AddHttpClient("anthropic");
+// Primary conversational model: Claude Opus 4.8 via the Anthropic Messages API when the
+// Azure Anthropic endpoint + key are configured; otherwise fall back to the OpenAI/Foundry
+// Assistants path (gpt-5.4-pro). Opus can't use the OpenAI Assistants API, hence the dedicated service.
+var anthropicConfigured =
+    !string.IsNullOrEmpty(builder.Configuration["AzureAnthropic__Endpoint"]
+        ?? builder.Configuration["AzureAnthropic:Endpoint"]
+        ?? Environment.GetEnvironmentVariable("AZURE_ANTHROPIC_ENDPOINT"))
+    && !string.IsNullOrEmpty(builder.Configuration["AzureAnthropic__ApiKey"]
+        ?? builder.Configuration["AzureAnthropic:ApiKey"]
+        ?? Environment.GetEnvironmentVariable("AZURE_ANTHROPIC_API_KEY"));
+if (anthropicConfigured)
+    builder.Services.AddSingleton<IConversationalAIService, AnthropicConversationalService>();
+else
+    builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBotWithMemory>();
 
 

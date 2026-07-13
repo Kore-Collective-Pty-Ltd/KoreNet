@@ -1,7 +1,0 @@
-=== korechain-api tags in ACR ===
-7.7.7
-fix-20260622
-77.7.7
-77.7.11
-=== does 7.7.7 exist? ===
-7.7.7
