@@ -239,7 +239,7 @@ The pipeline integrates with KoreNow for real-time analytics:
 
 Deployment status notifications sent to:
 ```
-https://hooks.teams.com/triggers/T09BN1H6D37/9401233304756/5e1b67c692b1b445f2cbfc3ba1036977
+<TEAMS_WEBHOOK_URL — injected from Key Vault / GitHub secret; not stored here>
 ```
 
 ### Metrics
