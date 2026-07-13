@@ -1,31 +1,59 @@
 <#
 .SYNOPSIS
-    Retires the merged/duplicate KoreNet Copilot+Teams agents and removes every
-    catalog version other than the current one, so no duplicates remain.
+    Retires the merged/duplicate KoreNet Copilot+Teams agents so they disappear
+    for every user - both the tenant catalog entry AND every per-user / per-team
+    installation - leaving only benjii-prime as the latest surviving agent.
 
 .DESCRIPTION
     Per the AGENTS.md merge doctrine, `benjii` and `general-benjii` are merged
-    into `benjii-prime` and MUST NOT exist as standalone catalog apps. This
-    script:
+    into `benjii-prime` and MUST NOT exist as standalone catalog apps or remain
+    installed for any user. Deleting only the catalog entry is NOT enough: an
+    app already installed in a user's Teams/Copilot personal scope (or in a team)
+    keeps showing until the installation itself is removed. This script:
 
-      1. Signs in interactively (delegated AppCatalog.ReadWrite.All) - reuses an
-         existing Connect-MgGraph session if one is already active.
-      2. For each retired agent (default: benjii, general-benjii): looks the app
-         up in the tenant catalog by externalId (manifest.json 'id') and DELETEs
-         the catalog entry (Teams + Copilot declarative agent) so it disappears
-         for every user.
-      3. Optionally (-CleanLocal) removes the retired agents' source manifest
+      1. Signs in interactively (delegated) - reuses an existing Connect-MgGraph
+         session if one is already active. Requires AppCatalog.ReadWrite.All plus
+         the installation + directory read scopes (see .NOTES).
+      2. For each retired agent (default: benjii, general-benjii): resolves the
+         app in the tenant catalog by externalId (manifest.json 'id') to get its
+         teamsApp id.
+      3. Uninstalls that app from EVERY user's personal scope
+         (/users/{id}/teamwork/installedApps) and EVERY team
+         (/teams/{id}/installedApps), so it is gone from all users' Copilot and
+         Teams - not just the catalogue. Skip with -SkipUninstall.
+      4. DELETEs the catalog entry (Teams + Copilot declarative agent) so no new
+         installs are possible.
+      5. Optionally (-CleanLocal) removes the retired agents' source manifest
          dirs, production ZIPs and Teams app packages, and prunes every
          production ZIP whose version != -KeepVersion so only the current
          version remains on disk (no stale duplicates).
 
-    DELETE from the org catalog is destructive but explicitly requested. The
-    script never deletes benjii-prime.
+    Uninstall + DELETE are destructive but explicitly requested. The script
+    never touches benjii-prime.
 
 .NOTES
     Requires: Microsoft.Graph.Authentication, Teams App Admin / Global Admin.
-    Run:  .\Remove-RetiredAgents.ps1 -DeviceCode
-          .\Remove-RetiredAgents.ps1 -DeviceCode -CleanLocal -KeepVersion 100.1.1
+
+    Tenant-wide uninstall from OTHER users/teams needs APPLICATION permissions,
+    so it uses app-only (client-credential) auth. Reuses the module's existing
+    Graph app creds: env TEAMS_GRAPH_TENANT_ID / TEAMS_GRAPH_CLIENT_ID /
+    TEAMS_GRAPH_CLIENT_SECRET (or the -TenantId / -ClientId / -ClientSecret
+    params). That app registration MUST have these APPLICATION permissions with
+    admin consent granted:
+      AppCatalog.ReadWrite.All, TeamsAppInstallation.ReadWriteForUser.All,
+      TeamsAppInstallation.ReadWriteForTeam.All, User.Read.All, Group.Read.All.
+
+    Delegated (interactive) sign-in CANNOT uninstall an app from other users -
+    that scope set does not exist as delegated. So -DeviceCode / interactive is
+    only used as a fallback for the catalog delete (+ -SkipUninstall), never for
+    the tenant-wide per-user uninstall.
+    Run:  # tenant-wide (app-only creds from env), preview first:
+          .\Remove-RetiredAgents.ps1 -WhatIf
+          .\Remove-RetiredAgents.ps1
+          # explicit app creds:
+          .\Remove-RetiredAgents.ps1 -TenantId <t> -ClientId <c> -ClientSecret <s>
+          # catalog-only via interactive admin:
+          .\Remove-RetiredAgents.ps1 -DeviceCode -SkipUninstall
 #>
 
 [CmdletBinding(SupportsShouldProcess)]
@@ -33,7 +61,11 @@ param(
     [string[]]$RetiredAgents = @('benjii', 'general-benjii'),
     [string]$KeepVersion = '100.1.1',
     [switch]$DeviceCode,
-    [switch]$CleanLocal
+    [switch]$CleanLocal,
+    [switch]$SkipUninstall,
+    [string]$TenantId    = $env:TEAMS_GRAPH_TENANT_ID,
+    [string]$ClientId    = $env:TEAMS_GRAPH_CLIENT_ID,
+    [string]$ClientSecret = $env:TEAMS_GRAPH_CLIENT_SECRET
 )
 
 Set-StrictMode -Version 2
@@ -93,14 +125,46 @@ function Initialize-GraphModule {
 
 function Connect-GraphIfNeeded {
     param([switch]$UseDeviceCode)
+    $haveAppCreds = $TenantId -and $ClientId -and $ClientSecret
+
+    # Tenant-wide uninstall (touching OTHER users/teams) requires app-only auth.
+    if (-not $SkipUninstall -and -not $haveAppCreds) {
+        Write-Warning ('No app-only Graph creds (TEAMS_GRAPH_TENANT_ID / _CLIENT_ID / ' +
+            '_CLIENT_SECRET). Interactive/delegated sign-in CANNOT uninstall from other ' +
+            'users - forcing -SkipUninstall (catalog delete only). Supply app creds or ' +
+            '-TenantId/-ClientId/-ClientSecret for full tenant-wide removal.')
+        $script:SkipUninstall = $true
+    }
+
     $ctx = $null
     try { $ctx = Get-MgContext } catch { $ctx = $null }
-    if ($ctx -and $ctx.Account -and (@($ctx.Scopes) -contains 'AppCatalog.ReadWrite.All')) {
-        Write-Host "   Reusing Graph session ($($ctx.Account))"
+
+    if (-not $SkipUninstall -and $haveAppCreds) {
+        # App-only (client credential) - application permissions from the app grant.
+        if ($ctx -and $ctx.AuthType -eq 'AppOnly' -and $ctx.ClientId -eq $ClientId) {
+            Write-Host "   Reusing app-only Graph session (clientId=$ClientId)"
+            $script:GraphAuthMode = 'AppOnly'
+            return
+        }
+        Write-Host ">> Connecting to Microsoft Graph (app-only, clientId=$ClientId)..."
+        $sec = ConvertTo-SecureString $ClientSecret -AsPlainText -Force
+        $cred = New-Object System.Management.Automation.PSCredential($ClientId, $sec)
+        Connect-MgGraph -TenantId $TenantId -ClientSecretCredential $cred -NoWelcome | Out-Null
+        $ctx = Get-MgContext
+        if (-not $ctx -or $ctx.AuthType -ne 'AppOnly') { throw 'App-only Graph sign-in failed.' }
+        Write-Host "   Connected app-only (clientId=$ClientId, tenant=$TenantId)"
+        $script:GraphAuthMode = 'AppOnly'
         return
     }
+
+    # Catalog-only via delegated interactive admin sign-in.
     $scopes = @('AppCatalog.ReadWrite.All')
-    Write-Host '>> Connecting to Microsoft Graph (interactive admin sign-in)...'
+    if ($ctx -and $ctx.Account -and (@($ctx.Scopes) -contains 'AppCatalog.ReadWrite.All')) {
+        Write-Host "   Reusing Graph session ($($ctx.Account))"
+        $script:GraphAuthMode = 'Delegated'
+        return
+    }
+    Write-Host '>> Connecting to Microsoft Graph (interactive admin sign-in, catalog-only)...'
     if ($UseDeviceCode) { Connect-MgGraph -Scopes $scopes -UseDeviceCode -NoWelcome | Out-Null }
     else { Connect-MgGraph -Scopes $scopes -NoWelcome | Out-Null }
     $ctx = Get-MgContext
@@ -109,6 +173,20 @@ function Connect-GraphIfNeeded {
         throw "Signed in as $($ctx.Account) but AppCatalog.ReadWrite.All not granted."
     }
     Write-Host "   Signed in as $($ctx.Account)"
+    $script:GraphAuthMode = 'Delegated'
+}
+
+function Invoke-GraphPaged {
+    # Enumerate a collection endpoint, following @odata.nextLink, returning all items.
+    param([Parameter(Mandatory)][string]$Uri)
+    $all = @()
+    $next = $Uri
+    while ($next) {
+        $resp = Invoke-MgGraphRequest -Method GET -Uri $next -OutputType Hashtable
+        $all += @(Get-HashValue $resp 'value')
+        $next = Get-HashValue $resp '@odata.nextLink'
+    }
+    return $all
 }
 
 function Get-CatalogApp {
@@ -120,8 +198,71 @@ function Get-CatalogApp {
     return $null
 }
 
+function Remove-AppFromAllUsers {
+    # Uninstall a Teams/Copilot app from every user's personal scope.
+    param([Parameter(Mandatory)][string]$TeamsAppId, [Parameter(Mandatory)][string]$Agent)
+    $removed = 0; $failed = 0
+    $users = Invoke-GraphPaged -Uri "$GraphBase/users?`$select=id,userPrincipalName&`$top=999"
+    Write-Host "   scanning $($users.Count) user(s) for $Agent installations..."
+    foreach ($u in $users) {
+        $uid = Get-HashValue $u 'id'
+        $upn = Get-HashValue $u 'userPrincipalName'
+        if (-not $uid) { continue }
+        $instUri = "$GraphBase/users/$uid/teamwork/installedApps?`$expand=teamsApp&`$filter=teamsApp/id eq '$TeamsAppId'"
+        try { $installs = Invoke-GraphPaged -Uri $instUri }
+        catch { continue }   # some users (guests/unlicensed) 404 on teamwork; skip quietly
+        foreach ($inst in $installs) {
+            $instId = Get-HashValue $inst 'id'
+            if (-not $instId) { continue }
+            if ($PSCmdlet.ShouldProcess("$upn", "Uninstall $Agent")) {
+                try {
+                    Invoke-MgGraphRequest -Method DELETE -Uri "$GraphBase/users/$uid/teamwork/installedApps/$instId" | Out-Null
+                    $removed++
+                    Write-Host "     [ok] uninstalled from user $upn"
+                } catch {
+                    $failed++
+                    Write-Warning "     FAIL uninstall from user ${upn}: $($_.Exception.Message)"
+                }
+            }
+        }
+    }
+    return [PSCustomObject]@{ Removed = $removed; Failed = $failed }
+}
+
+function Remove-AppFromAllTeams {
+    # Uninstall a Teams/Copilot app from every team.
+    param([Parameter(Mandatory)][string]$TeamsAppId, [Parameter(Mandatory)][string]$Agent)
+    $removed = 0; $failed = 0
+    # Enumerate teams via unified groups with the Team resourceProvisioningOption.
+    $teams = Invoke-GraphPaged -Uri "$GraphBase/groups?`$filter=resourceProvisioningOptions/Any(x:x eq 'Team')&`$select=id,displayName&`$top=999"
+    Write-Host "   scanning $($teams.Count) team(s) for $Agent installations..."
+    foreach ($t in $teams) {
+        $tid = Get-HashValue $t 'id'
+        $name = Get-HashValue $t 'displayName'
+        if (-not $tid) { continue }
+        $instUri = "$GraphBase/teams/$tid/installedApps?`$expand=teamsApp&`$filter=teamsApp/id eq '$TeamsAppId'"
+        try { $installs = Invoke-GraphPaged -Uri $instUri }
+        catch { continue }
+        foreach ($inst in $installs) {
+            $instId = Get-HashValue $inst 'id'
+            if (-not $instId) { continue }
+            if ($PSCmdlet.ShouldProcess("$name", "Uninstall $Agent")) {
+                try {
+                    Invoke-MgGraphRequest -Method DELETE -Uri "$GraphBase/teams/$tid/installedApps/$instId" | Out-Null
+                    $removed++
+                    Write-Host "     [ok] uninstalled from team $name"
+                } catch {
+                    $failed++
+                    Write-Warning "     FAIL uninstall from team ${name}: $($_.Exception.Message)"
+                }
+            }
+        }
+    }
+    return [PSCustomObject]@{ Removed = $removed; Failed = $failed }
+}
+
 # ---------------------------------------------------------------------------
-# 1) Delete retired agents from the tenant catalog (Teams + Copilot)
+# 1) Uninstall retired agents from all users/teams, then delete from catalog
 # ---------------------------------------------------------------------------
 Initialize-GraphModule
 Connect-GraphIfNeeded -UseDeviceCode:$DeviceCode
@@ -141,6 +282,21 @@ foreach ($agent in $RetiredAgents) {
         continue
     }
     $catalogId = Get-HashValue $app 'id'
+
+    # 1a) Uninstall from every user + every team while the app is still resolvable.
+    if (-not $SkipUninstall) {
+        Write-Host ">> Uninstalling $agent from all users and teams (teamsAppId=$catalogId)..."
+        $u = Remove-AppFromAllUsers -TeamsAppId $catalogId -Agent $agent
+        $t = Remove-AppFromAllTeams -TeamsAppId $catalogId -Agent $agent
+        Write-Host ("   uninstalled: users={0} (fail {1}), teams={2} (fail {3})" -f $u.Removed, $u.Failed, $t.Removed, $t.Failed)
+        $results += [PSCustomObject]@{
+            Agent  = $agent
+            Action = 'uninstalled'
+            Detail = "users=$($u.Removed)/fail=$($u.Failed) teams=$($t.Removed)/fail=$($t.Failed)"
+        }
+    }
+
+    # 1b) Delete the catalog entry so no new installs are possible.
     Write-Host ">> Deleting $agent (catalogId=$catalogId, externalId=$externalId)..."
     if ($PSCmdlet.ShouldProcess("$agent ($catalogId)", 'DELETE from Teams/Copilot catalog')) {
         try {

@@ -1,9 +1,9 @@
 ﻿# Benjii Prime  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.1
-**Bot ID / App ID**: `8d24ea6f-a117-424c-88e9-1cbf04b67cd3`
+**Version**: 90.0.0
+**Bot ID / App ID**: `0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35`
 **Folder**: `benjii-prime`
-**Generated**: 20260705_113928
+**Generated**: 20260713_162854
 
 ## Endpoints
 
@@ -73,7 +73,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

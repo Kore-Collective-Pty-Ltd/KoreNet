@@ -109,6 +109,7 @@ def export_fleet_for_powershell() -> None:
                 "DomainTopics": a.get("domainTopics") or [],
                 "NvidiaFoundryUrl": a.get("foundryUrl"),
                 "GtCode": a.get("gtCode"),
+                "TeamsBotRegistrationId": a.get("teamsBotRegistrationId") or a["botId"],
                 "LickHmacKeyRef": a.get("credentials", {}).get("lickHmacKeyRef"),
                 "AzureClientIdRef": a.get("credentials", {}).get("azureClientIdRef"),
                 "KoreNetJwtAudience": a.get("credentials", {}).get("jwtAudience", "korenet-sovereign"),
@@ -131,13 +132,17 @@ def sync_manifest_bot_ids(agents: list[dict]) -> int:
         if not data.get("bots"):
             continue
         canonical = agent["botId"]
-        if data["bots"][0].get("botId") == canonical and data.get("id") == canonical:
+        # Teams app id (manifest.id) and the registered Bot Service AAD app may
+        # differ. bots[0].botId + webApplicationInfo MUST use the real bot
+        # registration id; manifest.id stays the installed Teams app id.
+        bot_reg = agent.get("teamsBotRegistrationId") or canonical
+        if data["bots"][0].get("botId") == bot_reg and data.get("id") == canonical:
             continue
         data["id"] = canonical
-        data["bots"][0]["botId"] = canonical
+        data["bots"][0]["botId"] = bot_reg
         if "webApplicationInfo" in data:
-            data["webApplicationInfo"]["id"] = canonical
-            data["webApplicationInfo"]["resource"] = f"api://teams-bot.korenet.cloud/{canonical}"
+            data["webApplicationInfo"]["id"] = bot_reg
+            data["webApplicationInfo"]["resource"] = f"api://teams-bot.korenet.cloud/{bot_reg}"
         manifest_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         updated += 1
     return updated

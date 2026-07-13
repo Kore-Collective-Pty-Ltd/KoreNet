@@ -467,6 +467,17 @@ fleet:
         koreIdType: KORE-BIO           # BiometricIdentity KoreID (KORE-BIO-XXXXXXXX-XXXX)
         boundTo: agent-koreid          # biometric identity is linked to the agent's KoreID
         keySource: key-vault           # biometric template ref in Key Vault, never inline
+      eSim:
+        # Sovereign eSIM identity for out-of-band / carrier-level agent presence.
+        # Uniform across the fleet; bound to the agent KoreID. Profile ref lives
+        # in Key Vault, never inline. Identity/presence only - never lifts the
+        # state-change gate.
+        enabled: true
+        required: true
+        perAgent: true
+        boundTo: agent-koreid
+        profileSource: key-vault       # eSIM profile ref in Key Vault, never inline
+        koreIdType: KORE-ESIM
       koreId:
         # EVERYTHING has a KoreID - no entity connects to the network without one.
         # The gate is MUTUAL and fail-closed: the operating app AND the actor must
@@ -530,12 +541,95 @@ liveIntegrations:
       - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
       - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
+      - workiq-teams-mcp   # Work IQ Teams MCP Server - Microsoft Teams integration (korenet.tools/workiq_teams)
+      - workiq-copilot-mcp # Work IQ Copilot MCP Server - Microsoft Copilot integration (korenet.tools/workiq_copilot)
+      - workiq-sharepoint-mcp # Work IQ SharePoint MCP Server - Microsoft SharePoint integration (korenet.tools/workiq_sharepoint)
+      - workiq-onedrive-mcp   # Work IQ OneDrive MCP Server - Microsoft OneDrive integration (korenet.tools/workiq_onedrive)
     transport: mcp
     writeToolsRemainGated: true
   entra:
     role: identity + RBAC
     binding: k8s/rbac-entra-id.yaml
     credentialSource: workload-identity   # DefaultAzureCredential in-cluster
+  graphConnector:
+    # Microsoft Graph connector: ingests KoreNet content into the Microsoft 365
+    # semantic index so Copilot + Agents 365 can ground on it. Read/ingest only;
+    # writes stay on the gated Graph message/subscription paths.
+    role: Copilot / M365 grounding ingestion (semantic index)
+    connectsTo: [copilot, agents365, microsoft365, teams]
+    ingestTopic: korenet-graph-events
+    credentialSource: workload-identity   # Graph app perms via Entra, never inline
+    stateChangeGate: inherits             # ingestion is read-side; no state change
+  webhooks:
+    # Two-way webhook fabric. Inbound webhooks (Graph, GitHub, partner) are HMAC-
+    # verified and republished to mesh eventing; outbound webhooks are gated on
+    # create/renew/delete (subscription-manager agents only, see AGENTS.md).
+    role: inbound (verified) + outbound (gated) webhook bridge
+    inbound:
+      verify: hmac-sha256                 # raw-body HMAC verification before any logic
+      republishTo: [korenet-graph-events, korenet-github-events]
+      bridge: k8s/teams-integration-bridge.yaml
+    outbound:
+      managers: AGENTS.md#authorized-graph-subscription-managers
+      gated: true                         # create/renew/delete are privileged
+    credentialSource: key-vault           # webhook secrets in Key Vault, never inline
+  networkIq:
+    # NetworkIQ: Teams / M365 network intelligence + integration graph the fleet
+    # uses for all Microsoft Teams integration. Read/observe surface exposed as
+    # korenet.tools (network_iq); write actions ride the gated Graph paths.
+    role: Teams/M365 network intelligence + integration graph
+    surface: korenet.tools/network_iq
+    connectsTo: [teams, copilot, agents365, microsoft365]
+    transports: [graph, signalr, mcp]
+  workIq:
+    # Work IQ MCP servers: the fleet's Microsoft Teams + Copilot integration
+    # backbone, exposed fleet-wide as korenet.tools (workiq_teams / workiq_copilot)
+    # and mesh-visible to all agents. Read/observe surface; state-changing Teams/
+    # Copilot actions still ride the gated Graph paths (never lifts the gate).
+    teamsMcp:
+      role: Work IQ Teams MCP Server - Microsoft Teams integration
+      mcp: workiq-teams-mcp
+      surface: korenet.tools/workiq_teams
+      connectsTo: [teams, microsoft365]
+      transports: [mcp, graph, signalr]
+    copilotMcp:
+      role: Work IQ Copilot MCP Server - Microsoft Copilot integration
+      mcp: workiq-copilot-mcp
+      surface: korenet.tools/workiq_copilot
+      connectsTo: [copilot, agents365, microsoft365]
+      transports: [mcp, graph]
+    sharepointMcp:
+      role: Work IQ SharePoint MCP Server - Microsoft SharePoint integration
+      mcp: workiq-sharepoint-mcp
+      surface: korenet.tools/workiq_sharepoint
+      connectsTo: [sharepoint, microsoft365]
+      transports: [mcp, graph]
+    onedriveMcp:
+      role: Work IQ OneDrive MCP Server - Microsoft OneDrive integration
+      mcp: workiq-onedrive-mcp
+      surface: korenet.tools/workiq_onedrive
+      connectsTo: [onedrive, microsoft365]
+      transports: [mcp, graph]
+    appliesTo: all-fleet-agents
+    credentialSource: workload-identity   # Graph/Teams/Copilot perms via Entra, never inline
+  media:
+    # Fleet-uniform multimodal model + realtime channel posture (mirrors the
+    # benjii-prime inheritance contract media/models blocks). Opus 4.8 reasoning,
+    # GPT Image 2 imagery, TTS/STT voice, realtime duplex voice + file upload.
+    models:
+      reasoning: claude-opus-4-8
+      image: gpt-image-2
+      tts: azure-openai-tts
+      stt: azure-openai-whisper
+    realtimeVoice:
+      input: true
+      output: true
+      transport: [signalr, webrtc]
+    fileUpload:
+      enabled: true
+      surfaces: [teams, copilot]
+      storage: blob                       # KoreID-stamped
+    appliesTo: [fleet-agents, teams-apps, bots, copilot-agents, teams-agents]
   github:
     role: source + CI + webhook events
     mcp: [github-mcp, io.github.github/github-mcp-server]

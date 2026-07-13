@@ -56,6 +56,17 @@ spec:
                 name: mcp-common-config
 
           env:
+            # UNPIN PHASE-0 (opt-in): to run this executor on a current-source
+            # image BEFORE the governed Phase-0 artifacts exist, do NOT edit this
+            # canonical manifest (it relies on the CSI governance mount below to
+            # sync the trusted-authority + teams secrets from Key Vault). Instead
+            # apply deployment.deferred.yaml, which sets RUNBOOK_EXECUTOR_DEFER_PHASE0
+            # =true, marks the Phase-0 refs optional, and omits the CSI mount. The
+            # executor then boots read-only while execution stays fail-closed
+            # (verifyApprovalEnvelope throws -> APPROVAL_REGISTRY_INVALID -> REJECTED).
+            # - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
+            #   value: "true"
+            #
             # Phase 0 containment: all runbooks are blocked except the explicit
             # read/repair allow-list enforced by changeFreeze.ts.
             - name: KORENET_CHANGE_FREEZE
