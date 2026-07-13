@@ -163,14 +163,11 @@ spec:
             - name: runbook-executor-kv
               mountPath: /mnt/runbook-executor-kv
               readOnly: true
-            # --- LIFE ladder L (Liquidity) CSI mount ---
-            # Uncomment ONLY after: (1) KV secret STD-BANK-LEDGER-BALANCE-ZAR exists,
-            # and (2) secretproviderclass.yaml is applied. A CSI mount crashes the pod
-            # if the referenced KV object is missing. Mounting triggers the sync that
-            # populates the korenet-life-ladder secret consumed by STD_BANK_LEDGER_BALANCE_ZAR.
-            # - name: life-ladder-kv
-            #   mountPath: /mnt/life-ladder
-            #   readOnly: true
+              # This single mount uses the korenet-life-ladder SecretProviderClass,
+              # which triggers the sync for every executor secret — including the
+              # STD_BANK_LEDGER_BALANCE_ZAR L-rung. No separate life-ladder mount is
+              # needed. A CSI mount crashes the pod if any referenced KV object is
+              # missing, so apply ONLY after all KV objects are provisioned.
 
       volumes:
         - name: tmp
@@ -180,14 +177,11 @@ spec:
             driver: secrets-store.csi.x-k8s.io
             readOnly: true
             volumeAttributes:
-              secretProviderClass: runbook-executor-governance
-        # --- LIFE ladder L (Liquidity) CSI volume (uncomment with the mount above) ---
-        # - name: life-ladder-kv
-        #   csi:
-        #     driver: secrets-store.csi.x-k8s.io
-        #     readOnly: true
-        #     volumeAttributes:
-        #       secretProviderClass: korenet-life-ladder
+              # Comprehensive Phase-0 sync: korenet-life-ladder materialises all
+              # four executor secrets (korenet-life-ladder, korenet-trusted-authorities,
+              # kore-lick-hmac, runbook-executor-teams). Apply ONLY after every
+              # referenced KV object exists, or the CSI mount crashes the pod.
+              secretProviderClass: korenet-life-ladder
 
       topologySpreadConstraints:
         - maxSkew: 1
