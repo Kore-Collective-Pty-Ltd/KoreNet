@@ -56,7 +56,7 @@ DEFAULT_CEREMONY = {
         {
             "role": "Treasurer",
             "signerId": "gv2026",
-            "signerName": "Guy R Vandal",
+            "signerName": "The Operator",
             "organisation": "Kore Nation",
             "keyCeremonyRef": "A8-treasurer",
         },
