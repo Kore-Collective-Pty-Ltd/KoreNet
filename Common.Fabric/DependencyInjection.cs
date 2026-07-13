@@ -152,6 +152,7 @@ namespace Common.Fabric
                 Common.Fabric.Services.UnifiedAccount.UnifiedAccountBalanceService>();
 
             services.AddScoped<IPolicyEngineService, PolicyEngineService>();
+            services.AddSingleton<TrustTransparencyService>();
             services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
             services.AddScoped<IReportingService, ReportingService>();
             services.AddScoped<ICardZoneService, CardZoneService>();

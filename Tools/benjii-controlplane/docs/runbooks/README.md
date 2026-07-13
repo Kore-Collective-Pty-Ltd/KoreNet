@@ -25,6 +25,20 @@ npm run lint
 npm test            # unit + contract + integration + e2e
 ```
 
+## Scaffolding a new runbook (#49)
+
+Generate a doctrine-consistent runbook skeleton (dependency-free, Node stdlib):
+
+```bash
+# invoke via ts-node directly (npm strips --prefixed passthrough args on some versions)
+npx ts-node scripts/scaffold-runbook.ts --slug rotate-lick-key --title "Rotate a LICK signing key" --gated
+# read-only runbook (no --gated)
+npx ts-node scripts/scaffold-runbook.ts --slug capacity-check --title "Check fleet capacity"
+```
+
+Then fill in the `TODO`s and add a row to the quick-reference table above.
+
+
 ## Endpoints (host)
 
 | Method | Path | Purpose |

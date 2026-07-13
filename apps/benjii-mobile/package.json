@@ -1,6 +1,6 @@
 {
   "name": "benjii-prime-mobile",
-  "version": "100.1.1",
+  "version": "100.1.2",
   "private": true,
   "description": "KoreNation Benjii Prime mobile (Capacitor wrap of the orchestrator web app).",
   "dependencies": {

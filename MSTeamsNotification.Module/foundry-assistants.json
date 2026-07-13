@@ -1,6 +1,6 @@
 {
   "generatedBy": "provision_foundry_assistants.py",
-  "model": "gpt-4.1",
+  "model": "gpt-5.4-pro",
   "assistants": {
     "ec240c51-f030-4c33-8691-55d7a9dffb0b": "asst_gvK1HwmX3WJgHuV4wTdA3Vo4",
     "7178fbe6-a8a9-4637-b28b-89f55ee03307": "asst_MvPHgbIvIEUH5IHAmwQbi2zM",
@@ -45,6 +45,10 @@
     "f974d3d5-87d9-451f-aba8-a8f32d641619": "asst_KIc5YlA1GJxCvqidvFMzzvO9",
     "f57bb68d-3c80-47d4-8bf8-67f41acdb7fa": "asst_zOb4NFvXlpbVEEOqYjuItEwY",
     "86d9c3a6-504a-4d79-8bbb-ddbaf379df07": "asst_Hl6YtE9Z03mT3AzbDADApx9p",
-    "9b804ef8-2310-428c-b105-bd9e58205019": "asst_WdhpPeWXdtWAstTEFPzpKNyC"
+    "9b804ef8-2310-428c-b105-bd9e58205019": "asst_WdhpPeWXdtWAstTEFPzpKNyC",
+    "8d24ea6f-a117-424c-88e9-1cbf04b67cd3": "asst_1byYDTn36hl98T7JTbI4Va2e",
+    "6f246856-f2df-47b8-b52c-7dad9b07030d": "asst_yUZUR4nDffb5B0qZlgPe96p7",
+    "1d26a4c3-f0c1-4a3e-bfd1-9b965aaa9836": "asst_IXwB5kyrRtGhVu1X8J29u1KF",
+    "f3ff0921-7208-483b-b10c-cc6c82fe10ab": "asst_d6KeSvWagvuOHMRqpkyghUMa"
   }
 }

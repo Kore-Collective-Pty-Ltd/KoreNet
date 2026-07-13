@@ -22,6 +22,7 @@
     <Compile Include="..\KoreNet.API\Tests\GbccTeamsCommandsControllerTests.cs" Link="Tests\GbccTeamsCommandsControllerTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\GbccTeamsEventMapperTests.cs" Link="Tests\GbccTeamsEventMapperTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022Tests.cs" Link="Tests\StandardBankIso20022Tests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\TrustTransparencyControllerTests.cs" Link="Tests\TrustTransparencyControllerTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
