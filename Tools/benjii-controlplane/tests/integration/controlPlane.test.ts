@@ -11,6 +11,7 @@ import { createControlPlane } from "../../src/composition/controlPlane";
 import { InMemoryEventBus } from "../../src/infrastructure/eventbus/inMemoryEventBus";
 import { AuditPublisher } from "../../src/infrastructure/audit/auditPublisher";
 import { JsonFleetRegistry } from "../../src/infrastructure/fleet/jsonFleetRegistry";
+import { CopilotStabilitySupervisor } from "../../src/infrastructure/resilience/copilotStability";
 
 const clock: Clock = { nowIso: () => "2026-07-13T00:00:00.000Z" };
 
@@ -114,8 +115,54 @@ describe("createControlPlane (composition root)", () => {
       "stitcher",
       "handoff",
       "authority",
+      "stability",
     ] as const) {
       expect(cp[key]).toBeDefined();
     }
+  });
+
+  it("supervises routing: an unhealthy capability trips the breaker and fails closed", async () => {
+    // A fleet whose only agent is always unhealthy -> every route fails.
+    const bus = new InMemoryEventBus();
+    const audit = new AuditPublisher(bus, clock, {
+      info() {}, warn() {}, error() {}, child() { return this; },
+    });
+    const unhealthyStatus: AgentStatusPort = {
+      async getAgentStatus(c, agentId) {
+        return { agentId, health: "unknown", inflight: 0, checkedAt: clock.nowIso(), correlationId: c.correlationId };
+      },
+    };
+    const cp = createControlPlane({
+      bus,
+      fleet: JsonFleetRegistry.fromRegistry({
+        agents: [{ agentId: "settler-1", capabilities: [{ name: "settle", domains: ["payments"] }] }],
+      }),
+      status: unhealthyStatus,
+      invoker,
+      intents: { resolve: (i) => (i === "settle" ? { capability: "settle", domain: "payments" } : undefined) },
+      signer,
+      fabric,
+      audit,
+      clock,
+      // Small threshold so the breaker trips within the test.
+      stability: new CopilotStabilitySupervisor(
+        { failureThreshold: 2, cooldownMs: 60_000, retry: { maxAttempts: 1, baseDelayMs: 1, maxDelayMs: 1, sleep: async () => undefined } },
+      ),
+    });
+
+    const req = { headers: {}, intent: "settle", body: {} };
+    // First failures are governed NO_HEALTHY_AGENT -> not-ok Results.
+    const r1 = await cp.router.handle(req);
+    const r2 = await cp.router.handle(req);
+    expect(r1.ok).toBe(false);
+    expect(r2.ok).toBe(false);
+
+    // Breaker now open -> the capability is unstable and further calls fail closed.
+    const snap = cp.stability!.snapshot("settle/payments");
+    expect(snap.state).toBe("unstable");
+
+    const r3 = await cp.router.handle(req);
+    expect(r3.ok).toBe(false);
+    if (!r3.ok) expect(r3.error.code).toBe("COPILOT_UNSTABLE");
   });
 });
