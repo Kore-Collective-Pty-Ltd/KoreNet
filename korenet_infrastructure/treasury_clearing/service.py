@@ -22,6 +22,7 @@ from .liquidity import IntradayLiquidityPositionService
 from .money import Money
 from .policy import TreasuryPolicy, TreasuryPolicyEngine
 from .store import LedgerStore
+from .store_pg import build_ledger_store
 from .sweep import EndOfDaySweepEngine, SweepPlan
 from .telemetry import TelemetryEmitter, build_error_bus_sink
 from .uetr import UetrService
@@ -47,7 +48,7 @@ from .adapters import BankAdapterRegistry, LedgerReferenceAdapter
 class TreasuryClearingService:
     def __init__(self, policy: Optional[TreasuryPolicy] = None) -> None:
         self.registry = DomainRegistry()
-        self.ledger = LedgerStore()
+        self.ledger = build_ledger_store()
         self.uetr = UetrService()
         self.telemetry = TelemetryEmitter(error_sink=build_error_bus_sink())
         self.policy_engine = TreasuryPolicyEngine(self.registry, policy)
