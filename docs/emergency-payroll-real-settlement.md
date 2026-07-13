@@ -40,7 +40,7 @@ Expect `execution_status: READY` only when rails return real per-payment bank AC
 ```bash
 python Scripts/record_corridor_bank_channel_ack.py EPR-RB-<runbook-id> \
   --ack-reference MT199-ACK-<ref> \
-  --acknowledged-by "Guy Vandal Ops"
+  --acknowledged-by "The Operator Ops"
 ```
 
 Or use `--latest-blocked` to target the newest `BLOCKED` runbook under `deployments/sovereign_evidence/emergency_payroll/`.
