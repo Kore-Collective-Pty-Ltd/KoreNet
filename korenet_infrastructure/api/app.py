@@ -2535,14 +2535,31 @@ def create_app(
     # operating model (Treasury Core / Clearing / Switch / Settlement / Payroll /
     # Corporate Ops). Read routes are pure; flow routes drive the governed
     # clearing pipeline (settle-before-post, no-bypass) on the internal sub-ledger.
-    from korenet_infrastructure.api.treasury_clearing_router import (
-        treasury_clearing_router,
-    )
+    #
+    # GATED: registered only when KORENET_TREASURY_CLEARING_ENABLED is truthy.
+    # Default OFF in production because the clearing-instruction / queue / exception
+    # state is still in-memory (only the ledger is Postgres-backed), so it is not
+    # yet safe across multiple replicas. Single-replica dev/staging may enable it.
+    if os.environ.get("KORENET_TREASURY_CLEARING_ENABLED", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
+        from korenet_infrastructure.api.treasury_clearing_router import (
+            treasury_clearing_router,
+        )
 
-    app.include_router(
-        treasury_clearing_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+        app.include_router(
+            treasury_clearing_router,
+            dependencies=[Depends(auth_mw.require_auth)],
+        )
+        logger.info("Treasury Clearing Core router ENABLED (feature flag on)")
+    else:
+        logger.info(
+            "Treasury Clearing Core router DISABLED "
+            "(set KORENET_TREASURY_CLEARING_ENABLED=1 to enable)"
+        )
 
     # Read-only virtual card readiness & compliance verification (licensed issuers)
     app.include_router(

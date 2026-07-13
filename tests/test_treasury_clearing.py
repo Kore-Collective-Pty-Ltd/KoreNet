@@ -66,6 +66,11 @@ from korenet_infrastructure.treasury_clearing.adapters import (
     LedgerReferenceAdapter,
     PaymentInstruction,
 )
+from korenet_infrastructure.treasury_clearing.store import LedgerStore
+from korenet_infrastructure.treasury_clearing.store_pg import (
+    LedgerBackendUnavailable,
+    build_ledger_store,
+)
 from datetime import date, datetime, timedelta, timezone
 ZAR = "ZAR"
 
@@ -1359,6 +1364,60 @@ def test_bank_adapter_router_endpoints():
     assert len(stmt["entries"]) == 1
 
     service_mod._singleton = None
+
+
+# ── 3b: Postgres-backed ledger store factory (selection logic) ─────────────
+_LEDGER_ENV_KEYS = (
+    "KORENET_PG_CONNECTION_STRING",
+    "POSTGRES_CONNECTION_STRING",
+    "AZURE_POSTGRESQL_CONNECTION_STRING",
+    "DATABASE_CONNECTION_STRING",
+    "KORENET_TREASURY_LEDGER_BACKEND",
+    "ASPNETCORE_ENVIRONMENT",
+    "ENVIRONMENT",
+    "KORENET_PRODUCTION",
+    "KORENET_DEV_VOLATILE",
+)
+
+
+def _clear_ledger_env(monkeypatch):
+    for k in _LEDGER_ENV_KEYS:
+        monkeypatch.delenv(k, raising=False)
+
+
+def test_build_ledger_store_defaults_to_memory(monkeypatch):
+    _clear_ledger_env(monkeypatch)
+    store = build_ledger_store()
+    assert isinstance(store, LedgerStore)
+
+
+def test_build_ledger_store_memory_override(monkeypatch):
+    _clear_ledger_env(monkeypatch)
+    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://x/y")  # ignored
+    monkeypatch.setenv("KORENET_TREASURY_LEDGER_BACKEND", "memory")
+    store = build_ledger_store()
+    assert isinstance(store, LedgerStore)
+
+
+def test_build_ledger_store_production_requires_durable_backend(monkeypatch):
+    _clear_ledger_env(monkeypatch)
+    monkeypatch.setenv("KORENET_PRODUCTION", "1")  # production, no PG, no volatile
+    with pytest.raises(LedgerBackendUnavailable):
+        build_ledger_store()
+
+
+def test_build_ledger_store_production_volatile_escape_hatch(monkeypatch):
+    _clear_ledger_env(monkeypatch)
+    monkeypatch.setenv("KORENET_PRODUCTION", "1")
+    monkeypatch.setenv("KORENET_DEV_VOLATILE", "1")
+    store = build_ledger_store()
+    assert isinstance(store, LedgerStore)
+
+
+def test_service_uses_memory_store_in_test_env(monkeypatch):
+    _clear_ledger_env(monkeypatch)
+    svc = TreasuryClearingService()
+    assert isinstance(svc.ledger, LedgerStore)
 
 
 
