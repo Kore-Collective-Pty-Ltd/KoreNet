@@ -56,6 +56,8 @@ MIGRATION_IDS = [
     "20260521000001_SeedKrakenVaultDataPlane",
     "20260521000002_SeedDeutscheVaultDataPlane",
     "20260524000001_SeedBankingPortalLinkedAccounts",
+    "20260713000000_LinkBryanKmaUmaToBanking",
+    "20260713010000_LinkBryanKcsaVaultsToBanking",
 ]
 
 
@@ -283,6 +285,8 @@ def main():
         "20260521000001_SeedKrakenVaultDataPlane",
         "20260521000002_SeedDeutscheVaultDataPlane",
         "20260524000001_SeedBankingPortalLinkedAccounts",
+        "20260713000000_LinkBryanKmaUmaToBanking",
+        "20260713010000_LinkBryanKcsaVaultsToBanking",
     ):
         apply_or_skip(
             cur,
