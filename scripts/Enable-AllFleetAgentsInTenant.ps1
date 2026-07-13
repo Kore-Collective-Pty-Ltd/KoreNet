@@ -24,6 +24,18 @@
 
 .PARAMETER UserPrincipalName
   User(s) to install / assign apps for. Defaults to bryan@korenet.cloud.
+  Ignored when -AllUsers is supplied.
+
+.PARAMETER AllUsers
+  Target EVERY enabled member user in the tenant (userType eq 'Member',
+  accountEnabled eq true), so every published fleet agent is installed for
+  everyone in Teams and M365 Copilot. Overrides -UserPrincipalName.
+
+.PARAMETER Everyone
+  Org-wide install via App Centric Management (AppAssignmentType=Everyone,
+  AppInstallType=Everyone) for each published agent. Covers current AND future
+  users in one call per agent — no per-user enumeration. Requires an ACM tenant.
+  Takes precedence over -AllUsers / -UserPrincipalName.
 
 .PARAMETER Agents
   Optional subset of agent folder names to process. Default: all manifest folders.
@@ -49,10 +61,20 @@
 .EXAMPLE
   # 3) Enable + publish anything missing from the catalog too:
   pwsh -File Scripts/Enable-AllFleetAgentsInTenant.ps1 -PublishMissing
+
+.EXAMPLE
+  # 4) Install every published fleet agent for EVERYONE in the tenant:
+  pwsh -File Scripts/Enable-AllFleetAgentsInTenant.ps1 -AllUsers
+
+.EXAMPLE
+  # 5) Org-wide auto-install (current + future users) via App Centric Management:
+  pwsh -File Scripts/Enable-AllFleetAgentsInTenant.ps1 -Everyone
 #>
 [CmdletBinding()]
 param(
     [string[]]$UserPrincipalName = @('bryan@korenet.cloud'),
+    [switch]$AllUsers,
+    [switch]$Everyone,
     [string[]]$Agents,
     [switch]$DryRun,
     [switch]$SkipGraphAuth,
@@ -110,6 +132,32 @@ TeamsAppInstallation.ReadWriteForUser, User.Read.All), then re-run this script.
 "@
 }
 
+# --- 2b. Resolve target users (-AllUsers => every enabled member) -----------
+function Get-AllTenantMemberUpns {
+    $upns = [System.Collections.Generic.List[string]]::new()
+    $next = "https://graph.microsoft.com/v1.0/users?`$select=userPrincipalName,accountEnabled,userType&`$top=999"
+    while ($next) {
+        $page = Invoke-MgGraphRequest -Method GET -Uri $next
+        foreach ($u in @($page.value)) {
+            if ($u.accountEnabled -eq $true -and [string]$u.userType -eq 'Member' -and $u.userPrincipalName) {
+                $upns.Add([string]$u.userPrincipalName)
+            }
+        }
+        $next = $page.'@odata.nextLink'
+    }
+    return $upns.ToArray()
+}
+
+if ($AllUsers) {
+    Write-Host 'Enumerating every enabled member user in the tenant...' -ForegroundColor Gray
+    $UserPrincipalName = Get-AllTenantMemberUpns
+    Write-Host "Target users (-AllUsers): $($UserPrincipalName.Count)" -ForegroundColor Cyan
+    if ($UserPrincipalName.Count -eq 0) { throw 'No enabled member users returned by Graph; aborting.' }
+}
+if ($Everyone -and $AllUsers) {
+    Write-Host '[NOTE] -Everyone takes precedence over -AllUsers (org-wide ACM install).' -ForegroundColor Yellow
+}
+
 # --- 3. Snapshot live tenant state (one round-trip each) --------------------
 function Get-TenantCatalogExternalIds {
     $ids = @{}
@@ -143,22 +191,30 @@ function Get-UserInstalledExternalIds {
 Write-Host 'Reading tenant catalog + user installs...' -ForegroundColor Gray
 $catalog = Get-TenantCatalogExternalIds
 $installedByUser = @{}
-foreach ($upn in $UserPrincipalName) {
-    $installedByUser[$upn] = Get-UserInstalledExternalIds -Upn $upn
+if (-not $Everyone) {
+    foreach ($upn in $UserPrincipalName) {
+        $installedByUser[$upn] = Get-UserInstalledExternalIds -Upn $upn
+    }
 }
 
 # --- 4. Classify + enable ---------------------------------------------------
 $report = @()
 foreach ($a in $fleet) {
     $published = $catalog.ContainsKey($a.ExternalId)
-    $installedEverywhere = $true
-    foreach ($upn in $UserPrincipalName) {
-        if (-not $installedByUser[$upn].ContainsKey($a.ExternalId)) { $installedEverywhere = $false }
+    if ($Everyone) {
+        # Org-wide ACM assignment is not per-user detectable; (re)assert for every
+        # published agent (idempotent). Unpublished => NEEDS-PUBLISH.
+        $state = if (-not $published) { 'NEEDS-PUBLISH' } else { 'NEEDS-INSTALL' }
+    } else {
+        $installedEverywhere = $true
+        foreach ($upn in $UserPrincipalName) {
+            if (-not $installedByUser[$upn].ContainsKey($a.ExternalId)) { $installedEverywhere = $false }
+        }
+        $state =
+            if (-not $published) { 'NEEDS-PUBLISH' }
+            elseif ($installedEverywhere) { 'ENABLED' }
+            else { 'NEEDS-INSTALL' }
     }
-    $state =
-        if (-not $published) { 'NEEDS-PUBLISH' }
-        elseif ($installedEverywhere) { 'ENABLED' }
-        else { 'NEEDS-INSTALL' }
 
     $report += [pscustomobject]@{
         Agent      = $a.Agent
@@ -204,7 +260,11 @@ foreach ($item in $toProcess) {
                 continue
             }
         }
-        & $enableScript -Agent $item.Agent -UserPrincipalName $UserPrincipalName -SkipGraphAuth
+        if ($Everyone) {
+            & $enableScript -Agent $item.Agent -Everyone -SkipGraphAuth
+        } else {
+            & $enableScript -Agent $item.Agent -UserPrincipalName $UserPrincipalName -SkipGraphAuth
+        }
         $results.Enabled += $item.Agent
     } catch {
         Write-Host "  [FAIL] $($item.Agent): $($_.Exception.Message)" -ForegroundColor Red

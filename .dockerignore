@@ -112,3 +112,18 @@ evidence/
 !scripts/execute_korenet_go_live_prod_001.py
 !symbolic/core/
 !symbolic/core/koreid_display_service.py
+
+# --- Large unrelated trees not COPYd by the runbook-executor Dockerfile ---
+# These dominate the build context (apps ~7.7 GiB of mobile build artifacts) and
+# are never referenced by Tools/runbook-executor/Dockerfile. Excluding them takes
+# the `az acr build` context from ~8.5 GiB to <1 GiB. Placed last (last-match-wins)
+# and nothing re-includes them afterward. Use bare-name + /** globs (the trailing-
+# slash-only form is not honored by the ACR ignore parser).
+apps
+apps/**
+KoreNetMobileApp
+KoreNetMobileApp/**
+SentinelMobileApp
+SentinelMobileApp/**
+_publish_api_ctx
+_publish_api_ctx/**
