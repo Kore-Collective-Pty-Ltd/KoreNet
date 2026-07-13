@@ -30,6 +30,10 @@ export interface ApprovalRecord {
   readonly action: string;
   readonly params: Record<string, unknown>;
   readonly signOffs: Set<ActorRole>;
+  /** Verified subject (JWT `sub`) that REQUESTED the approval, when present. */
+  readonly initiatorSub?: string;
+  /** Distinct verified subjects that have provided a sign-off (maker≠checker). */
+  readonly approverSubs: Set<string>;
   state: "pending" | "approved" | "denied";
 }
 
@@ -87,6 +91,8 @@ export class ApprovalWorkflowEngine {
       action: req.action,
       params: req.params ?? {},
       signOffs: new Set<ActorRole>(),
+      ...(ctx.subject ? { initiatorSub: ctx.subject } : {}),
+      approverSubs: new Set<string>(),
       state: "pending",
     };
     await this.store.put(record);
@@ -137,6 +143,31 @@ export class ApprovalWorkflowEngine {
         "CONFIRMATION_PHRASE_MISMATCH",
         `phrase did not match for ${record.runbookId}`,
       );
+    }
+
+    // Identity-based separation of duties (maker≠checker), enforced BEFORE the
+    // role sign-off is recorded. Only applies when verified subjects are present
+    // (fail-closed on a proven self-approval; a missing subject cannot be
+    // compared, so the role-based SoD still governs).
+    if (ctx.subject) {
+      if (record.initiatorSub && ctx.subject === record.initiatorSub) {
+        record.state = "denied";
+        await this.store.put(record);
+        await this.emitResolved(ctx, record, false, ctx.actorRole);
+        return this.deny(
+          ctx,
+          "SOD_MAKER_CHECKER_VIOLATION",
+          `initiator may not approve their own request ${approvalId}`,
+        );
+      }
+      if (record.approverSubs.has(ctx.subject)) {
+        return this.deny(
+          ctx,
+          "SOD_DUPLICATE_APPROVER",
+          `subject already provided a sign-off for ${approvalId}`,
+        );
+      }
+      record.approverSubs.add(ctx.subject);
     }
 
     record.signOffs.add(ctx.actorRole);
