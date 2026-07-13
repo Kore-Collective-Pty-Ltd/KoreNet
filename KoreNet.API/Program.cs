@@ -564,6 +564,14 @@ builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService
 builder.Services.AddHttpClient("KoreNetInternal");
 builder.Services.AddHttpClient("esim-smdp");
 builder.Services.AddHttpClient("esim-voice");
+// ── Sovereign Gateway: single allow-listed egress to control planes, MCP fleet,
+//    mesh topology, and VectorMesh memory. Read-oriented, fail-closed, correlationId.
+builder.Services.AddHttpClient(KoreNet.API.Services.Gateway.SovereignGatewayService.HttpClientName, client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
+builder.Services.AddSingleton<KoreNet.API.Services.Gateway.ISovereignGatewayService,
+    KoreNet.API.Services.Gateway.SovereignGatewayService>();
 builder.Services.AddHttpClient("esim-data");
 builder.Services.AddHttpClient("esim-vpn");
 // eSIM module services — profile management, connectivity, device auth, satellite video, fleet, passport, AR
