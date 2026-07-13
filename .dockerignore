@@ -127,3 +127,21 @@ SentinelMobileApp
 SentinelMobileApp/**
 _publish_api_ctx
 _publish_api_ctx/**
+
+# --- SECURITY: never bake PII / credentials / evidence exports / large binaries
+# into any image. Placed LAST so last-match-wins overrides every earlier
+# re-include (including the `!deployments/sovereign_evidence/**` line above).
+# purged_rows_export.json is an onboarding-purge export that can contain
+# passwords/PII; koreid-allocation.* are identity records; _rbx.tar is a 37MB
+# build blob. Match at any depth with **/ globs (ACR parser honors these).
+**/sovereign_evidence
+**/sovereign_evidence/**
+**/purged_rows_export.json
+**/onboarding_backfill_purge_*
+**/onboarding_backfill_purge_*/**
+koreid-allocation.json
+koreid-allocation-list.csv
+_rbx.tar
+**/*.tar
+_backup_*.yaml
+_dossier_*.xml
