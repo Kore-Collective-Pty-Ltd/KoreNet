@@ -116,7 +116,10 @@ function Test-TrustedAuthorityRegistry {
     param([Parameter(Mandatory)][string]$Path)
     if (-not (Test-Path $Path)) { throw "Trusted-authority registry file not found: $Path" }
     $raw = Get-Content $Path -Raw
-    try { $arr = $raw | ConvertFrom-Json -Depth 20 } catch { throw "Registry is not valid JSON: $($_.Exception.Message)" }
+    # -NoEnumerate: a single-element JSON array otherwise unwraps to a scalar
+    # PSCustomObject, which would fail the IEnumerable check below and reject a
+    # valid one-authority registry. -NoEnumerate keeps it as an Object[].
+    try { $arr = $raw | ConvertFrom-Json -Depth 20 -NoEnumerate } catch { throw "Registry is not valid JSON: $($_.Exception.Message)" }
     if ($arr -isnot [System.Collections.IEnumerable] -or $arr -is [string]) {
         throw "Registry must be a JSON array."
     }
