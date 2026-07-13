@@ -1,0 +1,27 @@
+# KoreNet self-hosted runner posture — declared exemptions
+#
+# The control-plane contract
+# (config/fleet/benjii-prime-control-plane-integration.option3.yaml)
+# declares github.actions.runners.mode: self-hosted-only. This file records the
+# ONLY sanctioned exceptions, each with an explicit, auditable reason. Anything
+# not listed here MUST run on a self-hosted runner.
+#
+# Consumed by Scripts/validate_self_hosted_runners.py. Adding an exemption is a
+# governance decision — it should be reviewed like any other production change.
+
+apiVersion: korenet.fleet/option3
+kind: RunnerPostureExemptions
+metadata:
+  name: self-hosted-runner-exemptions
+  correlationId: FLEET-CTRLPLANE-BENJII-PRIME-V9PILOT-EXEMPTIONS
+  updated: "2026-07-13"
+
+exemptions:
+  - file: .github/workflows/codeql.yml
+    job: analyze
+    reason: >-
+      CodeQL Swift analysis requires a GitHub-hosted macOS image
+      (macos-latest); the runs-on expression falls back to ubuntu-latest for all
+      other languages. Self-hosted Linux runners cannot satisfy the Swift/macOS
+      toolchain requirement. Security scanning must not be disabled to satisfy
+      the runner posture.
