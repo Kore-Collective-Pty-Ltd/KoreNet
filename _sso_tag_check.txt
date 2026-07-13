@@ -1,1 +1,0 @@
-PRESENT=17/18 MISSING=verification-portal

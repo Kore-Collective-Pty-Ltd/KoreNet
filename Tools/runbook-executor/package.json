@@ -8,17 +8,20 @@
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts",
     "invoke:runbook": "ts-node src/invokeRunbook.ts",
+    "sign:approval": "ts-node src/signApprovalEnvelope.ts",
     "lint": "eslint src --ext .ts --ignore-pattern \"**/*.test.ts\"",
     "test": "jest --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@azure/data-tables": "^13.3.1",
     "@azure/identity": "^4.4.1",
+    "@azure/keyvault-keys": "^4.10.0",
     "@azure/keyvault-secrets": "^4.11.2",
     "@azure/service-bus": "^7.9.5",
     "@modelcontextprotocol/sdk": "^1.10.2",
     "express": "^4.19.2",
-    "uuid": "^10.0.0",
+    "uuid": "^11.1.1",
     "zod": "^3.23.8"
   },
   "devDependencies": {

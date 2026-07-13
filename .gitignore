@@ -51,3 +51,28 @@ infra/mcp-watchdog/logs/
 rollback_certificates_*/
 _keytool_path.txt
 _def_deploys.txt
+
+# Generated ACR docker build contexts (regenerated per build, never source of truth)
+.acr/
+# Generated KoreID scaffold identity records (regenerated on demand)
+data/scaffold/koreid_identities/
+# Local secret-upload helper scratch script
+_upload_benjii_secrets.ps1
+
+# Plaintext Kubernetes Secret manifest (private key material) - never track
+k8s/secrets.yaml
+
+# Generated per-entity banking deliverables (PII: account numbers/statements) - never track
+Complete_Deliverables_*/
+
+# BTC key material / generated compliance reports embedding key snippets
+_korebtc_miner_key.json
+compliance_audit_report_*.json
+
+# Private key material - NEVER track (root cause of repeated re-adds: patterns were missing)
+*.key
+*.pfx
+*.p12
+
+# Generated identity-directory roster snapshots (PII: names + KV secret refs)
+artifacts/identity-directory/

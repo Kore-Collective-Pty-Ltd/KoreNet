@@ -48,6 +48,7 @@ import {
   isAllowedEvent,
   verifyGitHubSignature,
 } from './webhook.js';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
@@ -252,7 +253,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.getRepo failed: ${msg}`);
-        throw new Error(`github.getRepo [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.getRepo', corrId, { repo: input.repo }, err);
       }
     }
   );
@@ -298,7 +299,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listPullRequests failed: ${msg}`);
-        throw new Error(`github.listPullRequests [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.listPullRequests', corrId, { repo: input.repo, state: input.state }, err);
       }
     }
   );
@@ -352,7 +353,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listIssues failed: ${msg}`);
-        throw new Error(`github.listIssues [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.listIssues', corrId, { repo: input.repo, state: input.state }, err);
       }
     }
   );
@@ -402,7 +403,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listWorkflowRuns failed: ${msg}`);
-        throw new Error(`github.listWorkflowRuns [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.listWorkflowRuns', corrId, { repo: input.repo, status: input.status }, err);
       }
     }
   );
@@ -443,7 +444,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `github.commentOnIssue failed: ${msg}`);
-        throw new Error(`github.commentOnIssue [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.commentOnIssue', corrId, { repo: input.repo, issueNumber: input.issueNumber }, err);
       }
     }
   );

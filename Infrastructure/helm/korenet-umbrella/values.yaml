@@ -5,7 +5,13 @@ global:
       enabled: false
     certificates:
       cloud:
-        certManagerEnabled: true
+        # false: the *.korenet.cloud wildcard is served by the GoDaddy fullchain cert
+        # synced from korenet-kv (secret wildcardcloudcert-fullchain, issuer "Go Daddy
+        # Secure Certificate Authority - G2"). A cert-manager ACME Certificate here fights
+        # that secret and fails closed with IncorrectIssuer (it must NOT overwrite the
+        # GoDaddy cert with Let's Encrypt). GoDaddy renewal is handled out-of-band (KV
+        # re-import + sync) before the cert's notAfter.
+        certManagerEnabled: false
         secretName: wildcardcloudcert-fullchain
       vip:
         certManagerEnabled: false
@@ -403,6 +409,14 @@ settlementPolicy:
     maxWindowMinutes: 15
   maxDriftMinutes: 5
 
+# bank-dashboard is served canonically by the separate default-namespace Helm
+# release ("korenet"), image bank-dashboard:20260713-finalize-hop2 (SameSite=Lax
+# session cookie + first-party /auth/finalize hop that survives OAuth cookie
+# purge). This umbrella subchart deployed a duplicate into the korenet namespace
+# with a stale image and a second bank.korenet.cloud ingress, creating a host
+# conflict. Disabled so Argo prunes the duplicate and stops resurrecting it.
+bank-dashboard:
+  enabled: false
 common-fabric:
   enabled: true
 kcsa:

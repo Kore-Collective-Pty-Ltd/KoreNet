@@ -23,15 +23,11 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
-from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel, Field
-
 import benjii_prime as bp
 import benjii_prime_runtime as bpr
 import fabric_bind as fb
-import koreid
 import korechain as kc
+import koreid
 import liquidity_engine as liq
 import payment_validator as pv
 import quest_diagnostics as qd
@@ -40,9 +36,12 @@ import vectormesh as vm
 import vectormesh_ingest as vmi
 import vectorzulu as vz
 from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
+from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, Response
 from korechain import KoreChain, KoreChainError
 from koreid import KoreIdError
 from liquidity_engine import LiquidityError
+from pydantic import BaseModel, Field
 from quest_security import QuestConfig, QuestError, QuestValidator
 from vectorzulu import VectorZuluError
 
@@ -173,6 +172,10 @@ _QUEST_OPEN_PATHS = {
     "/api/v1/runtime/approvals",
     "/api/v1/runtime/breakglass",
     "/api/v1/runtime/audit",
+    # Control-plane binding self-report (read-only observability; maps to the
+    # runtimeMemoryAndControlPlaneBinding contract). Open so it is diagnosable
+    # even while the operational gate is failing.
+    "/api/v1/controlplane/bindings",
 }
 
 
@@ -419,6 +422,204 @@ async def benjii_operational_gate_mw(request: Request, call_next):
 def prime_operational() -> Dict[str, Any]:
     """Fail-closed readiness: are Benjii's persistence + window + orchestration met?"""
     return _benjii_operational_gate()
+
+
+# ----------------------------------------------------- control-plane bindings
+# The runtimeMemoryAndControlPlaneBinding contract
+# (config/fleet/benjii-prime-control-plane-integration.option3.yaml) declares
+# Benjii Prime bound to these targets. This endpoint reports the LIVE, honest
+# status of each for THIS process — env-gated surfaces that are not wired in
+# this pod report "not-wired" rather than fabricating "bound" (NO_FAKES).
+_CONTROL_PLANE_TARGETS = [
+    "queryFleet",
+    "routeToAgent",
+    "EventBus",
+    "EventGrid",
+    "postgres-mcp",
+    "fabric-proxy-mcp",
+    "Microsoft Graph",
+    "VectorMesh",
+]
+
+
+def _env_any(*names: str) -> bool:
+    """True if any of the given env vars is set to a non-empty value (no leak)."""
+    return any((os.getenv(n) or "").strip() for n in names)
+
+
+def _controlplane_bindings() -> List[Dict[str, Any]]:
+    """Resolve the real, in-process status of each declared binding target."""
+    prime = globals().get("PRIME")
+    bindings: List[Dict[str, Any]] = []
+
+    # queryFleet — fleet discovery primitive (authority instance registry).
+    discovery_ok = prime is not None and callable(getattr(prime, "instances", None))
+    bindings.append(
+        {
+            "target": "queryFleet",
+            "role": "discovery",
+            "inProcess": True,
+            "status": "bound" if discovery_ok else "degraded",
+            "detail": (
+                "PRIME.instances authority registry"
+                if discovery_ok
+                else "orchestrator instance registry unavailable"
+            ),
+        }
+    )
+
+    # routeToAgent — orchestration/routing surface.
+    orch_reason = _check_orchestration()
+    bindings.append(
+        {
+            "target": "routeToAgent",
+            "role": "routing",
+            "inProcess": True,
+            "status": "bound" if orch_reason is None else "degraded",
+            "detail": (
+                "PRIME orchestration surface available"
+                if orch_reason is None
+                else orch_reason
+            ),
+        }
+    )
+
+    # EventBus — Azure Service Bus (configured vs. connected).
+    sb_connected = globals().get("_sb_sender") is not None
+    bindings.append(
+        {
+            "target": "EventBus",
+            "role": "event",
+            "inProcess": True,
+            "status": (
+                "bound" if sb_connected else ("degraded" if _SB_FQDN else "not-wired")
+            ),
+            "detail": f"topic={_SB_TOPIC} connected={sb_connected} "
+            f"configured={bool(_SB_FQDN)} (stdout event sink always active)",
+        }
+    )
+
+    # EventGrid — outbound event grid (env-gated; not necessarily this pod).
+    eg = _env_any(
+        "EVENTGRID_ENDPOINT", "EVENT_GRID_ENDPOINT", "EVENTGRID_TOPIC_ENDPOINT"
+    )
+    bindings.append(
+        {
+            "target": "EventGrid",
+            "role": "event",
+            "inProcess": eg,
+            "status": "bound" if eg else "not-wired",
+            "detail": (
+                "EventGrid endpoint configured"
+                if eg
+                else "no EventGrid endpoint in this process"
+            ),
+        }
+    )
+
+    # postgres-mcp — read-only reads (env-gated).
+    pg = _env_any("POSTGRES_MCP_URL", "KORENET_PG_CONNECTION_STRING")
+    bindings.append(
+        {
+            "target": "postgres-mcp",
+            "role": "read",
+            "inProcess": pg,
+            "status": "bound" if pg else "not-wired",
+            "detail": (
+                "read-only reads via postgres-mcp"
+                if pg
+                else "no postgres-mcp/read connection in this process"
+            ),
+        }
+    )
+
+    # fabric-proxy-mcp — controlled write gateway (the write doctrine).
+    fabric_ok = bool(getattr(FABRIC, "configured", False))
+    bindings.append(
+        {
+            "target": "fabric-proxy-mcp",
+            "role": "write",
+            "inProcess": True,
+            "status": "bound" if fabric_ok else "not-wired",
+            "detail": (
+                "signed writes routed through fabric-proxy-mcp"
+                if fabric_ok
+                else "FABRIC_PROXY_URL not configured (writes fail-closed)"
+            ),
+        }
+    )
+
+    # Microsoft Graph — Teams/Graph surface (env-gated).
+    graph = _env_any(
+        "GRAPH_CLIENT_ID", "MSGRAPH_CLIENT_ID", "TEAMS_TEAM_ID", "TEAMS_CHANNEL_ID"
+    )
+    bindings.append(
+        {
+            "target": "Microsoft Graph",
+            "role": "graph",
+            "inProcess": graph,
+            "status": "bound" if graph else "not-wired",
+            "detail": (
+                "Graph/Teams surface configured"
+                if graph
+                else "no Graph/Teams config in this process"
+            ),
+        }
+    )
+
+    # VectorMesh — unified sovereign memory (present + durable?).
+    mesh = globals().get("MESH")
+    durable_reason = _check_persistence()
+    if mesh is None:
+        mesh_status, mesh_detail = "not-wired", "VectorMesh not initialized"
+    elif durable_reason is None:
+        try:
+            total = mesh.stats().get("total")
+        except Exception:  # noqa: BLE001 - stats is best-effort for the report
+            total = None
+        mesh_status = "bound"
+        mesh_detail = f"durable VectorMesh (records={total})"
+    else:
+        mesh_status, mesh_detail = "degraded", durable_reason
+    bindings.append(
+        {
+            "target": "VectorMesh",
+            "role": "memory",
+            "inProcess": True,
+            "status": mesh_status,
+            "detail": mesh_detail,
+        }
+    )
+    return bindings
+
+
+@app.get("/api/v1/controlplane/bindings")
+def controlplane_bindings(correlationId: Optional[str] = None) -> Dict[str, Any]:
+    """Read-only self-report of the declared control-plane bindings' live status.
+
+    Honest and fail-closed: in-process surfaces report their real state and
+    env-gated surfaces not wired in this pod report "not-wired" (never a
+    fabricated "bound"). Carries an end-to-end correlationId per the contract.
+    """
+    correlation_id = correlationId or datetime.now(timezone.utc).strftime(
+        "COR-%Y%m%dT%H%M%S%fZ"
+    )
+    bindings = _controlplane_bindings()
+    by_target = {b["target"]: b for b in bindings}
+    missing = [t for t in _CONTROL_PLANE_TARGETS if t not in by_target]
+    in_process = [b for b in bindings if b["inProcess"]]
+    in_process_bound = all(b["status"] == "bound" for b in in_process)
+    return {
+        "service": SERVICE,
+        "version": VERSION,
+        "correlationId": correlation_id,
+        "declaredTargets": _CONTROL_PLANE_TARGETS,
+        "bindings": bindings,
+        "inProcessAllBound": in_process_bound,
+        "missingFromReport": missing,
+        "operational": _benjii_operational_gate()["ok"],
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -1169,7 +1370,12 @@ def memory_write(namespace: str, body: Dict[str, Any] = Body(...)) -> Dict[str, 
         "updatedAt": datetime.now(timezone.utc).isoformat(),
     }
     MESH.store(_mem_kore_id(namespace, key), payload, namespace=namespace)
-    return {"ok": True, "key": key, "namespace": namespace, "updatedAt": payload["updatedAt"]}
+    return {
+        "ok": True,
+        "key": key,
+        "namespace": namespace,
+        "updatedAt": payload["updatedAt"],
+    }
 
 
 @app.get("/api/v1/memory/{namespace}/entries/{key}")
@@ -1177,7 +1383,9 @@ def memory_read(namespace: str, key: str) -> Dict[str, Any]:
     """Read the latest value for a shared-memory key. 404 if absent (no fabrication)."""
     recs = _memory_records(namespace, key)
     if not recs:
-        raise HTTPException(status_code=404, detail=f"No memory entry {key!r} in {namespace!r}")
+        raise HTTPException(
+            status_code=404, detail=f"No memory entry {key!r} in {namespace!r}"
+        )
     latest = max(recs, key=lambda r: r.stored_at)
     p = latest.payload
     return {
