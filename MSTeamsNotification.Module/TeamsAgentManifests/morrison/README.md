@@ -1,7 +1,7 @@
-﻿# Morrison  -  KoreNet Foundry Toolkit Agent Manifest
+# Morrison  -  KoreNet Foundry Toolkit Agent Manifest
 
 **Version**: 90.0.0
-**Bot ID / App ID**: `d4e5f6a7-b8c9-4012-d345-6789abcdef03`
+**Bot ID / App ID**: `00946523-fd8d-4c29-a05c-1159fdc57b9c`
 **Folder**: `morrison`
 **Generated**: 20260713_162854
 
