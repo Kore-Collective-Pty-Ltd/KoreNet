@@ -86,3 +86,7 @@ koreid-allocation*.csv
 _dossier_*.xml
 _rbx.tar
 _rbx*.tar
+
+# Build-source tarballs (staged image build context) - never commit
+*_src.tar.gz
+_sovgw_src.tar.gz
