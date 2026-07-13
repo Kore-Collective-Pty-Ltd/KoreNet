@@ -11,4 +11,5 @@ subjectAltName         = @alt_names
 [alt_names]
 DNS.1   = vector.korenet.cloud
 DNS.2   = *.vector.korenet.cloud
+DNS.3   = api.korenet.cloud
 email.1 = ops@vector.korenet.cloud
