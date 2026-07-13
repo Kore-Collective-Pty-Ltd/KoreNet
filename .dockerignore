@@ -50,6 +50,7 @@ agent-transcripts
 !generate_superadmin_jwt_token.py
 _*.txt
 _*.json
+!_all_employees_extracted.json
 Complete_*
 welcome-packs
 # Portal shared libs + Python entrypoints (CRM/NCD/admin Dockerfiles COPY these)
@@ -68,6 +69,8 @@ korenet-cli*
 .vscode
 *.md
 infra/
+!infra/agent-registry/
+!infra/agent-registry/agents.yaml
 k8s/
 Infrastructure/
 deploy/
@@ -96,3 +99,16 @@ docs/
 .acr/
 evidence/
 **/__pycache__/
+
+# --- mcp/runbook-executor build context (appended, last-match-wins) ---
+# The runbook-executor Dockerfile COPYs these tracked sources, but the .NET-tuned
+# rules above exclude them via *.py, _*.json and infra/. Re-include exactly the
+# files it needs so a clean `az acr build` (CONTEXT=".") reproduces the image.
+!_all_employees_extracted.json
+!infra/agent-registry/
+!infra/agent-registry/agents.yaml
+!scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+!scripts/execute_emergency_payroll_dispatch.py
+!scripts/execute_korenet_go_live_prod_001.py
+!symbolic/core/
+!symbolic/core/koreid_display_service.py

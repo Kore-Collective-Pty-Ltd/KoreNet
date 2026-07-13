@@ -65,7 +65,7 @@ namespace Common.Fabric.Tests.LedgerLayers
             var request = CreateTestRequest();
             await _belLayer.PostEntryAsync(request);
 
-            var verification = await _belLayer.VerifyOnChainAsync(request.TransactionId, "korechain-mainnet");
+            var verification = await _belLayer.VerifyOnChainAsync(request.TransactionId, "ethereum");
 
             Assert.True(verification.IsVerified);
             Assert.Equal(LedgerLayerType.BEL, verification.Layer);

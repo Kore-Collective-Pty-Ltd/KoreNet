@@ -16,7 +16,12 @@
 import type { RoutingDecision } from "../core/contracts/agent";
 import type { ActorRole, CorrelationContext } from "../core/contracts/correlation";
 import { CorrelationHeaders } from "../core/contracts/correlation";
-import { GovernanceViolation, err, type Result } from "../core/contracts/errors";
+import {
+  ControlPlaneError,
+  GovernanceViolation,
+  err,
+  type Result,
+} from "../core/contracts/errors";
 import { EventTypes } from "../core/contracts/events";
 import { newCorrelationContext, newEnvelope } from "../core/contracts/factory";
 import type {
@@ -30,6 +35,7 @@ import type {
   RouteRequest,
   RouteToAgentService,
 } from "../application/services/routeToAgentService";
+import type { CopilotStabilitySupervisor } from "../infrastructure/resilience/copilotStability";
 
 const TASK_TOPIC = "korenet-agent-tasks";
 const VALID_ROLES: readonly ActorRole[] = [
@@ -71,6 +77,13 @@ export class ControlPlaneRouter {
     private readonly log: Logger,
     private readonly cfg: ControlPlaneRouterConfig,
     private readonly jwt?: JwtVerifierPort,
+    /**
+     * Optional per-capability stability supervisor. When present, every route
+     * runs under a circuit-breaker keyed by `capability/domain`, so a persistently
+     * failing capability trips open and fails closed (protecting the fleet)
+     * instead of hammering a flapping copilot.
+     */
+    private readonly stability?: CopilotStabilitySupervisor,
   ) {}
 
   async handle<TRes>(
@@ -155,7 +168,29 @@ export class ControlPlaneRouter {
       correlationId: authedCtx.correlationId,
       intent: req.intent,
     });
-    return this.route.route<unknown, TRes>(authedCtx, routeReq);
+    if (!this.stability) {
+      return this.route.route<unknown, TRes>(authedCtx, routeReq);
+    }
+    // Run the governed route under the stability breaker keyed by capability.
+    // A governed non-ok Result is surfaced as a thrown error so the breaker
+    // counts it as a failure; on instability execute() fails closed.
+    const stabilityKey = `${mapping.capability}/${mapping.domain}`;
+    try {
+      return await this.stability.execute<
+        { decision: RoutingDecision; response: TRes }
+      >(authedCtx, stabilityKey, async () => {
+        const result = await this.route.route<unknown, TRes>(authedCtx, routeReq);
+        if (!result.ok) throw result.error;
+        return result.value;
+      }).then((value) => ({ ok: true as const, value }));
+    } catch (routeError) {
+      if (routeError instanceof ControlPlaneError) {
+        return err(routeError);
+      }
+      return err(
+        new GovernanceViolation(String(routeError), authedCtx.correlationId),
+      );
+    }
   }
 
   /** Correlation middleware: build a context from headers, minting ids if absent. */

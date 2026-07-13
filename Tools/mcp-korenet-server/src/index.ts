@@ -24,6 +24,7 @@ import { readFileSync } from 'node:fs';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 import { v4 as uuidv4 } from 'uuid';
 
 
@@ -253,7 +254,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getSettlementTotals failed: ${msg}`);
-        throw new Error(`korenet.getSettlementTotals [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('korenet.getSettlementTotals', correlationId, { window, corridor }, err);
       }
     }
   );
@@ -280,7 +281,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getPendingSettlements failed: ${msg}`);
-        throw new Error(`korenet.getPendingSettlements [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('korenet.getPendingSettlements', correlationId, { window, agingBuckets }, err);
       }
     }
   );
@@ -301,7 +302,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getReconciliationSummary failed: ${msg}`);
-        throw new Error(`korenet.getReconciliationSummary [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('korenet.getReconciliationSummary', correlationId, { window }, err);
       }
     }
   );
@@ -325,7 +326,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getExceptionSummary failed: ${msg}`);
-        throw new Error(`korenet.getExceptionSummary [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('korenet.getExceptionSummary', correlationId, { window, type }, err);
       }
     }
   );
@@ -346,7 +347,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getSlaStatus failed: ${msg}`);
-        throw new Error(`korenet.getSlaStatus [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('korenet.getSlaStatus', correlationId, { window }, err);
       }
     }
   );
@@ -381,7 +382,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getFleetTopology failed: ${msg}`);
-        throw new Error(`korenet.getFleetTopology [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('korenet.getFleetTopology', correlationId, { status, topic }, err);
       }
     }
   );
@@ -410,7 +411,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getAgentHeartbeats failed: ${msg}`);
-        throw new Error(`korenet.getAgentHeartbeats [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('korenet.getAgentHeartbeats', correlationId, { agentId }, err);
       }
     }
   );
