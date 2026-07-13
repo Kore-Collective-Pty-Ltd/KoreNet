@@ -345,13 +345,21 @@ def mock_external_http(monkeypatch):
     Globally mock all external HTTP calls to prevent SSL/network errors in tests.
     Applied automatically to every test in the suite.
     """
-    import requests as _requests
+    # requests may be absent on minimal CI runners (e.g. the GitOps-contract
+    # validate job) that only exercise pure file/YAML/helm contract tests with
+    # no HTTP calls. When it is missing there is nothing to mock, so no-op
+    # rather than erroring every test at setup.
+    try:
+        import requests as _requests
+    except ModuleNotFoundError:
+        _requests = None
 
-    # Patch requests.post globally (covers all service calls to api/auth.korenet.cloud)
-    monkeypatch.setattr(_requests, "post", _mock_requests_post)
+    if _requests is not None:
+        # Patch requests.post globally (covers all service calls to api/auth.korenet.cloud)
+        monkeypatch.setattr(_requests, "post", _mock_requests_post)
 
-    # Patch requests.get globally (covers payment status polling)
-    monkeypatch.setattr(_requests, "get", _mock_requests_get)
+        # Patch requests.get globally (covers payment status polling)
+        monkeypatch.setattr(_requests, "get", _mock_requests_get)
 
     # Patch Service Bus publisher in Teams integration
     try:
