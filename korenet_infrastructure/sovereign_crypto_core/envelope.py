@@ -64,14 +64,27 @@ class ProofReference:
     reference: str
     verifier: str = ""
     verified: bool = False
+    proof_id: str = ""  # canonical 36-alnum proof id (no hyphens) when present
+
+    def __post_init__(self) -> None:
+        # Doctrine: proof_id, when carried, is exactly 36 alphanumeric chars,
+        # no hyphens (same canonical form as UETR). Fail-closed; never pad.
+        if self.proof_id and not UetrService.is_valid(self.proof_id):
+            raise EnvelopeValidationError(
+                f"proofId '{self.proof_id}' must be exactly 36 alphanumeric "
+                f"characters (no hyphens)"
+            )
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        out: Dict[str, Any] = {
             "proofType": self.proof_type.value,
             "reference": self.reference,
             "verifier": self.verifier,
             "verified": self.verified,
         }
+        if self.proof_id:
+            out["proofId"] = self.proof_id
+        return out
 
 
 @dataclass(frozen=True)
@@ -111,6 +124,9 @@ class OperationEnvelope:
     proofs: List[ProofReference] = field(default_factory=list)
     signatures: List[SignatureEnvelope] = field(default_factory=list)
     created_at: str = field(default_factory=_utcnow)
+    # Causal parent for replayable, provable event chains. Empty for a root
+    # operation. Appended last to preserve positional back-compat.
+    causation_id: str = ""
 
     def __post_init__(self) -> None:
         if not self.operation or not isinstance(self.operation, str):
@@ -119,6 +135,8 @@ class OperationEnvelope:
             raise EnvelopeValidationError("idempotencyKey is required (fail-closed)")
         if not self.correlation_id:
             raise EnvelopeValidationError("correlationId is required (fail-closed)")
+        if self.causation_id and not isinstance(self.causation_id, str):
+            raise EnvelopeValidationError("causationId must be a string when provided")
         try:
             self.uetr = _uetr.normalize(self.uetr)
         except UetrFormatError as exc:
@@ -136,6 +154,11 @@ class OperationEnvelope:
             "status": self.status.value,
             "createdAt": self.created_at,
         }
+        # Only fold causationId into the signing digest when the operation is
+        # part of a causal chain. Root operations sign exactly as before, so
+        # existing signatures and cross-SDK digests stay byte-for-byte stable.
+        if self.causation_id:
+            canonical["causationId"] = self.causation_id
         return json.dumps(
             canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=True
         ).encode("utf-8")
@@ -152,6 +175,7 @@ class OperationEnvelope:
             "uetr": self.uetr,
             "idempotencyKey": self.idempotency_key,
             "correlationId": self.correlation_id,
+            "causationId": self.causation_id,
             "payload": self.payload,
             "status": self.status.value,
             "proofs": [p.to_dict() for p in self.proofs],
@@ -159,6 +183,38 @@ class OperationEnvelope:
             "createdAt": self.created_at,
         }
 
+    def derive_child(
+        self,
+        operation: str,
+        *,
+        idempotency_key: str,
+        payload: Optional[Dict[str, Any]] = None,
+        uetr: Optional[str] = None,
+        status: OperationStatus = OperationStatus.PENDING,
+    ) -> "OperationEnvelope":
+        """Spawn a downstream operation in the SAME correlation chain.
+
+        The child inherits ``correlation_id`` and sets ``causation_id`` to this
+        envelope's ``idempotency_key`` so the causal parent is provable and the
+        whole chain is replayable end to end (repo doctrine: every failure must
+        be traceable and replayable). A fresh canonical UETR is minted unless an
+        explicit one is supplied.
+        """
+        return OperationEnvelope(
+            operation=operation,
+            uetr=uetr if uetr is not None else _uetr.generate(),
+            idempotency_key=idempotency_key,
+            correlation_id=self.correlation_id,
+            causation_id=self.idempotency_key,
+            payload=dict(payload or {}),
+            status=status,
+        )
+
     @staticmethod
     def new_uetr(prefix: str = "") -> str:
+        return _uetr.generate(prefix=prefix)
+
+    @staticmethod
+    def new_proof_id(prefix: str = "") -> str:
+        """Mint a canonical 36-alnum proof id (same fail-closed form as UETR)."""
         return _uetr.generate(prefix=prefix)
