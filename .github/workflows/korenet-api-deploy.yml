@@ -17,7 +17,7 @@ on:
         options: [staging, production]
 
 env:
-  ACR_NAME: korecollective
+  ACR_NAME: korenetsacr
   IMAGE_NAME: korenet-api
   RESOURCE_GROUP: korenet-rg
 
@@ -85,6 +85,11 @@ jobs:
   deploy:
     name: Deploy (${{ github.event.inputs.environment || 'staging' }})
     needs: build
+    # Manual-dispatch only: prod korenet-api runs on AKS (deployed by the AKS
+    # workflows), NOT Azure Container Apps. Auto-running this Container-Apps
+    # deploy on every push to main always failed. Gate it so push-to-main just
+    # builds + pushes the image; use workflow_dispatch to exercise this path.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: self-hosted
     environment: ${{ github.event.inputs.environment || 'staging' }}
 
