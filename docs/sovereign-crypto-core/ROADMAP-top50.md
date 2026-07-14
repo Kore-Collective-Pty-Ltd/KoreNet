@@ -146,3 +146,43 @@ Running total: **170 tests passing**, black + isort clean, no static errors.
 **Phase-2 is COMPLETE** — delivered: #10, #9, #25, #42, #40, #15, #33, #8, #7,
 #17, #20, #21, #22, #18, #19, #23. Next: Phase-3 (chain abstraction + UX +
 compliance + SDKs).
+
+### Phase-3 (chain abstraction + UX + compliance + SDKs)
+
+- **Wave 8** — account-abstraction cluster: #1 smart-account / AA layer
+  (`smart_account.py`, m-of-n owner authorization, target allowlist, rolling
+  spending-limit window, replay protection, injected signature checker), #5
+  session-key framework (`session_key.py`, scoped expiring delegation keys with
+  target scope + per-call cap + validity window + call budget, revoke), #4 gas
+  abstraction / sponsorship (`gas_sponsorship.py`, paymaster with per-account +
+  global budgets, per-op cap, account allowlist, atomic charge) — 34 tests,
+  `tests/test_sovereign_account_abstraction_core.py`.
+
+Running total: **204 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4.
+
+- **Wave 9** — chain-abstraction / UX cluster: #11 chain abstraction
+  (`chain_abstraction.py`, priority-ranked chain-resolution middleware with
+  preferred-chain honouring + availability gating, fail-closed on no/all-
+  unavailable routes), #12 cross-domain address registry
+  (`address_registry.py`, per-domain alias→canonical mapping with trust levels,
+  min-trust resolution, refuses silent trust downgrade, reverse lookup), #3
+  intent-based orchestration (`intent_orchestration.py`, injected per-kind
+  solvers compile Intents into contiguous ordered plans with a deterministic
+  plan hash; deadline / no-solver / empty-plan / solver-exception all fail
+  closed) — 28 tests, `tests/test_sovereign_chain_abstraction_core.py`.
+
+Running total: **232 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3.
+
+- **Wave 10** — compliance / attestation cluster: #28 reserve / solvency
+  attestation (`reserve_attestation.py`, deterministic Merkle proof-of-
+  liabilities with inclusion proofs + solvency check), #30 compliance-proof
+  attachments (`compliance_proof.py`, required-kind bundle validation with
+  expiry + injected verifier, fail-closed on missing/expired/invalid), #32
+  travel-rule message pack (`travel_rule.py`, FATF R.16 originator/beneficiary
+  VASP validation + threshold gating + submit replay protection) — 24 tests,
+  `tests/test_sovereign_compliance_core.py`.
+
+Running total: **260 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32.
