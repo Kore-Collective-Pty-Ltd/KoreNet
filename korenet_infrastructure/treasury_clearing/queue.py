@@ -11,8 +11,6 @@ Priority: urgency rank, then larger amounts first, then FIFO arrival order.
 
 from __future__ import annotations
 
-import itertools
-import threading
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -22,6 +20,7 @@ from .calendar import OperatingCalendarService, utcnow
 from .clearing import ClearingControlOrchestrator, ClearingState
 from .errors import TreasuryClearingError
 from .money import Money
+from .queue_store import InMemoryQueueStore
 from .routing import Urgency
 from .telemetry import TelemetryEmitter
 
@@ -53,7 +52,7 @@ class QueueEntry:
     urgency: Urgency
     amount_minor: int
     currency: str
-    seq: int
+    seq: int = 0
     status: QueueStatus = QueueStatus.QUEUED
     reason: str = ""
     enqueued_at: str = field(default_factory=lambda: utcnow().isoformat())
@@ -78,6 +77,21 @@ class QueueEntry:
             "released_at": self.released_at,
         }
 
+    @classmethod
+    def from_dict(cls, data: dict) -> "QueueEntry":
+        return cls(
+            clearing_id=data["clearing_id"],
+            rail=data["rail"],
+            urgency=Urgency(data["urgency"]),
+            amount_minor=int(data["amount_minor"]),
+            currency=data["currency"],
+            seq=int(data["seq"]),
+            status=QueueStatus(data["status"]),
+            reason=data.get("reason", ""),
+            enqueued_at=data["enqueued_at"],
+            released_at=data.get("released_at", ""),
+        )
+
 
 class SettlementQueueEngine:
     def __init__(
@@ -85,13 +99,12 @@ class SettlementQueueEngine:
         orchestrator: ClearingControlOrchestrator,
         calendar: OperatingCalendarService,
         telemetry: TelemetryEmitter,
+        store=None,
     ) -> None:
         self._orchestrator = orchestrator
         self._calendar = calendar
         self._telemetry = telemetry
-        self._lock = threading.RLock()
-        self._entries: Dict[str, QueueEntry] = {}
-        self._seq = itertools.count(1)
+        self._store = store if store is not None else InMemoryQueueStore()
 
     # ── enqueue ─────────────────────────────────────────────────────────
     def enqueue(self, clearing_id: str, *, rail: str, urgency: Urgency = Urgency.NORMAL) -> QueueEntry:
@@ -101,18 +114,17 @@ class SettlementQueueEngine:
                 f"cannot queue clearing {clearing_id} in state {inst.state.value}; "
                 f"queue holds pre-settlement instructions only"
             )
-        with self._lock:
-            if clearing_id in self._entries and self._entries[clearing_id].status == QueueStatus.QUEUED:
-                return self._entries[clearing_id]
-            entry = QueueEntry(
-                clearing_id=clearing_id,
-                rail=rail,
-                urgency=urgency,
-                amount_minor=inst.amount.minor,
-                currency=inst.amount.currency,
-                seq=next(self._seq),
-            )
-            self._entries[clearing_id] = entry
+        existing = self._store.get(clearing_id)
+        if existing is not None and existing.status == QueueStatus.QUEUED:
+            return existing
+        entry = QueueEntry(
+            clearing_id=clearing_id,
+            rail=rail,
+            urgency=urgency,
+            amount_minor=inst.amount.minor,
+            currency=inst.amount.currency,
+        )
+        entry = self._store.add(entry)
         self._telemetry.emit(
             "settlement.queued", correlation_id=inst.correlation_id,
             payload=entry.to_dict(),
@@ -120,7 +132,10 @@ class SettlementQueueEngine:
         return entry
 
     # ── release ─────────────────────────────────────────────────────────
-    def _release_one(self, entry: QueueEntry, now: Optional[datetime]) -> QueueEntry:
+    def _attempt_release(self, entry: QueueEntry, now: Optional[datetime]) -> Optional[Exception]:
+        """Mutate ``entry`` to its post-release status; return an exception to raise
+        (settle/post failed) or ``None``. Never raises inline, so the caller's row
+        lock persists the FAILED status before the error propagates."""
         inst = self._orchestrator.get(entry.clearing_id)
         window = self._calendar.try_get(entry.rail)
         if window is not None and not window.is_open(now):
@@ -130,11 +145,11 @@ class SettlementQueueEngine:
                 "settlement.release_held", correlation_id=inst.correlation_id,
                 severity="MEDIUM", payload=entry.to_dict(),
             )
-            return entry
+            return None
         if inst.state is not ClearingState.CLEARED:
             entry.status = QueueStatus.HELD
             entry.reason = f"instruction not CLEARED (state={inst.state.value})"
-            return entry
+            return None
         try:
             # No-bypass settle + post are enforced by the orchestrator.
             self._orchestrator.settle(entry.clearing_id)
@@ -147,42 +162,43 @@ class SettlementQueueEngine:
                 code=getattr(exc, "code", "RELEASE_FAILED"), message=str(exc),
                 category=getattr(exc, "category", "settlement"), payload=entry.to_dict(),
             )
-            raise
+            return exc
         entry.status = QueueStatus.RELEASED
         entry.released_at = utcnow().isoformat()
         self._telemetry.emit(
             "settlement.released", correlation_id=inst.correlation_id,
             payload=entry.to_dict(),
         )
-        return entry
+        return None
 
     def release(self, clearing_id: str, *, now: Optional[datetime] = None) -> QueueEntry:
-        with self._lock:
-            entry = self._entries.get(clearing_id)
-        if entry is None:
-            raise QueueError(f"clearing {clearing_id} is not queued")
-        with self._lock:
-            return self._release_one(entry, now)
+        error: Optional[Exception] = None
+        released_entry: Optional[QueueEntry] = None
+        with self._store.lock(clearing_id) as entry:
+            if entry is None:
+                raise QueueError(f"clearing {clearing_id} is not queued")
+            error = self._attempt_release(entry, now)
+            released_entry = entry
+        if error is not None:
+            raise error
+        return released_entry
 
     def release_ready(self, *, now: Optional[datetime] = None, limit: Optional[int] = None) -> List[QueueEntry]:
         """Release all releasable entries in strict priority order."""
-        with self._lock:
-            pending = [e for e in self._entries.values() if e.status in (QueueStatus.QUEUED, QueueStatus.HELD)]
-            pending.sort(key=lambda e: e.priority_key)
+        pending = [e for e in self._store.list() if e.status in (QueueStatus.QUEUED, QueueStatus.HELD)]
+        pending.sort(key=lambda e: e.priority_key)
         released: List[QueueEntry] = []
         for entry in pending:
             if limit is not None and len(released) >= limit:
                 break
-            with self._lock:
-                result = self._release_one(entry, now)
+            result = self.release(entry.clearing_id, now=now)
             if result.status is QueueStatus.RELEASED:
                 released.append(result)
         return released
 
     # ── views ───────────────────────────────────────────────────────────
     def hold(self, clearing_id: str, reason: str) -> QueueEntry:
-        with self._lock:
-            entry = self._entries.get(clearing_id)
+        with self._store.lock(clearing_id) as entry:
             if entry is None:
                 raise QueueError(f"clearing {clearing_id} is not queued")
             entry.status = QueueStatus.HELD
@@ -190,16 +206,14 @@ class SettlementQueueEngine:
             return entry
 
     def snapshot(self) -> dict:
-        with self._lock:
-            entries = [e.to_dict() for e in sorted(self._entries.values(), key=lambda e: e.priority_key)]
+        entries = [e.to_dict() for e in sorted(self._store.list(), key=lambda e: e.priority_key)]
         by_status: Dict[str, int] = {}
         for e in entries:
             by_status[e["status"]] = by_status.get(e["status"], 0) + 1
         return {"entries": entries, "by_status": by_status, "depth": len(entries)}
 
     def list_by_status(self, status: QueueStatus) -> List[QueueEntry]:
-        with self._lock:
-            return sorted(
-                (e for e in self._entries.values() if e.status is status),
-                key=lambda e: e.priority_key,
-            )
+        return sorted(
+            (e for e in self._store.list() if e.status is status),
+            key=lambda e: e.priority_key,
+        )
