@@ -37,6 +37,8 @@ from korenet_infrastructure.sovereign_crypto_core import (
     ProofType,
     ProviderNotWiredError,
     RailFamily,
+    ReplayError,
+    ReplayJournal,
     SignatureVerificationError,
     UnwiredProvider,
     default_registry,
@@ -612,3 +614,76 @@ def test_drift_gate_strict_ladder_halts_on_any_drift():
     strict = DriftGate(DriftThresholds.strict())
     assert strict.evaluate(0).band is DriftBand.OK
     assert strict.evaluate(1).band is DriftBand.HALT
+
+
+# ── replay / resync journal (controlled, idempotent, fail-closed) ───────
+def _op(status: OperationStatus, *, idem: str = "idem-1") -> OperationEnvelope:
+    return OperationEnvelope(
+        operation="settle",
+        uetr=OperationEnvelope.new_uetr("ZA"),
+        idempotency_key=idem,
+        correlation_id="corr-1",
+        causation_id="parent-idem",
+        status=status,
+        payload={"amountMinor": 100, "currency": "ZAR"},
+    )
+
+
+def test_replay_journal_records_and_marks_first_state():
+    j = ReplayJournal()
+    m = j.record(_op(OperationStatus.PENDING))
+    assert m.duplicate is False and m.seq == 0
+    assert m.correlation_id == "corr-1" and m.causation_id == "parent-idem"
+    assert j.verify() is True
+
+
+def test_replay_journal_suppresses_exact_duplicate_no_new_event():
+    j = ReplayJournal()
+    j.record(_op(OperationStatus.PENDING))
+    dup = j.record(_op(OperationStatus.PENDING))  # same (idem, status)
+    assert dup.duplicate is True
+    assert len(j.log.events()) == 1  # no second event appended
+
+
+def test_replay_journal_allows_forward_status_progression():
+    j = ReplayJournal()
+    j.record(_op(OperationStatus.PENDING))
+    j.record(_op(OperationStatus.AUTHORIZED))
+    j.record(_op(OperationStatus.SUBMITTED))
+    final = j.record(_op(OperationStatus.FINAL))
+    assert final.terminal is True
+    assert len(j.log.events()) == 4
+    assert j.verify() is True
+
+
+def test_replay_journal_refuses_reopen_after_terminal_no_double_spend():
+    j = ReplayJournal()
+    j.record(_op(OperationStatus.PENDING))
+    j.record(_op(OperationStatus.FINAL))
+    assert j.is_replayable("idem-1") is False
+    # Re-recording an already-seen PENDING is a safe idempotent replay (suppressed).
+    assert j.record(_op(OperationStatus.PENDING)).duplicate is True
+    # But a NEW money-moving transition after terminal is a double-spend: refuse.
+    with pytest.raises(ReplayError):
+        j.record(_op(OperationStatus.SUBMITTED))
+
+
+def test_replay_journal_allows_compensation_after_terminal():
+    j = ReplayJournal()
+    j.record(_op(OperationStatus.FINAL))
+    comp = j.record(_op(OperationStatus.COMPENSATED))  # forward-only compensation
+    assert comp.status is OperationStatus.COMPENSATED and comp.terminal is True
+
+
+def test_replay_journal_resync_and_replayability():
+    j = ReplayJournal()
+    assert j.is_replayable("unknown") is True  # unknown keys are drivable
+    j.record(_op(OperationStatus.AUTHORIZED))
+    assert j.is_replayable("idem-1") is True  # not terminal yet
+    m = j.resync("idem-1")
+    assert m is not None and m.status is OperationStatus.AUTHORIZED
+
+
+def test_replay_journal_rejects_non_envelope():
+    with pytest.raises(ReplayError):
+        ReplayJournal().record({"not": "an-envelope"})
