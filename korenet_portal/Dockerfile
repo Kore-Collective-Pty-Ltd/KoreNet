@@ -49,14 +49,19 @@ RUN pip install \
       "bcrypt==4.2.0" \
       "cryptography==43.0.1"
 
-COPY config/portal/visibility_settlements.json /app/config/portal/visibility_settlements.json
-COPY korenet_portal/app /app/app
-COPY korenet_portal/packs_meta /app/packs_meta
-COPY welcome-packs /app/welcome-packs
-COPY scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
+# COPY sources are resolved RELATIVE TO THE BUILD CONTEXT, which is
+# ``korenet_portal/`` (see Scripts/korenet-portal/build.sh). The repo-root
+# .dockerignore excludes ``*.py`` and does NOT re-include korenet_portal, so a
+# repo-root context would strip the FastAPI app — the context MUST be
+# korenet_portal. Paths here are therefore context-relative (``app`` not
+# ``korenet_portal/app``). ``deals.py`` resolves visibility_settlements.json via
+# candidate paths (ConfigMap mount / graceful fallback) and ``main.py``
+# pack_download builds packs on demand when absent, so neither the repo-root
+# config/ nor welcome-packs/ nor scripts/ need to be baked in.
+COPY app /app/app
+COPY packs_meta /app/packs_meta
 
-# Pre-built per-tenant welcome-pack ZIPs (see scripts/build_welcome_packs.py
-# at the repo root — that script writes here before docker build runs).
+# Pre-built per-tenant welcome-pack ZIPs staged under korenet_portal/packs.
 COPY packs /app/packs
 
 # Pre-create data dirs for every tenant the portal knows about. In production
