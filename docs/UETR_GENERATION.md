@@ -2,9 +2,27 @@
 
 ## Overview
 
-UETR (Unique End-to-End Transaction Reference) is a 32-character unique identifier used in SWIFT gpi (global payments innovation) and ISO 20022 messaging systems. This document describes the UETR generation functionality implemented in KoreNet.
+UETR (Unique End-to-End Transaction Reference) is the unique identifier used to track a payment end-to-end across SWIFT gpi (global payments innovation) and ISO 20022 messaging systems. This document describes the database-side UETR generation helpers implemented in KoreNet and how they relate to the platform's canonical UETR model.
 
-## Format Specification
+> ## ⚠️ Canonical Format Notice (read first)
+>
+> KoreNet uses **three distinct UETR representations**. Do not treat them as interchangeable:
+>
+> | Representation | Format | Where it is authoritative | Purpose |
+> |---|---|---|---|
+> | **Internal correlation UETR** | 36 chars, `[A-Za-z0-9]`, **no hyphens** | `korenet_infrastructure/treasury_clearing/uetr.py` (doctrine authority) | Internal end-to-end correlation key across the settlement state machine. |
+> | **SWIFT wire UETR** | 36 chars, lowercase hyphenated **UUIDv4** (`xxxxxxxx-xxxx-4xxx-[89ab]xxx-xxxxxxxxxxxx`) | SWIFT gpi standard (external mandate) | The value that MUST appear on the wire in MT103 Block 3 Tag 108 and ISO 20022 `<UETR>`. |
+> | **Legacy 32-hex UETR** | 32 chars, hex, no hyphens (UUIDv4 with hyphens stripped) | The `generate_uetr_32()` DB functions documented below | **Legacy / internal DB helper only.** NOT valid on the SWIFT wire. Do not use for new SWIFT/settlement flows. |
+>
+> The internal correlation UETR and the SWIFT wire UETR are **anchored** together (immutably, fail-closed) via
+> `UetrRegistry.anchor_wire()` in `treasury_clearing/uetr.py`. The two coexist — there is no lossy conversion
+> between them.
+>
+> **The 32-character stripped form below is NOT SWIFT-gpi compliant.** SWIFT gpi requires the hyphenated
+> RFC 4122 v4 UUID (36 chars) in Tag 108. The `generate_uetr_32()` helpers remain only for legacy internal
+> registry lookups and MUST NOT be placed on a SWIFT message.
+
+## Format Specification (legacy 32-hex DB helper)
 
 - **Length**: 32 characters
 - **Character Set**: Hexadecimal (0-9, a-f)
@@ -177,18 +195,19 @@ SELECT * FROM uetr_registry WHERE DATE(created_at) = CURRENT_DATE;
 
 ### SWIFT MT103 Messages
 
-When generating SWIFT MT103 messages, include the UETR in Block 3, Tag 108:
+When generating SWIFT MT103 messages, the wire UETR in Block 3, Tag 108 MUST be the
+hyphenated lowercase UUIDv4 (the **SWIFT wire UETR**), NOT the 32-hex legacy form:
 
 ```
-{3:{108:550e8400e29b41d4a716446655440000}}
+{3:{108:550e8400-e29b-41d4-a716-446655440000}}
 ```
 
 ### ISO 20022 Messages
 
-Include the UETR in the `<UETRId>` element:
+Include the wire UETR (hyphenated UUIDv4) in the `<UETR>` element:
 
 ```xml
-<UETRId>550e8400e29b41d4a716446655440000</UETRId>
+<UETR>550e8400-e29b-41d4-a716-446655440000</UETR>
 ```
 
 ### KoreID Integration
@@ -208,13 +227,14 @@ CREATE INDEX idx_your_table_uetr ON your_table(uetr);
 
 ## Key Points
 
-1. ✅ The 32-character UETR is fully unique (UUIDv4 based)
-2. ✅ Works for internal tracking and ISO 20022 messaging
-3. ✅ Compatible with SWIFT gpi requirements
-4. ✅ Validation functions ensure format compliance
+1. ✅ The 32-character DB helper UETR is fully unique (UUIDv4 based)
+2. ✅ Suitable for internal registry lookups and audit indexing
+3. ⚠️ **NOT** SWIFT-gpi wire compliant — the wire requires the 36-char hyphenated UUIDv4 (see Canonical Format Notice)
+4. ✅ Validation functions ensure the legacy 32-hex format compliance
 5. ✅ Registry table provides complete audit trail
 6. ✅ Integrates with KoreID system for full traceability
 7. ✅ Supports PostgreSQL, MySQL/MariaDB, and SQL Server
+8. ➡️ For SWIFT/settlement flows, generate the internal correlation UETR via `treasury_clearing/uetr.py` and anchor the SWIFT wire UUIDv4 with `UetrRegistry.anchor_wire()`
 
 ## Migration Files
 
