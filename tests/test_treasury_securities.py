@@ -327,3 +327,92 @@ def test_schedule_into_records_events():
     out = bridge.schedule_into(rec, "ZAR", date(2026, 6, 1), horizon_days=30)
     assert len(out) == 1
     assert len(rec.scheduled) == 1
+
+
+# --------------------------------------------------------------- FastAPI router
+def test_securities_router_register_and_read():
+    pytest.importorskip("fastapi")
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    # Reset the process-wide singleton so the router sees a clean topology.
+    import korenet_infrastructure.treasury_clearing.service as service_mod
+
+    service_mod._singleton = None
+
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
+
+    app = FastAPI()
+    app.include_router(treasury_clearing_router)
+    client = TestClient(app)
+
+    reg = client.post(
+        "/api/v1/treasury-clearing/securities/instruments",
+        json={
+            "instrument_id": "TBILL-ZAR-1",
+            "instrument_type": "TBILL",
+            "issuer": "National Treasury",
+            "currency": "ZAR",
+            "face_value_minor": 5_000_000,
+            "issue_date": "2026-06-01",
+            "maturity_date": "2026-09-01",
+            "liquidity_class": "HQLA_L1",
+        },
+    )
+    assert reg.status_code == 200, reg.text
+
+    inv = client.get(
+        "/api/v1/treasury-clearing/securities/inventory?currency=ZAR"
+    ).json()
+    assert any(i["instrument_id"] == "TBILL-ZAR-1" for i in inv["instruments"])
+
+    pos = client.get(
+        "/api/v1/treasury-clearing/securities/position?currency=ZAR&as_of=2026-07-01"
+    ).json()
+    # HQLA_L1 T-bill, 0 haircut -> full face counts as liquidity value
+    assert pos["total_liquidity_value_minor"] == 5_000_000
+
+    ladder = client.get(
+        "/api/v1/treasury-clearing/securities/maturity-ladder?currency=ZAR&as_of=2026-07-01"
+    ).json()
+    assert any(b["count"] >= 1 for b in ladder["buckets"])
+
+    ev = client.get(
+        "/api/v1/treasury-clearing/securities/forecast-events?currency=ZAR&horizon_days=120&as_of=2026-07-01"
+    ).json()
+    assert any(e["source"].endswith(":maturity") for e in ev["events"])
+
+
+def test_securities_router_rejects_bad_instrument():
+    pytest.importorskip("fastapi")
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    import korenet_infrastructure.treasury_clearing.service as service_mod
+
+    service_mod._singleton = None
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
+
+    app = FastAPI()
+    app.include_router(treasury_clearing_router)
+    client = TestClient(app)
+
+    # T-bill with a coupon must be rejected (422 fail-closed).
+    resp = client.post(
+        "/api/v1/treasury-clearing/securities/instruments",
+        json={
+            "instrument_id": "BAD-1",
+            "instrument_type": "TBILL",
+            "issuer": "X",
+            "currency": "ZAR",
+            "face_value_minor": 1000,
+            "issue_date": "2026-06-01",
+            "maturity_date": "2026-09-01",
+            "coupon_rate_bps": 500,
+        },
+    )
+    assert resp.status_code == 422, resp.text
