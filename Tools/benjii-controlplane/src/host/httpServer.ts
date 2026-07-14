@@ -555,7 +555,19 @@ export function createServer(cp: ControlPlane, opts: HttpHostOptions): Server {
             headers[CorrelationHeaders.correlationId] ?? "",
         });
         res.end(JSON.stringify(result.body));
-      })();
+      })().catch(() => {
+        // Last-resort guard: an unexpected error in a route handler must NEVER
+        // become an unhandled promise rejection that crashes the host process.
+        // Return a structured 500 instead (fail-closed availability).
+        try {
+          if (!res.headersSent) {
+            res.writeHead(500, { "content-type": "application/json" });
+          }
+          res.end(JSON.stringify({ ok: false, error: "INTERNAL" }));
+        } catch {
+          /* socket already closed — nothing further to do */
+        }
+      });
     });
   });
   server.listen(opts.port);
