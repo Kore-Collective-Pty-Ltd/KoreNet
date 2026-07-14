@@ -42,3 +42,31 @@ def test_reduced_motion_respected(app_client):
     r = app_client.get("/")
     assert r.status_code == 200
     assert "prefers-reduced-motion" in r.text
+
+
+# --- Increment #2: navigation landmark semantics + external-link affordance ---
+
+def test_primary_nav_landmark_labelled(app_client):
+    """WCAG 1.3.1: the primary navigation landmark must be labelled so
+    screen-reader users can distinguish it from other nav regions."""
+    r = app_client.get("/")
+    assert r.status_code == 200
+    assert '<nav aria-label="Primary">' in r.text
+
+
+def test_visually_hidden_utility_defined(app_client):
+    """A screen-reader-only utility class must exist for offscreen text."""
+    r = app_client.get("/")
+    assert r.status_code == 200
+    assert ".visually-hidden" in r.text
+
+
+def test_external_new_tab_link_is_announced(app_client):
+    """WCAG 3.2.5: links opening a new tab must warn the user. The Academy
+    link carries a visible marker (aria-hidden) plus screen-reader text."""
+    r = app_client.get("/")
+    assert r.status_code == 200
+    html = r.text
+    assert 'target="_blank"' in html
+    assert 'rel="noopener"' in html
+    assert "(opens in a new tab)" in html
