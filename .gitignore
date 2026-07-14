@@ -261,3 +261,12 @@ _acr_runbook_staging/**/*.json
 # Dev-volatile scaffold persistence (file-backed when PG unset)
 data/scaffold/
 
+# Signing keystores - NEVER commit (Android/mobile release signing secrets)
+*.keystore
+*.jks
+
+# Identity allocation / KoreID rosters (contain PII) - NEVER commit
+koreid-allocation-list.csv
+*-allocation-list.csv
+artifacts/identity-directory/
+
