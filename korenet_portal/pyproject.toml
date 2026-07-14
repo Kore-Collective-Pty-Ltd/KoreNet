@@ -4,7 +4,10 @@ version = "7.7.9"
 description = "KoreNet Tenant Portal — korenet.cloud"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi[standard]==0.115.2",
+    # Plain ``fastapi`` (NOT ``[standard]``): the extra pulls the floating
+    # ``fastapi-cli[standard]`` -> ``fastapi-cloud-cli`` tree which drifts and
+    # breaks image builds. Served by uvicorn; the fastapi CLI is never used.
+    "fastapi==0.115.2",
     "uvicorn[standard]==0.32.0",
     "jinja2==3.1.4",
     "python-multipart==0.0.12",
