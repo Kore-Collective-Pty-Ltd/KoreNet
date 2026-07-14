@@ -116,9 +116,60 @@ describe("createControlPlane (composition root)", () => {
       "handoff",
       "authority",
       "stability",
+      "dataResidency",
+      "sovereignAccess",
+      "evidenceStore",
+      "compliancePacks",
+      "thirdPartyDependencies",
+      "incidents",
+      "criticalOperations",
+      "explainability",
+      "humanOverride",
     ] as const) {
       expect(cp[key]).toBeDefined();
     }
+  });
+
+  it("wires the governance modules end-to-end through the root", async () => {
+    const { cp } = build();
+
+    // Incident command -> audited declaration.
+    const inc = await cp.incidents.declare(ctx("operator"), {
+      severity: "SEV3",
+      title: "latency spike",
+      criticalOps: [],
+      declaredBy: "operator-1",
+    });
+    expect(inc.id).toMatch(/^INC-/);
+
+    // Explainability envelope -> high risk demands human approval.
+    const env = cp.explainability.build(ctx("operator"), {
+      model: "opus",
+      decision: "reroute",
+      risk: "high",
+      inputsSummary: "corridor congested",
+      evidenceRefs: [],
+      promptProvenance: [],
+    });
+    expect(env.requiresHumanApproval).toBe(true);
+
+    // Immutable evidence store -> chained + verifiable.
+    await cp.evidenceStore.append(
+      ctx("operator"),
+      "kyc-check",
+      { pass: true },
+      { agentId: "a", signature: "s", timestamp: clock.nowIso(), nonce: "n" },
+    );
+    await expect(cp.evidenceStore.verifyChain()).resolves.toEqual({ valid: true });
+
+    // Data residency -> deny-by-default with no rules configured.
+    const decision = cp.dataResidency.evaluate(ctx("operator"), "ledger", "za-north");
+    expect(decision.allow).toBe(false);
+    expect(decision.reason).toBe("NO_RESIDENCY_RULE");
+
+    // Compliance evidence pack -> fail-closed without a wired read client.
+    const pack = await cp.compliancePacks.generate(ctx("operator"), "CASE-1", "AML");
+    expect(pack.ok).toBe(false);
   });
 
   it("supervises routing: an unhealthy capability trips the breaker and fails closed", async () => {
