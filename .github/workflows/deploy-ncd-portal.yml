@@ -61,7 +61,11 @@ jobs:
           kubectl set image statefulset/ncd-portal \
             ncd-portal="${{ vars.ACR_LOGIN_SERVER }}/${{ env.IMAGE }}:${{ github.sha }}" \
             -n default
-          kubectl rollout status statefulset/ncd-portal -n default --timeout=300s
+          # ncd-portal has a slow cold start (imports korenet_infrastructure,
+          # bakes reference data, opens bank/Postgres connections), so a 300s
+          # wait times out even though the pod becomes Ready shortly after.
+          # Allow up to 10 minutes for the StatefulSet roll to complete.
+          kubectl rollout status statefulset/ncd-portal -n default --timeout=600s
 
       - name: Verify UETR module import
         run: |
