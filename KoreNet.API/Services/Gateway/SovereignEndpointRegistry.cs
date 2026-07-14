@@ -103,6 +103,21 @@ namespace KoreNet.API.Services.Gateway
             new() { Key = "vectormesh", Kind = SovereignSurfaceKind.Memory, BaseUrlEnvVar = "VECTORMESH_GATEWAY_URL",
                     DefaultBaseUrl = "http://benjii-prime.default.svc.cluster.local",
                     StatusPath = "/api/memory/health", Description = "VectorMesh unified durable memory (retrieve/write)." },
+
+            // ── Sovereign gateway peers (read status only; NO execute path) ──
+            // Eternal Gateway (treaty registry) + FastPass (settlement fast-path)
+            // are exposed to the fleet as read-only control-plane surfaces. The
+            // gateway proxies ONLY the liveness/status probe — it never fronts a
+            // treaty mutation or a settlement submit/advance/fail (financial
+            // execution stays off the declarative-agent surface, per doctrine).
+            new() { Key = "eternal-gateway", Kind = SovereignSurfaceKind.ControlPlane,
+                    BaseUrlEnvVar = "ETERNAL_GATEWAY_URL",
+                    DefaultBaseUrl = "http://eternal-gateway.korenet.svc.cluster.local",
+                    StatusPath = "/health/live", Description = "Eternal Gateway treaty registry (read status only)." },
+            new() { Key = "fastpass", Kind = SovereignSurfaceKind.ControlPlane,
+                    BaseUrlEnvVar = "FASTPASS_URL",
+                    DefaultBaseUrl = "http://fastpass.korenet.svc.cluster.local",
+                    StatusPath = "/health/live", Description = "FastPass settlement fast-path (read status only; no execution via gateway)." },
         };
 
         public static SovereignEndpoint? Find(string key)
