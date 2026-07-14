@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t.display }} · Dashboard{% endblock %}
 {% block content %}
+{% from "_components.html" import freshness_badge %}
 <section class="hero" style="padding: 30px 36px;">
   <div class="tag">{{ t.tenant_type }}</div>
   <h1 style="font-size: 30px;">{{ t.display }}</h1>
@@ -9,6 +10,9 @@
     {% if t.swift %}SWIFT: <code style="background: rgba(255,255,255,0.08); color: var(--gold-2);">{{ t.swift }}</code> · {% endif %}
     {{ t.signatories_required }}-signatory quorum
   </p>
+  {% if generated_at_iso %}
+  <p style="margin-top: 12px;">{{ freshness_badge(generated_at_iso, now, label='Snapshot as of') }}</p>
+  {% endif %}
 </section>
 
 <div class="grid-4">
