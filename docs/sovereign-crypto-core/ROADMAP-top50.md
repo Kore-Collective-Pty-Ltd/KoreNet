@@ -201,3 +201,20 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32.
 
 Running total: **293 tests passing**, black + isort clean, no static errors.
 Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14, #26.
+
+- **Wave 12** — authorization / disclosure cluster: #2 passkey / WebAuthn-style
+  assertion verification (`passkey_auth.py`, server-side state machine —
+  challenge single-use + expiry, strictly-increasing signature counter for
+  cloned-authenticator detection, injected signature verifier; fail-closed on
+  unknown credential/challenge, wrong user, expired/used challenge, counter
+  regression, or verifier false/raise), #29 declarative escrow condition DSL
+  (`escrow_dsl.py`, AND-composed `DeadlineBefore` / `ApprovalQuorum` (m-of-n) /
+  `HashLock` conditions; default-locked, refundable only past deadline;
+  fail-closed on any unmet condition), #31 selective disclosure
+  (`selective_disclosure.py`, Merkle commitment over named claims with per-claim
+  inclusion proofs so a holder reveals a subset without exposing the rest;
+  `verify_claim` returns `False` rather than raising on any mismatch) — 34 tests,
+  `tests/test_sovereign_authorization_core.py`.
+
+Running total: **327 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14, #26, #2, #29, #31.
