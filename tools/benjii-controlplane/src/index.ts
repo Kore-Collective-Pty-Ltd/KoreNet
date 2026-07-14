@@ -246,3 +246,64 @@ export {
   type FleetSimulationOptions,
   type SimAgentSpec,
 } from "./testing/fleetSimulationHarness";
+
+// Sovereignty
+export {
+  DataResidencyPolicyEngine,
+  type Region,
+  type DataClassification,
+  type ResidencyRule,
+  type ResidencyDecision,
+  type DataResidencyPolicyEngineOptions,
+} from "./sovereignty/policies/dataResidencyPolicyEngine";
+export {
+  SovereignAccessGuard,
+  type SovereignAccessRequest,
+} from "./sovereignty/sovereignAccessGuard";
+
+// Compliance evidence
+export {
+  ImmutableEvidenceStoreAdapter,
+  InMemoryWormBackend,
+  GENESIS_HASH,
+  type EvidenceRecord,
+  type WormBackendPort,
+} from "./compliance/evidence/immutableEvidenceStore";
+export {
+  ComplianceEvidencePackService,
+  type EvidencePack,
+  type Regime,
+  type ComplianceEvidencePackServiceConfig,
+} from "./compliance/evidence/complianceEvidencePackService";
+
+// Governance
+export {
+  ThirdPartyDependencyRegistry,
+  type Dependency,
+  type DependencyCategory,
+  type Criticality,
+  type ConcentrationFinding,
+} from "./governance/thirdPartyDependencyRegistry";
+export {
+  IncidentCommandService,
+  type Incident,
+  type DeclareInput,
+  type Severity as IncidentSeverity,
+} from "./governance/incidentCommandService";
+export {
+  CriticalOperationMapService,
+  type CriticalOperation,
+  type ToleranceAssessment,
+} from "./governance/criticalOperationMapService";
+export {
+  ExplainabilityEnvelopeBuilder,
+  type ActionRisk,
+  type ExplainabilityInput,
+  type ExplainabilityEnvelope,
+} from "./governance/explainabilityEnvelopeBuilder";
+export {
+  HumanOverrideService,
+  type OverrideRequest,
+  type HumanOverrideServiceConfig,
+} from "./governance/humanOverrideService";
+export { PolicyDecisionEngine } from "./governance/policyDecisionEngine";
