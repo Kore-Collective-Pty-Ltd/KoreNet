@@ -9,6 +9,7 @@ sub-ledger, decisioning and reconciliation that MUST precede any rail dispatch.
 from __future__ import annotations
 
 import logging
+from datetime import date as _date
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException
@@ -22,13 +23,18 @@ from korenet_infrastructure.treasury_clearing import (
     CanonicalPayment,
     CashFlowDirection,
     CashFlowEvent,
+    CouponPayment,
     DomainAccount,
+    EncumbranceState,
     FlowType,
+    InstrumentType,
+    LiquidityClass,
     Money,
     PayoutRequest,
     PostalAddress,
     RoutingMode,
     ScenarioType,
+    SecuritiesInstrument,
     StressScenario,
     TreasuryClearingError,
     Urgency,
@@ -83,7 +89,9 @@ class TypedFlowRequest(BaseModel):
 def _err(exc: Exception) -> HTTPException:
     if isinstance(exc, TreasuryClearingError):
         return HTTPException(status_code=422, detail=exc.to_dict())
-    return HTTPException(status_code=500, detail={"code": "INTERNAL", "message": str(exc)})
+    return HTTPException(
+        status_code=500, detail={"code": "INTERNAL", "message": str(exc)}
+    )
 
 
 # ── health ──────────────────────────────────────────────────────────────
@@ -117,7 +125,9 @@ async def register_account(account: AccountModel) -> Dict[str, Any]:
         )
         return {"registered": registered.to_dict()}
     except ValueError:
-        raise HTTPException(status_code=422, detail={"code": "BAD_DOMAIN", "message": account.domain})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_DOMAIN", "message": account.domain}
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -130,13 +140,20 @@ async def run_flow(req: TypedFlowRequest) -> Dict[str, Any]:
         flow = FlowType(req.flow_type)
         amount = Money.of(req.amount, req.currency)
         inst = svc.run_flow(
-            flow_type=flow, source_id=req.source_id, dest_id=req.dest_id,
-            amount=amount, uetr=req.uetr, correlation_id=req.correlation_id,
-            corridor=req.corridor, rail=req.rail,
+            flow_type=flow,
+            source_id=req.source_id,
+            dest_id=req.dest_id,
+            amount=amount,
+            uetr=req.uetr,
+            correlation_id=req.correlation_id,
+            corridor=req.corridor,
+            rail=req.rail,
         )
         return {"instruction": inst.to_dict()}
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail={"code": "BAD_FLOW_TYPE", "message": str(exc)})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_FLOW_TYPE", "message": str(exc)}
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -146,9 +163,13 @@ async def inbound(req: FlowRequest) -> Dict[str, Any]:
     svc = _service()
     try:
         inst = svc.inbound(
-            external_ref=req.source_id, switch_id=req.dest_id,
-            amount=Money.of(req.amount, req.currency), uetr=req.uetr,
-            correlation_id=req.correlation_id, corridor=req.corridor, rail=req.rail,
+            external_ref=req.source_id,
+            switch_id=req.dest_id,
+            amount=Money.of(req.amount, req.currency),
+            uetr=req.uetr,
+            correlation_id=req.correlation_id,
+            corridor=req.corridor,
+            rail=req.rail,
         )
         return {"instruction": inst.to_dict()}
     except Exception as exc:
@@ -160,9 +181,13 @@ async def outbound(req: FlowRequest) -> Dict[str, Any]:
     svc = _service()
     try:
         inst = svc.outbound(
-            settlement_id=req.source_id, external_ref=req.dest_id,
-            amount=Money.of(req.amount, req.currency), uetr=req.uetr,
-            correlation_id=req.correlation_id, corridor=req.corridor, rail=req.rail,
+            settlement_id=req.source_id,
+            external_ref=req.dest_id,
+            amount=Money.of(req.amount, req.currency),
+            uetr=req.uetr,
+            correlation_id=req.correlation_id,
+            corridor=req.corridor,
+            rail=req.rail,
         )
         return {"instruction": inst.to_dict()}
     except Exception as exc:
@@ -174,8 +199,10 @@ async def payroll(req: FlowRequest) -> Dict[str, Any]:
     svc = _service()
     try:
         inst = svc.payroll(
-            payroll_id=req.source_id, external_ref=req.dest_id,
-            amount=Money.of(req.amount, req.currency), uetr=req.uetr,
+            payroll_id=req.source_id,
+            external_ref=req.dest_id,
+            amount=Money.of(req.amount, req.currency),
+            uetr=req.uetr,
             correlation_id=req.correlation_id,
         )
         return {"instruction": inst.to_dict()}
@@ -188,8 +215,10 @@ async def prefund(req: FlowRequest) -> Dict[str, Any]:
     svc = _service()
     try:
         inst = svc.prefund(
-            treasury_core_id=req.source_id, operational_id=req.dest_id,
-            amount=Money.of(req.amount, req.currency), correlation_id=req.correlation_id,
+            treasury_core_id=req.source_id,
+            operational_id=req.dest_id,
+            amount=Money.of(req.amount, req.currency),
+            correlation_id=req.correlation_id,
         )
         return {"instruction": inst.to_dict()}
     except Exception as exc:
@@ -222,7 +251,9 @@ async def kpis() -> Dict[str, Any]:
 
 
 @treasury_clearing_router.get("/telemetry/recent")
-async def recent_telemetry(limit: int = 100, event_type: Optional[str] = None) -> Dict[str, Any]:
+async def recent_telemetry(
+    limit: int = 100, event_type: Optional[str] = None
+) -> Dict[str, Any]:
     return {"events": _service().telemetry.recent(limit=limit, event_type=event_type)}
 
 
@@ -267,7 +298,9 @@ async def routing_decide(req: RailDecisionRequest) -> Dict[str, Any]:
             beneficiary_instant_capable=req.beneficiary_instant_capable,
         )
     except ValueError:
-        raise HTTPException(status_code=422, detail={"code": "BAD_URGENCY", "message": req.urgency})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_URGENCY", "message": req.urgency}
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -303,7 +336,9 @@ async def settlement_submit(req: SettlementSubmitRequest) -> Dict[str, Any]:
             beneficiary_instant_capable=req.beneficiary_instant_capable,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail={"code": "BAD_ENUM", "message": str(exc)})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_ENUM", "message": str(exc)}
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -352,10 +387,14 @@ async def iso20022_build(req: Iso20022Request) -> Dict[str, Any]:
     try:
         payment = CanonicalPayment(
             amount=Money.of(req.amount, req.currency),
-            debtor_name=req.debtor_name, debtor_account=req.debtor_account,
-            debtor_agent_bic=req.debtor_agent_bic, creditor_name=req.creditor_name,
-            creditor_account=req.creditor_account, creditor_agent_bic=req.creditor_agent_bic,
-            uetr=req.uetr or "", remittance_info=req.remittance_info,
+            debtor_name=req.debtor_name,
+            debtor_account=req.debtor_account,
+            debtor_agent_bic=req.debtor_agent_bic,
+            creditor_name=req.creditor_name,
+            creditor_account=req.creditor_account,
+            creditor_agent_bic=req.creditor_agent_bic,
+            uetr=req.uetr or "",
+            remittance_info=req.remittance_info,
         )
         if req.message == "pacs.008":
             xml = svc.iso20022.to_pacs008(payment)
@@ -406,7 +445,7 @@ async def exception_resolve(clearing_id: str, req: ResolveRequest) -> Dict[str, 
 class CashFlowEventRequest(BaseModel):
     value_date: str
     currency: str
-    direction: str          # INFLOW | OUTFLOW
+    direction: str  # INFLOW | OUTFLOW
     amount: str
     source: str = ""
     confidence: float = 1.0
@@ -417,6 +456,7 @@ class CashFlowEventRequest(BaseModel):
 @treasury_clearing_router.post("/forecast/schedule")
 async def forecast_schedule(req: CashFlowEventRequest) -> Dict[str, Any]:
     from datetime import date as _date
+
     svc = _service()
     try:
         ev = CashFlowEvent(
@@ -424,23 +464,30 @@ async def forecast_schedule(req: CashFlowEventRequest) -> Dict[str, Any]:
             currency=req.currency,
             direction=CashFlowDirection(req.direction),
             amount_minor=Money.of(req.amount, req.currency).minor,
-            source=req.source, confidence=req.confidence,
-            domain=req.domain, description=req.description,
+            source=req.source,
+            confidence=req.confidence,
+            domain=req.domain,
+            description=req.description,
         )
         return {"scheduled": svc.schedule_cash_flow(ev).to_dict()}
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail={"code": "BAD_EVENT", "message": str(exc)})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_EVENT", "message": str(exc)}
+        )
     except Exception as exc:
         raise _err(exc)
 
 
 @treasury_clearing_router.get("/forecast")
-async def forecast(currency: str, horizon_days: int = 14,
-                   buffer: Optional[str] = None) -> Dict[str, Any]:
+async def forecast(
+    currency: str, horizon_days: int = 14, buffer: Optional[str] = None
+) -> Dict[str, Any]:
     svc = _service()
     try:
         buf = Money.of(buffer, currency) if buffer else None
-        return svc.forecast_liquidity(currency=currency, horizon_days=horizon_days, buffer=buf)
+        return svc.forecast_liquidity(
+            currency=currency, horizon_days=horizon_days, buffer=buf
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -460,6 +507,7 @@ class StressRequest(BaseModel):
 @treasury_clearing_router.post("/stress/run")
 async def stress_run(req: StressRequest) -> Dict[str, Any]:
     from datetime import date as _date
+
     svc = _service()
     try:
         scenario = StressScenario(
@@ -467,16 +515,24 @@ async def stress_run(req: StressRequest) -> Dict[str, Any]:
             factor=req.factor,
             shift_days=req.shift_days,
             source_match=req.source_match,
-            inject_amount_minor=(Money.of(req.inject_amount, req.currency).minor
-                                 if req.inject_amount else 0),
-            inject_date=_date.fromisoformat(req.inject_date) if req.inject_date else None,
+            inject_amount_minor=(
+                Money.of(req.inject_amount, req.currency).minor
+                if req.inject_amount
+                else 0
+            ),
+            inject_date=(
+                _date.fromisoformat(req.inject_date) if req.inject_date else None
+            ),
             inject_currency=req.currency,
         )
         buf = Money.of(req.buffer, req.currency) if req.buffer else None
-        return svc.run_stress(scenario, currency=req.currency,
-                              horizon_days=req.horizon_days, buffer=buf)
+        return svc.run_stress(
+            scenario, currency=req.currency, horizon_days=req.horizon_days, buffer=buf
+        )
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail={"code": "BAD_SCENARIO", "message": str(exc)})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_SCENARIO", "message": str(exc)}
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -487,9 +543,16 @@ async def deadletter_snapshot() -> Dict[str, Any]:
 
 
 @treasury_clearing_router.post("/deadletter/replay")
-async def deadletter_replay(kind: Optional[str] = None, max_entries: Optional[int] = None) -> Dict[str, Any]:
+async def deadletter_replay(
+    kind: Optional[str] = None, max_entries: Optional[int] = None
+) -> Dict[str, Any]:
     svc = _service()
-    return {"replayed": [e.to_dict() for e in svc.deadletter.replay(kind=kind, max_entries=max_entries)]}
+    return {
+        "replayed": [
+            e.to_dict()
+            for e in svc.deadletter.replay(kind=kind, max_entries=max_entries)
+        ]
+    }
 
 
 @treasury_clearing_router.get("/deadletter/resync-plan")
@@ -527,9 +590,13 @@ class MigrationModeRequest(BaseModel):
 async def migration_rollback(req: MigrationModeRequest) -> Dict[str, Any]:
     svc = _service()
     try:
-        return svc.migration.rollback(AccountDomain(req.domain), reason=req.reason or "manual rollback")
+        return svc.migration.rollback(
+            AccountDomain(req.domain), reason=req.reason or "manual rollback"
+        )
     except ValueError:
-        raise HTTPException(status_code=422, detail={"code": "BAD_DOMAIN", "message": req.domain})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_DOMAIN", "message": req.domain}
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -538,9 +605,13 @@ async def migration_rollback(req: MigrationModeRequest) -> Dict[str, Any]:
 async def migration_activate(req: MigrationModeRequest) -> Dict[str, Any]:
     svc = _service()
     try:
-        return svc.migration.activate(AccountDomain(req.domain), reason=req.reason or "re-activated")
+        return svc.migration.activate(
+            AccountDomain(req.domain), reason=req.reason or "re-activated"
+        )
     except ValueError:
-        raise HTTPException(status_code=422, detail={"code": "BAD_DOMAIN", "message": req.domain})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_DOMAIN", "message": req.domain}
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -566,11 +637,16 @@ class BeneficiaryModel(BaseModel):
 async def beneficiary_validate(req: BeneficiaryModel) -> Dict[str, Any]:
     svc = _service()
     ben = Beneficiary(
-        name=req.name, account=req.account, agent_bic=req.agent_bic,
+        name=req.name,
+        account=req.account,
+        agent_bic=req.agent_bic,
         address=PostalAddress(
-            country=req.address.country, town_name=req.address.town_name,
-            street_name=req.address.street_name, building_number=req.address.building_number,
-            post_code=req.address.post_code, address_lines=list(req.address.address_lines),
+            country=req.address.country,
+            town_name=req.address.town_name,
+            street_name=req.address.street_name,
+            building_number=req.address.building_number,
+            post_code=req.address.post_code,
+            address_lines=list(req.address.address_lines),
         ),
     )
     return svc.validate_beneficiary(ben)
@@ -598,15 +674,21 @@ async def payouts_batch(req: PayoutBatchRequest) -> Dict[str, Any]:
     try:
         requests = [
             PayoutRequest(
-                reference=p.reference, settlement_id=p.settlement_id,
-                external_ref=p.external_ref, amount=Money.of(p.amount, p.currency),
-                corridor=p.corridor, rail=p.rail, urgency=Urgency(p.urgency),
+                reference=p.reference,
+                settlement_id=p.settlement_id,
+                external_ref=p.external_ref,
+                amount=Money.of(p.amount, p.currency),
+                corridor=p.corridor,
+                rail=p.rail,
+                urgency=Urgency(p.urgency),
             )
             for p in req.payouts
         ]
         return svc.submit_payout_batch(requests, correlation_id=req.correlation_id)
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail={"code": "BAD_PAYOUT", "message": str(exc)})
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_PAYOUT", "message": str(exc)}
+        )
     except Exception as exc:
         raise _err(exc)
 
@@ -634,18 +716,23 @@ async def multiparty_execute(req: MultiPartyCreateRequest) -> Dict[str, Any]:
     try:
         total = Money.of(req.total, req.currency)
         settlement = svc.multiparty.create(
-            total=total, settlement_source_id=req.settlement_source_id,
+            total=total,
+            settlement_source_id=req.settlement_source_id,
             correlation_id=req.correlation_id,
         )
         allocations = [
             Allocation(
-                beneficiary_id=a.beneficiary_id, external_ref=a.external_ref,
-                amount=Money.of(a.amount, req.currency), rail=a.rail,
+                beneficiary_id=a.beneficiary_id,
+                external_ref=a.external_ref,
+                amount=Money.of(a.amount, req.currency),
+                rail=a.rail,
             )
             for a in req.allocations
         ]
         svc.multiparty.allocate(settlement.settlement_id, allocations)
-        svc.multiparty.fund(settlement.settlement_id, treasury_core_id=req.treasury_core_id)
+        svc.multiparty.fund(
+            settlement.settlement_id, treasury_core_id=req.treasury_core_id
+        )
         result = svc.multiparty.disburse(settlement.settlement_id)
         return {"settlement": result.to_dict()}
     except Exception as exc:
@@ -675,8 +762,10 @@ async def instant_readiness(req: InstantReadinessRequest) -> Dict[str, Any]:
     svc = _service()
     try:
         return svc.assess_instant_readiness(
-            amount=Money.of(req.amount, req.currency), source_id=req.source_id,
-            corridor=req.corridor, beneficiary_instant_capable=req.beneficiary_instant_capable,
+            amount=Money.of(req.amount, req.currency),
+            source_id=req.source_id,
+            corridor=req.corridor,
+            beneficiary_instant_capable=req.beneficiary_instant_capable,
             approved=req.approved,
         )
     except Exception as exc:
@@ -690,12 +779,18 @@ async def bank_adapters_list() -> Dict[str, Any]:
 
 
 @treasury_clearing_router.get("/bank-adapters/{bank_id}/balance")
-async def bank_adapter_balance(bank_id: str, account_ref: str, currency: str) -> Dict[str, Any]:
+async def bank_adapter_balance(
+    bank_id: str, account_ref: str, currency: str
+) -> Dict[str, Any]:
     svc = _service()
     try:
         adapter = svc.bank_adapters.get(bank_id)
         bal = adapter.get_balance(account_ref, currency)
-        return {"bank_id": bank_id, "account_ref": account_ref, "balance": bal.to_dict()}
+        return {
+            "bank_id": bank_id,
+            "account_ref": account_ref,
+            "balance": bal.to_dict(),
+        }
     except Exception as exc:
         raise _err(exc)
 
@@ -711,17 +806,22 @@ class InitiatePaymentRequest(BaseModel):
 
 
 @treasury_clearing_router.post("/bank-adapters/{bank_id}/initiate-payment")
-async def bank_adapter_initiate(bank_id: str, req: InitiatePaymentRequest) -> Dict[str, Any]:
+async def bank_adapter_initiate(
+    bank_id: str, req: InitiatePaymentRequest
+) -> Dict[str, Any]:
     svc = _service()
     try:
         from korenet_infrastructure.treasury_clearing import PaymentInstruction
+
         adapter = svc.bank_adapters.get(bank_id)
         result = adapter.initiate_payment(
             PaymentInstruction(
                 source_account_ref=req.source_account_ref,
                 beneficiary_ref=req.beneficiary_ref,
                 amount=Money.of(req.amount, req.currency),
-                corridor=req.corridor, rail=req.rail, uetr=req.uetr,
+                corridor=req.corridor,
+                rail=req.rail,
+                uetr=req.uetr,
             )
         )
         return result.to_dict()
@@ -730,13 +830,18 @@ async def bank_adapter_initiate(bank_id: str, req: InitiatePaymentRequest) -> Di
 
 
 @treasury_clearing_router.get("/bank-adapters/{bank_id}/statement")
-async def bank_adapter_statement(bank_id: str, account_ref: str, currency: str) -> Dict[str, Any]:
+async def bank_adapter_statement(
+    bank_id: str, account_ref: str, currency: str
+) -> Dict[str, Any]:
     svc = _service()
     try:
         adapter = svc.bank_adapters.get(bank_id)
         entries = adapter.fetch_statement(account_ref, currency)
-        return {"bank_id": bank_id, "account_ref": account_ref,
-                "entries": [e.to_dict() for e in entries]}
+        return {
+            "bank_id": bank_id,
+            "account_ref": account_ref,
+            "entries": [e.to_dict() for e in entries],
+        }
     except Exception as exc:
         raise _err(exc)
 
@@ -759,3 +864,112 @@ async def uetr_validate(value: str) -> Dict[str, Any]:
         except TreasuryClearingError as exc:
             out["error"] = exc.to_dict()
     return out
+
+
+# ── securities overlay (#67-#71) ─────────────────────────────────
+class CouponModel(BaseModel):
+    pay_date: str = Field(..., description="ISO date YYYY-MM-DD")
+    amount_minor: int
+
+
+class InstrumentModel(BaseModel):
+    instrument_id: str
+    instrument_type: str = Field(..., description="BOND|NCD|TBILL")
+    issuer: str
+    currency: str
+    face_value_minor: int
+    issue_date: str = Field(..., description="ISO date YYYY-MM-DD")
+    maturity_date: str = Field(..., description="ISO date YYYY-MM-DD")
+    coupon_rate_bps: int = 0
+    coupons: List[CouponModel] = Field(default_factory=list)
+    liquidity_class: str = "NON_HQLA"
+    encumbrance: str = "FREE"
+    reserve: bool = False
+    custody: str = ""
+
+
+def _parse_date(value: str) -> _date:
+    try:
+        return _date.fromisoformat(value)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422, detail={"code": "BAD_DATE", "message": value}
+        ) from exc
+
+
+@treasury_clearing_router.post("/securities/instruments")
+async def register_instrument(inst: InstrumentModel) -> Dict[str, Any]:
+    svc = _service()
+    try:
+        registered = svc.securities.register(
+            SecuritiesInstrument(
+                instrument_id=inst.instrument_id,
+                instrument_type=InstrumentType.coerce(inst.instrument_type),
+                issuer=inst.issuer,
+                currency=inst.currency,
+                face_value_minor=inst.face_value_minor,
+                issue_date=_parse_date(inst.issue_date),
+                maturity_date=_parse_date(inst.maturity_date),
+                coupon_rate_bps=inst.coupon_rate_bps,
+                coupons=tuple(
+                    CouponPayment(_parse_date(c.pay_date), c.amount_minor)
+                    for c in inst.coupons
+                ),
+                liquidity_class=LiquidityClass.coerce(inst.liquidity_class),
+                encumbrance=EncumbranceState.coerce(inst.encumbrance),
+                reserve=inst.reserve,
+                custody=inst.custody,
+            )
+        )
+        return {"registered": registered.to_dict()}
+    except Exception as exc:
+        raise _err(exc)
+
+
+@treasury_clearing_router.get("/securities/inventory")
+async def securities_inventory(currency: Optional[str] = None) -> Dict[str, Any]:
+    svc = _service()
+    items = svc.securities.by_currency(currency) if currency else svc.securities.all()
+    return {"instruments": [i.to_dict() for i in items]}
+
+
+@treasury_clearing_router.get("/securities/position")
+async def securities_position(
+    currency: str, as_of: Optional[str] = None
+) -> Dict[str, Any]:
+    svc = _service()
+    day = _parse_date(as_of) if as_of else _date.today()
+    try:
+        return svc.securities_positions.position(currency, day).to_dict()
+    except Exception as exc:
+        raise _err(exc)
+
+
+@treasury_clearing_router.get("/securities/maturity-ladder")
+async def securities_maturity_ladder(
+    currency: str, as_of: Optional[str] = None
+) -> Dict[str, Any]:
+    svc = _service()
+    day = _parse_date(as_of) if as_of else _date.today()
+    try:
+        return svc.maturity_ladder.build(currency, day).to_dict()
+    except Exception as exc:
+        raise _err(exc)
+
+
+@treasury_clearing_router.get("/securities/forecast-events")
+async def securities_forecast_events(
+    currency: str, horizon_days: int = 90, as_of: Optional[str] = None
+) -> Dict[str, Any]:
+    svc = _service()
+    day = _parse_date(as_of) if as_of else _date.today()
+    try:
+        events = svc.securities_forecast_bridge.events(currency, day, horizon_days)
+        return {
+            "currency": currency.upper(),
+            "as_of": day.isoformat(),
+            "horizon_days": horizon_days,
+            "events": [e.to_dict() for e in events],
+        }
+    except Exception as exc:
+        raise _err(exc)
