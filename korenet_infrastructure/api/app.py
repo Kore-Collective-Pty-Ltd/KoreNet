@@ -2505,10 +2505,11 @@ def create_app(
     app.include_router(sovereign_stack_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
-    app.include_router(
-        payment_documentation_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+    # payment_documentation_router is included WITHOUT a blanket auth dependency so
+    # that GET /api/payments/v1/health stays public for CI/CD and ingress probes.
+    # Its state-changing POST routes and the document-retrieval GET routes carry
+    # per-route auth (dependencies=_auth_deps()) inside the router module.
+    app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat

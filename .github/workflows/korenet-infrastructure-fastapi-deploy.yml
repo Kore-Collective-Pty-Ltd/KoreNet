@@ -59,6 +59,10 @@ jobs:
           pip install pytest httpx
 
       - name: Run bank onboarding compat route tests
+        env:
+          # Run the app in volatile in-memory mode so importing it for tests
+          # does not require KORENET_PG_CONNECTION_STRING (no Postgres in CI).
+          KORENET_DEV_VOLATILE: "1"
         run: |
           . .venv/bin/activate
           pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py -q
