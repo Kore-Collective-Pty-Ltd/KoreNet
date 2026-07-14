@@ -113,6 +113,12 @@ from .finality import (
     RailFamily,
     default_registry,
 )
+from .gas_sponsorship import (
+    GasSponsor,
+    GasSponsorError,
+    SponsorPolicy,
+    SponsorshipResult,
+)
 from .hybrid_signature import HybridPolicy, HybridSigner
 from .lightning_channel import (
     ChannelFactory,
@@ -161,12 +167,26 @@ from .risk_oracle import (
     RiskSignal,
     RiskVerdict,
 )
+from .session_key import (
+    SessionAuthResult,
+    SessionKeyError,
+    SessionKeyGrant,
+    SessionKeyRegistry,
+)
 from .singleness_of_money import (
     MoneyClass,
     ParVerdict,
     RedemptionRule,
     SinglenessError,
     SinglenessRegistry,
+)
+from .smart_account import (
+    AccountPolicy,
+    AuthResult,
+    SmartAccount,
+    SmartAccountError,
+    SpendingLimit,
+    UserOperation,
 )
 from .stablecoin_issuance import (
     IssuanceReceipt,
@@ -193,6 +213,8 @@ __all__ = [
     "AggregateRisk",
     "AssetClass",
     "ActionType",
+    "AccountPolicy",
+    "AuthResult",
     "BlockRef",
     "ChannelFactory",
     "ChannelParams",
@@ -207,6 +229,8 @@ __all__ = [
     "DataAvailabilityAdapter",
     "DaStatus",
     "FinalizationResult",
+    "GasSponsor",
+    "GasSponsorError",
     "IssuanceReceipt",
     "LightningError",
     "MonetaryPolicyEngine",
@@ -218,14 +242,24 @@ __all__ = [
     "PolicyProposal",
     "RedemptionRule",
     "ReservePolicy",
+    "SessionAuthResult",
+    "SessionKeyError",
+    "SessionKeyGrant",
+    "SessionKeyRegistry",
     "SettlementLegSpec",
     "SinglenessError",
     "SinglenessRegistry",
+    "SmartAccount",
+    "SmartAccountError",
+    "SpendingLimit",
     "SpendProposal",
+    "SponsorPolicy",
+    "SponsorshipResult",
     "StablecoinError",
     "StablecoinIssuer",
     "TokenizedDepositError",
     "TokenizedDepositLedger",
+    "UserOperation",
     "ProofSystem",
     "RollupBatch",
     "RollupKind",
