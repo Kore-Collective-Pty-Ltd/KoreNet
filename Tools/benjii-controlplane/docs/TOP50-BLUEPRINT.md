@@ -1079,9 +1079,21 @@ Tools/benjii-controlplane/
       errorPublisher.ts                                           [exists]
     security/
       {jwtVerifier,lickSigner,authorityGuard}.ts                  [exists]
-      separationOfDuties.ts                                       [ADD #35]
-      failClosed.ts                                               [ADD #40]
-      policy/{policyEngine,rules}.ts                              [ADD #39]
+      failClosed.ts                                               [DONE #40]
+      policy/{policyEngine,index}.ts                              [DONE #39]
+    sovereignty/
+      policies/dataResidencyPolicyEngine.ts                       [DONE #D14]
+      sovereignAccessGuard.ts                                     [DONE #D14]
+    compliance/
+      evidence/immutableEvidenceStore.ts                          [DONE #15/#37]
+      evidence/complianceEvidencePackService.ts                   [DONE #C15]
+    governance/
+      thirdPartyDependencyRegistry.ts                             [DONE #B16]
+      incidentCommandService.ts                                   [DONE #B17]
+      criticalOperationMapService.ts                              [DONE #B17]
+      explainabilityEnvelopeBuilder.ts                            [DONE #B18]
+      humanOverrideService.ts                                     [DONE #B18]
+      policyDecisionEngine.ts                                     [DONE alias of #39]
     interfaces/controlPlaneRouter.ts                              [exists]
     events/schemaRegistry.ts                                      [exists]
     telemetry/slo.ts                                              [exists]
@@ -1090,6 +1102,7 @@ Tools/benjii-controlplane/
     host/{main,httpServer}.ts                                     [exists]
     index.ts                                                      [exists]
   tests/
+    unit/{sovereignty,complianceEvidence,governance}.test.ts      [DONE]
     unit/ integration/ contract/ e2e/                             [expand]
   deploy/{k8s.yaml, observability/workbook.json}                  [exists]
   docs/runbooks/                                                  [ADD #49]
