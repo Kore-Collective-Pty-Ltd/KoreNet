@@ -91,9 +91,13 @@ from .da_adapter import (
 )
 from .drift import (
     CompensatingEntry,
+    DriftBand,
+    DriftGate,
+    DriftGateVerdict,
     DriftProofEngine,
     DriftProofError,
     DriftReport,
+    DriftThresholds,
     LayerPairDiff,
     LayerSnapshot,
 )
@@ -376,9 +380,13 @@ __all__ = [
     "CustodyPolicyRule",
     "DelegatedSigningProvider",
     "DomainEvent",
+    "DriftBand",
+    "DriftGate",
+    "DriftGateVerdict",
     "DriftProofEngine",
     "DriftProofError",
     "DriftReport",
+    "DriftThresholds",
     "Ed25519Provider",
     "EnvelopeValidationError",
     "EventLog",

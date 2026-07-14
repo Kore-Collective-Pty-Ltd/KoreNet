@@ -18,12 +18,18 @@ from korenet_infrastructure.sovereign_crypto_core import (
     CustodyPolicyEngine,
     CustodyPolicyRule,
     DelegatedSigningProvider,
+    DriftBand,
+    DriftGate,
+    DriftProofError,
+    DriftReport,
+    DriftThresholds,
     Ed25519Provider,
     EnvelopeValidationError,
     FinalityError,
     HmacSha256Provider,
     HybridPolicy,
     HybridSigner,
+    LayerPairDiff,
     MovementKind,
     OperationEnvelope,
     OperationStatus,
@@ -83,6 +89,55 @@ def test_envelope_signing_bytes_are_deterministic_and_exclude_signatures():
 def test_envelope_generated_uetr_is_36_alnum():
     u = OperationEnvelope.new_uetr("ZA")
     assert len(u) == 36 and u.isalnum()
+
+
+# ── causation propagation + proof_id (control-plane hardening) ──────────
+def test_root_envelope_has_no_causation_and_signing_bytes_stay_stable():
+    env = _envelope()
+    # A root operation carries no causation and must NOT include causationId in
+    # its signing digest (byte-for-byte back-compat with pre-causation SDKs).
+    assert env.causation_id == ""
+    assert b"causationId" not in env.signing_bytes()
+    assert env.to_dict()["causationId"] == ""
+
+
+def test_derive_child_inherits_correlation_and_sets_causation():
+    parent = _envelope()
+    child = parent.derive_child("ledger-post", idempotency_key="idem-456")
+    assert child.correlation_id == parent.correlation_id  # same chain
+    assert child.causation_id == parent.idempotency_key  # provable parent
+    assert len(child.uetr) == 36 and child.uetr.isalnum()  # fresh canonical UETR
+    assert child.uetr != parent.uetr
+    # Once causal, causationId IS folded into the signing digest.
+    assert b"causationId" in child.signing_bytes()
+
+
+def test_causation_changes_signing_digest_but_only_when_set():
+    parent = _envelope()
+    root_bytes = parent.signing_bytes()
+    child = parent.derive_child("ledger-post", idempotency_key="idem-456")
+    # Different causal context => different digest (chain is signed, not implicit).
+    assert child.signing_bytes() != root_bytes
+
+
+def test_proof_id_must_be_36_alnum_no_hyphens_or_fail_closed():
+    good = OperationEnvelope.new_proof_id("KP")
+    assert len(good) == 36 and good.isalnum()
+    # Valid proof_id is accepted and surfaced in to_dict.
+    ref = ProofReference(ProofType.CHAIN_TX, "0xdead", proof_id=good)
+    assert ref.to_dict()["proofId"] == good
+    # A hyphenated UUID (36 chars incl hyphens) is refused, never padded/stripped silently.
+    with pytest.raises(EnvelopeValidationError):
+        ProofReference(
+            ProofType.CHAIN_TX,
+            "0xdead",
+            proof_id="123e4567-e89b-12d3-a456-426614174000",
+        )
+
+
+def test_proof_id_absent_is_omitted_from_serialization():
+    ref = ProofReference(ProofType.LEDGER_ANCHOR, "anchor-1")
+    assert "proofId" not in ref.to_dict()
 
 
 # ── crypto agility (#34) ────────────────────────────────────────────────
@@ -487,3 +542,73 @@ def test_custody_negative_amount_denied():
         kind=MovementKind.VAULT_WITHDRAWAL,
     )
     assert d.decision == CustodyDecisionType.DENY
+
+
+# ── drift gate: watch/halt/sovereign settlement thresholds (#27) ────────
+def _gate() -> DriftGate:
+    return DriftGate(DriftThresholds(watch_at=10, halt_at=100, sovereign_at=1000))
+
+
+def test_drift_thresholds_must_be_monotonic_ladder():
+    with pytest.raises(DriftProofError):
+        DriftThresholds(watch_at=100, halt_at=10, sovereign_at=1000)
+
+
+def test_drift_thresholds_reject_non_positive():
+    with pytest.raises(DriftProofError):
+        DriftThresholds(watch_at=0, halt_at=10, sovereign_at=100)
+
+
+def test_drift_gate_reconciled_allows_settlement():
+    v = _gate().evaluate(0)
+    assert v.band is DriftBand.OK
+    assert v.allow_settlement is True and v.halted is False
+
+
+def test_drift_gate_watch_band_still_allows_but_flags():
+    v = _gate().evaluate(50)  # 10 <= 50 < 100
+    assert v.band is DriftBand.WATCH
+    assert v.allow_settlement is True and v.halted is False
+
+
+def test_drift_gate_halt_band_blocks_settlement_fail_closed():
+    v = _gate().evaluate(250)  # 100 <= 250 < 1000
+    assert v.band is DriftBand.HALT
+    assert v.allow_settlement is False and v.halted is True
+    assert v.requires_sovereign_authority is False
+
+
+def test_drift_gate_sovereign_band_requires_sovereign_authority():
+    v = _gate().evaluate(5000)  # >= 1000
+    assert v.band is DriftBand.SOVEREIGN
+    assert v.allow_settlement is False and v.halted is True
+    assert v.requires_sovereign_authority is True
+
+
+def test_drift_gate_negative_score_fails_closed():
+    with pytest.raises(DriftProofError):
+        _gate().evaluate(-1)
+
+
+def test_drift_gate_evaluates_a_drift_report_and_carries_context():
+    report = DriftReport(layer_a="SETTLEMENT", layer_b="ACCOUNTING", currency="ZAR")
+    report.diffs.append(
+        LayerPairDiff(
+            account="acct-1",
+            layer_a="SETTLEMENT",
+            layer_b="ACCOUNTING",
+            amount_a=300,
+            amount_b=0,
+        )
+    )
+    v = _gate().evaluate(report)  # drift_score == 300 => HALT
+    assert v.score == 300 and v.band is DriftBand.HALT
+    assert v.currency == "ZAR" and v.layer_a == "SETTLEMENT"
+    d = v.to_dict()
+    assert d["allowSettlement"] is False and d["band"] == "HALT"
+
+
+def test_drift_gate_strict_ladder_halts_on_any_drift():
+    strict = DriftGate(DriftThresholds.strict())
+    assert strict.evaluate(0).band is DriftBand.OK
+    assert strict.evaluate(1).band is DriftBand.HALT
