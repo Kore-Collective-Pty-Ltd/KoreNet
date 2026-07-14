@@ -249,6 +249,23 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14
   deterministic snapshot; fail-closed on unknown/duplicate metric, negative
   counter increment, or non-increasing histogram bounds) — 39 tests,
   `tests/test_sovereign_assurance_core.py`.
+- **Wave 15** — reference cluster (Phase-4): #48 drift-response policy engine
+  (`drift_response.py`, integer drift-basis-point bands [0, 10000] tiled
+  contiguously by a validated `DriftPolicy`, mapped to an ordered
+  `ResponseAction` ladder MONITOR→THROTTLE→DEGRADE→QUARANTINE→HALT; the
+  thread-safe `DriftResponseEngine` applies asymmetric hysteresis — escalation is
+  immediate, de-escalation is gated behind a configurable run of consecutive
+  calmer observations and any spike resets the dwell counter, so the engine
+  fail-closed holds the more-severe posture; fully deterministic — identical
+  score streams yield byte-identical decisions), #50 golden-path guarded
+  inference gateway (`golden_path.py`, composes the drift engine with the Wave-14
+  observability registry to admit/refuse/degrade requests against a
+  QUARANTINE refusal floor, emitting `requests/admitted/refused/degraded`
+  counters, a posture-rank gauge and a drift-score histogram; fail-closed on bad
+  request id or out-of-range score, deterministic snapshot) — 35 tests,
+  `tests/test_sovereign_reference_core.py`. Note: `drift_response.DriftBand` is
+  exported from the package as `DriftResponseBand` to avoid collision with the
+  Wave-… `drift.DriftBand`.
 
-Running total: **438 tests passing**, black + isort clean, no static errors.
-Phase-4 delivered so far: #36, #37, #47.
+Running total: **473 tests passing**, black + isort clean, no static errors.
+Phase-4 delivered so far: #36, #37, #47, #48, #50.
