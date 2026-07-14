@@ -59,7 +59,17 @@ REPO_ROOT = Path(__file__).parent
 
 CREST_PATH = REPO_ROOT / "assets" / "branding" / "korenation_crest.png"
 SEAL_PATH = REPO_ROOT / "assets" / "branding" / "korenation_seal.png"
+STAMP_PATH = REPO_ROOT / "assets" / "branding" / "kore_collective_stamp.png"
+BRANDING_PATH = REPO_ROOT / "assets" / "branding" / "korenation_branding_full.png"
 LOGO_PATH = REPO_ROOT / "docs" / "templates" / "kore_collective_logo.jpeg"
+
+# The four sovereign branding infographics embedded in every pack.
+INFOGRAPHICS = [
+    (CREST_PATH, "KoreNation Sovereign Crest"),
+    (SEAL_PATH, "KoreNation Great Seal"),
+    (STAMP_PATH, "Kore Collective Notary Stamp"),
+    (BRANDING_PATH, "KoreNation Sovereign Identity"),
+]
 
 tz = pytz.timezone("Africa/Johannesburg")
 NOW = datetime.now(tz)
@@ -73,6 +83,18 @@ try:
     MATURITY_DATE = NOW.replace(year=NOW.year + TERM_YEARS).strftime("%Y-%m-%d")
 except ValueError:
     MATURITY_DATE = (NOW + timedelta(days=1826)).strftime("%Y-%m-%d")
+
+
+def kore_id_display(type_code: str = "04") -> str:
+    """Generate a canonical KoreID in the official display format.
+
+    Format: ``DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX`` — the single point
+    of truth defined in ``symbolic/core/koreid_display_service.py``.
+    Type codes: 01=vault, 02=transaction, 04=certificate, 05=identity.
+    """
+    h = uuid.uuid4().hex.upper()
+    segment = f"{h[0:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}"
+    return f"{NOW.strftime('%d%m%y')}{type_code}/{segment}"
 
 TERM_DAYS = (datetime.strptime(MATURITY_DATE, "%Y-%m-%d").date() - NOW.date()).days
 
@@ -684,6 +706,41 @@ def add_cover_page(story, styles, t):
     )
 
 
+def add_infographics(story, styles):
+    """Embed the four sovereign branding infographics in a 2x2 grid."""
+    story.append(Paragraph("SOVEREIGN INFOGRAPHICS", styles["Section"]))
+    story.append(Spacer(1, 0.15 * inch))
+
+    cells = []
+    for path, caption in INFOGRAPHICS:
+        if path.exists():
+            try:
+                cell = Image(str(path), width=2.2 * inch, height=2.2 * inch)
+            except Exception:
+                cell = Paragraph(caption, styles["Body"])
+        else:
+            cell = Paragraph(caption, styles["Body"])
+        cells.append(cell)
+
+    grid = [[cells[0], cells[1]], [cells[2], cells[3]]]
+    tbl = Table(
+        grid,
+        colWidths=[3.4 * inch, 3.4 * inch],
+        rowHeights=[2.5 * inch, 2.5 * inch],
+    )
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
+    story.append(tbl)
+
+
 def add_tbill_certificate(story, styles, t):
     story.append(Paragraph("TREASURY BILL CERTIFICATE", styles["Section"]))
 
@@ -1268,6 +1325,11 @@ def build_tbill_pack_pdf(t, lick_sigs, uv_events, smart_contract):
     # Cover Page
     add_letterhead(story, styles, "T-BILL PACK — COVER", isin, cusip, bnum)
     add_cover_page(story, styles, t)
+
+    # Sovereign Infographics (4 branding infographics)
+    story.append(PageBreak())
+    add_letterhead(story, styles, "SOVEREIGN INFOGRAPHICS", isin, cusip, bnum)
+    add_infographics(story, styles)
 
     # Treasury Bill Certificate
     story.append(PageBreak())
@@ -2127,7 +2189,7 @@ def main():
             "tbill_number": tbill_number,
             "document_id": document_id,
             "batch_id": batch_id,
-            "instrument_kore_id": f"KORE-VZ-TBILL-{i:03d}-{uuid.uuid4().hex[:8].upper()}",
+            "instrument_kore_id": kore_id_display("04"),
             "usi": f"KORECOLLTBILLVZ{i:03d}{NOW.strftime('%Y%m%d')}{cusip_with_check}",
             "etr": f"kore-tbill-{NOW.strftime('%Y%m%d')}-10busd-vz-{i:03d}-{cusip_with_check.lower()}",
             "sedol": f"KOREVZ{i:02d}",
