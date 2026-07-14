@@ -18,6 +18,12 @@ money, no mocks in production paths).
 
 from __future__ import annotations
 
+from .address_registry import (
+    AddressRecord,
+    AddressRegistryError,
+    CrossDomainAddressRegistry,
+    TrustLevel,
+)
 from .bridge_framework import (
     BridgeError,
     BridgeLane,
@@ -31,6 +37,18 @@ from .btc_utxo import (
     Utxo,
     UtxoError,
     UtxoSelector,
+)
+from .chain_abstraction import (
+    ChainAbstractionError,
+    ChainResolver,
+    ChainRoute,
+)
+from .compliance_proof import (
+    BundleVerdict,
+    ComplianceProof,
+    ComplianceProofBundle,
+    ComplianceProofError,
+    ProofKind,
 )
 from .covenant_policy import (
     CovenantDecision,
@@ -120,6 +138,14 @@ from .gas_sponsorship import (
     SponsorshipResult,
 )
 from .hybrid_signature import HybridPolicy, HybridSigner
+from .intent_orchestration import (
+    Intent,
+    IntentError,
+    IntentPlan,
+    IntentPlanner,
+    IntentStatus,
+    PlanStep,
+)
 from .lightning_channel import (
     ChannelFactory,
     ChannelParams,
@@ -160,6 +186,13 @@ from .reorg_monitor import (
     ReorgEvent,
     ReorgMonitor,
 )
+from .reserve_attestation import (
+    AttestationReport,
+    LiabilityLeaf,
+    MerkleReserveAttestor,
+    ProofNode,
+    ReserveAttestationError,
+)
 from .risk_oracle import (
     AggregateRisk,
     RiskOracleError,
@@ -199,6 +232,15 @@ from .tokenized_deposit import (
     TokenizedDepositError,
     TokenizedDepositLedger,
 )
+from .travel_rule import (
+    Party,
+    TravelRuleError,
+    TravelRuleMessage,
+    TravelRulePolicy,
+    TravelRuleRegistry,
+    TravelRuleVerdict,
+    VaspInfo,
+)
 from .zk_gateway import (
     ProofSystem,
     UnwiredZkVerifier,
@@ -214,8 +256,13 @@ __all__ = [
     "AssetClass",
     "ActionType",
     "AccountPolicy",
+    "AddressRecord",
+    "AddressRegistryError",
     "AuthResult",
     "BlockRef",
+    "ChainAbstractionError",
+    "ChainResolver",
+    "ChainRoute",
     "ChannelFactory",
     "ChannelParams",
     "ChannelState",
@@ -224,6 +271,24 @@ __all__ = [
     "CovenantError",
     "CovenantPolicy",
     "CovenantTemplate",
+    "CrossDomainAddressRegistry",
+    "AttestationReport",
+    "BundleVerdict",
+    "ComplianceProof",
+    "ComplianceProofBundle",
+    "ComplianceProofError",
+    "LiabilityLeaf",
+    "MerkleReserveAttestor",
+    "Party",
+    "ProofKind",
+    "ProofNode",
+    "ReserveAttestationError",
+    "TravelRuleError",
+    "TravelRuleMessage",
+    "TravelRulePolicy",
+    "TravelRuleRegistry",
+    "TravelRuleVerdict",
+    "VaspInfo",
     "DaCommitment",
     "DaError",
     "DataAvailabilityAdapter",
@@ -232,6 +297,11 @@ __all__ = [
     "GasSponsor",
     "GasSponsorError",
     "IssuanceReceipt",
+    "Intent",
+    "IntentError",
+    "IntentPlan",
+    "IntentPlanner",
+    "IntentStatus",
     "LightningError",
     "MonetaryPolicyEngine",
     "MonetaryPolicyError",
@@ -240,6 +310,7 @@ __all__ = [
     "PaymentChannel",
     "PolicyBounds",
     "PolicyProposal",
+    "PlanStep",
     "RedemptionRule",
     "ReservePolicy",
     "SessionAuthResult",
@@ -259,6 +330,7 @@ __all__ = [
     "StablecoinIssuer",
     "TokenizedDepositError",
     "TokenizedDepositLedger",
+    "TrustLevel",
     "UserOperation",
     "ProofSystem",
     "RollupBatch",
