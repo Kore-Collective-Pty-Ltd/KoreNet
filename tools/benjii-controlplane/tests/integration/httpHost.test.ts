@@ -5,6 +5,7 @@ import type {
   Clock,
   FabricWritePort,
   LickSignerPort,
+  McpReadPort,
 } from "../../src/core/ports";
 import { createControlPlane } from "../../src/composition/controlPlane";
 import { handleRequest } from "../../src/host/httpServer";
@@ -113,6 +114,296 @@ describe("HTTP host handleRequest", () => {
   it("404s an unknown route", async () => {
     const res = await handleRequest(cp, { method: "GET", path: "/nope", headers: {}, body: {} });
     expect(res.status).toBe(404);
+  });
+});
+
+// Fixture with the sovereignty/compliance/governance modules populated.
+function cpFixtureFull(read?: McpReadPort) {
+  const bus = new InMemoryEventBus();
+  return createControlPlane({
+    bus,
+    fleet: JsonFleetRegistry.fromRegistry({
+      agents: [{ agentId: "settler", capabilities: [{ name: "settle", domains: ["payments"] }] }],
+    }),
+    status,
+    invoker,
+    intents: { resolve: () => undefined },
+    signer,
+    fabric,
+    audit: new AuditPublisher(bus, clock, noopLog),
+    clock,
+    residencyRules: [
+      { entity: "ledger", allowedRegions: ["za-north"], classification: "financial" },
+    ],
+    homeRegions: ["za-north", "za-west"],
+    dependencies: [
+      { id: "d1", name: "AcmePay", category: "payments", criticality: "critical", region: "za", substitutable: false },
+    ],
+    criticalOperations: [
+      { id: "settlement", name: "Settlement", impactToleranceMins: 30, dependencies: ["d1"], owner: "ops" },
+    ],
+    ...(read ? { read } : {}),
+  });
+}
+
+describe("HTTP host — sovereignty/compliance/governance endpoints", () => {
+  const cp = cpFixtureFull();
+
+  it("evaluates data residency (allow) for a mapped entity in a home region", async () => {
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/sovereignty/residency/evaluate",
+      headers: { "x-korenet-correlation-id": "COR-RES" },
+      body: { entity: "ledger", region: "za-north" },
+    });
+    expect(res.status).toBe(200);
+    const decision = (res.body as { decision: { allow: boolean; reason: string } }).decision;
+    expect(decision.allow).toBe(true);
+    expect(decision.reason).toBe("IN_RESIDENCY");
+  });
+
+  it("denies residency (deny-by-default) for an unmapped entity", async () => {
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/sovereignty/residency/evaluate",
+      headers: {},
+      body: { entity: "unknown", region: "eu" },
+    });
+    expect(res.status).toBe(200);
+    expect((res.body as { decision: { allow: boolean; reason: string } }).decision).toMatchObject({
+      allow: false,
+      reason: "NO_RESIDENCY_RULE",
+    });
+  });
+
+  it("400s residency evaluate with an invalid region", async () => {
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/sovereignty/residency/evaluate",
+      headers: {},
+      body: { entity: "ledger", region: "mars" },
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("asserts sovereign access (allowed) and 403s when denied (fail-closed)", async () => {
+    const okRes = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/sovereignty/access/assert",
+      headers: {},
+      body: { entity: "ledger", callerRegion: "za-north" },
+    });
+    expect(okRes.status).toBe(200);
+    expect((okRes.body as { allowed: boolean }).allowed).toBe(true);
+
+    const denyRes = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/sovereignty/access/assert",
+      headers: {},
+      body: { entity: "ledger", callerRegion: "eu" },
+    });
+    expect(denyRes.status).toBe(403);
+    expect((denyRes.body as { error: string }).error).toBe("GOVERNANCE_VIOLATION");
+  });
+
+  it("verifies the evidence chain (empty chain is valid)", async () => {
+    const res = await handleRequest(cp, {
+      method: "GET",
+      path: "/api/v1/controlplane/compliance/evidence/chain",
+      headers: {},
+      body: {},
+    });
+    expect(res.status).toBe(200);
+    expect((res.body as { chain: { valid: boolean } }).chain.valid).toBe(true);
+  });
+
+  it("fail-closes evidence-pack generation when no read client is wired", async () => {
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/compliance/evidence/packs",
+      headers: {},
+      body: { caseRef: "CASE-1", regime: "FICA" },
+    });
+    expect(res.status).toBe(500);
+    expect((res.body as { error: string }).error).toBe("EVIDENCE_PACK_FAILED");
+  });
+
+  it("generates a signed evidence pack when a read client is wired", async () => {
+    const read: McpReadPort = {
+      async query() {
+        return [{ artefact: "kyc-doc" }] as never;
+      },
+      async listTables() {
+        return [] as never;
+      },
+    };
+    const cpr = cpFixtureFull(read);
+    const res = await handleRequest(cpr, {
+      method: "POST",
+      path: "/api/v1/controlplane/compliance/evidence/packs",
+      headers: {},
+      body: { caseRef: "CASE-1", regime: "POPIA" },
+    });
+    expect(res.status).toBe(201);
+    const pack = (res.body as { pack: { regime: string; sealHash: string } }).pack;
+    expect(pack.regime).toBe("POPIA");
+    expect(pack.sealHash).toHaveLength(64);
+  });
+
+  it("lists third-party dependencies and reports concentration risk", async () => {
+    const list = await handleRequest(cp, {
+      method: "GET",
+      path: "/api/v1/controlplane/governance/dependencies",
+      headers: {},
+      body: {},
+    });
+    expect(list.status).toBe(200);
+    expect((list.body as { dependencies: unknown[] }).dependencies).toHaveLength(1);
+
+    const conc = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/dependencies/concentration",
+      headers: {},
+      body: {},
+    });
+    expect(conc.status).toBe(200);
+    const findings = (conc.body as { findings: Array<{ category: string; concentrationRisk: boolean }> })
+      .findings;
+    expect(findings).toEqual([
+      expect.objectContaining({ category: "payments", concentrationRisk: true }),
+    ]);
+  });
+
+  it("lists critical operations and assesses tolerance (breach + 404)", async () => {
+    const list = await handleRequest(cp, {
+      method: "GET",
+      path: "/api/v1/controlplane/governance/critical-operations",
+      headers: {},
+      body: {},
+    });
+    expect((list.body as { operations: unknown[] }).operations).toHaveLength(1);
+
+    const breach = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/critical-operations/assess",
+      headers: {},
+      body: { id: "settlement", observedMins: 45 },
+    });
+    expect(breach.status).toBe(200);
+    expect((breach.body as { assessment: { breached: boolean } }).assessment.breached).toBe(true);
+
+    const unknown = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/critical-operations/assess",
+      headers: {},
+      body: { id: "ghost", observedMins: 1 },
+    });
+    expect(unknown.status).toBe(404);
+    expect((unknown.body as { error: string }).error).toBe("UNKNOWN_CRITICAL_OP");
+  });
+
+  it("declares an incident (201, INC- id)", async () => {
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/incidents",
+      headers: {},
+      body: { severity: "SEV3", title: "queue backlog", declaredBy: "ops", criticalOps: ["settlement"] },
+    });
+    expect(res.status).toBe(201);
+    expect((res.body as { incident: { id: string } }).incident.id).toMatch(/^INC-/);
+  });
+
+  it("builds an explainability envelope (high risk -> requiresHumanApproval)", async () => {
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/explainability",
+      headers: {},
+      body: {
+        model: "router-v1",
+        decision: "route:settler",
+        risk: "high",
+        inputsSummary: "settlement request",
+        evidenceRefs: ["e1"],
+        promptProvenance: ["p1"],
+      },
+    });
+    expect(res.status).toBe(200);
+    expect((res.body as { envelope: { requiresHumanApproval: boolean } }).envelope.requiresHumanApproval).toBe(
+      true,
+    );
+  });
+
+  it("invokes human override (commander + mandate + seal) and 403s unsigned", async () => {
+    const commanderHeaders = {
+      "x-korenet-actor-role": "commander",
+      "x-korenet-mandate-active": "true",
+    };
+    const okRes = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/override",
+      headers: commanderHeaders,
+      body: {
+        request: { targetAction: "route:settler", disposition: "halt", reason: "manual stop", operatorSub: "op-1" },
+        seal: { agentId: "op-1", signature: "sig", timestamp: clock.nowIso(), nonce: "n" },
+      },
+    });
+    expect(okRes.status).toBe(200);
+    expect((okRes.body as { applied: { disposition: string } }).applied.disposition).toBe("halt");
+
+    const unsigned = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/override",
+      headers: commanderHeaders,
+      body: {
+        request: { targetAction: "route:settler", disposition: "halt", reason: "manual stop", operatorSub: "op-1" },
+      },
+    });
+    expect(unsigned.status).toBe(403);
+
+    const notCommander = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/override",
+      headers: {},
+      body: {
+        request: { targetAction: "route:settler", disposition: "halt", reason: "x", operatorSub: "op-1" },
+        seal: { agentId: "op-1", signature: "sig", timestamp: clock.nowIso(), nonce: "n" },
+      },
+    });
+    expect(notCommander.status).toBe(403);
+  });
+
+  it("501s policy decide when no policy engine is configured", async () => {
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/governance/policy/decide",
+      headers: {},
+      body: { action: "write" },
+    });
+    expect(res.status).toBe(501);
+    expect((res.body as { error: string }).error).toBe("POLICY_ENGINE_NOT_CONFIGURED");
+  });
+
+  it("reports the new modules on GET /bindings", async () => {
+    const res = await handleRequest(cp, {
+      method: "GET",
+      path: "/api/v1/controlplane/bindings",
+      headers: {},
+      body: {},
+    });
+    const wired = (res.body as { wired: string[] }).wired;
+    expect(wired).toEqual(
+      expect.arrayContaining([
+        "dataResidency",
+        "sovereignAccess",
+        "evidenceStore",
+        "compliancePacks",
+        "thirdPartyDependencies",
+        "incidents",
+        "criticalOperations",
+        "explainability",
+        "humanOverride",
+      ]),
+    );
   });
 });
 
