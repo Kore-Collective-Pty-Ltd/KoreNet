@@ -1,3 +1,4 @@
+{% from "_components.html" import freshness_badge %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -251,6 +252,48 @@
     overflow: hidden; clip: rect(0, 0, 0, 0);
     white-space: nowrap; border: 0;
   }
+  /* --- Reusable components (templates/_components.html) --- */
+  .freshness {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; letter-spacing: 0.5px; color: inherit;
+  }
+  .freshness__dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ok); flex: 0 0 auto;
+  }
+  .freshness--warn .freshness__dot { background: var(--gold); }
+  .freshness--stale .freshness__dot { background: var(--danger); }
+  .freshness__label { font-weight: 600; text-transform: uppercase; }
+  .freshness time { font-variant-numeric: tabular-nums; }
+  .pill--ok { background: rgba(29,106,60,0.12); color: var(--ok); border-color: var(--ok); }
+  .pill--warn { background: rgba(201,162,39,0.16); color: #7a5f00; border-color: var(--gold); }
+  .pill--danger { background: rgba(139,26,26,0.12); color: var(--danger); border-color: var(--danger); }
+  .pill--info { background: rgba(10,26,58,0.10); color: var(--navy); border-color: var(--navy-2); }
+  .pill--neutral { background: rgba(10,26,58,0.06); color: var(--navy); border-color: rgba(10,26,58,0.25); }
+  .state-block {
+    text-align: center; padding: 32px 24px;
+    border: 1px dashed rgba(10,26,58,0.28);
+    border-radius: 8px; background: rgba(10,26,58,0.02);
+  }
+  .state-block--error { border-color: var(--danger); background: rgba(139,26,26,0.05); border-style: solid; }
+  .state-block__icon { font-size: 30px; line-height: 1; margin-bottom: 8px; color: var(--navy); }
+  .state-block--error .state-block__icon { color: var(--danger); }
+  .state-block__title { margin: 0 0 6px; color: var(--navy); font-size: 16px; }
+  .state-block--error .state-block__title { color: var(--danger); }
+  .state-block__msg { margin: 0 0 16px; font-size: 13px; color: rgba(27,27,27,0.75); }
+  .skeleton { display: flex; flex-direction: column; gap: 10px; }
+  .skeleton__line {
+    height: 14px; border-radius: 4px;
+    background: linear-gradient(90deg, rgba(10,26,58,0.06) 25%, rgba(10,26,58,0.14) 37%, rgba(10,26,58,0.06) 63%);
+    background-size: 400% 100%;
+    animation: skeleton-shimmer 1.4s ease infinite;
+  }
+  .skeleton__line:nth-child(2) { width: 92%; }
+  .skeleton__line:nth-child(3) { width: 78%; }
+  @keyframes skeleton-shimmer {
+    0% { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+  }
 </style>
 </head>
 <body>
@@ -264,11 +307,14 @@
       <div class="title">KORENET TENANT PORTAL</div>
       <div class="sub">korenet.cloud · Rev 7.7.7</div>
     </div>
+    {%- macro navlink(href, label, active) -%}
+      <a href="{{ href }}" class="{% if active %}active{% endif %}"{% if active %} aria-current="page"{% endif %}>{{ label }}</a>
+    {%- endmacro -%}
     <nav aria-label="Primary">
       {% if is_operator_view %}
-        <a href="/deals" class="{% if request.url.path.startswith('/deals') %}active{% endif %}">Deals</a>
-        <a href="/settlements" class="{% if request.url.path.startswith('/settlements') %}active{% endif %}">Settlements</a>
-        <a href="/payments" class="{% if request.url.path.startswith('/payments') %}active{% endif %}">Payments</a>
+        {{ navlink('/deals', 'Deals', request.url.path.startswith('/deals')) }}
+        {{ navlink('/settlements', 'Settlements', request.url.path.startswith('/settlements')) }}
+        {{ navlink('/payments', 'Payments', request.url.path.startswith('/payments')) }}
         <span style="color:var(--gold-2);font-size:11px;letter-spacing:1px;padding:6px 10px;">
           {{ portal_operator_display or portal_operator_email }}{% if deals_scope %} · {{ deals_scope|upper }}{% endif %}
         </span>
@@ -276,28 +322,28 @@
           <button type="submit" style="padding:6px 10px; font-size:11px;">Sign Out</button>
         </form>
       {% else %}
-      <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Home</a>
-      <a href="/deals" class="{% if request.url.path.startswith('/deals') %}active{% endif %}">Deals</a>
-      <a href="/settlements" class="{% if request.url.path.startswith('/settlements') %}active{% endif %}">Settlements</a>
-      <a href="/payments" class="{% if request.url.path.startswith('/payments') %}active{% endif %}">Payments</a>
-      <a href="/proof-of-reserves" class="{% if request.url.path.startswith('/proof-of-reserves') %}active{% endif %}">Reserves</a>
+      {{ navlink('/', 'Home', request.url.path == '/') }}
+      {{ navlink('/deals', 'Deals', request.url.path.startswith('/deals')) }}
+      {{ navlink('/settlements', 'Settlements', request.url.path.startswith('/settlements')) }}
+      {{ navlink('/payments', 'Payments', request.url.path.startswith('/payments')) }}
+      {{ navlink('/proof-of-reserves', 'Reserves', request.url.path.startswith('/proof-of-reserves')) }}
       <a href="https://academy.korenet.cloud" target="_blank" rel="noopener">Academy<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-      <a href="/packs" class="{% if request.url.path.startswith('/packs') %}active{% endif %}">Welcome Packs</a>
-      <a href="/vector-zulu" class="{% if request.url.path.startswith('/vector-zulu') %}active{% endif %}">Vector Zulu</a>
+      {{ navlink('/packs', 'Welcome Packs', request.url.path.startswith('/packs')) }}
+      {{ navlink('/vector-zulu', 'Vector Zulu', request.url.path.startswith('/vector-zulu')) }}
       {% if tenant %}
-        <a href="/dashboard" class="{% if request.url.path == '/dashboard' %}active{% endif %}">Dashboard</a>
-        <a href="/credentials" class="{% if request.url.path == '/credentials' %}active{% endif %}">Credentials</a>
-        <a href="/certificates" class="{% if request.url.path == '/certificates' %}active{% endif %}">Certificates</a>
-        <a href="/trade-finance" class="{% if request.url.path == '/trade-finance' %}active{% endif %}">Trade Finance</a>
-        <a href="/vault" class="{% if request.url.path == '/vault' %}active{% endif %}">Vault</a>
-        {% if 'ncd:issue' in tenant.scopes %}<a href="/ncd" class="{% if request.url.path == '/ncd' %}active{% endif %}">NCD</a>{% endif %}
-        <a href="/sentinel" class="{% if request.url.path == '/sentinel' %}active{% endif %}">Sentinel</a>
-        <a href="/rotation" class="{% if request.url.path == '/rotation' %}active{% endif %}">Rotation</a>
+        {{ navlink('/dashboard', 'Dashboard', request.url.path == '/dashboard') }}
+        {{ navlink('/credentials', 'Credentials', request.url.path == '/credentials') }}
+        {{ navlink('/certificates', 'Certificates', request.url.path == '/certificates') }}
+        {{ navlink('/trade-finance', 'Trade Finance', request.url.path == '/trade-finance') }}
+        {{ navlink('/vault', 'Vault', request.url.path == '/vault') }}
+        {% if 'ncd:issue' in tenant.scopes %}{{ navlink('/ncd', 'NCD', request.url.path == '/ncd') }}{% endif %}
+        {{ navlink('/sentinel', 'Sentinel', request.url.path == '/sentinel') }}
+        {{ navlink('/rotation', 'Rotation', request.url.path == '/rotation') }}
         <form action="/signout" method="post" style="display:inline">
           <button type="submit" style="padding:6px 10px; font-size:11px;">Sign Out ({{ tenant.tenant_id }})</button>
         </form>
       {% else %}
-        <a href="/signin" class="{% if request.url.path == '/signin' %}active{% endif %}">Sign In</a>
+        {{ navlink('/signin', 'Sign In', request.url.path == '/signin') }}
       {% endif %}
       {% endif %}
     </nav>
@@ -308,7 +354,8 @@
     {% block content %}{% endblock %}
   </main>
   <footer>
-    {{ registration }} · The 4one7 Movement NPO · #NotOnMyContinent · {{ now }}
+    {{ registration }} · The 4one7 Movement NPO · #NotOnMyContinent ·
+    {% if generated_at_iso %}{{ freshness_badge(generated_at_iso, now, label='Rendered', tone='ok') }}{% else %}{{ now }}{% endif %}
   </footer>
   <script src="https://api.korenet.cloud/ai-chat/widget.js" defer></script>
 </body>
