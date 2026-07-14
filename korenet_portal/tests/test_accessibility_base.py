@@ -70,3 +70,109 @@ def test_external_new_tab_link_is_announced(app_client):
     assert 'target="_blank"' in html
     assert 'rel="noopener"' in html
     assert "(opens in a new tab)" in html
+
+
+# --- Increment #3: current-page indication on navigation ---
+
+def test_active_nav_link_has_aria_current(app_client):
+    """WCAG 4.1.2 / current-location: the active primary nav link must
+    carry aria-current="page" (added via the navlink macro), not just a
+    visual .active class."""
+    r = app_client.get("/")
+    assert r.status_code == 200
+    html = r.text
+    assert 'aria-current="page"' in html
+    # The Home link is active on "/" and must be the current page.
+    assert 'href="/" class="active" aria-current="page"' in html
+
+
+def test_inactive_nav_link_has_no_aria_current(app_client):
+    """Non-current links must NOT claim aria-current (would confuse SR users)."""
+    r = app_client.get("/signin")
+    assert r.status_code == 200
+    # On /signin, Home is not current — its link must not be aria-current.
+    assert 'href="/" class="active" aria-current="page"' not in r.text
+
+
+# --- Increment #4: reusable component library + real data-freshness badge ---
+
+import re
+
+
+def _render_component(macro_call: str) -> str:
+    """Render a _components.html macro through the live app Jinja env."""
+    from app.main import templates
+
+    tmpl = templates.env.from_string(
+        "{% from '_components.html' import "
+        "empty_state, error_state, status_pill, skeleton, freshness_badge %}"
+        + macro_call
+    )
+    return tmpl.render()
+
+
+def test_footer_freshness_badge_uses_real_iso_timestamp(app_client):
+    """The footer freshness badge must render a real ISO-8601 UTC timestamp
+    from the server (not a placeholder) inside a <time datetime> element."""
+    r = app_client.get("/")
+    assert r.status_code == 200
+    html = r.text
+    assert 'class="freshness' in html
+    assert 'role="status"' in html
+    assert re.search(
+        r'<time datetime="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z">', html
+    ), "freshness badge must contain a real ISO-8601 UTC datetime"
+
+
+def test_freshness_badge_component_tones():
+    html = _render_component(
+        "{{ freshness_badge('2026-07-14T09:13:00Z', 'July 14 09:13 UTC', "
+        "label='Updated', tone='stale') }}"
+    )
+    assert 'freshness--stale' in html
+    assert 'datetime="2026-07-14T09:13:00Z"' in html
+    assert 'Updated' in html
+
+
+def test_empty_state_component_full():
+    html = _render_component(
+        "{{ empty_state('No deals yet', 'Deals will appear here once created.', "
+        "'Create deal', '/deals/new') }}"
+    )
+    assert 'state-block--empty' in html
+    assert 'role="status"' in html
+    assert 'No deals yet' in html
+    assert 'href="/deals/new"' in html
+    assert 'Create deal' in html
+
+
+def test_empty_state_component_without_action():
+    html = _render_component("{{ empty_state('Nothing here', 'Come back later.') }}")
+    assert 'state-block--empty' in html
+    # No action provided => no button rendered.
+    assert 'class="button' not in html
+
+
+def test_error_state_component_full():
+    html = _render_component(
+        "{{ error_state('Failed to load deals', 'The service is unavailable.', '/deals') }}"
+    )
+    assert 'state-block--error' in html
+    assert 'role="alert"' in html
+    assert 'Failed to load deals' in html
+    assert 'Try again' in html
+    assert 'href="/deals"' in html
+
+
+def test_status_pill_component():
+    for state in ("ok", "warn", "danger", "info", "neutral"):
+        html = _render_component(f"{{{{ status_pill('{state}', 'Label-{state}') }}}}")
+        assert f'pill pill--{state}' in html
+        assert f'Label-{state}' in html
+
+
+def test_skeleton_component_row_count():
+    html = _render_component("{{ skeleton(4) }}")
+    assert 'aria-busy="true"' in html
+    assert 'aria-hidden="true"' in html
+    assert html.count('skeleton__line') == 4
