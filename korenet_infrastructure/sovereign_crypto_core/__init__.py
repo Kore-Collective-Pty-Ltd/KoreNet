@@ -179,6 +179,14 @@ from .mpc_custody import (
     SignatureShare,
     ThresholdPolicy,
 )
+from .outbox_inbox import (
+    Inbox,
+    InboxEntry,
+    Outbox,
+    OutboxInboxError,
+    OutboxRecord,
+    OutboxStatus,
+)
 from .planner import (
     ParallelSettlementPlanner,
     SettlementPlanError,
@@ -411,8 +419,14 @@ __all__ = [
     "MovementGuardError",
     "MovementKind",
     "MovementRequest",
+    "Inbox",
+    "InboxEntry",
     "OperationEnvelope",
     "OperationStatus",
+    "Outbox",
+    "OutboxInboxError",
+    "OutboxRecord",
+    "OutboxStatus",
     "ParallelSettlementPlanner",
     "PolicyReceipt",
     "ProofReference",
