@@ -29,10 +29,14 @@ from korenet_infrastructure.sovereign_crypto_core import (
     HmacSha256Provider,
     HybridPolicy,
     HybridSigner,
+    Inbox,
     LayerPairDiff,
     MovementKind,
     OperationEnvelope,
     OperationStatus,
+    Outbox,
+    OutboxInboxError,
+    OutboxStatus,
     ProofReference,
     ProofType,
     ProviderNotWiredError,
@@ -687,3 +691,75 @@ def test_replay_journal_resync_and_replayability():
 def test_replay_journal_rejects_non_envelope():
     with pytest.raises(ReplayError):
         ReplayJournal().record({"not": "an-envelope"})
+
+
+# ── outbox / inbox: at-least-once delivery, exactly-once effect ──────
+def test_outbox_enqueue_is_idempotent_on_message_id():
+    ob = Outbox()
+    r1 = ob.enqueue("m1", "settlement-channel", "corr-1", {"a": 1})
+    r2 = ob.enqueue("m1", "settlement-channel", "corr-1", {"a": 999})
+    assert r1 is r2  # duplicate enqueue suppressed
+    assert len(ob.pending()) == 1
+    assert r1.payload == {"a": 1}  # first write wins; no silent overwrite
+
+
+def test_outbox_requires_core_fields_fail_closed():
+    ob = Outbox()
+    with pytest.raises(OutboxInboxError):
+        ob.enqueue("", "t", "c")
+    with pytest.raises(OutboxInboxError):
+        ob.enqueue("m", "", "c")
+    with pytest.raises(OutboxInboxError):
+        ob.enqueue("m", "t", "")
+
+
+def test_outbox_dispatch_confirms_and_clears_pending():
+    ob = Outbox()
+    ob.enqueue("m1", "ledger-channel", "corr-1")
+    rec = ob.mark_dispatched("m1")
+    assert rec.status is OutboxStatus.DISPATCHED
+    assert ob.pending() == []
+
+
+def test_outbox_bounded_retries_then_dead_letters():
+    ob = Outbox(max_attempts=3)
+    ob.enqueue("m1", "rail-channel", "corr-1")
+    ob.mark_failed("m1", "timeout")
+    ob.mark_failed("m1", "timeout")
+    assert ob.get("m1").status is OutboxStatus.PENDING  # still retryable
+    ob.mark_failed("m1", "timeout")  # budget exhausted
+    dead = ob.dead_letters()
+    assert len(dead) == 1 and dead[0].message_id == "m1"
+    assert ob.pending() == []  # not silently retried forever
+
+
+def test_outbox_dead_letter_cannot_be_dispatched():
+    ob = Outbox(max_attempts=1)
+    ob.enqueue("m1", "rail-channel", "corr-1")
+    ob.mark_failed("m1", "hard-error")  # -> FAILED
+    with pytest.raises(OutboxInboxError):
+        ob.mark_dispatched("m1")
+
+
+def test_outbox_late_failure_after_dispatch_is_ignored():
+    ob = Outbox()
+    ob.enqueue("m1", "rail-channel", "corr-1")
+    ob.mark_dispatched("m1")
+    rec = ob.mark_failed("m1", "late")  # publish already confirmed
+    assert rec.status is OutboxStatus.DISPATCHED
+
+
+def test_inbox_dedupes_for_exactly_once_effect():
+    ib = Inbox()
+    assert ib.mark_processed("evt-1", "corr-1") is True  # first delivery
+    assert ib.mark_processed("evt-1", "corr-1") is False  # redelivery -> skip
+    assert ib.already_processed("evt-1") is True
+    assert ib.already_processed("evt-2") is False
+
+
+def test_inbox_requires_core_fields_fail_closed():
+    ib = Inbox()
+    with pytest.raises(OutboxInboxError):
+        ib.mark_processed("", "c")
+    with pytest.raises(OutboxInboxError):
+        ib.mark_processed("m", "")
