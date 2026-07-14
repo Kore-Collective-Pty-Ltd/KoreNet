@@ -233,3 +233,22 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14
 
 Running total: **399 tests passing**, black + isort clean, no static errors.
 Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14, #26, #2, #29, #31, #41, #43, #44.
+
+- **Wave 14** — assurance / observability cluster (Phase-4): #36 bounded,
+  deterministic state-machine model checker (`model_checker.py`, exhaustive BFS
+  over a `TransitionSystem` verifying named `Invariant`s and returning a concrete
+  counterexample trace; fail-closed — only certifies `holds` when exploration is
+  exhaustive within the `max_states`/`max_depth` bound, treats a raising
+  invariant/transition and non-hashable states as failures), #37 deterministic
+  property / fuzz harness (`property_harness.py`, seeded reproducible case
+  generation with `integers`/`booleans`/`lists`/`sampled_from` generators and
+  greedy counterexample shrinking to a minimal failing value; a raising property
+  is a counterexample, a non-bool property is a harness error), #47 observability
+  metrics registry (`observability.py`, thread-safe counter/gauge/histogram with
+  Prometheus-style cumulative `le` buckets and a fully-ordered, audit-friendly
+  deterministic snapshot; fail-closed on unknown/duplicate metric, negative
+  counter increment, or non-increasing histogram bounds) — 39 tests,
+  `tests/test_sovereign_assurance_core.py`.
+
+Running total: **438 tests passing**, black + isort clean, no static errors.
+Phase-4 delivered so far: #36, #37, #47.
