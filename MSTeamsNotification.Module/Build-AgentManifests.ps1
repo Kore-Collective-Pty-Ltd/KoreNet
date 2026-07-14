@@ -747,6 +747,11 @@ $agentBlock
 }
 
 # ── Standard RSC + Graph permissions block ──────────────────────────────────────
+# Scoped to exactly what two-way chat + adaptive cards needs. Broad ReadWrite
+# scopes (Sites.ReadWrite.All.Group [Application], OnlineMeeting.ReadWrite.Chat)
+# were removed: they are not used by the bot and inflate the install/admin-consent
+# gate, which blocks team owners from approving the agent. Keep Files.Read.Group
+# (low-privilege Delegated read) for the file-upload personas.
 $StandardRsc = @(
     [pscustomobject]@{ name = "ChannelMessage.Read.Group";   type = "Application" }
     [pscustomobject]@{ name = "ChannelMessage.Send.Group";   type = "Application" }
@@ -754,8 +759,6 @@ $StandardRsc = @(
     [pscustomobject]@{ name = "TeamMember.Read.Group";       type = "Application" }
     [pscustomobject]@{ name = "ChatMessage.Read.Chat";       type = "Delegated" }
     [pscustomobject]@{ name = "ChatMessage.Send.Chat";       type = "Delegated" }
-    [pscustomobject]@{ name = "OnlineMeeting.ReadWrite.Chat"; type = "Delegated" }
-    [pscustomobject]@{ name = "Sites.ReadWrite.All.Group";   type = "Application" }
     [pscustomobject]@{ name = "Files.Read.Group";            type = "Delegated" }
 )
 
