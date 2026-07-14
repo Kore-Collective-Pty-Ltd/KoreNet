@@ -8,8 +8,6 @@ needed. These are pure markup/CSS assertions — no financial logic touched.
 
 from __future__ import annotations
 
-import re
-
 
 def test_skip_link_present_and_targets_main(app_client):
     """WCAG 2.4.1 Bypass Blocks: a skip link must be the first focusable
@@ -99,6 +97,8 @@ def test_inactive_nav_link_has_no_aria_current(app_client):
 
 
 # --- Increment #4: reusable component library + real data-freshness badge ---
+
+import re
 
 
 def _render_component(macro_call: str) -> str:
