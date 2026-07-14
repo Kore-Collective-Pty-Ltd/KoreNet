@@ -225,6 +225,7 @@ subjectAltName=@alt_names
 [alt_names]
 DNS.1=vector.korenet.cloud
 DNS.2=*.vector.korenet.cloud
+DNS.3=api.korenet.cloud
 email.1=ops@vector.korenet.cloud
 "@ | Set-Content $VZ_EXTCNF -Encoding ASCII
 
@@ -239,7 +240,7 @@ $VZ_SIGEXT = Join-Path $WORK_DIR "vz_sign.ext"
 basicConstraints=CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=clientAuth
-subjectAltName=DNS:vector.korenet.cloud,DNS:*.vector.korenet.cloud,email:ops@vector.korenet.cloud
+subjectAltName=DNS:vector.korenet.cloud,DNS:*.vector.korenet.cloud,DNS:api.korenet.cloud,email:ops@vector.korenet.cloud
 subjectKeyIdentifier=hash
 authorityKeyIdentifier=keyid,issuer
 "@ | Set-Content $VZ_SIGEXT -Encoding ASCII

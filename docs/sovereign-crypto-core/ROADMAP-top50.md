@@ -1,0 +1,129 @@
+# Top-50 Blockchain / Crypto / Monetary Enhancements — Gap Analysis & Roadmap
+
+Repository-first mapping of the 50 requested enhancements to existing KoreNet
+modules, the missing components, and the delivery order. Legend for coverage:
+🟢 substantial existing base · 🟡 partial · 🔴 greenfield.
+
+## A. Existing modules that align
+
+| Domain | Existing module(s) |
+|---|---|
+| 6-layer clearing, money, UETR, reconciliation, ISO 20022, queue | `korenet_infrastructure/treasury_clearing/*` |
+| Bridge (LockMint), oracle drift, federation m-of-n | `bridges/life_bridge/*`, `bridges/lockmint_relayer.py`, `bridges/lockmint_genesis_orchestrator.py` |
+| BTC federation multisig (secp256k1) | `korebtc/*`, `koresafe/kbtc_federation_wallet.py` |
+| PQC algorithms + MPC signature shares | `engines/quantum_handshake_engine.py` |
+| Instrument→funds backing coverage | `custody/instrument_backing.py` |
+| Monetary layer genesis | `monetary/monetary_layer_genesis_orchestrator.py` |
+| Banking rails connectors (fail-closed OAuth/mTLS) | `banking_rails/*` |
+| KoreChain hash-chained ledger, KoreID, Q.U.E.S.T. | `services/shared/*` |
+| Governance / runbook approval | `governance/*`, `runbook/*` |
+
+## B. Gap analysis (enhancement → base → missing → phase)
+
+| # | Enhancement | Base | Missing | Phase |
+|---|---|---|---|---|
+| 46 | API/protobuf normalization | 🟡 treasury_clearing DTOs | **canonical envelope (DONE)** | 1 |
+| 34 | PQC crypto-agility | 🟡 quantum_handshake_engine | **provider abstraction (DONE)** | 1 |
+| 35 | Hybrid signature migration | 🟡 quest LICK/JWT | **dual-verify (DONE)** | 1 |
+| 39 | Finality abstraction | 🟡 finality_processor_r241 | **rail/asset/corridor registry (DONE)** | 1 |
+| 16 | Unified custody policy | 🟡 custody/instrument_backing | **machine-readable engine (DONE)** | 1 |
+| 6 | Parallel settlement planner | 🟡 queue.py | conflict detection, locking, rollback | 1 |
+| 38 | Deterministic event-sourcing | 🟢 KoreChain | replay tooling, divergence detect | 1 |
+| 27 | Drift-proof reconciliation | 🟢 reconciliation.py | layer-pair diffs, corrective plans, invariant proofs | 1 |
+| 15 | Threshold sigs / MPC custody | 🟡 MPC shares, federation wallet | quorum policy binding, tamper-evident records | 2 |
+| 9 | Trust-minimized bridge framework | 🟡 lockmint_relayer | unified proof/replay/allowlist/halt + risk scoring | 2 |
+| 10 | Cross-chain messaging bus | 🟡 life_bridge oracle | canonical envelope + nonce/ack/expiry | 2 |
+| 8 | ZK-proof verification gateway | 🔴 | verifier interfaces (SNARK/STARK) | 2 |
+| 7 | DA / rollup settlement adapter | 🔴 | DA abstraction, proof finalization | 2 |
+| 17 | BTC UTXO rail hardening | 🟡 korebtc | coin selection, RBF/CPFP, spend logs | 2 |
+| 18 | BTC covenant-ready policy | 🔴 | covenant templates (flagged) | 2 |
+| 19 | Lightning / channel factory | 🔴 | channel state, liquidity mgmt | 2 |
+| 20 | Stablecoin issuance v2 | 🟡 monetary genesis | reserve policy, queues, breakers, freeze/seize | 2 |
+| 21 | Tokenized deposit engine | 🟡 treasury_clearing | issuer partitioning, settlement legs | 2 |
+| 22 | Singleness-of-money model | 🟡 monetary | par-value/redemption rules per class | 2 |
+| 23 | Monetary policy sculpting | 🔴 | expand/contract/rebalance + caps/quorum | 2 |
+| 25 | DvP/PvP atomic primitives | 🟡 atomic settlement MCP | generalized proof-linked symmetry | 2 |
+| 40 | Reorg/rollback-safe monitor | 🟡 blockchain monitors | fork detect, reorg replay, quarantine | 2 |
+| 42 | Vault/treasury movement hardening | 🟡 treasury_clearing gate | common quorum/cooldown/dual-confirm pattern | 2 |
+| 24 | Multi-asset liquidity routing | 🟡 liquidity_engine | depth-aware routing, netting | 3 |
+| 26 | Intraday liquidity optimizer | 🟢 forecasting/stress | predictive distribution feed | 3 |
+| 28 | Reserve/solvency attestation | 🟡 instrument_backing | Merkle attestations, auditor bundles | 3 |
+| 29 | Programmable escrow DSL | 🟡 escrow endpoints | policy language + interpreter | 3 |
+| 30 | Compliance-proof attachments | 🟡 compliance endpoints | verifiable proof refs (envelope-ready) | 3 |
+| 31 | Selective-disclosure compliance | 🔴 | ZK selective disclosure | 3 |
+| 32 | Travel-rule message pack | 🟡 swift/* | regulated envelope attach/validate/replay | 3 |
+| 33 | Risk-oracle mesh | 🟡 kore_oracle_client | pluggable risk feeds → verdicts | 3 |
+| 1 | Smart-account / AA layer | 🔴 | wallet policy contracts + orchestration | 3 |
+| 2 | Passkey / hardware-key onboarding | 🔴 | WebAuthn signers, attestation | 3 |
+| 3 | Intent-based orchestration | 🟡 routing.py | intent model + planner + receipts | 3 |
+| 4 | Gas abstraction / sponsorship | 🔴 | sponsor policy, quotas, budgets | 3 |
+| 5 | Session-key framework | 🔴 | scoped expiring keys | 3 |
+| 11 | Chain abstraction UX | 🔴 | chain-resolution middleware | 3 |
+| 12 | Cross-domain address registry | 🟡 koreid | alias/canonical mapping + trust levels | 3 |
+| 13 | MEV-aware routing | 🔴 | slippage/quote/anti-sandwich | 3 |
+| 14 | Sequencer fallback abstraction | 🔴 | pluggable sequencing backends | 3 |
+| 41 | Exchange/AMM adapter hardening | 🟡 adapters.py | signed command logs, venue scoring | 3 |
+| 45 | Developer SDKs | 🔴 | .NET/Py/Go/TS client libs | 3 |
+| 36 | Contract formal verification | 🟡 solidity | specs + CI symbolic checks | 4 |
+| 37 | Property/fuzz testing | 🟡 tests | fuzzers for settlement/bridge/mint | 4 |
+| 43 | Multi-region validator resiliency | 🟡 validators | health/quorum/failover jobs | 4 |
+| 44 | Forward-only compensating settlement | 🟡 deadletter.py | compensating-entry generators | 4 |
+| 47 | Observability / telemetry pack | 🟡 telemetry.py | dashboards/SLOs/traces | 4 |
+| 48 | AI-assisted drift response | 🟡 ml_feedback | advisory explanations | 4 |
+| 49 | Docs & ADR overhaul | 🟡 docs | diagrams/threat models/runbooks | 4 |
+| 50 | Reference apps / golden paths | 🔴 | e2e example flows | 4 |
+
+## C. Prioritized roadmap
+
+- **Phase 1 — P0 security + settlement invariants (foundation):**
+  #46, #34, #35, #39, #16 ✅ delivered (`sovereign_crypto_core`); then #6, #38, #27.
+- **Phase 2 — P0/P1 custody + signing + finality + bridge/monetary hardening:**
+  #15, #9, #10, #8, #7, #25, #40, #42, #17–#23.
+- **Phase 3 — P1 chain abstraction + UX + compliance + SDKs:**
+  #1–#5, #11–#14, #24, #26, #28–#33, #41, #45.
+- **Phase 4 — P2 optimization + proofs + observability:**
+  #36, #37, #43, #44, #47, #48, #49, #50.
+
+## D. Delivered in this pass
+
+Phase-1 foundation `korenet_infrastructure/sovereign_crypto_core/`:
+
+- **Wave 1** — #46 envelope, #34 crypto-agility, #35 hybrid signature, #39
+  finality, #16 custody policy (22 tests, `tests/test_sovereign_crypto_core.py`).
+- **Wave 2** — #38 deterministic event-sourcing backbone (`event_sourcing.py`,
+  hash-chained + replay + divergence), #6 parallel settlement planner
+  (`planner.py`, conflict detection + deterministic batching + lock order),
+  #27 drift-proof reconciliation (`drift.py`, layer-pair diffs + conservation
+  proof + forward-only corrective plan) — 21 tests,
+  `tests/test_sovereign_settlement_core.py`.
+
+Total: **43 tests passing**, black + isort clean, no static errors. See ADR-0001.
+Phase-1 (#46,#34,#35,#39,#16,#6,#38,#27) is complete; Phase-2 (bridge/monetary
+hardening) builds directly on these primitives.
+
+Phase-2 hardening (same package):
+
+- **Wave 3** — #10 cross-chain message bus (`cross_chain_message.py`, replay +
+  expiry fail-closed, per-(source,nonce) dedupe), #9 trust-minimized bridge
+  (`bridge_framework.py`, lane allowlist + rate limit + proof gate +
+  auto-quarantine), #25 atomic DvP/PvP engine (`dvp_pvp.py`, all-or-nothing
+  two-leg settlement), #42 movement guard (`movement_guard.py`, custody +
+  cooldown + multi-signer + dual-confirmation policy receipt) — 23 tests,
+  `tests/test_sovereign_bridge_core.py`.
+- **Wave 4** — #40 reorg / rollback-safe monitor (`reorg_monitor.py`, fork
+  detection + reorg depth + burial-based rollback safety), #15 threshold/MPC
+  custody quorum (`mpc_custody.py`, weighted m-of-n binding + tamper-evident
+  quorum record), #33 pluggable risk-oracle mesh (`risk_oracle.py`, most-severe
+  verdict wins, probe failure fails closed to BLOCK) — 22 tests,
+  `tests/test_sovereign_reorg_core.py`.
+- **Wave 5** — #8 ZK-proof verification gateway (`zk_gateway.py`, pluggable
+  per-system verifiers, default `UnwiredZkVerifier` fail-closed, verifier
+  exceptions reject), #7 DA / rollup settlement adapter (`da_adapter.py`, DA
+  availability + validity-proof / optimistic challenge-window gating →
+  OperationStatus), #17 BTC UTXO rail hardening (`btc_utxo.py`, deterministic
+  smallest-first coin selection, dust-fold, RBF replacement tracking with
+  higher-fee + input-conflict rules) — 28 tests,
+  `tests/test_sovereign_settlement_adapters_core.py`.
+
+Running total: **116 tests passing**, black + isort clean, no static errors.
+Phase-2 delivered so far: #10, #9, #25, #42, #40, #15, #33, #8, #7, #17.

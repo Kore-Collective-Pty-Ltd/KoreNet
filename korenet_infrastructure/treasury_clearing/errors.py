@@ -15,7 +15,9 @@ class TreasuryClearingError(Exception):
     code = "TREASURY_CLEARING_ERROR"
     category = "settlement"  # -> korenet-settlement-errors
 
-    def __init__(self, message: str, *, code: str | None = None, category: str | None = None):
+    def __init__(
+        self, message: str, *, code: str | None = None, category: str | None = None
+    ):
         super().__init__(message)
         if code is not None:
             self.code = code
@@ -64,3 +66,22 @@ class InsufficientFundingError(ClearingError):
 class InvalidStateTransition(ClearingError):
     code = "INVALID_STATE_TRANSITION"
     category = "settlement"
+
+
+class SecuritiesError(TreasuryClearingError):
+    """Base for securities-overlay failures (bonds / NCDs / T-bills)."""
+
+    code = "SECURITIES_ERROR"
+    category = "settlement"
+
+
+class SecuritiesValidationError(SecuritiesError):
+    code = "SECURITIES_VALIDATION_ERROR"
+    category = "settlement"
+
+
+class InstrumentEncumberedError(SecuritiesError):
+    """Raised when encumbered inventory is used as if it were free liquidity."""
+
+    code = "INSTRUMENT_ENCUMBERED"
+    category = "compliance"

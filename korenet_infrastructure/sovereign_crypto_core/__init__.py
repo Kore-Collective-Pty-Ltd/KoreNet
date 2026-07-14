@@ -1,0 +1,274 @@
+"""Sovereign Crypto & Settlement Core — Phase-1 (P0) foundational primitives.
+
+This package provides the shared, fail-closed foundation that the broader
+Top-50 blockchain/monetary roadmap depends on:
+
+  * envelope        (#46) canonical operation envelope / idempotency / proof
+                          references / status enum / signature envelope
+  * crypto_agility  (#34) crypto-agile signing-provider abstraction (real HMAC
+                          provider; HSM/PQC slots fail closed until wired)
+  * hybrid_signature(#35) dual classical + post-quantum verification
+  * finality        (#39) finality thresholds per rail/asset/corridor
+  * custody_policy  (#16) machine-readable, fail-closed custody policy engine
+
+All modules are pure-stdlib and offline-testable, matching the treasury_clearing
+convention (integer minor units, UETR via the single choke-point, no floats for
+money, no mocks in production paths).
+"""
+
+from __future__ import annotations
+
+from .bridge_framework import (
+    BridgeError,
+    BridgeLane,
+    LaneStatus,
+    TrustMinimizedBridge,
+)
+from .btc_utxo import (
+    CoinSelectionResult,
+    SpendIntent,
+    SpendTracker,
+    Utxo,
+    UtxoError,
+    UtxoSelector,
+)
+from .cross_chain_message import (
+    CrossChainError,
+    CrossChainMessage,
+    CrossChainMessageBus,
+    MessageStatus,
+)
+from .crypto_agility import (
+    AlgorithmClass,
+    CryptoAgilityRegistry,
+    HmacSha256Provider,
+    SigningProvider,
+    UnwiredProvider,
+)
+from .custody_policy import (
+    AssetClass,
+    CustodyDecision,
+    CustodyDecisionType,
+    CustodyPolicyEngine,
+    CustodyPolicyRule,
+    MovementKind,
+)
+from .da_adapter import (
+    DaCommitment,
+    DaError,
+    DaStatus,
+    DataAvailabilityAdapter,
+    FinalizationResult,
+    RollupBatch,
+    RollupKind,
+)
+from .drift import (
+    CompensatingEntry,
+    DriftProofEngine,
+    DriftProofError,
+    DriftReport,
+    LayerPairDiff,
+    LayerSnapshot,
+)
+from .dvp_pvp import (
+    AtomicSettlement,
+    AtomicSettlementEngine,
+    AtomicSettlementError,
+    SettlementLeg,
+    SettlementType,
+)
+from .envelope import (
+    OperationEnvelope,
+    OperationStatus,
+    ProofReference,
+    ProofType,
+    SignatureEnvelope,
+)
+from .errors import (
+    CustodyPolicyError,
+    EnvelopeValidationError,
+    FinalityError,
+    ProviderNotWiredError,
+    SignatureVerificationError,
+    SovereignCoreError,
+)
+from .event_sourcing import (
+    GENESIS_PREV_HASH,
+    DomainEvent,
+    EventLog,
+    EventSourcingError,
+)
+from .finality import (
+    FinalityRegistry,
+    FinalityRule,
+    RailFamily,
+    default_registry,
+)
+from .hybrid_signature import HybridPolicy, HybridSigner
+from .movement_guard import (
+    ApprovalSignature,
+    MovementGuard,
+    MovementGuardError,
+    MovementRequest,
+    PolicyReceipt,
+)
+from .mpc_custody import (
+    KeyShareHolder,
+    MpcCustodyError,
+    MpcQuorum,
+    QuorumRecord,
+    SignatureShare,
+    ThresholdPolicy,
+)
+from .planner import (
+    ParallelSettlementPlanner,
+    SettlementPlanError,
+    SettlementSegment,
+)
+from .reorg_monitor import (
+    BlockRef,
+    ReorgError,
+    ReorgEvent,
+    ReorgMonitor,
+)
+from .risk_oracle import (
+    AggregateRisk,
+    RiskOracleError,
+    RiskOracleMesh,
+    RiskSignal,
+    RiskVerdict,
+)
+from .singleness_of_money import (
+    MoneyClass,
+    ParVerdict,
+    RedemptionRule,
+    SinglenessError,
+    SinglenessRegistry,
+)
+from .stablecoin_issuance import (
+    IssuanceReceipt,
+    ReservePolicy,
+    StablecoinError,
+    StablecoinIssuer,
+)
+from .tokenized_deposit import (
+    SettlementLegSpec,
+    TokenizedDepositError,
+    TokenizedDepositLedger,
+)
+from .zk_gateway import (
+    ProofSystem,
+    UnwiredZkVerifier,
+    ZkGatewayError,
+    ZkProof,
+    ZkVerdict,
+    ZkVerificationGateway,
+)
+
+__all__ = [
+    "AlgorithmClass",
+    "AggregateRisk",
+    "AssetClass",
+    "BlockRef",
+    "CoinSelectionResult",
+    "DaCommitment",
+    "DaError",
+    "DataAvailabilityAdapter",
+    "DaStatus",
+    "FinalizationResult",
+    "IssuanceReceipt",
+    "MoneyClass",
+    "ParVerdict",
+    "RedemptionRule",
+    "ReservePolicy",
+    "SettlementLegSpec",
+    "SinglenessError",
+    "SinglenessRegistry",
+    "StablecoinError",
+    "StablecoinIssuer",
+    "TokenizedDepositError",
+    "TokenizedDepositLedger",
+    "ProofSystem",
+    "RollupBatch",
+    "RollupKind",
+    "SpendIntent",
+    "SpendTracker",
+    "UnwiredZkVerifier",
+    "Utxo",
+    "UtxoError",
+    "UtxoSelector",
+    "ZkGatewayError",
+    "ZkProof",
+    "ZkVerdict",
+    "ZkVerificationGateway",
+    "CompensatingEntry",
+    "CryptoAgilityRegistry",
+    "KeyShareHolder",
+    "MpcCustodyError",
+    "MpcQuorum",
+    "QuorumRecord",
+    "ReorgError",
+    "ReorgEvent",
+    "ReorgMonitor",
+    "RiskOracleError",
+    "RiskOracleMesh",
+    "RiskSignal",
+    "RiskVerdict",
+    "SignatureShare",
+    "ThresholdPolicy",
+    "ApprovalSignature",
+    "AtomicSettlement",
+    "AtomicSettlementEngine",
+    "AtomicSettlementError",
+    "BridgeError",
+    "BridgeLane",
+    "CrossChainError",
+    "CrossChainMessage",
+    "CrossChainMessageBus",
+    "CustodyDecision",
+    "CustodyDecisionType",
+    "CustodyPolicyEngine",
+    "CustodyPolicyError",
+    "CustodyPolicyRule",
+    "DomainEvent",
+    "DriftProofEngine",
+    "DriftProofError",
+    "DriftReport",
+    "EnvelopeValidationError",
+    "EventLog",
+    "EventSourcingError",
+    "FinalityError",
+    "FinalityRegistry",
+    "FinalityRule",
+    "GENESIS_PREV_HASH",
+    "HmacSha256Provider",
+    "HybridPolicy",
+    "HybridSigner",
+    "LaneStatus",
+    "LayerPairDiff",
+    "LayerSnapshot",
+    "MessageStatus",
+    "MovementGuard",
+    "MovementGuardError",
+    "MovementKind",
+    "MovementRequest",
+    "OperationEnvelope",
+    "OperationStatus",
+    "ParallelSettlementPlanner",
+    "PolicyReceipt",
+    "ProofReference",
+    "ProofType",
+    "ProviderNotWiredError",
+    "RailFamily",
+    "SettlementLeg",
+    "SettlementPlanError",
+    "SettlementSegment",
+    "SettlementType",
+    "SignatureEnvelope",
+    "SignatureVerificationError",
+    "SigningProvider",
+    "SovereignCoreError",
+    "TrustMinimizedBridge",
+    "UnwiredProvider",
+    "default_registry",
+]
