@@ -26,7 +26,6 @@ Booking rules per flow (K = clearing account, A = amount):
 
 from __future__ import annotations
 
-import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -40,6 +39,7 @@ from .errors import (
     InvalidStateTransition,
 )
 from .gate import NoBypassTransactionGate
+from .instruction_store import InMemoryInstructionStore
 from .money import Money
 from .policy import TreasuryPolicyEngine
 from .store import LedgerStore
@@ -119,6 +119,28 @@ class ClearingInstruction:
             "history": list(self.history),
         }
 
+    @classmethod
+    def from_dict(cls, data: dict) -> "ClearingInstruction":
+        """Reconstruct an instruction from :meth:`to_dict` output (durable-store hydration)."""
+        amount = data["amount"]
+        return cls(
+            clearing_id=data["clearing_id"],
+            correlation_id=data["correlation_id"],
+            uetr=data["uetr"],
+            flow_type=FlowType(data["flow_type"]),
+            source_id=data["source_id"],
+            dest_id=data["dest_id"],
+            amount=Money(int(amount["minor"]), amount["currency"]),
+            clearing_account_id=data["clearing_account_id"],
+            corridor=data.get("corridor", ""),
+            rail=data.get("rail", ""),
+            state=ClearingState(data["state"]),
+            history=list(data.get("history", [])),
+            reject_reason=data.get("reject_reason", ""),
+            created_at=data["created_at"],
+            updated_at=data["updated_at"],
+        )
+
 
 class ClearingControlOrchestrator:
     def __init__(
@@ -180,8 +202,7 @@ class ClearingControlOrchestrator:
             corridor=corridor,
             rail=rail,
         )
-        with self._lock:
-            self._instructions[instruction.clearing_id] = instruction
+        self._store.add(instruction)
         self._uetr.record_hop(uetr, "CLEARING_RECEIVED", instruction.clearing_id)
         self._telemetry.emit(
             "clearing.received",
@@ -389,14 +410,16 @@ class ClearingControlOrchestrator:
         self._transition(inst, ClearingState.REJECTED, reason)
 
     def reject(self, clearing_id: str, reason: str) -> ClearingInstruction:
-        inst = self.get(clearing_id)
-        with self._lock:
+        with self._store.lock(clearing_id) as inst:
+            if inst is None:
+                raise ClearingError(f"unknown clearing instruction '{clearing_id}'")
             self._reject(inst, reason)
+            correlation_id = inst.correlation_id
         self._telemetry.emit(
-            "clearing.rejected", correlation_id=inst.correlation_id,
+            "clearing.rejected", correlation_id=correlation_id,
             severity="MEDIUM", payload={"clearing_id": clearing_id, "reason": reason},
         )
-        return inst
+        return self.get(clearing_id)
 
     # ── reconciliation view (#1 zero-daily) ─────────────────────────────
     def clearing_net_balances(self) -> Dict[str, Money]:
@@ -423,8 +446,4 @@ class ClearingControlOrchestrator:
         return nets
 
     def list_instructions(self, state: Optional[ClearingState] = None) -> List[ClearingInstruction]:
-        with self._lock:
-            items = list(self._instructions.values())
-        if state is not None:
-            items = [i for i in items if i.state is state]
-        return items
+        return self._store.list(state)
