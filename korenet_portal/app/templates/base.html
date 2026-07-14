@@ -215,9 +215,38 @@
     color: var(--navy); letter-spacing: 2px; font-size: 11px;
     text-align: center;
   }
+  /* --- Accessibility (WCAG 2.1 AA) --- */
+  /* Skip link: off-screen until focused, then pinned top-left (2.4.1 Bypass Blocks). */
+  .skip-link {
+    position: absolute; left: 8px; top: -48px;
+    z-index: 1000;
+    background: var(--gold); color: var(--navy);
+    padding: 8px 16px; border-radius: 4px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    text-decoration: none;
+    transition: top 0.15s ease-in-out;
+  }
+  .skip-link:focus { top: 8px; }
+  /* Visible keyboard focus for every interactive element (2.4.7 Focus Visible). */
+  a:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--gold-2);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  main:focus { outline: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="classification-bar">
     SOVEREIGN · INSTITUTIONAL GRADE · LICK-SIGNED · FAIL-CLOSED · FOR QUORUM EYES
   </div>
@@ -265,7 +294,7 @@
       {% endif %}
     </nav>
   </header>
-  <main>
+  <main id="main-content" tabindex="-1">
     {% set toast = request.session.pop('toast', None) %}
     {% if toast %}<div class="toast">{{ toast }}</div>{% endif %}
     {% block content %}{% endblock %}
