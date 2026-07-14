@@ -24,6 +24,14 @@ from .address_registry import (
     CrossDomainAddressRegistry,
     TrustLevel,
 )
+from .amm_adapter import (
+    AmmAdapter,
+    AmmAdapterError,
+    AmmPool,
+    AmmQuote,
+    CommandLogEntry,
+    SwapReceipt,
+)
 from .bridge_framework import (
     BridgeError,
     BridgeLane,
@@ -42,6 +50,14 @@ from .chain_abstraction import (
     ChainAbstractionError,
     ChainResolver,
     ChainRoute,
+)
+from .compensating_settlement import CompensatingEntry as ForwardCompensatingEntry
+from .compensating_settlement import (
+    CompensatingSettlementError,
+    CompensationEngine,
+    CompensationResult,
+    Direction,
+    SettlementEntry,
 )
 from .compliance_proof import (
     BundleVerdict,
@@ -308,6 +324,12 @@ from .travel_rule import (
     TravelRuleVerdict,
     VaspInfo,
 )
+from .validator_resiliency import (
+    QuorumStatus,
+    Validator,
+    ValidatorResiliencyError,
+    ValidatorSet,
+)
 from .zk_gateway import (
     ProofSystem,
     UnwiredZkVerifier,
@@ -530,5 +552,21 @@ __all__ = [
     "ReleaseVerdict",
     "SelectiveDisclosureCommitment",
     "SelectiveDisclosureError",
+    "AmmAdapter",
+    "AmmAdapterError",
+    "AmmPool",
+    "AmmQuote",
+    "CommandLogEntry",
+    "CompensatingSettlementError",
+    "CompensationEngine",
+    "CompensationResult",
+    "Direction",
+    "ForwardCompensatingEntry",
+    "QuorumStatus",
+    "SettlementEntry",
+    "SwapReceipt",
+    "Validator",
+    "ValidatorResiliencyError",
+    "ValidatorSet",
     "default_registry",
 ]
