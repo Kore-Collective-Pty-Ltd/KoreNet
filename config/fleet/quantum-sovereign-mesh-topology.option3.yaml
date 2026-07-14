@@ -238,8 +238,30 @@ persistenceFabric:
       role: object storage for artifacts, evidence packs, snapshots
     vector:
       role: vector storage for embeddings / semantic retrieval (VectorMesh-backed)
+  # Data Fabric: the unified data-virtualization + governance plane that presents
+  # ONE governed logical view over every durable, cache, storage and memory tier
+  # below. Backed by the real Fabric.Data project (EF Core FabricDbContext + gRPC
+  # FabricDataClient) that the module fleet already references. Reads are governed;
+  # writes ALWAYS route through the Fabric proxy (never direct). Part of the mesh.
+  dataFabric:
+    role: unified data virtualization + governance plane over postgres + cosmos +
+      blob/vector + VectorMesh (one governed logical data view for the whole mesh)
+    backedBy: Fabric.Data                     # real project (not planned)
+    context: Fabric.Data/Data/FabricDbContext.cs
+    grpcClient: Fabric.Data.Protos.FabricData.FabricDataClient
+    virtualizes: [postgres, cosmos, blob, vector, vectormesh]
+    partOfMesh: true
+    meshVisibility: all-fleet-agents          # governed read view exposed fleet-wide
+    governance:
+      koreId: compulsory                      # every virtualized record carries a valid KoreID
+      onNonKoreId: quarantine-and-alert       # koreid.policy.violation -> korenet-compliance-errors
+      lineage: tracked                         # source -> ULL anchor -> ledger provenance
+      classification: enforced                 # data classification + access policy at the plane
+      anchoring: korechain                      # governance decisions anchored (GENESIS-07)
+    writePath: fabric-proxy-mcp               # writes ALWAYS routed through the Fabric proxy
+    failClosed: true                          # unavailable/ungoverned backend => fail-closed
   discipline:
-    writePath: fabric-proxy-mcp               # all writes routed through the Fabric proxy
+    writePath: fabric-proxy-mcp               # all writes routed through the Fabric proxy (+ Data Fabric governance)
     failClosed: true                          # unavailable durable backend => fail-closed, no silent loss
 
 # ---------------------------------------------------------------------------
@@ -255,9 +277,9 @@ plannedIntegrations:
   hyperledgerQuantum:
     role: quantum-resistant DLT / post-quantum ledger tier
     state: planned
-  dataFabric:
-    role: unified data virtualization + governance plane across durable backends
-    state: planned
+  # dataFabric graduated from planned -> WIRED. It now lives in persistenceFabric
+  # (dataFabric) + liveIntegrations (dataFabric), backed by the real Fabric.Data
+  # project. No longer a roadmap item.
   entanglementKoreId:
     # Future concept: an "entanglement" (a bound relationship / edge between two
     # entities) carries its OWN KoreID, generalising the passport (which is
@@ -640,6 +662,26 @@ liveIntegrations:
     mcp: postgres-mcp
     tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
     credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
+  dataFabric:
+    # Unified data-virtualization + governance plane, wired mesh-wide. Backed by
+    # the real Fabric.Data project; the single governed logical view over the
+    # durable/cache/storage/memory tiers (see persistenceFabric.dataFabric).
+    role: unified data virtualization + governance plane (one governed logical data view)
+    backedBy: Fabric.Data                     # EF Core FabricDbContext + gRPC FabricDataClient
+    module: Fabric.Data
+    grpcClient: Fabric.Data.Protos.FabricData.FabricDataClient
+    virtualizes: [postgres, cosmos, blob, vector, vectormesh]
+    connectsTo: [koreFabric, microsoftFabric] # analytics/write-back planes it federates
+    readPath: governed-logical-view           # KoreID-governed read view, mesh-visible to all agents
+    writePath: fabric-proxy-mcp               # writes ALWAYS routed through the Fabric proxy (never direct)
+    appliesTo: all-fleet-agents
+    governance:
+      koreId: compulsory
+      lineage: tracked                         # source -> ULL anchor -> ledger provenance
+      anchoring: korechain
+    credentialSource: key-vault               # connection refs via Key Vault / Workload Identity, never inline
+    stateChangeGate: inherits                 # any write stays gated (confirmation phrase + PNR preflight)
+    failClosed: true
   valeBridge:
     role: liquidity bridge (Vale Generic Bridge) — cross-rail / BTC + crypto liquidity movement
     endpoint: vale.korenet.svc:80          # VALE_ENDPOINT; port 5000 upstream
