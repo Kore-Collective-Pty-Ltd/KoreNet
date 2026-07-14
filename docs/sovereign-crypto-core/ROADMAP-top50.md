@@ -160,3 +160,17 @@ compliance + SDKs).
 
 Running total: **204 tests passing**, black + isort clean, no static errors.
 Phase-3 delivered so far: #1, #5, #4.
+
+- **Wave 9** — chain-abstraction / UX cluster: #11 chain abstraction
+  (`chain_abstraction.py`, priority-ranked chain-resolution middleware with
+  preferred-chain honouring + availability gating, fail-closed on no/all-
+  unavailable routes), #12 cross-domain address registry
+  (`address_registry.py`, per-domain alias→canonical mapping with trust levels,
+  min-trust resolution, refuses silent trust downgrade, reverse lookup), #3
+  intent-based orchestration (`intent_orchestration.py`, injected per-kind
+  solvers compile Intents into contiguous ordered plans with a deterministic
+  plan hash; deadline / no-solver / empty-plan / solver-exception all fail
+  closed) — 28 tests, `tests/test_sovereign_chain_abstraction_core.py`.
+
+Running total: **232 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3.
