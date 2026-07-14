@@ -54,10 +54,15 @@ metadata:
 data:
   sync-certs.sh: |
     #!/bin/bash
-    set -e
+    # NOTE: intentionally NOT using `set -e` so a single unresolved/missing
+    # certificate does not abort the sync of the remaining (healthy) certs.
+    # Per-certificate failures are tracked and surfaced via a non-zero exit at
+    # the end of the run for observability.
+    set -uo pipefail
 
     NAMESPACE="{{ .Release.Namespace }}"
     KEYVAULT_NAME="{{ .Values.tlsSync.keyVaultName }}"
+    SYNC_FAILURES=0
 
     echo "[tls-cert-sync] Authenticating to Azure..."
     az login --service-principal \
@@ -73,17 +78,40 @@ data:
       local KV_CERT_NAME="$1"
       local K8S_SECRET_NAME="$2"
 
-      echo "[tls-cert-sync] Syncing $KV_CERT_NAME -> $K8S_SECRET_NAME"
+      # Resolve the actual Key Vault secret name. Certificates may be stored
+      # under their base name, or with an appended object-id suffix produced by
+      # rotation tooling (e.g. "wildcardcloudcert4f0cf0a3-..."). Try the exact
+      # name first, then fall back to a UNIQUE prefix match so suffixed names
+      # still resolve. Ambiguous (>1) or absent (0) matches are treated as a
+      # per-certificate failure rather than aborting the whole run.
+      local RESOLVED_NAME="$KV_CERT_NAME"
+      if ! az keyvault secret show --vault-name "$KEYVAULT_NAME" -n "$KV_CERT_NAME" --query id -o tsv >/dev/null 2>&1; then
+        local MATCHES MATCH_COUNT
+        MATCHES=$(az keyvault secret list --vault-name "$KEYVAULT_NAME" --query "[?starts_with(name, '$KV_CERT_NAME')].name" -o tsv 2>/dev/null || echo "")
+        MATCH_COUNT=$(printf '%s\n' "$MATCHES" | grep -c . || true)
+        if [ "$MATCH_COUNT" -eq 1 ]; then
+          RESOLVED_NAME="$MATCHES"
+          echo "[tls-cert-sync] Resolved $KV_CERT_NAME -> $RESOLVED_NAME (prefix match)"
+        elif [ "$MATCH_COUNT" -gt 1 ]; then
+          echo "[tls-cert-sync] ERROR: ambiguous Key Vault secret prefix '$KV_CERT_NAME' ($MATCH_COUNT matches); skipping $K8S_SECRET_NAME"
+          return 1
+        else
+          echo "[tls-cert-sync] WARNING: no Key Vault secret found for '$KV_CERT_NAME'; skipping $K8S_SECRET_NAME"
+          return 1
+        fi
+      fi
+
+      echo "[tls-cert-sync] Syncing $RESOLVED_NAME -> $K8S_SECRET_NAME"
 
       az keyvault secret show \
         --vault-name "$KEYVAULT_NAME" \
-        -n "$KV_CERT_NAME" \
+        -n "$RESOLVED_NAME" \
         --query "value" -o tsv | base64 -d > "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" 2>/dev/null
 
       if [ ! -s "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" ]; then
         az keyvault secret download \
           --vault-name "$KEYVAULT_NAME" \
-          --name "$KV_CERT_NAME" \
+          --name "$RESOLVED_NAME" \
           --file "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" 2>/dev/null || true
       fi
 
@@ -122,17 +150,21 @@ data:
       kubectl create secret tls "$K8S_SECRET_NAME" \
         --cert="$TEMP_DIR/${K8S_SECRET_NAME}.crt" \
         --key="$TEMP_DIR/${K8S_SECRET_NAME}.key" \
-        -n "$NAMESPACE"
+        -n "$NAMESPACE" || return 1
 
       EXPIRY=$(openssl x509 -in "$TEMP_DIR/${K8S_SECRET_NAME}.crt" -noout -enddate 2>/dev/null | cut -d= -f2)
       echo "[tls-cert-sync] Updated $K8S_SECRET_NAME (fingerprint: $NEW_FINGERPRINT, expires: $EXPIRY)"
     }
 
     {{- range .Values.tlsSync.certificates }}
-    sync_certificate "{{ .keyVaultCertName }}" "{{ .secretName }}"
+    sync_certificate "{{ .keyVaultCertName }}" "{{ .secretName }}" || SYNC_FAILURES=$((SYNC_FAILURES + 1))
     {{- end }}
 
     echo "[tls-cert-sync] Certificate sync completed at $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    if [ "$SYNC_FAILURES" -gt 0 ]; then
+      echo "[tls-cert-sync] ERROR: $SYNC_FAILURES certificate(s) failed to sync"
+      exit 1
+    fi
 ---
 apiVersion: batch/v1
 kind: CronJob
