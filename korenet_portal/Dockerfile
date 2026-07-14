@@ -30,8 +30,15 @@ WORKDIR /app
 # to an expired CDN URL.
 
 COPY pyproject.toml /app/pyproject.toml
+# NOTE: install plain ``fastapi`` (NOT the ``[standard]`` extra). The extra
+# drags in ``fastapi-cli[standard]`` -> ``fastapi-cloud-cli`` -> ``fastar`` /
+# ``sentry-sdk`` / ``rich-toolkit`` via floating version ranges, which drift
+# and break the resolve on python:3.12-slim. The portal is served by
+# ``uvicorn app.main:app`` (below) and never uses the ``fastapi`` CLI. The
+# only ``[standard]`` deps the app needs (jinja2, python-multipart,
+# uvicorn[standard]) are pinned explicitly here; httpx is test-only.
 RUN pip install \
-      "fastapi[standard]==0.115.2" \
+      "fastapi==0.115.2" \
       "uvicorn[standard]==0.32.0" \
       "jinja2==3.1.4" \
       "python-multipart==0.0.12" \
