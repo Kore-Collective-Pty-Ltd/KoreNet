@@ -239,6 +239,9 @@ deployments/sovereign_evidence/
 
 deploy/korenet-api/.acr-context/
 
+# Local ACR build scratch/context (render logs, per-run build contexts)
+.acr/
+
 deploy/korenet-api/.patch-context/
 
 deploy/korenet-api/.orchestrate-patch-c/
