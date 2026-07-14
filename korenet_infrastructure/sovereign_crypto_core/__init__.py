@@ -32,6 +32,13 @@ from .btc_utxo import (
     UtxoError,
     UtxoSelector,
 )
+from .covenant_policy import (
+    CovenantDecision,
+    CovenantError,
+    CovenantPolicy,
+    CovenantTemplate,
+    SpendProposal,
+)
 from .cross_chain_message import (
     CrossChainError,
     CrossChainMessage,
@@ -105,6 +112,20 @@ from .finality import (
     default_registry,
 )
 from .hybrid_signature import HybridPolicy, HybridSigner
+from .lightning_channel import (
+    ChannelFactory,
+    ChannelParams,
+    ChannelState,
+    LightningError,
+    PaymentChannel,
+)
+from .monetary_policy import (
+    ActionType,
+    MonetaryPolicyEngine,
+    MonetaryPolicyError,
+    PolicyBounds,
+    PolicyProposal,
+)
 from .movement_guard import (
     ApprovalSignature,
     MovementGuard,
@@ -169,21 +190,36 @@ __all__ = [
     "AlgorithmClass",
     "AggregateRisk",
     "AssetClass",
+    "ActionType",
     "BlockRef",
+    "ChannelFactory",
+    "ChannelParams",
+    "ChannelState",
     "CoinSelectionResult",
+    "CovenantDecision",
+    "CovenantError",
+    "CovenantPolicy",
+    "CovenantTemplate",
     "DaCommitment",
     "DaError",
     "DataAvailabilityAdapter",
     "DaStatus",
     "FinalizationResult",
     "IssuanceReceipt",
+    "LightningError",
+    "MonetaryPolicyEngine",
+    "MonetaryPolicyError",
     "MoneyClass",
     "ParVerdict",
+    "PaymentChannel",
+    "PolicyBounds",
+    "PolicyProposal",
     "RedemptionRule",
     "ReservePolicy",
     "SettlementLegSpec",
     "SinglenessError",
     "SinglenessRegistry",
+    "SpendProposal",
     "StablecoinError",
     "StablecoinIssuer",
     "TokenizedDepositError",
