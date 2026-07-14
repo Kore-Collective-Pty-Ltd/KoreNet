@@ -36,9 +36,7 @@ class ReservePolicy:
         if not self.symbol:
             raise StablecoinError("symbol is required")
         if not 0 < self.min_reserve_ratio_bps <= FULL_RESERVE_BPS:
-            raise StablecoinError(
-                "min_reserve_ratio_bps must be in (0, 10000]"
-            )
+            raise StablecoinError("min_reserve_ratio_bps must be in (0, 10000]")
 
 
 @dataclass(frozen=True)
@@ -181,8 +179,6 @@ class StablecoinIssuer:
 
     def _guard(self, account: str) -> None:
         if self._breaker_reason is not None:
-            raise StablecoinError(
-                f"circuit breaker tripped: {self._breaker_reason}"
-            )
+            raise StablecoinError(f"circuit breaker tripped: {self._breaker_reason}")
         if account in self._frozen:
             raise StablecoinError(f"account is frozen: {account}")

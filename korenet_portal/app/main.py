@@ -245,13 +245,17 @@ def current_tenant(request: Request) -> Optional[Tenant]:
 
 
 def ctx(request: Request, **extra) -> dict:
+    _now = datetime.now(timezone.utc)
     return {
         "request": request,
         "tenants": TENANTS,
         "tenant": current_tenant(request),
         "portal_tenant_slug": _vz_config.current_portal_tenant(),
-        "now": datetime.now(timezone.utc).strftime("%B %d, %Y · %H:%M UTC"),
+        "now": _now.strftime("%B %d, %Y · %H:%M UTC"),
+        # Machine-readable render time for <time datetime> / freshness badges.
+        "generated_at_iso": _now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "version": "Rev 7.7.12",
+        "portal_version": "7.7.12",
         "registration": "Kore Collective (Pty) Ltd · 2020/118214/07",
         **extra,
     }
