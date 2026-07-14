@@ -233,6 +233,27 @@ def test_uetr_wire_for_unknown_is_none():
     assert u.wire_for(u.generate()) is None
 
 
+def test_uetr_generate_wire_is_canonical_and_anchorable():
+    u = UetrService()
+    wire = u.generate_wire()
+    # generated value is a valid SWIFT wire UETR and round-trips through validate
+    assert u.is_valid_wire(wire)
+    assert u.validate_wire(wire) == wire
+    # and it can anchor an internal UETR without any manual formatting
+    internal = u.generate()
+    assert u.anchor_wire(internal, wire).wire_uetr == wire
+
+
+def test_uetr_generate_wire_is_unique_and_distinct_from_internal():
+    u = UetrService()
+    wires = {u.generate_wire() for _ in range(200)}
+    assert len(wires) == 200  # cryptographically unique, no collisions
+    # a wire UETR is never accepted as an internal UETR and vice-versa
+    for w in list(wires)[:5]:
+        assert not u.is_valid(w)
+    assert not u.is_valid_wire(u.generate())
+
+
 # ── domain registry ────────────────────────────────────────────────────────
 def test_domain_immutability():
     svc = _fresh_service()
