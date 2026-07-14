@@ -83,4 +83,61 @@ describe("VectorMeshMemoryClient", () => {
     );
     expect(res.ok).toBe(false);
   });
+
+  it("retrieve fails closed (empty) when the token provider throws — never crashes the host", async () => {
+    const transport = new FakeTransport(() => ({ status: 200, body: { records: [] } }));
+    const c = new VectorMeshMemoryClient({
+      baseUrl: "https://mesh.test",
+      tokenProvider: async () => {
+        throw new Error("missing required env var CONTROL_PLANE_JWT");
+      },
+      transport,
+    });
+    await expect(
+      c.retrieve(ctx, { text: "x", layers: ["semantic"], topK: 1 }),
+    ).resolves.toEqual([]);
+  });
+
+  it("retrieve fails closed (empty) when the transport throws", async () => {
+    const transport = new FakeTransport(() => {
+      throw new Error("ECONNREFUSED");
+    });
+    const c = new VectorMeshMemoryClient({
+      baseUrl: "https://mesh.test",
+      tokenProvider: async () => "jwt-token",
+      transport,
+    });
+    await expect(
+      c.retrieve(ctx, { text: "x", layers: ["semantic"], topK: 1 }),
+    ).resolves.toEqual([]);
+  });
+
+  it("writeSigned fails closed (ok:false) when the transport throws", async () => {
+    const transport = new FakeTransport(() => {
+      throw new Error("ECONNREFUSED");
+    });
+    const c = new VectorMeshMemoryClient({
+      baseUrl: "https://mesh.test",
+      tokenProvider: async () => "jwt-token",
+      transport,
+    });
+    const res = await c.writeSigned(
+      ctx,
+      { layer: "evidence", text: "x", metadata: {}, koreId: "KID-3" },
+      seal,
+    );
+    expect(res).toEqual({ ok: false });
+  });
+
+  it("omits the authorization header entirely when the token is empty", async () => {
+    const transport = new FakeTransport(() => ({ status: 200, body: { records: [] } }));
+    const c = new VectorMeshMemoryClient({
+      baseUrl: "https://mesh.test",
+      tokenProvider: async () => "  ",
+      transport,
+    });
+    await c.retrieve(ctx, { text: "x", layers: ["semantic"], topK: 1 });
+    expect(transport.calls[0]!.headers["authorization"]).toBeUndefined();
+    expect(transport.calls[0]!.headers["x-korenet-correlation-id"]).toBe("c1");
+  });
 });
