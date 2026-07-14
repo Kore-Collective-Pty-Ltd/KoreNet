@@ -18,6 +18,7 @@ import { HttpAgentInvoker } from "../infrastructure/agents/httpAgentInvoker";
 import { HttpHeartbeatSource } from "../infrastructure/agents/httpHeartbeatSource";
 import { ServiceBusEventPublisher } from "../infrastructure/eventbus/serviceBusEventBus";
 import { FabricProxyWriteClient, PostgresMcpReadClient } from "../infrastructure/mcpClients";
+import { VectorMeshMemoryClient } from "../infrastructure/memory/vectorMeshMemoryClient";
 import {
   JsonFleetRegistry,
   agentDescriptorsFromRegistry,
@@ -162,6 +163,18 @@ export function bootstrap(): void {
     .filter(Boolean) as Region[];
   const evidenceSignerAgentId = (process.env["EVIDENCE_SIGNER_AGENT_ID"] ?? "").trim();
 
+  // VectorMesh unified-memory client fronting the live benjii-prime
+  // /api/v1/mesh surface. Defaults to the in-cluster benjii-prime service so
+  // unified memory awareness is active in production out of the box; override
+  // with MEMORY_BASE_URL. Absent/unreachable => composition falls back to the
+  // fail-closed no-op memory port (never fabricates recalled records).
+  const memoryBaseUrl = (
+    process.env["MEMORY_BASE_URL"] ?? "http://benjii-prime.default.svc.cluster.local"
+  ).trim();
+  const memory = memoryBaseUrl
+    ? new VectorMeshMemoryClient({ baseUrl: memoryBaseUrl, tokenProvider: jwtToken })
+    : undefined;
+
   const intents: IntentResolver = {
     resolve: (intent) => {
       for (const d of descriptors) {
@@ -187,6 +200,7 @@ export function bootstrap(): void {
     enforceAuth,
     source: "benjii-controlplane",
     ...(read ? { read } : {}),
+    ...(memory ? { memory } : {}),
     ...(residencyRules ? { residencyRules } : {}),
     ...(dependencies ? { dependencies } : {}),
     ...(criticalOperations ? { criticalOperations } : {}),
