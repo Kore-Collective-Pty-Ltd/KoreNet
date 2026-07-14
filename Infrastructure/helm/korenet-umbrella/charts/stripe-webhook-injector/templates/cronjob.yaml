@@ -18,11 +18,6 @@ spec:
           {{- end }}
           labels:
             {{- include "stripe-webhook-injector.selectorLabels" . | nindent 12 }}
-            # Activate AKS Workload Identity so DefaultAzureCredential uses the
-            # federated token for the SA's annotated client-id instead of falling
-            # back to IMDS (which fails with "Multiple user assigned identities
-            # exist" when the node has more than one UAMI).
-            azure.workload.identity/use: "true"
         spec:
           {{- with .Values.imagePullSecrets }}
           imagePullSecrets:
@@ -58,6 +53,26 @@ spec:
               {{- end }}
             env:
               {{- toYaml .Values.env | nindent 14 }}
+              # Service-principal credentials (mirrors the working korenetprod
+              # sibling): DefaultAzureCredential's EnvironmentCredential uses these
+              # to authenticate to Key Vault koreconfigsa for the Stripe API keys.
+              # The korenet-deploy SA is NOT federated for this subject, so
+              # Workload Identity is intentionally not used here.
+              - name: AZURE_CLIENT_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: azure-sp-credentials
+                    key: clientId
+              - name: AZURE_CLIENT_SECRET
+                valueFrom:
+                  secretKeyRef:
+                    name: azure-sp-credentials
+                    key: clientSecret
+              - name: AZURE_TENANT_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: azure-sp-credentials
+                    key: tenantId
             volumeMounts:
               - name: config
                 mountPath: /config
