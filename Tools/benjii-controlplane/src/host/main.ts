@@ -171,8 +171,15 @@ export function bootstrap(): void {
   const memoryBaseUrl = (
     process.env["MEMORY_BASE_URL"] ?? "http://benjii-prime.default.svc.cluster.local"
   ).trim();
+  // Memory (VectorMesh) uses a SOFT token provider: when CONTROL_PLANE_JWT is
+  // absent the client sends no bearer and lets benjii-prime decide (in-cluster
+  // trust). A missing token must degrade unified-memory recall to fail-closed
+  // (empty) rather than crash the host — unlike the hard `jwtToken` used for
+  // privileged invoke/write/fabric paths.
+  const memoryToken = async (): Promise<string> =>
+    (process.env["CONTROL_PLANE_JWT"] ?? "").trim();
   const memory = memoryBaseUrl
-    ? new VectorMeshMemoryClient({ baseUrl: memoryBaseUrl, tokenProvider: jwtToken })
+    ? new VectorMeshMemoryClient({ baseUrl: memoryBaseUrl, tokenProvider: memoryToken })
     : undefined;
 
   const intents: IntentResolver = {
