@@ -190,6 +190,11 @@ from .reorg_monitor import (
     ReorgEvent,
     ReorgMonitor,
 )
+from .replay_journal import (
+    ReplayError,
+    ReplayJournal,
+    ReplayMarker,
+)
 from .reserve_attestation import (
     AttestationReport,
     LiabilityLeaf,
@@ -414,6 +419,9 @@ __all__ = [
     "ProofType",
     "ProviderNotWiredError",
     "RailFamily",
+    "ReplayError",
+    "ReplayJournal",
+    "ReplayMarker",
     "SettlementLeg",
     "SettlementPlanError",
     "SettlementSegment",
