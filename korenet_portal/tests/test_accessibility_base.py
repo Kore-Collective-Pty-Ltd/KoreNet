@@ -206,3 +206,63 @@ def test_packs_empty_state_has_onboarding_cta(app_client):
     if "state-block--empty" in r.text:
         assert "mailto:onboarding@korenet.cloud" in r.text
         assert "No welcome packs available yet" in r.text
+
+
+# --- Increment #6: dashboard snapshot freshness badge (authenticated page) ---
+
+
+def _render_template(name: str, **context) -> str:
+    """Render a full template (extending base.html) through the live Jinja
+    env with an explicit context — exercises the authenticated dashboard
+    without needing an OAuth tenant session."""
+    from types import SimpleNamespace
+
+    from app.main import templates
+
+    context.setdefault(
+        "request", SimpleNamespace(url=SimpleNamespace(path="/dashboard"), session={})
+    )
+    context.setdefault("now", "July 14, 2026 · 09:13 UTC")
+    context.setdefault("generated_at_iso", "2026-07-14T09:13:00Z")
+    context.setdefault("version", "Rev 7.7.12")
+    context.setdefault("registration", "Kore Collective (Pty) Ltd")
+    context.setdefault("tenants", {})
+    return templates.env.get_template(name).render(**context)
+
+
+def _mock_tenant():
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        display="South African Reserve Bank",
+        tenant_type="CENTRAL_BANK",
+        subdomain="sarb.korenet.cloud",
+        swift="SARBZAJJ",
+        signatories_required=4,
+        cert_valid_until="2027-01-01",
+        cert_sha256="a" * 64,
+        expires="2027-01-01",
+        scopes=["ncd:issue", "vault:admin", "ledger:read"],
+        permissions=["read", "write", "sign"],
+        sentinel_tier="0",
+        roles=["regulator", "issuer"],
+        tenant_id="sarb",
+        rails_url="https://sarb.korenet.cloud",
+        jurisdiction="South Africa",
+        regulatory_tier="TIER_0",
+        weekly_limit="Unlimited",
+    )
+
+
+def test_dashboard_renders_snapshot_freshness_badge():
+    """The authenticated dashboard must render a real snapshot freshness
+    badge with a machine-readable ISO timestamp, plus the tenant content."""
+    t = _mock_tenant()
+    html = _render_template("dashboard.html", t=t, tenant=t)
+    assert "South African Reserve Bank" in html
+    assert 'class="freshness' in html
+    assert 'datetime="2026-07-14T09:13:00Z"' in html
+    assert "Snapshot as of" in html
+    # base-layout accessibility scaffolding must be present on the dashboard too.
+    assert 'class="skip-link"' in html
+    assert '<main id="main-content" tabindex="-1">' in html
