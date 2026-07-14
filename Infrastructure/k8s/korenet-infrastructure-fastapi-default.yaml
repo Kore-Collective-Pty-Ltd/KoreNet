@@ -48,9 +48,13 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
+# FastAPI upstream RE-ENABLED: KoreNet.API (.NET) fronts public traffic and
+# falls through the YARP catch-all to this FastAPI service for unmatched
+# /api/* routes. Requires gateway UnifiedApi__FastApiUpstreamEnabled=true
+# (Helm values.yaml) — already set. Startup is slow (~7min) due to blocking
+# bank-connector init at import; the startup probe budget (60x15s) covers it.
 spec:
-  replicas: 0
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
