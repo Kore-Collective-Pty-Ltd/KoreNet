@@ -20,6 +20,7 @@ import type {
   JwtVerifierPort,
   LickSignerPort,
   Logger,
+  McpReadPort,
 } from "../core/ports";
 import { QueryFleetService } from "../application/services/queryFleetService";
 import { RouteToAgentService } from "../application/services/routeToAgentService";
@@ -50,6 +51,29 @@ import {
 } from "../interfaces/controlPlaneRouter";
 import { CopilotStabilitySupervisor } from "../infrastructure/resilience/copilotStability";
 import type { PolicyEngine } from "../security/policy";
+import {
+  DataResidencyPolicyEngine,
+  type Region,
+  type ResidencyRule,
+} from "../sovereignty/policies/dataResidencyPolicyEngine";
+import { SovereignAccessGuard } from "../sovereignty/sovereignAccessGuard";
+import {
+  ImmutableEvidenceStoreAdapter,
+  InMemoryWormBackend,
+  type WormBackendPort,
+} from "../compliance/evidence/immutableEvidenceStore";
+import { ComplianceEvidencePackService } from "../compliance/evidence/complianceEvidencePackService";
+import {
+  ThirdPartyDependencyRegistry,
+  type Dependency,
+} from "../governance/thirdPartyDependencyRegistry";
+import { IncidentCommandService } from "../governance/incidentCommandService";
+import {
+  CriticalOperationMapService,
+  type CriticalOperation,
+} from "../governance/criticalOperationMapService";
+import { ExplainabilityEnvelopeBuilder } from "../governance/explainabilityEnvelopeBuilder";
+import { HumanOverrideService } from "../governance/humanOverrideService";
 
 export interface ControlPlaneDeps {
   // Required infrastructure adapters.
@@ -76,6 +100,26 @@ export interface ControlPlaneDeps {
   readonly enforceAuth?: boolean;
   readonly source?: string;
   /**
+   * Optional read-only data client (postgres-mcp) used by the compliance
+   * evidence-pack service. When omitted, evidence-pack generation is
+   * fail-closed (READ_NOT_CONFIGURED) until a real read client is wired.
+   */
+  readonly read?: McpReadPort;
+  /** WORM evidence backend (default: in-memory, for local/tests). */
+  readonly wormBackend?: WormBackendPort;
+  /** Data-residency rule set (default: empty => deny-by-default). */
+  readonly residencyRules?: readonly ResidencyRule[];
+  /** Platform home regions for residency enforcement. */
+  readonly homeRegions?: readonly Region[];
+  /** Third-party dependency inventory (default: empty). */
+  readonly dependencies?: readonly Dependency[];
+  /** Critical-operation inventory (default: empty). */
+  readonly criticalOperations?: readonly CriticalOperation[];
+  /** LICK agent identity used to sign compliance evidence packs. */
+  readonly evidenceSignerAgentId?: string;
+  /** Command-model action gating human override (default emergency.override). */
+  readonly overrideAction?: string;
+  /**
    * Copilot stability supervisor. When omitted a default is constructed and
    * every route runs under a per-capability circuit breaker. Pass `false` to
    * disable supervision (e.g. deterministic tests that assert raw routing).
@@ -98,6 +142,18 @@ export interface ControlPlane {
   readonly telemetrySink: TelemetrySink;
   readonly authority: AuthorityGuard;
   readonly stability?: CopilotStabilitySupervisor;
+  // Sovereignty / compliance / governance (Top-50 modules).
+  readonly dataResidency: DataResidencyPolicyEngine;
+  readonly sovereignAccess: SovereignAccessGuard;
+  readonly evidenceStore: ImmutableEvidenceStoreAdapter;
+  readonly compliancePacks: ComplianceEvidencePackService;
+  readonly thirdPartyDependencies: ThirdPartyDependencyRegistry;
+  readonly incidents: IncidentCommandService;
+  readonly criticalOperations: CriticalOperationMapService;
+  readonly explainability: ExplainabilityEnvelopeBuilder;
+  readonly humanOverride: HumanOverrideService;
+  /** Attribute-based policy decision engine (present only when configured). */
+  readonly policyDecision?: PolicyEngine;
 }
 
 const systemClock: Clock = { nowIso: () => new Date().toISOString() };
@@ -169,6 +225,48 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
   const approvals = new ApprovalWorkflowEngine(sod, deps.bus, errors, clock, logger);
   const collaboration = new MultiAgentCollaborationCoordinator(route, clock, logger);
 
+  // --- Sovereignty / compliance / governance (Top-50 modules) ---
+  const dataResidency = new DataResidencyPolicyEngine(deps.residencyRules ?? [], {
+    ...(deps.homeRegions ? { homeRegions: deps.homeRegions } : {}),
+  });
+  const sovereignAccess = new SovereignAccessGuard(dataResidency, errors);
+  const evidenceStore = new ImmutableEvidenceStoreAdapter(
+    deps.wormBackend ?? new InMemoryWormBackend(),
+    clock,
+  );
+  // Fail-closed default: without a wired read client, evidence packs cannot be
+  // silently generated from empty data.
+  const evidenceRead: McpReadPort =
+    deps.read ?? {
+      query: async () => {
+        throw new Error("READ_NOT_CONFIGURED");
+      },
+      listTables: async () => {
+        throw new Error("READ_NOT_CONFIGURED");
+      },
+    };
+  const compliancePacks = new ComplianceEvidencePackService(
+    evidenceRead,
+    evidenceStore,
+    deps.signer,
+    clock,
+    { signerAgentId: deps.evidenceSignerAgentId ?? source },
+  );
+  const thirdPartyDependencies = new ThirdPartyDependencyRegistry(
+    deps.dependencies ?? [],
+  );
+  const incidents = new IncidentCommandService(deps.audit, clock, errors);
+  const criticalOperations = new CriticalOperationMapService(
+    deps.criticalOperations ?? [],
+  );
+  const explainability = new ExplainabilityEnvelopeBuilder(clock);
+  const humanOverride = new HumanOverrideService(
+    authority,
+    deps.signer,
+    deps.audit,
+    { ...(deps.overrideAction ? { overrideAction: deps.overrideAction } : {}) },
+  );
+
   return {
     router,
     route,
@@ -183,6 +281,16 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
     handoff: new ContextHandoff(clock),
     telemetrySink,
     authority,
+    dataResidency,
+    sovereignAccess,
+    evidenceStore,
+    compliancePacks,
+    thirdPartyDependencies,
+    incidents,
+    criticalOperations,
+    explainability,
+    humanOverride,
     ...(stability ? { stability } : {}),
+    ...(deps.policy ? { policyDecision: deps.policy } : {}),
   };
 }
