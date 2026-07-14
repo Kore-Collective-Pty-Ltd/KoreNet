@@ -38,6 +38,10 @@ COPY scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_loc
 COPY services/shared/ /app/services/shared/
 COPY assets/ /app/assets/
 COPY pyproject.toml /app/pyproject.toml
+# Root-level module imported by the app (Citibank mTLS superadmin bootstrap).
+# Tracked at repo root and re-included in .dockerignore, but was never copied,
+# so the built image fail-gated the Citibank rail with ModuleNotFoundError.
+COPY korenet_mtls_config.py /app/korenet_mtls_config.py
 
 # Create non-root user
 RUN groupadd -r korenet && useradd -r -g korenet -d /app -s /sbin/nologin korenet && \
@@ -55,4 +59,4 @@ EXPOSE 8000
 # Run with uvicorn — single worker by default (in-process WS broadcast).
 # When KORENET_REDIS_URL points to Azure Cache for Redis, override to
 # --workers 4 for horizontal scaling with cross-worker WS broadcast.
-CMD ["uvicorn", "korenet_infrastructure.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--log-level", "info"]
+CMD ["uvicorn", "korenet_infrastructure.api.app:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1", "--log-level", "info"]
