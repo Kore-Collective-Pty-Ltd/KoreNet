@@ -29,6 +29,7 @@ import re
 import secrets
 import string
 import threading
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
@@ -115,6 +116,19 @@ class UetrService:
                 f"UUIDv4 (SWIFT gpi Tag 121 form); refusing to anchor"
             )
         return value
+
+    @classmethod
+    def generate_wire(cls) -> str:
+        """Generate a fresh canonical SWIFT gpi wire UETR.
+
+        Returns a lowercase, hyphenated, RFC 4122 version-4 UUID (the exact form
+        SWIFT gpi mandates on Block 3 / Tag 121). This is the single authoritative
+        source for *wire* UETRs; use :meth:`generate` for the internal correlation
+        UETR and :meth:`anchor_wire` to tie the two together. The result is
+        self-validated so a non-conforming platform ``uuid`` implementation fails
+        closed rather than emitting an invalid wire value.
+        """
+        return cls.validate_wire(str(uuid.uuid4()))
 
     def generate(self, *, prefix: str = "") -> str:
         """Generate a fresh canonical UETR (36 alphanumerics, cryptographically random).
