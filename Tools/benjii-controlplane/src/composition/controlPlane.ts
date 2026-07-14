@@ -141,6 +141,8 @@ export interface ControlPlane {
   readonly handoff: ContextHandoff;
   readonly telemetrySink: TelemetrySink;
   readonly authority: AuthorityGuard;
+  /** The injected clock — exposed so HTTP/host boundaries stamp time consistently. */
+  readonly clock: Clock;
   readonly stability?: CopilotStabilitySupervisor;
   // Sovereignty / compliance / governance (Top-50 modules).
   readonly dataResidency: DataResidencyPolicyEngine;
@@ -281,6 +283,7 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
     handoff: new ContextHandoff(clock),
     telemetrySink,
     authority,
+    clock,
     dataResidency,
     sovereignAccess,
     evidenceStore,
