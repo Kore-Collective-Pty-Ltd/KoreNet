@@ -71,24 +71,31 @@ export class VectorMeshMemoryClient implements MemoryPort {
     ctx: CorrelationContext,
     query: MemoryQuery,
   ): Promise<readonly MemoryRecord[]> {
-    const res = await this.transport.post(
-      `${this.cfg.baseUrl}/api/v1/mesh/search`,
-      await this.headers(ctx),
-      {
-        text: query.text,
-        layers: query.layers,
-        topK: query.topK,
-        ...(query.tenantId ? { tenantId: query.tenantId } : {}),
-        ...(query.metadataFilter ? { metadataFilter: query.metadataFilter } : {}),
-      },
-    );
-    if (res.status < 200 || res.status >= 300) {
-      // Read failure is surfaced as empty (caller may treat as a miss + alert),
-      // never a fabricated record.
+    try {
+      const res = await this.transport.post(
+        `${this.cfg.baseUrl}/api/v1/mesh/search`,
+        await this.headers(ctx),
+        {
+          text: query.text,
+          layers: query.layers,
+          topK: query.topK,
+          ...(query.tenantId ? { tenantId: query.tenantId } : {}),
+          ...(query.metadataFilter ? { metadataFilter: query.metadataFilter } : {}),
+        },
+      );
+      if (res.status < 200 || res.status >= 300) {
+        // Read failure is surfaced as empty (caller may treat as a miss + alert),
+        // never a fabricated record.
+        return [];
+      }
+      const records = (res.body as { records?: unknown }).records;
+      return Array.isArray(records) ? (records as MemoryRecord[]) : [];
+    } catch {
+      // Fail-closed: a token/transport/parse error surfaces as an empty recall
+      // (caller may treat as a miss + alert) — never a fabricated record and
+      // never a thrown error that could crash the host request loop.
       return [];
     }
-    const records = (res.body as { records?: unknown }).records;
-    return Array.isArray(records) ? (records as MemoryRecord[]) : [];
   }
 
   async writeSigned(
@@ -96,32 +103,42 @@ export class VectorMeshMemoryClient implements MemoryPort {
     record: MemoryWrite,
     seal: LickSeal,
   ): Promise<{ ok: boolean; id?: string }> {
-    const res = await this.transport.post(
-      `${this.cfg.baseUrl}/api/v1/mesh/store`,
-      {
-        ...(await this.headers(ctx)),
-        [CorrelationHeaders.agentId]: seal.agentId,
-        [CorrelationHeaders.lickSignature]: seal.signature,
-        [CorrelationHeaders.lickTimestamp]: seal.timestamp,
-        [CorrelationHeaders.lickNonce]: seal.nonce,
-      },
-      {
-        layer: record.layer,
-        text: record.text,
-        metadata: record.metadata,
-        koreId: record.koreId,
-      },
-    );
-    if (res.status < 200 || res.status >= 300) {
+    try {
+      const res = await this.transport.post(
+        `${this.cfg.baseUrl}/api/v1/mesh/store`,
+        {
+          ...(await this.headers(ctx)),
+          [CorrelationHeaders.agentId]: seal.agentId,
+          [CorrelationHeaders.lickSignature]: seal.signature,
+          [CorrelationHeaders.lickTimestamp]: seal.timestamp,
+          [CorrelationHeaders.lickNonce]: seal.nonce,
+        },
+        {
+          layer: record.layer,
+          text: record.text,
+          metadata: record.metadata,
+          koreId: record.koreId,
+        },
+      );
+      if (res.status < 200 || res.status >= 300) {
+        return { ok: false };
+      }
+      const id = (res.body as { id?: string }).id;
+      return { ok: true, ...(id ? { id } : {}) };
+    } catch {
+      // Fail-closed: a signed write never throws out of the client; a
+      // token/transport error is reported as a non-committed write.
       return { ok: false };
     }
-    const id = (res.body as { id?: string }).id;
-    return { ok: true, ...(id ? { id } : {}) };
   }
 
   private async headers(ctx: CorrelationContext): Promise<Record<string, string>> {
+    const token = (await this.cfg.tokenProvider()).trim();
     return {
-      authorization: `Bearer ${await this.cfg.tokenProvider()}`,
+      // Omit the bearer entirely when no token is provisioned so benjii-prime
+      // sees an unauthenticated in-cluster call (and decides) rather than a
+      // malformed `Bearer ` header.
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
       [CorrelationHeaders.correlationId]: ctx.correlationId,
       ...(ctx.causationId
         ? { [CorrelationHeaders.causationId]: ctx.causationId }
