@@ -69,7 +69,9 @@ from .errors import (
     SecuritiesValidationError,
     TreasuryClearingError,
     TreasuryPolicyViolation,
+    UetrAnchorConflict,
     UetrFormatError,
+    UetrWireFormatError,
 )
 from .exceptions import ExceptionItem, ExceptionWorkbench
 from .exposure import ExposureEngine, ExposurePosition
@@ -207,7 +209,9 @@ __all__ = [
     "PurityViolation",
     "TreasuryClearingError",
     "TreasuryPolicyViolation",
+    "UetrAnchorConflict",
     "UetrFormatError",
+    "UetrWireFormatError",
     "SecuritiesError",
     "SecuritiesValidationError",
     "InstrumentEncumberedError",
