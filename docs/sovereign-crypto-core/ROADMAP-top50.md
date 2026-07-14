@@ -124,6 +124,25 @@ Phase-2 hardening (same package):
   smallest-first coin selection, dust-fold, RBF replacement tracking with
   higher-fee + input-conflict rules) — 28 tests,
   `tests/test_sovereign_settlement_adapters_core.py`.
+- **Wave 6** — #20 stablecoin issuance v2 (`stablecoin_issuance.py`, reserve-ratio
+  invariant in bps, freeze/unfreeze/seize, circuit breaker, fail-closed
+  under-collateralized issuance), #21 tokenized deposit engine
+  (`tokenized_deposit.py`, issuer-partitioned balances, intra-issuer transfer,
+  cross-issuer movement expressed as BURN/MINT settlement legs not a token
+  move), #22 singleness-of-money model (`singleness_of_money.py`, per-class par
+  redemption rules with bounded deviation tolerance, de-peg refusal) — 24 tests,
+  `tests/test_sovereign_monetary_core.py`.
+- **Wave 7** — #18 BTC covenant policy (`covenant_policy.py`, composable
+  unvault-delay / allowlist / value-cap / min-confirmation constraints, all-AND
+  evaluation, unknown/constraintless covenants fail closed), #19 Lightning /
+  channel factory (`lightning_channel.py`, channel state machine with
+  balance-conservation + per-side reserve, batch channel factory conserving
+  funding), #23 monetary policy sculpting (`monetary_policy.py`, quorum-gated
+  bounded EXPAND/CONTRACT/REBALANCE over named buckets, supply-bound + single-
+  action-delta enforcement, rebalance conserves total) — 30 tests,
+  `tests/test_sovereign_phase2_final_core.py`.
 
-Running total: **116 tests passing**, black + isort clean, no static errors.
-Phase-2 delivered so far: #10, #9, #25, #42, #40, #15, #33, #8, #7, #17.
+Running total: **170 tests passing**, black + isort clean, no static errors.
+**Phase-2 is COMPLETE** — delivered: #10, #9, #25, #42, #40, #15, #33, #8, #7,
+#17, #20, #21, #22, #18, #19, #23. Next: Phase-3 (chain abstraction + UX +
+compliance + SDKs).
