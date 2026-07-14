@@ -216,5 +216,20 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14
   `verify_claim` returns `False` rather than raising on any mismatch) — 34 tests,
   `tests/test_sovereign_authorization_core.py`.
 
-Running total: **327 tests passing**, black + isort clean, no static errors.
-Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14, #26, #2, #29, #31.
+- **Wave 13** — execution / resiliency cluster: #41 exchange/AMM adapter
+  hardening (`amm_adapter.py`, constant-product `x*y=k` pools with integer
+  fee/slippage math, `min_amount_out` slippage guard, price-impact bps, deepest-
+  venue selection, and a hash-chained + signed command log with tamper
+  verification; fail-closed on unknown pool/asset, non-positive input, slippage
+  breach, or signer failure), #43 multi-region validator resiliency
+  (`validator_resiliency.py`, weighted quorum that requires both healthy weight
+  >= threshold AND healthy validators spanning >= `min_regions` distinct regions,
+  sticky down-set; fail-closed on unknown/dup validator or quorum loss), #44
+  forward-only compensating settlement (`compensating_settlement.py`, computes a
+  single new `DEBIT`/`CREDIT` compensating entry to converge an anchor's net to a
+  target without ever mutating original entries; no-op when already converged;
+  fail-closed on unknown anchor / dup entry) — 35 tests,
+  `tests/test_sovereign_execution_resiliency_core.py`.
+
+Running total: **399 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14, #26, #2, #29, #31, #41, #43, #44.
