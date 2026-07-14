@@ -1524,5 +1524,103 @@ def test_orchestrator_uses_injected_instruction_store(monkeypatch):
     assert isinstance(svc.clearing._store, InMemoryInstructionStore)
 
 
+# ── settlement-queue persistence (multi-replica safety follow-up) ────────────
+from korenet_infrastructure.treasury_clearing.queue import QueueEntry
+from korenet_infrastructure.treasury_clearing.queue_store import (
+    InMemoryQueueStore,
+    QueueBackendUnavailable,
+    build_queue_store,
+)
+
+
+def _make_queue_entry(seq: int = 0) -> QueueEntry:
+    return QueueEntry(
+        clearing_id="c-1",
+        rail="RTGS",
+        urgency=Urgency.NORMAL,
+        amount_minor=25000,
+        currency="ZAR",
+        seq=seq,
+    )
+
+
+def test_queue_entry_dict_round_trip():
+    entry = _make_queue_entry(seq=7)
+    entry.status = QueueStatus.RELEASED
+    entry.reason = "released ok"
+    entry.released_at = "2026-07-14T00:00:00+00:00"
+    clone = QueueEntry.from_dict(entry.to_dict())
+    assert clone.to_dict() == entry.to_dict()
+    assert clone.urgency is Urgency.NORMAL
+    assert clone.status is QueueStatus.RELEASED
+    assert clone.seq == 7 and clone.amount_minor == 25000
+
+
+def test_in_memory_queue_store_assigns_seq_and_locks():
+    store = InMemoryQueueStore()
+    a = store.add(_make_queue_entry())
+    assert a.seq == 1  # store assigns a monotonic seq when seq == 0
+    b = QueueEntry(clearing_id="c-2", rail="RTGS", urgency=Urgency.HIGH,
+                   amount_minor=1, currency="ZAR")
+    assert store.add(b).seq == 2
+    assert store.get("c-1").seq == 1
+    assert store.get("missing") is None
+    with store.lock("c-1") as locked:
+        assert locked is a
+        locked.status = QueueStatus.RELEASED
+    assert store.get("c-1").status is QueueStatus.RELEASED
+    assert {e.clearing_id for e in store.list()} == {"c-1", "c-2"}
+
+
+def test_build_queue_store_defaults_to_memory(monkeypatch):
+    _clear_queue_env(monkeypatch)
+    assert isinstance(build_queue_store(), InMemoryQueueStore)
+
+
+def test_build_queue_store_memory_override(monkeypatch):
+    _clear_queue_env(monkeypatch)
+    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://x/y")  # ignored
+    monkeypatch.setenv("KORENET_TREASURY_QUEUE_BACKEND", "memory")
+    assert isinstance(build_queue_store(), InMemoryQueueStore)
+
+
+def test_build_queue_store_production_requires_durable_backend(monkeypatch):
+    _clear_queue_env(monkeypatch)
+    monkeypatch.setenv("KORENET_PRODUCTION", "1")  # production, no PG, no volatile
+    with pytest.raises(QueueBackendUnavailable):
+        build_queue_store()
+
+
+def test_build_queue_store_production_volatile_escape_hatch(monkeypatch):
+    _clear_queue_env(monkeypatch)
+    monkeypatch.setenv("KORENET_PRODUCTION", "1")
+    monkeypatch.setenv("KORENET_DEV_VOLATILE", "1")
+    assert isinstance(build_queue_store(), InMemoryQueueStore)
+
+
+def test_queue_engine_uses_injected_store(monkeypatch):
+    _clear_queue_env(monkeypatch)
+    svc = TreasuryClearingService()
+    assert isinstance(svc.settlement_queue._store, InMemoryQueueStore)
+
+
+_QUEUE_ENV_KEYS = (
+    "KORENET_PG_CONNECTION_STRING",
+    "POSTGRES_CONNECTION_STRING",
+    "AZURE_POSTGRESQL_CONNECTION_STRING",
+    "DATABASE_CONNECTION_STRING",
+    "KORENET_TREASURY_QUEUE_BACKEND",
+    "ASPNETCORE_ENVIRONMENT",
+    "ENVIRONMENT",
+    "KORENET_PRODUCTION",
+    "KORENET_DEV_VOLATILE",
+)
+
+
+def _clear_queue_env(monkeypatch):
+    for k in _QUEUE_ENV_KEYS:
+        monkeypatch.delenv(k, raising=False)
+
+
 
 

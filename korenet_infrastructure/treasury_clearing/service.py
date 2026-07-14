@@ -22,6 +22,7 @@ from .instruction_store import build_instruction_store
 from .liquidity import IntradayLiquidityPositionService
 from .money import Money
 from .policy import TreasuryPolicy, TreasuryPolicyEngine
+from .queue_store import build_queue_store
 from .store import LedgerStore
 from .store_pg import build_ledger_store
 from .sweep import EndOfDaySweepEngine, SweepPlan
@@ -65,7 +66,8 @@ class TreasuryClearingService:
         self.calendar = OperatingCalendarService()
         self.routing = RailDecisionEngine(self.calendar)
         self.settlement_queue = SettlementQueueEngine(
-            self.clearing, self.calendar, self.telemetry
+            self.clearing, self.calendar, self.telemetry,
+            store=build_queue_store(),
         )
         # Tier 3 — ISO 20022 canonical (#6), five-layer recon (#13), exception workbench (#14)
         self.iso20022 = Iso20022Serializer()
