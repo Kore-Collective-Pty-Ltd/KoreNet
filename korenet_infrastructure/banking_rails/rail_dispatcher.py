@@ -353,9 +353,14 @@ class RailDispatcher:
             "status": fnb_connector.connectivity_status,
         }
 
-        # Initialize shared SWIFT connector
-        SWIFTConnectorCls = _get_swift_connector_class()
-        self._swift_connector = SWIFTConnectorCls()
+        # Initialize shared SWIFT connector.
+        # Reuse an instance already handed out via get_swift_connector() so
+        # callers that captured the connector before initialize() ran (e.g.
+        # API endpoint wiring during a deferred/background warm-up) share the
+        # SAME tracker-bearing instance the payment pipeline uses.
+        if self._swift_connector is None:
+            SWIFTConnectorCls = _get_swift_connector_class()
+            self._swift_connector = SWIFTConnectorCls()
         self._swift_connector.connect(credentials or {})
 
         self._initialized = True
@@ -480,7 +485,10 @@ class RailDispatcher:
         )
         logger.info(
             "pull+ingest cycle | pulled=%d skipped=%d errors=%d corr=%s",
-            len(statements_by_bic), len(skipped), len(errors), batch_corr,
+            len(statements_by_bic),
+            len(skipped),
+            len(errors),
+            batch_corr,
         )
         return results, skipped, errors
 
@@ -498,11 +506,13 @@ class RailDispatcher:
         specs = []
         try:
             from .fnb_connector import FNB_BIC, FNBConnector
+
             specs.append((FNB_BIC, FNBConnector))
         except Exception as exc:  # noqa: BLE001
             logger.warning("FNB connector unavailable for statement pull: %s", exc)
         try:
             from .capitec_connector import CAPITEC_BIC, CapitecConnector
+
             specs.append((CAPITEC_BIC, CapitecConnector))
         except Exception as exc:  # noqa: BLE001
             logger.warning("Capitec connector unavailable for statement pull: %s", exc)
@@ -513,8 +523,12 @@ class RailDispatcher:
             try:
                 self._connectors[bic] = cls()
                 registered.append(bic)
-            except Exception as exc:  # noqa: BLE001 - one connector must not block others
-                logger.warning("failed to register %s statement connector: %s", bic, exc)
+            except (
+                Exception
+            ) as exc:  # noqa: BLE001 - one connector must not block others
+                logger.warning(
+                    "failed to register %s statement connector: %s", bic, exc
+                )
         return registered
 
     def _resolve_connector(self, bic: str):
@@ -603,7 +617,9 @@ class RailDispatcher:
                         skipped.append(label)
                         logger.warning(
                             "ledger pull skipped (%s): label=%s bic=%s",
-                            status, label, bic,
+                            status,
+                            label,
+                            bic,
                         )
                     elif status is not None:
                         errors[label] = status
@@ -636,7 +652,10 @@ class RailDispatcher:
 
         logger.info(
             "pull+ingest accounts cycle | pulled=%d skipped=%d errors=%d corr=%s",
-            len(pulled), len(skipped), len(errors), batch_corr,
+            len(pulled),
+            len(skipped),
+            len(errors),
+            batch_corr,
         )
         return results, skipped, errors
 
