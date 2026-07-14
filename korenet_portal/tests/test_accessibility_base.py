@@ -70,3 +70,25 @@ def test_external_new_tab_link_is_announced(app_client):
     assert 'target="_blank"' in html
     assert 'rel="noopener"' in html
     assert "(opens in a new tab)" in html
+
+
+# --- Increment #3: current-page indication on navigation ---
+
+def test_active_nav_link_has_aria_current(app_client):
+    """WCAG 4.1.2 / current-location: the active primary nav link must
+    carry aria-current="page" (added via the navlink macro), not just a
+    visual .active class."""
+    r = app_client.get("/")
+    assert r.status_code == 200
+    html = r.text
+    assert 'aria-current="page"' in html
+    # The Home link is active on "/" and must be the current page.
+    assert 'href="/" class="active" aria-current="page"' in html
+
+
+def test_inactive_nav_link_has_no_aria_current(app_client):
+    """Non-current links must NOT claim aria-current (would confuse SR users)."""
+    r = app_client.get("/signin")
+    assert r.status_code == 200
+    # On /signin, Home is not current — its link must not be aria-current.
+    assert 'href="/" class="active" aria-current="page"' not in r.text
