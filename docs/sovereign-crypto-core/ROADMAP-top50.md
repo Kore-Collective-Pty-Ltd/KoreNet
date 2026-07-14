@@ -174,3 +174,15 @@ Phase-3 delivered so far: #1, #5, #4.
 
 Running total: **232 tests passing**, black + isort clean, no static errors.
 Phase-3 delivered so far: #1, #5, #4, #11, #12, #3.
+
+- **Wave 10** — compliance / attestation cluster: #28 reserve / solvency
+  attestation (`reserve_attestation.py`, deterministic Merkle proof-of-
+  liabilities with inclusion proofs + solvency check), #30 compliance-proof
+  attachments (`compliance_proof.py`, required-kind bundle validation with
+  expiry + injected verifier, fail-closed on missing/expired/invalid), #32
+  travel-rule message pack (`travel_rule.py`, FATF R.16 originator/beneficiary
+  VASP validation + threshold gating + submit replay protection) — 24 tests,
+  `tests/test_sovereign_compliance_core.py`.
+
+Running total: **260 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32.
