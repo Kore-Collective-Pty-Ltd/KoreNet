@@ -110,6 +110,143 @@ class UnwiredProvider(SigningProvider):
         raise AssertionError("unreachable")  # pragma: no cover
 
 
+class Ed25519Provider(SigningProvider):
+    """Real classical *asymmetric* provider (Ed25519) via ``cryptography``.
+
+    Complements ``HmacSha256Provider`` (symmetric) so the classical component of
+    a hybrid signature can be a public-key signature — the verifier never needs
+    the signing key. Key material is supplied by injected resolvers (in prod:
+    Key Vault via Workload Identity; the resolvers are injected, never inlined):
+
+      * ``private_key_resolver(key_id) -> bytes | Ed25519PrivateKey`` for signing
+      * ``public_key_resolver(key_id)  -> bytes | Ed25519PublicKey``  for verify
+
+    Both raw-byte forms are 32-byte seeds/keys. If only a private-key resolver is
+    wired, the public key is derived for verification (useful for self-test).
+    Fails closed (``ProviderNotWiredError``) if the backend or key is missing.
+    """
+
+    algorithm = "ED25519"
+    algorithm_class = AlgorithmClass.CLASSICAL
+
+    def __init__(
+        self,
+        *,
+        private_key_resolver=None,
+        public_key_resolver=None,
+    ) -> None:
+        if private_key_resolver is None and public_key_resolver is None:
+            raise ProviderNotWiredError(
+                "Ed25519Provider requires a private and/or public key resolver"
+            )
+        try:  # backend availability is a fail-closed condition, never fabricate
+            from cryptography.exceptions import InvalidSignature
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+                Ed25519PrivateKey,
+                Ed25519PublicKey,
+            )
+        except Exception as exc:  # noqa: BLE001 - surfaced, never swallowed
+            raise ProviderNotWiredError(
+                f"Ed25519 backend unavailable ('cryptography' not importable): {exc}"
+            ) from exc
+        self._PrivateKey = Ed25519PrivateKey
+        self._PublicKey = Ed25519PublicKey
+        self._InvalidSignature = InvalidSignature
+        self._priv = private_key_resolver
+        self._pub = public_key_resolver
+
+    def _load_private(self, key_id: str):
+        if self._priv is None:
+            raise ProviderNotWiredError(
+                f"Ed25519Provider has no private key resolver for '{key_id}'"
+            )
+        raw = self._priv(key_id)
+        if not raw:
+            raise ProviderNotWiredError(
+                f"no private key material for key_id '{key_id}'"
+            )
+        if isinstance(raw, self._PrivateKey):
+            return raw
+        raw_bytes = raw if isinstance(raw, (bytes, bytearray)) else str(raw).encode()
+        try:
+            return self._PrivateKey.from_private_bytes(bytes(raw_bytes))
+        except Exception as exc:  # noqa: BLE001 - invalid key = fail closed
+            raise ProviderNotWiredError(
+                f"invalid Ed25519 private key for '{key_id}': {exc}"
+            ) from exc
+
+    def _load_public(self, key_id: str):
+        if self._pub is not None:
+            raw = self._pub(key_id)
+            if not raw:
+                raise ProviderNotWiredError(
+                    f"no public key material for key_id '{key_id}'"
+                )
+            if isinstance(raw, self._PublicKey):
+                return raw
+            raw_bytes = (
+                raw if isinstance(raw, (bytes, bytearray)) else str(raw).encode()
+            )
+            try:
+                return self._PublicKey.from_public_bytes(bytes(raw_bytes))
+            except Exception as exc:  # noqa: BLE001 - invalid key = fail closed
+                raise ProviderNotWiredError(
+                    f"invalid Ed25519 public key for '{key_id}': {exc}"
+                ) from exc
+        # No public resolver: derive from the private key (self-verify path).
+        return self._load_private(key_id).public_key()
+
+    def sign(self, data: bytes, *, key_id: str) -> bytes:
+        return self._load_private(key_id).sign(data)
+
+    def verify(self, data: bytes, signature: bytes, *, key_id: str) -> bool:
+        try:
+            self._load_public(key_id).verify(signature, data)
+            return True
+        except self._InvalidSignature:
+            return False
+
+
+class DelegatedSigningProvider(SigningProvider):
+    """Real provider that delegates sign/verify to an injected backend.
+
+    This is how an HSM- or PQC-backed engine (e.g. liboqs / ML-DSA, Azure
+    Managed HSM) is wired into a slot at runtime *without changing call sites*:
+    pass any backend exposing ``sign(data, *, key_id) -> bytes`` and
+    ``verify(data, signature, *, key_id) -> bool``. Fails closed if the backend
+    is missing or malformed — it never fabricates a signature itself.
+    """
+
+    def __init__(
+        self, algorithm: str, algorithm_class: AlgorithmClass, backend
+    ) -> None:
+        if not algorithm:
+            raise ProviderNotWiredError(
+                "DelegatedSigningProvider requires an algorithm id"
+            )
+        if backend is None:
+            raise ProviderNotWiredError(f"no backend wired for algorithm '{algorithm}'")
+        for method in ("sign", "verify"):
+            if not callable(getattr(backend, method, None)):
+                raise ProviderNotWiredError(
+                    f"backend for '{algorithm}' is missing a callable '{method}'"
+                )
+        self.algorithm = algorithm
+        self.algorithm_class = algorithm_class
+        self._backend = backend
+
+    def sign(self, data: bytes, *, key_id: str) -> bytes:
+        sig = self._backend.sign(data, key_id=key_id)
+        if not isinstance(sig, (bytes, bytearray)) or not sig:
+            raise SignatureVerificationError(
+                f"delegated backend for '{self.algorithm}' returned no signature"
+            )
+        return bytes(sig)
+
+    def verify(self, data: bytes, signature: bytes, *, key_id: str) -> bool:
+        return bool(self._backend.verify(data, signature, key_id=key_id))
+
+
 # Algorithm identifiers the platform commits to supporting (matches the
 # quantum_handshake_engine PQC vocabulary).
 PQC_SIGNATURE_ALGORITHMS = ("DILITHIUM-5", "FALCON-1024", "SPHINCS+-256")
@@ -132,6 +269,32 @@ class CryptoAgilityRegistry:
             self._providers.setdefault(
                 alg, UnwiredProvider(alg, AlgorithmClass.POST_QUANTUM)
             )
+
+    def wire_pqc_backend(
+        self,
+        algorithm: str,
+        backend,
+        *,
+        algorithm_class: AlgorithmClass = AlgorithmClass.POST_QUANTUM,
+    ) -> "DelegatedSigningProvider":
+        """Wire a real HSM/PQC backend into a fail-closed slot at runtime.
+
+        Turns an ``UnwiredProvider`` (or an absent slot) into a real
+        ``DelegatedSigningProvider`` backed by ``backend``. Refuses to overwrite
+        an already-real provider so a wired backend can never be silently
+        replaced. This is the supported path to bring ML-DSA (Dilithium) etc.
+        online once a liboqs/Managed-HSM backend is available — no call site
+        changes, and unwired slots keep failing closed until wired.
+        """
+        existing = self._providers.get(algorithm)
+        if existing is not None and not isinstance(existing, UnwiredProvider):
+            raise ProviderNotWiredError(
+                f"algorithm '{algorithm}' already has a real provider; "
+                f"refusing to overwrite it"
+            )
+        provider = DelegatedSigningProvider(algorithm, algorithm_class, backend)
+        self._providers[algorithm] = provider
+        return provider
 
     def get(self, algorithm: str) -> SigningProvider:
         provider = self._providers.get(algorithm)
