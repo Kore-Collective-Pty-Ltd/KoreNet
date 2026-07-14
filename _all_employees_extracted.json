@@ -667,11 +667,11 @@
   },
   {
     "employee_id": "EMP-355287",
-    "full_name": "Jonathan Adam",
+    "full_name": "Jonathan Adams",
     "account_number": "4770849498",
     "bic": "PNCCUS33XX",
     "currency": "USD",
-    "email": "jonathan.adam@korenet.cloud",
+    "email": "jonathan@korenet.cloud",
     "salary": 86500.0
   },
   {
