@@ -18,6 +18,7 @@ from typing import Dict, List, Optional
 
 from .clearing import ClearingControlOrchestrator, ClearingInstruction, ClearingState
 from .domains import AccountDomain, DomainAccount, DomainRegistry, FlowType
+from .instruction_store import build_instruction_store
 from .liquidity import IntradayLiquidityPositionService
 from .money import Money
 from .policy import TreasuryPolicy, TreasuryPolicyEngine
@@ -53,7 +54,8 @@ class TreasuryClearingService:
         self.telemetry = TelemetryEmitter(error_sink=build_error_bus_sink())
         self.policy_engine = TreasuryPolicyEngine(self.registry, policy)
         self.clearing = ClearingControlOrchestrator(
-            self.registry, self.policy_engine, self.ledger, self.uetr, self.telemetry
+            self.registry, self.policy_engine, self.ledger, self.uetr, self.telemetry,
+            store=build_instruction_store(),
         )
         self.liquidity = IntradayLiquidityPositionService(self.registry, self.ledger)
         self.sweep = EndOfDaySweepEngine(
