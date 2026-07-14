@@ -1197,3 +1197,22 @@ def oidc_config():
 async def toast_middleware(request: Request, call_next):
     response = await call_next(request)
     return response
+
+
+# ---------------------------------------------------------------------------
+# UX enhancement layer — same-origin /api/portal endpoints powering the
+# client runtime in static/js/enhancements.js (command palette + search,
+# in-app notifications, favorites, contextual help, changelog). Viewer-scoped
+# and fail-safe; see app/portal_ux.py.
+# ---------------------------------------------------------------------------
+from app import portal_ux  # noqa: E402
+
+portal_ux.register(
+    app,
+    current_tenant=current_tenant,
+    deals_feed=deals_feed,
+    portal_bank=portal_bank,
+    host_fn=_portal_host,
+    scope_fn=_portal_scope,
+    base_dir=BASE,
+)
