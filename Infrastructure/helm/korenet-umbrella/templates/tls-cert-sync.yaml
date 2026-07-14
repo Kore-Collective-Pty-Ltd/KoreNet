@@ -5,6 +5,10 @@ kind: ServiceAccount
 metadata:
   name: tls-cert-sync
   namespace: {{ .Release.Namespace }}
+  {{- if eq (.Values.tlsSync.authMode | default "servicePrincipal") "workloadIdentity" }}
+  annotations:
+    azure.workload.identity/client-id: {{ .Values.tlsSync.workloadIdentityClientId | quote }}
+  {{- end }}
   labels:
     {{- include "korenet-umbrella.labels" . | nindent 4 }}
     app.kubernetes.io/component: tls-cert-sync
@@ -65,11 +69,21 @@ data:
     SYNC_FAILURES=0
 
     echo "[tls-cert-sync] Authenticating to Azure..."
+    {{- if eq (.Values.tlsSync.authMode | default "servicePrincipal") "workloadIdentity" }}
+    # Workload Identity: the AKS webhook injects AZURE_CLIENT_ID, AZURE_TENANT_ID
+    # and AZURE_FEDERATED_TOKEN_FILE into this pod — no static secret required.
+    az login --service-principal \
+      -u "$AZURE_CLIENT_ID" \
+      --tenant "$AZURE_TENANT_ID" \
+      --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" \
+      --output none
+    {{- else }}
     az login --service-principal \
       -u "$AZURE_CLIENT_ID" \
       -p "$AZURE_CLIENT_SECRET" \
       --tenant "$AZURE_TENANT_ID" \
       --output none
+    {{- end }}
 
     TEMP_DIR=$(mktemp -d)
     trap "rm -rf $TEMP_DIR" EXIT
@@ -186,6 +200,9 @@ spec:
         metadata:
           labels:
             app.kubernetes.io/component: tls-cert-sync
+            {{- if eq (.Values.tlsSync.authMode | default "servicePrincipal") "workloadIdentity" }}
+            azure.workload.identity/use: "true"
+            {{- end }}
         spec:
           serviceAccountName: tls-cert-sync
           restartPolicy: OnFailure
@@ -199,6 +216,7 @@ spec:
               chmod +x kubectl && mv kubectl /usr/local/bin/
               /scripts/sync-certs.sh
             env:
+            {{- if ne (.Values.tlsSync.authMode | default "servicePrincipal") "workloadIdentity" }}
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -214,6 +232,7 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.tlsSync.azureCredentialsSecret }}
                   key: clientSecret
+            {{- end }}
             {{- if .Values.tlsSync.pfxPasswordSecret }}
             - name: PFX_PASSWORD
               valueFrom:
