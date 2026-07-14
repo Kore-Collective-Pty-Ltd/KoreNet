@@ -16,35 +16,41 @@ from __future__ import annotations
 import threading
 from typing import Dict, List, Optional
 
+from .adapters import BankAdapterRegistry, LedgerReferenceAdapter
+from .beneficiary import Beneficiary, BeneficiaryValidator, PostalAddress
+from .calendar import OperatingCalendarService
 from .clearing import ClearingControlOrchestrator, ClearingInstruction, ClearingState
+from .deadletter import RetryReplayEngine
 from .domains import AccountDomain, DomainAccount, DomainRegistry, FlowType
+from .exceptions import ExceptionWorkbench
+from .exposure import ExposureEngine
+from .fees import FeeAnalyticsEngine, FeeSchedule
+from .forecasting import CashFlowEvent, LiquidityForecastEngine
+from .instant import InstantPaymentReadinessEngine
 from .instruction_store import build_instruction_store
+from .iso20022 import CanonicalEntry, CanonicalPayment, Iso20022Serializer
 from .liquidity import IntradayLiquidityPositionService
+from .migration import MigrationController, RoutingMode
 from .money import Money
+from .multiparty import Allocation, MultiPartyWorkflow
+from .payout import BatchPayoutPipeline, PayoutRequest
 from .policy import TreasuryPolicy, TreasuryPolicyEngine
+from .queue import QueueEntry, SettlementQueueEngine
 from .queue_store import build_queue_store
+from .reconciliation import MultiLayerReconciliationEngine
+from .routing import RailDecisionEngine, Urgency
+from .securities import (
+    InstrumentPositionService,
+    MaturityLadderService,
+    SecuritiesForecastBridge,
+    SecuritiesInventoryRegistry,
+)
 from .store import LedgerStore
 from .store_pg import build_ledger_store
+from .stress import StressScenario, StressTestEngine
 from .sweep import EndOfDaySweepEngine, SweepPlan
 from .telemetry import TelemetryEmitter, build_error_bus_sink
 from .uetr import UetrService
-from .calendar import OperatingCalendarService
-from .routing import RailDecisionEngine, Urgency
-from .queue import SettlementQueueEngine, QueueEntry
-from .iso20022 import CanonicalEntry, CanonicalPayment, Iso20022Serializer
-from .reconciliation import MultiLayerReconciliationEngine
-from .exceptions import ExceptionWorkbench
-from .forecasting import CashFlowEvent, LiquidityForecastEngine
-from .stress import StressScenario, StressTestEngine
-from .deadletter import RetryReplayEngine
-from .exposure import ExposureEngine
-from .fees import FeeAnalyticsEngine, FeeSchedule
-from .migration import MigrationController, RoutingMode
-from .beneficiary import Beneficiary, BeneficiaryValidator, PostalAddress
-from .payout import BatchPayoutPipeline, PayoutRequest
-from .multiparty import Allocation, MultiPartyWorkflow
-from .instant import InstantPaymentReadinessEngine
-from .adapters import BankAdapterRegistry, LedgerReferenceAdapter
 
 
 class TreasuryClearingService:
@@ -55,7 +61,11 @@ class TreasuryClearingService:
         self.telemetry = TelemetryEmitter(error_sink=build_error_bus_sink())
         self.policy_engine = TreasuryPolicyEngine(self.registry, policy)
         self.clearing = ClearingControlOrchestrator(
-            self.registry, self.policy_engine, self.ledger, self.uetr, self.telemetry,
+            self.registry,
+            self.policy_engine,
+            self.ledger,
+            self.uetr,
+            self.telemetry,
             store=build_instruction_store(),
         )
         self.liquidity = IntradayLiquidityPositionService(self.registry, self.ledger)
@@ -66,7 +76,9 @@ class TreasuryClearingService:
         self.calendar = OperatingCalendarService()
         self.routing = RailDecisionEngine(self.calendar)
         self.settlement_queue = SettlementQueueEngine(
-            self.clearing, self.calendar, self.telemetry,
+            self.clearing,
+            self.calendar,
+            self.telemetry,
             store=build_queue_store(),
         )
         # Tier 3 — ISO 20022 canonical (#6), five-layer recon (#13), exception workbench (#14)
@@ -97,6 +109,13 @@ class TreasuryClearingService:
         # production registers live adapters via Key Vault creds into this registry).
         self.bank_adapters = BankAdapterRegistry()
         self.bank_adapters.register(LedgerReferenceAdapter(self))
+        # Tier 7 — securities overlay (#67-#71): bonds / NCDs / T-bills surfaced as
+        # treasury liquidity, collateral and forecast inputs. Read/decision-support
+        # only — never moves cash or posts to the ledger.
+        self.securities = SecuritiesInventoryRegistry()
+        self.securities_positions = InstrumentPositionService(self.securities)
+        self.maturity_ladder = MaturityLadderService(self.securities)
+        self.securities_forecast_bridge = SecuritiesForecastBridge(self.securities)
 
     # ── topology ────────────────────────────────────────────────────────
     def register_account(self, account: DomainAccount) -> DomainAccount:
@@ -131,46 +150,98 @@ class TreasuryClearingService:
         self.clearing.process(inst.clearing_id)
         return self.clearing.get(inst.clearing_id)
 
-    def prefund(self, *, treasury_core_id: str, operational_id: str, amount: Money,
-                correlation_id: Optional[str] = None) -> ClearingInstruction:
+    def prefund(
+        self,
+        *,
+        treasury_core_id: str,
+        operational_id: str,
+        amount: Money,
+        correlation_id: Optional[str] = None,
+    ) -> ClearingInstruction:
         return self.run_flow(
-            flow_type=FlowType.PREFUND, source_id=treasury_core_id,
-            dest_id=operational_id, amount=amount, correlation_id=correlation_id,
+            flow_type=FlowType.PREFUND,
+            source_id=treasury_core_id,
+            dest_id=operational_id,
+            amount=amount,
+            correlation_id=correlation_id,
             rail="INTERNAL_PREFUND",
         )
 
-    def inbound(self, *, external_ref: str, switch_id: str, amount: Money,
-                uetr: Optional[str] = None, correlation_id: Optional[str] = None,
-                corridor: str = "", rail: str = "") -> ClearingInstruction:
+    def inbound(
+        self,
+        *,
+        external_ref: str,
+        switch_id: str,
+        amount: Money,
+        uetr: Optional[str] = None,
+        correlation_id: Optional[str] = None,
+        corridor: str = "",
+        rail: str = "",
+    ) -> ClearingInstruction:
         return self.run_flow(
-            flow_type=FlowType.INBOUND, source_id=external_ref, dest_id=switch_id,
-            amount=amount, uetr=uetr, correlation_id=correlation_id,
-            corridor=corridor, rail=rail,
+            flow_type=FlowType.INBOUND,
+            source_id=external_ref,
+            dest_id=switch_id,
+            amount=amount,
+            uetr=uetr,
+            correlation_id=correlation_id,
+            corridor=corridor,
+            rail=rail,
         )
 
-    def outbound(self, *, settlement_id: str, external_ref: str, amount: Money,
-                 uetr: Optional[str] = None, correlation_id: Optional[str] = None,
-                 corridor: str = "", rail: str = "") -> ClearingInstruction:
+    def outbound(
+        self,
+        *,
+        settlement_id: str,
+        external_ref: str,
+        amount: Money,
+        uetr: Optional[str] = None,
+        correlation_id: Optional[str] = None,
+        corridor: str = "",
+        rail: str = "",
+    ) -> ClearingInstruction:
         return self.run_flow(
-            flow_type=FlowType.OUTBOUND, source_id=settlement_id, dest_id=external_ref,
-            amount=amount, uetr=uetr, correlation_id=correlation_id,
-            corridor=corridor, rail=rail,
+            flow_type=FlowType.OUTBOUND,
+            source_id=settlement_id,
+            dest_id=external_ref,
+            amount=amount,
+            uetr=uetr,
+            correlation_id=correlation_id,
+            corridor=corridor,
+            rail=rail,
         )
 
-    def payroll(self, *, payroll_id: str, external_ref: str, amount: Money,
-                uetr: Optional[str] = None, correlation_id: Optional[str] = None) -> ClearingInstruction:
+    def payroll(
+        self,
+        *,
+        payroll_id: str,
+        external_ref: str,
+        amount: Money,
+        uetr: Optional[str] = None,
+        correlation_id: Optional[str] = None,
+    ) -> ClearingInstruction:
         return self.run_flow(
-            flow_type=FlowType.PAYROLL, source_id=payroll_id, dest_id=external_ref,
-            amount=amount, uetr=uetr, correlation_id=correlation_id, rail="PAYROLL",
+            flow_type=FlowType.PAYROLL,
+            source_id=payroll_id,
+            dest_id=external_ref,
+            amount=amount,
+            uetr=uetr,
+            correlation_id=correlation_id,
+            rail="PAYROLL",
         )
 
     # ── Tier 2: rail decisioning (#17) + queued release (#9) ───────────
     def decide_rail(
-        self, *, amount: Money, corridor: str = "",
-        urgency: Optional[Urgency] = None, beneficiary_instant_capable: bool = True,
+        self,
+        *,
+        amount: Money,
+        corridor: str = "",
+        urgency: Optional[Urgency] = None,
+        beneficiary_instant_capable: bool = True,
     ) -> dict:
         decision = self.routing.decide(
-            amount=amount, corridor=corridor,
+            amount=amount,
+            corridor=corridor,
             urgency=urgency or Urgency.NORMAL,
             beneficiary_instant_capable=beneficiary_instant_capable,
         )
@@ -198,19 +269,31 @@ class TreasuryClearingService:
         urgency = urgency or Urgency.NORMAL
         if rail is None:
             decision = self.routing.decide(
-                amount=amount, corridor=corridor, urgency=urgency,
+                amount=amount,
+                corridor=corridor,
+                urgency=urgency,
                 beneficiary_instant_capable=beneficiary_instant_capable,
             )
             rail = decision.selected
         inst = self.clearing.receive(
-            flow_type=flow_type, source_id=source_id, dest_id=dest_id,
-            amount=amount, uetr=uetr, correlation_id=correlation_id,
-            corridor=corridor, rail=rail or "",
+            flow_type=flow_type,
+            source_id=source_id,
+            dest_id=dest_id,
+            amount=amount,
+            uetr=uetr,
+            correlation_id=correlation_id,
+            corridor=corridor,
+            rail=rail or "",
         )
         self.clearing.validate(inst.clearing_id)
         self.clearing.clear(inst.clearing_id)
-        entry = self.settlement_queue.enqueue(inst.clearing_id, rail=rail or "", urgency=urgency)
-        return {"instruction": self.clearing.get(inst.clearing_id).to_dict(), "queue_entry": entry.to_dict()}
+        entry = self.settlement_queue.enqueue(
+            inst.clearing_id, rail=rail or "", urgency=urgency
+        )
+        return {
+            "instruction": self.clearing.get(inst.clearing_id).to_dict(),
+            "queue_entry": entry.to_dict(),
+        }
 
     def release_ready(self, *, limit: Optional[int] = None) -> List[dict]:
         return [e.to_dict() for e in self.settlement_queue.release_ready(limit=limit)]
@@ -227,26 +310,42 @@ class TreasuryClearingService:
         ).to_dict()
 
     def list_exceptions(self, *, include_resolved: bool = False) -> List[dict]:
-        return [i.to_dict() for i in self.workbench.list_open(include_resolved=include_resolved)]
+        return [
+            i.to_dict()
+            for i in self.workbench.list_open(include_resolved=include_resolved)
+        ]
 
     # ── Tier 4: forecasting (#15) + stress (#16) ───────────────────────
     def schedule_cash_flow(self, event: CashFlowEvent) -> CashFlowEvent:
         return self.forecaster.schedule(event)
 
     def forecast_liquidity(
-        self, *, currency: str, horizon_days: int = 14,
-        today=None, buffer: Optional[Money] = None,
+        self,
+        *,
+        currency: str,
+        horizon_days: int = 14,
+        today=None,
+        buffer: Optional[Money] = None,
     ) -> dict:
         return self.forecaster.forecast(
             currency=currency, horizon_days=horizon_days, today=today, buffer=buffer
         ).to_dict()
 
     def run_stress(
-        self, scenario: StressScenario, *, currency: str,
-        horizon_days: int = 14, today=None, buffer: Optional[Money] = None,
+        self,
+        scenario: StressScenario,
+        *,
+        currency: str,
+        horizon_days: int = 14,
+        today=None,
+        buffer: Optional[Money] = None,
     ) -> dict:
         return self.stress.run(
-            scenario, currency=currency, horizon_days=horizon_days, today=today, buffer=buffer
+            scenario,
+            currency=currency,
+            horizon_days=horizon_days,
+            today=today,
+            buffer=buffer,
         ).to_dict()
 
     # ── Tier 5: exposure (#20) + fee analytics (#21) + migration (#28) ─
@@ -275,15 +374,25 @@ class TreasuryClearingService:
     def submit_payout_batch(
         self, requests: List[PayoutRequest], *, correlation_id: Optional[str] = None
     ) -> dict:
-        return self.payout_pipeline.submit_batch(requests, correlation_id=correlation_id).to_dict()
+        return self.payout_pipeline.submit_batch(
+            requests, correlation_id=correlation_id
+        ).to_dict()
 
     def assess_instant_readiness(
-        self, *, amount: Money, source_id: str, corridor: str = "",
-        beneficiary_instant_capable: bool = True, approved: bool = False,
+        self,
+        *,
+        amount: Money,
+        source_id: str,
+        corridor: str = "",
+        beneficiary_instant_capable: bool = True,
+        approved: bool = False,
     ) -> dict:
         return self.instant_readiness.assess(
-            amount=amount, source_id=source_id, corridor=corridor,
-            beneficiary_instant_capable=beneficiary_instant_capable, approved=approved,
+            amount=amount,
+            source_id=source_id,
+            corridor=corridor,
+            beneficiary_instant_capable=beneficiary_instant_capable,
+            approved=approved,
         ).to_dict()
 
     # ── views ───────────────────────────────────────────────────────────
@@ -310,7 +419,8 @@ class TreasuryClearingService:
         residual_zba = self.sweep.verify_zba()
         currencies = {b.currency for b in self.ledger.all_balances().values()}
         concentration = {
-            c: self.liquidity.treasury_core_concentration_ratio(c) for c in sorted(currencies)
+            c: self.liquidity.treasury_core_concentration_ratio(c)
+            for c in sorted(currencies)
         }
         return {
             "clearing_zero_compliance": recon["all_zero"],
@@ -349,17 +459,44 @@ def _seed_default_topology(service: TreasuryClearingService) -> None:
     of the box; production deployments override via ``register_topology``.
     """
     ccy = "ZAR"
-    service.register_topology([
-        DomainAccount("TREASURY_CORE_ZAR", AccountDomain.TREASURY_CORE, ccy,
-                      display_name="Treasury Core (concentration)", sweep_target=True),
-        DomainAccount("CLEARING_ZAR", AccountDomain.CLEARING, ccy,
-                      display_name="Clearing Control"),
-        DomainAccount("SWITCH_INFLOW_ZAR", AccountDomain.SWITCH_INFLOW, ccy,
-                      display_name="Switch / Collection"),
-        DomainAccount("SETTLEMENT_OUT_ZAR", AccountDomain.SETTLEMENT_OUT, ccy,
-                      display_name="Settlement / Payout"),
-        DomainAccount("PAYROLL_ZAR", AccountDomain.PAYROLL, ccy,
-                      display_name="Payroll (ring-fenced)"),
-        DomainAccount("CORPORATE_OPS_ZAR", AccountDomain.CORPORATE_OPS, ccy,
-                      display_name="Corporate Ops"),
-    ])
+    service.register_topology(
+        [
+            DomainAccount(
+                "TREASURY_CORE_ZAR",
+                AccountDomain.TREASURY_CORE,
+                ccy,
+                display_name="Treasury Core (concentration)",
+                sweep_target=True,
+            ),
+            DomainAccount(
+                "CLEARING_ZAR",
+                AccountDomain.CLEARING,
+                ccy,
+                display_name="Clearing Control",
+            ),
+            DomainAccount(
+                "SWITCH_INFLOW_ZAR",
+                AccountDomain.SWITCH_INFLOW,
+                ccy,
+                display_name="Switch / Collection",
+            ),
+            DomainAccount(
+                "SETTLEMENT_OUT_ZAR",
+                AccountDomain.SETTLEMENT_OUT,
+                ccy,
+                display_name="Settlement / Payout",
+            ),
+            DomainAccount(
+                "PAYROLL_ZAR",
+                AccountDomain.PAYROLL,
+                ccy,
+                display_name="Payroll (ring-fenced)",
+            ),
+            DomainAccount(
+                "CORPORATE_OPS_ZAR",
+                AccountDomain.CORPORATE_OPS,
+                ccy,
+                display_name="Corporate Ops",
+            ),
+        ]
+    )
