@@ -48,12 +48,20 @@ jobs:
 
       - name: Install dependencies
         run: |
+          # Use an isolated venv: the self-hosted runner's system Python is
+          # PEP 668 externally-managed, so a bare `pip install` fails with
+          # "error: externally-managed-environment". A venv also avoids
+          # mutating the shared runner's system interpreter.
+          python -m venv .venv
+          . .venv/bin/activate
           python -m pip install --upgrade pip
           pip install -r korenet_infrastructure/api/requirements.txt
           pip install pytest httpx
 
       - name: Run bank onboarding compat route tests
-        run: pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py -q
+        run: |
+          . .venv/bin/activate
+          pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py -q
 
   build-push:
     name: Build & push image
