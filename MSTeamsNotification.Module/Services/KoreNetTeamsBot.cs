@@ -268,6 +268,9 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         {
             type = "AdaptiveCard",
             version = "1.4",
+            // Render full-width in the Teams chat pane so long AI replies and
+            // tables reflow responsively instead of being clipped to a narrow card.
+            msteams = new { width = "Full" },
             body = new object[]
             {
                 new
@@ -276,7 +279,8 @@ public class KoreNetTeamsBot : TeamsActivityHandler
                     text = title,
                     weight = "Bolder",
                     size = "Large",
-                    color = "Accent"
+                    color = "Accent",
+                    wrap = true
                 },
                 new
                 {
@@ -289,7 +293,8 @@ public class KoreNetTeamsBot : TeamsActivityHandler
                     type = "TextBlock",
                     text = $"KoreNet v8.0.0 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}",
                     size = "Small",
-                    isSubtle = true
+                    isSubtle = true,
+                    wrap = true
                 }
             }
         };
