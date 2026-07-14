@@ -117,18 +117,14 @@ class TravelRuleRegistry:
     def submit(self, message: TravelRuleMessage) -> TravelRuleVerdict:
         verdict = self._policy.validate(message)
         if not verdict.valid:
-            raise TravelRuleError(
-                f"invalid travel-rule message: {verdict.reason}"
-            )
+            raise TravelRuleError(f"invalid travel-rule message: {verdict.reason}")
         with self._lock:
             if message.message_id in self._by_id:
                 raise TravelRuleError(
                     f"replay: message_id already submitted: {message.message_id}"
                 )
             if message.uetr in self._seen_uetr:
-                raise TravelRuleError(
-                    f"replay: uetr already submitted: {message.uetr}"
-                )
+                raise TravelRuleError(f"replay: uetr already submitted: {message.uetr}")
             self._by_id[message.message_id] = message
             self._seen_uetr.add(message.uetr)
         return verdict
