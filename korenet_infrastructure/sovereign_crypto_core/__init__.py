@@ -18,6 +18,12 @@ money, no mocks in production paths).
 
 from __future__ import annotations
 
+from .address_registry import (
+    AddressRecord,
+    AddressRegistryError,
+    CrossDomainAddressRegistry,
+    TrustLevel,
+)
 from .bridge_framework import (
     BridgeError,
     BridgeLane,
@@ -31,6 +37,18 @@ from .btc_utxo import (
     Utxo,
     UtxoError,
     UtxoSelector,
+)
+from .chain_abstraction import (
+    ChainAbstractionError,
+    ChainResolver,
+    ChainRoute,
+)
+from .compliance_proof import (
+    BundleVerdict,
+    ComplianceProof,
+    ComplianceProofBundle,
+    ComplianceProofError,
+    ProofKind,
 )
 from .covenant_policy import (
     CovenantDecision,
@@ -48,6 +66,8 @@ from .cross_chain_message import (
 from .crypto_agility import (
     AlgorithmClass,
     CryptoAgilityRegistry,
+    DelegatedSigningProvider,
+    Ed25519Provider,
     HmacSha256Provider,
     SigningProvider,
     UnwiredProvider,
@@ -111,7 +131,21 @@ from .finality import (
     RailFamily,
     default_registry,
 )
+from .gas_sponsorship import (
+    GasSponsor,
+    GasSponsorError,
+    SponsorPolicy,
+    SponsorshipResult,
+)
 from .hybrid_signature import HybridPolicy, HybridSigner
+from .intent_orchestration import (
+    Intent,
+    IntentError,
+    IntentPlan,
+    IntentPlanner,
+    IntentStatus,
+    PlanStep,
+)
 from .lightning_channel import (
     ChannelFactory,
     ChannelParams,
@@ -152,6 +186,13 @@ from .reorg_monitor import (
     ReorgEvent,
     ReorgMonitor,
 )
+from .reserve_attestation import (
+    AttestationReport,
+    LiabilityLeaf,
+    MerkleReserveAttestor,
+    ProofNode,
+    ReserveAttestationError,
+)
 from .risk_oracle import (
     AggregateRisk,
     RiskOracleError,
@@ -159,12 +200,26 @@ from .risk_oracle import (
     RiskSignal,
     RiskVerdict,
 )
+from .session_key import (
+    SessionAuthResult,
+    SessionKeyError,
+    SessionKeyGrant,
+    SessionKeyRegistry,
+)
 from .singleness_of_money import (
     MoneyClass,
     ParVerdict,
     RedemptionRule,
     SinglenessError,
     SinglenessRegistry,
+)
+from .smart_account import (
+    AccountPolicy,
+    AuthResult,
+    SmartAccount,
+    SmartAccountError,
+    SpendingLimit,
+    UserOperation,
 )
 from .stablecoin_issuance import (
     IssuanceReceipt,
@@ -176,6 +231,15 @@ from .tokenized_deposit import (
     SettlementLegSpec,
     TokenizedDepositError,
     TokenizedDepositLedger,
+)
+from .travel_rule import (
+    Party,
+    TravelRuleError,
+    TravelRuleMessage,
+    TravelRulePolicy,
+    TravelRuleRegistry,
+    TravelRuleVerdict,
+    VaspInfo,
 )
 from .zk_gateway import (
     ProofSystem,
@@ -191,7 +255,14 @@ __all__ = [
     "AggregateRisk",
     "AssetClass",
     "ActionType",
+    "AccountPolicy",
+    "AddressRecord",
+    "AddressRegistryError",
+    "AuthResult",
     "BlockRef",
+    "ChainAbstractionError",
+    "ChainResolver",
+    "ChainRoute",
     "ChannelFactory",
     "ChannelParams",
     "ChannelState",
@@ -200,12 +271,37 @@ __all__ = [
     "CovenantError",
     "CovenantPolicy",
     "CovenantTemplate",
+    "CrossDomainAddressRegistry",
+    "AttestationReport",
+    "BundleVerdict",
+    "ComplianceProof",
+    "ComplianceProofBundle",
+    "ComplianceProofError",
+    "LiabilityLeaf",
+    "MerkleReserveAttestor",
+    "Party",
+    "ProofKind",
+    "ProofNode",
+    "ReserveAttestationError",
+    "TravelRuleError",
+    "TravelRuleMessage",
+    "TravelRulePolicy",
+    "TravelRuleRegistry",
+    "TravelRuleVerdict",
+    "VaspInfo",
     "DaCommitment",
     "DaError",
     "DataAvailabilityAdapter",
     "DaStatus",
     "FinalizationResult",
+    "GasSponsor",
+    "GasSponsorError",
     "IssuanceReceipt",
+    "Intent",
+    "IntentError",
+    "IntentPlan",
+    "IntentPlanner",
+    "IntentStatus",
     "LightningError",
     "MonetaryPolicyEngine",
     "MonetaryPolicyError",
@@ -214,16 +310,28 @@ __all__ = [
     "PaymentChannel",
     "PolicyBounds",
     "PolicyProposal",
+    "PlanStep",
     "RedemptionRule",
     "ReservePolicy",
+    "SessionAuthResult",
+    "SessionKeyError",
+    "SessionKeyGrant",
+    "SessionKeyRegistry",
     "SettlementLegSpec",
     "SinglenessError",
     "SinglenessRegistry",
+    "SmartAccount",
+    "SmartAccountError",
+    "SpendingLimit",
     "SpendProposal",
+    "SponsorPolicy",
+    "SponsorshipResult",
     "StablecoinError",
     "StablecoinIssuer",
     "TokenizedDepositError",
     "TokenizedDepositLedger",
+    "TrustLevel",
+    "UserOperation",
     "ProofSystem",
     "RollupBatch",
     "RollupKind",
@@ -266,10 +374,12 @@ __all__ = [
     "CustodyPolicyEngine",
     "CustodyPolicyError",
     "CustodyPolicyRule",
+    "DelegatedSigningProvider",
     "DomainEvent",
     "DriftProofEngine",
     "DriftProofError",
     "DriftReport",
+    "Ed25519Provider",
     "EnvelopeValidationError",
     "EventLog",
     "EventSourcingError",
