@@ -123,6 +123,15 @@ from .errors import (
     SignatureVerificationError,
     SovereignCoreError,
 )
+from .escrow_dsl import (
+    ApprovalQuorum,
+    DeadlineBefore,
+    EscrowContract,
+    EscrowError,
+    HashLock,
+    ReleaseContext,
+    ReleaseVerdict,
+)
 from .event_sourcing import (
     GENESIS_PREV_HASH,
     DomainEvent,
@@ -200,6 +209,12 @@ from .outbox_inbox import (
     OutboxRecord,
     OutboxStatus,
 )
+from .passkey_auth import (
+    AssertionResult,
+    PasskeyCredential,
+    PasskeyError,
+    PasskeyRegistry,
+)
 from .planner import (
     ParallelSettlementPlanner,
     SettlementPlanError,
@@ -230,6 +245,15 @@ from .risk_oracle import (
     RiskSignal,
     RiskVerdict,
 )
+from .selective_disclosure import (
+    Claim,
+    DisclosureBundle,
+)
+from .selective_disclosure import ProofNode as DisclosureProofNode
+from .selective_disclosure import (
+    SelectiveDisclosureCommitment,
+    SelectiveDisclosureError,
+)
 from .sequencer_fallback import (
     Sequencer,
     SequencerFailover,
@@ -240,6 +264,14 @@ from .session_key import (
     SessionKeyError,
     SessionKeyGrant,
     SessionKeyRegistry,
+)
+from .settlement_event_consumer import (
+    DIAGNOSTIC_TOPIC,
+    ConsumerOutcome,
+    ConsumerResult,
+    SettlementConsumerError,
+    SettlementEventConsumer,
+    run_azure_consumer,
 )
 from .singleness_of_money import (
     MoneyClass,
@@ -454,6 +486,12 @@ __all__ = [
     "ReplayError",
     "ReplayJournal",
     "ReplayMarker",
+    "ConsumerOutcome",
+    "ConsumerResult",
+    "SettlementConsumerError",
+    "SettlementEventConsumer",
+    "DIAGNOSTIC_TOPIC",
+    "run_azure_consumer",
     "SettlementLeg",
     "SettlementPlanError",
     "SettlementSegment",
@@ -476,5 +514,21 @@ __all__ = [
     "Sequencer",
     "SequencerFailover",
     "SequencerFailoverError",
+    "ApprovalQuorum",
+    "AssertionResult",
+    "Claim",
+    "DeadlineBefore",
+    "DisclosureBundle",
+    "DisclosureProofNode",
+    "EscrowContract",
+    "EscrowError",
+    "HashLock",
+    "PasskeyCredential",
+    "PasskeyError",
+    "PasskeyRegistry",
+    "ReleaseContext",
+    "ReleaseVerdict",
+    "SelectiveDisclosureCommitment",
+    "SelectiveDisclosureError",
     "default_registry",
 ]
