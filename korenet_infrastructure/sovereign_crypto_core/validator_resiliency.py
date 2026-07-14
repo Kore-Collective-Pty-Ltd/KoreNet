@@ -93,17 +93,13 @@ class ValidatorSet:
     def _require(self, validator_id: str) -> None:
         with self._lock:
             if validator_id not in self._validators:
-                raise ValidatorResiliencyError(
-                    f"unknown validator '{validator_id}'"
-                )
+                raise ValidatorResiliencyError(f"unknown validator '{validator_id}'")
 
     def status(self) -> QuorumStatus:
         with self._lock:
             total = sum(v.weight for v in self._validators.values())
             healthy = [
-                v
-                for v in self._validators.values()
-                if v.validator_id not in self._down
+                v for v in self._validators.values() if v.validator_id not in self._down
             ]
             healthy_weight = sum(v.weight for v in healthy)
             regions = frozenset(v.region for v in healthy)

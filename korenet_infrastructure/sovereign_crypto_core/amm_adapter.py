@@ -123,9 +123,7 @@ class AmmAdapter:
             return 0, 1, pool.asset_y
         if asset_in == pool.asset_y:
             return 1, 0, pool.asset_x
-        raise AmmAdapterError(
-            f"asset '{asset_in}' not in pool '{pool.pool_id}'"
-        )
+        raise AmmAdapterError(f"asset '{asset_in}' not in pool '{pool.pool_id}'")
 
     def quote(self, pool_id: str, asset_in: str, amount_in_minor: int) -> AmmQuote:
         if amount_in_minor <= 0:
@@ -141,9 +139,7 @@ class AmmAdapter:
             amount_in_net = amount_in_minor - fee_minor
             if amount_in_net <= 0:
                 raise AmmAdapterError("amount too small after fee")
-            amount_out = (reserve_out * amount_in_net) // (
-                reserve_in + amount_in_net
-            )
+            amount_out = (reserve_out * amount_in_net) // (reserve_in + amount_in_net)
             if amount_out <= 0:
                 raise AmmAdapterError("insufficient liquidity for this size")
             # Ideal (mid-price, no fee/slippage) output for impact measurement.
@@ -263,14 +259,8 @@ class AmmAdapter:
         with self._lock:
             pair = {asset_a, asset_b}
             candidates = [
-                pid
-                for pid, p in self._pools.items()
-                if {p.asset_x, p.asset_y} == pair
+                pid for pid, p in self._pools.items() if {p.asset_x, p.asset_y} == pair
             ]
             if not candidates:
-                raise AmmAdapterError(
-                    f"no pool for pair {asset_a}/{asset_b}"
-                )
-            return sorted(
-                candidates, key=lambda pid: (-self.score_pool(pid), pid)
-            )[0]
+                raise AmmAdapterError(f"no pool for pair {asset_a}/{asset_b}")
+            return sorted(candidates, key=lambda pid: (-self.score_pool(pid), pid))[0]
