@@ -117,6 +117,15 @@ from .drift import (
     LayerPairDiff,
     LayerSnapshot,
 )
+from .drift_response import DriftBand as DriftResponseBand
+from .drift_response import (
+    DriftDecision,
+    DriftPolicy,
+    DriftResponseEngine,
+    DriftResponseError,
+    ResponseAction,
+    default_drift_policy,
+)
 from .dvp_pvp import (
     AtomicSettlement,
     AtomicSettlementEngine,
@@ -165,6 +174,11 @@ from .gas_sponsorship import (
     GasSponsorError,
     SponsorPolicy,
     SponsorshipResult,
+)
+from .golden_path import (
+    GatewayVerdict,
+    GoldenPathError,
+    GuardedInferenceGateway,
 )
 from .hybrid_signature import HybridPolicy, HybridSigner
 from .intent_orchestration import (
@@ -612,5 +626,15 @@ __all__ = [
     "integers",
     "lists",
     "sampled_from",
+    "DriftDecision",
+    "DriftPolicy",
+    "DriftResponseBand",
+    "DriftResponseEngine",
+    "DriftResponseError",
+    "ResponseAction",
+    "default_drift_policy",
+    "GatewayVerdict",
+    "GoldenPathError",
+    "GuardedInferenceGateway",
     "default_registry",
 ]
