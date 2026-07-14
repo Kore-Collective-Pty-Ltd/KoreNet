@@ -12,7 +12,8 @@ through the canonical path.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from enum import Enum
+from typing import Dict, List, Optional, Union
 
 from .errors import SovereignCoreError
 
@@ -176,3 +177,159 @@ class DriftProofEngine:
                 )
             )
         return entries
+
+
+# ── drift gate: watch / halt / sovereign settlement thresholds ──────────
+class DriftBand(str, Enum):
+    """Escalation band a drift score falls into (ordered by severity)."""
+
+    OK = "OK"  # perfectly reconciled (score == 0)
+    WATCH = "WATCH"  # non-zero but tolerated; monitor, settlement still allowed
+    HALT = "HALT"  # settlement paused; fail-closed until reconciled
+    SOVEREIGN = "SOVEREIGN"  # sovereign authority required to proceed; hard stop
+
+
+@dataclass(frozen=True)
+class DriftThresholds:
+    """Ordered minor-unit thresholds for the three escalation bands.
+
+    A score enters WATCH at ``watch_at``, HALT at ``halt_at`` and SOVEREIGN at
+    ``sovereign_at``. Set ``watch_at=1`` for the strictest posture where ANY
+    non-zero drift is at least WATCH. Fail-closed: thresholds must be a strictly
+    sane, non-negative, non-decreasing ladder or construction raises.
+    """
+
+    watch_at: int
+    halt_at: int
+    sovereign_at: int
+
+    def __post_init__(self) -> None:
+        for name, value in (
+            ("watch_at", self.watch_at),
+            ("halt_at", self.halt_at),
+            ("sovereign_at", self.sovereign_at),
+        ):
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise DriftProofError(f"{name} must be an int (minor units)")
+            if value < 1:
+                raise DriftProofError(f"{name} must be >= 1")
+        if not (self.watch_at <= self.halt_at <= self.sovereign_at):
+            raise DriftProofError(
+                "thresholds must satisfy watch_at <= halt_at <= sovereign_at "
+                f"(got {self.watch_at}, {self.halt_at}, {self.sovereign_at})"
+            )
+
+    @classmethod
+    def strict(cls) -> "DriftThresholds":
+        """Zero-tolerance ladder: any drift watches, 1-unit-plus halts."""
+        return cls(watch_at=1, halt_at=1, sovereign_at=2)
+
+    def to_dict(self) -> dict:
+        return {
+            "watchAt": self.watch_at,
+            "haltAt": self.halt_at,
+            "sovereignAt": self.sovereign_at,
+        }
+
+
+@dataclass(frozen=True)
+class DriftGateVerdict:
+    """Fail-closed, observable settlement verdict for a drift score."""
+
+    score: int
+    band: DriftBand
+    allow_settlement: bool
+    halted: bool
+    requires_sovereign_authority: bool
+    thresholds: DriftThresholds
+    reason: str
+    currency: str = ""
+    layer_a: str = ""
+    layer_b: str = ""
+
+    def to_dict(self) -> dict:
+        return {
+            "score": self.score,
+            "band": self.band.value,
+            "allowSettlement": self.allow_settlement,
+            "halted": self.halted,
+            "requiresSovereignAuthority": self.requires_sovereign_authority,
+            "thresholds": self.thresholds.to_dict(),
+            "reason": self.reason,
+            "currency": self.currency,
+            "layerA": self.layer_a,
+            "layerB": self.layer_b,
+        }
+
+
+class DriftGate:
+    """Classifies drift into a fail-closed settlement verdict.
+
+    Doctrine: drift scoring gates settlement. A negative or non-integer score is
+    impossible under conservation and is refused (fail-closed) rather than
+    silently treated as reconciled. HALT and SOVEREIGN bands block settlement;
+    SOVEREIGN additionally requires explicit sovereign authority to proceed.
+    """
+
+    def __init__(self, thresholds: DriftThresholds) -> None:
+        self._thresholds = thresholds
+
+    @property
+    def thresholds(self) -> DriftThresholds:
+        return self._thresholds
+
+    def classify(self, score: int) -> DriftBand:
+        if not isinstance(score, int) or isinstance(score, bool):
+            raise DriftProofError("drift score must be an int (minor units)")
+        if score < 0:
+            raise DriftProofError(
+                f"negative drift score {score} is impossible under conservation; "
+                f"refusing to gate (fail-closed)"
+            )
+        t = self._thresholds
+        if score == 0:
+            return DriftBand.OK
+        if score >= t.sovereign_at:
+            return DriftBand.SOVEREIGN
+        if score >= t.halt_at:
+            return DriftBand.HALT
+        if score >= t.watch_at:
+            return DriftBand.WATCH
+        return DriftBand.OK
+
+    def evaluate(self, subject: Union[int, "DriftReport"]) -> DriftGateVerdict:
+        """Evaluate a raw score or a ``DriftReport`` into a settlement verdict."""
+        if isinstance(subject, DriftReport):
+            score = subject.drift_score
+            currency, layer_a, layer_b = (
+                subject.currency,
+                subject.layer_a,
+                subject.layer_b,
+            )
+        else:
+            score = subject
+            currency = layer_a = layer_b = ""
+        band = self.classify(score)
+        halted = band in (DriftBand.HALT, DriftBand.SOVEREIGN)
+        sovereign = band is DriftBand.SOVEREIGN
+        allow = band in (DriftBand.OK, DriftBand.WATCH)
+        reason = {
+            DriftBand.OK: "reconciled; settlement permitted",
+            DriftBand.WATCH: "non-zero drift within watch tolerance; monitor",
+            DriftBand.HALT: "drift breached halt threshold; settlement paused (fail-closed)",
+            DriftBand.SOVEREIGN: (
+                "drift breached sovereign threshold; hard stop, sovereign authority required"
+            ),
+        }[band]
+        return DriftGateVerdict(
+            score=score,
+            band=band,
+            allow_settlement=allow,
+            halted=halted,
+            requires_sovereign_authority=sovereign,
+            thresholds=self._thresholds,
+            reason=reason,
+            currency=currency,
+            layer_a=layer_a,
+            layer_b=layer_b,
+        )
