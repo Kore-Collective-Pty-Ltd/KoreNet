@@ -1349,6 +1349,187 @@ export class FleetSimulationHarness {
 }
 ```
 
+### DataResidencyPolicyEngine
+```ts
+// src/sovereignty/policies/dataResidencyPolicyEngine.ts
+import type { CorrelationContext } from "../../core/contracts/correlation";
+export type Region = "za-north" | "za-west" | "eu" | "other";
+export interface ResidencyRule { entity: string; allowedRegions: readonly Region[]; classification: "pii"|"financial"|"public"; }
+export interface ResidencyDecision { allow: boolean; reason: string; entity: string; region: Region; }
+export class DataResidencyPolicyEngine {
+  constructor(private readonly rules: readonly ResidencyRule[], private readonly homeRegions: readonly Region[] = ["za-north","za-west"]) {}
+  evaluate(_ctx: CorrelationContext, entity: string, region: Region): ResidencyDecision {
+    const rule = this.rules.find(r => r.entity === entity);
+    if (!rule) return { allow: false, reason: "NO_RESIDENCY_RULE", entity, region }; // deny-by-default
+    const allow = rule.allowedRegions.includes(region) && this.homeRegions.includes(region);
+    return { allow, reason: allow ? "IN_RESIDENCY" : "RESIDENCY_VIOLATION", entity, region };
+  }
+}
+```
+
+### SovereignAccessGuard
+```ts
+// src/sovereignty/sovereignAccessGuard.ts — geography-aware access enforcement
+import type { CorrelationContext } from "../core/contracts/correlation";
+import type { DataResidencyPolicyEngine, Region } from "./policies/dataResidencyPolicyEngine";
+export interface AccessRequest { entity: string; callerRegion: Region; classification: "pii"|"financial"|"public"; }
+export class SovereignAccessGuard {
+  constructor(private readonly residency: DataResidencyPolicyEngine) {}
+  assert(ctx: CorrelationContext, req: AccessRequest): void {
+    const d = this.residency.evaluate(ctx, req.entity, req.callerRegion);
+    if (!d.allow) throw new Error(`SOVEREIGN_ACCESS_DENIED:${d.reason}`); // fail-closed → sovereignty.violation.detected
+  }
+}
+```
+
+### ImmutableEvidenceStoreAdapter
+```ts
+// src/compliance/evidence/immutableEvidenceStore.ts — WORM + hash chain
+import { createHash } from "node:crypto";
+import type { CorrelationContext } from "../../core/contracts/correlation";
+import type { LickSeal } from "../../core/contracts/events";
+export interface EvidenceRecord { id: string; kind: string; payload: unknown; prevHash: string; hash: string; seal: LickSeal; at: string; }
+export interface WormBackendPort { append(r: EvidenceRecord): Promise<void>; head(): Promise<string>; } // e.g. Azure immutable blob
+export class ImmutableEvidenceStoreAdapter {
+  constructor(private readonly backend: WormBackendPort, private readonly clock: { nowIso(): string }) {}
+  async append(ctx: CorrelationContext, kind: string, payload: unknown, seal: LickSeal): Promise<EvidenceRecord> {
+    if (!seal?.signature) throw new Error("EVIDENCE_UNSIGNED"); // fail-closed
+    const prevHash = await this.backend.head();
+    const body = JSON.stringify({ correlationId: ctx.correlationId, kind, payload, prevHash });
+    const hash = createHash("sha256").update(body).digest("hex");
+    const rec: EvidenceRecord = { id: hash.slice(0, 32), kind, payload, prevHash, hash, seal, at: this.clock.nowIso() };
+    await this.backend.append(rec); // WORM: append-only, no update/delete → audit.record.appended
+    return rec;
+  }
+}
+```
+
+### PolicyDecisionEngine
+```ts
+// alias/canonical shape of the live PolicyEngine — src/security/policy/policyEngine.ts (#39)
+import type { CorrelationContext } from "../../core/contracts/correlation";
+export interface PolicyRule { id: string; effect: "permit"|"deny"; priority: number; when(r: Record<string, unknown>, ctx: CorrelationContext): boolean; obligations?: readonly string[]; }
+export interface PolicyDecision { effect: "permit"|"deny"; ruleId?: string; obligations: readonly string[]; reason: string; }
+export class PolicyDecisionEngine {
+  constructor(private readonly rules: readonly PolicyRule[]) {}
+  decide(ctx: CorrelationContext, resource: Record<string, unknown>): PolicyDecision {
+    const ordered = [...this.rules].sort((a, b) => b.priority - a.priority);
+    for (const r of ordered) {
+      let hit: boolean;
+      try { hit = r.when(resource, ctx); } catch { return { effect: "deny", ruleId: r.id, obligations: [], reason: "RULE_FAULTED" }; } // faulting-rule=deny
+      if (hit) return { effect: r.effect, ruleId: r.id, obligations: r.obligations ?? [], reason: r.effect.toUpperCase() };
+    }
+    return { effect: "deny", obligations: [], reason: "NO_MATCH_DENY_DEFAULT" }; // deny-by-default; explicit-deny wins via priority
+  }
+}
+```
+
+### ComplianceEvidencePackService
+```ts
+// src/compliance/evidence/complianceEvidencePackService.ts
+import type { CorrelationContext } from "../../core/contracts/correlation";
+import type { McpReadPort } from "../../core/ports";
+import type { ImmutableEvidenceStoreAdapter } from "./immutableEvidenceStore";
+import type { LickSignerPort } from "../../core/ports";
+export interface EvidencePack { packId: string; caseRef: string; regime: "FICA"|"FAIS"|"POPIA"|"AML"; artefacts: readonly unknown[]; sealHash: string; generatedAt: string; }
+export class ComplianceEvidencePackService {
+  constructor(private readonly read: McpReadPort, private readonly store: ImmutableEvidenceStoreAdapter,
+              private readonly lick: LickSignerPort, private readonly clock: { nowIso(): string }) {}
+  async generate(ctx: CorrelationContext, caseRef: string, regime: EvidencePack["regime"]): Promise<EvidencePack> {
+    const artefacts = await this.read.query(ctx, "select * from compliance.case_artefacts where case_ref = $1", [caseRef]); // pg-mcp read-only
+    const seal = await this.lick.sign(JSON.stringify({ caseRef, regime, artefacts })); // signed evidence
+    const rec = await this.store.append(ctx, `evidence-pack:${regime}`, { caseRef, artefacts }, seal);
+    return { packId: rec.id, caseRef, regime, artefacts, sealHash: rec.hash, generatedAt: this.clock.nowIso() }; // → evidence.pack.generated
+  }
+}
+```
+
+### ThirdPartyDependencyRegistry
+```ts
+// src/governance/thirdPartyDependencyRegistry.ts — dependency + concentration-risk visibility
+import type { CorrelationContext } from "../core/contracts/correlation";
+export interface Dependency { id: string; name: string; category: "payments"|"cloud"|"kyc"|"data"|"other"; criticality: "low"|"med"|"high"|"critical"; region: string; substitutable: boolean; }
+export interface ConcentrationFinding { category: string; count: number; concentrationRisk: boolean; }
+export class ThirdPartyDependencyRegistry {
+  constructor(private readonly deps: readonly Dependency[]) {}
+  concentration(_ctx: CorrelationContext, threshold = 1): readonly ConcentrationFinding[] {
+    const byCat = new Map<string, number>();
+    for (const d of this.deps.filter(x => x.criticality === "critical" && !x.substitutable)) byCat.set(d.category, (byCat.get(d.category) ?? 0) + 1);
+    return [...byCat].map(([category, count]) => ({ category, count, concentrationRisk: count <= threshold })); // single-source critical = risk
+  }
+}
+```
+
+### IncidentCommandService
+```ts
+// src/governance/incidentCommandService.ts — declare/severity/command + resilience
+import type { CorrelationContext } from "../core/contracts/correlation";
+import type { EventPublisherPort } from "../core/ports";
+export type Severity = "SEV1"|"SEV2"|"SEV3"|"SEV4";
+export interface Incident { id: string; severity: Severity; title: string; criticalOps: readonly string[]; declaredBy: string; at: string; }
+export class IncidentCommandService {
+  constructor(private readonly bus: EventPublisherPort, private readonly makeEnv: Function, private readonly clock: { nowIso(): string }) {}
+  async declare(ctx: CorrelationContext, i: Omit<Incident, "id"|"at">): Promise<Incident> {
+    const inc: Incident = { ...i, id: `INC-${Date.now()}`, at: this.clock.nowIso() };
+    await this.bus.publish("korenet-infrastructure-events", this.makeEnv(ctx, { type: "incident.declared", payload: inc })); // → incident.declared
+    return inc;
+  }
+}
+```
+
+### CriticalOperationMapService
+```ts
+// src/governance/criticalOperationMapService.ts — critical-operation inventory + impact tolerance
+import type { CorrelationContext } from "../core/contracts/correlation";
+export interface CriticalOperation { id: string; name: string; impactToleranceMins: number; dependencies: readonly string[]; owner: string; }
+export interface ToleranceBreach { operation: string; observedMins: number; toleranceMins: number; breached: boolean; }
+export class CriticalOperationMapService {
+  constructor(private readonly ops: readonly CriticalOperation[]) {}
+  get(_ctx: CorrelationContext, id: string): CriticalOperation { const o = this.ops.find(x => x.id === id); if (!o) throw new Error("UNKNOWN_CRITICAL_OP"); return o; }
+  assessTolerance(ctx: CorrelationContext, id: string, observedMins: number): ToleranceBreach {
+    const o = this.get(ctx, id);
+    return { operation: o.name, observedMins, toleranceMins: o.impactToleranceMins, breached: observedMins > o.impactToleranceMins };
+  }
+}
+```
+
+### ExplainabilityEnvelopeBuilder
+```ts
+// src/governance/explainabilityEnvelopeBuilder.ts — model-decision explainability
+import type { CorrelationContext } from "../core/contracts/correlation";
+export type ActionRisk = "low"|"medium"|"high"|"restricted";
+export interface ExplainabilityEnvelope {
+  correlationId: string; model: string; decision: string; risk: ActionRisk;
+  inputsSummary: string; evidenceRefs: readonly string[]; promptProvenance: readonly string[];
+  requiresHumanApproval: boolean; at: string;
+}
+export class ExplainabilityEnvelopeBuilder {
+  constructor(private readonly clock: { nowIso(): string }) {}
+  build(ctx: CorrelationContext, p: Omit<ExplainabilityEnvelope, "correlationId"|"requiresHumanApproval"|"at">): ExplainabilityEnvelope {
+    return { ...p, correlationId: ctx.correlationId, requiresHumanApproval: p.risk === "high" || p.risk === "restricted", at: this.clock.nowIso() };
+  }
+}
+```
+
+### HumanOverrideService
+```ts
+// src/governance/humanOverrideService.ts — governed override of autonomous action
+import type { CorrelationContext } from "../core/contracts/correlation";
+import type { LickSeal } from "../core/contracts/events";
+import type { LickSignerPort, EventPublisherPort } from "../core/ports";
+import type { AuthorityGuard } from "../security/authorityGuard";
+export interface OverrideRequest { targetAction: string; reason: string; operatorSub: string; }
+export class HumanOverrideService {
+  constructor(private readonly authority: AuthorityGuard, private readonly lick: LickSignerPort,
+              private readonly bus: EventPublisherPort, private readonly makeEnv: Function) {}
+  async invoke(ctx: CorrelationContext & { scopes?: readonly string[] }, req: OverrideRequest, seal?: LickSeal): Promise<void> {
+    this.authority.require(ctx, { roles: ["operator","commander"], scopes: ["override:invoke"] }); // privileged
+    if (!seal || !(await this.lick.verify(JSON.stringify(req), seal))) throw new Error("OVERRIDE_UNSIGNED"); // fail-closed, signed
+    await this.bus.publish("korenet-infrastructure-events", this.makeEnv(ctx, { type: "human.override.invoked", payload: req })); // audited
+  }
+}
+```
+
 ---
 
 ## PART 7 — TEST & RELEASE STRATEGY
@@ -1454,7 +1635,7 @@ export class FleetSimulationHarness {
 
 ---
 
-## REUSABLE PLATFORM PATTERNS (13)
+## REUSABLE PLATFORM PATTERNS (18)
 
 Each: intent · where · in/out · interfaces · event flow · failure modes · structure · diagram.
 
@@ -1511,6 +1692,32 @@ reject; unsigned write → reject. diagram: `read→pg-mcp | write→fabric-mcp(
 **13. Graph outbound comms** — intent: reliable Teams messaging. where: graph/. in: message/card; out:
 posted. interfaces: `GraphMessagePort`. flow: outbound + audit. failure: retry+backoff, dedupe.
 diagram: `msg→graph→teams`.
+
+**14. Data residency enforcement** — intent: keep data in-jurisdiction. where: sovereignty/policies.
+in: entity+callerRegion; out: allow/deny. interfaces: `DataResidencyPolicyEngine`,`SovereignAccessGuard`.
+flow: `sovereignty.violation.detected` on deny. failure: no rule → deny-by-default, out-of-region →
+deny. safer fallback: read-only degraded to home-region replica. diagram: `entity→region→rule→[deny→violation]`.
+
+**15. Regulatory evidence-pack** — intent: audit-ready packs on demand. where: compliance/evidence.
+in: caseRef+regime; out: signed pack. interfaces: `ComplianceEvidencePackService`,`ImmutableEvidenceStoreAdapter`.
+flow: `evidence.pack.generated`. failure: unsigned/missing artefact → reject, fail-closed. structure:
+pg-mcp read → sign → WORM append. diagram: `read→sign→worm→pack`.
+
+**16. Third-party dependency governance** — intent: concentration/dependency visibility. where:
+governance/. in: registry; out: findings. interfaces: `ThirdPartyDependencyRegistry`. flow:
+`thirdparty.concentration.flagged`. failure: single-source critical dep → flag. safer fallback: require
+documented substitute + exit plan before onboarding. diagram: `deps→group(critical)→threshold→flag`.
+
+**17. Incident command & resilience** — intent: declare/route/recover. where: governance/. in: signal;
+out: incident. interfaces: `IncidentCommandService`,`CriticalOperationMapService`. flow: `incident.
+declared→deadletter.replay.requested`. failure: tolerance breach → escalate SEV. safer fallback:
+degraded read-only mode + manual runbook. diagram: `signal→severity→declare→map→recover`.
+
+**18. Model decision explainability** — intent: every AI action explainable+governable. where:
+governance/. in: model decision; out: envelope. interfaces: `ExplainabilityEnvelopeBuilder`,
+`HumanOverrideService`. flow: `human.override.invoked` for high/restricted risk. failure: high-risk
+without approval → block. safer fallback: classify unknown risk as restricted → require human. diagram:
+`decision→risk→envelope→[high→approve|override]`.
 
 ---
 

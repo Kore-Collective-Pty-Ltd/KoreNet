@@ -137937,7 +137937,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__38__AppId
-            value: c3d4e5f6-a7b8-4901-c234-56789abcde02
+            value: a28298cd-d4b9-49c9-bd09-e59e71a875db
           - name: BotAgents__38__AppPassword
             valueFrom:
               secretKeyRef:
@@ -137945,7 +137945,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__39__AppId
-            value: b2c3d4e5-f6a7-4890-b123-456789abcd01
+            value: e411b173-d423-4f55-a4b4-84e46c5bd18f
           - name: BotAgents__39__AppPassword
             valueFrom:
               secretKeyRef:
@@ -137953,7 +137953,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__40__AppId
-            value: e5f6a7b8-c9d0-4123-e456-789abcdef104
+            value: 5c77bc28-0d3a-451f-8f62-b771eb3cf717
           - name: BotAgents__40__AppPassword
             valueFrom:
               secretKeyRef:
@@ -137961,7 +137961,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__41__AppId
-            value: d4e5f6a7-b8c9-4012-d345-6789abcdef03
+            value: 00946523-fd8d-4c29-a05c-1159fdc57b9c
           - name: BotAgents__41__AppPassword
             valueFrom:
               secretKeyRef:
@@ -174506,7 +174506,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__38__AppId
-            value: c3d4e5f6-a7b8-4901-c234-56789abcde02
+            value: a28298cd-d4b9-49c9-bd09-e59e71a875db
           - name: BotAgents__38__AppPassword
             valueFrom:
               secretKeyRef:
@@ -174514,7 +174514,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__39__AppId
-            value: b2c3d4e5-f6a7-4890-b123-456789abcd01
+            value: e411b173-d423-4f55-a4b4-84e46c5bd18f
           - name: BotAgents__39__AppPassword
             valueFrom:
               secretKeyRef:
@@ -174522,7 +174522,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__40__AppId
-            value: e5f6a7b8-c9d0-4123-e456-789abcdef104
+            value: 5c77bc28-0d3a-451f-8f62-b771eb3cf717
           - name: BotAgents__40__AppPassword
             valueFrom:
               secretKeyRef:
@@ -174530,7 +174530,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__41__AppId
-            value: d4e5f6a7-b8c9-4012-d345-6789abcdef03
+            value: 00946523-fd8d-4c29-a05c-1159fdc57b9c
           - name: BotAgents__41__AppPassword
             valueFrom:
               secretKeyRef:

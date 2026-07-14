@@ -215,9 +215,46 @@
     color: var(--navy); letter-spacing: 2px; font-size: 11px;
     text-align: center;
   }
+  /* --- Accessibility (WCAG 2.1 AA) --- */
+  /* Skip link: off-screen until focused, then pinned top-left (2.4.1 Bypass Blocks). */
+  .skip-link {
+    position: absolute; left: 8px; top: -48px;
+    z-index: 1000;
+    background: var(--gold); color: var(--navy);
+    padding: 8px 16px; border-radius: 4px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    text-decoration: none;
+    transition: top 0.15s ease-in-out;
+  }
+  .skip-link:focus { top: 8px; }
+  /* Visible keyboard focus for every interactive element (2.4.7 Focus Visible). */
+  a:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--gold-2);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  main:focus { outline: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  /* Screen-reader-only text: visually hidden but announced (WCAG 1.3.1). */
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0);
+    white-space: nowrap; border: 0;
+  }
 </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="classification-bar">
     SOVEREIGN · INSTITUTIONAL GRADE · LICK-SIGNED · FAIL-CLOSED · FOR QUORUM EYES
   </div>
@@ -227,7 +264,7 @@
       <div class="title">KORENET TENANT PORTAL</div>
       <div class="sub">korenet.cloud · Rev 7.7.7</div>
     </div>
-    <nav>
+    <nav aria-label="Primary">
       {% if is_operator_view %}
         <a href="/deals" class="{% if request.url.path.startswith('/deals') %}active{% endif %}">Deals</a>
         <a href="/settlements" class="{% if request.url.path.startswith('/settlements') %}active{% endif %}">Settlements</a>
@@ -244,7 +281,7 @@
       <a href="/settlements" class="{% if request.url.path.startswith('/settlements') %}active{% endif %}">Settlements</a>
       <a href="/payments" class="{% if request.url.path.startswith('/payments') %}active{% endif %}">Payments</a>
       <a href="/proof-of-reserves" class="{% if request.url.path.startswith('/proof-of-reserves') %}active{% endif %}">Reserves</a>
-      <a href="https://academy.korenet.cloud" target="_blank" rel="noopener">Academy</a>
+      <a href="https://academy.korenet.cloud" target="_blank" rel="noopener">Academy<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
       <a href="/packs" class="{% if request.url.path.startswith('/packs') %}active{% endif %}">Welcome Packs</a>
       <a href="/vector-zulu" class="{% if request.url.path.startswith('/vector-zulu') %}active{% endif %}">Vector Zulu</a>
       {% if tenant %}
@@ -265,7 +302,7 @@
       {% endif %}
     </nav>
   </header>
-  <main>
+  <main id="main-content" tabindex="-1">
     {% set toast = request.session.pop('toast', None) %}
     {% if toast %}<div class="toast">{{ toast }}</div>{% endif %}
     {% block content %}{% endblock %}
