@@ -186,3 +186,18 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3.
 
 Running total: **260 tests passing**, black + isort clean, no static errors.
 Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32.
+
+- **Wave 11** — routing / liquidity cluster: #24 liquidity-aware routing +
+  #13 MEV-aware routing (`liquidity_router.py`, picks the lowest effective-cost
+  venue — `fee_bps + mev_bps` — among venues with enough liquidity and within
+  the caller's MEV tolerance; fail-closed on no venue / insufficient liquidity /
+  MEV cap breach), #14 sequencer / relay failover (`sequencer_fallback.py`,
+  highest-priority healthy sequencer per chain with sticky up/down marks;
+  fail-closed when all down), #26 intraday liquidity optimizer
+  (`intraday_optimizer.py`, greedy earliest-feasible placement of discretionary
+  outflows against a projected balance curve that must stay `>= floor`;
+  fail-closed on committed-curve breach or any unplaceable outflow) — 33 tests,
+  `tests/test_sovereign_routing_core.py`.
+
+Running total: **293 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14, #26.
