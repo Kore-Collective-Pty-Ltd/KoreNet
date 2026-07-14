@@ -17,7 +17,7 @@ import { AuditPublisher } from "../infrastructure/audit/auditPublisher";
 import { HttpAgentInvoker } from "../infrastructure/agents/httpAgentInvoker";
 import { HttpHeartbeatSource } from "../infrastructure/agents/httpHeartbeatSource";
 import { ServiceBusEventPublisher } from "../infrastructure/eventbus/serviceBusEventBus";
-import { FabricProxyWriteClient } from "../infrastructure/mcpClients";
+import { FabricProxyWriteClient, PostgresMcpReadClient } from "../infrastructure/mcpClients";
 import {
   JsonFleetRegistry,
   agentDescriptorsFromRegistry,
@@ -29,11 +29,29 @@ import { JwksKeyResolver } from "../infrastructure/auth/jwksKeyResolver";
 import { LickSigner } from "../security/lickSigner";
 import { JwtVerifier } from "../security/jwtVerifier";
 import type { IntentResolver } from "../interfaces/controlPlaneRouter";
+import type {
+  Region,
+  ResidencyRule,
+} from "../sovereignty/policies/dataResidencyPolicyEngine";
+import type { Dependency } from "../governance/thirdPartyDependencyRegistry";
+import type { CriticalOperation } from "../governance/criticalOperationMapService";
 
 function required(name: string): string {
   const value = (process.env[name] ?? "").trim();
   if (!value) throw new Error(`missing required env var ${name}`);
   return value;
+}
+
+/**
+ * Optional JSON config loader. Returns `undefined` when the env var is unset
+ * (fail-closed: the module then falls back to its deny-by-default / empty
+ * inventory). A configured-but-unreadable/invalid file throws at boot rather
+ * than silently starting with missing governance data.
+ */
+function optionalJsonFile<T>(envVar: string): T | undefined {
+  const path = (process.env[envVar] ?? "").trim();
+  if (!path) return undefined;
+  return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
 export function bootstrap(): void {
@@ -122,6 +140,28 @@ export function bootstrap(): void {
   const fabric = new FabricProxyWriteClient({ url: fabricProxyUrl, tokenProvider: jwtToken });
   const audit = new AuditPublisher(bus, clock, logger);
 
+  // Optional read-only data client (postgres-mcp) for the compliance
+  // evidence-pack service. Absent => evidence packs are fail-closed
+  // (READ_NOT_CONFIGURED) rather than silently generated from empty data.
+  const postgresMcpUrl = (process.env["POSTGRES_MCP_URL"] ?? "").trim();
+  const read = postgresMcpUrl
+    ? new PostgresMcpReadClient({ url: postgresMcpUrl, tokenProvider: jwtToken })
+    : undefined;
+
+  // Optional governance inventories (sovereignty / third-party / critical ops).
+  // Each falls back to its fail-closed default (deny-by-default / empty) when
+  // the corresponding config path is unset.
+  const residencyRules = optionalJsonFile<readonly ResidencyRule[]>("RESIDENCY_RULES_PATH");
+  const dependencies = optionalJsonFile<readonly Dependency[]>("THIRD_PARTY_DEPENDENCIES_PATH");
+  const criticalOperations = optionalJsonFile<readonly CriticalOperation[]>(
+    "CRITICAL_OPERATIONS_PATH",
+  );
+  const homeRegions = (process.env["HOME_REGIONS"] ?? "")
+    .split(",")
+    .map((r) => r.trim())
+    .filter(Boolean) as Region[];
+  const evidenceSignerAgentId = (process.env["EVIDENCE_SIGNER_AGENT_ID"] ?? "").trim();
+
   const intents: IntentResolver = {
     resolve: (intent) => {
       for (const d of descriptors) {
@@ -146,6 +186,12 @@ export function bootstrap(): void {
     jwt,
     enforceAuth,
     source: "benjii-controlplane",
+    ...(read ? { read } : {}),
+    ...(residencyRules ? { residencyRules } : {}),
+    ...(dependencies ? { dependencies } : {}),
+    ...(criticalOperations ? { criticalOperations } : {}),
+    ...(homeRegions.length > 0 ? { homeRegions } : {}),
+    ...(evidenceSignerAgentId ? { evidenceSignerAgentId } : {}),
   });
 
   createServer(cp, { port });
