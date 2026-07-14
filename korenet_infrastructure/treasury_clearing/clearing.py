@@ -26,7 +26,6 @@ Booking rules per flow (K = clearing account, A = amount):
 
 from __future__ import annotations
 
-import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -40,6 +39,7 @@ from .errors import (
     InvalidStateTransition,
 )
 from .gate import NoBypassTransactionGate
+from .instruction_store import InMemoryInstructionStore
 from .money import Money
 from .policy import TreasuryPolicyEngine
 from .store import LedgerStore
@@ -119,6 +119,28 @@ class ClearingInstruction:
             "history": list(self.history),
         }
 
+    @classmethod
+    def from_dict(cls, data: dict) -> "ClearingInstruction":
+        """Reconstruct an instruction from :meth:`to_dict` output (durable-store hydration)."""
+        amount = data["amount"]
+        return cls(
+            clearing_id=data["clearing_id"],
+            correlation_id=data["correlation_id"],
+            uetr=data["uetr"],
+            flow_type=FlowType(data["flow_type"]),
+            source_id=data["source_id"],
+            dest_id=data["dest_id"],
+            amount=Money(int(amount["minor"]), amount["currency"]),
+            clearing_account_id=data["clearing_account_id"],
+            corridor=data.get("corridor", ""),
+            rail=data.get("rail", ""),
+            state=ClearingState(data["state"]),
+            history=list(data.get("history", [])),
+            reject_reason=data.get("reject_reason", ""),
+            created_at=data["created_at"],
+            updated_at=data["updated_at"],
+        )
+
 
 class ClearingControlOrchestrator:
     def __init__(
@@ -128,14 +150,14 @@ class ClearingControlOrchestrator:
         ledger: LedgerStore,
         uetr_service: UetrService,
         telemetry: TelemetryEmitter,
+        store=None,
     ) -> None:
         self._registry = registry
         self._policy = policy
         self._ledger = ledger
         self._uetr = uetr_service
         self._telemetry = telemetry
-        self._lock = threading.RLock()
-        self._instructions: Dict[str, ClearingInstruction] = {}
+        self._store = store if store is not None else InMemoryInstructionStore()
         self._gate = NoBypassTransactionGate(
             clearing_state_lookup=self._state_lookup,
             clearing_owner_lookup=self._owner_lookup,
@@ -143,14 +165,12 @@ class ClearingControlOrchestrator:
 
     # ── gate lookups ────────────────────────────────────────────────────
     def _state_lookup(self, clearing_id: str) -> Optional[str]:
-        with self._lock:
-            inst = self._instructions.get(clearing_id)
-            return inst.state.value if inst else None
+        inst = self._store.get(clearing_id)
+        return inst.state.value if inst else None
 
     def _owner_lookup(self, clearing_id: str) -> Optional[tuple]:
-        with self._lock:
-            inst = self._instructions.get(clearing_id)
-            return (inst.correlation_id, inst.uetr) if inst else None
+        inst = self._store.get(clearing_id)
+        return (inst.correlation_id, inst.uetr) if inst else None
 
     # ── intake ──────────────────────────────────────────────────────────
     def receive(
@@ -180,8 +200,7 @@ class ClearingControlOrchestrator:
             corridor=corridor,
             rail=rail,
         )
-        with self._lock:
-            self._instructions[instruction.clearing_id] = instruction
+        self._store.add(instruction)
         self._uetr.record_hop(uetr, "CLEARING_RECEIVED", instruction.clearing_id)
         self._telemetry.emit(
             "clearing.received",
@@ -206,30 +225,35 @@ class ClearingControlOrchestrator:
         )
 
     def get(self, clearing_id: str) -> ClearingInstruction:
-        with self._lock:
-            inst = self._instructions.get(clearing_id)
+        inst = self._store.get(clearing_id)
         if inst is None:
             raise ClearingError(f"unknown clearing instruction '{clearing_id}'")
         return inst
 
     # ── pipeline stages ─────────────────────────────────────────────────
     def validate(self, clearing_id: str) -> ClearingInstruction:
-        inst = self.get(clearing_id)
-        with self._lock:
+        rejected_error: Optional[Exception] = None
+        with self._store.lock(clearing_id) as inst:
+            if inst is None:
+                raise ClearingError(f"unknown clearing instruction '{clearing_id}'")
             try:
                 self._policy.validate_flow(inst.flow_type, inst.source_id, inst.dest_id)
-            except Exception as exc:  # fail closed + route the error
+            except Exception as exc:  # fail closed; persist the rejection then route
                 self._reject(inst, str(exc))
-                self._telemetry.emit_error(
-                    "clearing.rejected",
-                    correlation_id=inst.correlation_id,
-                    code=getattr(exc, "code", "POLICY_VIOLATION"),
-                    message=str(exc),
-                    category=getattr(exc, "category", "compliance"),
-                    payload={"clearing_id": clearing_id},
-                )
-                raise
-            self._transition(inst, ClearingState.VALIDATED, "policy validated")
+                rejected_error = exc
+            else:
+                self._transition(inst, ClearingState.VALIDATED, "policy validated")
+        if rejected_error is not None:
+            self._telemetry.emit_error(
+                "clearing.rejected",
+                correlation_id=self.get(clearing_id).correlation_id,
+                code=getattr(rejected_error, "code", "POLICY_VIOLATION"),
+                message=str(rejected_error),
+                category=getattr(rejected_error, "category", "compliance"),
+                payload={"clearing_id": clearing_id},
+            )
+            raise rejected_error
+        inst = self.get(clearing_id)
         self._uetr.record_hop(inst.uetr, "CLEARING_VALIDATED", clearing_id)
         self._telemetry.emit(
             "clearing.validated", correlation_id=inst.correlation_id,
@@ -239,8 +263,10 @@ class ClearingControlOrchestrator:
 
     def clear(self, clearing_id: str) -> ClearingInstruction:
         """Confirm intraday funding for every internal debit leg (#10) then CLEAR."""
-        inst = self.get(clearing_id)
-        with self._lock:
+        shortfall: Optional[dict] = None
+        with self._store.lock(clearing_id) as inst:
+            if inst is None:
+                raise ClearingError(f"unknown clearing instruction '{clearing_id}'")
             if inst.state is ClearingState.RECEIVED:
                 # allow a fused validate+clear caller to still be safe
                 raise InvalidStateTransition("must validate before clear")
@@ -253,21 +279,32 @@ class ClearingControlOrchestrator:
                         f"funding shortfall on {debit_account}: have {bal.minor}, "
                         f"need {inst.amount.minor}",
                     )
-                    self._telemetry.emit_error(
-                        "clearing.held",
-                        correlation_id=inst.correlation_id,
-                        code="INSUFFICIENT_FUNDING",
-                        message=f"funding shortfall on {debit_account}",
-                        category="settlement",
-                        severity="MEDIUM",
-                        payload={"clearing_id": clearing_id,
-                                 "have_minor": bal.minor, "need_minor": inst.amount.minor},
-                    )
-                    raise InsufficientFundingError(
-                        f"funding shortfall on {debit_account}: have {bal.minor}, "
-                        f"need {inst.amount.minor}"
-                    )
-            self._transition(inst, ClearingState.CLEARED, "funding confirmed")
+                    shortfall = {
+                        "correlation_id": inst.correlation_id,
+                        "debit_account": debit_account,
+                        "have_minor": bal.minor,
+                        "need_minor": inst.amount.minor,
+                    }
+                else:
+                    self._transition(inst, ClearingState.CLEARED, "funding confirmed")
+            else:
+                self._transition(inst, ClearingState.CLEARED, "funding confirmed")
+        if shortfall is not None:
+            self._telemetry.emit_error(
+                "clearing.held",
+                correlation_id=shortfall["correlation_id"],
+                code="INSUFFICIENT_FUNDING",
+                message=f"funding shortfall on {shortfall['debit_account']}",
+                category="settlement",
+                severity="MEDIUM",
+                payload={"clearing_id": clearing_id,
+                         "have_minor": shortfall["have_minor"], "need_minor": shortfall["need_minor"]},
+            )
+            raise InsufficientFundingError(
+                f"funding shortfall on {shortfall['debit_account']}: "
+                f"have {shortfall['have_minor']}, need {shortfall['need_minor']}"
+            )
+        inst = self.get(clearing_id)
         self._uetr.record_hop(inst.uetr, "CLEARED", clearing_id)
         self._telemetry.emit(
             "clearing.cleared", correlation_id=inst.correlation_id,
@@ -285,9 +322,22 @@ class ClearingControlOrchestrator:
             uetr=inst.uetr,
             required_state=ClearingState.CLEARED.value,
         )
-        with self._lock:
+        legs: List[_Leg] = []
+        with self._store.lock(clearing_id) as inst:
+            if inst is None:
+                raise ClearingError(f"unknown clearing instruction '{clearing_id}'")
+            # Re-check under the row lock so two replicas cannot both book legs
+            # for the same instruction (double-spend guard). The lock is held
+            # until the state change commits, so a racing settle blocks and then
+            # sees SETTLED and fails here.
+            if inst.state is not ClearingState.CLEARED:
+                raise InvalidStateTransition(
+                    f"cannot settle clearing {clearing_id} from {inst.state.value}; "
+                    f"must be {ClearingState.CLEARED.value}"
+                )
             legs = self._book_legs(inst, stage=ClearingState.SETTLED.value)
             self._transition(inst, ClearingState.SETTLED, f"{len(legs)} legs booked")
+        inst = self.get(clearing_id)
         self._uetr.record_hop(inst.uetr, "SETTLED", clearing_id)
         self._telemetry.emit(
             "settlement.settled", correlation_id=inst.correlation_id,
@@ -297,8 +347,11 @@ class ClearingControlOrchestrator:
 
     def post(self, clearing_id: str) -> ClearingInstruction:
         """Finalize ledger posting and assert the clearing zero-balance invariant."""
-        inst = self.get(clearing_id)
-        with self._lock:
+        nonzero_net: Optional[int] = None
+        correlation_id = ""
+        with self._store.lock(clearing_id) as inst:
+            if inst is None:
+                raise ClearingError(f"unknown clearing instruction '{clearing_id}'")
             clearing_net = self._ledger.movements(clearing_id=clearing_id)
             net = sum(
                 m.signed_minor()
@@ -306,19 +359,24 @@ class ClearingControlOrchestrator:
                 if m.account_id == inst.clearing_account_id
             )
             if net != 0:
-                self._telemetry.emit_error(
-                    "reconciliation.clearing_nonzero",
-                    correlation_id=inst.correlation_id,
-                    code="CLEARING_NONZERO",
-                    message=f"clearing net for {clearing_id} is {net}, expected 0",
-                    category="settlement",
-                    severity="HIGH",
-                    payload={"clearing_id": clearing_id, "net_minor": net},
-                )
-                raise ClearingError(
-                    f"clearing zero-balance invariant broken for {clearing_id}: net={net}"
-                )
-            self._transition(inst, ClearingState.POSTED, "ledger posted; clearing net=0")
+                nonzero_net = net
+                correlation_id = inst.correlation_id
+            else:
+                self._transition(inst, ClearingState.POSTED, "ledger posted; clearing net=0")
+        if nonzero_net is not None:
+            self._telemetry.emit_error(
+                "reconciliation.clearing_nonzero",
+                correlation_id=correlation_id,
+                code="CLEARING_NONZERO",
+                message=f"clearing net for {clearing_id} is {nonzero_net}, expected 0",
+                category="settlement",
+                severity="HIGH",
+                payload={"clearing_id": clearing_id, "net_minor": nonzero_net},
+            )
+            raise ClearingError(
+                f"clearing zero-balance invariant broken for {clearing_id}: net={nonzero_net}"
+            )
+        inst = self.get(clearing_id)
         self._uetr.record_hop(inst.uetr, "POSTED", clearing_id)
         self._telemetry.emit(
             "ledger.posted", correlation_id=inst.correlation_id,
@@ -389,14 +447,16 @@ class ClearingControlOrchestrator:
         self._transition(inst, ClearingState.REJECTED, reason)
 
     def reject(self, clearing_id: str, reason: str) -> ClearingInstruction:
-        inst = self.get(clearing_id)
-        with self._lock:
+        with self._store.lock(clearing_id) as inst:
+            if inst is None:
+                raise ClearingError(f"unknown clearing instruction '{clearing_id}'")
             self._reject(inst, reason)
+            correlation_id = inst.correlation_id
         self._telemetry.emit(
-            "clearing.rejected", correlation_id=inst.correlation_id,
+            "clearing.rejected", correlation_id=correlation_id,
             severity="MEDIUM", payload={"clearing_id": clearing_id, "reason": reason},
         )
-        return inst
+        return self.get(clearing_id)
 
     # ── reconciliation view (#1 zero-daily) ─────────────────────────────
     def clearing_net_balances(self) -> Dict[str, Money]:
@@ -423,8 +483,4 @@ class ClearingControlOrchestrator:
         return nets
 
     def list_instructions(self, state: Optional[ClearingState] = None) -> List[ClearingInstruction]:
-        with self._lock:
-            items = list(self._instructions.values())
-        if state is not None:
-            items = [i for i in items if i.state is state]
-        return items
+        return self._store.list(state)

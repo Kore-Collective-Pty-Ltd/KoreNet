@@ -39,11 +39,12 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          # Reconciled to the tag actually rolled out. Overlay on the
-          # mesh-tooling base adding RB-CORRIDOR-RESCORE-001 (rebuilt dist +
-          # Scripts/rb_corridor_rescore_001.py + azure-servicebus/identity).
-          # Built via Tools/runbook-executor/Dockerfile.corridor-overlay.
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:corridor-rescore-2026070502"
+          # Reconciled to the tag actually rolled out for Phase-0 activation.
+          # instwallet-defer-20260713b runs full governance when
+          # RUNBOOK_EXECUTOR_DEFER_PHASE0 is unset (this manifest) and defers
+          # Phase-0 artifact construction only when that env is "true"
+          # (deployment.deferred.yaml). Includes the institutional-wallet dispatch.
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:instwallet-defer-20260713b"
           imagePullPolicy: Always
 
           ports:
@@ -185,14 +186,19 @@ spec:
           emptyDir: {}
         - name: runbook-executor-kv
           csi:
-            driver: secrets-store.csi.x-k8s.io
+            driver: secrets-store.csi.k8s.io
             readOnly: true
             volumeAttributes:
-              # Comprehensive Phase-0 sync: korenet-life-ladder materialises all
-              # four executor secrets (korenet-life-ladder, korenet-trusted-authorities,
-              # kore-lick-hmac, runbook-executor-teams). Apply ONLY after every
-              # referenced KV object exists, or the CSI mount crashes the pod.
-              secretProviderClass: korenet-life-ladder
+              # Lean Phase-0 governance sync: runbook-executor-governance
+              # materialises only the CURRENTLY-PROVISIONED KV objects
+              # (korenet-trusted-authorities + runbook-executor-teams). kore-lick-hmac
+              # already exists as a standalone k8s secret. The L-rung balance
+              # (STD_BANK_LEDGER_BALANCE_ZAR) is intentionally NOT synced here and
+              # its env is optional, so the L rung stays RED (fail-closed) — never a
+              # fabricated balance. Once the bank-attested KV secret
+              # STD-BANK-LEDGER-BALANCE-ZAR exists, switch this to the comprehensive
+              # korenet-life-ladder SPC to activate the full four-secret sync.
+              secretProviderClass: runbook-executor-governance
 
       topologySpreadConstraints:
         - maxSkew: 1
