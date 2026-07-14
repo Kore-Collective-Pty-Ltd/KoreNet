@@ -195,6 +195,14 @@ from .liquidity_router import (
     RouteDecision,
     RouteVenue,
 )
+from .model_checker import (
+    Invariant,
+    ModelCheckerError,
+    ModelCheckResult,
+    TransitionSystem,
+    assert_invariants,
+    check_invariants,
+)
 from .monetary_policy import (
     ActionType,
     MonetaryPolicyEngine,
@@ -217,6 +225,12 @@ from .mpc_custody import (
     SignatureShare,
     ThresholdPolicy,
 )
+from .observability import (
+    MetricKind,
+    MetricSnapshot,
+    MetricsRegistry,
+    ObservabilityError,
+)
 from .outbox_inbox import (
     Inbox,
     InboxEntry,
@@ -235,6 +249,17 @@ from .planner import (
     ParallelSettlementPlanner,
     SettlementPlanError,
     SettlementSegment,
+)
+from .property_harness import (
+    Gen,
+    PropertyHarnessError,
+    PropertyResult,
+    assert_property,
+    booleans,
+    check_property,
+    integers,
+    lists,
+    sampled_from,
 )
 from .reorg_monitor import (
     BlockRef,
@@ -568,5 +593,24 @@ __all__ = [
     "Validator",
     "ValidatorResiliencyError",
     "ValidatorSet",
+    "Invariant",
+    "ModelCheckResult",
+    "ModelCheckerError",
+    "TransitionSystem",
+    "assert_invariants",
+    "check_invariants",
+    "MetricKind",
+    "MetricSnapshot",
+    "MetricsRegistry",
+    "ObservabilityError",
+    "Gen",
+    "PropertyHarnessError",
+    "PropertyResult",
+    "assert_property",
+    "booleans",
+    "check_property",
+    "integers",
+    "lists",
+    "sampled_from",
     "default_registry",
 ]
