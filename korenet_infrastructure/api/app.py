@@ -2626,6 +2626,31 @@ def create_app(
         if _no_stubs:
             raise RuntimeError("FAIL-GATE: sovereign wiring router required in production") from _sov_wire_exc
 
+    # Treasury Clearing Core (settle-before-post, no-bypass) on the internal sub-ledger.
+    # GATED: registered only when KORENET_TREASURY_CLEARING_ENABLED is truthy. Default OFF
+    # because the clearing-instruction / queue / exception state is still in-memory (only the
+    # ledger is Postgres-backed), so it is not yet safe across multiple replicas.
+    if os.environ.get("KORENET_TREASURY_CLEARING_ENABLED", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
+        from korenet_infrastructure.api.treasury_clearing_router import (
+            treasury_clearing_router,
+        )
+
+        app.include_router(
+            treasury_clearing_router,
+            dependencies=[Depends(auth_mw.require_auth)],
+        )
+        logger.info("Treasury Clearing Core router ENABLED (feature flag on)")
+    else:
+        logger.info(
+            "Treasury Clearing Core router NOT mounted "
+            "(set KORENET_TREASURY_CLEARING_ENABLED=1 to enable)"
+        )
+
     try:
         from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
             activate_eventbus_two_way_integration,
