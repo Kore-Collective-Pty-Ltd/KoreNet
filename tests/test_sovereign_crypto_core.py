@@ -17,6 +17,8 @@ from korenet_infrastructure.sovereign_crypto_core import (
     CustodyDecisionType,
     CustodyPolicyEngine,
     CustodyPolicyRule,
+    DelegatedSigningProvider,
+    Ed25519Provider,
     EnvelopeValidationError,
     FinalityError,
     HmacSha256Provider,
@@ -194,6 +196,187 @@ def test_hybrid_verify_rejects_tampered_data():
     )
     with pytest.raises(SignatureVerificationError):
         signer.verify(b"TAMPERED", env, policy=HybridPolicy(require_classical=True))
+
+
+# ── Ed25519 real asymmetric provider (#34) ──────────────────────────────
+_ED25519_SEEDS = {
+    "k1": bytes(range(32)),
+    "k2": bytes(range(32, 64)),
+}
+
+
+def _ed25519_registry() -> CryptoAgilityRegistry:
+    reg = CryptoAgilityRegistry()
+    reg.register(Ed25519Provider(private_key_resolver=_ED25519_SEEDS.get))
+    reg.register_unwired_pqc_slots()
+    return reg
+
+
+def test_ed25519_sign_verify_roundtrip():
+    reg = _ed25519_registry()
+    data = b"public-key-signed-artifact"
+    sig = reg.sign("ED25519", data, key_id="k1")
+    assert len(sig) == 64  # Ed25519 signatures are 64 bytes
+    assert reg.verify("ED25519", data, sig, key_id="k1") is True
+
+
+def test_ed25519_verify_rejects_tamper():
+    reg = _ed25519_registry()
+    sig = reg.sign("ED25519", b"payload", key_id="k1")
+    with pytest.raises(SignatureVerificationError):
+        reg.verify("ED25519", b"TAMPERED", sig, key_id="k1")
+
+
+def test_ed25519_wrong_key_fails_verification():
+    reg = _ed25519_registry()
+    sig = reg.sign("ED25519", b"payload", key_id="k1")
+    with pytest.raises(SignatureVerificationError):
+        reg.verify("ED25519", b"payload", sig, key_id="k2")
+
+
+def test_ed25519_verify_with_separate_public_resolver():
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    pub_raw = {
+        kid: Ed25519PrivateKey.from_private_bytes(seed)
+        .public_key()
+        .public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw,
+        )
+        for kid, seed in _ED25519_SEEDS.items()
+    }
+    signer_reg = CryptoAgilityRegistry()
+    signer_reg.register(Ed25519Provider(private_key_resolver=_ED25519_SEEDS.get))
+    # A verifier that holds ONLY public keys (never the signing key).
+    verifier_reg = CryptoAgilityRegistry()
+    verifier_reg.register(Ed25519Provider(public_key_resolver=pub_raw.get))
+
+    sig = signer_reg.sign("ED25519", b"cross-party", key_id="k1")
+    assert verifier_reg.verify("ED25519", b"cross-party", sig, key_id="k1") is True
+
+
+def test_ed25519_requires_at_least_one_resolver():
+    with pytest.raises(ProviderNotWiredError):
+        Ed25519Provider()
+
+
+def test_ed25519_sign_without_private_resolver_fails_closed():
+    reg = CryptoAgilityRegistry()
+    reg.register(Ed25519Provider(public_key_resolver=lambda kid: bytes(32)))
+    with pytest.raises(ProviderNotWiredError):
+        reg.sign("ED25519", b"x", key_id="k1")
+
+
+def test_ed25519_missing_key_material_fails_closed():
+    reg = CryptoAgilityRegistry()
+    reg.register(Ed25519Provider(private_key_resolver=lambda kid: None))
+    with pytest.raises(ProviderNotWiredError):
+        reg.sign("ED25519", b"x", key_id="absent")
+
+
+def test_ed25519_as_hybrid_classical_component():
+    reg = _ed25519_registry()
+    signer = HybridSigner(reg)
+    data = b"treasury-movement"
+    env = signer.sign(
+        data,
+        signer_id="bryan",
+        classical_algorithm="ED25519",
+        classical_key_id="k1",
+    )
+    assert signer.verify(data, env, policy=HybridPolicy(require_classical=True))
+    with pytest.raises(SignatureVerificationError):
+        signer.verify(b"TAMPERED", env, policy=HybridPolicy(require_classical=True))
+
+
+# ── Delegated HSM/PQC backend wiring (#34/#35) ──────────────────────────
+class _FakePqcBackend:
+    """Stand-in for an external HSM/PQC engine (e.g. liboqs / Managed HSM).
+
+    Performs real, verifiable signing over injected key material so the
+    delegation path is exercised end to end without a mock. NOT production
+    crypto — it represents the shape of a real external backend.
+    """
+
+    def __init__(self, secret: bytes = b"pqc-hsm-secret") -> None:
+        self._secret = secret
+
+    def sign(self, data: bytes, *, key_id: str) -> bytes:
+        import hashlib
+        import hmac as _hmac
+
+        return _hmac.new(self._secret + key_id.encode(), data, hashlib.sha512).digest()
+
+    def verify(self, data: bytes, signature: bytes, *, key_id: str) -> bool:
+        import hmac as _hmac
+
+        return _hmac.compare_digest(self.sign(data, key_id=key_id), signature)
+
+
+def test_delegated_backend_wires_pqc_slot_and_signs():
+    reg = _ed25519_registry()
+    assert reg.available()["DILITHIUM-5"] == "UNWIRED"
+
+    reg.wire_pqc_backend("DILITHIUM-5", _FakePqcBackend())
+    assert reg.available()["DILITHIUM-5"] == AlgorithmClass.POST_QUANTUM.value
+
+    data = b"pqc-signed"
+    sig = reg.sign("DILITHIUM-5", data, key_id="k1")
+    assert reg.verify("DILITHIUM-5", data, sig, key_id="k1") is True
+    with pytest.raises(SignatureVerificationError):
+        reg.verify("DILITHIUM-5", b"TAMPERED", sig, key_id="k1")
+
+
+def test_wire_pqc_backend_refuses_to_overwrite_real_provider():
+    reg = _ed25519_registry()
+    reg.wire_pqc_backend("DILITHIUM-5", _FakePqcBackend())
+    with pytest.raises(ProviderNotWiredError):
+        reg.wire_pqc_backend("DILITHIUM-5", _FakePqcBackend(b"other"))
+
+
+def test_delegated_provider_requires_backend():
+    with pytest.raises(ProviderNotWiredError):
+        DelegatedSigningProvider("DILITHIUM-5", AlgorithmClass.POST_QUANTUM, None)
+
+
+def test_delegated_provider_rejects_malformed_backend():
+    class _NoVerify:
+        def sign(self, data, *, key_id):  # noqa: ANN001, ARG002
+            return b"x"
+
+    with pytest.raises(ProviderNotWiredError):
+        DelegatedSigningProvider(
+            "DILITHIUM-5", AlgorithmClass.POST_QUANTUM, _NoVerify()
+        )
+
+
+def test_full_hybrid_dual_verify_ed25519_plus_delegated_pqc():
+    reg = _ed25519_registry()
+    reg.wire_pqc_backend("DILITHIUM-5", _FakePqcBackend())
+    signer = HybridSigner(reg)
+    data = b"cross-chain-mint"
+    env = signer.sign(
+        data,
+        signer_id="bryan",
+        classical_algorithm="ED25519",
+        classical_key_id="k1",
+        pqc_algorithm="DILITHIUM-5",
+        pqc_key_id="k1",
+    )
+    assert env.algorithm.startswith("HYBRID(")
+    assert signer.verify(
+        data,
+        env,
+        policy=HybridPolicy(require_classical=True, require_post_quantum=True),
+    )
+    with pytest.raises(SignatureVerificationError):
+        signer.verify(
+            b"TAMPERED",
+            env,
+            policy=HybridPolicy(require_classical=True, require_post_quantum=True),
+        )
 
 
 # ── finality (#39) ──────────────────────────────────────────────────────
