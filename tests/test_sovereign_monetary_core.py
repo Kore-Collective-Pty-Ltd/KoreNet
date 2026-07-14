@@ -158,14 +158,18 @@ def test_cross_issuer_insufficient_rejected():
     led = TokenizedDepositLedger()
     led.mint("bankA", "alice", 100_00, "USD")
     with pytest.raises(TokenizedDepositError):
-        led.build_cross_issuer_settlement("bankA", "alice", "bankB", "bob", 200_00, "USD")
+        led.build_cross_issuer_settlement(
+            "bankA", "alice", "bankB", "bob", 200_00, "USD"
+        )
 
 
 def test_cross_issuer_same_issuer_rejected():
     led = TokenizedDepositLedger()
     led.mint("bankA", "alice", 100_00, "USD")
     with pytest.raises(TokenizedDepositError):
-        led.build_cross_issuer_settlement("bankA", "alice", "bankA", "bob", 10_00, "USD")
+        led.build_cross_issuer_settlement(
+            "bankA", "alice", "bankA", "bob", 10_00, "USD"
+        )
 
 
 def test_non_positive_amount_rejected():
