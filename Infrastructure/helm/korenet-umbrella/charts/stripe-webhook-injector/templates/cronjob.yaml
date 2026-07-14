@@ -16,7 +16,13 @@ spec:
           annotations:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          labels: {{ include "stripe-webhook-injector.selectorLabels" . | nindent 12 }}
+          labels:
+            {{- include "stripe-webhook-injector.selectorLabels" . | nindent 12 }}
+            # Activate AKS Workload Identity so DefaultAzureCredential uses the
+            # federated token for the SA's annotated client-id instead of falling
+            # back to IMDS (which fails with "Multiple user assigned identities
+            # exist" when the node has more than one UAMI).
+            azure.workload.identity/use: "true"
         spec:
           {{- with .Values.imagePullSecrets }}
           imagePullSecrets:
@@ -32,6 +38,11 @@ spec:
               {{- toYaml .Values.securityContext | nindent 14 }}
             image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
             imagePullPolicy: {{ .Values.image.pullPolicy }}
+            # Run from the writable reports emptyDir: the injector writes
+            # stripe_webhook_deployment_report.json to its CWD, and the image's
+            # /app is owned by root (uid 0) while the pod runs as uid 1000, so a
+            # CWD of /app fails with EACCES. /app/reports is a writable mount.
+            workingDir: /app/reports
             command:
               - python3
               - /app/stripe_webhook_injector_production.py
