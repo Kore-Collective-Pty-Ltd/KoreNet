@@ -267,5 +267,16 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14
   exported from the package as `DriftResponseBand` to avoid collision with the
   Wave-… `drift.DriftBand`.
 
+- **Wave 16** — documentation overhaul (Phase-4): #49 docs & ADR overhaul —
+  `ADR-0002-assurance-reference.md` documents the Phase-4 assurance /
+  observability / resiliency cluster and the reference golden-path that composes
+  them (drift score → `DriftPolicy` → `DriftResponseEngine` hysteresis →
+  `GuardedInferenceGateway` admit/refuse/degrade + metrics), with a full threat
+  model (drift/poisoning, flapping-oscillation attack, silent invariant
+  violation, region/validator outage, divergent ledger layers) and an
+  operational deploy runbook note capturing the two pre-existing FastAPI image
+  boot hazards (concurrent-replica schema-init `AccessExclusiveLock` deadlock;
+  runtime `pip install` startup slowness). Documentation-only; no code change.
+
 Running total: **473 tests passing**, black + isort clean, no static errors.
-Phase-4 delivered so far: #36, #37, #47, #48, #50.
+Phase-4 delivered so far: #36, #37, #47, #48, #49, #50.
