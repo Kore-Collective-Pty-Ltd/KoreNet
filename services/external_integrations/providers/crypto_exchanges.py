@@ -237,39 +237,6 @@ class CryptoExchangeManager:
             "status": "processing",
         }
 
-    @staticmethod
-    def _unsupported_exchange_rates(
-        exchange_id: str, pairs: List[str]
-    ) -> Dict[str, Any]:
-        """Fail-closed rates for an exchange with no live ticker integration.
-
-        Never emits fake zero prices; marks each pair unavailable so a 0 can never
-        be mistaken for a real rate. Callers should use the canonical KoreOracle
-        price feed for unsupported venues.
-        """
-        ts = datetime.now(timezone.utc).isoformat()
-        return {
-            pair: {
-                "available": False,
-                "error": "unsupported_exchange",
-                "exchange": exchange_id,
-                "detail": (
-                    f"No live ticker integration for '{exchange_id}'. "
-                    "Use the KoreOracle price feed."
-                ),
-                "timestamp": ts,
-            }
-            for pair in pairs
-        }
-
-    @staticmethod
-    def _has_live_rate(rates: Dict[str, Any]) -> bool:
-        """True only if at least one pair carries a real (non-placeholder) rate."""
-        return any(
-            isinstance(r, dict) and "last" in r and r.get("available", True)
-            for r in rates.values()
-        )
-
     async def get_exchange_rates(
         self, exchange_id: str, pairs: List[str]
     ) -> Dict[str, Any]:
@@ -397,10 +364,22 @@ class CryptoExchangeManager:
                         )
 
             else:
-                rates.update(self._unsupported_exchange_rates(exchange_id, pairs))
+                # Fail-closed: no rate branch exists for this exchange. Never
+                # fabricate zero bid/ask/last values — a fabricated 0 price would
+                # be indistinguishable from a real quote to downstream callers
+                # (KoreNet money doctrine: fail explicitly, never fabricate value).
+                self.logger.error(
+                    f"No rate integration for exchange '{exchange_id}' — refusing to fabricate a price"
+                )
+                return {
+                    "success": False,
+                    "exchange": exchange_id,
+                    "error": f"Exchange rate fetching is not integrated for '{exchange_id}'",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
 
             return {
-                "success": self._has_live_rate(rates),
+                "success": True,
                 "exchange": exchange_id,
                 "rates": rates,
                 "timestamp": datetime.now(timezone.utc).isoformat(),

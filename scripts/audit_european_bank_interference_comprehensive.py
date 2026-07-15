@@ -45,7 +45,7 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
 # Configuration
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'REDACTED_ROTATED_USE_KEYVAULT')
 
 # Kore Collective Configuration
 KORE_COLLECTIVE = {

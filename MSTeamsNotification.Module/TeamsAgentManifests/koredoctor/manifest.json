@@ -1,8 +1,8 @@
-﻿{
-  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.28",
-  "version": "80.0.5",
-  "id": "e5f6a7b8-c9d0-4123-e456-789abcdef104",
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.24",
+  "version": "90.0.0",
+  "id": "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -24,7 +24,7 @@
   "accentColor": "#00A896",
   "bots": [
     {
-      "botId": "e5f6a7b8-c9d0-4123-e456-789abcdef104",
+      "botId": "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
       "scopes": [
         "team",
         "personal",
@@ -66,8 +66,8 @@
     }
   ],
   "webApplicationInfo": {
-    "id": "e5f6a7b8-c9d0-4123-e456-789abcdef104",
-    "resource": "api://teams-bot.korenet.cloud/e5f6a7b8-c9d0-4123-e456-789abcdef104"
+    "id": "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
+    "resource": "api://teams-bot.korenet.cloud/5c77bc28-0d3a-451f-8f62-b771eb3cf717"
   },
   "permissions": [
     "identity",
@@ -91,7 +91,7 @@
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-e5f6a7b8-c9d0-4123-e456-789abcdef104",
+        "id": "da-5c77bc28-0d3a-451f-8f62-b771eb3cf717",
         "file": "declarative-agent-manifest.json"
       }
     ]
@@ -120,25 +120,12 @@
           "type": "Delegated"
         },
         {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        },
-        {
           "name": "Sites.ReadWrite.All.Group",
           "type": "Application"
-        },
-        {
-          "name": "Files.Read.Group",
-          "type": "Delegated"
         }
       ]
     }
   },
-  "supportsChannelFeatures": "tier1",
   "activities": {
     "activityTypes": [
       {

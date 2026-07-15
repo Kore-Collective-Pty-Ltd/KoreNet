@@ -116,7 +116,7 @@ POST /api/v1/sovereign/emergency-payroll/RB-TREASURY-INTL-INV4ONE7-MSNYUS33-2TUS
 > block is illustrative; it was **not** run from chat.
 
 ```text
-runbooks.execute({
+runbooks_execute({
   runbookId: "RB-TREASURY-INTL-INV4ONE7-MSNYUS33-2TUSD-001",
   parameters: {
     sourceVaultId: "VAULT-INV-4ONE7-NPO-FOUNDATION-2T-USD",

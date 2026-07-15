@@ -141,13 +141,18 @@ global:
     clientId: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   azure:
-    clientSecret: "AiY8Q~K36goLV4VPEKcq-TbJY8geyOnRrt8v-czo"
+    # clientSecret sourced from Azure Key Vault (koreconfigsa) via the CSI SecretProvider — never hardcode in git.
+    clientSecret: ""
   database:
-    connectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
-    postgresConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
-    ledgerFinalityConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_ledger_finality;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
+    # Connection strings are sourced from Azure Key Vault (koreconfigsa) at runtime via the
+    # secrets-store CSI provider; keep these EMPTY in git (matches base values.yaml convention).
+    # koreconfigsa: Fabric-ConnectionString / Postgres-ConnectionString / LedgerFinality-ConnectionString
+    connectionString: ""
+    postgresConnectionString: ""
+    ledgerFinalityConnectionString: ""
   messageBus:
-    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
+    # SharedAccessKey sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
 
 ingress:
   enabled: true

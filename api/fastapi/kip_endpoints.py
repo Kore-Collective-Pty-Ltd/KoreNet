@@ -39,7 +39,7 @@ class KIPGenerateRequest(BaseModel):
             "confirmations",
             "assurance_anchors",
         ],
-        description="Sections to include in KIP pack"
+        description="Sections to include in KIP pack",
     )
     format: str = Field("PDF", description="Output format (PDF, DOCX)")
     timestamp: str = Field(..., description="Request timestamp")
@@ -55,16 +55,14 @@ class KIPGenerateResponse(BaseModel):
     message: str
 
 
-def verify_lick_signature(
-    body: str,
-    timestamp: str,
-    signature: str
-) -> bool:
+def verify_lick_signature(body: str, timestamp: str, signature: str) -> bool:
     """Verify LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
-        logger.warning("LICK_HMAC_KEY not configured, skipping signature verification")
-        return True
-    
+        logger.error(
+            "LICK_HMAC_KEY not configured - failing signature verification closed"
+        )
+        return False
+
     try:
         canonical = f"{body}{timestamp}"
         expected_signature = hmac.new(
@@ -72,7 +70,7 @@ def verify_lick_signature(
             canonical.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
-        
+
         return hmac.compare_digest(signature, expected_signature)
     except Exception as e:
         logger.error(f"Signature verification failed: {e}")
@@ -84,11 +82,11 @@ def generate_kip_documentation(
     payment_reference: str,
     amount: float,
     currency: str,
-    sections: List[str]
+    sections: List[str],
 ) -> Dict[str, Any]:
     """
     Generate comprehensive KIP documentation
-    
+
     KIP Report Pack includes:
     - Transaction Core (summary, status, SSI)
     - Messaging Evidence (MT103, PACS.008, PACS.002, MT910)
@@ -99,7 +97,7 @@ def generate_kip_documentation(
     - Confirmations (deposit slip, payment slip, branded confirmation)
     - Assurance & Anchors (LICK + Benjii notarization, Lloyd's wrap, blockchain/ULL anchor, QR verification)
     """
-    
+
     kip_pack = {
         "kip_pack_id": f"KIP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
         "kore_id": kore_id,
@@ -109,7 +107,7 @@ def generate_kip_documentation(
         "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
         "sections": {},
     }
-    
+
     if "transaction_core" in sections:
         kip_pack["sections"]["transaction_core"] = {
             "kore_id": kore_id,
@@ -120,7 +118,7 @@ def generate_kip_documentation(
             "uetr": str(uuid4()),
             "trn": f"TRN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
         }
-    
+
     if "messaging_evidence" in sections:
         kip_pack["sections"]["messaging_evidence"] = {
             "mt103": {
@@ -138,14 +136,14 @@ def generate_kip_documentation(
                 "currency": currency,
             },
         }
-    
+
     if "vault_evidence" in sections:
         kip_pack["sections"]["vault_evidence"] = {
             "vault_certificate_id": f"VCERT-{uuid4().hex[:16].upper()}",
             "vault_local_id": f"VAULT-{uuid4().hex[:8].upper()}",
             "custody_proof": hashlib.sha256(f"{kore_id}:vault".encode()).hexdigest(),
         }
-    
+
     if "compliance_approvals" in sections:
         kip_pack["sections"]["compliance_approvals"] = {
             "aml_status": "CLEARED",
@@ -165,7 +163,7 @@ def generate_kip_documentation(
                 },
             ],
         }
-    
+
     if "ledger_notifications" in sections:
         kip_pack["sections"]["ledger_notifications"] = {
             "originator_ledger": {
@@ -183,7 +181,7 @@ def generate_kip_documentation(
                 f"RC-{uuid4().hex[:16].upper()}",
             ],
         }
-    
+
     if "traces" in sections:
         kip_pack["sections"]["traces"] = {
             "ledger_trace_l3": "Deep ledger trace level 3 - funds tracked through 3 hops",
@@ -193,24 +191,30 @@ def generate_kip_documentation(
             "sniffsniff_traces": [f"SS-L{i}" for i in range(1, 7)],
             "downstream_trace": "Complete downstream trace with all intermediaries",
         }
-    
+
     if "confirmations" in sections:
         kip_pack["sections"]["confirmations"] = {
             "deposit_slip": f"DS-{uuid4().hex[:16].upper()}",
             "payment_slip": f"PS-{uuid4().hex[:16].upper()}",
             "bank_confirmation": f"BC-{uuid4().hex[:16].upper()}",
         }
-    
+
     if "assurance_anchors" in sections:
-        anchor_data = f"{kore_id}:{amount}:{currency}:{datetime.now(timezone.utc).isoformat()}"
+        anchor_data = (
+            f"{kore_id}:{amount}:{currency}:{datetime.now(timezone.utc).isoformat()}"
+        )
         kip_pack["sections"]["assurance_anchors"] = {
-            "lick_signature": hashlib.sha256(f"LICK:{anchor_data}".encode()).hexdigest(),
-            "benjii_notarization": hashlib.sha256(f"BENJII:{anchor_data}".encode()).hexdigest(),
+            "lick_signature": hashlib.sha256(
+                f"LICK:{anchor_data}".encode()
+            ).hexdigest(),
+            "benjii_notarization": hashlib.sha256(
+                f"BENJII:{anchor_data}".encode()
+            ).hexdigest(),
             "blockchain_anchor": hashlib.sha256(anchor_data.encode()).hexdigest(),
             "ull_anchor": hashlib.sha256(f"ULL:{anchor_data}".encode()).hexdigest(),
             "qr_verification": f"QR-{uuid4().hex[:16].upper()}",
         }
-    
+
     return kip_pack
 
 
@@ -222,7 +226,7 @@ async def generate_kip_pack(
 ):
     """
     Generate comprehensive KIP documentation pack
-    
+
     This endpoint:
     1. Generates comprehensive KIP Report Pack with all requested sections
     2. Includes MT103, PACS messages, vault evidence, compliance certificates
@@ -231,12 +235,12 @@ async def generate_kip_pack(
     5. Adds LICK signatures, Benjii notarization, blockchain anchors, and QR verification
     6. Outputs in requested format (PDF or DOCX)
     """
-    
+
     if x_lick_ts and x_lick_sig:
         body = request.json()
         if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
             raise HTTPException(status_code=401, detail="Invalid LICK signature")
-    
+
     kip_pack = generate_kip_documentation(
         request.kore_id,
         request.payment_reference,
@@ -244,16 +248,16 @@ async def generate_kip_pack(
         request.currency,
         request.include_sections,
     )
-    
+
     document_url = f"/kip/packs/{kip_pack['kip_pack_id']}.{request.format.lower()}"
-    
+
     logger.info(
         f"KIP pack generated: {kip_pack['kip_pack_id']} | "
         f"KoreID: {request.kore_id} | "
         f"Sections: {len(request.include_sections)} | "
         f"Format: {request.format}"
     )
-    
+
     return KIPGenerateResponse(
         status="success",
         kip_pack_id=kip_pack["kip_pack_id"],
@@ -270,8 +274,7 @@ async def get_kip_pack(kip_pack_id: str):
     """
     Retrieve generated KIP documentation pack
     """
-    
-    
+
     return {
         "kip_pack_id": kip_pack_id,
         "status": "AVAILABLE",
