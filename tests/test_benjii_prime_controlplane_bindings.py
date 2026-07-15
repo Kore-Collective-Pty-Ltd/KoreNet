@@ -24,6 +24,7 @@ def _load_app():
     spec = importlib.util.spec_from_file_location("benjii_prime_app", _APP)
     module = importlib.util.module_from_spec(spec)
     assert spec and spec.loader
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -72,3 +73,111 @@ def test_bindings_endpoint_is_read_only_open_path(client_and_app) -> None:
     _client, bpa = client_and_app
     # Must be an observability-open path so it stays diagnosable under the gate.
     assert "/api/v1/controlplane/bindings" in bpa._QUEST_OPEN_PATHS
+    assert "/api/v1/koreid/verify-lineage" in bpa._QUEST_OPEN_PATHS
+
+
+def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
+    client, bpa = client_and_app
+    payload = {"tenant": "vector-zulu", "purpose": "agent-lineage"}
+    kore_id = bpa.koreid.mint("AGT", "VZ", payload)
+
+    response = client.post(
+        "/api/v1/koreid/verify-lineage",
+        headers={"X-Correlation-Id": "corr-vz-lineage-001"},
+        json={
+            "kore_id": kore_id,
+            "type": "AGT",
+            "domain": "VZ",
+            "payload": payload,
+            "parent": "GENESIS-07",
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["correlationId"] == "corr-vz-lineage-001"
+    assert body["structurally_valid"] is True
+    assert body["routing"]["type"] == "AGT"
+    assert body["routing"]["domain"] == "VZ"
+    assert body["integrity_checked"] is True
+    assert body["integrity_verified"] is True
+    assert body["genesis_anchored"] is True
+
+
+def test_verify_lineage_distinguishes_parent_and_tampering(client_and_app) -> None:
+    client, bpa = client_and_app
+    parent = bpa.koreid.mint("AGT", "PRIME", {"authority": "parent"})
+    payload = {"tenant": "vector-zulu"}
+    child = bpa.koreid.mint("AGT", "VZ", payload, parent=parent)
+
+    verified = client.post(
+        "/api/v1/koreid/verify-lineage",
+        json={
+            "kore_id": child,
+            "type": "AGT",
+            "domain": "VZ",
+            "payload": payload,
+            "parent": parent,
+        },
+    ).json()
+    tampered = client.post(
+        "/api/v1/koreid/verify-lineage",
+        json={
+            "kore_id": child,
+            "type": "AGT",
+            "domain": "VZ",
+            "payload": {"tenant": "other"},
+            "parent": parent,
+        },
+    ).json()
+
+    assert verified["integrity_verified"] is True
+    assert verified["genesis_anchored"] is False
+    assert tampered["integrity_verified"] is False
+    assert tampered["genesis_anchored"] is False
+
+
+def test_verify_lineage_fails_closed_for_missing_or_malformed_inputs(
+    client_and_app,
+) -> None:
+    client, bpa = client_and_app
+    kore_id = bpa.koreid.mint("AGT", "VZ", {"tenant": "vector-zulu"})
+
+    structure_only = client.post(
+        "/api/v1/koreid/verify-lineage", json={"kore_id": kore_id}
+    ).json()
+    incomplete = client.post(
+        "/api/v1/koreid/verify-lineage",
+        json={"kore_id": kore_id, "type": "AGT"},
+    ).json()
+    malformed = client.post(
+        "/api/v1/koreid/verify-lineage", json={"kore_id": "not-a-koreid"}
+    ).json()
+
+    assert structure_only["integrity_checked"] is False
+    assert structure_only["genesis_anchored"] is None
+    assert incomplete["integrity_verified"] is False
+    assert incomplete["genesis_anchored"] is None
+    assert malformed["structurally_valid"] is False
+
+
+def test_vector_zulu_agent_bootstrap_is_stable_and_genesis_linked(
+    client_and_app,
+) -> None:
+    client, bpa = client_and_app
+    config = (
+        '[{"instance_id":"vector-zulu","type":"AGT","domain":"VZ",'
+        '"payload":{"tenant":"vector-zulu","subject":"tenant:vector-zulu",'
+        '"role":"integration-partner"},"parent":"GENESIS-07",'
+        '"created_at":"2026-07-15T00:00:00Z"}]'
+    )
+
+    first = bpa._bootstrap_partner_agents(config)
+    second = bpa._bootstrap_partner_agents(config)
+    instances = client.get("/api/v1/prime/instances").json()
+    vector_zulu = next(item for item in instances if item["instance_id"] == "vector-zulu")
+
+    assert first == second
+    assert first["vector-zulu"].startswith("KID-AGT-VZ-20260715-")
+    assert vector_zulu["kore_id"] == first["vector-zulu"]
+    assert vector_zulu["status"] == "aligned"

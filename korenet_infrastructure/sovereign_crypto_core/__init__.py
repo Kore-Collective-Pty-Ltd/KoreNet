@@ -24,6 +24,14 @@ from .address_registry import (
     CrossDomainAddressRegistry,
     TrustLevel,
 )
+from .amm_adapter import (
+    AmmAdapter,
+    AmmAdapterError,
+    AmmPool,
+    AmmQuote,
+    CommandLogEntry,
+    SwapReceipt,
+)
 from .bridge_framework import (
     BridgeError,
     BridgeLane,
@@ -42,6 +50,14 @@ from .chain_abstraction import (
     ChainAbstractionError,
     ChainResolver,
     ChainRoute,
+)
+from .compensating_settlement import CompensatingEntry as ForwardCompensatingEntry
+from .compensating_settlement import (
+    CompensatingSettlementError,
+    CompensationEngine,
+    CompensationResult,
+    Direction,
+    SettlementEntry,
 )
 from .compliance_proof import (
     BundleVerdict,
@@ -72,6 +88,10 @@ from .crypto_agility import (
     SigningProvider,
     UnwiredProvider,
 )
+from .hsm_backend import (
+    AzureKeyVaultSigningBackend,
+    wire_azure_kv_signing,
+)
 from .custody_policy import (
     AssetClass,
     CustodyDecision,
@@ -101,6 +121,15 @@ from .drift import (
     LayerPairDiff,
     LayerSnapshot,
 )
+from .drift_response import DriftBand as DriftResponseBand
+from .drift_response import (
+    DriftDecision,
+    DriftPolicy,
+    DriftResponseEngine,
+    DriftResponseError,
+    ResponseAction,
+    default_drift_policy,
+)
 from .dvp_pvp import (
     AtomicSettlement,
     AtomicSettlementEngine,
@@ -123,6 +152,15 @@ from .errors import (
     SignatureVerificationError,
     SovereignCoreError,
 )
+from .escrow_dsl import (
+    ApprovalQuorum,
+    DeadlineBefore,
+    EscrowContract,
+    EscrowError,
+    HashLock,
+    ReleaseContext,
+    ReleaseVerdict,
+)
 from .event_sourcing import (
     GENESIS_PREV_HASH,
     DomainEvent,
@@ -141,6 +179,11 @@ from .gas_sponsorship import (
     SponsorPolicy,
     SponsorshipResult,
 )
+from .golden_path import (
+    GatewayVerdict,
+    GoldenPathError,
+    GuardedInferenceGateway,
+)
 from .hybrid_signature import HybridPolicy, HybridSigner
 from .intent_orchestration import (
     Intent,
@@ -150,12 +193,33 @@ from .intent_orchestration import (
     IntentStatus,
     PlanStep,
 )
+from .intraday_optimizer import (
+    CashflowBucket,
+    DiscretionaryOutflow,
+    IntradayLiquidityOptimizer,
+    IntradayOptimizerError,
+    IntradaySchedule,
+)
 from .lightning_channel import (
     ChannelFactory,
     ChannelParams,
     ChannelState,
     LightningError,
     PaymentChannel,
+)
+from .liquidity_router import (
+    LiquidityRouter,
+    LiquidityRouterError,
+    RouteDecision,
+    RouteVenue,
+)
+from .model_checker import (
+    Invariant,
+    ModelCheckerError,
+    ModelCheckResult,
+    TransitionSystem,
+    assert_invariants,
+    check_invariants,
 )
 from .monetary_policy import (
     ActionType,
@@ -179,6 +243,12 @@ from .mpc_custody import (
     SignatureShare,
     ThresholdPolicy,
 )
+from .observability import (
+    MetricKind,
+    MetricSnapshot,
+    MetricsRegistry,
+    ObservabilityError,
+)
 from .outbox_inbox import (
     Inbox,
     InboxEntry,
@@ -187,10 +257,27 @@ from .outbox_inbox import (
     OutboxRecord,
     OutboxStatus,
 )
+from .passkey_auth import (
+    AssertionResult,
+    PasskeyCredential,
+    PasskeyError,
+    PasskeyRegistry,
+)
 from .planner import (
     ParallelSettlementPlanner,
     SettlementPlanError,
     SettlementSegment,
+)
+from .property_harness import (
+    Gen,
+    PropertyHarnessError,
+    PropertyResult,
+    assert_property,
+    booleans,
+    check_property,
+    integers,
+    lists,
+    sampled_from,
 )
 from .reorg_monitor import (
     BlockRef,
@@ -217,11 +304,40 @@ from .risk_oracle import (
     RiskSignal,
     RiskVerdict,
 )
+from .sdk import (
+    DEFAULT_ALGORITHM,
+    SovereignClient,
+    SovereignClientError,
+    SubmissionResult,
+    new_hmac_client,
+)
+from .selective_disclosure import (
+    Claim,
+    DisclosureBundle,
+)
+from .selective_disclosure import ProofNode as DisclosureProofNode
+from .selective_disclosure import (
+    SelectiveDisclosureCommitment,
+    SelectiveDisclosureError,
+)
+from .sequencer_fallback import (
+    Sequencer,
+    SequencerFailover,
+    SequencerFailoverError,
+)
 from .session_key import (
     SessionAuthResult,
     SessionKeyError,
     SessionKeyGrant,
     SessionKeyRegistry,
+)
+from .settlement_event_consumer import (
+    DIAGNOSTIC_TOPIC,
+    ConsumerOutcome,
+    ConsumerResult,
+    SettlementConsumerError,
+    SettlementEventConsumer,
+    run_azure_consumer,
 )
 from .singleness_of_money import (
     MoneyClass,
@@ -257,6 +373,12 @@ from .travel_rule import (
     TravelRuleRegistry,
     TravelRuleVerdict,
     VaspInfo,
+)
+from .validator_resiliency import (
+    QuorumStatus,
+    Validator,
+    ValidatorResiliencyError,
+    ValidatorSet,
 )
 from .zk_gateway import (
     ProofSystem,
@@ -364,6 +486,8 @@ __all__ = [
     "ZkVerificationGateway",
     "CompensatingEntry",
     "CryptoAgilityRegistry",
+    "AzureKeyVaultSigningBackend",
+    "wire_azure_kv_signing",
     "KeyShareHolder",
     "MpcCustodyError",
     "MpcQuorum",
@@ -436,6 +560,12 @@ __all__ = [
     "ReplayError",
     "ReplayJournal",
     "ReplayMarker",
+    "ConsumerOutcome",
+    "ConsumerResult",
+    "SettlementConsumerError",
+    "SettlementEventConsumer",
+    "DIAGNOSTIC_TOPIC",
+    "run_azure_consumer",
     "SettlementLeg",
     "SettlementPlanError",
     "SettlementSegment",
@@ -446,5 +576,83 @@ __all__ = [
     "SovereignCoreError",
     "TrustMinimizedBridge",
     "UnwiredProvider",
+    "CashflowBucket",
+    "DiscretionaryOutflow",
+    "IntradayLiquidityOptimizer",
+    "IntradayOptimizerError",
+    "IntradaySchedule",
+    "LiquidityRouter",
+    "LiquidityRouterError",
+    "RouteDecision",
+    "RouteVenue",
+    "Sequencer",
+    "SequencerFailover",
+    "SequencerFailoverError",
+    "ApprovalQuorum",
+    "AssertionResult",
+    "Claim",
+    "DeadlineBefore",
+    "DisclosureBundle",
+    "DisclosureProofNode",
+    "EscrowContract",
+    "EscrowError",
+    "HashLock",
+    "PasskeyCredential",
+    "PasskeyError",
+    "PasskeyRegistry",
+    "ReleaseContext",
+    "ReleaseVerdict",
+    "SelectiveDisclosureCommitment",
+    "SelectiveDisclosureError",
+    "AmmAdapter",
+    "AmmAdapterError",
+    "AmmPool",
+    "AmmQuote",
+    "CommandLogEntry",
+    "CompensatingSettlementError",
+    "CompensationEngine",
+    "CompensationResult",
+    "Direction",
+    "ForwardCompensatingEntry",
+    "QuorumStatus",
+    "SettlementEntry",
+    "SwapReceipt",
+    "Validator",
+    "ValidatorResiliencyError",
+    "ValidatorSet",
+    "Invariant",
+    "ModelCheckResult",
+    "ModelCheckerError",
+    "TransitionSystem",
+    "assert_invariants",
+    "check_invariants",
+    "MetricKind",
+    "MetricSnapshot",
+    "MetricsRegistry",
+    "ObservabilityError",
+    "Gen",
+    "PropertyHarnessError",
+    "PropertyResult",
+    "assert_property",
+    "booleans",
+    "check_property",
+    "integers",
+    "lists",
+    "sampled_from",
+    "DriftDecision",
+    "DriftPolicy",
+    "DriftResponseBand",
+    "DriftResponseEngine",
+    "DriftResponseError",
+    "ResponseAction",
+    "default_drift_policy",
+    "GatewayVerdict",
+    "GoldenPathError",
+    "GuardedInferenceGateway",
+    "DEFAULT_ALGORITHM",
+    "SovereignClient",
+    "SovereignClientError",
+    "SubmissionResult",
+    "new_hmac_client",
     "default_registry",
 ]

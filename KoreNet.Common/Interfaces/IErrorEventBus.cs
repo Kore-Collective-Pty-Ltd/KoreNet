@@ -38,6 +38,12 @@ public class ErrorEvent
     public string? StackTrace { get; set; }
     public string Severity { get; set; } = "Error";
     public string? CorrelationId { get; set; }
+    /// <summary>
+    /// Causal parent of this error (the correlationId/idempotencyKey of the operation
+    /// that triggered it), enabling a replayable causal chain across the fleet. Optional:
+    /// null for a root error, populated when the error is emitted within a caused flow.
+    /// </summary>
+    public string? CausationId { get; set; }
     public string? TransactionId { get; set; }
     public string? VaultId { get; set; }
     public string? KoreId { get; set; }

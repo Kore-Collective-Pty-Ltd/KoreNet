@@ -12,4 +12,6 @@ USER appuser
 
 EXPOSE 8080
 
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "4", "--timeout", "120", "app:app"]
+# Invoke gunicorn via the interpreter (python -m) so startup does not depend on the
+# console script being on PATH for the non-root user — prevents StartError/exit 128.
+CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8080", "--workers", "4", "--timeout", "120", "app:app"]
