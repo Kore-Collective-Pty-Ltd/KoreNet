@@ -13,10 +13,10 @@ from datetime import datetime
 def get_db_connection():
     """Get PostgreSQL database connection"""
     connection_strings = [
-        "postgresql://korenet:korenet@postgresql.korenet.svc.cluster.local:5432/korenet_fabric",
-        "postgresql://korenet:korenet@postgresql:5432/korenet_fabric",
-        "postgresql://postgres:postgres@postgresql:5432/korenet_fabric",
-        "postgresql://korenet:korenet@localhost:5432/korenet_fabric",
+        os.getenv(
+            "KORENET_PG_CONNECTION_STRING",
+            "postgresql://${DB_USERNAME}:${DB_PASSWORD}@korenetprog.postgres.database.azure.com:5432/korenet_fabric?sslmode=require",
+        ),
     ]
     
     for conn_str in connection_strings:

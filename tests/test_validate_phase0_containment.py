@@ -32,9 +32,9 @@ def _write_contract(
                 *([{"name": "KORE_LICK_HMAC_KEY", "value": "unsafe-literal"}] if sensitive_literal else []),
             ],
         }], "volumes": [{"name": "runbook-executor-kv", "csi": {
-            "driver": "secrets-store.csi.x-k8s.io",
+            "driver": "secrets-store.csi.k8s.io",
             "readOnly": True,
-            "volumeAttributes": {"secretProviderClass": "korenet-life-ladder"},
+            "volumeAttributes": {"secretProviderClass": "runbook-executor-governance"},
         }}]}}},
     }), encoding="utf-8")
     hpa_path = tmp_path / "hpa.yaml"
