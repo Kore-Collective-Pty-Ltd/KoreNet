@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric;
 using Common.Fabric.Auth;
+using Common.Fabric.Messaging;
 using Common.Fabric.Services;
 using Common.Fabric.ULL;
 using Common.Fabric.Audit;
@@ -12,6 +13,12 @@ using AtomicSettlement.Module.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
+// Correlation-enforcement rollout Stage 1 — Warn (non-breaking: logs an uncorrelated
+// publish but still emits it). Must sit after AddCommonFabric and before
+// ValidateCommonFabricMessaging so it replaces the single IMessageBus factory in place.
+// Advance this pilot to CorrelationEnforcementMode.Enforce once correlation-coverage is
+// 100% per docs/runbooks/correlation-enforcement-rollout.md.
+builder.Services.AddCorrelationEnforcement(Common.Fabric.Messaging.CorrelationEnforcementMode.Warn);
 builder.Services.AddControllers();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();

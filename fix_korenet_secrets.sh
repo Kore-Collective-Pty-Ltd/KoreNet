@@ -23,8 +23,8 @@ REDIS_PASSWORD=$(kubectl get secret korenet-redis -n korenet-prod -o jsonpath='{
 RABBITMQ_PASSWORD=$(kubectl get secret korenet-rabbitmq -n korenet-prod -o jsonpath='{.data.rabbitmq-password}' | base64 -d)
 RABBITMQ_USER="korenet"
 
-# Redis connection string for StackExchange.Redis
-REDIS_CONN="korenet-redis-master:6379,password=${REDIS_PASSWORD}"
+# Redis connection string for StackExchange.Redis (Azure Cache for Redis, managed)
+REDIS_CONN="korenet-redis.redis.cache.windows.net:6380,password=${REDIS_PASSWORD},ssl=True,abortConnect=False"
 kubectl patch secret korenet-secrets -n korenet-prod --type='json' \
   -p="[{\"op\": \"replace\", \"path\": \"/data/redis-connection-string\", \"value\": \"$(echo -n "${REDIS_CONN}" | base64 -w 0)\"}]"
 echo "  ✓ Updated redis-connection-string"
@@ -64,6 +64,6 @@ echo "✓ korenet-secrets updated successfully!"
 echo "=========================================="
 echo ""
 echo "Updated connection strings:"
-echo "  - redis-connection-string: korenet-redis-master:6379,password=***"
+echo "  - redis-connection-string: korenet-redis.redis.cache.windows.net:6380,password=***,ssl=True"
 echo "  - rabbitmq-connection-string: amqp://korenet:***@korenet-rabbitmq:5672/"
 echo ""
