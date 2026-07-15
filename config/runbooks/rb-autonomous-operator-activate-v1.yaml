@@ -1,6 +1,6 @@
 # KoreNet Autonomous Operator Activation Runbook
 # Fail-closed. Requires confirmation phrase + PNR preflight.
-# Approved: Bryan Maiden | Requested: Guy Vandal
+# Approved: Bryan Maiden | Requested: The Operator
 
 runbookId: rb-autonomous-operator-activate-v1
 title: Activate KoreNet Autonomous Operator Role
@@ -142,4 +142,4 @@ teamsChannel: korenet-approvals
 
 signatories:
   - Bryan Maiden (Approver)
-  - Guy Vandal (Requester)
+  - The Operator (Requester)

@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
 """
-Update _DEFAULT_SUPERADMIN_EMAILS across all korenet_auth.py files.
-Adds kris, michael, bryan.maiden, millicent.bozeman, guy.vandal, buddyf.
-Also adds domain catch-all so any @korenet.cloud user gets superadmin.
+Update _DEFAULT_SUPERADMIN_EMAILS / _DEFAULT_CRM_ADMIN_EMAILS across all
+korenet_auth.py copies to the canonical authoritative set.
+
+Complements sync_fleet_superadmin_auth.py (which syncs the FLEET_EXEC_*
+block and the auth helper functions). Run from anywhere; ROOT resolves to
+the repo root relative to this script.
 """
 import os, re
 
-ROOT = r"C:\Code\KoreNetFinal\KoreNet"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # New canonical single-line set (used in most services)
 NEW_SINGLE_LINE = (
     '_DEFAULT_SUPERADMIN_EMAILS = {'
     '"bryan@korenet.cloud", "bryan.maiden@korenet.cloud", '
     '"millicent@korenet.cloud", "millicent.bozeman@korenet.cloud", '
-    '"buddy@korenet.cloud", "buddyf@korenet.cloud", '
     '"guy@korenet.cloud", "guy.vandal@korenet.cloud", '
-    '"zaheer@korenet.cloud", "sarah@korenet.cloud", '
-    '"brett@korenet.cloud", "thabiso@korenet.cloud", '
-    '"kris@korenet.cloud", "michael@korenet.cloud"}'
+    '"buddy@korenet.cloud", "buddyf@korenet.cloud", '
+    '"brett@korenet.cloud", "brett.riley@korenet.cloud", '
+    '"francis@korenet.cloud", '
+    '"sarah@korenet.cloud", "sarah.thompson@korenet.cloud", '
+    '"lara@korenet.cloud", "benjii@korenet.cloud", '
+    '"luke@korenet.cloud", "michael@korenet.cloud", '
+    '"kris@korenet.cloud", "quyen@korenet.cloud", '
+    '"petrus@korenet.cloud", '
+    '"zaheer@korenet.cloud", "thabiso@korenet.cloud"}'
 )
 
 # New multi-line set (for admin-portal, shared)
@@ -27,16 +35,24 @@ _DEFAULT_SUPERADMIN_EMAILS = {
     "bryan.maiden@korenet.cloud",
     "millicent@korenet.cloud",
     "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
     "guy@korenet.cloud",
     "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
     "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
+    "brett.riley@korenet.cloud",
+    "francis@korenet.cloud",
+    "sarah@korenet.cloud",
+    "sarah.thompson@korenet.cloud",
+    "lara@korenet.cloud",
+    "benjii@korenet.cloud",
+    "luke@korenet.cloud",
     "michael@korenet.cloud",
+    "kris@korenet.cloud",
+    "quyen@korenet.cloud",
+    "petrus@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "thabiso@korenet.cloud",
 }'''
 
 # New CRM admin emails (single-line)
@@ -46,16 +62,24 @@ _DEFAULT_CRM_ADMIN_EMAILS = {
     "bryan.maiden@korenet.cloud",
     "millicent@korenet.cloud",
     "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
     "guy@korenet.cloud",
     "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
     "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
+    "brett.riley@korenet.cloud",
+    "francis@korenet.cloud",
+    "sarah@korenet.cloud",
+    "sarah.thompson@korenet.cloud",
+    "lara@korenet.cloud",
+    "benjii@korenet.cloud",
+    "luke@korenet.cloud",
     "michael@korenet.cloud",
+    "kris@korenet.cloud",
+    "quyen@korenet.cloud",
+    "petrus@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "thabiso@korenet.cloud",
 }'''
 
 # Domain catch-all: add to _grant_superadmin_roles / _grant_crm_admin_roles

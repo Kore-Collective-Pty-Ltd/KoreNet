@@ -75,7 +75,7 @@ authorisers:
   - Bryan Maiden CEO
   - Zaheer Sheikh CFO
   - Buddy Ford CFO
-processAckAuthority: Guy Vandal Ops
+processAckAuthority: The Operator Ops
 
 ingress:
   mailboxes:

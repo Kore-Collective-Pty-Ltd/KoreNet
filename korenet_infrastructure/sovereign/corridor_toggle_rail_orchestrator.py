@@ -22,17 +22,31 @@ try:
         publish_toggle,
     )
 except ImportError:
-
+    # event_bus_singleton unavailable (optional dependency missing in this
+    # environment). Do NOT silently drop events (NO_SILENT_FAILURES): surface a
+    # warning so the missing publish path is visible in logs.
     def publish_corridor(
         event_type: str, details: dict, severity: str = "INFO"
     ) -> None:
-        pass
+        logging.getLogger("korenet.corridor_toggle_rail").warning(
+            "event_bus_singleton unavailable - corridor event '%s' not published (severity=%s)",
+            event_type,
+            severity,
+        )
 
     def publish_rail(event_type: str, details: dict, severity: str = "INFO") -> None:
-        pass
+        logging.getLogger("korenet.corridor_toggle_rail").warning(
+            "event_bus_singleton unavailable - rail event '%s' not published (severity=%s)",
+            event_type,
+            severity,
+        )
 
     def publish_toggle(event_type: str, details: dict, severity: str = "INFO") -> None:
-        pass
+        logging.getLogger("korenet.corridor_toggle_rail").warning(
+            "event_bus_singleton unavailable - toggle event '%s' not published (severity=%s)",
+            event_type,
+            severity,
+        )
 
 
 logger = logging.getLogger("korenet.corridor_toggle_rail")

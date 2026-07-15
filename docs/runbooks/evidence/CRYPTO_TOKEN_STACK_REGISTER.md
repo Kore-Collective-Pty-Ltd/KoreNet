@@ -1,25 +1,31 @@
-# CRYPTO TOKEN STACK REGISTER
+# Crypto / Token Stack Register — RB-MASTER-SOVEREIGN-FULL-STACK-V1
 
-Runbook: RB-MASTER-SOVEREIGN-FULL-STACK-V1
+> correlationId on every artefact. Shadow mode: NO token minting, NO chain writes, NO settlement movement.
 
 ## CRYPTO_TOKEN_STACK
+| Layer | Description |
+|---|---|
+| Token Lifecycle | issue → reserve → settle → reconcile → retire (shadow: trace only) |
+| Settlement Tokens | UV token, M1 token |
+| Chain Anchoring | KoreChain decision/proof anchors |
+| Hash Linking | append-only hash chain over evidence |
+| Proof-of-Settlement | MT910/MT950-backed finality proof |
+| Reconciliation | UETR ↔ token ↔ ledger correlation |
 
-| Capability | Description | Evidence Artifact |
+## Evidence artefact types
+| Type | Source | Purpose |
 |---|---|---|
-| Token Lifecycle | Issue, hold, transfer, settle, close | lifecycle-log.json |
-| Settlement Tokens (UV, M1) | UV/M1 position and state machine | token-reconciliation.json |
-| Chain Anchoring | KoreChain anchoring references | korechain-anchor.json |
-| Hash Linking | Inter-artifact hash chain | hash-linkage.json |
-| Proof-of-Settlement | Settlement proof package | proof-of-settlement.json |
-| Reconciliation | Match state across rails and tokens | reconciliation-report.json |
+| MT103 confirmations | SWIFT gateway | customer credit transfer evidence |
+| MT950 extracts | nostro statements | balance/entry reconciliation |
+| GPI trackers | SWIFT GPI | UETR lifecycle (ACSP/ACCC/RJCT/PDNG) |
+| UETR tracking | RailSync UETR search | cross-rail correlation |
+| Token reconciliation (UV, M1) | settlement engine | token ↔ settlement match |
+| KoreChain anchors | KoreChain | immutable decision/proof anchor |
+| Settlement tokens | settlement engine | tokenised settlement unit |
+| Hash linkage system | proof/hash | tamper-evident chain |
 
-## Required Financial Evidence Types
-
-- MT103 confirmations
-- MT950 extracts
-- GPI trackers
-- UETR tracking
-- Token reconciliation (UV, M1)
-- KoreChain anchors
-- settlement tokens
-- hash linkage system
+## Shadow assertions
+- [ ] No token minted / burned
+- [ ] No on-chain write
+- [ ] All reconciliations are read-only
+- [ ] Every artefact carries correlationId + LICK signature reference

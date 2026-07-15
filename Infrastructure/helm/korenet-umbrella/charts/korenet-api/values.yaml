@@ -1,3 +1,6 @@
+global:
+  tlsSecret: wildcardcloudcert-fullchain
+
 replicaCount: 2
 zeroTrust:
   enabled: true
@@ -11,7 +14,7 @@ swiftGpi:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: deploy-20260613-prime-infinity
+  tag: broker-20260709d
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -75,6 +78,58 @@ ingress:
       - path: /api/v1/gfo
         pathType: Prefix
       - path: /api/v1/payments
+        pathType: Prefix
+      - path: /api/v1/treasury
+        pathType: Prefix
+      - path: /api/v1/treasury/reservations/prepare
+        pathType: Exact
+      - path: /api/v1/ach
+        pathType: Prefix
+      - path: /api/v1/ach/submit
+        pathType: Exact
+      - path: /api/v1/payment-mirror
+        pathType: Prefix
+      - path: /api/v1/payment-mirror/mint
+        pathType: Exact
+      - path: /api/v1/payment-mirror/
+        pathType: Prefix
+      - path: /api/v1/oracle
+        pathType: Prefix
+      - path: /api/v1/oracle/sanctions-screen
+        pathType: Exact
+      - path: /api/v1/vaults
+        pathType: Prefix
+      - path: /api/v1/vaults/
+        pathType: Prefix
+      - path: /api/v1/vaults/VZ-USD-VAULT/balance
+        pathType: Exact
+      - path: /api/v1/vaults/VZ-USDT-VAULT/balance
+        pathType: Exact
+      - path: /api/v1/vaults/VZ-BTC-VAULT/balance
+        pathType: Exact
+      - path: /api/v1/swift
+        pathType: Prefix
+      - path: /api/swift
+        pathType: Prefix
+      - path: /api/swift/pacs008/submit
+        pathType: Exact
+      - path: /api/swift/pacs002/status
+        pathType: Prefix
+      - path: /api/ull/status
+        pathType: Prefix
+      - path: /api/v1/blockchain
+        pathType: Prefix
+      - path: /api/v1/standardbank/iso20022
+        pathType: Prefix
+      - path: /api/v1/universal-ledger
+        pathType: Prefix
+      - path: /api/v1/universal-ledger/blockchain-bridge
+        pathType: Prefix
+      - path: /api/v1/universal-ledger/blockchain-bridge/health
+        pathType: Exact
+      - path: /api/rails
+        pathType: Prefix
+      - path: /api/ull
         pathType: Prefix
       - path: /api/quantumhandshake
         pathType: Prefix
@@ -251,7 +306,7 @@ env:
         key: SENTINEL-BEARER
         optional: true
   - name: Fleet__ExpectedAgentCount
-    value: '43'
+    value: '52'
   - name: Fleet__HeartbeatStaleSeconds
     value: '300'
   - name: Orchestration__Cards__EnableValidation

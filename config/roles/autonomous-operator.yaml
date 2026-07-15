@@ -1,5 +1,5 @@
 # KoreNet Autonomous Operator Role — Controlled Upgrade Governance
-# Approved: Bryan Maiden | Requested: Guy Vandal
+# Approved: Bryan Maiden | Requested: The Operator
 # Activation date: 2026-06-26
 # Version: 1.0.0
 
@@ -12,23 +12,25 @@ role:
   description: >-
     Enables real-time monitoring, self-healing execution, and controlled system
     stabilization across Trade Platform, CRM, NCD, and all KoreNet automations.
-  requester: Guy Vandal
+  requester: The Operator
   approver: Bryan Maiden
   activationDate: "2026-06-26"
 
 permissions:
   runbooks:
-    - create
-    - modify
-    - execute
+    actions:
+      - create
+      - modify
+      - execute
     constraints:
       - confirmationGateRequired: true
       - pnrPreflightRequired: true
       - auditEventOnExecution: true
 
   orchestrators:
-    - control_routing_logic
-    - trigger_recovery_flows
+    actions:
+      - control_routing_logic
+      - trigger_recovery_flows
     constraints:
       - recoveryFlowsAuditRequired: true
       - routingChangesEmitEvent: true

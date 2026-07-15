@@ -18,6 +18,13 @@ logging.basicConfig(
 )
 
 app = Flask(__name__)
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Ecostress Lab")
+except Exception:
+    pass
 CORS(app)
 register_auth(app, service_name="Eco Stress Lab · ecostress.korenet.cloud")
 

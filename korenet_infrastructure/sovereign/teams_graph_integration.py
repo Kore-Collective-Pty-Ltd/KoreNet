@@ -457,49 +457,59 @@ class TeamsGraphIntegration:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _resolve_webhook_url(channel_name: str, stored_url: str) -> str:
-        """Resolve real Teams webhook URL from env (populated by fcmo_env.sh / koreconfigsa).
+    def _resolve_bot_endpoint() -> str:
+        """Resolve the Bot Framework proactive-message endpoint.
 
-        Env var pattern: TEAMS_WEBHOOK_<CHANNEL_NAME_UPPER_UNDERSCORE>
-        e.g.  "Payment Errors" → TEAMS_WEBHOOK_PAYMENT_ERRORS
-        Falls back to *stored_url* if env var is absent.
+        Delivery goes through the KoreNet Teams bot (teams-bot.korenet.cloud),
+        which uses ContinueConversationAsync with the bot identity. This is what
+        makes Adaptive Cards render correctly — Office 365 incoming webhooks only
+        support legacy MessageCard and reject bot-activity cards as "incompatible".
+
+        Env var: TEAMS_BOT_ENDPOINT (base URL), default https://teams-bot.korenet.cloud
         """
-        env_key = "TEAMS_WEBHOOK_" + channel_name.upper().replace(" ", "_").replace(
-            "-", "_"
-        )
-        return os.environ.get(env_key, stored_url)
+        base = (
+            os.environ.get("TEAMS_BOT_ENDPOINT")
+            or os.environ.get("KORENET_TEAMS_BOT_URL")
+            or "https://teams-bot.korenet.cloud"
+        ).rstrip("/")
+        return f"{base}/api/proactive-message"
 
     @staticmethod
-    def _build_card_body(message: str, card_data: Optional[Dict]) -> Dict:
-        """Wrap a message / card into the Teams incoming-webhook payload format."""
+    def _resolve_channel_id(channel_name: str) -> str:
+        """Resolve the Teams channelId for a logical channel name.
+
+        Env var pattern: TEAMS_CHANNEL_ID_<CHANNEL_NAME_UPPER_UNDERSCORE>
+        e.g.  "Payment Errors" → TEAMS_CHANNEL_ID_PAYMENT_ERRORS
+        Falls back to the tenant-default TEAMS_CHANNEL_ID.
+        """
+        env_key = "TEAMS_CHANNEL_ID_" + channel_name.upper().replace(" ", "_").replace(
+            "-", "_"
+        )
+        return os.environ.get(env_key) or os.environ.get("TEAMS_CHANNEL_ID", "")
+
+    @staticmethod
+    def _build_adaptive_card(message: str, card_data: Optional[Dict]) -> Dict:
+        """Build the Adaptive Card content sent to the bot proactive endpoint.
+
+        The card always carries a `fallbackText` (and `speak`) so clients that
+        cannot render the card surface plain text instead of "incompatible card".
+        """
         if card_data:
-            # caller supplied a full Adaptive Card; attach directly
-            return {
-                "type": "message",
-                "attachments": [
-                    {
-                        "contentType": "application/vnd.microsoft.card.adaptive",
-                        "content": card_data,
-                    }
-                ],
-            }
+            card = dict(card_data)
+            card.setdefault("fallbackText", message)
+            card.setdefault("speak", message)
+            return card
         return {
-            "type": "message",
-            "attachments": [
+            "type": "AdaptiveCard",
+            "version": "1.4",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "fallbackText": message,
+            "speak": message,
+            "body": [
                 {
-                    "contentType": "application/vnd.microsoft.card.adaptive",
-                    "content": {
-                        "type": "AdaptiveCard",
-                        "version": "1.4",
-                        "body": [
-                            {
-                                "type": "TextBlock",
-                                "text": message,
-                                "wrap": True,
-                            }
-                        ],
-                        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
-                    },
+                    "type": "TextBlock",
+                    "text": message,
+                    "wrap": True,
                 }
             ],
         }
@@ -507,7 +517,7 @@ class TeamsGraphIntegration:
     def send_to_teams(
         self, channel_name: str, message: str, card_data: Optional[Dict] = None
     ) -> Dict:
-        """Send a message or adaptive card to a Teams channel via real HTTPS POST."""
+        """Send a message or adaptive card to a Teams channel via the Bot Framework endpoint."""
         target = None
         for ch in self.channels.values():
             if ch.channel_name == channel_name:
@@ -516,19 +526,29 @@ class TeamsGraphIntegration:
         if not target:
             return {"status": "ERROR", "reason": f"Channel not found: {channel_name}"}
 
-        webhook_url = self._resolve_webhook_url(channel_name, target.webhook_url)
-        body = self._build_card_body(message, card_data)
+        bot_endpoint = self._resolve_bot_endpoint()
+        channel_id = self._resolve_channel_id(channel_name)
+        # Payload contract for the bot's /api/proactive-message endpoint.
+        # `text` is the plain-text fallback delivered alongside the card.
+        body = {
+            "channelId": channel_id,
+            "text": message,
+            "adaptiveCard": self._build_adaptive_card(message, card_data),
+            "severity": "LOW",
+            "correlationId": uuid.uuid4().hex,
+        }
 
-        if webhook_url:
-            http_result = _http_post(webhook_url, body)
+        if channel_id:
+            http_result = _http_post(bot_endpoint, body)
         else:
             http_result = {
                 "ok": False,
                 "status_code": 0,
-                "body": "no_webhook_url_configured",
+                "body": "no_channel_id_configured",
             }
             logger.warning(
-                "No Teams webhook URL for channel '%s' — set env var TEAMS_WEBHOOK_%s",
+                "No Teams channelId for channel '%s' — set env var TEAMS_CHANNEL_ID_%s "
+                "(or tenant-default TEAMS_CHANNEL_ID)",
                 channel_name,
                 channel_name.upper().replace(" ", "_").replace("-", "_"),
             )

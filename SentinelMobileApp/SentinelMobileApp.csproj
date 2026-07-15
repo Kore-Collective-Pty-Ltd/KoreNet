@@ -15,6 +15,10 @@
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>2</ApplicationVersion>
 
+		<!-- Identity (default / standard sovereign build) -->
+		<ApplicationId>cloud.korenet.sentinel</ApplicationId>
+		<ApplicationTitle>Sentinel</ApplicationTitle>
+
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
 		
 		<!-- Disable AOT compilation entirely to resolve Microsoft.Build dependency conflicts -->
@@ -45,6 +49,23 @@
 
 	<PropertyGroup Condition="'$(Configuration)' == 'InspectorGadget'">
 		<DefineConstants>INSPECTOR_GADGET_BUILD</DefineConstants>
+	</PropertyGroup>
+
+	<!--
+		Variant selection independent of build Configuration so Release optimization is
+		preserved. Build with e.g. -c Release -p:AppVariant=SuperAdmin. Each variant gets
+		a distinct ApplicationId + title for side-by-side signed installs.
+	-->
+	<PropertyGroup Condition="'$(AppVariant)' == 'SuperAdmin'">
+		<DefineConstants>$(DefineConstants);SUPER_ADMIN_BUILD</DefineConstants>
+		<ApplicationId>cloud.korenet.sentinel.superadmin</ApplicationId>
+		<ApplicationTitle>Sentinel SuperAdmin</ApplicationTitle>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(AppVariant)' == 'InspectorGadget'">
+		<DefineConstants>$(DefineConstants);INSPECTOR_GADGET_BUILD</DefineConstants>
+		<ApplicationId>cloud.korenet.sentinel.inspector</ApplicationId>
+		<ApplicationTitle>Sentinel Inspector</ApplicationTitle>
 	</PropertyGroup>
 
 	<ItemGroup>

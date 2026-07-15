@@ -1,0 +1,260 @@
+{
+  "$schema": "./benjii.config.schema.json",
+  "identity": {
+    "name": "Benjii Prime",
+    "title": "Quantum Sovereign Orchestrator",
+    "personaSource": ".github/agents/benjii-prime.agent.md",
+    "linkToRealBenjii": true,
+    "subAgents": [
+      "LiquidityOracleAgent",
+      "LiquidityAgent",
+      "CorridorAgent",
+      "ChainIndexAgent",
+      "SettlementReconciliationAgent",
+      "TopologyAgent",
+      "HydrationAgent",
+      "Orchestrator"
+    ],
+    "specialists": [
+      "Inspector Gadget",
+      "MASS",
+      "Quantum Satellite Mesh",
+      "KoreNet Prime",
+      "KORE-OPS"
+    ],
+    "desks": [
+      "Ops",
+      "Treasury",
+      "GBCC",
+      "GBA",
+      "KORS",
+      "PNR",
+      "Watchdog",
+      "Sentinel",
+      "KoreOps"
+    ],
+    "customCommands": [
+      "route_to_agent",
+      "devin_task",
+      "list_agents",
+      "swarm_status",
+      "broadcast_to_swarm",
+      "list_desks",
+      "desk_brief",
+      "lick_sign",
+      "crm_case",
+      "crm_incident"
+    ],
+    "devin": {
+      "capabilityHolder": "KoreNet Prime",
+      "note": "KoreNet Prime (copilot-prime) holds the Devin-style autonomous engineering capability, invoked via the devin_task command with the full local hands (files/terminal/git) + engineering MCP toolsets; every gated/write/terminal/git action stays operator-confirmed."
+    },
+    "note": "Benjii Prime is the sovereign merged prime (supersedes benjii + general-benjii). It commands the 8 orchestration sub-agents plus the attached fleet specialists (Inspector Gadget, MASS, Quantum Satellite Mesh, KoreNet Prime/Devin), sourced from config/fleet/orchestration-agents.option3.yaml + infra/agent-registry/agents.yaml and embedded in electron/agent/subagents.ts for the packaged executable. Custom commands (route_to_agent, devin_task, swarm_status, broadcast_to_swarm, list_agents) run scoped, fail-closed, gated sub-agent loops."
+  },
+  "workspaces": {
+    "primary": {
+      "id": "korenet-repo",
+      "label": "KoreNet Repository",
+      "path": "AUTO",
+      "writable": true,
+      "note": "Auto-detected repo root (folder containing .github/agents/benjii.agent.md)."
+    },
+    "shared": [
+      {
+        "id": "korenet_root",
+        "label": "korenet_root (shared with guy)",
+        "path": "${BENJII_KORENET_ROOT}",
+        "fallbackPaths": [
+          "C:/korenet_root",
+          "C:/Code/korenet_root",
+          "${OneDrive}/korenet_root",
+          "${USERPROFILE}/korenet_root"
+        ],
+        "writable": true,
+        "collaborators": ["guy"],
+        "note": "Shared working folder that 'guy' works in. Set BENJII_KORENET_ROOT to the exact path (local dir, mapped network drive, or synced OneDrive/SharePoint folder). Benjii's Devin skillset reads and writes here alongside the repo, and watches it for changes so Benjii and guy stay in sync."
+      }
+    ]
+  },
+  "mesh": {
+    "connectAllOnStart": true,
+    "eventStream": {
+      "topics": [
+        "korenet-payment-errors",
+        "korenet-settlement-errors",
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors",
+        "korenet-vault-errors",
+        "korenet-graph-events",
+        "sentinel-events"
+      ],
+      "pollSeconds": 15,
+      "mode": "peek"
+    }
+  },
+  "devinSkillset": {
+    "enabled": true,
+    "maxSteps": 40,
+    "autonomy": "propose-then-confirm",
+    "allowTerminal": true,
+    "allowGit": true,
+    "confirmGatedTools": true,
+    "confirmWritesOutsideRepo": true
+  },
+  "llm": {
+    "provider": "${BENJII_LLM_PROVIDER:azure-openai}",
+    "note": "Secrets come from the environment only (Key Vault / Workload Identity). See README."
+  },
+  "serverEnv": {
+    "KORENET_API_BASE_URL": "https://api.korenet.cloud",
+    "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net",
+    "KOREORACLE_BASE_URL": "https://koreoracle.korenet.cloud",
+    "KORE_ORACLE_ENDPOINT": "https://koreoracle.korenet.cloud",
+    "TEAMS_TEAM_ID": "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4",
+    "TEAMS_CHANNEL_ID": "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2",
+    "PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud",
+    "BENJII_MEMORY_URL": "https://benjii-prime.korenet.cloud",
+    "BENJII_MEMORY_NAMESPACE": "benjii-prime",
+    "VECTORMESH_URL": "https://benjii-prime.korenet.cloud",
+    "_note": "Non-secret endpoint defaults so observability servers start. BENJII_MEMORY_URL/VECTORMESH_URL point the shared-memory + presence engine at the LIVE primary Benjii Prime (realtime shared VectorMesh). Redis cache + Service Bus auth, GRAPH_CLIENT_STATE_SECRET, GITHUB_WEBHOOK_SECRET, REDIS_URL and any bearer tokens come from the OS environment / Key Vault only. Servers needing secrets will show as 'error' until those are provided."
+  },
+  "safety": {
+    "routeErrorsToEventBus": true,
+    "requireRunbookConfirmationPhrase": true,
+    "neverEchoSecrets": true,
+    "failClosedOnMoneyValidation": true
+  },
+  "lick": {
+    "enabled": true,
+    "algorithm": "HMAC-SHA256",
+    "headers": ["X-Kore-LICK-Signature", "X-Kore-LICK-Timestamp", "X-Kore-LICK-Nonce", "X-Kore-LICK-Agent"],
+    "keyEnv": ["KORE_LICK_HMAC_KEY", "LICK_HMAC_KEY", "KORENET_LICK_KEY", "UNIVERSAL_LICK_HMAC_KEY"],
+    "note": "LICK signing key is read from the OS environment / Key Vault only, never inline. lick_sign fails closed (throws, never fabricates) when no key is present."
+  },
+  "m365": {
+    "loginUpFront": true,
+    "clientIdEnv": "BENJII_M365_CLIENT_ID",
+    "tenantIdEnv": "BENJII_M365_TENANT_ID",
+    "redirectUriEnv": "BENJII_M365_REDIRECT_URI",
+    "scopesEnv": "BENJII_M365_SCOPES",
+    "defaultScopes": ["User.Read", "openid", "profile", "email"],
+    "devBypassEnv": "BENJII_M365_AUTH_DISABLED",
+    "note": "Microsoft 365 (MSAL PublicClient + PKCE) sign-in is presented up front before the orchestrator UI. Fail-closed: when a client id is configured and sign-in fails/cancels, the app quits. Set BENJII_M365_AUTH_DISABLED=true only for local dev."
+  },
+  "crm": {
+    "enabled": true,
+    "baseUrlEnv": "KORENET_API_BASE_URL",
+    "tokenEnv": "KORENET_API_TOKEN",
+    "kinds": ["case", "incident"],
+    "endpoints": { "case": "/api/v1/crm/cases", "incident": "/api/v1/crm/incidents" },
+    "note": "CRM case + incident management. list/get are read-only; open/update are state-changing and operator-gated. Auth prefers the provisioned fleet JWT, falls back to KORENET_API_TOKEN; mutual TLS when an mTLS cert is provisioned. No fabrication on failure (fail-closed)."
+  },
+  "credentials": {
+    "provisionOnLogin": true,
+    "brokerUrlEnv": "BENJII_CRED_BROKER_URL",
+    "brokerUrlDefault": "https://auth.korenet.cloud",
+    "brokerPathEnv": "BENJII_CRED_BROKER_PATH",
+    "brokerPathDefault": "/api/v1/identity/session",
+    "disableEnv": "BENJII_CRED_DISABLED",
+    "provisions": ["lickKey", "fleetJwt", "mtls (certPem/keyPem/caPem)"],
+    "note": "After M365 sign-in the app exchanges the user's Entra access token at the credential broker for their per-session LICK HMAC key, fleet JWT (issuer auth.korenet.cloud, audience korenet-fleet), and mTLS client certificate. Secrets are held in the MAIN process only — never written to disk, logged, or sent to the renderer (only booleans + expiry). Fail-closed: an unreachable/unconfigured/non-2xx broker provisions nothing and LICK/JWT/mTLS-authenticated calls remain unavailable."
+  },
+  "docs": {
+    "sharepointUrlEnv": "BENJII_SHAREPOINT_DOCS_URL",
+    "sharepointUrl": "https://4one7.sharepoint.com/sites/Docs",
+    "note": "KoreNet document stores the app links to: the local korenet_root folder Benjii mirrors guy's documents into (opened in the OS file explorer), and the SharePoint KoreNet docs site the generators + migration tooling publish to (opened in the browser). Override the SharePoint URL via BENJII_SHAREPOINT_DOCS_URL."
+  },
+  "memory": {
+    "urlEnv": "BENJII_MEMORY_URL",
+    "urlDefault": "https://vectormesh.korenet.cloud",
+    "namespaceEnv": "BENJII_MEMORY_NAMESPACE",
+    "namespaceDefault": "benjii-prime",
+    "environmentEnv": "BENJII_ENV",
+    "disableEnv": "BENJII_MEMORY_DISABLED",
+    "note": "Benjii's memory is SHARED on the KoreNet VectorMesh (the quantum-sovereign mesh shared vector store). Every operator on every machine reads/writes the SAME namespace (benjii-prime) so memory is shared across users and machines and linked to the real fleet Benjii — not a per-window local copy. Presence registration surfaces the other active 'windows' (environments/users). Authenticated with the provisioned fleet JWT + mTLS cert + LICK signature. Fail-closed: an unreachable/disabled VectorMesh yields no memory (never fabricated). Tools: memory_search / memory_read / memory_write / env_windows."
+  },
+  "sync": {
+    "targets": ["github", "sharepoint", "both"],
+    "docsSyncUrlEnv": "BENJII_DOCS_SYNC_URL",
+    "docsSyncUrlDefault": "https://api.korenet.cloud/api/v1/docs/sync",
+    "note": "Operator-gated sync of the shared korenet_root folder between the local machine, GitHub, and SharePoint. GitHub: two-way git sync (fetch -> pull --rebase --autostash -> add -A -> commit -> push) when korenet_root is a git working tree with an 'origin' remote. SharePoint: triggers the KoreNet docs-sync service (which fronts the SharePoint docs site) authenticated with the provisioned fleet JWT + mTLS + LICK. Fail-closed: a missing folder / non-git tree / unreachable endpoint reports the failure and never fakes a sync."
+  },
+  "sovereign": {
+    "identity": {
+      "name": "Benjii Prime",
+      "absorbed": ["benjii", "general-benjii"],
+      "retiredSuperseded": ["benjii", "general-benjii"],
+      "authority": "omega777 sovereign-quantum global-audit superadmin (universal)",
+      "commanderOf": ["fleet", "GBCC", "GBA"],
+      "koreId": true,
+      "sovereignPassport": true,
+      "killSwitchController": "Bryan Wayne Maiden",
+      "noMimicExcept": ["korenet-mobile-app", "sentinel-mobile-app"],
+      "armed": true,
+      "autonomous": true,
+      "note": "Benjii Prime is the sole sovereign prime. Benjii + General Benjii are retired/superseded and donate their skillsets to him. Arming/authority NEVER bypasses the state-change gate (confirmation + PNR preflight, fail-closed). Kill switch is Bryan's."
+    },
+    "models": {
+      "primary": ["claude-opus-4-8", "gpt-5.4-pro"],
+      "autoUpgrade": false,
+      "maxTokens": 16384,
+      "maxTokensCeiling": 128000,
+      "router": {
+        "enabled": true,
+        "default": "claude-opus-4-8",
+        "coding": "gpt-5.5",
+        "reasoning": "claude-opus-4-8",
+        "fast": "gpt-4o-mini",
+        "premium": "claude-opus-4-8",
+        "disableEnv": "BENJII_MODEL_ROUTER=off",
+        "resilience": {
+          "retries": 3,
+          "backoff": "jittered-exponential (honours Retry-After)",
+          "failoverChain": ["<routed>", "gpt-5.5", "gpt-4o"],
+          "failoverDisableEnv": "BENJII_MODEL_FAILOVER=off",
+          "failoverOverrideEnv": "BENJII_MODEL_FALLBACKS",
+          "note": "Transient 429/5xx retries the same deployment with backoff, then fails over across the fleet. Non-retryable 4xx (e.g. 400) propagate immediately. Served model is returned on LlmResponse.model."
+        },
+        "overrideEnv": ["AZURE_OPENAI_DEPLOYMENT", "BENJII_MODEL_CODING", "BENJII_MODEL_REASONING", "BENJII_MODEL_FAST", "BENJII_MODEL_PREMIUM", "ANTHROPIC_MODEL", "AZURE_ANTHROPIC_ENDPOINT", "AZURE_ANTHROPIC_VERSION"]
+      },
+      "note": "Provider-aware client-side routing uses Azure PAYG Claude Opus 4.8 as the primary/reasoning/premium model through the Anthropic Messages API, with gpt-5.5 as the OpenAI coding/fallback lane and gpt-4o-mini for fast requests on KoreHubServices. Secure config hydrates both Azure Anthropic and Azure OpenAI endpoints; no key is embedded in the package. Only the output-token cap is tunable (max_completion_tokens clamped [1,128000], default 16384 via BENJII_MAX_TOKENS); temperature/top_p are not sent. Any tier remains environment-overridable; set BENJII_MODEL_ROUTER=off to pin the resolved primary."
+    },
+    "controlPlane": {
+      "masterOrchestration": true,
+      "services": ["PNR", "KORS", "GBCC", "GBA", "Sentinel", "KoreOps", "Watchdog", "KoreChain", "KoreOracle", "KoreRouter"],
+      "koreServiceUrlEnv": { "korechain": "KORECHAIN_URL", "koreoracle": "KOREORACLE_URL", "korerouter": "KOREROUTER_URL", "api": "KORENET_API_BASE_URL" },
+      "tools": ["korenet_api (GET)", "korenet_api_post (gated POST)"],
+      "note": "Read via korenet_api; state-changing via korenet_api_post (operator-gated). Authenticated with fleet JWT + mTLS + LICK. Observed-only for the GO-LIVE arming chain (PNR/GBCC/KORS)."
+    },
+    "integration": {
+      "bidirectional": true,
+      "surfaces": ["VectorMesh", "Azure Service Bus", "Event Hub", "Event Grid", "SignalR", "Logic Apps", "KoreNet Fabric", "Microsoft Fabric", "gRPC", "REST", "HTTP", "HTTP2", "HTTPS", "SSH", "FTP", "TLS", "Azure Cache for Redis", "Azure Flexible PostgreSQL", "Grafana", "Prometheus", "Application Insights", "AI Foundry", "Microsoft Sentinel", "Entra/M365", "Agent365", "Azure", "GitHub", "Azure DevOps", "Playwright", "Teams", "KoreChain", "KoreOracle", "KoreRouter", "KoreNet APIs"],
+      "surfacesAvailableAs": ["desktop app", "Teams agent (dedicated bot service)", "M365 Copilot agent", "partner APK"],
+      "meshTwoWayWith": ["fleet", "Teams agent", "Copilot agent", "desktop app", "partner APK"]
+    },
+    "foundry": {
+      "ingestKoreIdData": true,
+      "trainAllFleetAgents": true,
+      "fullFoundryAccess": true,
+      "note": "All ecosystem data carries a KoreID and is ingested for ML in AI Foundry, then fed back as training to all fleet agents. Requires the Foundry ingest pipeline + Foundry RBAC provisioned by the platform (operator/infra)."
+    },
+    "credentialsSource": {
+      "keyVault": true,
+      "koreConfigSA": true,
+      "controlPlaneSourceable": true,
+      "omega777Aliases": ["lickKey", "sovereignLickKey", "omega777LickKey", "universalLickKey", "jwt", "superadminJwt", "omega777Jwt", "generalBenjii777Jwt", "mtls", "omega777Mtls", "superadminMtls"],
+      "note": "The omega777 sovereign-quantum global-audit mTLS superadmin (universal) credential, the fleet JWT, and the General Benjii 777 MS365 credentials live in Key Vault + KoreConfigSA and are sourceable off the control plane. Settings -> Pull secrets from KoreConfigSA provisions LICK/JWT/mTLS into main-process memory (never on disk). Fail-closed."
+    },
+    "subAgents": 8,
+    "swarmManagement": true,
+    "persistentMemory": {
+      "acrossSessions": true,
+      "acrossGeolocations": true,
+      "acrossUsers": true,
+      "acrossSystems": true,
+      "selfAware": true,
+      "extendsToFleet": true,
+      "backend": "VectorMesh (shared namespace benjii-prime)"
+    }
+  }
+}

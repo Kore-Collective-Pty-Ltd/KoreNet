@@ -50,11 +50,15 @@ concurrency:
   group: configure-tls-${{ github.ref }}
   cancel-in-progress: true
 
+# NOTE: workflow_dispatch inputs are EMPTY on the scheduled (cron) trigger, so every
+# reference falls back to the same default declared under on.workflow_dispatch.inputs.
+# Without these fallbacks the daily 02:17 UTC run failed at aks-set-context with
+# "Input required and not supplied: resource-group" (GoDaddy KV->cluster sync broken).
 env:
-  KEYVAULT_NAME: ${{ inputs.keyVaultName }}
-  CERT_SECRET_NAME: ${{ inputs.certificateSecretName }}
-  K8S_TLS_SECRET_NAME: ${{ inputs.k8sTlsSecretName }}
-  PATCH_CONCURRENCY: ${{ inputs.patchConcurrency }}
+  KEYVAULT_NAME: ${{ inputs.keyVaultName || 'korenet-kv' }}
+  CERT_SECRET_NAME: ${{ inputs.certificateSecretName || 'wildcardcloudcert4f0cf0a3-e0bb-478b-9662-f57498140f54' }}
+  K8S_TLS_SECRET_NAME: ${{ inputs.k8sTlsSecretName || 'wildcardcloudcert-fullchain' }}
+  PATCH_CONCURRENCY: ${{ inputs.patchConcurrency || '6' }}
 
 jobs:
   configure-tls:
@@ -82,8 +86,8 @@ jobs:
       - name: Set AKS context
         uses: azure/aks-set-context@v4
         with:
-          resource-group: ${{ inputs.aksResourceGroup }}
-          cluster-name: ${{ inputs.aksClusterName }}
+          resource-group: ${{ inputs.aksResourceGroup || 'korenetprod' }}
+          cluster-name: ${{ inputs.aksClusterName || 'akskoreneet' }}
 
       - name: Install CLI tools
         run: |

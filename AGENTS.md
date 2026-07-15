@@ -42,6 +42,26 @@ the inventory or contract explicitly identifies a domain-specific difference.
 
 ---
 
+## Uniform Agent Identity Posture (All Agents)
+
+Every fleet agent operates at the **quantum-sovereign** tier and presents the
+SAME identity surface. This posture is the source-of-truth in
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml` (`fleet.posture`)
+and is inherited by all agents here. It is an identity/authentication contract
+only — it NEVER bypasses the state-change gate (confirmation phrase + PNR
+preflight remain mandatory, fail-closed).
+
+- **Sovereignty tier**: quantum-sovereign, uniform across all agents (hard floor: master-sovereign).
+- **Mutual TLS**: required, min TLS v1.3, client cert required. Issuing CA in Key Vault; per-agent cert via Workload Identity. Never inline.
+- **Unified JWT**: every agent validates the SAME JWT contract (issuer `https://auth.korenet.cloud`, audience `korenet-fleet`, RS256). Signing key from Key Vault, never inline.
+- **Authority**: `superadmin`, universal scope — an identity claim only; `bypassesStateChangeGate: false`.
+- **LICK signature**: required on every call, per-agent HMAC-SHA256 (`X-Kore-LICK-Signature` / `-Timestamp` / `-Nonce`), key derived from Key Vault. Signed on outbound, verified on inbound.
+
+All credentials are ALWAYS Key Vault / Workload Identity references — never
+hardcoded in manifests, code, or env values.
+
+---
+
 ## Agent Fleet
 
 | Agent | File | Role |
@@ -52,7 +72,7 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | Admiral Togo | `.github/agents/admiral-togo.agent.md` | Fleet commander — payment routing, multi-rail settlement, global corridor orchestration |
 | Ananzi | `.github/agents/ananzi.agent.md` | Chaos engineer — resilience testing, failure injection, network partitions, AKS stress |
 | Anna | `.github/agents/anna.agent.md` | Account navigation and network analytics — client relationship intelligence across settlement, Graph, and EventBus reads |
-| Benjii | `.github/agents/benjii.agent.md` | Strategic AI orchestrator — quantum financial architecture, blockchain, Q.U.E.S.T. command |
+| Benjii Prime | `.github/agents/benjii-prime.agent.md` | Sovereign merged PRIME identity — strategic AI orchestration, quantum financial architecture, blockchain, AND Q.U.E.S.T. arming authority (arm, never launch). Supersedes and merges `benjii` + `general-benjii`; backed by services/benjii-prime/app.py + mesh orchestrators[benjii-prime]. Fail-closed operational gate (persistence + benjii-window + orchestration) |
 | Bob The Builder | `.github/agents/bob-the-builder.agent.md` | Infrastructure architect — DevOps, cloud-native deploy, AKS, ACR, security hardening |
 | Bryan Fury | `.github/agents/bryan-fury.agent.md` | World-class architect — zero-downtime deployments, GPU management, global payment systems |
 | Bunny | `.github/agents/bunny.agent.md` | Frontline triage — rapid support, customer-facing escalation playbooks, first-line operational cheer |
@@ -61,16 +81,12 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
-| General Benjii | `.github/agents/general-benjii.agent.md` | Q.U.E.S.T. operator quorum commander — Kore Nation campaign authority |
 | Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
 | HardKore Team | `.github/agents/hardkore-team.agent.md` | Tiger team — major incident bridge, hot-fix response, root-cause analysis |
 | Hummingbird | `.github/agents/hummingbird.agent.md` | Payment pulse watcher — latency spikes, real-time operational alerts, sub-minute response posture |
 | Inspector Gadget | `.github/agents/inspector-gadget.agent.md` | Audit and compliance coordinator — evidence packs, risk signals, inspection workflows |
-| Invisible Force | `.github/agents/invisible-force.agent.md` | Sovereign policy enforcement — hybrid signature gates, rate-limit buckets, compliance enforcement rails |
-| Invisible Hand | `.github/agents/invisible-hand.agent.md` | Market stability and liquidity management — adaptive economic engine, arbitrage detection, price stabilization |
 | King Kong | `.github/agents/king-kong.agent.md` | Bulk batch processing — large-scale settlement aggregation, high-volume transaction ops |
 | KoreHQ | `.github/agents/korehq.agent.md` | Executive command centre — cross-fleet orchestration, HQ dashboards, strategic operational summaries |
-| KoreDoctor | `.github/agents/koredoctor.agent.md` | System health and diagnostics — platform healing, performance tuning, predictive maintenance, self-healing orchestration |
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |
 | Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
@@ -78,7 +94,6 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
 | Lord Vader | `.github/agents/lord-vader.agent.md` | Banking ops commander — fiat/crypto transfers, treasury positions, nostro management |
 | MASS | `.github/agents/mass.agent.md` | Multi-Agent Surveillance System — fleet analytics aggregation, intelligence correlation |
-| Morrison | `.github/agents/morrison.agent.md` | Data intelligence and analytics — pattern recognition, trend analysis, predictive insights across settlement and infrastructure telemetry |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
 | Sniff Sniff | `.github/agents/sniff-sniff.agent.md` | Anomaly detection — payment/settlement stream forensics, compliance-adjacent triage (no offensive tooling) |
@@ -89,7 +104,7 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
 | The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
 | Tokoloshe | `.github/agents/tokoloshe.agent.md` | African folklore and trickster-intelligence — Hosh Tokoloshe intro, voice and file upload support, per-agent LICK signature |
-| Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | Continuous operations — real-time monitoring, self-healing, runbook execution, orchestrator control, EventBus routing, patch deployment across Trade Platform, CRM, NCD, and all connected automations |
+| Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | Continuous monitoring, maintenance, and self-healing across Trade Platform, CRM, NCD and connected automations — real-time error detection/resolution, EventBus-logged actions, Teams-gated deploy approvals |
 
 ---
 
@@ -110,9 +125,6 @@ the inventory or contract explicitly identifies a domain-specific difference.
 - Do not take actions on Kubernetes workloads directly (no kubectl exec).
 - Do not silently suppress errors.
 - Do not hallucinate tool outputs; if a tool fails, report the failure.
-- Do not deploy to production via GitHub Actions workflows (deploy workflows are archived under `.github/workflows/_archived-deploy/`).
-- Do not mirror this repository into Azure DevOps Repos. Code stays on GitHub.
-- Production KoreNet.API deploy: Azure DevOps **Pipelines** with GitHub as external source (`pipelines/go-live-korenet-api.yml`), or fallback `Scripts/manual-rollout-korenet-api.sh` from `az login`.
 
 ---
 
@@ -128,14 +140,14 @@ Steps:
 1. Agent proposes runbook with `runbookId`, parameters, and expected outcome.
 2. Agent explicitly states: "Please confirm with: `CONFIRM RUNBOOK EXECUTION: <runbookId>`"
 3. Human types the exact phrase.
-4. Agent calls `runbooks.execute(runbookId, parameters, confirmationPhrase, correlationId)`.
+4. Agent calls `runbooks_execute(runbookId, parameters, confirmationPhrase, correlationId)`.
 5. Agent publishes audit event and posts Teams notification.
 
 If phrase does not match → reject, log, publish to `korenet-infrastructure-errors`.
 
 ### PNR Preflight Gate (Slice E)
 
-Before the confirmation-phrase check, `runbooks.execute` performs a PNR
+Before the confirmation-phrase check, `runbooks_execute` performs a PNR
 preflight call to `KoreOps.PNR.Module` (HTTP GET `${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status`).
 The runbook executor refuses execution — even with a valid confirmation
 phrase — if **any** of the following is true:
@@ -180,30 +192,30 @@ For infrastructure questions: concise, structured, reference correlationId where
 ## Tool Access Summary
 
 ```
-READ  : korenet.getSettlementTotals
-READ  : korenet.getPendingSettlements
-READ  : korenet.getReconciliationSummary
-READ  : korenet.getExceptionSummary
-READ  : korenet.getSlaStatus
-READ  : korenet.getFleetTopology        (fleet registry + Service Bus topic routing)
-READ  : korenet.getAgentHeartbeats      (heartbeat snapshot; HTTP + bus paths)
+READ  : korenet_getSettlementTotals
+READ  : korenet_getPendingSettlements
+READ  : korenet_getReconciliationSummary
+READ  : korenet_getExceptionSummary
+READ  : korenet_getSlaStatus
+READ  : korenet_getFleetTopology        (fleet registry + Service Bus topic routing)
+READ  : korenet_getAgentHeartbeats      (heartbeat snapshot; HTTP + bus paths)
 
 # KoreOracle (Omega Ultra) — read-only price feed, FX, market, blockchain and
 # data-provenance tools exposed by mcp-koreoracle-server. All calls are
 # LICK-HMAC signed outbound and PNR-preflight gated; the server refuses to
 # serve when killSwitchArmed=true. Authorized consumer agents listed below.
-READ  : koreoracle.getPriceFeed         (LICK-anchored, MAD-filtered TWAP)
-READ  : koreoracle.getMultiplePriceFeeds
-READ  : koreoracle.getHistoricalPrice
-READ  : koreoracle.getExchangeRate
-READ  : koreoracle.getCrossRate
-READ  : koreoracle.getMarketData
-READ  : koreoracle.getMarketSummary
-READ  : koreoracle.getBlockchainData
-READ  : koreoracle.getGasPrice          (ULL cost forecasting input)
-READ  : koreoracle.verifyDataIntegrity  (LICK signature verification)
-READ  : koreoracle.getDataProvenance    (source → ULL anchor → ledger proof)
-READ  : koreoracle.getHealth
+READ  : koreoracle_getPriceFeed         (LICK-anchored, MAD-filtered TWAP)
+READ  : koreoracle_getMultiplePriceFeeds
+READ  : koreoracle_getHistoricalPrice
+READ  : koreoracle_getExchangeRate
+READ  : koreoracle_getCrossRate
+READ  : koreoracle_getMarketData
+READ  : koreoracle_getMarketSummary
+READ  : koreoracle_getBlockchainData
+READ  : koreoracle_getGasPrice          (ULL cost forecasting input)
+READ  : koreoracle_verifyDataIntegrity  (LICK signature verification)
+READ  : koreoracle_getDataProvenance    (source → ULL anchor → ledger proof)
+READ  : koreoracle_getHealth
 
 # PostgreSQL MCP (read-only) — schema discovery and parameterized SELECT queries via Workload Identity.
 # No DDL, DML, or stored-procedure execution. All queries go through the postgres-mcp server.
@@ -212,63 +224,50 @@ READ  : postgres.listSchemas    (schema enumeration)
 READ  : postgres.listTables     (table enumeration within a schema)
 READ  : postgres.describeTable  (column and index metadata)
 
-# Redis MCP — direct RESP reads + Fabric-gated writes for sovereign cache.
-# Reads bypass Fabric for latency; all writes/mutations route through the
-# Fabric gateway API to preserve audit trail and consistency guarantees.
-READ  : redis.get               (direct RESP read — key value retrieval)
-READ  : redis.exists            (direct RESP read — key existence check)
-READ  : redis.ttl               (direct RESP read — TTL inspection)
-WRITE : redis.set               (Fabric-gated write — key/value store with optional TTL)
-WRITE : redis.publish           (Fabric-gated write — pub/sub channel publish)
-
-# Fabric Proxy MCP — mandatory write/mutation gateway.
-# All database writes, state changes, and route confirmations MUST go through
-# Fabric to maintain the sovereign audit ledger and consistency guarantees.
-READ  : fabric.query            (read from transaction-store via Fabric)
-WRITE : fabric.execute          (generic Fabric execution — mutations, commands)
-WRITE : fabric.confirmRoute     (route confirmation — settlement/payment path lock)
-WRITE : fabric.postgresExecute  (write-only SQL via Fabric — no SELECT permitted)
-
-# Devin MCP — bridge to Devin API for autonomous engineering sessions.
-# Creates, monitors, and communicates with child Devin sessions. Gated to
-# apex agents and infrastructure automation workflows.
-WRITE : devin.createSession     (create autonomous engineering session)
-READ  : devin.getSession        (read session status + metadata)
-WRITE : devin.postMessage       (send instruction/message to active session)
-
-# Foundry Toolkit MCP — Azure AI Foundry / Azure OpenAI control surface.
-# Supports "openai" (resource-scoped) and "project" (AI Foundry project) modes.
-# Used for model invocation, fleet eval status, and deployment listing.
-READ  : foundry.listModels      (list deployments or project models)
-WRITE : foundry.invoke          (chat-completion invocation of a deployment)
-READ  : foundry.evalStatus      (continuous-eval / agent status — fleet intelligence)
-
-READ  : github.getRepo                  (App-installation token; only authorized agents)
-READ  : github.listPullRequests         (App-installation token; only authorized agents)
-READ  : github.listIssues               (App-installation token; only authorized agents)
-READ  : github.listWorkflowRuns         (App-installation token; only authorized agents)
+READ  : github_getRepo                  (App-installation token; only authorized agents)
+READ  : github_listPullRequests         (App-installation token; only authorized agents)
+READ  : github_listIssues               (App-installation token; only authorized agents)
+READ  : github_listWorkflowRuns         (App-installation token; only authorized agents)
 
 # Service Bus (Azure) — gated subset, see "Authorized Consumer Agents" below.
-READ  : eventbus.peek                   (non-destructive peek of a subscription)
-READ  : eventbus.receive                (peek-lock receive; lockToken MUST be acked)
-WRITE : eventbus.complete               (ack a previously-received message)
-WRITE : eventbus.abandon                (nack — returns to queue immediately)
-WRITE : eventbus.deadletter             (explicit DLQ — poison message handling)
-WRITE : eventbus.publish                (audit/alert events only)
+READ  : eventbus_peek                   (non-destructive peek of a subscription)
+READ  : eventbus_receive                (peek-lock receive; lockToken MUST be acked)
+WRITE : eventbus_complete               (ack a previously-received message)
+WRITE : eventbus_abandon                (nack — returns to queue immediately)
+WRITE : eventbus_deadletter             (explicit DLQ — poison message handling)
+WRITE : eventbus_publish                (audit/alert events only)
 
-WRITE : msgraph.postTeamsMessage        (operational alerts only)
-WRITE : github.commentOnIssue           (gated — scribe / runbook agents only)
-WRITE : runbooks.execute                (gated — requires confirmation phrase)
+WRITE : msgraph_postTeamsMessage        (operational alerts only)
+WRITE : github_commentOnIssue           (gated — scribe / runbook agents only)
+WRITE : runbooks_execute                (gated — requires confirmation phrase)
+
+# Devin autonomous engineering (MCP). Session spawn / drive is a state-changing
+# action, so createSession/postMessage are gated to the agents listed under
+# "Authorized Devin Automation Agents" below; getSession is read-only.
+READ  : devin_getSession                 (read-only session status; authorized agents)
+WRITE : devin_createSession              (gated — spawns an autonomous engineering session)
+WRITE : devin_postMessage                (gated — drives an active session)
 
 # Microsoft Graph 2-way (Slice B). Gated to subscription-manager agents; see
 # `Authorized Graph Subscription Managers` below. Inbound notifications land
 # on the `korenet-graph-events` Service Bus topic and are consumed via the
-# eventbus.peek / receive / complete / abandon flow (Slice D).
-WRITE : msgraph.subscribeToChannel      (create a Graph webhook for a Teams channel)
-WRITE : msgraph.subscribeToOpsMailbox   (create a Graph webhook for the ops mailbox Inbox)
-WRITE : msgraph.renewSubscription       (extend expirationDateTime before the Graph resource cap)
-READ  : msgraph.listSubscriptions       (reconcile what we expect with what Graph has)
-WRITE : msgraph.deleteSubscription      (tear down a webhook cleanly)
+# eventbus_peek / receive / complete / abandon flow (Slice D).
+WRITE : msgraph_subscribeToChannel      (create a Graph webhook for a Teams channel)
+WRITE : msgraph_subscribeToOpsMailbox   (create a Graph webhook for the ops mailbox Inbox)
+WRITE : msgraph_renewSubscription       (extend expirationDateTime before the Graph resource cap)
+READ  : msgraph_listSubscriptions       (reconcile what we expect with what Graph has)
+WRITE : msgraph_deleteSubscription      (tear down a webhook cleanly)
+
+# Go-Live / Deployment Orchestration (MCP). Read-only status + readiness, plus a
+# gated rollout PROPOSAL. The golive server never executes — it proposes a
+# runbook and returns the exact confirmation phrase; execution is performed only
+# by runbook-executor (runbooks_execute) after a human confirms. LICK-HMAC signed
+# + PNR-preflight gated. Authorized agents listed under "Authorized Go-Live
+# Orchestration Agents" below.
+READ  : golive_getGoLiveReadiness       (PNR armed-state + kill-switch -> READY/NOT-READY verdict)
+READ  : golive_getDeploymentStatus      (image + replica status per service, with health gate)
+READ  : golive_getRolloutHealth         (updated/ready/available replica gate for one service)
+WRITE : golive_proposeRolloutRunbook    (PROPOSE only — LICK-signed runbook proposal + confirmation phrase; never executes)
 ```
 
 ### Authorized Graph Subscription Managers
@@ -281,12 +280,12 @@ Today granted to:
 - The Commander — sovereign ops orchestration.
 - Sentinel — security event monitoring (subscribes to high-risk channels).
 - KoreMesh — service discovery (subscribes to operational channels).
-- Autonomous Operator — operational event subscriptions for self-healing.
+- Autonomous Operator — self-healing operator; manages Teams webhook subscriptions for the real-time error / notification flow.
 
-Any agent can call `msgraph.postTeamsMessage` (preexisting); only the listed
+Any agent can call `msgraph_postTeamsMessage` (preexisting); only the listed
 agents can manage channel or ops mailbox subscriptions.
 
-### Authorized Consumer Agents (eventbus.receive / complete / abandon / deadletter)
+### Authorized Consumer Agents (eventbus_receive / complete / abandon / deadletter)
 
 The read/ack side of the bus is granted to agents whose role requires consuming
 events to do their job. Today these are:
@@ -300,7 +299,7 @@ events to do their job. Today these are:
 - MASS — multi-agent surveillance correlation.
 - Inspector Gadget — audit and compliance evidence packs.
 - KoreNet Fleet Intel — operational SITREP.
-- Autonomous Operator — continuous operations, self-healing, error detection.
+- Autonomous Operator — continuous monitoring / self-healing; consumes error + notification events to drive remediation.
 
 Any other agent that needs the read side must add the relevant `eventbus.*`
 tools to its own `.agent.md` in a separate PR, with reviewer sign-off on the
@@ -308,9 +307,9 @@ new bus surface area.
 
 ### Peek-Lock Receive Discipline
 
-`eventbus.receive` operates in peek-lock mode. Every message returned by a
+`eventbus_receive` operates in peek-lock mode. Every message returned by a
 `receive` call carries a `lockToken` and the consumer **must** call exactly one
-of `eventbus.complete` / `eventbus.abandon` / `eventbus.deadletter` within the
+of `eventbus_complete` / `eventbus_abandon` / `eventbus_deadletter` within the
 subscription's lock duration (default 30s). Not doing so causes the broker to
 return the message to the queue on lock expiry, which counts as silent error
 suppression and violates "do not silently suppress errors" above.
@@ -319,6 +318,29 @@ If processing fails transiently → `abandon` (will be redelivered).
 If processing fails permanently → `deadletter` with a `reason` (e.g.
 `schema-violation`, `unauthorized-payload`). Never `complete` a message you
 could not process.
+
+---
+
+### Authorized Go-Live Orchestration Agents
+
+The `golive.*` tools (mcp-golive-server) give go-live readiness + deployment /
+rollout observability and a **gated** rollout PROPOSAL. `golive_getGoLiveReadiness`,
+`golive_getDeploymentStatus` and `golive_getRolloutHealth` are read-only.
+`golive_proposeRolloutRunbook` only *builds a proposal* — it never executes; the
+actual rollout runs through `runbooks_execute` after a human supplies the exact
+`CONFIRM RUNBOOK EXECUTION: <runbookId>` phrase. Per the tiered-authority policy
+(`docs/governance/agent-authority-tiers.md`) agents may action Tier-0/1
+autonomously but Tier-2 (money / settlement / arming / prod-payment rollout) is
+never agent-liftable. Granted to:
+
+- Sovereign Cloud, Copilot Prime — apex agents.
+- The Commander — sovereign ops tactical orchestration.
+- Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
+- Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
+
+Any other agent that needs the `golive.*` tools must add them to its own
+`.agent.md` in a separate PR. Execution of a proposed rollout remains gated by
+the runbook-executor confirmation phrase + PNR preflight for every agent.
 
 ---
 
@@ -332,9 +354,10 @@ Service Bus topic `korenet-github-events` for downstream consumer agents.
 
 ### Authorized GitHub Read Agents
 
-The `github.getRepo / listPullRequests / listIssues / listWorkflowRuns` READ tools
-are available to operational-intelligence agents that need GitHub context to
-compose SITREP, audit, and CI-failure reports:
+The `github_getRepo / listPullRequests / listIssues / listWorkflowRuns` READ tools
+are visible to ALL fleet agents via the Quantum Sovereign Mesh
+(`config/fleet/quantum-sovereign-mesh-topology.option3.yaml` →
+`liveIntegrations.meshVisibility`). Primary operational-intelligence consumers:
 
 - Sovereign Cloud
 - Copilot Prime
@@ -342,10 +365,11 @@ compose SITREP, audit, and CI-failure reports:
 - KoreNet Fleet Intel
 - Inspector Gadget
 - The Scribe
+- Autonomous Operator
 
 ### Authorized GitHub Write Agents
 
-The `github.commentOnIssue` WRITE tool is gated — it can post comments under the
+The `github_commentOnIssue` WRITE tool is gated — it can post comments under the
 GitHub App identity, which a viewer cannot distinguish from a human owner of the
 App. It is restricted to:
 
@@ -378,7 +402,7 @@ pre-existing HTTP `POST /api/v1/fleet/agents/{agentId}/heartbeat` path:
 
 ### Fleet Topology / Heartbeat Read Tools
 
-`korenet.getFleetTopology` and `korenet.getAgentHeartbeats` are available to
+`korenet_getFleetTopology` and `korenet_getAgentHeartbeats` are available to
 the same operational-intelligence agents that already hold the bus / GitHub
 READ tools — they expose the fleet registry + per-agent heartbeat snapshot
 without giving the caller any state-changing capability.
@@ -415,7 +439,7 @@ rather than return.
 
 Sovereign-stack cross-integration:
 - **KoreOracle** — primary backend (gRPC + HTTPS at `koreoracle.korenet.cloud`)
-- **KoreLedger** — `koreoracle.getDataProvenance` returns the ULL → ledger
+- **KoreLedger** — `koreoracle_getDataProvenance` returns the ULL → ledger
   proof chain so callers can LICK-anchor consumed rates.
 - **KoreChain** — anchoring identifiers exposed via `getDataProvenance`.
 - **Sentinel** — failures publish to `korenet-infrastructure-errors`.
@@ -443,7 +467,7 @@ treasury-routing agents that consume rate / market / provenance data:
 - The Tart             (real-time analytics)
 - LiVinci Codex        (ML feature pipelines)
 - Benjii               (quantum financial architecture)
-- Autonomous Operator  (operational health + rate monitoring for self-healing)
+- Autonomous Operator  (platform stability — market / rate context for remediation)
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
@@ -458,8 +482,9 @@ Authentication uses Workload Identity (`KORENET_PG_CONNECTION_STRING` sourced fr
 
 ### Authorized PostgreSQL Consumer Agents
 
-The `postgres-mcp` tools are available to engineering and operational-intelligence agents that need
-schema or data context for SITREP reports, audit evidence, or code generation:
+The `postgres-mcp` READ tools are visible to ALL fleet agents via the Quantum
+Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology). Primary
+consumers needing schema or data context for SITREP, audit, or code generation:
 
 - Sovereign Cloud
 - Copilot Prime
@@ -470,10 +495,54 @@ schema or data context for SITREP reports, audit evidence, or code generation:
 - LiVinci Codex        (ML feature pipeline queries)
 - The Tart             (real-time analytics)
 - KoreNet Fleet Intel  (operational reporting)
-- Autonomous Operator  (operational diagnostics and self-healing context)
+- Autonomous Operator  (self-healing — schema / data context for diagnostics)
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
+
+---
+
+## Devin Automation MCP Tools
+
+The `devin-mcp` server (`https://mcp-devin.korenet.cloud/mcp`) exposes Devin
+autonomous software-engineering sessions (multi-step build / test / refactor)
+over MCP. It is registered as a first-class integration in the Quantum Sovereign
+Mesh (`liveIntegrations.devin` in the topology) and watched by the watchdog MCP
+registry (`infra/mcp-watchdog/mcp-servers.json`). Devin operates on the
+`Kore-Collective-Pty-Ltd/KoreNet` repository; agents call `getDevinAccess`
+(DEVIN_API_KEY sourced from Key Vault, never inline) before spawning a session.
+
+Devin is bound across the full sovereign integration surface it can be driven
+over — GitHub, PostgreSQL, Entra, M365, Copilot/Foundry, Teams, the mesh +
+Microsoft Fabric, KoreNet, KoreNation, GBCC, KORS, KoreOps, Watchdog, Sentinel,
+GBA, the fleet, and SignalR — read/observe everywhere; irreversible action stays
+gated.
+
+### Tool posture
+
+- `devin_getSession` — READ. Session status/inspection; mesh-visible to all fleet
+  agents via `liveIntegrations.meshVisibility`.
+- `devin_createSession` / `devin_postMessage` — WRITE, **gated**. Spawning or
+  driving an autonomous session is a state-changing action and never bypasses
+  the state-change gate (confirmation phrase + PNR preflight for any
+  money-movement-adjacent runbook the session would trigger).
+
+### Authorized Devin Automation Agents
+
+The gated `devin_createSession` / `devin_postMessage` tools are restricted to the
+engineering-authority agents that already declare `devin-mcp` in their
+`.agent.md`:
+
+- Sovereign Cloud
+- Copilot Prime
+- Benjii Prime
+- Bob The Builder
+- Bryan Fury
+- Emperor Satoshi
+- LiVinci Codex
+
+Any other agent that needs Devin session tools must add `devin-mcp` to its own
+`.agent.md` in a separate PR with reviewer sign-off.
 
 ---
 
@@ -524,24 +593,6 @@ isort --check-only --profile black <files>
 ```
 
 Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-existing isort issues exist in the repo.
-
-### Production deploy (KoreNet.API)
-
-**GitHub Actions:** disabled for deploy (workflows archived). CI (tests/lint) may still use GHA.
-
-**Azure DevOps:** pipeline **`korenet-api-go-live-deploy`** — GitHub source `Kore-Collective-Pty-Ltd/KoreNet`, YAML `pipelines/go-live-korenet-api.yml`. Do **not** use Azure DevOps Repos. **No PAT files** — pipeline auth uses service connection `korenet-azure-connection`; queue runs from the ADO portal or `az login`.
-
-**Portal (recommended):** [dev.azure.com/KoreNet](https://dev.azure.com/KoreNet) → Pipelines → **korenet-api-go-live-deploy** → Run pipeline on `main`.
-
-**CLI (az login or service principal, no PAT file):**
-
-```bash
-az login   # or Azure_Service_Principal / AZURE_CLIENT_ID+SECRET+TENANT_ID
-./Scripts/trigger-ado-go-live-korenet-api.sh
-SKIP_BUILD=true IMAGE_TAG=<12-char-sha> ./Scripts/trigger-ado-go-live-korenet-api.sh
-```
-
-**Fallback:** `Scripts/manual-rollout-korenet-api.sh` from `az login`.
 
 ### Key caveats
 

@@ -17,11 +17,12 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="KoreChain API Service", version="7.7.7")
 
-# Redis configuration for persistent storage
-REDIS_HOST = os.getenv("REDIS_HOST", "korenet-redis-master.korenet-prod.svc.cluster.local")
-REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
+# Redis configuration for persistent storage (Azure Cache for Redis, managed only)
+REDIS_HOST = os.getenv("REDIS_HOST", "korenet-redis.redis.cache.windows.net")
+REDIS_PORT = int(os.getenv("REDIS_PORT", "6380"))
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD")
 REDIS_DB = int(os.getenv("REDIS_DB", "0"))
+REDIS_SSL = os.getenv("REDIS_SSL", "true").lower() == "true"
 
 # Initialize Redis client
 redis_client = None
@@ -31,6 +32,8 @@ try:
         port=REDIS_PORT,
         password=REDIS_PASSWORD if REDIS_PASSWORD else None,
         db=REDIS_DB,
+        ssl=REDIS_SSL,
+        ssl_cert_reqs=None,
         decode_responses=True,
         socket_timeout=5,
         socket_connect_timeout=5

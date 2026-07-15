@@ -10,6 +10,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
+    <PackageReference Include="Azure.Messaging.EventHubs.Processor" Version="5.11.5" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.22.2" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.3" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.12.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.12.0" />
@@ -18,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\..\..\Common.Eventing\Common.Eventing.csproj" />
     <ProjectReference Include="..\KoreNet.Approvals.Application\KoreNet.Approvals.Application.csproj" />
     <ProjectReference Include="..\KoreNet.Approvals.Infrastructure\KoreNet.Approvals.Infrastructure.csproj" />
   </ItemGroup>

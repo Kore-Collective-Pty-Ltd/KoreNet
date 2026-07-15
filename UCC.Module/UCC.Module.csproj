@@ -30,7 +30,10 @@
 <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="10.0.3" />
     <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="10.0.3" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.*" />
+    <!-- Pinned to 8.19.1 to match the Microsoft.IdentityModel.Tokens 8.19.1 pin above;
+         a floating 8.* resolves to 8.19.2 which transitively requires Tokens>=8.19.2
+         and trips NU1605 (package downgrade, warn-as-error). -->
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
   </ItemGroup>
 
   <ItemGroup>
