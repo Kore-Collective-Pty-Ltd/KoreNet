@@ -10,6 +10,7 @@ from korenet_infrastructure.sovereign_crypto_core import (
     AssetClass,
     CustodyPolicyEngine,
     CustodyPolicyRule,
+    EnvelopeValidationError,
     MovementKind,
     OperationEnvelope,
     OperationStatus,
@@ -258,3 +259,79 @@ def test_submission_result_to_dict_shape():
     assert set(d) == {"envelope", "custodyDecision", "signature", "verified"}
     assert d["verified"] is True
     assert d["envelope"]["status"] == "AUTHORIZED"
+
+
+# --------------------------------------------------------------------------- #
+# receiving side: load / load_and_verify (rehydrate a serialized envelope)
+# --------------------------------------------------------------------------- #
+
+
+def test_load_and_verify_round_trip_across_the_wire():
+    sender = new_hmac_client(_resolver, custody=_allow_fiat())
+    result = sender.prepare_submission(
+        "payment.execute",
+        idempotency_key="idem-1",
+        correlation_id="corr-1",
+        key_id="k1",
+        asset_class=AssetClass.FIAT,
+        amount_minor=5000,
+        jurisdiction="ZA",
+        kind=MovementKind.TREASURY_MOVEMENT,
+        payload={"amount": 5000},
+    )
+    # Serialize as a receiver would get it over the wire, then rehydrate + verify
+    # on a fresh, independent client holding the same key material.
+    wire = result.envelope.to_dict()
+    receiver = new_hmac_client(_resolver)
+    rehydrated = receiver.load_and_verify(wire)
+    assert isinstance(rehydrated, OperationEnvelope)
+    assert rehydrated.uetr == result.envelope.uetr
+    assert rehydrated.status is OperationStatus.AUTHORIZED
+    # Byte-faithful: the reconstructed signing digest matches the original.
+    assert rehydrated.signing_bytes() == result.envelope.signing_bytes()
+
+
+def test_load_and_verify_detects_wire_tamper():
+    sender = new_hmac_client(_resolver, custody=_allow_fiat())
+    result = sender.prepare_submission(
+        "op",
+        idempotency_key="i",
+        correlation_id="c",
+        key_id="k1",
+        asset_class=AssetClass.FIAT,
+        amount_minor=100,
+        jurisdiction="ZA",
+        kind=MovementKind.TREASURY_MOVEMENT,
+        payload={"amount": 100},
+    )
+    wire = result.envelope.to_dict()
+    wire["payload"]["amount"] = 999999  # tamper in transit
+    receiver = new_hmac_client(_resolver)
+    with pytest.raises(SignatureVerificationError):
+        receiver.load_and_verify(wire)
+
+
+def test_load_envelope_is_parse_only():
+    client = new_hmac_client(_resolver)
+    env = client.build_operation("op", idempotency_key="i", correlation_id="c")
+    # An unsigned envelope parses fine (parse-only) ...
+    parsed = client.load_envelope(env.to_dict())
+    assert isinstance(parsed, OperationEnvelope)
+    # ... but load_and_verify fails closed because it carries no signature.
+    with pytest.raises(SovereignClientError):
+        client.load_and_verify(env.to_dict())
+
+
+def test_load_envelope_fail_closed_on_missing_field():
+    client = new_hmac_client(_resolver)
+    with pytest.raises(EnvelopeValidationError):
+        client.load_envelope({"operation": "op", "status": "PENDING"})
+
+
+def test_load_envelope_fail_closed_on_unknown_status():
+    client = new_hmac_client(_resolver)
+    env = client.build_operation("op", idempotency_key="i", correlation_id="c")
+    wire = env.to_dict()
+    wire["status"] = "NOT_A_REAL_STATUS"
+    with pytest.raises(EnvelopeValidationError):
+        client.load_envelope(wire)

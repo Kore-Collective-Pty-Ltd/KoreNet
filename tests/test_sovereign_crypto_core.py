@@ -763,3 +763,82 @@ def test_inbox_requires_core_fields_fail_closed():
         ib.mark_processed("", "c")
     with pytest.raises(OutboxInboxError):
         ib.mark_processed("m", "")
+
+
+# ── envelope receiving-side from_dict (#46) ─────────────────────────────
+def test_envelope_from_dict_round_trip_is_byte_faithful():
+    reg = CryptoAgilityRegistry()
+    reg.register(HmacSha256Provider(lambda _k: b"round-trip-key"))
+    signer = HybridSigner(reg)
+    env = _envelope()
+    env.add_proof(
+        ProofReference(
+            ProofType.LEDGER_ANCHOR, "anchor-ref-1", verifier="lick", verified=True
+        )
+    )
+    env.add_signature(
+        signer.sign(
+            env.signing_bytes(),
+            signer_id="s1",
+            classical_algorithm="HMAC-SHA256",
+            classical_key_id="k1",
+        )
+    )
+    clone = OperationEnvelope.from_dict(env.to_dict())
+    # Faithful: identical serialization and identical signing digest.
+    assert clone.to_dict() == env.to_dict()
+    assert clone.signing_bytes() == env.signing_bytes()
+    assert clone.proofs[0].reference == "anchor-ref-1"
+    # The rehydrated signature still verifies against the rebuilt digest.
+    assert signer.verify(
+        clone.signing_bytes(), clone.signatures[0], policy=HybridPolicy()
+    )
+
+
+def test_envelope_from_dict_restores_hybrid_signature_component():
+    env = _envelope()
+    wire = env.to_dict()
+    wire["signatures"] = [
+        {
+            "algorithm": "HYBRID(HMAC-SHA256+DILITHIUM-5)",
+            "signerId": "s1",
+            "signature": "AAA=",
+            "keyId": "k1",
+            "signedAt": "2026-01-01T00:00:00+00:00",
+            "hybridComponent": {
+                "algorithm": "DILITHIUM-5",
+                "signerId": "s1",
+                "signature": "BBB=",
+                "keyId": "pq1",
+                "signedAt": "2026-01-01T00:00:00+00:00",
+            },
+        }
+    ]
+    clone = OperationEnvelope.from_dict(wire)
+    assert clone.signatures[0].hybrid_component is not None
+    assert clone.signatures[0].hybrid_component.algorithm == "DILITHIUM-5"
+    # Nested component re-serializes identically.
+    assert clone.to_dict()["signatures"][0] == wire["signatures"][0]
+
+
+def test_proof_reference_round_trip():
+    p = ProofReference(ProofType.CHAIN_TX, "0xabc", verifier="node", verified=True)
+    assert ProofReference.from_dict(p.to_dict()) == p
+
+
+def test_proof_reference_unknown_type_fails_closed():
+    with pytest.raises(EnvelopeValidationError):
+        ProofReference.from_dict({"proofType": "NOPE", "reference": "x"})
+
+
+def test_envelope_from_dict_missing_field_fails_closed():
+    with pytest.raises(EnvelopeValidationError):
+        OperationEnvelope.from_dict({"operation": "x", "status": "PENDING"})
+
+
+def test_envelope_from_dict_unknown_status_fails_closed():
+    env = _envelope()
+    wire = env.to_dict()
+    wire["status"] = "NOT_A_STATUS"
+    with pytest.raises(EnvelopeValidationError):
+        OperationEnvelope.from_dict(wire)
