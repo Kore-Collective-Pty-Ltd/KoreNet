@@ -186,3 +186,112 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3.
 
 Running total: **260 tests passing**, black + isort clean, no static errors.
 Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32.
+
+- **Wave 11** — routing / liquidity cluster: #24 liquidity-aware routing +
+  #13 MEV-aware routing (`liquidity_router.py`, picks the lowest effective-cost
+  venue — `fee_bps + mev_bps` — among venues with enough liquidity and within
+  the caller's MEV tolerance; fail-closed on no venue / insufficient liquidity /
+  MEV cap breach), #14 sequencer / relay failover (`sequencer_fallback.py`,
+  highest-priority healthy sequencer per chain with sticky up/down marks;
+  fail-closed when all down), #26 intraday liquidity optimizer
+  (`intraday_optimizer.py`, greedy earliest-feasible placement of discretionary
+  outflows against a projected balance curve that must stay `>= floor`;
+  fail-closed on committed-curve breach or any unplaceable outflow) — 33 tests,
+  `tests/test_sovereign_routing_core.py`.
+
+Running total: **293 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14, #26.
+
+- **Wave 12** — authorization / disclosure cluster: #2 passkey / WebAuthn-style
+  assertion verification (`passkey_auth.py`, server-side state machine —
+  challenge single-use + expiry, strictly-increasing signature counter for
+  cloned-authenticator detection, injected signature verifier; fail-closed on
+  unknown credential/challenge, wrong user, expired/used challenge, counter
+  regression, or verifier false/raise), #29 declarative escrow condition DSL
+  (`escrow_dsl.py`, AND-composed `DeadlineBefore` / `ApprovalQuorum` (m-of-n) /
+  `HashLock` conditions; default-locked, refundable only past deadline;
+  fail-closed on any unmet condition), #31 selective disclosure
+  (`selective_disclosure.py`, Merkle commitment over named claims with per-claim
+  inclusion proofs so a holder reveals a subset without exposing the rest;
+  `verify_claim` returns `False` rather than raising on any mismatch) — 34 tests,
+  `tests/test_sovereign_authorization_core.py`.
+
+- **Wave 13** — execution / resiliency cluster: #41 exchange/AMM adapter
+  hardening (`amm_adapter.py`, constant-product `x*y=k` pools with integer
+  fee/slippage math, `min_amount_out` slippage guard, price-impact bps, deepest-
+  venue selection, and a hash-chained + signed command log with tamper
+  verification; fail-closed on unknown pool/asset, non-positive input, slippage
+  breach, or signer failure), #43 multi-region validator resiliency
+  (`validator_resiliency.py`, weighted quorum that requires both healthy weight
+  >= threshold AND healthy validators spanning >= `min_regions` distinct regions,
+  sticky down-set; fail-closed on unknown/dup validator or quorum loss), #44
+  forward-only compensating settlement (`compensating_settlement.py`, computes a
+  single new `DEBIT`/`CREDIT` compensating entry to converge an anchor's net to a
+  target without ever mutating original entries; no-op when already converged;
+  fail-closed on unknown anchor / dup entry) — 35 tests,
+  `tests/test_sovereign_execution_resiliency_core.py`.
+
+Running total: **399 tests passing**, black + isort clean, no static errors.
+Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14, #26, #2, #29, #31, #41, #43, #44.
+
+- **Wave 14** — assurance / observability cluster (Phase-4): #36 bounded,
+  deterministic state-machine model checker (`model_checker.py`, exhaustive BFS
+  over a `TransitionSystem` verifying named `Invariant`s and returning a concrete
+  counterexample trace; fail-closed — only certifies `holds` when exploration is
+  exhaustive within the `max_states`/`max_depth` bound, treats a raising
+  invariant/transition and non-hashable states as failures), #37 deterministic
+  property / fuzz harness (`property_harness.py`, seeded reproducible case
+  generation with `integers`/`booleans`/`lists`/`sampled_from` generators and
+  greedy counterexample shrinking to a minimal failing value; a raising property
+  is a counterexample, a non-bool property is a harness error), #47 observability
+  metrics registry (`observability.py`, thread-safe counter/gauge/histogram with
+  Prometheus-style cumulative `le` buckets and a fully-ordered, audit-friendly
+  deterministic snapshot; fail-closed on unknown/duplicate metric, negative
+  counter increment, or non-increasing histogram bounds) — 39 tests,
+  `tests/test_sovereign_assurance_core.py`.
+- **Wave 15** — reference cluster (Phase-4): #48 drift-response policy engine
+  (`drift_response.py`, integer drift-basis-point bands [0, 10000] tiled
+  contiguously by a validated `DriftPolicy`, mapped to an ordered
+  `ResponseAction` ladder MONITOR→THROTTLE→DEGRADE→QUARANTINE→HALT; the
+  thread-safe `DriftResponseEngine` applies asymmetric hysteresis — escalation is
+  immediate, de-escalation is gated behind a configurable run of consecutive
+  calmer observations and any spike resets the dwell counter, so the engine
+  fail-closed holds the more-severe posture; fully deterministic — identical
+  score streams yield byte-identical decisions), #50 golden-path guarded
+  inference gateway (`golden_path.py`, composes the drift engine with the Wave-14
+  observability registry to admit/refuse/degrade requests against a
+  QUARANTINE refusal floor, emitting `requests/admitted/refused/degraded`
+  counters, a posture-rank gauge and a drift-score histogram; fail-closed on bad
+  request id or out-of-range score, deterministic snapshot) — 35 tests,
+  `tests/test_sovereign_reference_core.py`. Note: `drift_response.DriftBand` is
+  exported from the package as `DriftResponseBand` to avoid collision with the
+  Wave-… `drift.DriftBand`.
+
+- **Wave 16** — documentation overhaul (Phase-4): #49 docs & ADR overhaul —
+  `ADR-0002-assurance-reference.md` documents the Phase-4 assurance /
+  observability / resiliency cluster and the reference golden-path that composes
+  them (drift score → `DriftPolicy` → `DriftResponseEngine` hysteresis →
+  `GuardedInferenceGateway` admit/refuse/degrade + metrics), with a full threat
+  model (drift/poisoning, flapping-oscillation attack, silent invariant
+  violation, region/validator outage, divergent ledger layers) and an
+  operational deploy runbook note capturing the two pre-existing FastAPI image
+  boot hazards (concurrent-replica schema-init `AccessExclusiveLock` deadlock;
+  runtime `pip install` startup slowness). Documentation-only; no code change.
+- **Wave 17** — developer SDK (Phase-3): #45 developer SDKs — Python client
+  slice (`sdk.py`, `SovereignClient`) composing the primitives into the calls an
+  application developer needs: `build_operation` (#46 envelope), `sign`/`verify`
+  (#34 crypto-agility + #35 hybrid signature, classical + PQC-ready),
+  `authorize_custody` (#16), `finality_status`/`is_final` (#39), and a headline
+  `prepare_submission` one-call fail-closed gate (custody-authorize → build →
+  sign → self-verify) returning a signed, authorized, submission-ready
+  `SubmissionResult`. Fail-closed: refuses to construct without a signing
+  backend, refuses to treat an unsigned envelope as verified, and never signs a
+  custody-denied operation; the AUTHORIZED status is stamped **before** signing
+  so the signature attests to the final state. Library-only, offline-testable,
+  wire-compatible with future .NET/Go/TS ports (same canonical signing bytes) —
+  16 tests, `tests/test_sovereign_sdk_core.py`.
+
+Running total: **489 tests passing**, black + isort clean, no static errors.
+Phase-4 delivered so far: #36, #37, #47, #48, #49, #50.
+Phase-3 SDK (#45): Python client delivered; .NET/Go/TS ports remain as future
+language slices that mirror the same canonical envelope/signing contract.
