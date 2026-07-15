@@ -1,6 +1,6 @@
 ﻿{
-  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.28",
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.24",
   "version": "90.0.0",
   "id": "90719879-0221-4dfa-a94e-77c815b60b17",
   "developer": {
@@ -11,11 +11,11 @@
   },
   "name": {
     "short": "MASS",
-    "full": "MASS - Multi-Agent Surveillance System & Analytics"
+    "full": "MASS - Multi-Agent Operational monitoring System & Analytics"
   },
   "description": {
-    "short": "Multi-agent surveillance, analytics, and intelligence aggregation",
-    "full": "Multi-Agent Surveillance System providing comprehensive analytics and intelligence aggregation across all KoreNet operations. Correlates data from all agents and modules to produce actionable intelligence and predictive insights."
+    "short": "Multi-agent operational monitoring, analytics, and intelligence aggregation",
+    "full": "Multi-Agent Operational monitoring System providing comprehensive analytics and intelligence aggregation across all KoreNet operations. Correlates data from all agents and modules to produce actionable intelligence and predictive insights."
   },
   "icons": {
     "color": "color.png",
@@ -42,7 +42,7 @@
           "commands": [
             {
               "title": "survey",
-              "description": "Run surveillance sweep"
+              "description": "Run operational monitoring sweep"
             },
             {
               "title": "analyze",
@@ -58,7 +58,7 @@
             },
             {
               "title": "status",
-              "description": "Get surveillance status"
+              "description": "Get operational monitoring status"
             },
             {
               "title": "help",
@@ -212,48 +212,6 @@
     "*.windows.net",
     "eventhubs.azure.net"
   ],
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamsActivity.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "Sites.ReadWrite.All.Group",
-          "type": "Application"
-        },
-        {
-          "name": "Files.Read.Group",
-          "type": "Delegated"
-        }
-      ]
-    }
-  },
   "configurableTabs": [
     {
       "configurationUrl": "https://api.korenet.cloud/agent-config.html",
@@ -276,7 +234,36 @@
       }
     ]
   },
-  "supportsChannelFeatures": "tier1",
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        }
+      ]
+    }
+  },
   "activities": {
     "activityTypes": [
       {

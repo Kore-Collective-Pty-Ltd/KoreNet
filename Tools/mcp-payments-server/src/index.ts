@@ -14,6 +14,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
@@ -105,7 +106,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    throw new Error(`${tool} [correlationId=${correlationId}]: ${message}`);
+    return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }
 
@@ -194,7 +195,7 @@ function createMcpServer(): McpServer {
         await routeError(corrId, 'PAYMENTS_GET_PAYMENT_METRICS_FAILED', `payments.getPaymentMetrics failed: ${message}`, {
           includePortfolio,
         });
-        throw new Error(`payments.getPaymentMetrics [correlationId=${corrId}]: ${message}`);
+        return createToolFailureResult('payments.getPaymentMetrics', corrId, { includePortfolio }, err);
       }
     }
   );

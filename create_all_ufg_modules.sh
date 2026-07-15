@@ -162,7 +162,7 @@ EOF
     "Password": "\${RABBITMQ_PASSWORD}"
   },
   "Redis": {
-    "ConnectionString": "redis:6379,password=\${REDIS_PASSWORD}"
+    "ConnectionString": "korenet-redis.redis.cache.windows.net:6380,password=\${REDIS_PASSWORD},ssl=True,abortConnect=False"
   },
   "Fabric": {
     "GrpcEndpoint": "http://fabric-grpc.korenet-prod.svc.cluster.local:50051"

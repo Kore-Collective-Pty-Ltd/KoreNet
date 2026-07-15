@@ -30,6 +30,7 @@ param(
     [Parameter(Mandatory)]
     [string]$Agent,
     [string[]]$UserPrincipalName = @(),
+    [switch]$Everyone,
     [switch]$SkipPolicy,
     [switch]$SkipInstall,
     [switch]$SkipGraphAuth
@@ -77,7 +78,8 @@ function Add-AppToGlobalPermissionPolicy {
         [string]$ManifestAppId,
         [string]$TeamsAppId,
         [string[]]$Targets,
-        [string]$InstallVersion
+        [string]$InstallVersion,
+        [switch]$AllowEveryone
     )
     if (-not (Get-Module -ListAvailable MicrosoftTeams)) {
         Write-Host '[WARN] MicrosoftTeams module not installed; skipping permission policy update.' -ForegroundColor Yellow
@@ -90,7 +92,8 @@ function Add-AppToGlobalPermissionPolicy {
             -TeamsAppId $TeamsAppId `
             -ManifestAppId $ManifestAppId `
             -UserPrincipalName $Targets `
-            -InstallVersion $InstallVersion
+            -InstallVersion $InstallVersion `
+            -AllowEveryone:$AllowEveryone
     } catch {
         Write-Host "[WARN] App availability update failed: $($_.Exception.Message)" -ForegroundColor Yellow
         Write-Host '       Continuing with personal-scope Graph install.' -ForegroundColor DarkGray
@@ -147,20 +150,37 @@ else { $publishedVersion = [string]$publishedVersion.version }
 $policyResult = [pscustomobject]@{ Success = $false; UsedAcm = $false; AcmInstall = $false }
 if (-not $SkipPolicy) {
     Write-Host "`n[1/2] Updating app availability (ACM or legacy policy)..." -ForegroundColor Yellow
-    $policyTargets = @($UserPrincipalName)
-    if ($policyTargets.Count -eq 0) {
-        $me = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me'
-        $policyTargets = @([string]$me.userPrincipalName)
+    if ($Everyone) {
+        $policyResult = Add-AppToGlobalPermissionPolicy `
+            -ManifestAppId $externalId `
+            -TeamsAppId $teamsAppId `
+            -InstallVersion $publishedVersion `
+            -AllowEveryone
+    } else {
+        $policyTargets = @($UserPrincipalName)
+        if ($policyTargets.Count -eq 0) {
+            $me = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me'
+            $policyTargets = @([string]$me.userPrincipalName)
+        }
+        $policyResult = Add-AppToGlobalPermissionPolicy `
+            -ManifestAppId $externalId `
+            -TeamsAppId $teamsAppId `
+            -Targets $policyTargets `
+            -InstallVersion $publishedVersion
     }
-    $policyResult = Add-AppToGlobalPermissionPolicy `
-        -ManifestAppId $externalId `
-        -TeamsAppId $teamsAppId `
-        -Targets $policyTargets `
-        -InstallVersion $publishedVersion
 }
 
 if (-not $SkipInstall) {
-    if ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
+    if ($Everyone) {
+        if ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
+            Write-Host "`n[2/2] Org-wide install applied (ACM AppInstallType=Everyone). No per-user calls needed." -ForegroundColor DarkGray
+            Write-Host "       Covers current AND future users. Allow ~15 minutes for propagation." -ForegroundColor DarkGray
+        } else {
+            Write-Host "`n[2/2] [WARN] Org-wide (-Everyone) install requires App Centric Management." -ForegroundColor Yellow
+            Write-Host "       This tenant returned a legacy/no-ACM result; add the app to the Global" -ForegroundColor DarkGray
+            Write-Host "       Teams app setup policy manually, or run without -Everyone to install per-user." -ForegroundColor DarkGray
+        }
+    } elseif ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
         Write-Host "`n[2/2] Skipping Graph personal install (ACM assignment + install pin already applied)." -ForegroundColor DarkGray
         Write-Host "       Allow ~15 minutes, then check Copilot > Agents or Teams > Built for your org." -ForegroundColor DarkGray
     } else {

@@ -89,6 +89,16 @@ _TEST_HARNESS_ENV = {
     # mocked HTTP transport (see _mock_requests_post) instead of short-
     # circuiting on 'no_channel_id_configured'.
     "TEAMS_CHANNEL_ID": "00000000-0000-4000-8000-000000000000",
+    # Allow the file-backed dev scaffold store when no PostgreSQL backend is
+    # configured for the test process. Scaffolded service classes
+    # (payment_*_r###, Africa*/Canada* NCD & bank integrations, etc.) persist
+    # via ScaffoldStore, which fail-closes with ScaffoldPersistenceRequired
+    # unless KORENET_PG_CONNECTION_STRING is set OR this flag is present.
+    # setdefault lets a real CI value (a PG connection string, or an explicit
+    # "0") win. The two fail-closed guard tests
+    # (tests/test_citidirect_uetr_and_production_gates.py) delete this var /
+    # set KORENET_PRODUCTION=1 themselves, so they still assert the raise.
+    "KORENET_DEV_VOLATILE": "1",
 }
 for _k, _v in _TEST_HARNESS_ENV.items():
     os.environ.setdefault(_k, _v)
@@ -102,6 +112,28 @@ def add_repo_root_to_path():
     """Fixture to ensure repo root is in path during test execution."""
     if repo_root not in sys.path:
         sys.path.insert(0, repo_root)
+    yield
+
+
+@pytest.fixture(autouse=True)
+def _isolated_scaffold_store(tmp_path, monkeypatch):
+    """Give every test an isolated, empty file-backed scaffold data directory.
+
+    Scaffolded service classes persist records via ``ScaffoldStore`` under
+    ``KORENET_SCAFFOLD_DATA_DIR`` (default ``data/scaffold``). Their generated
+    tests each assume an empty store at the start of the test (e.g.
+    ``create(...)`` twice then ``assert len(list_all()) == 2``). Because the
+    store is file-backed and keyed only by service name, without per-test
+    isolation records accumulate across tests in the same session and the
+    counts drift (``assert 10 == 2``).
+
+    Redirect the scaffold data dir to a unique per-test temp directory so each
+    test starts from an empty store. This only changes *where* records are
+    written (behaviourally neutral) and does NOT enable volatile storage
+    (``KORENET_DEV_VOLATILE`` is untouched here), so the fail-closed
+    persistence guard tests continue to raise as designed.
+    """
+    monkeypatch.setenv("KORENET_SCAFFOLD_DATA_DIR", str(tmp_path / "scaffold"))
     yield
 
 
@@ -345,13 +377,21 @@ def mock_external_http(monkeypatch):
     Globally mock all external HTTP calls to prevent SSL/network errors in tests.
     Applied automatically to every test in the suite.
     """
-    import requests as _requests
+    # requests may be absent on minimal CI runners (e.g. the GitOps-contract
+    # validate job) that only exercise pure file/YAML/helm contract tests with
+    # no HTTP calls. When it is missing there is nothing to mock, so no-op
+    # rather than erroring every test at setup.
+    try:
+        import requests as _requests
+    except ModuleNotFoundError:
+        _requests = None
 
-    # Patch requests.post globally (covers all service calls to api/auth.korenet.cloud)
-    monkeypatch.setattr(_requests, "post", _mock_requests_post)
+    if _requests is not None:
+        # Patch requests.post globally (covers all service calls to api/auth.korenet.cloud)
+        monkeypatch.setattr(_requests, "post", _mock_requests_post)
 
-    # Patch requests.get globally (covers payment status polling)
-    monkeypatch.setattr(_requests, "get", _mock_requests_get)
+        # Patch requests.get globally (covers payment status polling)
+        monkeypatch.setattr(_requests, "get", _mock_requests_get)
 
     # Patch Service Bus publisher in Teams integration
     try:

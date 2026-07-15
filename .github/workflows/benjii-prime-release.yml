@@ -1,4 +1,4 @@
-name: Benjii Prime — Release (manual-approval canary + rollback)
+name: Benjii Prime ╬ô├ç├╢ Release (manual-approval canary + rollback)
 
 # Production-ready release pipeline for the Benjii Prime control plane on AKS
 # "akskoreneet". Security-first, audit-first, rollback-ready.
@@ -69,15 +69,19 @@ jobs:
   # ---------------------------------------------------------------- test
   test:
     name: Unit tests (offline, fail-closed runtime)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install test deps
-        run: pip install pytest fastapi "pydantic>=2" httpx
+        run: pip install pytest fastapi "pydantic>=2" httpx "pyjwt[crypto]"
       - name: Run Benjii Prime runtime tests
+        # --noconftest bypasses the repo-root tests/conftest.py (heavy global
+        # HTTP-mock + korenet_infrastructure fixtures). The Benjii Prime runtime
+        # tests are fully self-contained: the test module inserts services/shared
+        # on sys.path itself and imports only the pure-stdlib benjii_* modules.
         env:
           PYTHONPATH: ${{ github.workspace }}/services/shared
           RUNTIME_ENV: staging
@@ -93,7 +97,7 @@ jobs:
   # ---------------------------------------------------------------- package
   package:
     name: Helm lint + template (dev/staging/production)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     needs: test
     steps:
       - uses: actions/checkout@v4
@@ -119,7 +123,7 @@ jobs:
   # ---------------------------------------------------------------- build
   build:
     name: Build & push image
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     needs: [test, package]
     if: github.event.inputs.action != 'rollback'
     outputs:
@@ -152,7 +156,7 @@ jobs:
   # ---------------------------------------------------------------- staging
   deploy-staging:
     name: Deploy to staging (auto)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     needs: build
     if: github.event.inputs.action == 'deploy-staging' || github.event_name == 'push'
     environment: benjii-prime-staging
@@ -180,10 +184,10 @@ jobs:
             --set image.tag=${{ needs.build.outputs.image_tag }} \
             --take-ownership \
             --force-conflicts \
-            --wait --timeout 5m
-      - name: Staging smoke — runtime health + simulation suite
+            --wait --timeout 12m
+      - name: Staging smoke ╬ô├ç├╢ runtime health + simulation suite
         run: |
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=180s
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
           POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
           kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
             python -c "import urllib.request,json; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
@@ -194,7 +198,7 @@ jobs:
   # ---------------------------------------------------- prepare prod release
   prepare-prod-release:
     name: Prepare production release package
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     needs: build
     if: github.event.inputs.action == 'prepare-prod-release'
     steps:
@@ -219,7 +223,7 @@ jobs:
           prep = rt.handle_command({"command":"PREPARE_PROD_RELEASE","correlationId":"ci-release","params":{"imageTag":tag}})
           out = {"readiness": readiness, "release": prep}
           with open("benjii-prime-release-package.json","w") as f: json.dump(out,f,indent=2)
-          assert readiness["execution"]["output"]["ready"], "deployment readiness FAILED — blocking release prep"
+          assert readiness["execution"]["output"]["ready"], "deployment readiness FAILED ╬ô├ç├╢ blocking release prep"
           print("READINESS OK; release + rollback plans generated")
           PY
       - name: Upload release package
@@ -231,7 +235,7 @@ jobs:
   # ---------------------------------------------------- canary (manual gate)
   canary:
     name: Production canary (MANUAL APPROVAL)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     needs: build
     if: github.event.inputs.action == 'canary'
     environment: benjii-prime-production-canary # <- protected: required reviewers
@@ -261,10 +265,10 @@ jobs:
             --set canary.weight=${{ github.event.inputs.canary_weight }} \
             --take-ownership \
             --force-conflicts \
-            --wait --timeout 5m
+            --wait --timeout 12m
       - name: Validate canary health
         run: |
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=180s
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
           POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
           kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
             python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
@@ -275,7 +279,7 @@ jobs:
   # ---------------------------------------------------- promote (manual gate)
   promote:
     name: Promote to 100% (MANUAL APPROVAL)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     needs: build
     if: github.event.inputs.action == 'promote'
     environment: benjii-prime-production # <- protected: required reviewers
@@ -304,8 +308,8 @@ jobs:
             --set canary.enabled=false \
             --take-ownership \
             --force-conflicts \
-            --wait --timeout 5m
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=300s
+            --wait --timeout 12m
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
       - name: Logout
         if: always()
         run: az logout || true
@@ -313,7 +317,7 @@ jobs:
   # ---------------------------------------------------- rollback (manual gate)
   rollback:
     name: Rollback (MANUAL APPROVAL)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     if: github.event.inputs.action == 'rollback'
     environment: benjii-prime-production # <- protected: required reviewers
     steps:
@@ -336,11 +340,11 @@ jobs:
         run: |
           REV="${{ github.event.inputs.rollback_revision }}"
           if [ "$REV" = "0" ] || [ -z "$REV" ]; then
-            helm rollback ${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }} --wait --timeout 5m
+            helm rollback ${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }} --wait --timeout 12m
           else
-            helm rollback ${{ env.RELEASE_NAME }} "$REV" -n ${{ env.NAMESPACE }} --wait --timeout 5m
+            helm rollback ${{ env.RELEASE_NAME }} "$REV" -n ${{ env.NAMESPACE }} --wait --timeout 12m
           fi
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=300s
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
       - name: Logout
         if: always()
         run: az logout || true

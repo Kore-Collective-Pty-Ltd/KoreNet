@@ -1,6 +1,6 @@
 ﻿{
-  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.28",
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.24",
   "version": "90.0.0",
   "id": "5b263293-e22b-42ae-8fa0-64e29c765b1c",
   "developer": {
@@ -130,6 +130,28 @@
     "*.windows.net",
     "eventhubs.azure.net"
   ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-5b263293-e22b-42ae-8fa0-64e29c765b1c",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
   "authorization": {
     "permissions": {
       "resourceSpecific": [
@@ -154,47 +176,12 @@
           "type": "Delegated"
         },
         {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        },
-        {
           "name": "Sites.ReadWrite.All.Group",
           "type": "Application"
-        },
-        {
-          "name": "Files.Read.Group",
-          "type": "Delegated"
         }
       ]
     }
   },
-  "configurableTabs": [
-    {
-      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
-      "canUpdateConfiguration": true,
-      "scopes": [
-        "team",
-        "groupChat"
-      ],
-      "context": [
-        "channelTab",
-        "privateChatTab"
-      ]
-    }
-  ],
-  "copilotAgents": {
-    "declarativeAgents": [
-      {
-        "id": "da-5b263293-e22b-42ae-8fa0-64e29c765b1c",
-        "file": "declarative-agent-manifest.json"
-      }
-    ]
-  },
-  "supportsChannelFeatures": "tier1",
   "activities": {
     "activityTypes": [
       {

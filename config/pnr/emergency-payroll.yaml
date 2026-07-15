@@ -46,7 +46,7 @@ rails:
 authorisers:
   - Zaheer Sheikh CFO
   - Bryan Maiden CEO
-processAckAuthority: Guy Vandal Ops
+processAckAuthority: The Operator Ops
 ceoNotified: Bryan Maiden
 ingress:
   mailboxes:
