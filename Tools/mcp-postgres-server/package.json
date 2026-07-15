@@ -1,0 +1,22 @@
+{
+  "name": "mcp-postgres-server",
+  "version": "1.0.1",
+  "description": "KoreNet MCP PostgreSQL read-only server (schema discovery + parameterized SELECT).",
+  "private": true,
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.13.1",
+    "@azure/service-bus": "^7.9.5",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "express": "^4.22.2",
+    "pg": "^8.22.0",
+    "uuid": "^10.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
