@@ -3,7 +3,7 @@
 **Version**: 90.0.0
 **Bot ID / App ID**: `d7ca2d9d-134c-4c6a-813d-9f0678caeb97`
 **Folder**: `kore-ops-01`
-**Generated**: 20260705_102822
+**Generated**: 20260715_223051
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-KORE-OPS-01-20260704-7F2C9B8D` (catalog-published package attestation)
+- GT training certificate: `GT-L0-KORE-OPS-01-20260714-D7CA2D9D` (catalog-published package attestation)
 
 ## EventBus Topics
 
@@ -56,9 +56,7 @@
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)
-- `ops.receipt.validated`
-- `compliance.dualapproval.enforced`
-- `audit.trace.recorded`
+- `settlement.route.decided`
 
 ## Governance
 
@@ -72,7 +70,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

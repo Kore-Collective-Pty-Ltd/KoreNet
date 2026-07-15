@@ -7,6 +7,12 @@ namespace KoreNet.API.Helpers
 {
     public static class LiveHealthResponses
     {
+        private static readonly HashSet<string> ProcessOnlyLivenessServices = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Rails",
+            "Ull"
+        };
+
         public static string ServiceName(ControllerBase controller)
         {
             var name = controller.GetType().Name;
@@ -125,6 +131,9 @@ namespace KoreNet.API.Helpers
         private static ActionResult ResolveProbe(ControllerBase controller, string? serviceName, bool readiness)
         {
             var resolvedName = serviceName ?? ServiceName(controller);
+            if (!readiness && ProcessOnlyLivenessServices.Contains(resolvedName))
+                return HealthyStub(resolvedName);
+
             var probe = controller.HttpContext.RequestServices.GetService<ILiveDependencyHealthService>();
             if (probe == null)
                 return readiness

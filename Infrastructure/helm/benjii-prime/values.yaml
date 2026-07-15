@@ -45,6 +45,8 @@ config:
   AKS_NAMESPACE: "default"
   AKS_RELEASE_NAME: "benjii-prime"
   BENJII_EVENT_TOPIC: "sentinel-events"
+  BENJII_BOOTSTRAP_AGENTS_JSON: >-
+    [{"instance_id":"vector-zulu","type":"AGT","domain":"VZ","payload":{"tenant":"vector-zulu","subject":"tenant:vector-zulu","role":"integration-partner"},"parent":"GENESIS-07","created_at":"2026-07-15T00:00:00Z"}]
   KORECHAIN_PATH: "/data/korechain.jsonl"
   VECTORMESH_PATH: "/data/vectormesh.snapshot.json"
   BENJII_AUDIT_PATH: "/data/benjii-audit.jsonl"

@@ -277,6 +277,35 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14
   operational deploy runbook note capturing the two pre-existing FastAPI image
   boot hazards (concurrent-replica schema-init `AccessExclusiveLock` deadlock;
   runtime `pip install` startup slowness). Documentation-only; no code change.
+- **Wave 17** — developer SDK (Phase-3): #45 developer SDKs — Python client
+  slice (`sdk.py`, `SovereignClient`) composing the primitives into the calls an
+  application developer needs: `build_operation` (#46 envelope), `sign`/`verify`
+  (#34 crypto-agility + #35 hybrid signature, classical + PQC-ready),
+  `authorize_custody` (#16), `finality_status`/`is_final` (#39), and a headline
+  `prepare_submission` one-call fail-closed gate (custody-authorize → build →
+  sign → self-verify) returning a signed, authorized, submission-ready
+  `SubmissionResult`. Fail-closed: refuses to construct without a signing
+  backend, refuses to treat an unsigned envelope as verified, and never signs a
+  custody-denied operation; the AUTHORIZED status is stamped **before** signing
+  so the signature attests to the final state. Library-only, offline-testable,
+  wire-compatible with future .NET/Go/TS ports (same canonical signing bytes) —
+  16 tests, `tests/test_sovereign_sdk_core.py`.
+- **Wave 18** — SDK receiving side (Phase-3, #45 completion): full envelope
+  deserialization so a receiving party can rehydrate and verify a serialized
+  operation. Added byte-faithful `from_dict` to `ProofReference`,
+  `SignatureEnvelope` (incl. nested hybrid component) and `OperationEnvelope`
+  (`operation`/`uetr`/`idempotencyKey`/`correlationId`/`payload`/`status`/
+  `createdAt`/`causationId` restored exactly so the reconstructed
+  `signing_bytes()` reproduces the original digest and any signature still
+  verifies), plus SDK `SovereignClient.load_envelope` (parse-only) and
+  `load_and_verify` (parse + end-to-end signature check) — the receiving-party
+  counterpart of `prepare_submission`. Fail-closed on a missing required field,
+  unknown status/proofType, malformed payload/arrays, or an absent/invalid
+  signature — 11 tests (`tests/test_sovereign_sdk_core.py`,
+  `tests/test_sovereign_crypto_core.py`).
 
-Running total: **473 tests passing**, black + isort clean, no static errors.
+Running total: **500 tests passing**, black + isort clean, no static errors.
 Phase-4 delivered so far: #36, #37, #47, #48, #49, #50.
+Phase-3 SDK (#45): Python client delivered end-to-end (build/sign/verify +
+receive/rehydrate/verify); .NET/Go/TS ports remain as future language slices
+that mirror the same canonical envelope/signing contract.

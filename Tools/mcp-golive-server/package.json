@@ -1,6 +1,6 @@
 {
   "name": "mcp-golive-server",
-  "version": "7.7.7",
+  "version": "7.7.8",
   "description": "KoreNet MCP server — go-live / deployment / rollout orchestration tools for the agent fleet (read-only status + readiness, gated rollout via runbook proposal)",
   "main": "dist/index.js",
   "scripts": {
