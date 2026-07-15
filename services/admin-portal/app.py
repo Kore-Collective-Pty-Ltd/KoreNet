@@ -28,6 +28,13 @@ CORS(app)
 register_auth(app, service_name="Admin Portal · admin.korenet.cloud")
 register_ai_chat_popout(app, brand="Admin", service="admin-portal")
 
+# ─────────── UX enhancement layer (fail-safe) ────────────────────────────
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Admin Portal")
+except Exception:
+    pass
+
 # ─────────── Sovereign Observability ─────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
