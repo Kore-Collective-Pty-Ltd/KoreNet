@@ -1,11 +1,13 @@
 using System.Text;
 using System.Text.Json;
+using System.Security.Claims;
 using Common.Fabric.Security;
 using Fabric.Data.Data;
 using KoreNet.API.Controllers;
 using KoreNet.API.Handlers;
 using KoreNet.API.Messaging;
 using KoreNet.API.Middleware;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +34,24 @@ public sealed class VectorZuluFlowCompatibilityTests
 
         Assert.Equal(StatusCodes.Status401Unauthorized, context.Response.StatusCode);
         Assert.Empty(await db.TreasuryTransfers.ToListAsync());
+    }
+
+    [Fact]
+    public async Task UnauthenticatedBearerIsRejectedEvenWhenLickIsValid()
+    {
+        var keys = new Mock<ILickKeyService>();
+        keys.Setup(service => service.ValidateLickSignatureAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var (context, db) = CreateContext(keys.Object, BuildPayload(), "/api/v1/ach/submit");
+        context.User = new ClaimsPrincipal(new ClaimsIdentity());
+
+        await CreateMiddleware().InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status401Unauthorized, context.Response.StatusCode);
+        Assert.Empty(await db.TreasuryTransfers.ToListAsync());
+        keys.Verify(service => service.ValidateLickSignatureAsync(
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -108,11 +128,15 @@ public sealed class VectorZuluFlowCompatibilityTests
         var publisher = new Mock<IEventPublisher>();
         publisher.Setup(service => service.PublishAsync(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
+        var authentication = new Mock<Microsoft.AspNetCore.Authentication.IAuthenticationService>();
+        authentication.Setup(service => service.AuthenticateAsync(It.IsAny<HttpContext>(), It.IsAny<string?>()))
+            .ReturnsAsync(AuthenticateResult.NoResult());
 
         var services = new ServiceCollection()
             .AddSingleton(db)
             .AddSingleton(keys)
             .AddSingleton(publisher.Object)
+            .AddSingleton(authentication.Object)
             .BuildServiceProvider();
 
         var context = new DefaultHttpContext
@@ -121,6 +145,9 @@ public sealed class VectorZuluFlowCompatibilityTests
             Response = { Body = new MemoryStream() }
         };
         context.Request.Method = HttpMethods.Post;
+        context.User = new ClaimsPrincipal(new ClaimsIdentity(
+            new[] { new Claim(ClaimTypes.NameIdentifier, "vector-zulu") },
+            "Test"));
         context.Request.Path = path;
         context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
         context.Request.Headers.Authorization = "Bearer test-token";
