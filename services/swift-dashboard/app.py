@@ -25,6 +25,13 @@ CORS(app)
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="SWIFT Dashboard · swift.korenet.cloud")
 
+# ─────────── UX enhancement layer (fail-safe) ────────────────────────────
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="SWIFT Dashboard")
+except Exception:
+    pass
+
 # ─────────── Sovereign Observability ─────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
