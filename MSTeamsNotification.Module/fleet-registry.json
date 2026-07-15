@@ -1,7 +1,7 @@
 {
   "generatedAt": null,
   "version": "80.0.0",
-  "agentCount": 51,
+  "agentCount": 52,
   "agents": [
     {
       "folder": "admiral-togo",
@@ -45,6 +45,23 @@
       ],
       "gtCode": "GT-L0-ANNA-20260616-55579B55",
       "lickHmacKeyRef": "agents/anna/lick-hmac-key"
+    },
+    {
+      "folder": "autonomous-operator",
+      "botId": "e27d344e-568d-4d2a-bd46-30207143337a",
+      "shortName": "Autonomous Operator",
+      "accentColor": "#1F6F3D",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-payment-errors",
+        "korenet-settlement-errors",
+        "korenet-compliance-errors"
+      ],
+      "domainTopics": [
+        "korenet-infrastructure-events"
+      ],
+      "gtCode": "GT-L0-AUTONOMOUS-OPERATOR-20260714-E27D344E",
+      "lickHmacKeyRef": "agents/autonomous-operator/lick-hmac-key"
     },
     {
       "folder": "benjii-prime",
