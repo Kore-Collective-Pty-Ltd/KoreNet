@@ -49,13 +49,20 @@ COPY korenet_portal/packs_meta /app/packs_meta
 COPY welcome-packs /app/welcome-packs
 COPY Scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
 
-# Minimal sovereign package closure needed by the Euroclear report endpoint.
-# The sovereign package __init__ is lazy (PEP 562 __getattr__), so only these
-# modules are actually imported at runtime: euroclear_report -> ncd_registry.
+# Sovereign package closure the portal imports at runtime. The sovereign
+# package __init__ is lazy (PEP 562 __getattr__), so only the modules the
+# portal actually imports get loaded. Keep this list in sync with every
+# `from korenet_infrastructure.sovereign...` import in app/main.py:
+#   Euroclear report endpoint : euroclear_report -> ncd_registry
+#   pack country grouping      : pack_country_registry -> global_institution_registry, sa_bank_registry
+# Third-party deps of this closure (fpdf2, pyyaml) are in the pip set above.
 COPY korenet_infrastructure/__init__.py /app/korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py /app/korenet_infrastructure/sovereign/__init__.py
 COPY korenet_infrastructure/sovereign/ncd_registry.py /app/korenet_infrastructure/sovereign/ncd_registry.py
 COPY korenet_infrastructure/sovereign/euroclear_report.py /app/korenet_infrastructure/sovereign/euroclear_report.py
+COPY korenet_infrastructure/sovereign/pack_country_registry.py /app/korenet_infrastructure/sovereign/pack_country_registry.py
+COPY korenet_infrastructure/sovereign/global_institution_registry.py /app/korenet_infrastructure/sovereign/global_institution_registry.py
+COPY korenet_infrastructure/sovereign/sa_bank_registry.py /app/korenet_infrastructure/sovereign/sa_bank_registry.py
 
 # Bake per-tenant welcome-pack ZIPs into the image. The build script reads
 # from /app/packs_meta + /app/welcome-packs and writes ZIPs to /app/packs.
