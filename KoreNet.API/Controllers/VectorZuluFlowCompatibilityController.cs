@@ -76,6 +76,33 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
 
         if (transfer is null)
         {
+            var settlement = await _db.SettlementTransactions
+                .AsNoTracking()
+                .Where(candidate => candidate.Uetr == uetr)
+                .OrderByDescending(candidate => candidate.CreatedAt)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (settlement is not null)
+            {
+                return Ok(new
+                {
+                    success = true,
+                    type = responseType,
+                    transactionId = settlement.Id,
+                    koreId = settlement.PaymentId,
+                    uetr,
+                    status = settlement.Status,
+                    groupStatus = MapPacsStatus(settlement.Status),
+                    glPosted = settlement.GlPosted,
+                    settledAt = settlement.SettledAt,
+                    postedAt = settlement.PostedAt,
+                    reconciledAt = settlement.ReconciledAt,
+                    source = "settlement-transactions",
+                    createdAt = settlement.CreatedAt,
+                    timestampUtc = DateTimeOffset.UtcNow
+                });
+            }
+
             return NotFound(new
             {
                 success = false,
@@ -105,7 +132,7 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
 
     private static string MapPacsStatus(string status) => status.ToUpperInvariant() switch
     {
-        "COMPLETED" => "ACCC",
+        "COMPLETED" or "SETTLED" or "POSTED" => "ACCC",
         "DISPATCHED" => "ACSP",
         "FAILED" or "DLQ" => "RJCT",
         _ => "PDNG"
