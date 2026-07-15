@@ -175,8 +175,14 @@ function parseArgs(argv: string[]): CliArgs {
   const endpoint = args.get('endpoint') ?? positionals[0] ??
     process.env['RUNBOOK_MCP_PRODUCTION_ENDPOINT'] ?? process.env['RUNBOOK_MCP_ENDPOINT'] ??
     DEFAULT_PRODUCTION_ENDPOINT;
-  const fallbackEndpoint = args.get('fallback-endpoint') ?? process.env['RUNBOOK_MCP_FALLBACK_ENDPOINT'] ??
-    (endpoint === DEFAULT_PRODUCTION_ENDPOINT ? DEFAULT_LOCAL_ENDPOINT : undefined);
+  // Localhost is NEVER an automatic production fallback. It is used only when
+  // explicitly provided (--fallback-endpoint / RUNBOOK_MCP_FALLBACK_ENDPOINT) or
+  // when a developer opts in via RUNBOOK_ALLOW_LOCAL_FALLBACK=true after
+  // port-forwarding the executor locally. In production (no opt-in) there is no
+  // localhost fallback.
+  const explicitFallback = args.get('fallback-endpoint') ?? process.env['RUNBOOK_MCP_FALLBACK_ENDPOINT'];
+  const allowLocalDevFallback = process.env['RUNBOOK_ALLOW_LOCAL_FALLBACK'] === 'true';
+  const fallbackEndpoint = explicitFallback ?? (allowLocalDevFallback ? DEFAULT_LOCAL_ENDPOINT : undefined);
   const runbookId = args.get('runbook-id') ?? positionals[1];
   if (!runbookId) throw new Error('Missing required --runbook-id');
 
