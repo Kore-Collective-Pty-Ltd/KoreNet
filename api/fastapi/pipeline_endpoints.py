@@ -26,7 +26,6 @@ from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
 import aiohttp
-import redis.asyncio as aioredis
 from fastapi import APIRouter, Header, HTTPException, status
 
 logger = logging.getLogger(__name__)
@@ -198,14 +197,20 @@ _funding_sources: Dict[str, List[Dict[str, Any]]] = {}
 # PRODUCTION REDIS PERSISTENT BALANCE STORE
 # ===============------------------------------------------------------------
 
-_redis_client: Optional[aioredis.Redis] = None
+_redis_client: Optional["aioredis.Redis"] = None
 
 
-async def _get_redis() -> aioredis.Redis:
+async def _get_redis() -> "aioredis.Redis":
     """Get or create a persistent Redis connection to Azure Redis Cache."""
     global _redis_client
     if _redis_client is None:
         try:
+            # Redis is an OPTIONAL managed service (Azure Cache for Redis).
+            # Import the client lazily so this router still loads when the
+            # `redis` module is intentionally not baked into the image; if it
+            # is unavailable the connection fails closed in the except below.
+            import redis.asyncio as aioredis
+
             _redis_client = aioredis.Redis(
                 host=REDIS_HOST,
                 port=REDIS_PORT,
