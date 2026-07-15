@@ -4,6 +4,7 @@ using KoreNet.Ledger.Core.Interfaces;
 using KoreNet.Ledger.Core.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,13 +39,23 @@ builder.Services.AddScoped<ICapitalImpactEngine, CapitalImpactEngine>();
 builder.Services.AddScoped<IAuditHashChainService, AuditHashChainService>();
 builder.Services.AddScoped<IIdentityMandateService, IdentityMandateService>();
 builder.Services.AddScoped<ISentinelService, SentinelService>();
+builder.Services.AddSingleton<CustomerAssetSegregationVerifier>();
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<LedgerDbContext>();
 
 builder.Services.AddControllers();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.Authority = "https://auth.korenet.cloud";
+    options.Audience = "korenet-fleet";
+    options.RequireHttpsMetadata = true;
+});
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {

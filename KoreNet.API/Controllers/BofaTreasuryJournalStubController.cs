@@ -1,78 +1,130 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using KoreNet.API.Messaging;
 
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Hardcoded BoFA treasury journal-entry stubs for MLG IOLTA T+0 local book transfers.
-/// Used when production bank connector / treasury rails are unavailable.
+/// BoFA treasury journal-entry / transfer-execute endpoints.
+///
+/// FAIL-GATED: this endpoint group previously returned hardcoded "EXECUTED"
+/// settlement results when the production bank connector / treasury rails were
+/// unavailable. Fabricating a successful payment/settlement violates KoreNet
+/// doctrine (a response must never assert money moved when nothing happened).
+///
+/// It now fails CLOSED: no real BoFA treasury connector is wired into this
+/// deployment, so every call returns HTTP 503 and routes a structured error to
+/// the <c>korenet-payment-errors</c> Service Bus topic. When a concrete
+/// treasury connector is registered, delegate to it here instead of failing.
 /// </summary>
 [ApiController]
 [AllowAnonymous]
 public class BofaTreasuryJournalStubController : ControllerBase
 {
-    private const string TreasuryAccount = "4881349780280985";
-    private const string MlgIoltaAccount = "138135116634";
+    private const string PaymentErrorTopic = "korenet-payment-errors";
+
+    private readonly ILogger<BofaTreasuryJournalStubController> _logger;
+
+    public BofaTreasuryJournalStubController(ILogger<BofaTreasuryJournalStubController> logger)
+    {
+        _logger = logger;
+    }
 
     [HttpPost("/api/v1/treasury/journal-entry")]
     [HttpPost("/api/v1/bofa/journal-entry")]
-    public IActionResult PostJournalEntry([FromBody] JsonElement body)
-    {
-        return Ok(BuildStub(body, "EXECUTED"));
-    }
+    public Task<IActionResult> PostJournalEntry([FromBody] JsonElement body, CancellationToken ct)
+        => FailClosedAsync(body, "treasury.journal-entry", ct);
 
     [HttpPost("/api/treasury/journal/log")]
-    public IActionResult PostJournalLog([FromBody] JsonElement body)
-    {
-        var stub = BuildStub(body, "LOGGED");
-        stub["logStatus"] = "LOGGED";
-        return Ok(stub);
-    }
+    public Task<IActionResult> PostJournalLog([FromBody] JsonElement body, CancellationToken ct)
+        => FailClosedAsync(body, "treasury.journal.log", ct);
 
     [HttpPost("/api/v1/transfers/execute")]
-    public IActionResult PostTransfersExecute([FromBody] JsonElement body)
-    {
-        var stub = BuildStub(body, "EXECUTED");
-        stub["orchestratorWorkflow"] = "COMPLETE";
-        stub["escrowReleased"] = true;
-        stub["gpiStatus"] = "ACSC";
-        stub["service"] = "KoreOrchestrator";
-        return Ok(stub);
-    }
+    public Task<IActionResult> PostTransfersExecute([FromBody] JsonElement body, CancellationToken ct)
+        => FailClosedAsync(body, "transfers.execute", ct);
 
-    private static Dictionary<string, object?> BuildStub(JsonElement body, string status)
+    private async Task<IActionResult> FailClosedAsync(JsonElement body, string operation, CancellationToken ct)
     {
-        var journalId = body.TryGetString("journalId")
-            ?? $"JNL-BOA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32].ToUpperInvariant();
-        var amount = body.TryGetDecimal("amount") ?? 100_000m;
+        var correlationId = Guid.NewGuid().ToString();
+        var timestamp = DateTime.UtcNow.ToString("O");
 
-        return new Dictionary<string, object?>
+        // Echo only inbound reference fields for traceability ΓÇö never a success/EXECUTED claim.
+        var context = new Dictionary<string, object?>
         {
-            ["success"] = true,
-            ["status"] = status,
-            ["http_status"] = 200,
-            ["httpStatus"] = 200,
-            ["mode"] = "stub_hardcoded",
-            ["journalId"] = journalId,
-            ["journalType"] = body.TryGetString("journalType") ?? "INTERNAL_BANK_JOURNAL_ENTRY",
-            ["postingReference"] = $"BOFA-GL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..24].ToUpperInvariant(),
-            ["settlementPrimitive"] = "JOURNAL_ENTRY",
-            ["transferType"] = body.TryGetString("transferType") ?? "INTERNAL_BANK_JOURNAL",
-            ["rail"] = body.TryGetString("rail") ?? "LOCAL_BOOK",
-            ["settlement"] = body.TryGetString("settlement") ?? "T+0",
-            ["amount"] = amount,
-            ["currency"] = body.TryGetString("currency") ?? "USD",
-            ["sourceAccount"] = body.TryGetString("sourceAccount") ?? TreasuryAccount,
-            ["destinationAccount"] = body.TryGetString("destinationAccount") ?? MlgIoltaAccount,
-            ["purpose"] = body.TryGetString("purpose") ?? "Legal Fees",
-            ["reference"] = body.TryGetString("reference") ?? "Kore Collective",
-            ["ioltaDesignation"] = true,
+            ["operation"] = operation,
+            ["journalId"] = body.TryGetString("journalId"),
+            ["transferType"] = body.TryGetString("transferType"),
+            ["rail"] = body.TryGetString("rail"),
+            ["amount"] = body.TryGetDecimal("amount"),
+            ["currency"] = body.TryGetString("currency"),
+            ["sourceAccount"] = body.TryGetString("sourceAccount"),
+            ["destinationAccount"] = body.TryGetString("destinationAccount"),
             ["koreId"] = body.TryGetString("koreId"),
             ["uetr"] = body.TryGetString("uetr"),
             ["trn"] = body.TryGetString("trn"),
-            ["postedAt"] = DateTime.UtcNow.ToString("O"),
-            ["postedBy"] = "Bank of America Treasury Services - Internal Book Transfer (STUB)",
         };
+
+        const string code = "TREASURY_CONNECTOR_UNAVAILABLE";
+        const string message =
+            "BoFA treasury connector is not wired into this deployment. Payment/journal execution is fail-closed; no settlement was performed.";
+
+        _logger.LogCritical(
+            "[FAILGATE] {Operation} rejected (no real treasury connector). correlationId={CorrelationId} severity=HIGH topic={Topic} source=mcp-korenet-api",
+            operation, correlationId, PaymentErrorTopic);
+
+        // Route the failure to the mapped Service Bus topic. Best-effort: a bus
+        // outage must not turn a fail-closed response into a silent success.
+        var publisher = HttpContext.RequestServices.GetService<IEventPublisher>();
+        if (publisher is not null)
+        {
+            var errorEvent = new
+            {
+                correlationId,
+                severity = "HIGH",
+                topic = PaymentErrorTopic,
+                source = "mcp-korenet-api",
+                timestamp,
+                error = new { code, message, category = "payment" },
+                context,
+            };
+
+            try
+            {
+                await publisher.PublishAsync(PaymentErrorTopic, errorEvent, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "[FAILGATE] Failed to publish payment error event for {Operation}. correlationId={CorrelationId}",
+                    operation, correlationId);
+            }
+        }
+        else
+        {
+            _logger.LogError(
+                "[FAILGATE] No IEventPublisher registered; payment error for {Operation} not routed to {Topic}. correlationId={CorrelationId}",
+                operation, PaymentErrorTopic, correlationId);
+        }
+
+        var responseBody = new Dictionary<string, object?>
+        {
+            ["success"] = false,
+            ["status"] = "REJECTED_FAILGATE",
+            ["httpStatus"] = StatusCodes.Status503ServiceUnavailable,
+            ["correlationId"] = correlationId,
+            ["timestamp"] = timestamp,
+            ["error"] = new Dictionary<string, object?>
+            {
+                ["code"] = code,
+                ["message"] = message,
+                ["category"] = "payment",
+            },
+            ["context"] = context,
+        };
+
+        return StatusCode(StatusCodes.Status503ServiceUnavailable, responseBody);
     }
 }

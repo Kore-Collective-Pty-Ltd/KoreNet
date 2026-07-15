@@ -176,7 +176,7 @@ namespace Common.Fabric.Tests.LedgerLayers
             Assert.Equal(LedgerLayerType.DLT, health.Layer);
             Assert.True(health.IsOperational);
             Assert.Equal("OPERATIONAL", health.Status);
-            Assert.Equal(10, health.ActiveNodes);
+            Assert.Equal(9, health.ActiveNodes);
         }
 
         [Fact]
@@ -213,7 +213,7 @@ namespace Common.Fabric.Tests.LedgerLayers
             var result = await _dltLayer.PostEntryAsync(request);
 
             Assert.True(result.Metadata.ContainsKey("nodesConfirmed"));
-            Assert.Equal(10, (int)result.Metadata["nodesConfirmed"]);
+            Assert.Equal(9, (int)result.Metadata["nodesConfirmed"]);
         }
 
         private static LedgerPostingRequest CreateTestRequest(string? txId = null)

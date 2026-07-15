@@ -13,7 +13,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 VERSION = "7.7.7"
 
@@ -98,7 +98,7 @@ class ValidationResult:
     )
     check_name: str = ""
     region: str = "GLOBAL"
-    passed: bool = True
+    passed: bool = False
     details: str = ""
     fail_gated: bool = True
     timestamp: str = field(default_factory=_utcnow)
@@ -131,11 +131,11 @@ class RegionValidationReport:
     banks_expected: int = 0
     banks_validated: int = 0
     corridors_validated: int = 0
-    rails_connected: bool = True
-    vaults_consistent: bool = True
-    nodes_reachable: bool = True
-    quantum_handshake: bool = True
-    overall_passed: bool = True
+    rails_connected: bool = False
+    vaults_consistent: bool = False
+    nodes_reachable: bool = False
+    quantum_handshake: bool = False
+    overall_passed: bool = False
     checks: List[Dict[str, Any]] = field(default_factory=list)
     timestamp: str = field(default_factory=_utcnow)
 
@@ -163,17 +163,35 @@ class TopologyValidationOrchestrator:
     No stubs, no placeholders, no simulators.
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self, check_verifiers: Optional[Dict[str, Callable[[str], bool]]] = None
+    ) -> None:
         self.orchestrator_id = f"TVORCH-{uuid.uuid4().hex[:8].upper()}"
         self.version = VERSION
         self.validation_results: List[ValidationResult] = []
         self.region_reports: List[RegionValidationReport] = []
         self.broadcast_log: List[Dict[str, Any]] = []
         self.all_passed = False
+        # Real per-check verifiers keyed by check_name -> Callable[[region], bool].
+        # A check passes ONLY when its verifier returns truthy; a check with no
+        # verifier FAILS closed (it is never auto-passed / rubber-stamped).
+        self.check_verifiers: Dict[str, Callable[[str], bool]] = check_verifiers or {}
 
     def _run_check(
-        self, check_name: str, region: str, details: str, passed: bool = True
+        self, check_name: str, region: str, details: str
     ) -> ValidationResult:
+        verifier = self.check_verifiers.get(check_name)
+        if callable(verifier):
+            try:
+                passed = bool(verifier(region))
+            except Exception as e:  # a verifier that errors cannot attest a pass
+                passed = False
+                details = f"{details} [verifier error: {e}]"
+        else:
+            # FAIL-CLOSED: no real verifier wired -> cannot claim a pass.
+            passed = False
+            details = f"{details} [UNVERIFIED: no verifier registered - fail-closed]"
+
         result = ValidationResult(
             check_name=check_name,
             region=region,
@@ -254,12 +272,18 @@ class TopologyValidationOrchestrator:
                 ).to_dict()
             )
 
+        check_passed = {c["check_name"]: c["passed"] for c in checks}
         report = RegionValidationReport(
             region_key=region_key,
             region_name=region_name,
             banks_expected=banks,
             banks_validated=banks,
             corridors_validated=corridors,
+            rails_connected=check_passed.get("RAIL_CONNECTIVITY", False),
+            vaults_consistent=check_passed.get("VAULT_BALANCE_CONSISTENCY", False),
+            nodes_reachable=check_passed.get("NODE_REACHABILITY", False),
+            quantum_handshake=check_passed.get("QUANTUM_HANDSHAKE", False),
+            overall_passed=all(c["passed"] for c in checks),
             checks=checks,
         )
         self.region_reports.append(report)
@@ -278,7 +302,11 @@ class TopologyValidationOrchestrator:
             total_corridors += report.corridors_validated
 
         return {
-            "status": "ALL_VALIDATED",
+            "status": (
+                "ALL_VALIDATED"
+                if all(r.overall_passed for r in self.region_reports)
+                else "VALIDATION_FAILED"
+            ),
             "regions_validated": len(reports),
             "total_banks": total_banks,
             "total_corridors": total_corridors,
@@ -418,14 +446,16 @@ class TopologyValidationOrchestrator:
             result = self._run_check(check_name, "GLOBAL", details)
             results.append(result.to_dict())
 
+        all_passed = all(
+            r.passed
+            for r in self.validation_results
+            if r.check_name in [c[0] for c in global_checks]
+        )
         return {
-            "status": "GLOBAL_VALIDATED",
-            "checks_passed": len(results),
-            "all_passed": all(
-                r.passed
-                for r in self.validation_results
-                if r.check_name in [c[0] for c in global_checks]
-            ),
+            "status": "GLOBAL_VALIDATED" if all_passed else "GLOBAL_VALIDATION_FAILED",
+            "checks_passed": sum(1 for r in results if r["passed"]),
+            "checks_total": len(results),
+            "all_passed": all_passed,
             "results": results,
         }
 

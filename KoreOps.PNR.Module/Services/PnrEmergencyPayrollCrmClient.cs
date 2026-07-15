@@ -88,7 +88,7 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
             }).ToList(),
             approvers = _configuration.GetSection("PnrEmergencyPayroll:Authorisers").Get<string[]>()
                 ?? new[] { "Zaheer Sheikh CFO", "Bryan Maiden CEO" },
-            processAck = _configuration["PnrEmergencyPayroll:ProcessAckAuthority"] ?? "Guy Vandal Ops",
+            processAck = _configuration["PnrEmergencyPayroll:ProcessAckAuthority"] ?? "The Operator Ops",
             ceoNotified = _configuration["PnrEmergencyPayroll:CeoNotified"],
             status = release.Phase.ToString()
         };

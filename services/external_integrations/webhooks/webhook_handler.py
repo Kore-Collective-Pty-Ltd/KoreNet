@@ -240,8 +240,33 @@ class WebhookManager:
             secret = os.getenv(secret_env_vars.get(provider_id), "")
 
             if not secret:
-                self.logger.warning(f"No webhook secret configured for {provider_id}")
-                return True  # Skip verification if no secret
+                # FAIL-CLOSED: a webhook that cannot be cryptographically verified
+                # is REJECTED, never accepted as verified. Accepting unsigned /
+                # forged webhooks for a provider with no configured secret is a
+                # fail-open security hole (an attacker could post crafted payment
+                # events). An operator may opt a specific provider into insecure
+                # acceptance ONLY via an explicit, loud allow-list env
+                # (WEBHOOK_ALLOW_UNVERIFIED_PROVIDERS, comma-separated) — the
+                # default is closed and there is no silent bypass.
+                allow_env = os.getenv("WEBHOOK_ALLOW_UNVERIFIED_PROVIDERS", "")
+                allowed = {p.strip().lower() for p in allow_env.split(",") if p.strip()}
+                if provider_id.lower() in allowed:
+                    self.logger.error(
+                        "Webhook secret missing for %s but it is on "
+                        "WEBHOOK_ALLOW_UNVERIFIED_PROVIDERS - accepting UNVERIFIED "
+                        "webhook (INSECURE, operator-authorized)",
+                        provider_id,
+                    )
+                    return True
+                self.logger.error(
+                    "No webhook secret configured for %s - rejecting webhook "
+                    "(fail-closed). Set %s, or add the provider to "
+                    "WEBHOOK_ALLOW_UNVERIFIED_PROVIDERS to explicitly allow "
+                    "unverified webhooks.",
+                    provider_id,
+                    secret_env_vars.get(provider_id, "<provider>_WEBHOOK_SECRET"),
+                )
+                return False
 
             provided_signature = webhook_data.get("signature", "")
 
@@ -701,7 +726,11 @@ class WebhookManager:
         self, webhook_event: WebhookEvent
     ) -> Dict[str, Any]:
         """Handle Razorpay payment authorization"""
-        payment = webhook_event.event_data.get("payload", {}).get("payment", {}).get("entity", {})
+        payment = (
+            webhook_event.event_data.get("payload", {})
+            .get("payment", {})
+            .get("entity", {})
+        )
         self.logger.info(
             f"Razorpay payment authorized: {payment.get('id', 'unknown')} "
             f"amount={payment.get('amount', 0)/100} {payment.get('currency', 'INR')}"
@@ -712,7 +741,11 @@ class WebhookManager:
         self, webhook_event: WebhookEvent
     ) -> Dict[str, Any]:
         """Handle Razorpay payment capture"""
-        payment = webhook_event.event_data.get("payload", {}).get("payment", {}).get("entity", {})
+        payment = (
+            webhook_event.event_data.get("payload", {})
+            .get("payment", {})
+            .get("entity", {})
+        )
         self.logger.info(
             f"Razorpay payment captured: {payment.get('id', 'unknown')} "
             f"amount={payment.get('amount', 0)/100} {payment.get('currency', 'INR')}"
@@ -723,7 +756,11 @@ class WebhookManager:
         self, webhook_event: WebhookEvent
     ) -> Dict[str, Any]:
         """Handle Razorpay payment failure"""
-        payment = webhook_event.event_data.get("payload", {}).get("payment", {}).get("entity", {})
+        payment = (
+            webhook_event.event_data.get("payload", {})
+            .get("payment", {})
+            .get("entity", {})
+        )
         self.logger.error(
             f"Razorpay payment failed: {payment.get('id', 'unknown')} "
             f"error={payment.get('error_description', 'unknown')}"
@@ -734,7 +771,11 @@ class WebhookManager:
         self, webhook_event: WebhookEvent
     ) -> Dict[str, Any]:
         """Handle Razorpay order paid"""
-        order = webhook_event.event_data.get("payload", {}).get("order", {}).get("entity", {})
+        order = (
+            webhook_event.event_data.get("payload", {})
+            .get("order", {})
+            .get("entity", {})
+        )
         self.logger.info(f"Razorpay order paid: {order.get('id', 'unknown')}")
         return {"status": "order_paid_processed", "provider": "razorpay"}
 

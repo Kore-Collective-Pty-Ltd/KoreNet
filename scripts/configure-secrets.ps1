@@ -10,18 +10,21 @@ param(
     
     [Parameter(Mandatory=$false)]
     [string]$AzureClientId = "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288",
-    
-    [Parameter(Mandatory=$false)]
-    [string]$AzureClientSecret = "w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6",
-    
+
+    # Fail-closed: secret must be supplied (from Key Vault / secret store).
+    # Never hardcode a client secret. Any prior value MUST be rotated in Entra.
+    [Parameter(Mandatory=$true)]
+    [string]$AzureClientSecret = $env:AZURE_CLIENT_SECRET,
+
     [Parameter(Mandatory=$false)]
     [switch]$SkipGitHub = $false
 )
 
-# Generated secrets from our PowerShell generation
-$JwtSecretKey = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
-$LickHmacKey = "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
-$DbEncryptionKey = "jvqYmMynDMLkxZmQx+TIqUyqa1hxiihBcB6yRjLlq58="
+# Sensitive keys MUST be supplied via the environment (Key Vault / secret store).
+# Fail-closed: never embed secret material in this script; rotate any prior value.
+$JwtSecretKey = if ($env:JWT_SECRET_KEY) { $env:JWT_SECRET_KEY } else { throw "JWT_SECRET_KEY is required (source from Key Vault; do not hardcode)" }
+$LickHmacKey = if ($env:LICK_HMAC_KEY) { $env:LICK_HMAC_KEY } else { throw "LICK_HMAC_KEY is required (source from Key Vault; do not hardcode)" }
+$DbEncryptionKey = if ($env:DB_ENCRYPTION_KEY) { $env:DB_ENCRYPTION_KEY } else { throw "DB_ENCRYPTION_KEY is required (source from Key Vault; do not hardcode)" }
 
 # Infrastructure configuration
 $ResourceGroup = "korenetprod"

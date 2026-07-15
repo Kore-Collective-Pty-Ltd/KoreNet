@@ -45,7 +45,7 @@ If port 9091 is already in use: `fuser -k 9091/tcp` then retry.
 | `/api/apex-elite/autonomy` | GET | 10 arming systems, kill-switch, PNR |
 | `/api/apex-elite/autonomy/kill-switch` | POST | Toggle kill-switch (body: `{"armed": true}`) |
 | `/api/apex-elite/autonomy/arm-all` | POST | Arm all 10 systems |
-| `/api/apex-elite/operators` | GET | Operator registry (guy@korenet.cloud = OPERATOR) |
+| `/api/apex-elite/operators` | GET | Operator registry (The Operator = OPERATOR) |
 | `/api/apex-elite/orchestrators` | GET | 47+ orchestrators |
 | `/api/apex-elite/orchestrators/arm-all` | POST | Arm all orchestrators |
 | `/api/apex-elite/accounts` | GET | 19 account types (NOSTRO/VOSTRO/CORRESPONDENT/etc.) |
@@ -60,7 +60,7 @@ Every test should verify:
 1. **Correct counts** — exact number of items (13 payment types, not "some")
 2. **State mutation** — toggle something, verify `previous` value + new state
 3. **Unknown-key rejection** — POST with fake key, expect `{"toggled": false, "reason": "unknown_*"}` not HTTP 500
-4. **Named items present** — check specific items exist (e.g. `NOSTRO` in account_types, `guy@korenet.cloud` in operators)
+4. **Named items present** — check specific items exist (e.g. `NOSTRO` in account_types, `bryan@korenet.cloud` in operators)
 
 ### Response Field Gotchas
 - Channels endpoint wraps data in `{"channels": {...}, "total": N, "configured": N}`

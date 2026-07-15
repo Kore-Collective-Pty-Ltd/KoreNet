@@ -80,19 +80,26 @@ _ADMIN_FRAME_ANCESTORS = (
     "'self' https://adminportal.korenet.cloud "
     "https://admin.korenet.cloud https://approvals.korenet.cloud"
 )
-_VAULT_ROLES = frozenset({"personal_vault"})
-_WALLET_ROLES = frozenset({"koresafe_wallet", "payment_mirror", "institutional_wallet"})
+_VAULT_ROLES = frozenset({"personal_vault", "kcsa_vault"})
+_WALLET_ROLES = frozenset(
+    {"koresafe_wallet", "payment_mirror", "institutional_wallet", "kma", "uma"}
+)
 _EXTERNAL_PORTAL_LINKS = [
     ("KoreVault", "https://vault.korenet.cloud", "Sovereign personal vault"),
     ("KoreSafe", "https://koresafe.korenet.cloud", "Quantum-secured KoreSafe wallet"),
     ("KMA / Payment Mirror", "https://kma.korenet.cloud", "KorePaymentMirror & money access"),
+    ("KMA", "https://kma.korenet.cloud", "Kore Managed Account"),
+    ("UMA", "https://uma.korenet.cloud", "Universal Money Address"),
     ("KoreVault Master", "https://korevault.korenet.cloud", "Institutional custody wallet"),
 ]
 _ROLE_PORTAL_URL = {
     "personal_vault": "https://vault.korenet.cloud",
+    "kcsa_vault": "https://vault.korenet.cloud",
     "koresafe_wallet": "https://koresafe.korenet.cloud",
     "payment_mirror": "https://kma.korenet.cloud",
     "institutional_wallet": "https://korevault.korenet.cloud",
+    "kma": "https://kma.korenet.cloud",
+    "uma": "https://uma.korenet.cloud",
 }
 
 
@@ -365,6 +372,13 @@ if _shared not in _sys.path:
 from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Banking Portal")
+except Exception:
+    pass
 # ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability

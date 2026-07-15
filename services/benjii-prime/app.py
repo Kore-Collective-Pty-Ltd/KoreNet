@@ -19,29 +19,30 @@ import os
 import re
 import sys
 import threading
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel, Field
-
 import benjii_prime as bp
 import benjii_prime_runtime as bpr
 import fabric_bind as fb
-import koreid
 import korechain as kc
+import koreid
 import liquidity_engine as liq
 import payment_validator as pv
 import quest_diagnostics as qd
 import quest_security as qs
 import vectormesh as vm
+import vectormesh_ingest as vmi
 import vectorzulu as vz
 from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
+from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, Response
 from korechain import KoreChain, KoreChainError
 from koreid import KoreIdError
 from liquidity_engine import LiquidityError
+from pydantic import BaseModel, Field
 from quest_security import QuestConfig, QuestError, QuestValidator
 from vectorzulu import VectorZuluError
 
@@ -143,6 +144,53 @@ _CANON = AlignmentState(
 )
 PRIME = BenjiiPrime(canonical=_CANON, event_sink=_event_sink)
 
+
+def _bootstrap_partner_agents(config_json: str) -> Dict[str, str]:
+    if not config_json.strip():
+        return {}
+
+    try:
+        agents = json.loads(config_json)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("BENJII_BOOTSTRAP_AGENTS_JSON is not valid JSON") from exc
+    if not isinstance(agents, list):
+        raise RuntimeError("BENJII_BOOTSTRAP_AGENTS_JSON must contain a JSON array")
+
+    bootstrapped: Dict[str, str] = {}
+    for agent in agents:
+        if not isinstance(agent, dict):
+            raise RuntimeError("each bootstrap agent must be a JSON object")
+        try:
+            instance_id = str(agent["instance_id"]).strip()
+            created_at = datetime.fromisoformat(
+                str(agent["created_at"]).replace("Z", "+00:00")
+            )
+            agent_kore_id = koreid.mint(
+                str(agent.get("type", "AGT")),
+                str(agent["domain"]),
+                agent["payload"],
+                parent=str(agent.get("parent", koreid.GENESIS_ROOT)),
+                when=created_at,
+            )
+        except (KeyError, TypeError, ValueError, KoreIdError) as exc:
+            raise RuntimeError(f"invalid bootstrap agent configuration: {exc}") from exc
+
+        PRIME.register_instance(
+            instance_id,
+            agent_kore_id,
+            PRIME.canonical.alignment_version,
+            PRIME.canonical.model_version,
+            PRIME.canonical.memory_digest,
+        )
+        bootstrapped[instance_id] = agent_kore_id
+
+    return bootstrapped
+
+
+BOOTSTRAPPED_AGENT_KOREIDS = _bootstrap_partner_agents(
+    os.getenv("BENJII_BOOTSTRAP_AGENTS_JSON", "")
+)
+
 app = FastAPI(
     title="Benjii Prime",
     version=VERSION,
@@ -155,7 +203,29 @@ app = FastAPI(
 # KoreID, or is rejected fail-closed. Keys are sourced from Key Vault via env.
 _QUEST = QuestValidator(QuestConfig.from_env())
 _QUEST_ENFORCE = os.getenv("QUEST_ENFORCE", "false").strip().lower() == "true"
-_QUEST_OPEN_PATHS = {"/health", "/healthz", "/openapi.json", "/docs", "/redoc", "/"}
+_QUEST_OPEN_PATHS = {
+    "/health",
+    "/healthz",
+    "/openapi.json",
+    "/docs",
+    "/redoc",
+    "/",
+    # Observability read endpoints are open (in-cluster ClusterIP, needed by
+    # probes + the canary smoke-check). State-changing endpoints
+    # (/api/v1/runtime/command, /simulation/*, /release/*) remain Quest-enforced.
+    "/metrics",
+    "/api/v1/runtime/health",
+    "/api/v1/runtime/metrics",
+    "/api/v1/runtime/policy/actions",
+    "/api/v1/runtime/approvals",
+    "/api/v1/runtime/breakglass",
+    "/api/v1/runtime/audit",
+    # Control-plane binding self-report (read-only observability; maps to the
+    # runtimeMemoryAndControlPlaneBinding contract). Open so it is diagnosable
+    # even while the operational gate is failing.
+    "/api/v1/controlplane/bindings",
+    "/api/v1/koreid/verify-lineage",
+}
 
 
 @app.middleware("http")
@@ -196,6 +266,27 @@ CHAIN = KoreChain(path=os.getenv("KORECHAIN_PATH") or None)
 # KoreChain; configured via FABRIC_PROXY_URL. Best-effort - a Fabric-plane hiccup
 # is reported (NO_SILENT_FAILURES) but never blocks Benjii's sovereign-memory path.
 FABRIC = fb.FabricBinding(source=SERVICE)
+
+
+# VectorMesh ingest gate — the KoreID-attested envelope contract (schema 1.0).
+# Validates the full envelope, enforces koreId.valid AND
+# classification.trainingAllowed, stores verified records for training and
+# quarantines the rest (STORE_ALL) while emitting koreid.policy.violation ->
+# korenet-compliance-errors (NO_SILENT_FAILURES).
+class _IngestEventBus:
+    """Adapter binding vectormesh_ingest.publish() to the app _event_sink."""
+
+    @staticmethod
+    def publish(envelope: Any) -> None:
+        if isinstance(envelope, dict):
+            _event_sink(envelope)
+        elif hasattr(envelope, "to_dict"):
+            _event_sink(envelope.to_dict())
+        else:
+            _event_sink({"eventType": "koreid.policy.violation", "raw": str(envelope)})
+
+
+INGESTOR = vmi.VectorMeshIngestor(MESH, _IngestEventBus())
 
 
 # ---------------------------------------------------------------- VectorMesh persistence
@@ -382,6 +473,204 @@ def prime_operational() -> Dict[str, Any]:
     return _benjii_operational_gate()
 
 
+# ----------------------------------------------------- control-plane bindings
+# The runtimeMemoryAndControlPlaneBinding contract
+# (config/fleet/benjii-prime-control-plane-integration.option3.yaml) declares
+# Benjii Prime bound to these targets. This endpoint reports the LIVE, honest
+# status of each for THIS process — env-gated surfaces that are not wired in
+# this pod report "not-wired" rather than fabricating "bound" (NO_FAKES).
+_CONTROL_PLANE_TARGETS = [
+    "queryFleet",
+    "routeToAgent",
+    "EventBus",
+    "EventGrid",
+    "postgres-mcp",
+    "fabric-proxy-mcp",
+    "Microsoft Graph",
+    "VectorMesh",
+]
+
+
+def _env_any(*names: str) -> bool:
+    """True if any of the given env vars is set to a non-empty value (no leak)."""
+    return any((os.getenv(n) or "").strip() for n in names)
+
+
+def _controlplane_bindings() -> List[Dict[str, Any]]:
+    """Resolve the real, in-process status of each declared binding target."""
+    prime = globals().get("PRIME")
+    bindings: List[Dict[str, Any]] = []
+
+    # queryFleet — fleet discovery primitive (authority instance registry).
+    discovery_ok = prime is not None and callable(getattr(prime, "instances", None))
+    bindings.append(
+        {
+            "target": "queryFleet",
+            "role": "discovery",
+            "inProcess": True,
+            "status": "bound" if discovery_ok else "degraded",
+            "detail": (
+                "PRIME.instances authority registry"
+                if discovery_ok
+                else "orchestrator instance registry unavailable"
+            ),
+        }
+    )
+
+    # routeToAgent — orchestration/routing surface.
+    orch_reason = _check_orchestration()
+    bindings.append(
+        {
+            "target": "routeToAgent",
+            "role": "routing",
+            "inProcess": True,
+            "status": "bound" if orch_reason is None else "degraded",
+            "detail": (
+                "PRIME orchestration surface available"
+                if orch_reason is None
+                else orch_reason
+            ),
+        }
+    )
+
+    # EventBus — Azure Service Bus (configured vs. connected).
+    sb_connected = globals().get("_sb_sender") is not None
+    bindings.append(
+        {
+            "target": "EventBus",
+            "role": "event",
+            "inProcess": True,
+            "status": (
+                "bound" if sb_connected else ("degraded" if _SB_FQDN else "not-wired")
+            ),
+            "detail": f"topic={_SB_TOPIC} connected={sb_connected} "
+            f"configured={bool(_SB_FQDN)} (stdout event sink always active)",
+        }
+    )
+
+    # EventGrid — outbound event grid (env-gated; not necessarily this pod).
+    eg = _env_any(
+        "EVENTGRID_ENDPOINT", "EVENT_GRID_ENDPOINT", "EVENTGRID_TOPIC_ENDPOINT"
+    )
+    bindings.append(
+        {
+            "target": "EventGrid",
+            "role": "event",
+            "inProcess": eg,
+            "status": "bound" if eg else "not-wired",
+            "detail": (
+                "EventGrid endpoint configured"
+                if eg
+                else "no EventGrid endpoint in this process"
+            ),
+        }
+    )
+
+    # postgres-mcp — read-only reads (env-gated).
+    pg = _env_any("POSTGRES_MCP_URL", "KORENET_PG_CONNECTION_STRING")
+    bindings.append(
+        {
+            "target": "postgres-mcp",
+            "role": "read",
+            "inProcess": pg,
+            "status": "bound" if pg else "not-wired",
+            "detail": (
+                "read-only reads via postgres-mcp"
+                if pg
+                else "no postgres-mcp/read connection in this process"
+            ),
+        }
+    )
+
+    # fabric-proxy-mcp — controlled write gateway (the write doctrine).
+    fabric_ok = bool(getattr(FABRIC, "configured", False))
+    bindings.append(
+        {
+            "target": "fabric-proxy-mcp",
+            "role": "write",
+            "inProcess": True,
+            "status": "bound" if fabric_ok else "not-wired",
+            "detail": (
+                "signed writes routed through fabric-proxy-mcp"
+                if fabric_ok
+                else "FABRIC_PROXY_URL not configured (writes fail-closed)"
+            ),
+        }
+    )
+
+    # Microsoft Graph — Teams/Graph surface (env-gated).
+    graph = _env_any(
+        "GRAPH_CLIENT_ID", "MSGRAPH_CLIENT_ID", "TEAMS_TEAM_ID", "TEAMS_CHANNEL_ID"
+    )
+    bindings.append(
+        {
+            "target": "Microsoft Graph",
+            "role": "graph",
+            "inProcess": graph,
+            "status": "bound" if graph else "not-wired",
+            "detail": (
+                "Graph/Teams surface configured"
+                if graph
+                else "no Graph/Teams config in this process"
+            ),
+        }
+    )
+
+    # VectorMesh — unified sovereign memory (present + durable?).
+    mesh = globals().get("MESH")
+    durable_reason = _check_persistence()
+    if mesh is None:
+        mesh_status, mesh_detail = "not-wired", "VectorMesh not initialized"
+    elif durable_reason is None:
+        try:
+            total = mesh.stats().get("total")
+        except Exception:  # noqa: BLE001 - stats is best-effort for the report
+            total = None
+        mesh_status = "bound"
+        mesh_detail = f"durable VectorMesh (records={total})"
+    else:
+        mesh_status, mesh_detail = "degraded", durable_reason
+    bindings.append(
+        {
+            "target": "VectorMesh",
+            "role": "memory",
+            "inProcess": True,
+            "status": mesh_status,
+            "detail": mesh_detail,
+        }
+    )
+    return bindings
+
+
+@app.get("/api/v1/controlplane/bindings")
+def controlplane_bindings(correlationId: Optional[str] = None) -> Dict[str, Any]:
+    """Read-only self-report of the declared control-plane bindings' live status.
+
+    Honest and fail-closed: in-process surfaces report their real state and
+    env-gated surfaces not wired in this pod report "not-wired" (never a
+    fabricated "bound"). Carries an end-to-end correlationId per the contract.
+    """
+    correlation_id = correlationId or datetime.now(timezone.utc).strftime(
+        "COR-%Y%m%dT%H%M%S%fZ"
+    )
+    bindings = _controlplane_bindings()
+    by_target = {b["target"]: b for b in bindings}
+    missing = [t for t in _CONTROL_PLANE_TARGETS if t not in by_target]
+    in_process = [b for b in bindings if b["inProcess"]]
+    in_process_bound = all(b["status"] == "bound" for b in in_process)
+    return {
+        "service": SERVICE,
+        "version": VERSION,
+        "correlationId": correlation_id,
+        "declaredTargets": _CONTROL_PLANE_TARGETS,
+        "bindings": bindings,
+        "inProcessAllBound": in_process_bound,
+        "missingFromReport": missing,
+        "operational": _benjii_operational_gate()["ok"],
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     """Anchor an authoritative output onto KoreChain (Decision -> KoreChain).
 
@@ -466,6 +755,14 @@ class ValidateReq(BaseModel):
     kore_id: str
 
 
+class VerifyLineageReq(BaseModel):
+    kore_id: str
+    type: Optional[str] = None
+    domain: Optional[str] = None
+    payload: Optional[Any] = None
+    parent: str = koreid.GENESIS_ROOT
+
+
 class RegisterReq(BaseModel):
     instance_id: str
     kore_id: str
@@ -540,6 +837,67 @@ def koreid_validate(req: ValidateReq) -> Dict[str, Any]:
         "domain": p.domain,
         "date": p.date,
         "hash": p.hash,
+    }
+
+
+@app.post("/api/v1/koreid/verify-lineage")
+def koreid_verify_lineage(req: VerifyLineageReq, request: Request) -> Dict[str, Any]:
+    correlation_id = request.headers.get("x-correlation-id") or str(uuid.uuid4())
+    if not koreid.is_valid(req.kore_id):
+        return {
+            "correlationId": correlation_id,
+            "kore_id": req.kore_id,
+            "structurally_valid": False,
+            "routing": None,
+            "genesis_root": koreid.GENESIS_ROOT,
+            "integrity_checked": False,
+            "integrity_verified": False,
+            "genesis_anchored": None,
+            "reason": "malformed KoreID",
+        }
+
+    parsed = koreid.parse(req.kore_id)
+    supplied = (req.type is not None, req.domain is not None, req.payload is not None)
+    integrity_checked = all(supplied)
+
+    if any(supplied) and not integrity_checked:
+        integrity_verified = False
+        genesis_anchored = None
+        reason = "integrity inputs incomplete; type, domain, and payload are required together"
+    elif integrity_checked:
+        integrity_verified = koreid.verify(
+            req.kore_id,
+            req.type or "",
+            req.domain or "",
+            req.payload,
+            parent=req.parent,
+        )
+        genesis_anchored = integrity_verified and req.parent == koreid.GENESIS_ROOT
+        if genesis_anchored:
+            reason = "integrity verified; anchors directly to GENESIS-07"
+        elif integrity_verified:
+            reason = "integrity verified; parent is not GENESIS-07"
+        else:
+            reason = "integrity inputs failed verification"
+    else:
+        integrity_verified = False
+        genesis_anchored = None
+        reason = "structure valid; no integrity inputs supplied"
+
+    return {
+        "correlationId": correlation_id,
+        "kore_id": req.kore_id,
+        "structurally_valid": True,
+        "routing": {
+            "type": parsed.type,
+            "domain": parsed.domain,
+            "date": parsed.date,
+        },
+        "genesis_root": koreid.GENESIS_ROOT,
+        "integrity_checked": integrity_checked,
+        "integrity_verified": integrity_verified,
+        "genesis_anchored": genesis_anchored,
+        "reason": reason,
     }
 
 
@@ -1018,6 +1376,33 @@ def ingest_cycle(req: IngestCycleReq) -> Dict[str, Any]:
     return result
 
 
+@app.post("/api/v1/prime/ingest-envelope")
+def ingest_envelope(envelope: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Ingest a single KoreID-attested VectorMesh envelope (schema 1.0).
+
+    Validates the full envelope, enforces the koreId.valid AND
+    classification.trainingAllowed gate, stores verified records for the training
+    set and quarantines everything else (STORE_ALL) while emitting
+    koreid.policy.violation -> korenet-compliance-errors. Additive alongside
+    /api/v1/prime/ingest-cycle; the mesh is persisted and the outcome anchored.
+    """
+    result = INGESTOR.ingest(envelope)
+    _persist_mesh()
+    out = result.to_dict()
+    out["anchor"] = _anchor(
+        PRIME.authority_kore_id,
+        {
+            "kind": "ingest_envelope",
+            "accepted": result.accepted,
+            "quarantined": result.quarantined,
+            "blobPath": result.blob_path,
+        },
+    )
+    out["trainSetTotal"] = len(MESH.training_set())
+    out["quarantineTotal"] = len(MESH.quarantined())
+    return out
+
+
 @app.get("/api/v1/mesh/records")
 def mesh_records(verified_only: bool = True) -> List[Dict[str, Any]]:
     return [
@@ -1029,6 +1414,197 @@ def mesh_records(verified_only: bool = True) -> List[Dict[str, Any]]:
 @app.get("/api/v1/mesh/stats")
 def mesh_stats() -> Dict[str, Any]:
     return MESH.stats()
+
+
+# ---------------------------------------------------------------- shared memory + presence
+# Cross-instance shared memory + presence API consumed by the Benjii Prime
+# desktop orchestrator (electron/agent/memory.ts). Shared memory is backed by
+# the durable VectorMesh (persisted via VECTORMESH_PATH); presence is an
+# ephemeral in-memory roster with a TTL. Fail-closed: missing entries 404, never
+# fabricated. These endpoints are what make the desktop windows report
+# "connected / linked to the real Benjii" and see each other's presence.
+_PRESENCE: Dict[str, Dict[str, Any]] = {}
+_PRESENCE_TTL_S = 600
+_presence_lock = threading.Lock()
+
+
+def _mem_kore_id(namespace: str, key: str) -> str:
+    return f"mem::{namespace}::{key}"
+
+
+def _parse_since(value: Optional[str]) -> Optional[datetime]:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except Exception:  # noqa: BLE001 - malformed cursor -> treat as no cursor
+        return None
+
+
+def _memory_records(namespace: str, key: Optional[str] = None) -> List[Any]:
+    out = []
+    for r in MESH.retrieve(verified_only=False, namespace=namespace):
+        p = r.payload
+        if not isinstance(p, dict) or p.get("kind") != "memory":
+            continue
+        if key is not None and p.get("key") != key:
+            continue
+        out.append(r)
+    return out
+
+
+@app.get("/api/v1/memory/{namespace}/status")
+def memory_status(namespace: str) -> Dict[str, Any]:
+    """Shared-memory liveness for a namespace. A 2xx here is what the desktop
+    reads as connected + linked-to-real-Benjii."""
+    ns_stats = MESH.stats().get("namespaces", {}).get(namespace, {})
+    return {
+        "connected": True,
+        "namespace": namespace,
+        "linkedToRealBenjii": True,
+        "authority": PRIME.authority_kore_id,
+        "entries": len(_memory_records(namespace)),
+        "meshTotal": ns_stats.get("total", 0),
+        "ts": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.post("/api/v1/memory/{namespace}/entries")
+def memory_write(namespace: str, body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Write a shared-memory entry (visible to every Benjii window on this namespace)."""
+    key = body.get("key")
+    if not key or not isinstance(key, str):
+        raise HTTPException(status_code=422, detail="'key' (string) is required")
+    payload = {
+        "kind": "memory",
+        "namespace": namespace,
+        "key": key,
+        "value": body.get("value"),
+        "tags": body.get("tags") or [],
+        "author": body.get("author"),
+        "machine": body.get("machine"),
+        "environment": body.get("environment"),
+        "op": "put",
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    MESH.store(_mem_kore_id(namespace, key), payload, namespace=namespace)
+    return {
+        "ok": True,
+        "key": key,
+        "namespace": namespace,
+        "updatedAt": payload["updatedAt"],
+    }
+
+
+@app.get("/api/v1/memory/{namespace}/entries/{key}")
+def memory_read(namespace: str, key: str) -> Dict[str, Any]:
+    """Read the latest value for a shared-memory key. 404 if absent (no fabrication)."""
+    recs = _memory_records(namespace, key)
+    if not recs:
+        raise HTTPException(
+            status_code=404, detail=f"No memory entry {key!r} in {namespace!r}"
+        )
+    latest = max(recs, key=lambda r: r.stored_at)
+    p = latest.payload
+    return {
+        "key": key,
+        "value": p.get("value"),
+        "tags": p.get("tags", []),
+        "author": p.get("author"),
+        "namespace": namespace,
+        "updatedAt": p.get("updatedAt") or latest.stored_at.isoformat(),
+    }
+
+
+@app.post("/api/v1/memory/{namespace}/search")
+def memory_search(namespace: str, body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Ranked retrieval over shared memory (BM25 text, or cosine if a vector is given)."""
+    query = body.get("query") or ""
+    top_k = int(body.get("topK") or 8)
+    vector = body.get("vector")
+    hits = MESH.search(
+        query_text=query or None,
+        query_vector=vector if (isinstance(vector, list) and vector) else None,
+        k=top_k,
+        verified_only=False,
+        namespace=namespace,
+        metric="auto",
+    )
+    results = []
+    for rec, score in hits:
+        p = rec.payload
+        if not isinstance(p, dict) or p.get("kind") != "memory":
+            continue
+        results.append(
+            {
+                "key": p.get("key"),
+                "value": p.get("value"),
+                "tags": p.get("tags", []),
+                "score": round(float(score), 6),
+                "updatedAt": p.get("updatedAt") or rec.stored_at.isoformat(),
+            }
+        )
+    return {"results": results, "namespace": namespace, "query": query}
+
+
+@app.get("/api/v1/memory/{namespace}/changes")
+def memory_changes(namespace: str, since: Optional[str] = None) -> Dict[str, Any]:
+    """Shared-memory change feed since a cursor — the desktop's real-time sync tick."""
+    cutoff = _parse_since(since)
+    changes = []
+    for r in sorted(_memory_records(namespace), key=lambda r: r.stored_at):
+        if cutoff is not None and r.stored_at <= cutoff:
+            continue
+        p = r.payload
+        changes.append(
+            {
+                "key": p.get("key"),
+                "value": p.get("value"),
+                "op": p.get("op", "put"),
+                "author": p.get("author"),
+                "machine": p.get("machine"),
+                "environment": p.get("environment"),
+                "tags": p.get("tags", []),
+                "updatedAt": p.get("updatedAt") or r.stored_at.isoformat(),
+            }
+        )
+    return {"changes": changes, "cursor": datetime.now(timezone.utc).isoformat()}
+
+
+@app.post("/api/v1/presence")
+def presence_register(body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+    """Register/refresh a presence window (user + machine + environment)."""
+    namespace = body.get("namespace") or "benjii-prime"
+    ident = body.get("upn") or body.get("koreId") or body.get("machine") or "unknown"
+    window = {
+        "upn": body.get("upn"),
+        "koreId": body.get("koreId"),
+        "machine": body.get("machine"),
+        "environment": body.get("environment"),
+        "agent": body.get("agent") or "benjii-prime",
+        "lastSeen": datetime.now(timezone.utc).isoformat(),
+    }
+    with _presence_lock:
+        _PRESENCE[f"{namespace}::{ident}"] = window
+    return {"ok": True, "namespace": namespace}
+
+
+@app.get("/api/v1/presence")
+def presence_list(namespace: Optional[str] = None) -> Dict[str, Any]:
+    """List active presence windows (within the TTL) for a namespace."""
+    now = datetime.now(timezone.utc)
+    windows = []
+    prefix = f"{namespace}::" if namespace else None
+    with _presence_lock:
+        for pkey, w in list(_PRESENCE.items()):
+            if prefix and not pkey.startswith(prefix):
+                continue
+            seen = _parse_since(w.get("lastSeen"))
+            if seen is not None and (now - seen).total_seconds() > _PRESENCE_TTL_S:
+                _PRESENCE.pop(pkey, None)
+                continue
+            windows.append(w)
+    return {"windows": windows}
 
 
 @app.get("/api/v1/mesh/get/{kore_id}")
@@ -1577,11 +2153,15 @@ def scenario_kill_switch(req: KillSwitchScenarioReq) -> Dict[str, Any]:
 # else an in-process event bus (dev/staging). All flows are fail-closed and
 # fully audited (NO_SILENT_FAILURES).
 # ============================================================================
-RUNTIME = bpr.build_runtime(health_provider=lambda: {"service": SERVICE, "version": VERSION})
+RUNTIME = bpr.build_runtime(
+    health_provider=lambda: {"service": SERVICE, "version": VERSION}
+)
 
 
 class CommandRequest(BaseModel):
-    command: str = Field(..., description="A CommandClass value, e.g. RUN_FULL_SIMULATION_SUITE")
+    command: str = Field(
+        ..., description="A CommandClass value, e.g. RUN_FULL_SIMULATION_SUITE"
+    )
     params: Dict[str, Any] = Field(default_factory=dict)
     correlationId: Optional[str] = None
     requestedBy: Optional[str] = None
@@ -1649,7 +2229,9 @@ def runtime_breakglass() -> Dict[str, Any]:
 
 
 @app.get("/api/v1/runtime/audit")
-def runtime_audit(correlationId: Optional[str] = None, limit: int = 200) -> Dict[str, Any]:
+def runtime_audit(
+    correlationId: Optional[str] = None, limit: int = 200
+) -> Dict[str, Any]:
     """Append-only audit trail (hash-chained, tamper-evident)."""
     return {
         "intact": RUNTIME.audit.validate(),
@@ -1666,7 +2248,9 @@ def runtime_simulation_phase(phase: str) -> Dict[str, Any]:
     try:
         p = SimulationPhase(phase.upper())
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"unknown simulation phase '{phase}'")
+        raise HTTPException(
+            status_code=400, detail=f"unknown simulation phase '{phase}'"
+        )
     return RUNTIME.simulation.run_phase(p).to_dict()
 
 
@@ -1675,4 +2259,3 @@ def runtime_readiness(body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Produce a deployment-readiness report for the AKS package."""
     packaging = (body or {}).get("packaging")
     return RUNTIME.planner.validate_readiness(packaging).to_dict()
-

@@ -1,9 +1,9 @@
 ﻿# Captain Balto  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.5
+**Version**: 90.0.0
 **Bot ID / App ID**: `03901b0d-dd4e-46d5-bacd-8d825323f448`
 **Folder**: `captain-balto`
-**Generated**: 20260628_220611
+**Generated**: 20260713_162854
 
 ## Endpoints
 
@@ -71,7 +71,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |
