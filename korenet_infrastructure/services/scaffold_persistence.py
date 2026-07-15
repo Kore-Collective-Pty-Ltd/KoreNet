@@ -42,6 +42,22 @@ CREATE INDEX IF NOT EXISTS idx_scaffold_audit_service ON scaffold_service_audit(
 _schema_ready = False
 _schema_lock = RLock()
 
+# Database-global advisory-lock key used to serialize scaffold schema
+# initialization (the CREATE TABLE / CREATE INDEX / ALTER TABLE DDL below)
+# across every FastAPI pod and replica. The in-process ``_schema_lock`` only
+# serializes threads within a single process; when multiple pods boot at once
+# they each grab AccessExclusiveLocks on the same objects in overlapping order
+# and PostgreSQL raises a deadlock, wedging startup. Wrapping the DDL in a
+# transaction-scoped advisory lock means exactly one pod runs the DDL at a
+# time; the rest block briefly, then find every object already present (all
+# statements are IF NOT EXISTS, so a no-op). ``pg_advisory_xact_lock`` is used
+# rather than the session variant so the lock is released automatically when
+# ``_connect``'s transaction commits or rolls back — no leak, no explicit
+# unlock, no risk of a crashed pod holding it. The constant is a fixed
+# application-wide bigint chosen to be distinctive and unlikely to collide
+# with any other advisory-lock namespace in the platform.
+_SCHEMA_ADVISORY_LOCK_KEY = 5238410720260715
+
 
 def _is_production() -> bool:
     env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
@@ -188,6 +204,19 @@ class ScaffoldStore:
                     if db.is_pg:
                         with db._connect() as conn:
                             cur = conn.cursor()
+                            # Serialize schema DDL across all pods/replicas via
+                            # a transaction-scoped advisory lock. Only one pod
+                            # runs the CREATE/ALTER DDL at a time; the rest block
+                            # here, then proceed once it commits (all statements
+                            # are IF NOT EXISTS → no-op). This removes the
+                            # concurrent-DDL AccessExclusiveLock deadlock that
+                            # wedged startup. The lock auto-releases when this
+                            # transaction commits/rolls back (see
+                            # KoreNetPGDatabase._connect).
+                            cur.execute(
+                                "SELECT pg_advisory_xact_lock(%s)",
+                                (_SCHEMA_ADVISORY_LOCK_KEY,),
+                            )
                             cur.execute(_SCHEMA)
                             # Self-heal: tables created before tenant_id was added
                             # to _SCHEMA are migrated additively and idempotently.
