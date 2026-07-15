@@ -85,6 +85,8 @@ ingress:
         pathType: Prefix
       - path: /api/v1/universal-ledger
         pathType: Prefix
+      - path: /api/v1/universal-ledger/blockchain-bridge
+        pathType: Prefix
       - path: /api/rails
         pathType: Prefix
       - path: /api/ull
