@@ -92,6 +92,17 @@ tools:
     tool: runbooks_execute
   - mcp: runbook-mcp
     tool: runbooks_listRegistered
+  # -- golive-mcp (go-live/deployment orchestration; proposeRolloutRunbook is a
+  #    PROPOSAL only — execution runs via runbook-mcp runbooks_execute under the
+  #    confirmation-phrase + PNR gate) --
+  - mcp: golive-mcp
+    tool: golive_getGoLiveReadiness
+  - mcp: golive-mcp
+    tool: golive_getDeploymentStatus
+  - mcp: golive-mcp
+    tool: golive_getRolloutHealth
+  - mcp: golive-mcp
+    tool: golive_proposeRolloutRunbook
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
   # -- settlement-mcp (all tools) --

@@ -18,6 +18,11 @@ spec:
           {{- end }}
           labels:
             {{- include "stripe-webhook-injector.selectorLabels" . | nindent 12 }}
+            # Activate AKS Workload Identity so DefaultAzureCredential uses the
+            # federated token for the SA's annotated client-id instead of falling
+            # back to IMDS (which fails with "Multiple user assigned identities
+            # exist" when the node has more than one UAMI).
+            azure.workload.identity/use: "true"
         spec:
           {{- with .Values.imagePullSecrets }}
           imagePullSecrets:
