@@ -1132,27 +1132,56 @@ def ncd_view(request: Request):
 @app.post("/ncd/issue")
 def ncd_issue(
     request: Request,
-    counterparty: str = Form(...),
-    principal: float = Form(...),
-    rate_bp: int = Form(...),
-    tenor_days: int = Form(...),
+    counterparty: str = Form(""),
+    principal: str = Form(""),
+    rate_bp: str = Form(""),
+    tenor_days: str = Form(""),
 ):
+    # NOTE: numeric fields are accepted as raw strings (not float/int Form
+    # params) so a blank/omitted <input type=number> never trips FastAPI's
+    # 422 coercion error on submit. We parse + validate ourselves and return
+    # a friendly toast on bad input rather than a raw 422 JSON body.
     t = require_tenant(request)
     if "ncd:issue" not in t.scopes:
         raise HTTPException(403, "insufficient_scope")
+
+    def _num(raw: str, cast, default):
+        try:
+            return cast(str(raw).strip())
+        except (TypeError, ValueError):
+            return default
+
+    counterparty = (counterparty or "").strip()
+    principal_v = _num(principal, float, 0.0)
+    rate_v = _num(rate_bp, int, -1)
+    tenor_v = _num(tenor_days, int, 0)
+
+    invalid: list[str] = []
+    if not counterparty:
+        invalid.append("counterparty")
+    if principal_v <= 0:
+        invalid.append("principal (must be > 0)")
+    if rate_v < 0:
+        invalid.append("rate (bp ≥ 0)")
+    if tenor_v <= 0:
+        invalid.append("tenor (days > 0)")
+    if invalid:
+        request.session["toast"] = "NCD not issued · check: " + ", ".join(invalid)
+        return RedirectResponse("/ncd", status_code=303)
+
     nid = "ncd-" + secrets.token_hex(10)
     NCDS[t.tenant_id].append(
         {
             "id": nid,
             "counterparty": counterparty,
-            "principal_zar": principal,
-            "rate_bp": rate_bp,
-            "tenor_days": tenor_days,
-            "maturity": f"T+{tenor_days}d",
+            "principal_zar": principal_v,
+            "rate_bp": rate_v,
+            "tenor_days": tenor_v,
+            "maturity": f"T+{tenor_v}d",
             "state": "ISSUED",
             "ts": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ"),
             "anchor": "korechain:" + hashlib.sha256(nid.encode()).hexdigest()[:24],
-            "lick": _lick_sign(nid + counterparty + str(principal))[:32],
+            "lick": _lick_sign(nid + counterparty + str(principal_v))[:32],
         }
     )
     request.session["toast"] = f"NCD issued · {nid}"
