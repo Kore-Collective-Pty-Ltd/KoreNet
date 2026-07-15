@@ -291,6 +291,13 @@ try:
 except Exception:  # pragma: no cover
     pass
 
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Elite Bank")
+except Exception:
+    pass
 CORS(
     app,
     resources={
