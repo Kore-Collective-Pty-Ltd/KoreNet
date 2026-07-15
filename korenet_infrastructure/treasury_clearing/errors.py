@@ -33,6 +33,20 @@ class UetrFormatError(TreasuryClearingError):
     category = "settlement"
 
 
+class UetrWireFormatError(UetrFormatError):
+    """The SWIFT-facing (wire) UETR is not a canonical lowercase UUIDv4."""
+
+    code = "UETR_WIRE_FORMAT_INVALID"
+    category = "settlement"
+
+
+class UetrAnchorConflict(UetrFormatError):
+    """Attempt to re-anchor an internal UETR to a different wire UETR (fail closed)."""
+
+    code = "UETR_ANCHOR_CONFLICT"
+    category = "settlement"
+
+
 class TreasuryPolicyViolation(TreasuryClearingError):
     code = "TREASURY_POLICY_VIOLATION"
     category = "compliance"  # -> korenet-compliance-errors

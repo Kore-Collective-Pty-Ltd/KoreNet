@@ -8,6 +8,8 @@ intraday liquidity positions, EOD sweep/ZBA, and the FastAPI router.
 
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta, timezone
+
 import pytest
 
 from korenet_infrastructure.treasury_clearing import (
@@ -19,72 +21,82 @@ from korenet_infrastructure.treasury_clearing import (
     Money,
     TreasuryClearingService,
 )
-from korenet_infrastructure.treasury_clearing.errors import (
-    InsufficientFundingError,
-    NoBypassViolation,
-    PayrollRingFenceViolation,
-    PurityViolation,
-    TreasuryPolicyViolation,
-    UetrFormatError,
-)
-from korenet_infrastructure.treasury_clearing.money import MoneyError, parse_amount
-from korenet_infrastructure.treasury_clearing.uetr import UetrService
-from korenet_infrastructure.treasury_clearing.calendar import OperatingCalendarService, RailWindow
-from korenet_infrastructure.treasury_clearing.routing import RailDecisionEngine, Urgency
-from korenet_infrastructure.treasury_clearing.routing import NoEligibleRailError
-from korenet_infrastructure.treasury_clearing.queue import QueueStatus, QueueError
-from korenet_infrastructure.treasury_clearing.iso20022 import (
-    CanonicalEntry,
-    CanonicalPayment,
-    Iso20022Serializer,
-)
-from korenet_infrastructure.treasury_clearing.forecasting import (
-    CashFlowDirection,
-    CashFlowEvent,
-)
-from korenet_infrastructure.treasury_clearing.stress import ScenarioType, StressScenario
-from korenet_infrastructure.treasury_clearing.deadletter import (
-    DeadLetterStatus,
-    RetryReplayEngine,
-)
-from korenet_infrastructure.treasury_clearing.migration import RoutingMode
-from korenet_infrastructure.treasury_clearing.beneficiary import (
-    Beneficiary,
-    BeneficiaryValidator,
-    PostalAddress,
-    iban_is_valid,
-)
-from korenet_infrastructure.treasury_clearing.payout import PayoutRequest
-from korenet_infrastructure.treasury_clearing.multiparty import (
-    Allocation,
-    MultiPartyError,
-    MultiPartyState,
-)
 from korenet_infrastructure.treasury_clearing.adapters import (
     BankAdapterError,
     BankAdapterRegistry,
     LedgerReferenceAdapter,
     PaymentInstruction,
 )
+from korenet_infrastructure.treasury_clearing.beneficiary import (
+    Beneficiary,
+    BeneficiaryValidator,
+    PostalAddress,
+    iban_is_valid,
+)
+from korenet_infrastructure.treasury_clearing.calendar import (
+    OperatingCalendarService,
+    RailWindow,
+)
+from korenet_infrastructure.treasury_clearing.deadletter import (
+    DeadLetterStatus,
+    RetryReplayEngine,
+)
+from korenet_infrastructure.treasury_clearing.errors import (
+    InsufficientFundingError,
+    NoBypassViolation,
+    PayrollRingFenceViolation,
+    PurityViolation,
+    TreasuryPolicyViolation,
+    UetrAnchorConflict,
+    UetrFormatError,
+    UetrWireFormatError,
+)
+from korenet_infrastructure.treasury_clearing.forecasting import (
+    CashFlowDirection,
+    CashFlowEvent,
+)
+from korenet_infrastructure.treasury_clearing.iso20022 import (
+    CanonicalEntry,
+    CanonicalPayment,
+    Iso20022Serializer,
+)
+from korenet_infrastructure.treasury_clearing.migration import RoutingMode
+from korenet_infrastructure.treasury_clearing.money import MoneyError, parse_amount
+from korenet_infrastructure.treasury_clearing.multiparty import (
+    Allocation,
+    MultiPartyError,
+    MultiPartyState,
+)
+from korenet_infrastructure.treasury_clearing.payout import PayoutRequest
+from korenet_infrastructure.treasury_clearing.queue import QueueError, QueueStatus
+from korenet_infrastructure.treasury_clearing.routing import (
+    NoEligibleRailError,
+    RailDecisionEngine,
+    Urgency,
+)
 from korenet_infrastructure.treasury_clearing.store import LedgerStore
 from korenet_infrastructure.treasury_clearing.store_pg import (
     LedgerBackendUnavailable,
     build_ledger_store,
 )
-from datetime import date, datetime, timedelta, timezone
+from korenet_infrastructure.treasury_clearing.stress import ScenarioType, StressScenario
+from korenet_infrastructure.treasury_clearing.uetr import UetrService
+
 ZAR = "ZAR"
 
 
 def _fresh_service() -> TreasuryClearingService:
     svc = TreasuryClearingService()
-    svc.register_topology([
-        DomainAccount("CORE", AccountDomain.TREASURY_CORE, ZAR, sweep_target=True),
-        DomainAccount("CLR", AccountDomain.CLEARING, ZAR),
-        DomainAccount("SWITCH", AccountDomain.SWITCH_INFLOW, ZAR),
-        DomainAccount("SETTLE", AccountDomain.SETTLEMENT_OUT, ZAR),
-        DomainAccount("PAY", AccountDomain.PAYROLL, ZAR),
-        DomainAccount("OPS", AccountDomain.CORPORATE_OPS, ZAR),
-    ])
+    svc.register_topology(
+        [
+            DomainAccount("CORE", AccountDomain.TREASURY_CORE, ZAR, sweep_target=True),
+            DomainAccount("CLR", AccountDomain.CLEARING, ZAR),
+            DomainAccount("SWITCH", AccountDomain.SWITCH_INFLOW, ZAR),
+            DomainAccount("SETTLE", AccountDomain.SETTLEMENT_OUT, ZAR),
+            DomainAccount("PAY", AccountDomain.PAYROLL, ZAR),
+            DomainAccount("OPS", AccountDomain.CORPORATE_OPS, ZAR),
+        ]
+    )
     return svc
 
 
@@ -154,6 +166,94 @@ def test_uetr_trace_records_hops():
     assert [h["stage"] for h in trace.hops] == ["CLEARED", "SETTLED"]
 
 
+# ── UETR SWIFT wire anchoring (Option A) ─────────────────────────────────
+VALID_WIRE = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+
+
+def test_uetr_wire_validates_canonical_swift_uuidv4():
+    u = UetrService()
+    assert u.is_valid_wire(VALID_WIRE)
+    assert u.validate_wire(VALID_WIRE) == VALID_WIRE
+
+
+def test_uetr_wire_rejects_non_canonical_forms():
+    u = UetrService()
+    # uppercase, wrong version nibble, wrong variant, missing hyphens, 36-alnum.
+    for bad in (
+        "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE",  # uppercase
+        "aaaaaaaa-bbbb-3ccc-8ddd-eeeeeeeeeeee",  # version 3
+        "aaaaaaaa-bbbb-4ccc-7ddd-eeeeeeeeeeee",  # variant 7
+        "aaaaaaaabbbb4ccc8dddeeeeeeeeeeee",  # no hyphens / 31 chars
+        "A" * 36,  # internal 36-alnum is not wire
+    ):
+        assert not u.is_valid_wire(bad)
+        with pytest.raises(UetrWireFormatError):
+            u.validate_wire(bad)
+
+
+def test_uetr_anchor_links_wire_without_mutating_internal():
+    u = UetrService()
+    internal = u.generate()
+    trace = u.anchor_wire(internal, VALID_WIRE)
+    # internal stays canonical 36-alnum no-hyphen
+    assert len(internal) == 36 and internal.isalnum() and "-" not in internal
+    assert trace.wire_uetr == VALID_WIRE
+    assert u.wire_for(internal) == VALID_WIRE
+    assert trace.to_dict()["wire_uetr"] == VALID_WIRE
+
+
+def test_uetr_anchor_is_idempotent_for_same_wire():
+    u = UetrService()
+    internal = u.generate()
+    u.anchor_wire(internal, VALID_WIRE)
+    # anchoring the same wire again is a no-op, not a conflict
+    assert u.anchor_wire(internal, VALID_WIRE).wire_uetr == VALID_WIRE
+
+
+def test_uetr_anchor_conflict_is_fail_closed():
+    u = UetrService()
+    internal = u.generate()
+    u.anchor_wire(internal, VALID_WIRE)
+    other_wire = "11111111-2222-4333-9444-555555555555"
+    with pytest.raises(UetrAnchorConflict):
+        u.anchor_wire(internal, other_wire)
+
+
+def test_uetr_anchor_rejects_bad_internal_and_bad_wire():
+    u = UetrService()
+    internal = u.generate()
+    with pytest.raises(UetrWireFormatError):
+        u.anchor_wire(internal, "not-a-uuid")
+    with pytest.raises(UetrFormatError):
+        u.anchor_wire("short", VALID_WIRE)
+
+
+def test_uetr_wire_for_unknown_is_none():
+    u = UetrService()
+    assert u.wire_for(u.generate()) is None
+
+
+def test_uetr_generate_wire_is_canonical_and_anchorable():
+    u = UetrService()
+    wire = u.generate_wire()
+    # generated value is a valid SWIFT wire UETR and round-trips through validate
+    assert u.is_valid_wire(wire)
+    assert u.validate_wire(wire) == wire
+    # and it can anchor an internal UETR without any manual formatting
+    internal = u.generate()
+    assert u.anchor_wire(internal, wire).wire_uetr == wire
+
+
+def test_uetr_generate_wire_is_unique_and_distinct_from_internal():
+    u = UetrService()
+    wires = {u.generate_wire() for _ in range(200)}
+    assert len(wires) == 200  # cryptographically unique, no collisions
+    # a wire UETR is never accepted as an internal UETR and vice-versa
+    for w in list(wires)[:5]:
+        assert not u.is_valid(w)
+    assert not u.is_valid_wire(u.generate())
+
+
 # ── domain registry ────────────────────────────────────────────────────────
 def test_domain_immutability():
     svc = _fresh_service()
@@ -217,7 +317,9 @@ def test_full_inbound_then_outbound_pipeline():
     # Fund settlement account first (prefund core->settle).
     # Core has no balance initially, so prefund would hold; seed core via inbound+sweep
     # is indirect — instead inbound to switch, sweep to core, prefund settle.
-    inbound = svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("1000.00", ZAR))
+    inbound = svc.inbound(
+        external_ref="EXT", switch_id="SWITCH", amount=Money.of("1000.00", ZAR)
+    )
     assert inbound.state is ClearingState.POSTED
     assert svc.ledger.balance("SWITCH", ZAR).minor == 100000
     # Clearing nets to zero after the flow.
@@ -229,9 +331,13 @@ def test_full_inbound_then_outbound_pipeline():
     assert svc.ledger.balance("CORE", ZAR).minor == 100000
 
     # Prefund settlement out of core, then pay out.
-    svc.prefund(treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of("400.00", ZAR))
+    svc.prefund(
+        treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of("400.00", ZAR)
+    )
     assert svc.ledger.balance("SETTLE", ZAR).minor == 40000
-    out = svc.outbound(settlement_id="SETTLE", external_ref="EXT", amount=Money.of("400.00", ZAR))
+    out = svc.outbound(
+        settlement_id="SETTLE", external_ref="EXT", amount=Money.of("400.00", ZAR)
+    )
     assert out.state is ClearingState.POSTED
     assert svc.ledger.balance("SETTLE", ZAR).minor == 0
     assert svc.clearing_reconciliation()["all_zero"] is True
@@ -240,7 +346,9 @@ def test_full_inbound_then_outbound_pipeline():
 def test_outbound_without_funding_holds():
     svc = _fresh_service()
     inst = svc.clearing.receive(
-        flow_type=FlowType.OUTBOUND, source_id="SETTLE", dest_id="EXT",
+        flow_type=FlowType.OUTBOUND,
+        source_id="SETTLE",
+        dest_id="EXT",
         amount=Money.of("100.00", ZAR),
     )
     svc.clearing.validate(inst.clearing_id)
@@ -252,7 +360,9 @@ def test_outbound_without_funding_holds():
 def test_no_bypass_gate_blocks_settle_without_clear():
     svc = _fresh_service()
     inst = svc.clearing.receive(
-        flow_type=FlowType.INBOUND, source_id="EXT", dest_id="SWITCH",
+        flow_type=FlowType.INBOUND,
+        source_id="EXT",
+        dest_id="SWITCH",
         amount=Money.of("50.00", ZAR),
     )
     svc.clearing.validate(inst.clearing_id)
@@ -264,7 +374,9 @@ def test_no_bypass_gate_blocks_settle_without_clear():
 def test_policy_rejected_flow_transitions_to_rejected():
     svc = _fresh_service()
     inst = svc.clearing.receive(
-        flow_type=FlowType.OUTBOUND, source_id="CORE", dest_id="EXT",
+        flow_type=FlowType.OUTBOUND,
+        source_id="CORE",
+        dest_id="EXT",
         amount=Money.of("10.00", ZAR),
     )
     with pytest.raises(PurityViolation):
@@ -339,8 +451,12 @@ def test_router_endpoints():
     # Inbound flow via default ZAR topology.
     resp = client.post(
         "/api/v1/treasury-clearing/flows/inbound",
-        json={"source_id": "EXT", "dest_id": "SWITCH_INFLOW_ZAR",
-              "amount": "1000.00", "currency": "ZAR"},
+        json={
+            "source_id": "EXT",
+            "dest_id": "SWITCH_INFLOW_ZAR",
+            "amount": "1000.00",
+            "currency": "ZAR",
+        },
     )
     assert resp.status_code == 200, resp.text
     assert resp.json()["instruction"]["state"] == "POSTED"
@@ -351,8 +467,13 @@ def test_router_endpoints():
     # Purity violation surfaces as 422 with a typed code.
     bad = client.post(
         "/api/v1/treasury-clearing/flows",
-        json={"flow_type": "OUTBOUND", "source_id": "TREASURY_CORE_ZAR",
-              "dest_id": "EXT", "amount": "1.00", "currency": "ZAR"},
+        json={
+            "flow_type": "OUTBOUND",
+            "source_id": "TREASURY_CORE_ZAR",
+            "dest_id": "EXT",
+            "amount": "1.00",
+            "currency": "ZAR",
+        },
     )
     assert bad.status_code == 422
     assert bad.json()["detail"]["code"] == "TREASURY_PURITY_VIOLATION"
@@ -371,8 +492,8 @@ def _weekday_at(target_weekday: int, hour: int, minute: int = 0) -> datetime:
 def test_calendar_business_day_and_cutoff():
     cal = OperatingCalendarService()
     samos = cal.get("SAMOS_RTGS")  # cutoff 15:00 UTC, Mon-Fri
-    wed_before = _weekday_at(2, 10)   # Wednesday 10:00
-    wed_after = _weekday_at(2, 16)    # Wednesday 16:00 (past cutoff)
+    wed_before = _weekday_at(2, 10)  # Wednesday 10:00
+    wed_after = _weekday_at(2, 16)  # Wednesday 16:00 (past cutoff)
     assert samos.is_business_day(wed_before.date())
     assert samos.is_open(wed_before)
     assert samos.before_cutoff(wed_before)
@@ -402,8 +523,11 @@ def test_calendar_instant_rail_always_open():
 def test_calendar_holiday_blocks_business_day():
     cal = OperatingCalendarService()
     wed = _weekday_at(2, 10)
-    cal.register(RailWindow("SAMOS_RTGS", holidays={wed.date().isoformat()},
-                            cutoff_minute=15 * 60))
+    cal.register(
+        RailWindow(
+            "SAMOS_RTGS", holidays={wed.date().isoformat()}, cutoff_minute=15 * 60
+        )
+    )
     assert not cal.get("SAMOS_RTGS").is_business_day(wed.date())
 
 
@@ -444,8 +568,12 @@ def test_routing_no_eligible_rail_fails_closed():
 def test_queue_submit_and_release_ready():
     svc = _fresh_service()
     result = svc.submit_for_settlement(
-        flow_type=FlowType.INBOUND, source_id="EXT", dest_id="SWITCH",
-        amount=Money.of("1000.00", ZAR), rail="PAYSHAP", urgency=Urgency.INSTANT,
+        flow_type=FlowType.INBOUND,
+        source_id="EXT",
+        dest_id="SWITCH",
+        amount=Money.of("1000.00", ZAR),
+        rail="PAYSHAP",
+        urgency=Urgency.INSTANT,
     )
     assert result["instruction"]["state"] == "CLEARED"
     assert result["queue_entry"]["status"] == "QUEUED"
@@ -460,16 +588,20 @@ def test_queue_submit_and_release_ready():
 def test_queue_holds_when_rail_closed_then_releases_when_open():
     svc = _fresh_service()
     result = svc.submit_for_settlement(
-        flow_type=FlowType.INBOUND, source_id="EXT", dest_id="SWITCH",
-        amount=Money.of("500.00", ZAR), rail="SAMOS_RTGS", urgency=Urgency.NORMAL,
+        flow_type=FlowType.INBOUND,
+        source_id="EXT",
+        dest_id="SWITCH",
+        amount=Money.of("500.00", ZAR),
+        rail="SAMOS_RTGS",
+        urgency=Urgency.NORMAL,
     )
     cid = result["instruction"]["clearing_id"]
-    sat = _weekday_at(5, 10)   # Saturday -> SAMOS closed
+    sat = _weekday_at(5, 10)  # Saturday -> SAMOS closed
     entry = svc.settlement_queue.release(cid, now=sat)
     assert entry.status is QueueStatus.HELD
     assert svc.clearing.get(cid).state is ClearingState.CLEARED  # not settled
 
-    wed = _weekday_at(2, 10)   # Wednesday open
+    wed = _weekday_at(2, 10)  # Wednesday open
     entry = svc.settlement_queue.release(cid, now=wed)
     assert entry.status is QueueStatus.RELEASED
     assert svc.clearing.get(cid).state is ClearingState.POSTED
@@ -478,12 +610,20 @@ def test_queue_holds_when_rail_closed_then_releases_when_open():
 def test_queue_priority_orders_high_before_normal():
     svc = _fresh_service()
     normal = svc.submit_for_settlement(
-        flow_type=FlowType.INBOUND, source_id="EXT", dest_id="SWITCH",
-        amount=Money.of("9000.00", ZAR), rail="PAYSHAP", urgency=Urgency.NORMAL,
+        flow_type=FlowType.INBOUND,
+        source_id="EXT",
+        dest_id="SWITCH",
+        amount=Money.of("9000.00", ZAR),
+        rail="PAYSHAP",
+        urgency=Urgency.NORMAL,
     )
     high = svc.submit_for_settlement(
-        flow_type=FlowType.INBOUND, source_id="EXT", dest_id="SWITCH",
-        amount=Money.of("10.00", ZAR), rail="PAYSHAP", urgency=Urgency.INSTANT,
+        flow_type=FlowType.INBOUND,
+        source_id="EXT",
+        dest_id="SWITCH",
+        amount=Money.of("10.00", ZAR),
+        rail="PAYSHAP",
+        urgency=Urgency.INSTANT,
     )
     released = svc.release_ready()
     order = [r["clearing_id"] for r in released]
@@ -494,7 +634,9 @@ def test_queue_priority_orders_high_before_normal():
 
 def test_queue_rejects_already_settled_instruction():
     svc = _fresh_service()
-    inst = svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("10.00", ZAR))
+    inst = svc.inbound(
+        external_ref="EXT", switch_id="SWITCH", amount=Money.of("10.00", ZAR)
+    )
     assert inst.state is ClearingState.POSTED
     with pytest.raises(QueueError):
         svc.settlement_queue.enqueue(inst.clearing_id, rail="PAYSHAP")
@@ -507,8 +649,11 @@ def test_tier2_router_endpoints():
     from fastapi.testclient import TestClient
 
     import korenet_infrastructure.treasury_clearing.service as service_mod
+
     service_mod._singleton = None
-    from korenet_infrastructure.api.treasury_clearing_router import treasury_clearing_router
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
 
     app = FastAPI()
     app.include_router(treasury_clearing_router)
@@ -525,9 +670,15 @@ def test_tier2_router_endpoints():
 
     sub = client.post(
         "/api/v1/treasury-clearing/settlement-queue/submit",
-        json={"flow_type": "INBOUND", "source_id": "EXT",
-              "dest_id": "SWITCH_INFLOW_ZAR", "amount": "1000.00",
-              "currency": "ZAR", "rail": "PAYSHAP", "urgency": "INSTANT"},
+        json={
+            "flow_type": "INBOUND",
+            "source_id": "EXT",
+            "dest_id": "SWITCH_INFLOW_ZAR",
+            "amount": "1000.00",
+            "currency": "ZAR",
+            "rail": "PAYSHAP",
+            "urgency": "INSTANT",
+        },
     )
     assert sub.status_code == 200, sub.text
     assert sub.json()["queue_entry"]["status"] == "QUEUED"
@@ -542,9 +693,12 @@ def test_tier2_router_endpoints():
 def _sample_payment() -> CanonicalPayment:
     return CanonicalPayment(
         amount=Money.of("1234.56", ZAR),
-        debtor_name="KoreNet Treasury", debtor_account="ZA0000000001",
-        debtor_agent_bic="KOREZAJJ", creditor_name="Beneficiary Ltd",
-        creditor_account="ZA0000000999", creditor_agent_bic="FIRNZAJJ",
+        debtor_name="KoreNet Treasury",
+        debtor_account="ZA0000000001",
+        debtor_agent_bic="KOREZAJJ",
+        creditor_name="Beneficiary Ltd",
+        creditor_account="ZA0000000999",
+        creditor_agent_bic="FIRNZAJJ",
         remittance_info="Invoice 42",
     )
 
@@ -574,12 +728,19 @@ def test_iso_camt053_roundtrip():
     iso = Iso20022Serializer()
     u = UetrService()
     entries = [
-        CanonicalEntry(Money.of("100.00", ZAR), "CRDT", uetr=u.generate(), reference="R1"),
-        CanonicalEntry(Money.of("40.00", ZAR), "DBIT", uetr=u.generate(), reference="R2"),
+        CanonicalEntry(
+            Money.of("100.00", ZAR), "CRDT", uetr=u.generate(), reference="R1"
+        ),
+        CanonicalEntry(
+            Money.of("40.00", ZAR), "DBIT", uetr=u.generate(), reference="R2"
+        ),
     ]
     xml = iso.to_camt053(
-        account_id="SWITCH_INFLOW_ZAR", currency=ZAR,
-        opening=Money.of("0.00", ZAR), closing=Money.of("60.00", ZAR), entries=entries,
+        account_id="SWITCH_INFLOW_ZAR",
+        currency=ZAR,
+        opening=Money.of("0.00", ZAR),
+        closing=Money.of("60.00", ZAR),
+        entries=entries,
     )
     assert "camt.053.001.08" in xml
     parsed = iso.parse_camt053(xml)
@@ -606,8 +767,12 @@ def test_reconciliation_passes_clean_state():
 
 def test_reconciliation_bank_layer_matches_and_breaks():
     svc = _fresh_service()
-    inst = svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("500.00", ZAR))
-    match_entry = CanonicalEntry(Money.of("500.00", ZAR), "CRDT", uetr=inst.uetr, reference="ok")
+    inst = svc.inbound(
+        external_ref="EXT", switch_id="SWITCH", amount=Money.of("500.00", ZAR)
+    )
+    match_entry = CanonicalEntry(
+        Money.of("500.00", ZAR), "CRDT", uetr=inst.uetr, reference="ok"
+    )
     report = svc.reconciliation.reconcile(bank_entries=[match_entry])
     layers = {l["layer"]: l for l in report.to_dict()["layers"]}
     assert layers["BANK_VS_SETTLEMENT"]["status"] == "PASS"
@@ -625,7 +790,9 @@ def test_reconciliation_vault_layer():
     svc = _fresh_service()
     svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("500.00", ZAR))
     svc.sweep.execute()  # concentrate to CORE = 50000 minor
-    good = svc.reconciliation.reconcile(vault_balances={"CORE": Money.of("500.00", ZAR)})
+    good = svc.reconciliation.reconcile(
+        vault_balances={"CORE": Money.of("500.00", ZAR)}
+    )
     vl = {l["layer"]: l for l in good.to_dict()["layers"]}["VAULT"]
     assert vl["status"] == "PASS"
     bad = svc.reconciliation.reconcile(vault_balances={"CORE": Money.of("499.99", ZAR)})
@@ -637,7 +804,9 @@ def test_workbench_lists_held_and_retry_recovers():
     svc = _fresh_service()
     # Outbound without funding -> HELD in clearing.
     inst = svc.clearing.receive(
-        flow_type=FlowType.OUTBOUND, source_id="SETTLE", dest_id="EXT",
+        flow_type=FlowType.OUTBOUND,
+        source_id="SETTLE",
+        dest_id="EXT",
         amount=Money.of("100.00", ZAR),
     )
     svc.clearing.validate(inst.clearing_id)
@@ -652,7 +821,9 @@ def test_workbench_lists_held_and_retry_recovers():
     # Fund SETTLE via prefund (needs CORE funded first: inbound+sweep).
     svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("500.00", ZAR))
     svc.sweep.execute()
-    svc.prefund(treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of("100.00", ZAR))
+    svc.prefund(
+        treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of("100.00", ZAR)
+    )
 
     outcome = svc.workbench.retry(inst.clearing_id)
     assert "re-cleared" in outcome["actions"]
@@ -662,7 +833,9 @@ def test_workbench_lists_held_and_retry_recovers():
 def test_workbench_resolve_marks_resolved():
     svc = _fresh_service()
     inst = svc.clearing.receive(
-        flow_type=FlowType.OUTBOUND, source_id="CORE", dest_id="EXT",
+        flow_type=FlowType.OUTBOUND,
+        source_id="CORE",
+        dest_id="EXT",
         amount=Money.of("10.00", ZAR),
     )
     with pytest.raises(PurityViolation):
@@ -683,8 +856,11 @@ def test_tier3_router_endpoints():
     from fastapi.testclient import TestClient
 
     import korenet_infrastructure.treasury_clearing.service as service_mod
+
     service_mod._singleton = None
-    from korenet_infrastructure.api.treasury_clearing_router import treasury_clearing_router
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
 
     app = FastAPI()
     app.include_router(treasury_clearing_router)
@@ -692,10 +868,17 @@ def test_tier3_router_endpoints():
 
     iso = client.post(
         "/api/v1/treasury-clearing/iso20022/build",
-        json={"amount": "100.00", "currency": "ZAR",
-              "debtor_name": "A", "debtor_account": "ZA1", "debtor_agent_bic": "KOREZAJJ",
-              "creditor_name": "B", "creditor_account": "ZA2", "creditor_agent_bic": "FIRNZAJJ",
-              "message": "pacs.008"},
+        json={
+            "amount": "100.00",
+            "currency": "ZAR",
+            "debtor_name": "A",
+            "debtor_account": "ZA1",
+            "debtor_agent_bic": "KOREZAJJ",
+            "creditor_name": "B",
+            "creditor_account": "ZA2",
+            "creditor_agent_bic": "FIRNZAJJ",
+            "message": "pacs.008",
+        },
     ).json()
     assert "pacs.008.001.08" in iso["xml"]
     assert len(iso["uetr"]) == 36
@@ -715,10 +898,24 @@ def test_forecast_projects_scheduled_flows():
     # Seed opening balance: inbound 1000 -> SWITCH (net internal +100000 minor).
     svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("1000.00", ZAR))
     today = date(2026, 7, 13)
-    svc.schedule_cash_flow(CashFlowEvent(today + timedelta(days=1), ZAR,
-                                         CashFlowDirection.OUTFLOW, 40000, source="payout"))
-    svc.schedule_cash_flow(CashFlowEvent(today + timedelta(days=2), ZAR,
-                                         CashFlowDirection.INFLOW, 20000, source="collection"))
+    svc.schedule_cash_flow(
+        CashFlowEvent(
+            today + timedelta(days=1),
+            ZAR,
+            CashFlowDirection.OUTFLOW,
+            40000,
+            source="payout",
+        )
+    )
+    svc.schedule_cash_flow(
+        CashFlowEvent(
+            today + timedelta(days=2),
+            ZAR,
+            CashFlowDirection.INFLOW,
+            20000,
+            source="collection",
+        )
+    )
     fc = svc.forecast_liquidity(currency=ZAR, horizon_days=3, today=today)
     # opening 100000; day+1 -40000 -> 60000; day+2 +20000 -> 80000
     closings = {p["day"]: p["closing_minor"] for p in fc["points"]}
@@ -733,7 +930,9 @@ def test_forecast_confidence_weighting_and_shortfall():
     # No opening balance; a certain outflow drives negative -> shortfall vs buffer 0.
     svc.schedule_cash_flow(CashFlowEvent(today, ZAR, CashFlowDirection.OUTFLOW, 10000))
     # Half-confidence inflow contributes only 50%.
-    svc.schedule_cash_flow(CashFlowEvent(today, ZAR, CashFlowDirection.INFLOW, 10000, confidence=0.5))
+    svc.schedule_cash_flow(
+        CashFlowEvent(today, ZAR, CashFlowDirection.INFLOW, 10000, confidence=0.5)
+    )
     fc = svc.forecast_liquidity(currency=ZAR, horizon_days=1, today=today)
     # inflow expected = 5000, outflow = 10000 -> closing -5000
     assert fc["points"][0]["closing_minor"] == -5000
@@ -745,8 +944,15 @@ def test_stress_settlement_spike_worsens_min():
     svc = _fresh_service()
     svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("1000.00", ZAR))
     today = date(2026, 7, 13)
-    svc.schedule_cash_flow(CashFlowEvent(today + timedelta(days=1), ZAR,
-                                         CashFlowDirection.OUTFLOW, 50000, source="payout"))
+    svc.schedule_cash_flow(
+        CashFlowEvent(
+            today + timedelta(days=1),
+            ZAR,
+            CashFlowDirection.OUTFLOW,
+            50000,
+            source="payout",
+        )
+    )
     scenario = StressScenario(scenario=ScenarioType.SETTLEMENT_SPIKE, factor=2.0)
     result = svc.run_stress(scenario, currency=ZAR, horizon_days=3, today=today)
     # base min: 100000-50000=50000 ; stressed: 100000-100000=0
@@ -761,11 +967,17 @@ def test_stress_payroll_concentration_injects_outflow():
     today = date(2026, 7, 13)
     scenario = StressScenario(
         scenario=ScenarioType.PAYROLL_CONCENTRATION,
-        inject_amount_minor=120000, inject_date=today + timedelta(days=1),
+        inject_amount_minor=120000,
+        inject_date=today + timedelta(days=1),
         inject_currency=ZAR,
     )
-    result = svc.run_stress(scenario, currency=ZAR, horizon_days=3, today=today,
-                            buffer=Money.of("0.00", ZAR))
+    result = svc.run_stress(
+        scenario,
+        currency=ZAR,
+        horizon_days=3,
+        today=today,
+        buffer=Money.of("0.00", ZAR),
+    )
     # 100000 - 120000 = -20000 min projected under stress
     assert result["stressed_min_minor"] == -20000
     assert result["introduces_breach"] is True
@@ -782,8 +994,12 @@ def test_deadletter_retry_succeeds_second_time():
             raise RuntimeError("transient")
 
     svc.deadletter.register_handler("settle_retry", handler)
-    entry = svc.deadletter.capture(kind="settle_retry", payload={"x": 1},
-                                   reason="transient failure", max_attempts=3)
+    entry = svc.deadletter.capture(
+        kind="settle_retry",
+        payload={"x": 1},
+        reason="transient failure",
+        max_attempts=3,
+    )
     r1 = svc.deadletter.retry(entry.entry_id)
     assert r1.status is DeadLetterStatus.PENDING and r1.attempts == 1
     r2 = svc.deadletter.retry(entry.entry_id)
@@ -797,8 +1013,10 @@ def test_deadletter_exhausts_to_dead_and_resync_plan():
         raise RuntimeError("permanent")
 
     svc.deadletter.register_handler("bad", always_fail)
-    entry = svc.deadletter.capture(kind="bad", payload={}, reason="boom", max_attempts=2)
-    svc.deadletter.retry(entry.entry_id)   # attempt 1 -> PENDING
+    entry = svc.deadletter.capture(
+        kind="bad", payload={}, reason="boom", max_attempts=2
+    )
+    svc.deadletter.retry(entry.entry_id)  # attempt 1 -> PENDING
     final = svc.deadletter.retry(entry.entry_id)  # attempt 2 -> DEAD
     assert final.status is DeadLetterStatus.DEAD
     plan = svc.deadletter.resync_plan()
@@ -827,8 +1045,11 @@ def test_tier4_router_endpoints():
     from fastapi.testclient import TestClient
 
     import korenet_infrastructure.treasury_clearing.service as service_mod
+
     service_mod._singleton = None
-    from korenet_infrastructure.api.treasury_clearing_router import treasury_clearing_router
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
 
     app = FastAPI()
     app.include_router(treasury_clearing_router)
@@ -836,18 +1057,30 @@ def test_tier4_router_endpoints():
 
     sched = client.post(
         "/api/v1/treasury-clearing/forecast/schedule",
-        json={"value_date": "2026-07-20", "currency": "ZAR",
-              "direction": "OUTFLOW", "amount": "500.00", "source": "payout"},
+        json={
+            "value_date": "2026-07-20",
+            "currency": "ZAR",
+            "direction": "OUTFLOW",
+            "amount": "500.00",
+            "source": "payout",
+        },
     )
     assert sched.status_code == 200, sched.text
 
-    fc = client.get("/api/v1/treasury-clearing/forecast?currency=ZAR&horizon_days=10").json()
+    fc = client.get(
+        "/api/v1/treasury-clearing/forecast?currency=ZAR&horizon_days=10"
+    ).json()
     assert fc["currency"] == "ZAR"
     assert len(fc["points"]) == 11
 
     stress = client.post(
         "/api/v1/treasury-clearing/stress/run",
-        json={"scenario": "SETTLEMENT_SPIKE", "currency": "ZAR", "factor": 2.0, "horizon_days": 10},
+        json={
+            "scenario": "SETTLEMENT_SPIKE",
+            "currency": "ZAR",
+            "factor": 2.0,
+            "horizon_days": 10,
+        },
     )
     assert stress.status_code == 200, stress.text
     assert "stressed_min_minor" in stress.json()
@@ -861,38 +1094,60 @@ def test_tier4_router_endpoints():
 # ── Tier 5: counterparty / corridor exposure #20 ───────────────────────────
 def _fund_settlement(svc, minor_amount: str = "1000.00"):
     """Helper: get CORE funded then SETTLE prefunded so outbound flows can settle."""
-    svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of(minor_amount, ZAR))
+    svc.inbound(
+        external_ref="EXT", switch_id="SWITCH", amount=Money.of(minor_amount, ZAR)
+    )
     svc.sweep.execute()
-    svc.prefund(treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of(minor_amount, ZAR))
+    svc.prefund(
+        treasury_core_id="CORE",
+        operational_id="SETTLE",
+        amount=Money.of(minor_amount, ZAR),
+    )
 
 
 def test_exposure_by_counterparty_and_corridor():
     svc = _fresh_service()
-    svc.inbound(external_ref="ACME_CORP", switch_id="SWITCH", amount=Money.of("300.00", ZAR),
-                corridor="ZA/ZA")
-    svc.inbound(external_ref="ACME_CORP", switch_id="SWITCH", amount=Money.of("200.00", ZAR),
-                corridor="ZA/ZA")
+    svc.inbound(
+        external_ref="ACME_CORP",
+        switch_id="SWITCH",
+        amount=Money.of("300.00", ZAR),
+        corridor="ZA/ZA",
+    )
+    svc.inbound(
+        external_ref="ACME_CORP",
+        switch_id="SWITCH",
+        amount=Money.of("200.00", ZAR),
+        corridor="ZA/ZA",
+    )
     _fund_settlement(svc, "400.00")
-    svc.outbound(settlement_id="SETTLE", external_ref="BETA_LTD", amount=Money.of("400.00", ZAR),
-                 corridor="ZA/ZA")
+    svc.outbound(
+        settlement_id="SETTLE",
+        external_ref="BETA_LTD",
+        amount=Money.of("400.00", ZAR),
+        corridor="ZA/ZA",
+    )
 
     snap = svc.exposure_snapshot()
     cps = {p["key"]: p for p in snap["by_counterparty"]}
     assert cps["ACME_CORP"]["gross_minor"] == 50000
-    assert cps["ACME_CORP"]["net_minor"] == 50000        # both inbound (+)
-    assert cps["BETA_LTD"]["net_minor"] == -40000        # outbound (-)
+    assert cps["ACME_CORP"]["net_minor"] == 50000  # both inbound (+)
+    assert cps["BETA_LTD"]["net_minor"] == -40000  # outbound (-)
     corridors = {p["key"]: p for p in snap["by_corridor"]}
     assert corridors["ZA/ZA"]["count"] >= 3
 
 
 def test_exposure_limits_and_drift():
     svc = _fresh_service()
-    svc.inbound(external_ref="ACME_CORP", switch_id="SWITCH", amount=Money.of("500.00", ZAR))
+    svc.inbound(
+        external_ref="ACME_CORP", switch_id="SWITCH", amount=Money.of("500.00", ZAR)
+    )
     breaches = svc.exposure.breaches({"ACME_CORP": 40000})  # ceiling 400.00
     assert breaches and breaches[0]["excess_minor"] == 10000
 
     svc.exposure.record_baseline()
-    svc.inbound(external_ref="ACME_CORP", switch_id="SWITCH", amount=Money.of("100.00", ZAR))
+    svc.inbound(
+        external_ref="ACME_CORP", switch_id="SWITCH", amount=Money.of("100.00", ZAR)
+    )
     drift = svc.exposure.drift()
     assert any(d["drift_minor"] == 10000 for d in drift)
 
@@ -900,8 +1155,13 @@ def test_exposure_limits_and_drift():
 # ── Tier 5: settlement cost & fee analytics #21 ────────────────────────────
 def test_fee_analytics_aggregates_costs():
     svc = _fresh_service()
-    svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("1000.00", ZAR),
-                rail="PAYSHAP", corridor="ZA/ZA")
+    svc.inbound(
+        external_ref="EXT",
+        switch_id="SWITCH",
+        amount=Money.of("1000.00", ZAR),
+        rail="PAYSHAP",
+        corridor="ZA/ZA",
+    )
     analytics = svc.fee_analytics()
     assert analytics["instruction_count"] == 1
     assert analytics["total_cost_minor"] > 0
@@ -910,32 +1170,47 @@ def test_fee_analytics_aggregates_costs():
     # PAYSHAP fee (fixed 50 + 0 bps) + bank charge 50 + liquidity drag (1bp of 100000=10)
     assert row["rail_fee_minor"] == 50
     assert row["bank_charge_minor"] == 50
-    assert row["fx_friction_minor"] == 0     # same-currency corridor
+    assert row["fx_friction_minor"] == 0  # same-currency corridor
 
 
 def test_fee_analytics_fx_friction_on_cross_corridor():
     svc = _fresh_service()
-    svc.register_topology([
-        DomainAccount("CLR_USD", AccountDomain.CLEARING, "USD"),
-        DomainAccount("SWITCH_USD", AccountDomain.SWITCH_INFLOW, "USD"),
-        DomainAccount("CORE_USD", AccountDomain.TREASURY_CORE, "USD", sweep_target=True),
-    ])
-    svc.inbound(external_ref="EXT", switch_id="SWITCH_USD", amount=Money.of("1000.00", "USD"),
-                rail="SWIFT_GPI", corridor="US/ZA")
+    svc.register_topology(
+        [
+            DomainAccount("CLR_USD", AccountDomain.CLEARING, "USD"),
+            DomainAccount("SWITCH_USD", AccountDomain.SWITCH_INFLOW, "USD"),
+            DomainAccount(
+                "CORE_USD", AccountDomain.TREASURY_CORE, "USD", sweep_target=True
+            ),
+        ]
+    )
+    svc.inbound(
+        external_ref="EXT",
+        switch_id="SWITCH_USD",
+        amount=Money.of("1000.00", "USD"),
+        rail="SWIFT_GPI",
+        corridor="US/ZA",
+    )
     analytics = svc.fee_analytics()
     row = [r for r in analytics["rows"] if r["currency"] == "USD"][0]
-    assert row["fx_friction_minor"] > 0   # cross-currency corridor -> friction applied
+    assert row["fx_friction_minor"] > 0  # cross-currency corridor -> friction applied
 
 
 # ── Tier 5: rollback / migration controls #28 ──────────────────────────────
 def test_migration_rollback_and_route():
     svc = _fresh_service()
     assert svc.migration.mode_of(AccountDomain.SETTLEMENT_OUT) is RoutingMode.SEGMENTED
-    assert svc.migration.route(AccountDomain.SETTLEMENT_OUT, AccountDomain.EXTERNAL) == "SEGMENTED"
+    assert (
+        svc.migration.route(AccountDomain.SETTLEMENT_OUT, AccountDomain.EXTERNAL)
+        == "SEGMENTED"
+    )
 
     svc.migration.rollback(AccountDomain.SETTLEMENT_OUT, reason="recon break")
     assert svc.migration.mode_of(AccountDomain.SETTLEMENT_OUT) is RoutingMode.LEGACY
-    assert svc.migration.route(AccountDomain.SETTLEMENT_OUT, AccountDomain.EXTERNAL) == "LEGACY"
+    assert (
+        svc.migration.route(AccountDomain.SETTLEMENT_OUT, AccountDomain.EXTERNAL)
+        == "LEGACY"
+    )
     assert svc.migration_status()["any_legacy"] is True
 
     svc.migration.activate(AccountDomain.SETTLEMENT_OUT)
@@ -959,7 +1234,11 @@ def test_migration_rollback_triggers_from_recon_fail():
     assert svc.evaluate_rollback()["recommendations"] == []
     # Force a reconciliation FAIL via a bank amount mismatch.
     recs = svc.migration.evaluate_rollback_triggers(
-        kpis={"clearing_zero_compliance": True, "zba_residual_accounts": {}, "orphan_or_held": 0},
+        kpis={
+            "clearing_zero_compliance": True,
+            "zba_residual_accounts": {},
+            "orphan_or_held": 0,
+        },
         reconciliation={"overall": "FAIL"},
     )
     assert any(r["trigger"] == "reconciliation_fail" for r in recs)
@@ -972,8 +1251,11 @@ def test_tier5_router_endpoints():
     from fastapi.testclient import TestClient
 
     import korenet_infrastructure.treasury_clearing.service as service_mod
+
     service_mod._singleton = None
-    from korenet_infrastructure.api.treasury_clearing_router import treasury_clearing_router
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
 
     app = FastAPI()
     app.include_router(treasury_clearing_router)
@@ -981,8 +1263,13 @@ def test_tier5_router_endpoints():
 
     client.post(
         "/api/v1/treasury-clearing/flows/inbound",
-        json={"source_id": "ACME", "dest_id": "SWITCH_INFLOW_ZAR",
-              "amount": "1000.00", "currency": "ZAR", "corridor": "ZA/ZA"},
+        json={
+            "source_id": "ACME",
+            "dest_id": "SWITCH_INFLOW_ZAR",
+            "amount": "1000.00",
+            "currency": "ZAR",
+            "corridor": "ZA/ZA",
+        },
     )
     exp = client.get("/api/v1/treasury-clearing/exposure").json()
     assert any(p["key"] == "ACME" for p in exp["by_counterparty"])
@@ -1000,7 +1287,9 @@ def test_tier5_router_endpoints():
     assert rb.status_code == 200, rb.text
     assert rb.json()["to"] == "LEGACY"
 
-    triggers = client.get("/api/v1/treasury-clearing/migration/rollback-triggers").json()
+    triggers = client.get(
+        "/api/v1/treasury-clearing/migration/rollback-triggers"
+    ).json()
     assert "recommendations" in triggers
 
     service_mod._singleton = None
@@ -1016,9 +1305,16 @@ def test_iban_mod97_validation():
 def test_beneficiary_valid_structured():
     v = BeneficiaryValidator()
     ben = Beneficiary(
-        name="Beneficiary Ltd", account="GB82WEST12345698765432", agent_bic="NWBKGB2L",
-        address=PostalAddress(country="GB", town_name="London", street_name="High St",
-                              building_number="10", post_code="EC1A1BB"),
+        name="Beneficiary Ltd",
+        account="GB82WEST12345698765432",
+        agent_bic="NWBKGB2L",
+        address=PostalAddress(
+            country="GB",
+            town_name="London",
+            street_name="High St",
+            building_number="10",
+            post_code="EC1A1BB",
+        ),
     )
     report = v.validate(ben)
     assert report.valid is True
@@ -1029,7 +1325,9 @@ def test_beneficiary_valid_structured():
 def test_beneficiary_hard_failures():
     v = BeneficiaryValidator()
     ben = Beneficiary(
-        name="", account="GB00WEST12345698765432", agent_bic="BADBIC",
+        name="",
+        account="GB00WEST12345698765432",
+        agent_bic="BADBIC",
         address=PostalAddress(country="United Kingdom"),
     )
     report = v.validate(ben)
@@ -1044,8 +1342,12 @@ def test_beneficiary_hard_failures():
 def test_beneficiary_hybrid_address_warns():
     v = BeneficiaryValidator()
     ben = Beneficiary(
-        name="Acme", account="DE89370400440532013000", agent_bic="",
-        address=PostalAddress(country="DE", town_name="Berlin", address_lines=["Suite 5"]),
+        name="Acme",
+        account="DE89370400440532013000",
+        agent_bic="",
+        address=PostalAddress(
+            country="DE", town_name="Berlin", address_lines=["Suite 5"]
+        ),
     )
     report = v.validate(ben)
     assert report.valid is True
@@ -1056,20 +1358,34 @@ def test_beneficiary_hybrid_address_warns():
 def _fund_settle_bulk(svc, amount: str):
     svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of(amount, ZAR))
     svc.sweep.execute()
-    svc.prefund(treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of(amount, ZAR))
+    svc.prefund(
+        treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of(amount, ZAR)
+    )
 
 
 def test_payout_batch_executes_and_dedupes():
     svc = _fresh_service()
     _fund_settle_bulk(svc, "1000.00")
     reqs = [
-        PayoutRequest(reference=f"P{i}", settlement_id="SETTLE", external_ref=f"BEN{i}",
-                      amount=Money.of("100.00", ZAR), rail="PAYSHAP")
+        PayoutRequest(
+            reference=f"P{i}",
+            settlement_id="SETTLE",
+            external_ref=f"BEN{i}",
+            amount=Money.of("100.00", ZAR),
+            rail="PAYSHAP",
+        )
         for i in range(5)
     ]
     # Add a duplicate reference -> should be skipped.
-    reqs.append(PayoutRequest(reference="P0", settlement_id="SETTLE", external_ref="BENX",
-                              amount=Money.of("100.00", ZAR), rail="PAYSHAP"))
+    reqs.append(
+        PayoutRequest(
+            reference="P0",
+            settlement_id="SETTLE",
+            external_ref="BENX",
+            amount=Money.of("100.00", ZAR),
+            rail="PAYSHAP",
+        )
+    )
     result = svc.submit_payout_batch(reqs)
     assert result["total"] == 6
     assert result["succeeded"] == 5
@@ -1081,16 +1397,28 @@ def test_payout_batch_isolates_failures():
     svc = _fresh_service()
     _fund_settle_bulk(svc, "100.00")  # only enough for one payout
     reqs = [
-        PayoutRequest(reference="A", settlement_id="SETTLE", external_ref="BEN1",
-                      amount=Money.of("100.00", ZAR), rail="PAYSHAP"),
-        PayoutRequest(reference="B", settlement_id="SETTLE", external_ref="BEN2",
-                      amount=Money.of("100.00", ZAR), rail="PAYSHAP"),  # under-funded -> fails
+        PayoutRequest(
+            reference="A",
+            settlement_id="SETTLE",
+            external_ref="BEN1",
+            amount=Money.of("100.00", ZAR),
+            rail="PAYSHAP",
+        ),
+        PayoutRequest(
+            reference="B",
+            settlement_id="SETTLE",
+            external_ref="BEN2",
+            amount=Money.of("100.00", ZAR),
+            rail="PAYSHAP",
+        ),  # under-funded -> fails
     ]
     result = svc.payout_pipeline.submit_batch(reqs)
     assert result.succeeded == 1
     assert result.failed == 1
     failed = [r for r in result.results if not r.ok][0]
-    assert "INSUFFICIENT_FUNDING" in failed.error or "InsufficientFunding" in failed.error
+    assert (
+        "INSUFFICIENT_FUNDING" in failed.error or "InsufficientFunding" in failed.error
+    )
 
 
 # ── Tier 6: multi-party settlement workflow #12 ────────────────────────────
@@ -1100,13 +1428,18 @@ def test_multiparty_full_lifecycle():
     svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("1000.00", ZAR))
     svc.sweep.execute()  # CORE = 100000 minor
 
-    s = svc.multiparty.create(total=Money.of("1000.00", ZAR), settlement_source_id="SETTLE")
+    s = svc.multiparty.create(
+        total=Money.of("1000.00", ZAR), settlement_source_id="SETTLE"
+    )
     assert s.state is MultiPartyState.DRAFT
-    svc.multiparty.allocate(s.settlement_id, [
-        Allocation("merchant", "MERCHANT_ACME", Money.of("700.00", ZAR)),
-        Allocation("partner", "PARTNER_FEE", Money.of("250.00", ZAR)),
-        Allocation("tax", "TAX_AUTH", Money.of("50.00", ZAR)),
-    ])
+    svc.multiparty.allocate(
+        s.settlement_id,
+        [
+            Allocation("merchant", "MERCHANT_ACME", Money.of("700.00", ZAR)),
+            Allocation("partner", "PARTNER_FEE", Money.of("250.00", ZAR)),
+            Allocation("tax", "TAX_AUTH", Money.of("50.00", ZAR)),
+        ],
+    )
     assert svc.multiparty.get(s.settlement_id).state is MultiPartyState.ALLOCATED
     svc.multiparty.fund(s.settlement_id, treasury_core_id="CORE")
     assert svc.multiparty.get(s.settlement_id).state is MultiPartyState.FUNDED
@@ -1118,12 +1451,17 @@ def test_multiparty_full_lifecycle():
 
 def test_multiparty_allocations_must_sum_exactly():
     svc = _fresh_service()
-    s = svc.multiparty.create(total=Money.of("1000.00", ZAR), settlement_source_id="SETTLE")
+    s = svc.multiparty.create(
+        total=Money.of("1000.00", ZAR), settlement_source_id="SETTLE"
+    )
     with pytest.raises(MultiPartyError):
-        svc.multiparty.allocate(s.settlement_id, [
-            Allocation("m", "M", Money.of("700.00", ZAR)),
-            Allocation("p", "P", Money.of("250.00", ZAR)),  # sums to 950 != 1000
-        ])
+        svc.multiparty.allocate(
+            s.settlement_id,
+            [
+                Allocation("m", "M", Money.of("700.00", ZAR)),
+                Allocation("p", "P", Money.of("250.00", ZAR)),  # sums to 950 != 1000
+            ],
+        )
 
 
 def test_multiparty_partial_failure_lands_failed():
@@ -1131,13 +1469,20 @@ def test_multiparty_partial_failure_lands_failed():
     # Fund core, allocate, but only partially fund the source so one leg fails.
     svc.inbound(external_ref="EXT", switch_id="SWITCH", amount=Money.of("600.00", ZAR))
     svc.sweep.execute()
-    s = svc.multiparty.create(total=Money.of("1000.00", ZAR), settlement_source_id="SETTLE")
-    svc.multiparty.allocate(s.settlement_id, [
-        Allocation("m", "M", Money.of("600.00", ZAR)),
-        Allocation("p", "P", Money.of("400.00", ZAR)),
-    ])
+    s = svc.multiparty.create(
+        total=Money.of("1000.00", ZAR), settlement_source_id="SETTLE"
+    )
+    svc.multiparty.allocate(
+        s.settlement_id,
+        [
+            Allocation("m", "M", Money.of("600.00", ZAR)),
+            Allocation("p", "P", Money.of("400.00", ZAR)),
+        ],
+    )
     # Manually prefund only 600 (not the full 1000) so the 2nd leg is under-funded.
-    svc.prefund(treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of("600.00", ZAR))
+    svc.prefund(
+        treasury_core_id="CORE", operational_id="SETTLE", amount=Money.of("600.00", ZAR)
+    )
     # Skip the workflow fund() (which would need full 1000 in core) and disburse from ALLOCATED.
     result = svc.multiparty.disburse(s.settlement_id)
     assert result.state is MultiPartyState.FAILED
@@ -1152,8 +1497,11 @@ def test_tier6_router_endpoints():
     from fastapi.testclient import TestClient
 
     import korenet_infrastructure.treasury_clearing.service as service_mod
+
     service_mod._singleton = None
-    from korenet_infrastructure.api.treasury_clearing_router import treasury_clearing_router
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
 
     app = FastAPI()
     app.include_router(treasury_clearing_router)
@@ -1162,34 +1510,67 @@ def test_tier6_router_endpoints():
     # Beneficiary validation
     good = client.post(
         "/api/v1/treasury-clearing/beneficiary/validate",
-        json={"name": "Acme", "account": "GB82WEST12345698765432", "agent_bic": "NWBKGB2L",
-              "address": {"country": "GB", "town_name": "London"}},
+        json={
+            "name": "Acme",
+            "account": "GB82WEST12345698765432",
+            "agent_bic": "NWBKGB2L",
+            "address": {"country": "GB", "town_name": "London"},
+        },
     ).json()
     assert good["valid"] is True
 
     bad = client.post(
         "/api/v1/treasury-clearing/beneficiary/validate",
-        json={"name": "", "account": "GB00WEST12345698765432",
-              "address": {"country": "GB", "town_name": "London"}},
+        json={
+            "name": "",
+            "account": "GB00WEST12345698765432",
+            "address": {"country": "GB", "town_name": "London"},
+        },
     ).json()
     assert bad["valid"] is False
 
     # Fund + batch payout via default ZAR topology.
-    client.post("/api/v1/treasury-clearing/flows/inbound",
-                json={"source_id": "EXT", "dest_id": "SWITCH_INFLOW_ZAR",
-                      "amount": "1000.00", "currency": "ZAR"})
+    client.post(
+        "/api/v1/treasury-clearing/flows/inbound",
+        json={
+            "source_id": "EXT",
+            "dest_id": "SWITCH_INFLOW_ZAR",
+            "amount": "1000.00",
+            "currency": "ZAR",
+        },
+    )
     client.post("/api/v1/treasury-clearing/sweep/execute")
-    client.post("/api/v1/treasury-clearing/flows/prefund",
-                json={"source_id": "TREASURY_CORE_ZAR", "dest_id": "SETTLEMENT_OUT_ZAR",
-                      "amount": "300.00", "currency": "ZAR"})
+    client.post(
+        "/api/v1/treasury-clearing/flows/prefund",
+        json={
+            "source_id": "TREASURY_CORE_ZAR",
+            "dest_id": "SETTLEMENT_OUT_ZAR",
+            "amount": "300.00",
+            "currency": "ZAR",
+        },
+    )
     batch = client.post(
         "/api/v1/treasury-clearing/payouts/batch",
-        json={"payouts": [
-            {"reference": "R1", "settlement_id": "SETTLEMENT_OUT_ZAR", "external_ref": "B1",
-             "amount": "100.00", "currency": "ZAR", "rail": "PAYSHAP"},
-            {"reference": "R2", "settlement_id": "SETTLEMENT_OUT_ZAR", "external_ref": "B2",
-             "amount": "100.00", "currency": "ZAR", "rail": "PAYSHAP"},
-        ]},
+        json={
+            "payouts": [
+                {
+                    "reference": "R1",
+                    "settlement_id": "SETTLEMENT_OUT_ZAR",
+                    "external_ref": "B1",
+                    "amount": "100.00",
+                    "currency": "ZAR",
+                    "rail": "PAYSHAP",
+                },
+                {
+                    "reference": "R2",
+                    "settlement_id": "SETTLEMENT_OUT_ZAR",
+                    "external_ref": "B2",
+                    "amount": "100.00",
+                    "currency": "ZAR",
+                    "rail": "PAYSHAP",
+                },
+            ]
+        },
     )
     assert batch.status_code == 200, batch.text
     assert batch.json()["succeeded"] == 2
@@ -1202,8 +1583,10 @@ def test_instant_readiness_ready_when_funded_and_approved():
     svc = _fresh_service()
     _fund_settle_bulk(svc, "100.00")  # SETTLE funded 100.00
     r = svc.assess_instant_readiness(
-        amount=Money.of("100.00", ZAR), source_id="SETTLE",
-        beneficiary_instant_capable=True, approved=True,
+        amount=Money.of("100.00", ZAR),
+        source_id="SETTLE",
+        beneficiary_instant_capable=True,
+        approved=True,
     )
     assert r["ready"] is True
     assert r["selected_rail"] == "PAYSHAP"
@@ -1213,8 +1596,10 @@ def test_instant_readiness_ready_when_funded_and_approved():
 def test_instant_readiness_blocks_on_missing_funding_and_approval():
     svc = _fresh_service()  # SETTLE has no balance
     r = svc.assess_instant_readiness(
-        amount=Money.of("100.00", ZAR), source_id="SETTLE",
-        beneficiary_instant_capable=True, approved=False,
+        amount=Money.of("100.00", ZAR),
+        source_id="SETTLE",
+        beneficiary_instant_capable=True,
+        approved=False,
     )
     assert r["ready"] is False
     assert r["checks"]["funding_available"] is False
@@ -1226,8 +1611,10 @@ def test_instant_readiness_blocks_when_no_instant_rail():
     _fund_settle_bulk(svc, "100.00")
     # Amount above PAYSHAP cap (300000.00) and no other ZAR instant rail -> not ready.
     r = svc.assess_instant_readiness(
-        amount=Money.of("5000000.00", ZAR), source_id="SETTLE",
-        beneficiary_instant_capable=True, approved=True,
+        amount=Money.of("5000000.00", ZAR),
+        source_id="SETTLE",
+        beneficiary_instant_capable=True,
+        approved=True,
     )
     assert r["ready"] is False
     assert r["checks"]["instant_rail_available"] is False
@@ -1237,8 +1624,10 @@ def test_instant_readiness_blocks_non_instant_capable_beneficiary():
     svc = _fresh_service()
     _fund_settle_bulk(svc, "100.00")
     r = svc.assess_instant_readiness(
-        amount=Money.of("100.00", ZAR), source_id="SETTLE",
-        beneficiary_instant_capable=False, approved=True,
+        amount=Money.of("100.00", ZAR),
+        source_id="SETTLE",
+        beneficiary_instant_capable=False,
+        approved=True,
     )
     assert r["ready"] is False
     assert r["checks"]["beneficiary_instant_capable"] is False
@@ -1250,25 +1639,44 @@ def test_instant_readiness_router_endpoint():
     from fastapi.testclient import TestClient
 
     import korenet_infrastructure.treasury_clearing.service as service_mod
+
     service_mod._singleton = None
-    from korenet_infrastructure.api.treasury_clearing_router import treasury_clearing_router
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
 
     app = FastAPI()
     app.include_router(treasury_clearing_router)
     client = TestClient(app)
 
     # Fund SETTLEMENT_OUT_ZAR then assess readiness.
-    client.post("/api/v1/treasury-clearing/flows/inbound",
-                json={"source_id": "EXT", "dest_id": "SWITCH_INFLOW_ZAR",
-                      "amount": "500.00", "currency": "ZAR"})
+    client.post(
+        "/api/v1/treasury-clearing/flows/inbound",
+        json={
+            "source_id": "EXT",
+            "dest_id": "SWITCH_INFLOW_ZAR",
+            "amount": "500.00",
+            "currency": "ZAR",
+        },
+    )
     client.post("/api/v1/treasury-clearing/sweep/execute")
-    client.post("/api/v1/treasury-clearing/flows/prefund",
-                json={"source_id": "TREASURY_CORE_ZAR", "dest_id": "SETTLEMENT_OUT_ZAR",
-                      "amount": "200.00", "currency": "ZAR"})
+    client.post(
+        "/api/v1/treasury-clearing/flows/prefund",
+        json={
+            "source_id": "TREASURY_CORE_ZAR",
+            "dest_id": "SETTLEMENT_OUT_ZAR",
+            "amount": "200.00",
+            "currency": "ZAR",
+        },
+    )
     resp = client.post(
         "/api/v1/treasury-clearing/instant/readiness",
-        json={"amount": "100.00", "currency": "ZAR", "source_id": "SETTLEMENT_OUT_ZAR",
-              "approved": True},
+        json={
+            "amount": "100.00",
+            "currency": "ZAR",
+            "source_id": "SETTLEMENT_OUT_ZAR",
+            "approved": True,
+        },
     )
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -1295,10 +1703,14 @@ def test_reference_adapter_initiate_payment_governed():
     svc = _fresh_service()
     _fund_settle_bulk(svc, "200.00")
     adapter = svc.bank_adapters.get("REFERENCE")
-    result = adapter.initiate_payment(PaymentInstruction(
-        source_account_ref="SETTLE", beneficiary_ref="BENEFICIARY",
-        amount=Money.of("150.00", ZAR), rail="PAYSHAP",
-    ))
+    result = adapter.initiate_payment(
+        PaymentInstruction(
+            source_account_ref="SETTLE",
+            beneficiary_ref="BENEFICIARY",
+            amount=Money.of("150.00", ZAR),
+            rail="PAYSHAP",
+        )
+    )
     assert result.accepted is True
     assert result.status == "ACSP"
     assert len(result.uetr) == 36
@@ -1308,10 +1720,14 @@ def test_reference_adapter_initiate_payment_governed():
 def test_reference_adapter_initiate_rejects_underfunded():
     svc = _fresh_service()  # SETTLE unfunded
     adapter = svc.bank_adapters.get("REFERENCE")
-    result = adapter.initiate_payment(PaymentInstruction(
-        source_account_ref="SETTLE", beneficiary_ref="BEN",
-        amount=Money.of("100.00", ZAR), rail="PAYSHAP",
-    ))
+    result = adapter.initiate_payment(
+        PaymentInstruction(
+            source_account_ref="SETTLE",
+            beneficiary_ref="BEN",
+            amount=Money.of("100.00", ZAR),
+            rail="PAYSHAP",
+        )
+    )
     assert result.accepted is False
     assert result.status == "RJCT"
 
@@ -1338,8 +1754,11 @@ def test_bank_adapter_router_endpoints():
     from fastapi.testclient import TestClient
 
     import korenet_infrastructure.treasury_clearing.service as service_mod
+
     service_mod._singleton = None
-    from korenet_infrastructure.api.treasury_clearing_router import treasury_clearing_router
+    from korenet_infrastructure.api.treasury_clearing_router import (
+        treasury_clearing_router,
+    )
 
     app = FastAPI()
     app.include_router(treasury_clearing_router)
@@ -1348,9 +1767,15 @@ def test_bank_adapter_router_endpoints():
     adapters = client.get("/api/v1/treasury-clearing/bank-adapters").json()
     assert any(a["bank_id"] == "REFERENCE" for a in adapters["adapters"])
 
-    client.post("/api/v1/treasury-clearing/flows/inbound",
-                json={"source_id": "EXT", "dest_id": "SWITCH_INFLOW_ZAR",
-                      "amount": "500.00", "currency": "ZAR"})
+    client.post(
+        "/api/v1/treasury-clearing/flows/inbound",
+        json={
+            "source_id": "EXT",
+            "dest_id": "SWITCH_INFLOW_ZAR",
+            "amount": "500.00",
+            "currency": "ZAR",
+        },
+    )
     bal = client.get(
         "/api/v1/treasury-clearing/bank-adapters/REFERENCE/balance"
         "?account_ref=SWITCH_INFLOW_ZAR&currency=ZAR"
@@ -1426,12 +1851,12 @@ from korenet_infrastructure.treasury_clearing.clearing import (
     ClearingState,
 )
 from korenet_infrastructure.treasury_clearing.domains import FlowType as _FlowType
-from korenet_infrastructure.treasury_clearing.money import Money as _Money
 from korenet_infrastructure.treasury_clearing.instruction_store import (
     InMemoryInstructionStore,
     InstructionBackendUnavailable,
     build_instruction_store,
 )
+from korenet_infrastructure.treasury_clearing.money import Money as _Money
 
 _INSTRUCTION_ENV_KEYS = (
     "KORENET_PG_CONNECTION_STRING",
@@ -1560,8 +1985,13 @@ def test_in_memory_queue_store_assigns_seq_and_locks():
     store = InMemoryQueueStore()
     a = store.add(_make_queue_entry())
     assert a.seq == 1  # store assigns a monotonic seq when seq == 0
-    b = QueueEntry(clearing_id="c-2", rail="RTGS", urgency=Urgency.HIGH,
-                   amount_minor=1, currency="ZAR")
+    b = QueueEntry(
+        clearing_id="c-2",
+        rail="RTGS",
+        urgency=Urgency.HIGH,
+        amount_minor=1,
+        currency="ZAR",
+    )
     assert store.add(b).seq == 2
     assert store.get("c-1").seq == 1
     assert store.get("missing") is None
@@ -1620,7 +2050,3 @@ _QUEUE_ENV_KEYS = (
 def _clear_queue_env(monkeypatch):
     for k in _QUEUE_ENV_KEYS:
         monkeypatch.delenv(k, raising=False)
-
-
-
-
