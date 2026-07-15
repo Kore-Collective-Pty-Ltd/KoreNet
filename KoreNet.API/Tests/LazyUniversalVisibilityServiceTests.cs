@@ -19,4 +19,17 @@ public sealed class LazyUniversalVisibilityServiceTests
         Assert.IsType<LazyUniversalVisibilityService>(
             scope.ServiceProvider.GetRequiredService<IUniversalVisibilityService>());
     }
+
+    [Fact]
+    public void ResolvingLickInterfaceDoesNotConstructInnerLickGraph()
+    {
+        var services = new ServiceCollection();
+        services.AddScoped<IUniversalLickService, LazyUniversalLickService>();
+
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        Assert.IsType<LazyUniversalLickService>(
+            scope.ServiceProvider.GetRequiredService<IUniversalLickService>());
+    }
 }
