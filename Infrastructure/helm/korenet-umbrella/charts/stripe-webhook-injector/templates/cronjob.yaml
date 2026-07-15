@@ -16,7 +16,8 @@ spec:
           annotations:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          labels: {{ include "stripe-webhook-injector.selectorLabels" . | nindent 12 }}
+          labels:
+            {{- include "stripe-webhook-injector.selectorLabels" . | nindent 12 }}
         spec:
           {{- with .Values.imagePullSecrets }}
           imagePullSecrets:
@@ -32,6 +33,11 @@ spec:
               {{- toYaml .Values.securityContext | nindent 14 }}
             image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
             imagePullPolicy: {{ .Values.image.pullPolicy }}
+            # Run from the writable reports emptyDir: the injector writes
+            # stripe_webhook_deployment_report.json to its CWD, and the image's
+            # /app is owned by root (uid 0) while the pod runs as uid 1000, so a
+            # CWD of /app fails with EACCES. /app/reports is a writable mount.
+            workingDir: /app/reports
             command:
               - python3
               - /app/stripe_webhook_injector_production.py
@@ -47,6 +53,26 @@ spec:
               {{- end }}
             env:
               {{- toYaml .Values.env | nindent 14 }}
+              # Service-principal credentials (mirrors the working korenetprod
+              # sibling): DefaultAzureCredential's EnvironmentCredential uses these
+              # to authenticate to Key Vault koreconfigsa for the Stripe API keys.
+              # The korenet-deploy SA is NOT federated for this subject, so
+              # Workload Identity is intentionally not used here.
+              - name: AZURE_CLIENT_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: azure-sp-credentials
+                    key: clientId
+              - name: AZURE_CLIENT_SECRET
+                valueFrom:
+                  secretKeyRef:
+                    name: azure-sp-credentials
+                    key: clientSecret
+              - name: AZURE_TENANT_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: azure-sp-credentials
+                    key: tenantId
             volumeMounts:
               - name: config
                 mountPath: /config
