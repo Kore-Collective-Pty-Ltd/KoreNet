@@ -26,7 +26,7 @@
   <h3>Issued NCDs ({{ ncds | length }})</h3>
   {% if ncds %}
   <table>
-    <thead><tr><th>NCD ID</th><th>Counterparty</th><th>Principal</th><th>Rate</th><th>Tenor</th><th>State</th><th>LICK</th></tr></thead>
+    <thead><tr><th>NCD ID</th><th>Counterparty</th><th>Principal</th><th>Rate</th><th>Tenor</th><th>State</th><th>LICK</th><th>Report</th></tr></thead>
     <tbody>
       {% for n in ncds %}
       <tr>
@@ -37,6 +37,7 @@
         <td>{{ n.tenor_days }}d ({{ n.maturity }})</td>
         <td><span class="pill ok">{{ n.state }}</span></td>
         <td class="mono" style="font-size: 10px;">{{ n.lick }}</td>
+        <td><a href="/ncd/{{ n.id }}/euroclear-report.pdf" target="_blank" rel="noopener">24-Page Report</a></td>
       </tr>
       {% endfor %}
     </tbody>

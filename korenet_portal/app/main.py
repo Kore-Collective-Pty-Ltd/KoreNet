@@ -621,6 +621,62 @@ def ncd_issue(
     return RedirectResponse("/ncd", status_code=303)
 
 
+def _ncd_to_instrument(n: dict, tenant: Optional[Tenant]) -> dict:
+    """Map a stored NCD record to the euroclear_report instrument shape."""
+    ec = (
+        n.get("euroclear")
+        if isinstance(n.get("euroclear"), dict)
+        else {
+            "euroclear_account": n.get("euroclear_account", ""),
+            "isin": n.get("isin", ""),
+            "cusip": n.get("cusip", ""),
+        }
+    )
+    return {
+        "instrument_type": n.get("instrument_type", "NCD"),
+        "ncd_id": n.get("id", ""),
+        "instrument_name": n.get("instrument_name")
+        or f"{getattr(tenant, 'display', 'KoreNation')} NCD {n.get('id', '')}",
+        "issuer": getattr(tenant, "display", "KoreNation"),
+        "bank_name": n.get("counterparty", ""),
+        "currency": n.get("currency", "ZAR"),
+        "principal_zar": n.get("principal_zar", 0),
+        "coupon_rate_pct": n.get("rate_bp", ""),
+        "tenor_days": n.get("tenor_days", ""),
+        "maturity": n.get("maturity", ""),
+        "isin": n.get("isin", "") or (ec.get("isin", "") if isinstance(ec, dict) else ""),
+        "cusip": n.get("cusip", "") or (ec.get("cusip", "") if isinstance(ec, dict) else ""),
+        "euroclear": ec,
+        "lick": n.get("lick", ""),
+        "anchor": n.get("anchor", ""),
+        "counterparty": n.get("counterparty", ""),
+        "ts": n.get("ts", ""),
+    }
+
+
+@app.get("/ncd/{ncd_id}/euroclear-report.pdf")
+def ncd_euroclear_report(request: Request, ncd_id: str):
+    """Stream the 24-page Euroclear Registration & Custody Report for an NCD."""
+    t = require_tenant(request)
+    if "ncd:issue" not in t.scopes:
+        raise HTTPException(403, "insufficient_scope")
+    record = next((n for n in NCDS[t.tenant_id] if n.get("id") == ncd_id), None)
+    if not record:
+        raise HTTPException(404, "NCD not found")
+    try:
+        from app.euroclear_report import build_euroclear_report_pdf, report_filename
+    except Exception as exc:  # fpdf2 missing / import error — fail explicitly
+        raise HTTPException(503, f"Euroclear report generator unavailable: {exc}")
+    pdf = build_euroclear_report_pdf(_ncd_to_instrument(record, t))
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="{report_filename({"ncd_id": ncd_id})}"'
+        },
+    )
+
+
 # ---------------------------------------------------------------------------
 # Rails API surface — what tenants would integrate against.
 # ---------------------------------------------------------------------------

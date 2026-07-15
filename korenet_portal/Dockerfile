@@ -47,7 +47,8 @@ RUN pip install \
       "python-docx==1.1.2" \
       "docxtpl==0.20.0" \
       "bcrypt==4.2.0" \
-      "cryptography==43.0.1"
+      "cryptography==43.0.1" \
+      "fpdf2==2.8.7"
 
 # COPY sources are resolved RELATIVE TO THE BUILD CONTEXT, which is
 # ``korenet_portal/`` (see Scripts/korenet-portal/build.sh). The repo-root
