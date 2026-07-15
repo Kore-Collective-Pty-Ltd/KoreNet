@@ -394,6 +394,43 @@ function applyMadFilter(samples: RawSample[], correlationId: string): CleanedFee
 // Health endpoints
 // ---------------------------------------------------------------------------
 
+/**
+ * Build an MCP tool result that surfaces the ACTUAL underlying error to the
+ * caller (isError result) instead of throwing. A thrown error is reported
+ * opaquely as "cancelled" by the MCP client; an isError result carries the
+ * real message, error name, wrapped cause (fetch/undici hide the real reason
+ * in .cause) and a short stack so operators can see what actually failed.
+ * Inner fail-closed throws (PNR preflight, LICK verification, staleness) are
+ * still thrown — they are caught by the per-tool catch and surfaced here.
+ */
+function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
+  const message = err instanceof Error ? err.message : String(err);
+  const name = err instanceof Error ? err.name : 'Error';
+  const cause = err instanceof Error && err.cause !== undefined
+    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
+    : undefined;
+  const stack = err instanceof Error && err.stack
+    ? err.stack.split('\n').slice(0, 6).join('\n')
+    : undefined;
+  return {
+    isError: true as const,
+    content: [{
+      type: 'text' as const,
+      text: JSON.stringify({
+        success: false,
+        error: `${tool} failed`,
+        tool,
+        correlationId,
+        message,
+        name,
+        ...(cause !== undefined ? { cause } : {}),
+        ...(context !== undefined ? { context } : {}),
+        ...(stack ? { stack } : {}),
+      }, null, 2),
+    }],
+  };
+}
+
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({
     name: 'mcp-koreoracle-server',
@@ -427,7 +464,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getPriceFeed failed: ${msg}`);
-        throw new Error(`koreoracle.getPriceFeed [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getPriceFeed', correlationId, err);
       }
     }
   );
@@ -461,9 +498,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getMultiplePriceFeeds failed: ${msg}`);
-        throw new Error(
-          `koreoracle.getMultiplePriceFeeds [correlationId=${correlationId}]: ${msg}`
-        );
+        return toolFailure('koreoracle.getMultiplePriceFeeds', correlationId, err);
       }
     }
   );
@@ -486,7 +521,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getHistoricalPrice failed: ${msg}`);
-        throw new Error(`koreoracle.getHistoricalPrice [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getHistoricalPrice', correlationId, err);
       }
     }
   );
@@ -509,7 +544,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getExchangeRate failed: ${msg}`);
-        throw new Error(`koreoracle.getExchangeRate [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getExchangeRate', correlationId, err);
       }
     }
   );
@@ -539,7 +574,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getCrossRate failed: ${msg}`);
-        throw new Error(`koreoracle.getCrossRate [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getCrossRate', correlationId, err);
       }
     }
   );
@@ -561,7 +596,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getMarketData failed: ${msg}`);
-        throw new Error(`koreoracle.getMarketData [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getMarketData', correlationId, err);
       }
     }
   );
@@ -582,7 +617,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getMarketSummary failed: ${msg}`);
-        throw new Error(`koreoracle.getMarketSummary [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getMarketSummary', correlationId, err);
       }
     }
   );
@@ -607,7 +642,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getBlockchainData failed: ${msg}`);
-        throw new Error(`koreoracle.getBlockchainData [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getBlockchainData', correlationId, err);
       }
     }
   );
@@ -629,7 +664,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getGasPrice failed: ${msg}`);
-        throw new Error(`koreoracle.getGasPrice [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getGasPrice', correlationId, err);
       }
     }
   );
@@ -693,7 +728,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.verifyDataIntegrity failed: ${msg}`);
-        throw new Error(`koreoracle.verifyDataIntegrity [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.verifyDataIntegrity', correlationId, err);
       }
     }
   );
@@ -715,7 +750,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getDataProvenance failed: ${msg}`);
-        throw new Error(`koreoracle.getDataProvenance [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getDataProvenance', correlationId, err);
       }
     }
   );
@@ -734,7 +769,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getHealth failed: ${msg}`);
-        throw new Error(`koreoracle.getHealth [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('koreoracle.getHealth', correlationId, err);
       }
     }
   );
