@@ -497,6 +497,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret-key
+            - name: VECTOR_ZULU_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  key: VECTOR_ZULU_JWT_SECRET
+            - name: VECTOR_ZULU_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  key: VECTOR_ZULU_LICK_KEY
             {{- if .Values.swiftGpi.enabled }}
             - name: SwiftGpi__ApiKey
               valueFrom:
@@ -590,6 +600,11 @@ spec:
               mountPath: /mnt/payshap-credentials
               readOnly: true
             {{- end }}
+            {{- if .Values.vectorZuluCredentials.enabled }}
+            - name: vector-zulu-credentials-store
+              mountPath: /mnt/vector-zulu-credentials
+              readOnly: true
+            {{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -656,6 +671,14 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-payshap-credentials
+        {{- end }}
+        {{- if .Values.vectorZuluCredentials.enabled }}
+        - name: vector-zulu-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-vector-zulu-credentials
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
