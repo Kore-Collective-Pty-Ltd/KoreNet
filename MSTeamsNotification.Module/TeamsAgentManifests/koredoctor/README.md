@@ -1,9 +1,9 @@
-﻿# KoreDoctor  -  KoreNet Foundry Toolkit Agent Manifest
+# KoreDoctor  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.5
-**Bot ID / App ID**: `e5f6a7b8-c9d0-4123-e456-789abcdef104`
+**Version**: 90.0.0
+**Bot ID / App ID**: `5c77bc28-0d3a-451f-8f62-b771eb3cf717`
 **Folder**: `koredoctor`
-**Generated**: 20260628_220611
+**Generated**: 20260713_162854
 
 ## Endpoints
 
@@ -69,7 +69,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

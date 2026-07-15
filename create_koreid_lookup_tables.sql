@@ -43,8 +43,11 @@ CREATE TABLE IF NOT EXISTS kore_sequence (
     PRIMARY KEY (mmyy, ct, t, net, ccc)
 );
 
+-- display_id is the assembled display number
+-- <S1(8)>/<S2(8)>-<S3(4)>-<S4(4)>-<S5(4)>-<S6(12)> = 45 characters
+-- (8 + 1 + 8 + 1 + 4 + 1 + 4 + 1 + 4 + 1 + 12). CHAR(34) truncated it.
 CREATE TABLE IF NOT EXISTS kore_guid_registry (
-    display_id CHAR(34) PRIMARY KEY,
+    display_id VARCHAR(45) PRIMARY KEY,
     full_guid UUID NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(full_guid)
@@ -85,10 +88,12 @@ INSERT INTO kore_network_current (code, name, description) VALUES
 ('0a1b03ea', 'DevNet', 'KoreNet development network')
 ON CONFLICT (code) DO NOTHING;
 
+-- code = ISO-4217 numeric code; hex_value = CCC (that numeric code as 3 hex
+-- digits), which is the S3 currency segment produced by currency_iso_to_hex().
 INSERT INTO kore_currency (code, name, iso_code, hex_value) VALUES
-('978', 'Euro', 'EUR', '978'),
-('840', 'US Dollar', 'USD', '840'),
-('826', 'British Pound', 'GBP', '826'),
-('710', 'South African Rand', 'ZAR', '710'),
-('784', 'UAE Dirham', 'AED', '784')
+('978', 'Euro', 'EUR', '3d2'),
+('840', 'US Dollar', 'USD', '348'),
+('826', 'British Pound', 'GBP', '33a'),
+('710', 'South African Rand', 'ZAR', '2c6'),
+('784', 'UAE Dirham', 'AED', '310')
 ON CONFLICT (code) DO NOTHING;

@@ -23,8 +23,12 @@ router = APIRouter(prefix="/api/v1/trade-finance", tags=["Trade Finance"])
 manager = TradeFinanceUsanceLCManagerR467()
 security = HTTPBearer(auto_error=False)
 
-TRADE_FINANCE_DEMO_TOKEN = os.getenv("KORE_TRADE_FINANCE_DEMO_TOKEN", "trade-finance-demo-token")
-TRADE_FINANCE_APPROVAL_CODE = os.getenv("KORE_TRADE_FINANCE_APPROVAL_CODE", "trade-finance-approve")
+TRADE_FINANCE_DEMO_TOKEN = os.getenv(
+    "KORE_TRADE_FINANCE_DEMO_TOKEN", "trade-finance-demo-token"
+)
+TRADE_FINANCE_APPROVAL_CODE = os.getenv(
+    "KORE_TRADE_FINANCE_APPROVAL_CODE", "trade-finance-approve"
+)
 
 
 class IssueUsanceLCRequest(BaseModel):
@@ -64,7 +68,9 @@ def _get_user_context(
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ) -> Dict[str, Any]:
     if credentials is None or credentials.scheme.lower() != "bearer":
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Bearer token required")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Bearer token required"
+        )
 
     token = credentials.credentials
     if token == TRADE_FINANCE_DEMO_TOKEN:
@@ -82,10 +88,15 @@ def _get_user_context(
         auth_tokens = getattr(fastapi_main, "auth_tokens", {})
         if token in auth_tokens:
             return auth_tokens[token]
-    except Exception:
-        pass
+    except Exception as _e:
+        logger.debug(
+            "trade-finance fastapi_main auth-token fallback unavailable: %s", _e
+        )
 
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired trade finance token")
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or expired trade finance token",
+    )
 
 
 def _require_permissions(user: Dict[str, Any], *permissions: str) -> None:
@@ -141,7 +152,9 @@ async def usance_lc_portal(
         rows = "<tr><td colspan='6'>No usance LCs have been issued yet.</td></tr>"
 
     approval_actions = {"DISCREPANCY", "MATURED", "SETTLED"}
-    approval_count = sum(1 for entry in audit_log if entry.get("action") in approval_actions)
+    approval_count = sum(
+        1 for entry in audit_log if entry.get("action") in approval_actions
+    )
     approval_rows = "".join(
         (
             "<tr>"
@@ -292,23 +305,34 @@ async def get_usance_lc_dashboard(user: Dict[str, Any] = Depends(_get_user_conte
 
 
 @router.post("/usance-lcs")
-async def issue_usance_lc(request: IssueUsanceLCRequest, user: Dict[str, Any] = Depends(_get_user_context)):
+async def issue_usance_lc(
+    request: IssueUsanceLCRequest, user: Dict[str, Any] = Depends(_get_user_context)
+):
     _require_permissions(user, "trade_finance:write")
     try:
         record = manager.issue_lc(**request.model_dump())
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
 
-    logger.info("Issued usance LC %s for applicant %s", record.record_id, record.applicant)
+    logger.info(
+        "Issued usance LC %s for applicant %s", record.record_id, record.applicant
+    )
     return {"status": "success", "record": _serialize(record)}
 
 
 @router.get("/usance-lcs/{record_id}")
-async def get_usance_lc(record_id: str, user: Dict[str, Any] = Depends(_get_user_context)):
+async def get_usance_lc(
+    record_id: str, user: Dict[str, Any] = Depends(_get_user_context)
+):
     _require_permissions(user, "trade_finance:read")
     record = manager.get(record_id)
     if record is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Usance LC {record_id} not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Usance LC {record_id} not found",
+        )
     return {"status": "success", "record": _serialize(record)}
 
 
@@ -333,9 +357,13 @@ async def accept_usance_lc_documents(
     try:
         record = manager.accept_documents(record_id, **request.model_dump())
     except KeyError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
     return {"status": "success", "record": _serialize(record)}
 
 
@@ -348,11 +376,17 @@ async def mark_usance_lc_discrepancy(
 ):
     _require_approval(user, x_trade_approval_code)
     try:
-        record = manager.mark_discrepancy(record_id, request.reason, audit_context=_approval_audit_context(user))
+        record = manager.mark_discrepancy(
+            record_id, request.reason, audit_context=_approval_audit_context(user)
+        )
     except KeyError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
     return {"status": "success", "record": _serialize(record)}
 
 
@@ -365,11 +399,19 @@ async def mature_usance_lc(
 ):
     _require_approval(user, x_trade_approval_code)
     try:
-        record = manager.mark_matured(record_id, audit_context=_approval_audit_context(user), **request.model_dump())
+        record = manager.mark_matured(
+            record_id,
+            audit_context=_approval_audit_context(user),
+            **request.model_dump(),
+        )
     except KeyError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
     return {"status": "success", "record": _serialize(record)}
 
 
@@ -382,9 +424,17 @@ async def settle_usance_lc(
 ):
     _require_approval(user, x_trade_approval_code)
     try:
-        record = manager.settle(record_id, audit_context=_approval_audit_context(user), **request.model_dump())
+        record = manager.settle(
+            record_id,
+            audit_context=_approval_audit_context(user),
+            **request.model_dump(),
+        )
     except KeyError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
     return {"status": "success", "record": _serialize(record)}

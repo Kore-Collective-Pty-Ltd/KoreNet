@@ -101,6 +101,13 @@ if os.name == "nt":
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 register_auth(app, service_name="NCD Portal - ncd.korenet.cloud")
 
+# UX enhancement layer (fail-safe)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="NCD Portal")
+except Exception:
+    pass
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
@@ -786,7 +793,149 @@ def generate_cusip(issuer_prefix):
     return cusip8 + str(check)
 
 
-def _isin_check_digit(country_and_nsin: str) -> int:
+# CINS (CUSIP International Numbering System) — like CUSIP but for non-US securities.
+# First character is a letter identifying the country; followed by 7 alphanumeric
+# digits; final character is a standard CUSIP check digit.
+# Country-letter mapping per ANNA / DTCC: https://www.cusip.com/identifiers.html
+_CINS_COUNTRY_LETTERS: dict[str, str] = {
+    "AT": "A",  # Austria
+    "BE": "B",  # Belgium
+    "CA": "C",  # Canada (CDN)
+    "DE": "D",  # Germany
+    "ES": "E",  # Spain
+    "FR": "F",  # France
+    "GB": "G",  # Great Britain
+    "H": "H",   # direct letter H (Switzerland)
+    "CH": "H",  # Switzerland
+    "IT": "I",  # Italy
+    "JP": "J",  # Japan
+    "DK": "K",  # Denmark
+    "LU": "L",  # Luxembourg
+    "MX": "M",  # Mexico
+    "NL": "N",  # Netherlands
+    "AU": "O",  # Australia / New Zealand
+    "NZ": "O",
+    "PT": "P",  # Portugal
+    "SE": "Q",  # Sweden
+    "NO": "R",  # Norway
+    "ZA": "S",  # South Africa
+    "FI": "T",  # Finland
+    "U": "U",   # direct
+    "V": "V",
+    "W": "W",
+    "X": "X",
+    "Y": "Y",   # Asia-Pacific catch-all
+    "SG": "Y",
+    "HK": "Y",
+}
+
+
+def _cins_check_digit(cins8: str) -> int:
+    """Compute the check digit for the first 8 characters of a CINS."""
+    values = []
+    for i, ch in enumerate(cins8):
+        if ch.isdigit():
+            v = int(ch)
+        elif ch == "*":
+            v = 36
+        elif ch == "@":
+            v = 37
+        elif ch == "#":
+            v = 38
+        elif ch.isalpha():
+            v = ord(ch.upper()) - ord("A") + 10
+        else:
+            v = 0
+        if i % 2 == 1:
+            v *= 2
+        values.append(v // 10 + v % 10)
+    return (10 - (sum(values) % 10)) % 10
+
+
+def generate_cins(country: str) -> str:
+    """
+    Generate a syntactically valid 9-character CINS for the given country.
+
+    Args:
+        country: ISO-3166 two-letter country code (e.g. "ZA", "GB") OR a
+                 single CINS country letter (e.g. "S").
+
+    Returns:
+        A 9-character string: country-letter + 7 alphanumeric + check digit.
+
+    Raises:
+        ValueError: if the country code cannot be mapped to a CINS letter.
+    """
+    c = (country or "").strip().upper()
+    if len(c) == 1 and c.isalpha():
+        letter = c
+    elif c in _CINS_COUNTRY_LETTERS:
+        letter = _CINS_COUNTRY_LETTERS[c]
+    else:
+        raise ValueError(f"CINS country letter unknown for country code {country!r}")
+
+    # 7 random alphanumeric characters (A-Z, 0-9)
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    body = "".join(alphabet[uuid.uuid4().int % len(alphabet)] for _ in range(7))
+    cins8 = letter + body
+    check = _cins_check_digit(cins8)
+    return cins8 + str(check)
+
+
+def validate_cins(cins: str) -> bool:
+    """
+    Return True if *cins* is a structurally valid 9-character CINS.
+
+    Rules:
+    - Exactly 9 characters.
+    - First character is an uppercase letter (A-Z).
+    - Characters 2-8 are alphanumeric (A-Z, 0-9).
+    - Check digit (character 9) matches the CUSIP/CINS check-digit algorithm.
+    """
+    if not cins or len(cins) != 9:
+        return False
+    cins = cins.upper()
+    if not cins[0].isalpha():
+        return False
+    if not all(ch.isalnum() for ch in cins[1:8]):
+        return False
+    expected = _cins_check_digit(cins[:8])
+    try:
+        return int(cins[8]) == expected
+    except (ValueError, IndexError):
+        return False
+
+
+def validate_cusip(cusip: str) -> bool:
+    """Return True if *cusip* is a structurally valid 9-character CUSIP."""
+    if not cusip or len(cusip) != 9:
+        return False
+    cusip = cusip.upper()
+    if not all(ch.isalnum() or ch in ("*", "@", "#") for ch in cusip):
+        return False
+    values = []
+    for i, ch in enumerate(cusip[:8]):
+        if ch.isdigit():
+            v = int(ch)
+        elif ch == "*":
+            v = 36
+        elif ch == "@":
+            v = 37
+        elif ch == "#":
+            v = 38
+        else:
+            v = ord(ch) - ord("A") + 10
+        if i % 2 == 1:
+            v *= 2
+        values.append(v // 10 + v % 10)
+    expected = (10 - (sum(values) % 10)) % 10
+    try:
+        return int(cusip[8]) == expected
+    except ValueError:
+        return False
+
+
+
     """Compute ISIN check digit using the Luhn double-add-double algorithm."""
     digits = ""
     for ch in country_and_nsin:
@@ -3223,7 +3372,7 @@ async function handleCisUpload(input) {
     const result = await resp.json();
     if (result.success) {
       document.getElementById('cisRefInput').value = result.cis_ref;
-      statusEl.textContent = '\u2713 ' + result.original_name;
+      statusEl.textContent = '\\u2713 ' + result.original_name;
       statusEl.style.color = '#3fb950';
     } else {
       statusEl.textContent = 'Upload failed';
@@ -3837,6 +3986,30 @@ async function reissueInstrument(encodedId) {
     if (btn) { btn.disabled = false; btn.textContent = '\u21BA Reissue'; }
   }
 }
+async function repairInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  if (!confirm('Repair instrument ' + ncdId + '?\\n\\nThis will rebuild the instrument pack with corrected data, preserving the existing ISIN, CUSIP, UETR and NCD ID.')) return;
+  var btn = document.querySelector('[data-ncd-id="' + ncdId + '"] .repair-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Repairing...'; }
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/repair', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+    });
+    var result = await resp.json();
+    if (result.success && (result.final_pack_pdf || result.zip_filename)) {
+      loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
+    } else {
+      alert('Repair failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Repair failed: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Repair'; }
+  }
+}
 var _editingNcdId = null;
 var _editingInstrument = null;
 function _editSafeVal(raw) {
@@ -3931,8 +4104,7 @@ async function editLookupCrmBeneficiary() {
       var label = (b.legal_name || b.trading_name || b.name || 'Entity')
         + (b.registration_number ? ' · Reg ' + b.registration_number : '')
         + (b.beneficiary_type ? ' · ' + b.beneficiary_type : '');
-      html += '<button type="button" class="act-btn" style="text-align:left;justify-content:flex-start" onclick="applyCrmBeneficiaryToEdit(_crmEditResults['
-        + idx + '])">' + escHtml(label) + '</button>';
+      html += '<button type="button" class="act-btn" style="text-align:left;justify-content:flex-start" onclick="applyCrmBeneficiaryToEdit(_crmEditResults[' + idx + '])">' + escHtml(label) + '</button>';
     });
     html += '</div>';
     if (box) box.innerHTML = html;
@@ -5434,18 +5606,31 @@ def api_download(filename):
         return jsonify({"error": "Invalid filename"}), 400
     # Clean up old packs before searching
     _cleanup_old_ncd_packs()
-    # Search in /data/packs for the file
+    # Search in /data/packs for the file. If the same filename exists in more
+    # than one pack dir (e.g. after a reissue of the same instrument), serve the
+    # most recently written copy so the print reflects the instrument's CURRENT
+    # pack rather than a stale duplicate.
+    matches = []
     for d in os.listdir(_PACKS_DIR):
         if d.startswith("ncd_pack_"):
             fpath = os.path.join(_PACKS_DIR, d, safe_filename)
             if os.path.exists(fpath):
-                return send_file(fpath, as_attachment=True, download_name=safe_filename)
+                matches.append(fpath)
+    if matches:
+        newest = max(matches, key=os.path.getmtime)
+        return send_file(newest, as_attachment=True, download_name=safe_filename)
     return jsonify({"error": "File not found"}), 404
 
 
 def _internal_migration_authorized() -> bool:
+    # FAIL-CLOSED: if the internal migration token is not configured, deny.
+    # Previously this returned True, leaving the internal migration endpoints
+    # wide open whenever PORTAL_MIGRATION_INTERNAL_TOKEN was unset.
     if not _PORTAL_MIGRATION_TOKEN:
-        return True
+        app.logger.error(
+            "PORTAL_MIGRATION_INTERNAL_TOKEN not configured - denying internal migration (fail-closed)"
+        )
+        return False
     return (
         request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
     )
@@ -6821,6 +7006,113 @@ def api_sovereign_certify(ncd_id):
             "sovereign_tier_label": finalized.get("sovereign_tier_label"),
         }
     )
+
+
+@app.route("/api/nexus/quantum-sovereign/<path:ncd_id>", methods=["POST", "GET"])
+def api_nexus_quantum_sovereign(ncd_id):
+    """
+    NEXUS Quantum Sovereign Audit for a specific NCD instrument.
+
+    Runs a fresh NEXUS Quantum Sovereign Audit (hash-chained, LICK-sealed)
+    across all NCD broadcast targets for the requested instrument.
+    Returns audit_complete=True only when every target verifies and the
+    top-level NEXUS seal holds; fail-closed on missing LICK key.
+
+    GET  — read last stored nexus_quantum_sovereign block (no new audit).
+    POST — run a fresh audit and persist the result.
+    """
+    from sovereign_refresh import nexus_quantum_sovereign_audit
+
+    with _registry_lock:
+        instruments = _load_registry()
+
+    m = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not m:
+        return jsonify({"error": "instrument_not_found", "ncd_id": ncd_id}), 404
+
+    if request.method == "GET":
+        existing = m.get("nexus_quantum_sovereign")
+        if existing:
+            return jsonify({
+                "ncd_id": ncd_id,
+                "nexus_quantum_sovereign": existing,
+                "source": "stored",
+            })
+        return jsonify({
+            "ncd_id": ncd_id,
+            "nexus_quantum_sovereign": None,
+            "source": "not_yet_audited",
+            "hint": "POST to run a fresh audit",
+        })
+
+    # POST — run fresh audit and persist
+    audit = nexus_quantum_sovereign_audit(m)
+    m["nexus_quantum_sovereign"]  = audit
+    m["nexus_audit_id"]           = audit["audit_id"]
+    m["nexus_audit_complete"]     = audit["audit_complete"]
+    m["nexus_quantum_anchor"]     = audit["quantum_anchor"]
+    m["nexus_sovereign_tier"]     = audit["sovereign_tier"]
+
+    updated = [m if i.get("ncd_id") == ncd_id else i for i in instruments]
+    with _registry_lock:
+        _save_registry(updated)
+
+    return jsonify({
+        "ncd_id":                 ncd_id,
+        "nexus_quantum_sovereign": audit,
+        "audit_persisted":        True,
+    })
+
+
+@app.route("/api/nexus/quantum-sovereign", methods=["POST"])
+def api_nexus_quantum_sovereign_bulk():
+    """
+    NEXUS Quantum Sovereign Bulk Audit — runs the audit across ALL instruments
+    that have been certified and have an ISIN.  Persists each result.
+    Returns a summary with per-instrument audit_complete verdicts.
+    """
+    from sovereign_refresh import nexus_quantum_sovereign_audit
+
+    with _registry_lock:
+        instruments = _load_registry()
+
+    summary = []
+    updated_instruments = []
+    for m in instruments:
+        if not (m.get("sovereign_certified") and m.get("isin")):
+            updated_instruments.append(m)
+            summary.append({"ncd_id": m.get("ncd_id"), "skipped": True,
+                             "reason": "not_certified_or_no_isin"})
+            continue
+        audit = nexus_quantum_sovereign_audit(m)
+        m["nexus_quantum_sovereign"]  = audit
+        m["nexus_audit_id"]           = audit["audit_id"]
+        m["nexus_audit_complete"]     = audit["audit_complete"]
+        m["nexus_quantum_anchor"]     = audit["quantum_anchor"]
+        m["nexus_sovereign_tier"]     = audit["sovereign_tier"]
+        updated_instruments.append(m)
+        summary.append({
+            "ncd_id":          m.get("ncd_id"),
+            "audit_id":        audit["audit_id"],
+            "audit_complete":  audit["audit_complete"],
+            "targets_verified": audit["targets_verified"],
+            "targets_total":   audit["targets_total"],
+            "lick_sealed":     audit["lick_sealed"],
+            "sovereign_tier":  audit["sovereign_tier"],
+        })
+
+    with _registry_lock:
+        _save_registry(updated_instruments)
+
+    audited    = sum(1 for s in summary if not s.get("skipped"))
+    complete   = sum(1 for s in summary if s.get("audit_complete"))
+    return jsonify({
+        "nexus_quantum_sovereign_bulk_audit": True,
+        "instruments_audited":  audited,
+        "audits_complete":      complete,
+        "audits_incomplete":    audited - complete,
+        "summary":              summary,
+    })
 
 
 @app.route("/api/sovereign/certify-all", methods=["POST"])

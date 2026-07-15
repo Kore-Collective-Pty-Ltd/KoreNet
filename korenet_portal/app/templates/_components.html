@@ -1,0 +1,63 @@
+{#
+  Reusable UI component macros for the KoreNet tenant portal.
+
+  Fully-implemented, dependency-free Jinja macros used across sites, dashboards,
+  portals, hubs and pages. Import per template, e.g.:
+
+      {% from "_components.html" import freshness_badge, empty_state, error_state, status_pill, skeleton %}
+
+  Styling is provided by the shared classes defined in base.html
+  (.freshness, .state-block, .pill, .skeleton). All macros emit accessible,
+  self-contained markup — no external JS or CSS beyond base.html.
+#}
+
+{#- Data-freshness badge: shows when data/page was last generated.
+    iso   : machine-readable ISO-8601 UTC timestamp (for <time datetime>).
+    human : human-readable label (e.g. "July 14, 2026 · 09:13 UTC").
+    label : leading word ("Updated", "Rendered", "As of").
+    tone  : ok | warn | stale — drives the dot colour. -#}
+{% macro freshness_badge(iso, human, label='Updated', tone='ok') -%}
+<span class="freshness freshness--{{ tone }}" role="status" aria-label="{{ label }} {{ human }}">
+  <span class="freshness__dot" aria-hidden="true"></span>
+  <span class="freshness__label">{{ label }}</span>
+  <time datetime="{{ iso }}">{{ human }}</time>
+</span>
+{%- endmacro %}
+
+{#- Status pill. state: ok | warn | danger | info | neutral. -#}
+{% macro status_pill(state, label) -%}
+<span class="pill pill--{{ state }}">{{ label }}</span>
+{%- endmacro %}
+
+{#- Empty state: shown when a collection/widget legitimately has no data. -#}
+{% macro empty_state(title, message, action_label='', action_href='') -%}
+<div class="state-block state-block--empty" role="status">
+  <div class="state-block__icon" aria-hidden="true">▤</div>
+  <h3 class="state-block__title">{{ title }}</h3>
+  <p class="state-block__msg">{{ message }}</p>
+  {% if action_label and action_href %}
+  <a class="button alt" href="{{ action_href }}">{{ action_label }}</a>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{#- Error state: shown when a widget/section failed to load.
+    Distinct from empty_state (role="alert") so assistive tech announces it. -#}
+{% macro error_state(title, message, retry_href='') -%}
+<div class="state-block state-block--error" role="alert">
+  <div class="state-block__icon" aria-hidden="true">⚠</div>
+  <h3 class="state-block__title">{{ title }}</h3>
+  <p class="state-block__msg">{{ message }}</p>
+  {% if retry_href %}
+  <a class="button" href="{{ retry_href }}">Try again</a>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{#- Loading skeleton for async/streamed widgets. rows: number of shimmer lines.
+    aria-hidden + aria-busy so screen readers ignore the placeholder. -#}
+{% macro skeleton(rows=3) -%}
+<div class="skeleton" aria-busy="true" aria-hidden="true">
+  {% for _ in range(rows) %}<div class="skeleton__line"></div>{% endfor %}
+</div>
+{%- endmacro %}

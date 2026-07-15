@@ -47,7 +47,7 @@
 			"args": [
 				"-y",
 				"@modelcontextprotocol/server-filesystem",
-				"C:\\Code\\KoreNetFinal\\KoreNet"
+				"C:\\Code\\korenetnew"
 			]
 		},
 		"memory": {
@@ -80,7 +80,10 @@
 			"args": [
 				"-y",
 				"mcp-server-kubernetes"
-			]
+			],
+			"env": {
+				"PATH": "${env:USERPROFILE}\\.azure-kubelogin;${env:USERPROFILE}\\.azure-kubectl;${env:PATH}"
+			}
 		},
 		"sequential-thinking": {
 			"type": "stdio",

@@ -2005,17 +2005,37 @@ def _stub_mt950_payroll(
     value_date = datetime.now(timezone.utc).strftime("%y%m%d")
     amount_field = f"{amount:,.2f}".replace(",", "").replace(".", ",")
     ref = pay.get("eft_reference") or f"EPR-{runbook_id}-{bid}"
+    # Field 86 (Information to Account Owner) — built via the authoritative,
+    # fail-closed builder so the payroll credit statement can never ship with a
+    # partial :86:. Every required PAYROLL segment must resolve non-blank.
+    from korenet_infrastructure.sovereign.swift_field86 import build_field86
+
+    _acct_86 = to_acct or bid
+    _ben_86 = emp.get("destinationAccountHolder") or bid
+    field86 = build_field86(
+        "PAYROLL",
+        {
+            "PURP": "SOV-SALARY",
+            "EMPR": "KORE COLLECTIVE (PTY) LTD",
+            "PERIOD": datetime.now(timezone.utc).strftime("%Y-%m"),
+            "EMP": bid,
+            "BENM": _ben_86,
+            "ACCT": _acct_86,
+            "REF": ref,
+            "VAL": value_date,
+            "AMT": f"{ccy} {amount:.2f}",
+            "CHGS": "OUR",
+            "SETL": "T+0 PAYROLL SOVEREIGN CONFIRMED",
+        },
+        extra=[("SOVSTACK", "ACTIVE")],
+    )
     swift_fin = (
         f":20:MT950-PAY-{uetr[:8].upper()}-RCVR\r\n"
         f":25:{to_acct}\r\n"
         ":28C:00001/001\r\n"
         f":60F:C{ccy}0,00\r\n"
         f":61:{value_date}C{amount_field}NTRFNONREF//{ref}\r\n"
-        f":86:/PURP/SOV-SALARY\r\n"
-        f"     /EMPR/KORE COLLECTIVE (PTY) LTD\r\n"
-        f"     /PERIOD/{datetime.now(timezone.utc).strftime('%Y-%m')}\r\n"
-        f"     /EMP/{bid}\r\n"
-        f"     /T0SETTL/CONFIRMED\r\n"
+        f"{field86}"
         f":62F:C{ccy}{amount_field}\r\n"
     )
     return {

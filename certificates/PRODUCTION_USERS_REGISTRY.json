@@ -263,11 +263,14 @@
         "key": "dan-superman-superadmin.key",
         "metadata": "dan-superman-superadmin-metadata.json",
         "azureKeyVault": "koreconfigsa",
+        "azureSecretName": "identities-superman-superadmin-pfx",
+        "pfxPasswordSecretName": "identities-superman-pfx-password",
         "k8sSecret": "dan-superman-superadmin-cert"
       },
       "authentication": {
         "jwtTokens": "dan-superman-jwt-tokens.json",
-        "lickKey": "stored-in-metadata",
+        "lickSignatureId": "LICK-SUPERMAN",
+        "lickKey": "stored-in-azure-keyvault:koreconfigsa/identities-superman-lick-hmac-key",
         "azureKeyVault": "koreconfigsa"
       },
       "status": "active",

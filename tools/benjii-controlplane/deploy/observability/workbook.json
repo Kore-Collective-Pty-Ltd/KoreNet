@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/Application-Insights-Workbooks/master/schema/workbook.json",
+  "version": "Notebook/1.0",
+  "metadata": {
+    "name": "Benjii Control-Plane — Tracing & Correlation (#42)",
+    "description": "End-to-end distributed tracing keyed on correlationId, error rate by category, route outcomes, and the signed-write audit trail. Import into Azure Monitor Workbooks against the AKS Container Insights workspace."
+  },
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Benjii Control-Plane — Tracing & Correlation\nGoverned multi-agent flows reconstructed end-to-end. Set the `correlationId` parameter to trace a single flow (ingress → route → agent → signed-write → audit)."
+      }
+    },
+    {
+      "type": 9,
+      "content": {
+        "parameters": [
+          {
+            "name": "correlationId",
+            "type": 1,
+            "label": "correlationId",
+            "value": ""
+          },
+          {
+            "name": "timeRange",
+            "type": 4,
+            "label": "Time range",
+            "value": { "durationMs": 3600000 }
+          }
+        ]
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "ContainerLogV2 | where ContainerName == 'benjii-controlplane' | extend d = parse_json(LogMessage) | where isempty('{correlationId}') or tostring(d.correlationId) == '{correlationId}' | project TimeGenerated, level=tostring(d.level), msg=tostring(d.msg), correlationId=tostring(d.correlationId), entity=tostring(d.entity), intent=tostring(d.intent) | order by TimeGenerated asc",
+        "size": 0,
+        "title": "End-to-end flow trace",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "ContainerLogV2 | where ContainerName == 'benjii-controlplane' | extend d = parse_json(LogMessage) | where tostring(d.level) == 'error' | summarize errors = count() by category = tostring(d.category), bin(TimeGenerated, 5m) | render timechart",
+        "size": 0,
+        "title": "Error rate by category",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "ContainerLogV2 | where ContainerName == 'benjii-controlplane' | extend d = parse_json(LogMessage) | where tostring(d.msg) in ('signed write completed','audit.record.appended') | project TimeGenerated, msg=tostring(d.msg), correlationId=tostring(d.correlationId), entity=tostring(d.entity), action=tostring(d.action) | order by TimeGenerated desc",
+        "size": 0,
+        "title": "Signed-write audit trail",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      }
+    }
+  ]
+}
