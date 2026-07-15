@@ -2259,7 +2259,22 @@ class RetroOpsOrchestrator:
                 return self._create_empty_summary(run_id, start_time)
 
         run_dir = self._setup_run_directory(run_id, start_time)
-        self._setup_logging(run_dir)
+        log_handler = self._setup_logging(run_dir)
+        try:
+            return self._execute_run(run_id, start_time, run_dir)
+        finally:
+            # Release the run.log file handle so the run directory can be
+            # removed on Windows (WinError 32) and to avoid leaking handlers
+            # across successive orchestrator runs.
+            if log_handler is not None:
+                try:
+                    logger.removeHandler(log_handler)
+                finally:
+                    log_handler.close()
+
+    def _execute_run(
+        self, run_id: str, start_time: datetime, run_dir: str
+    ) -> RunSummary:
         self._save_config(run_dir)
 
         try:
@@ -2363,6 +2378,7 @@ class RetroOpsOrchestrator:
             logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
         )
         logger.addHandler(fh)
+        return fh
 
     def _save_config(self, run_dir: str):
         cfg_path = os.path.join(run_dir, "config.json")

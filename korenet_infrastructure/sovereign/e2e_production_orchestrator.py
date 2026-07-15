@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""End-to-end production orchestration under General Benjii quorum (LIFE = KoreNet)."""
+"""End-to-end production orchestration under Benjii Prime quorum (LIFE = KoreNet)."""
 
 from __future__ import annotations
 
@@ -138,7 +138,7 @@ def step_life_ladder_gate(correlation_id: str) -> PhaseResult:
     )
 
 
-def step_general_benjii_quorum(correlation_id: str) -> PhaseResult:
+def step_benjii_prime_quorum(correlation_id: str) -> PhaseResult:
     cfg = load_fleet_quorum_config()
     ok, errors, summary = validate_fleet_quorum_coverage(cfg)
     envelope = build_fleet_quorum_envelope(
@@ -149,7 +149,7 @@ def step_general_benjii_quorum(correlation_id: str) -> PhaseResult:
     )
     evidence_path = write_quorum_evidence(envelope)
     return PhaseResult(
-        phase="GENERAL_BENJII_QUORUM",
+        phase="BENJII_PRIME_QUORUM",
         ok=ok,
         exit_code=0 if ok else 1,
         detail={"summary": summary, "evidencePath": str(evidence_path), "errors": errors[:10]},
@@ -190,7 +190,7 @@ def run_e2e_production_orchestrator(
     dispatch: Dict[str, Callable[[], PhaseResult]] = {
         "PNR_PREFLIGHT": lambda: step_pnr_preflight(correlation_id),
         "LIFE_LADDER_GATE": lambda: step_life_ladder_gate(correlation_id),
-        "GENERAL_BENJII_QUORUM": lambda: step_general_benjii_quorum(correlation_id),
+        "BENJII_PRIME_QUORUM": lambda: step_benjii_prime_quorum(correlation_id),
         "UNIFIED_ECOSYSTEM_MASTER": lambda: _run_script(
             REPO / "Scripts/execute_unified_ecosystem_master_orchestrator_v1.py",
             correlation_id,

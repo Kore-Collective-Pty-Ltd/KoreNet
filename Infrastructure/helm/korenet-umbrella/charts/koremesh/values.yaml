@@ -1,8 +1,11 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  # Reconciled to the image actually running in production (helm release
+  # koremesh rev 1, namespace default). Previously mis-pointed at korenet-api,
+  # which would clobber the running mesh on any bare helm upgrade.
+  repository: korenetsacr.azurecr.io/korenet/koremesh
+  tag: 77.7.7
   pullPolicy: Always
 service:
   type: ClusterIP

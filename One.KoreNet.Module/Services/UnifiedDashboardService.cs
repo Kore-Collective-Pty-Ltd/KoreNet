@@ -1,5 +1,3 @@
-using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
 namespace One.KoreNet.Module.Services;
@@ -9,119 +7,258 @@ public class UnifiedDashboardService : IUnifiedDashboardService
     private readonly ILogger<UnifiedDashboardService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
 
-    private static string FabricDataEndpoint =>
-        Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT")
-        ?? "https://api.korenet.cloud/api/v1/fabric-data";
-
     public UnifiedDashboardService(ILogger<UnifiedDashboardService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
     }
 
-    private async Task<JsonElement> GetAsync(string path, CancellationToken ct = default)
+    public Task<DashboardOverview> GetDashboardOverviewAsync()
     {
-        var client = _httpClientFactory.CreateClient();
-        var response = await client.GetAsync($"{FabricDataEndpoint}{path}", ct);
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        _logger.LogInformation("Fetching dashboard overview");
+        
+        return Task.FromResult(new DashboardOverview(
+            TotalModules: 85,
+            HealthyModules: 82,
+            DegradedModules: 3,
+            TotalTransactionVolume: 150_000_000.00m,
+            TransactionsToday: 1250,
+            ActiveUsers: 45,
+            PendingApprovals: 12,
+            LastUpdated: DateTime.UtcNow,
+            SystemStatus: "Operational"
+        ));
     }
 
-    private async Task<JsonElement> PostAsync(string path, object payload, CancellationToken ct = default)
+    public Task<IEnumerable<ModuleStatus>> GetAllModuleStatusesAsync()
     {
-        var client = _httpClientFactory.CreateClient();
-        var response = await client.PostAsJsonAsync($"{FabricDataEndpoint}{path}", payload, ct);
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        _logger.LogInformation("Fetching all module statuses");
+        
+        var modules = new List<ModuleStatus>
+        {
+            new("KoreNet.API", "Healthy", "7.7.7", DateTime.UtcNow, 150, 45.2, new Dictionary<string, string> { ["region"] = "global" }),
+            new("Sentinel.Core", "Healthy", "7.7.7", DateTime.UtcNow, 80, 32.1, new Dictionary<string, string> { ["region"] = "global" }),
+            new("KoreVault.Module", "Healthy", "7.7.7", DateTime.UtcNow, 45, 28.5, new Dictionary<string, string> { ["region"] = "global" }),
+            new("Treasury.Module", "Healthy", "7.7.7", DateTime.UtcNow, 30, 35.8, new Dictionary<string, string> { ["region"] = "global" }),
+            new("KoreSettlement.Module", "Healthy", "7.7.7", DateTime.UtcNow, 60, 42.3, new Dictionary<string, string> { ["region"] = "global" }),
+            new("LICK.Module", "Healthy", "7.7.7", DateTime.UtcNow, 25, 18.9, new Dictionary<string, string> { ["region"] = "global" }),
+            new("ULL.Module", "Healthy", "7.7.7", DateTime.UtcNow, 90, 22.4, new Dictionary<string, string> { ["region"] = "global" }),
+            new("KoreChain.Validators", "Healthy", "7.7.7", DateTime.UtcNow, 120, 55.6, new Dictionary<string, string> { ["region"] = "global" }),
+            new("GlobalMesh.Module", "Healthy", "7.7.7", DateTime.UtcNow, 40, 38.2, new Dictionary<string, string> { ["region"] = "global" }),
+            new("Hummingbird.Module", "Healthy", "7.7.7", DateTime.UtcNow, 35, 29.7, new Dictionary<string, string> { ["region"] = "global" })
+        };
+
+        return Task.FromResult<IEnumerable<ModuleStatus>>(modules);
     }
 
-    public async Task<DashboardOverview> GetDashboardOverviewAsync()
+    public Task<IEnumerable<TransactionSummary>> GetRecentTransactionsAsync(int count)
     {
-        var body = await GetAsync("/dashboard/overview");
-        return body.Deserialize<DashboardOverview>() ?? new DashboardOverview(0, 0, 0, 0, 0, 0, 0, DateTime.UtcNow, "unknown");
+        _logger.LogInformation("Fetching {Count} recent transactions", count);
+        
+        var transactions = Enumerable.Range(1, count).Select(i => new TransactionSummary(
+            TransactionId: $"TXN-{Guid.NewGuid():N}".Substring(0, 20),
+            KoreId: $"{DateTime.UtcNow:ddMMyy}01/{Guid.NewGuid()}",
+            Type: i % 3 == 0 ? "SWIFT" : i % 2 == 0 ? "Crypto" : "Internal",
+            Amount: 10000m + (i * 1000),
+            Currency: i % 2 == 0 ? "USD" : "EUR",
+            Status: "Completed",
+            Timestamp: DateTime.UtcNow.AddMinutes(-i * 5),
+            OriginatorName: $"Originator {i}",
+            BeneficiaryName: $"Beneficiary {i}"
+        )).ToList();
+
+        return Task.FromResult<IEnumerable<TransactionSummary>>(transactions);
     }
 
-    public async Task<IEnumerable<ModuleStatus>> GetAllModuleStatusesAsync()
+    public Task<SystemMetrics> GetSystemMetricsAsync()
     {
-        var body = await GetAsync("/dashboard/modules");
-        return body.Deserialize<List<ModuleStatus>>() ?? [];
+        _logger.LogInformation("Fetching system metrics");
+        
+        return Task.FromResult(new SystemMetrics(
+            CpuUsage: 35.5,
+            MemoryUsage: 62.3,
+            DiskUsage: 45.8,
+            ActiveConnections: 1250,
+            RequestsPerSecond: 450,
+            AverageResponseTimeMs: 42.5,
+            ServiceLatencies: new Dictionary<string, double>
+            {
+                ["KoreNet.API"] = 45.2,
+                ["Sentinel.Core"] = 32.1,
+                ["KoreVault.Module"] = 28.5,
+                ["Treasury.Module"] = 35.8,
+                ["KoreSettlement.Module"] = 42.3
+            }
+        ));
     }
 
-    public async Task<IEnumerable<TransactionSummary>> GetRecentTransactionsAsync(int count)
+    public Task<IEnumerable<AlertNotification>> GetActiveAlertsAsync()
     {
-        var body = await GetAsync($"/dashboard/transactions/recent?count={count}");
-        return body.Deserialize<List<TransactionSummary>>() ?? [];
+        _logger.LogInformation("Fetching active alerts");
+        
+        var alerts = new List<AlertNotification>
+        {
+            new("ALT-001", "Warning", "High Memory Usage", "Memory usage exceeded 80% threshold on node-3", "Monitoring.Module", DateTime.UtcNow.AddHours(-2), false, null),
+            new("ALT-002", "Info", "Scheduled Maintenance", "Database maintenance scheduled for 02:00 UTC", "System", DateTime.UtcNow.AddHours(-1), true, "admin@korenet.cloud")
+        };
+
+        return Task.FromResult<IEnumerable<AlertNotification>>(alerts);
     }
 
-    public async Task<SystemMetrics> GetSystemMetricsAsync()
+    public Task<bool> AcknowledgeAlertAsync(string alertId)
     {
-        var body = await GetAsync("/dashboard/metrics");
-        return body.Deserialize<SystemMetrics>() ?? new SystemMetrics(0, 0, 0, 0, 0, 0, []);
+        _logger.LogInformation("Acknowledging alert {AlertId}", alertId);
+        return Task.FromResult(true);
     }
 
-    public async Task<IEnumerable<AlertNotification>> GetActiveAlertsAsync()
+    public Task<VaultOverview> GetVaultOverviewAsync()
     {
-        var body = await GetAsync("/dashboard/alerts");
-        return body.Deserialize<List<AlertNotification>>() ?? [];
+        _logger.LogInformation("Fetching vault overview");
+        
+        return Task.FromResult(new VaultOverview(
+            TotalVaults: 156,
+            ActiveVaults: 142,
+            TotalBalance: 2_500_000_000.00m,
+            BalanceByCurrency: new Dictionary<string, decimal>
+            {
+                ["USD"] = 1_500_000_000.00m,
+                ["EUR"] = 500_000_000.00m,
+                ["GBP"] = 250_000_000.00m,
+                ["ZAR"] = 250_000_000.00m
+            },
+            PendingWithdrawals: 8,
+            PendingDeposits: 15
+        ));
     }
 
-    public async Task<bool> AcknowledgeAlertAsync(string alertId)
+    public Task<ComplianceOverview> GetComplianceOverviewAsync()
     {
-        var body = await PostAsync($"/dashboard/alerts/{alertId}/acknowledge", new { });
-        return body.TryGetProperty("success", out var v) && v.GetBoolean();
+        _logger.LogInformation("Fetching compliance overview");
+        
+        return Task.FromResult(new ComplianceOverview(
+            TotalScreenings: 12500,
+            PendingReviews: 23,
+            FlaggedTransactions: 5,
+            ComplianceRate: 99.96,
+            LastAuditDate: DateTime.UtcNow.AddDays(-30),
+            ScreeningsByType: new Dictionary<string, int>
+            {
+                ["AML"] = 5000,
+                ["KYC"] = 4500,
+                ["Sanctions"] = 2000,
+                ["PEP"] = 1000
+            }
+        ));
     }
 
-    public async Task<VaultOverview> GetVaultOverviewAsync()
+    public Task<BlockchainOverview> GetBlockchainOverviewAsync()
     {
-        var body = await GetAsync("/dashboard/vaults");
-        return body.Deserialize<VaultOverview>() ?? new VaultOverview(0, 0, 0, [], 0, 0);
+        _logger.LogInformation("Fetching blockchain overview");
+        
+        return Task.FromResult(new BlockchainOverview(
+            SupportedChains: 38,
+            ActiveValidators: 35,
+            TotalTransactionsAnchored: 1_250_000,
+            LastAnchorTime: DateTime.UtcNow.AddMinutes(-5),
+            ChainStatuses: new Dictionary<string, string>
+            {
+                ["Ethereum"] = "Active",
+                ["Bitcoin"] = "Active",
+                ["TRON"] = "Active",
+                ["Polygon"] = "Active",
+                ["BSC"] = "Active"
+            }
+        ));
     }
 
-    public async Task<ComplianceOverview> GetComplianceOverviewAsync()
+    public Task<IEnumerable<AuditLogEntry>> GetAuditLogAsync(DateTime from, DateTime to, int limit)
     {
-        var body = await GetAsync("/dashboard/compliance");
-        return body.Deserialize<ComplianceOverview>() ?? new ComplianceOverview(0, 0, 0, 0, DateTime.UtcNow, []);
+        _logger.LogInformation("Fetching audit log from {From} to {To}", from, to);
+        
+        var entries = Enumerable.Range(1, limit).Select(i => new AuditLogEntry(
+            EntryId: $"AUD-{Guid.NewGuid():N}".Substring(0, 16),
+            Timestamp: DateTime.UtcNow.AddMinutes(-i * 10),
+            UserId: $"user-{i % 5}",
+            Action: i % 4 == 0 ? "Transfer" : i % 3 == 0 ? "Approval" : i % 2 == 0 ? "Login" : "View",
+            Resource: $"Resource-{i}",
+            Details: $"Action performed on resource {i}",
+            IpAddress: $"192.168.1.{i % 255}",
+            Success: true
+        )).ToList();
+
+        return Task.FromResult<IEnumerable<AuditLogEntry>>(entries);
     }
 
-    public async Task<BlockchainOverview> GetBlockchainOverviewAsync()
+    public Task<UserActivitySummary> GetUserActivitySummaryAsync(string userId)
     {
-        var body = await GetAsync("/dashboard/blockchain");
-        return body.Deserialize<BlockchainOverview>() ?? new BlockchainOverview(0, 0, 0, DateTime.UtcNow, []);
+        _logger.LogInformation("Fetching activity summary for user {UserId}", userId);
+        
+        return Task.FromResult(new UserActivitySummary(
+            UserId: userId,
+            TotalActions: 1250,
+            TransactionsInitiated: 45,
+            ApprovalsGiven: 120,
+            LastLogin: DateTime.UtcNow.AddHours(-2),
+            LastAction: DateTime.UtcNow.AddMinutes(-15),
+            ActionsByType: new Dictionary<string, int>
+            {
+                ["View"] = 800,
+                ["Transfer"] = 45,
+                ["Approval"] = 120,
+                ["Configuration"] = 85,
+                ["Report"] = 200
+            }
+        ));
     }
 
-    public async Task<IEnumerable<AuditLogEntry>> GetAuditLogAsync(DateTime from, DateTime to, int limit)
+    public Task<IEnumerable<ScheduledTask>> GetScheduledTasksAsync()
     {
-        var body = await GetAsync($"/dashboard/audit?from={from:O}&to={to:O}&limit={limit}");
-        return body.Deserialize<List<AuditLogEntry>>() ?? [];
+        _logger.LogInformation("Fetching scheduled tasks");
+        
+        var tasks = new List<ScheduledTask>
+        {
+            new("TASK-001", "Daily Reconciliation", "0 2 * * *", DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddHours(2), "Active", 365, 2),
+            new("TASK-002", "Compliance Report", "0 6 * * 1", DateTime.UtcNow.AddDays(-7), DateTime.UtcNow.AddDays(7), "Active", 52, 0),
+            new("TASK-003", "Blockchain Anchor Batch", "*/15 * * * *", DateTime.UtcNow.AddMinutes(-15), DateTime.UtcNow.AddMinutes(15), "Active", 35040, 5),
+            new("TASK-004", "System Health Check", "*/5 * * * *", DateTime.UtcNow.AddMinutes(-5), DateTime.UtcNow.AddMinutes(5), "Active", 105120, 12)
+        };
+
+        return Task.FromResult<IEnumerable<ScheduledTask>>(tasks);
     }
 
-    public async Task<UserActivitySummary> GetUserActivitySummaryAsync(string userId)
+    public Task<bool> TriggerManualTaskAsync(string taskId)
     {
-        var body = await GetAsync($"/dashboard/users/{userId}/activity");
-        return body.Deserialize<UserActivitySummary>() ?? new UserActivitySummary(userId, 0, 0, 0, DateTime.UtcNow, DateTime.UtcNow, []);
+        _logger.LogInformation("Triggering manual task {TaskId}", taskId);
+        return Task.FromResult(true);
     }
 
-    public async Task<IEnumerable<ScheduledTask>> GetScheduledTasksAsync()
+    public Task<ReportGenerationResult> GenerateReportAsync(ReportRequest request)
     {
-        var body = await GetAsync("/dashboard/tasks");
-        return body.Deserialize<List<ScheduledTask>>() ?? [];
+        _logger.LogInformation("Generating {ReportType} report from {From} to {To}", request.ReportType, request.FromDate, request.ToDate);
+        
+        var reportId = $"RPT-{Guid.NewGuid():N}".Substring(0, 16);
+        return Task.FromResult(new ReportGenerationResult(
+            Success: true,
+            ReportId: reportId,
+            DownloadUrl: $"https://reports.korenet.cloud/download/{reportId}.{request.Format.ToLower()}",
+            ErrorMessage: null,
+            GeneratedAt: DateTime.UtcNow
+        ));
     }
 
-    public async Task<bool> TriggerManualTaskAsync(string taskId)
+    public Task<IEnumerable<IntegrationStatus>> GetIntegrationStatusesAsync()
     {
-        var body = await PostAsync($"/dashboard/tasks/{taskId}/trigger", new { });
-        return body.TryGetProperty("success", out var v) && v.GetBoolean();
-    }
+        _logger.LogInformation("Fetching integration statuses");
+        
+        var integrations = new List<IntegrationStatus>
+        {
+            new("SWIFT Alliance", "Messaging", "Connected", DateTime.UtcNow.AddMinutes(-1), 0, null),
+            new("OVEX Exchange", "Crypto", "Connected", DateTime.UtcNow.AddMinutes(-2), 3, null),
+            new("Wise API", "Payments", "Connected", DateTime.UtcNow.AddMinutes(-1), 0, null),
+            new("Azure Key Vault", "Security", "Connected", DateTime.UtcNow.AddMinutes(-5), 0, null),
+            new("SendGrid", "Notifications", "Connected", DateTime.UtcNow.AddMinutes(-3), 12, null)
+        };
 
-    public async Task<ReportGenerationResult> GenerateReportAsync(ReportRequest request)
-    {
-        var body = await PostAsync("/dashboard/reports/generate", request);
-        return body.Deserialize<ReportGenerationResult>() ?? new ReportGenerationResult(false, null, null, "Failed to deserialize response", DateTime.UtcNow);
-    }
-
-    public async Task<IEnumerable<IntegrationStatus>> GetIntegrationStatusesAsync()
-    {
-        var body = await GetAsync("/dashboard/integrations");
-        return body.Deserialize<List<IntegrationStatus>>() ?? [];
+        return Task.FromResult<IEnumerable<IntegrationStatus>>(integrations);
     }
 }

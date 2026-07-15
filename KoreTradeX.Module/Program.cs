@@ -1,9 +1,18 @@
 using Common.Fabric;
+using Common.Fabric.Middleware;
+using Common.Fabric.Services;
+using Common.Fabric.Audit;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using KoreTradeX.Module.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.RemoveAll<IAuditTrail>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IInfrastructureErrorPublisher, ServiceBusInfrastructureErrorPublisher>();
+builder.Services.AddScoped<IAuditTrail, KoreTradeXAuditTrail>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -19,18 +28,37 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.Authority = "https://auth.korenet.cloud";
+    options.Audience = "korenet-fleet";
+    options.RequireHttpsMetadata = true;
+});
+builder.Services.AddAuthorization();
+builder.Services.AddSimulationGuard();
 
 // Register the module's UETR search service. Optional cross-module UETR search
 // dependencies (IKorePulse/IKoreValues/IKoreID/... UetrSearchService) are
 // injected as nullable params — absent when this Host runs standalone, which
 // is the sovereign-grade per-module deployment topology.
 builder.Services.AddScoped<IKoreTradeXUetrSearchService, KoreTradeXUetrSearchService>();
+builder.Services.AddSingleton<IPreTradeRiskEvaluator, PreTradeRiskEvaluator>();
+builder.Services.AddSingleton<IMarketSurveillanceEvaluator, MarketSurveillanceEvaluator>();
+builder.Services.AddSingleton<ITradeReconstructionService, TradeReconstructionService>();
+builder.Services.AddSingleton<MarketCreditExposureEvaluator>();
 
 var app = builder.Build();
+if (app.Environment.IsProduction())
+{
+    app.ValidateProductionMode();
+    _ = app.Services.GetRequiredService<IInfrastructureErrorPublisher>();
+}
 
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseRouting();
+app.UseSimulationGuard();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");

@@ -43,6 +43,20 @@ public sealed class PostgresToggleStore : IToggleStore
             approvers_json              TEXT        NOT NULL DEFAULT '[]'
         );
         CREATE INDEX IF NOT EXISTS idx_toggle_changes_toggle ON toggle_changes (toggle_name, scope, requested_at DESC);
+
+                DELETE FROM toggles AS legacy
+                USING toggles AS canonical
+                WHERE legacy.scope LIKE 'Core:%'
+                    AND canonical.name = legacy.name
+                    AND canonical.scope = 'KoreID:' || SUBSTRING(legacy.scope FROM 6);
+
+                UPDATE toggles
+                SET scope = 'KoreID:' || SUBSTRING(scope FROM 6)
+                WHERE scope LIKE 'Core:%';
+
+                UPDATE toggle_changes
+                SET scope = 'KoreID:' || SUBSTRING(scope FROM 6)
+                WHERE scope LIKE 'Core:%';
     ";
 
     public PostgresToggleStore(string connectionString)

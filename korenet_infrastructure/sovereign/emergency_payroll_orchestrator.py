@@ -150,7 +150,7 @@ class EmergencyPayrollOrchestrator:
         self._hmac_key = hmac_key if hmac_key is not None else load_hmac_key_from_env(self._env)
         self._evidence_root = evidence_root or evidence_dir(self._env)
         repo = Path(__file__).resolve().parents[2]
-        self._roster_path = roster_path or str(
+        self._roster_path = roster_path or self._env.get("PAYROLL_ROSTER_PATH", "").strip() or str(
             repo / "artifacts" / "emergency_payroll" / "roster-proceed.json"
         )
         pairing_path = Path(

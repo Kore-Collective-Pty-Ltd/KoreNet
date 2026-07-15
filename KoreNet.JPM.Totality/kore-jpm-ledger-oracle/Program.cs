@@ -53,8 +53,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-var connectionString = builder.Configuration.GetConnectionString("LedgerDb") ?? 
-    "Host=postgres.korenet.svc.cluster.local;Database=JPMLedgerDb;Username=korenet;Password=korenet-postgres-password-2024";
+var connectionString = builder.Configuration.GetConnectionString("LedgerDb")
+    ?? throw new InvalidOperationException(
+        "ConnectionStrings:LedgerDb must be set to Azure Database for PostgreSQL (managed: *.postgres.database.azure.com).");
+if (!connectionString.Contains(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException(
+        "In-cluster/local Postgres is forbidden; use Azure Database for PostgreSQL (managed).");
 builder.Services.AddDbContext<LedgerDbContext>(options =>
     options.UseNpgsql(connectionString));
 

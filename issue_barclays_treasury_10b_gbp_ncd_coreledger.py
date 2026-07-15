@@ -54,7 +54,7 @@ except ImportError:
     print("Warning: python-docx not available. Will use template-based generation.")
 
 # Configuration
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'REDACTED_ROTATED_USE_KEYVAULT')
 # Note: Not using KC template - generating Barclays letterhead from scratch
 TEMPLATE_PATH = None  # Barclays letterhead generated programmatically
 

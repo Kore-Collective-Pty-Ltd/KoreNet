@@ -41,6 +41,7 @@ import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 
 import { ReceiverRegistry, serializeMessage } from './receivers.js';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
@@ -69,6 +70,36 @@ function log(entry: Omit<LogEntry, 'timestamp' | 'source'>): void {
     ...entry,
   };
   process.stdout.write(JSON.stringify(line) + '\n');
+}
+
+// ---------------------------------------------------------------------------
+// Error description — never surface an empty reason. The @azure/service-bus
+// SDK throws ServiceBusError instances whose `.message` can be empty for
+// conditions like MessagingEntityNotFound / Unauthorized; the real reason
+// lives in `.code` / `.name`. Collapsing to `err.message` alone silently
+// hides the failure (violates the "no silent failures" doctrine).
+// ---------------------------------------------------------------------------
+function describeError(err: unknown): string {
+  if (err instanceof Error) {
+    // ServiceBusError carries a `.code` (e.g. 'MessagingEntityNotFound').
+    const code = (err as { code?: unknown }).code;
+    const parts = [
+      err.name && err.name !== 'Error' ? err.name : undefined,
+      code !== undefined && code !== null ? `code=${String(code)}` : undefined,
+      err.message && err.message.trim().length > 0 ? err.message : undefined,
+    ].filter((p): p is string => typeof p === 'string' && p.length > 0);
+    if (parts.length > 0) return parts.join(' ');
+    // Last resort: enumerable own props, then the default string form.
+    try {
+      const json = JSON.stringify(err, Object.getOwnPropertyNames(err));
+      if (json && json !== '{}') return `${err.name || 'Error'} ${json}`;
+    } catch {
+      /* fall through */
+    }
+    return err.name || 'Error (no message)';
+  }
+  const s = String(err);
+  return s.length > 0 ? s : 'unknown non-Error thrown';
 }
 
 // ---------------------------------------------------------------------------
@@ -237,15 +268,16 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.publish',
+    'eventbus_publish',
     'Publish a structured event/error to the specified KoreNet Service Bus topic.',
     PublishInputSchema.shape,
     async (input: z.infer<typeof PublishInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       const causationId = input.causationId ?? correlationId;
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.publish rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.publish', correlationId, { topic: input.topic },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
       const sender = sbClient.createSender(input.topic);
@@ -296,14 +328,13 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
           message: `Failed to publish to ${input.topic}: ${errorMessage}`,
         });
-        // Surface error to caller — do not silence
-        throw new Error(`eventbus.publish failed [topic=${input.topic}, correlationId=${correlationId}]: ${errorMessage}`);
+        return createToolFailureResult('eventbus.publish', correlationId, { topic: input.topic }, err);
       } finally {
         await sender.close();
       }
@@ -312,14 +343,15 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.peek',
+    'eventbus_peek',
     'Non-destructively peek up to N messages from a KoreNet Service Bus subscription. Does not acquire a lock; messages remain visible to other consumers and to subsequent eventbus.receive calls.',
     PeekInputSchema.shape,
     async (input: z.infer<typeof PeekInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.peek rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.peek', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
       const { receiver } = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
@@ -348,14 +380,17 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
           message: `eventbus.peek failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.peek failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.peek',
+          correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName },
+          err,
         );
       }
     }
@@ -363,14 +398,15 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.receive',
+    'eventbus_receive',
     'Peek-lock receive up to N messages from a KoreNet Service Bus subscription. Each returned message carries a `lockToken` that the caller MUST pass to eventbus.complete (ack), eventbus.abandon (nack), or eventbus.deadletter (DLQ) within the lock duration. Lock duration is configured on the subscription itself (default 30s).',
     ReceiveInputSchema.shape,
     async (input: z.infer<typeof ReceiveInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.receive rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.receive', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
       const state = receiverRegistry.getOrCreate(input.topic, input.subscriptionName);
@@ -402,14 +438,15 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
           message: `eventbus.receive failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.receive failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.receive', correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName }, err,
         );
       }
     }
@@ -417,22 +454,21 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.complete',
+    'eventbus_complete',
     'Acknowledge (complete) a previously peek-locked message. The message will be removed from the subscription queue. The lockToken must match a message previously returned by eventbus.receive on this server instance.',
     CompleteInputSchema.shape,
     async (input: z.infer<typeof CompleteInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.complete rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.complete', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
-      const { state, message } = receiverRegistry.takeLockedMessage(
-        input.topic,
-        input.subscriptionName,
-        input.lockToken
-      );
       try {
+        const { state, message } = receiverRegistry.takeLockedMessage(
+          input.topic, input.subscriptionName, input.lockToken
+        );
         await state.receiver.completeMessage(message);
         receiverRegistry.releaseLockedMessage(state, input.lockToken);
         log({
@@ -457,14 +493,15 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
           message: `eventbus.complete failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.complete failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.complete', correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken }, err,
         );
       }
     }
@@ -472,22 +509,21 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.abandon',
+    'eventbus_abandon',
     'Abandon (nack) a previously peek-locked message. The message returns to the subscription queue and becomes immediately available to other consumers. Use this for transient/retryable failures.',
     AbandonInputSchema.shape,
     async (input: z.infer<typeof AbandonInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.abandon rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.abandon', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
-      const { state, message } = receiverRegistry.takeLockedMessage(
-        input.topic,
-        input.subscriptionName,
-        input.lockToken
-      );
       try {
+        const { state, message } = receiverRegistry.takeLockedMessage(
+          input.topic, input.subscriptionName, input.lockToken
+        );
         if (input.reason) {
           await state.receiver.abandonMessage(message, { abandonReason: input.reason });
         } else {
@@ -517,14 +553,15 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
           message: `eventbus.abandon failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.abandon failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.abandon', correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken }, err,
         );
       }
     }
@@ -532,22 +569,21 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'eventbus.deadletter',
+    'eventbus_deadletter',
     'Explicitly dead-letter a previously peek-locked message. The message moves to the subscription\'s DLQ and will NOT be redelivered. Use this for poison messages, schema violations, or any payload the consumer cannot ever process.',
     DeadLetterInputSchema.shape,
     async (input: z.infer<typeof DeadLetterInputSchema>) => {
       const correlationId = input.correlationId ?? uuidv4();
       if (!VALID_TOPICS.has(input.topic)) {
-        throw new Error(
-          `eventbus.deadletter rejected: topic '${input.topic}' is not in the KoreNet allowlist`
+        return createToolFailureResult(
+          'eventbus.deadletter', correlationId, { topic: input.topic, subscriptionName: input.subscriptionName },
+          new Error(`topic '${input.topic}' is not in the KoreNet allowlist`),
         );
       }
-      const { state, message } = receiverRegistry.takeLockedMessage(
-        input.topic,
-        input.subscriptionName,
-        input.lockToken
-      );
       try {
+        const { state, message } = receiverRegistry.takeLockedMessage(
+          input.topic, input.subscriptionName, input.lockToken
+        );
         await state.receiver.deadLetterMessage(message, {
           deadLetterReason: input.reason,
           deadLetterErrorDescription: input.description ?? '',
@@ -583,14 +619,15 @@ function createMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
+        const errorMessage = describeError(err);
         log({
           correlationId,
           severity: 'CRITICAL',
           message: `eventbus.deadletter failed for ${input.topic}/${input.subscriptionName}: ${errorMessage}`,
         });
-        throw new Error(
-          `eventbus.deadletter failed [topic=${input.topic}, subscription=${input.subscriptionName}, correlationId=${correlationId}]: ${errorMessage}`
+        return createToolFailureResult(
+          'eventbus.deadletter', correlationId,
+          { topic: input.topic, subscriptionName: input.subscriptionName, lockToken: input.lockToken }, err,
         );
       }
     }
