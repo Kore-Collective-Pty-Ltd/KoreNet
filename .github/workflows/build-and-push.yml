@@ -107,6 +107,9 @@ jobs:
     needs: discover-and-set-matrix
     if: needs['discover-and-set-matrix'].outputs.matrix_json != '' && needs['discover-and-set-matrix'].outputs.matrix_json != 'null'
     runs-on: self-hosted
+    concurrency:
+      group: helm-${{ github.ref_name }}-${{ matrix.service }}
+      cancel-in-progress: false
     env:
       IMAGE_TAG: "7777.7.7"
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
