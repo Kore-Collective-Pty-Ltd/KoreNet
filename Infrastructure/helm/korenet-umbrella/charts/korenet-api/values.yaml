@@ -79,6 +79,20 @@ ingress:
         pathType: Prefix
       - path: /api/v1/payments
         pathType: Prefix
+      - path: /api/v1/treasury
+        pathType: Prefix
+      - path: /api/v1/ach
+        pathType: Prefix
+      - path: /api/v1/payment-mirror
+        pathType: Prefix
+      - path: /api/v1/oracle
+        pathType: Prefix
+      - path: /api/v1/vaults
+        pathType: Prefix
+      - path: /api/v1/swift
+        pathType: Prefix
+      - path: /api/swift
+        pathType: Prefix
       - path: /api/v1/blockchain
         pathType: Prefix
       - path: /api/v1/standardbank/iso20022
