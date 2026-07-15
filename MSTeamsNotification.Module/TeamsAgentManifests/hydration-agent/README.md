@@ -1,9 +1,9 @@
 ﻿# Hydration Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.0
+**Version**: 102.1.0
 **Bot ID / App ID**: `a7e588d4-93ad-4268-8c69-deb7d8df8ce5`
 **Folder**: `hydration-agent`
-**Generated**: 20260715_223051
+**Generated**: 20260716_012603
 
 ## Endpoints
 

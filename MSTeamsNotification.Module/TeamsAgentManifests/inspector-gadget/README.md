@@ -1,9 +1,9 @@
 ﻿# Inspector Gadget  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.0
+**Version**: 102.1.0
 **Bot ID / App ID**: `cef5ab42-f3da-429e-b6d4-593c69a9946b`
 **Folder**: `inspector-gadget`
-**Generated**: 20260713_162854
+**Generated**: 20260716_012603
 
 ## Endpoints
 
