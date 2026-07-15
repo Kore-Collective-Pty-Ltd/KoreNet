@@ -1,9 +1,9 @@
 ﻿# Chain Index Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.1
+**Version**: 90.0.0
 **Bot ID / App ID**: `704753f4-7b1c-42ab-a8e3-0b3740d2b3ed`
 **Folder**: `chain-index-agent`
-**Generated**: 20260705_113928
+**Generated**: 20260715_223049
 
 ## Endpoints
 
@@ -47,19 +47,15 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-BENJII-PRIME-20260705-9F2C1A8E` (catalog-published package attestation)
+- GT training certificate: `GT-L0-CHAIN-INDEX-AGENT-20260714-704753F4` (catalog-published package attestation)
 
 ## EventBus Topics
 
 ### Error Routing (outbound  -  all errors)
-- `korenet-settlement-errors`
-- `korenet-compliance-errors`
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)
-- `settlement.route.decided`
-- `settlement.state.changed`
-- `prime.orchestration.cycle`
+- `chain.tx.indexed`
 
 ## Governance
 
@@ -73,7 +69,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |
