@@ -18,6 +18,7 @@ import { HttpAgentInvoker } from "../infrastructure/agents/httpAgentInvoker";
 import { HttpHeartbeatSource } from "../infrastructure/agents/httpHeartbeatSource";
 import { ServiceBusEventPublisher } from "../infrastructure/eventbus/serviceBusEventBus";
 import { FabricProxyWriteClient, PostgresMcpReadClient } from "../infrastructure/mcpClients";
+import { VectorMeshMemoryClient } from "../infrastructure/memory/vectorMeshMemoryClient";
 import {
   JsonFleetRegistry,
   agentDescriptorsFromRegistry,
@@ -162,6 +163,25 @@ export function bootstrap(): void {
     .filter(Boolean) as Region[];
   const evidenceSignerAgentId = (process.env["EVIDENCE_SIGNER_AGENT_ID"] ?? "").trim();
 
+  // VectorMesh unified-memory client fronting the live benjii-prime
+  // /api/v1/mesh surface. Defaults to the in-cluster benjii-prime service so
+  // unified memory awareness is active in production out of the box; override
+  // with MEMORY_BASE_URL. Absent/unreachable => composition falls back to the
+  // fail-closed no-op memory port (never fabricates recalled records).
+  const memoryBaseUrl = (
+    process.env["MEMORY_BASE_URL"] ?? "http://benjii-prime.default.svc.cluster.local"
+  ).trim();
+  // Memory (VectorMesh) uses a SOFT token provider: when CONTROL_PLANE_JWT is
+  // absent the client sends no bearer and lets benjii-prime decide (in-cluster
+  // trust). A missing token must degrade unified-memory recall to fail-closed
+  // (empty) rather than crash the host — unlike the hard `jwtToken` used for
+  // privileged invoke/write/fabric paths.
+  const memoryToken = async (): Promise<string> =>
+    (process.env["CONTROL_PLANE_JWT"] ?? "").trim();
+  const memory = memoryBaseUrl
+    ? new VectorMeshMemoryClient({ baseUrl: memoryBaseUrl, tokenProvider: memoryToken })
+    : undefined;
+
   const intents: IntentResolver = {
     resolve: (intent) => {
       for (const d of descriptors) {
@@ -187,6 +207,7 @@ export function bootstrap(): void {
     enforceAuth,
     source: "benjii-controlplane",
     ...(read ? { read } : {}),
+    ...(memory ? { memory } : {}),
     ...(residencyRules ? { residencyRules } : {}),
     ...(dependencies ? { dependencies } : {}),
     ...(criticalOperations ? { criticalOperations } : {}),
