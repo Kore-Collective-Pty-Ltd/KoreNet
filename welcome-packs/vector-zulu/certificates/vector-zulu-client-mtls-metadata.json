@@ -31,8 +31,14 @@
   "subjectAltNames": [
     "DNS:vector.korenet.cloud",
     "DNS:*.vector.korenet.cloud",
+    "DNS:api.korenet.cloud",
     "email:ops@vector.korenet.cloud"
   ],
+  "pendingReissue": {
+    "reason": "api.korenet.cloud SAN added so the client leaf works for both the tenant rails (vector.korenet.cloud) and the KoreNet API (api.korenet.cloud).",
+    "action": "Re-issue the leaf off KoreNet mTLS CA G2 via the gated issue-vector-zulu-mtls workflow (CSR already updated with all 3 SANs; signing profile vz-mtls-ext.cnf enforces them).",
+    "onDiskLeafStillSupersedes": "serialNumber + sha256Fingerprint above describe the prior 2-SAN leaf and will change on re-issue; update KoreNet.API/appsettings.Production.json vector-zulu-mtls fingerprint+serial after re-issue."
+  },
   "subject": "C=ZA, ST=Gauteng, L=Johannesburg, O=KoreNet Rails, OU=Vector Zulu, CN=vector.korenet.cloud",
   "commonName": "vector.korenet.cloud",
   "keySize": 4096,

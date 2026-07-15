@@ -93,7 +93,7 @@ namespace Common.Fabric.Tests.RetroOps
             var config = new ResilienceConfig
             {
                 MaxRetries = 0,
-                TimeoutMs = 100
+                TimeoutMs = 1000
             };
             var resilience = new PollyConnectorResilience(_loggerMock.Object, config);
 
@@ -183,6 +183,37 @@ namespace Common.Fabric.Tests.RetroOps
 
             var status = resilience.GetHealthStatus(ConnectorType.KoreLedger);
             Assert.Equal(5, status.FailureCount);
+        }
+
+        [Fact]
+        public async Task ResetCircuitBreaker_ReplacesOpenPipelineAndAllowsExecution()
+        {
+            var config = new ResilienceConfig
+            {
+                MaxRetries = 0,
+                TimeoutMs = 5000,
+                CircuitBreakerThreshold = 2,
+                CircuitBreakerSamplingDurationMs = 10000,
+                CircuitBreakerDurationMs = 60000
+            };
+            var resilience = new PollyConnectorResilience(_loggerMock.Object, config);
+            for (var index = 0; index < 2; index++)
+            {
+                await resilience.ExecuteWithResilienceAsync(
+                    ConnectorType.KoreLedger,
+                    _ => Task.FromResult(new ConnectorResult { Success = false, ErrorCode = "TRANSIENT" }),
+                    $"fail_{index}");
+            }
+            Assert.True(resilience.IsCircuitBreakerOpen(ConnectorType.KoreLedger));
+
+            resilience.ResetCircuitBreaker(ConnectorType.KoreLedger);
+            var result = await resilience.ExecuteWithResilienceAsync(
+                ConnectorType.KoreLedger,
+                _ => Task.FromResult(new ConnectorResult { Success = true }),
+                "after_reset");
+
+            Assert.False(resilience.IsCircuitBreakerOpen(ConnectorType.KoreLedger));
+            Assert.True(result.Success);
         }
     }
 

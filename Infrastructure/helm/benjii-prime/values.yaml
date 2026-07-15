@@ -1,4 +1,4 @@
-# Benjii Prime — default (baseline) values.
+# Benjii Prime Γò¼├┤Γö£├ºΓö£Γòó default (baseline) values.
 # Environment overlays: values-dev.yaml, values-staging.yaml, values-production.yaml.
 # SINGLE_AUTHORITY: exactly one Prime. The Deployment uses replicas=1 + Recreate.
 # Secrets are referenced ONLY (never inline values) via existingSecret.
@@ -45,20 +45,30 @@ config:
   AKS_NAMESPACE: "default"
   AKS_RELEASE_NAME: "benjii-prime"
   BENJII_EVENT_TOPIC: "sentinel-events"
+  BENJII_BOOTSTRAP_AGENTS_JSON: >-
+    [{"instance_id":"vector-zulu","type":"AGT","domain":"VZ","payload":{"tenant":"vector-zulu","subject":"tenant:vector-zulu","role":"integration-partner"},"parent":"GENESIS-07","created_at":"2026-07-15T00:00:00Z"}]
   KORECHAIN_PATH: "/data/korechain.jsonl"
   VECTORMESH_PATH: "/data/vectormesh.snapshot.json"
   BENJII_AUDIT_PATH: "/data/benjii-audit.jsonl"
   BREAK_GLASS_PATH: "/data/breakglass.state.json"
+  # SQGA (Sovereign Quantum Global Audit) KoreChain anchor ledger (own durable
+  # path so it never contends with any other KoreChain writer).
+  SQGA_CHAIN_PATH: "/data/sqga-chain.jsonl"
 
-# Secret references ONLY — no values here. Keys are read from an existing
+# Secret references ONLY Γò¼├┤Γö£├ºΓö£Γòó no values here. Keys are read from an existing
 # Kubernetes secret (created out-of-band from Key Vault / Workload Identity).
+# All secretKeyRefs are optional (missing key -> env unset) so dev/staging can
+# run without the full set; production provisions them all.
 secretRefs:
   existingSecret: "benjii-prime-secrets"
   # env var name -> secret key
   keys:
-    SERVICE_BUS_NAMESPACE_FQDN: SERVICE_BUS_NAMESPACE_FQDN
     TEAMS_WEBHOOK_URL: TEAMS_WEBHOOK_URL
+    # Quest JWT verification key (HS256 secret from Key Vault JWT-SECRET-KEY).
+    KORENET_JWT_SECRET: KORENET_JWT_SECRET
     KORENET_JWT_PUBLIC_KEY: KORENET_JWT_PUBLIC_KEY
+    # SQGA LICK-HMAC signing key (from Key Vault LICK-HMAC-KEY).
+    KORENET_LICK_HMAC_KEY: KORENET_LICK_HMAC_KEY
 
 # Feature flags for high-risk capabilities (default off / safe).
 featureFlags:
@@ -71,8 +81,8 @@ persistence:
   # RWX so the single Prime is reschedulable with no Multi-Attach lock.
   storageClassName: "azurefile-csi"
   accessModes: ["ReadWriteMany"]
-  size: 1Gi
-  mountPath: /data
+  mountPath: "/data"   # app writes KORECHAIN/AUDIT/SQGA_CHAIN to /data/*
+  size: 2Gi   # >= existing benjii-prime-data PVC (2Gi); PVC storage cannot shrink
 
 resources:
   requests:
@@ -123,7 +133,7 @@ securityContext:
 
 probes:
   startup:
-    path: /api/v1/prime/operational
+    path: /api/v1/runtime/health   # open runtime-health path; /api/v1/prime/operational is Quest-protected (401) under QUEST_ENFORCE=true
     initialDelaySeconds: 5
     periodSeconds: 5
     failureThreshold: 12

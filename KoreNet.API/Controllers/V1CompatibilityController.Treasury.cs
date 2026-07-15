@@ -319,7 +319,10 @@ namespace KoreNet.API.Controllers
             var bankSwift = request.TryGetProperty("swiftCode", out var sc) ? sc.GetString() : null;
             var settlementRail = request.TryGetProperty("settlementRail", out var sr) ? sr.GetString() : "PASA";
 
-            var uetr = Guid.NewGuid().ToString("N")[..36];
+            // Canonical internal UETR: 36 chars, no hyphens ([A-Za-z0-9]). A single
+            // Guid formatted "N" is only 32 chars, so slicing [..36] threw at runtime;
+            // concatenate two to have >=36 chars of entropy before slicing.
+            var uetr = (Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"))[..36];
             var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
             return Ok(new

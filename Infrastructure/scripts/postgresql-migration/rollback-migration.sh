@@ -155,8 +155,8 @@ verify_rollback() {
 send_notifications() {
     log "Sending rollback notifications..."
     
-    # Teams notification
-    TEAMS_WEBHOOK="${TEAMS_WEBHOOK:-https://hooks.teams.com/triggers/T09BN1H6D37/9401233304756/5e1b67c692b1b445f2cbfc3ba1036977}"
+    # Teams notification (inject TEAMS_WEBHOOK via env — never hardcode the URL)
+    TEAMS_WEBHOOK="${TEAMS_WEBHOOK:-}"
     
     curl -X POST "$TEAMS_WEBHOOK" \
         -H "Content-Type: application/json" \

@@ -424,15 +424,6 @@ public class QuantumPaymentResult
     public string Currency { get; set; } = string.Empty;
 }
 
-public class QuantumSignature
-{
-    public string Signer { get; set; } = string.Empty;
-    public string Signature { get; set; } = string.Empty;
-    public string QuantumProof { get; set; } = string.Empty;
-    public string BiometricHash { get; set; } = string.Empty;
-    public DateTime Timestamp { get; set; }
-}
-
 
 public class VaultBalance
 {

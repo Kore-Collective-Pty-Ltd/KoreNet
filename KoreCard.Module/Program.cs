@@ -47,8 +47,12 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
-    ?? "Host=postgres-service.korenet.svc.cluster.local;Port=5432;Database=fabricdb;Username=postgres;Password=postgres";
+var connectionString = builder.Configuration.GetConnectionString("FabricDb")
+    ?? throw new InvalidOperationException(
+        "ConnectionStrings:FabricDb must be set to Azure Database for PostgreSQL (managed: *.postgres.database.azure.com).");
+if (!connectionString.Contains(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException(
+        "In-cluster/local Postgres is forbidden; use Azure Database for PostgreSQL (managed).");
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(connectionString));

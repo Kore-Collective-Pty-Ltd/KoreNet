@@ -4,16 +4,18 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-# Generated secrets from PowerShell
-JWT_SECRET_KEY="FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
-LICK_HMAC_KEY="Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
-DB_ENCRYPTION_KEY="jvqYmMynDMLkxZmQx+TIqUyqa1hxiihBcB6yRjLlq58="
+# Sensitive keys MUST be supplied via the environment (Key Vault / CI secret
+# store). Fail-closed: never embed secret material in this script. Any value
+# that was previously hardcoded here MUST be rotated.
+JWT_SECRET_KEY="${JWT_SECRET_KEY:?JWT_SECRET_KEY is required (source from Key Vault; do not hardcode)}"
+LICK_HMAC_KEY="${LICK_HMAC_KEY:?LICK_HMAC_KEY is required (source from Key Vault; do not hardcode)}"
+DB_ENCRYPTION_KEY="${DB_ENCRYPTION_KEY:?DB_ENCRYPTION_KEY is required (source from Key Vault; do not hardcode)}"
 
 # Azure configuration
 SUBSCRIPTION_ID="${AZURE_SUBSCRIPTION_ID:-5ebb02ce-71f3-409b-91d3-e33bd7352b03}"
 TENANT_ID="${AZURE_TENANT_ID:-c44685be-fd01-4433-a3b6-c46d3e11b82c}"
 CLIENT_ID="${AZURE_CLIENT_ID:-ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288}"
-CLIENT_SECRET="${AZURE_CLIENT_SECRET:-w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6}"
+CLIENT_SECRET="${AZURE_CLIENT_SECRET:?AZURE_CLIENT_SECRET is required (source from Key Vault; do not hardcode)}"
 
 # Infrastructure configuration
 RESOURCE_GROUP="korenetprod"

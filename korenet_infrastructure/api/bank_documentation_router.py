@@ -359,24 +359,27 @@ async def payments_v1_wire_confirmation(uetr: str, request: DocumentRequest) -> 
 
 @payment_documentation_router.get("/health")
 async def payment_documentation_health() -> dict[str, Any]:
+    # Public: liveness/readiness probes and CI/CD hit this without credentials.
+    # The router is included WITHOUT a blanket auth dependency, so protection is
+    # applied per-route (below) instead of gating this health endpoint.
     return get_bank_documentation_service().get_health()
 
 
-@payment_documentation_router.get("/{reference}/proof-of-payment")
+@payment_documentation_router.get("/{reference}/proof-of-payment", dependencies=_auth_deps())
 async def payments_v1_get_pop(reference: str, request: Request) -> dict[str, Any]:
     from korenet_infrastructure.api.bank_connector_router import _get_document_by_reference
 
     return await _get_document_by_reference(reference, "pop", request)
 
 
-@payment_documentation_router.get("/{reference}/deposit-slip")
+@payment_documentation_router.get("/{reference}/deposit-slip", dependencies=_auth_deps())
 async def payments_v1_get_deposit(reference: str, request: Request) -> dict[str, Any]:
     from korenet_infrastructure.api.bank_connector_router import _get_document_by_reference
 
     return await _get_document_by_reference(reference, "deposit-slip", request)
 
 
-@payment_documentation_router.get("/{reference}/wire-confirmation")
+@payment_documentation_router.get("/{reference}/wire-confirmation", dependencies=_auth_deps())
 async def payments_v1_get_wire(reference: str, request: Request) -> dict[str, Any]:
     from korenet_infrastructure.api.bank_connector_router import _get_document_by_reference
 

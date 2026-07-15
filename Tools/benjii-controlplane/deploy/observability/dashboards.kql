@@ -1,0 +1,50 @@
+// Benjii control-plane — distributed tracing + correlation dashboard queries (#42).
+// Run against the Log Analytics workspace backing AKS Container Insights. Every
+// query keys on `correlationId` so a single flow can be reconstructed end-to-end
+// across router -> route -> agent -> signed-write -> audit.
+//
+// The structured JSON logs (JsonLogger) land in ContainerLogV2; correlationId,
+// level, msg, source, and event fields parse out of LogMessage.
+
+// ---- 1. Full trace for one correlationId (end-to-end flow reconstruction) ----
+let cid = "REPLACE_CORRELATION_ID";
+ContainerLogV2
+| where ContainerName == "benjii-controlplane"
+| extend d = parse_json(LogMessage)
+| where tostring(d.correlationId) == cid
+| project TimeGenerated, level = tostring(d.level), msg = tostring(d.msg),
+          source = tostring(d.source), entity = tostring(d.entity),
+          intent = tostring(d.intent)
+| order by TimeGenerated asc
+
+// ---- 2. Error rate by category (last 1h) ----
+ContainerLogV2
+| where ContainerName == "benjii-controlplane"
+| extend d = parse_json(LogMessage)
+| where tostring(d.level) == "error"
+| summarize errors = count() by category = tostring(d.category), bin(TimeGenerated, 5m)
+| render timechart
+
+// ---- 3. Route outcomes (success vs governance-violation vs failover) ----
+ContainerLogV2
+| where ContainerName == "benjii-controlplane"
+| extend d = parse_json(LogMessage)
+| where tostring(d.msg) has_any ("control-plane request routed", "control-plane error")
+| summarize count() by msg = tostring(d.msg), bin(TimeGenerated, 5m)
+| render columnchart
+
+// ---- 4. Signed-write audit trail (proves every state change is recorded) ----
+ContainerLogV2
+| where ContainerName == "benjii-controlplane"
+| extend d = parse_json(LogMessage)
+| where tostring(d.msg) in ("signed write completed", "audit.record.appended")
+| project TimeGenerated, msg = tostring(d.msg), correlationId = tostring(d.correlationId),
+          entity = tostring(d.entity), action = tostring(d.action)
+| order by TimeGenerated desc
+
+// ---- 5. Slowest correlations (latency hotspots, needs span export) ----
+// When TelemetryPublisher spans are exported to a custom table (BenjiiSpans_CL),
+// this surfaces the slowest end-to-end flows.
+// BenjiiSpans_CL
+// | summarize p95 = percentile(durationMs_d, 95), n = count() by name_s
+// | order by p95 desc

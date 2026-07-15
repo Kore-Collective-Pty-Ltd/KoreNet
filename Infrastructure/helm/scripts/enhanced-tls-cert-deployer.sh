@@ -3,7 +3,9 @@ set -euo pipefail
 
 AZURE_TENANT_ID="${AZURE_TENANT_ID:-c44685be-fd01-4433-a3b6-c46d3e11b82c}"
 AZURE_CLIENT_ID="${AZURE_CLIENT_ID:-ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288}"
-AZURE_CLIENT_SECRET="${AZURE_CLIENT_SECRET:-w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6}"
+# Fail-closed: client secret must be supplied via env (Key Vault / CI secret
+# store). A previously hardcoded value was removed and MUST be rotated in Entra.
+AZURE_CLIENT_SECRET="${AZURE_CLIENT_SECRET:?AZURE_CLIENT_SECRET is required (source from Key Vault; do not hardcode)}"
 NAMESPACE="korenet"
 KEYVAULT_NAME="${KEYVAULT_NAME:-korenet-kv}"
 
@@ -89,7 +91,11 @@ extract_certificate_files() {
     local pfx_file="$1"
     local cert_file="$2"
     local key_file="$3"
-    local pfx_password="B0zzwell"
+    # Secret sourced from environment / Key Vault only — never hardcoded.
+    local pfx_password="${KORE_MTLS_CERT_PASSWORD:-}"
+    if [[ -z "$pfx_password" ]]; then
+        log "KORE_MTLS_CERT_PASSWORD not set; attempting password-less PFX extraction only (no hardcoded password)"
+    fi
     
     log "Extracting certificate and key from PFX file"
     
