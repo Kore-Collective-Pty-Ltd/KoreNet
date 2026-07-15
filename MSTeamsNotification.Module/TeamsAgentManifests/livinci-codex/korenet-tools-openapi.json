@@ -867,6 +867,71 @@
         ],
         "responses": { "200": { "description": "CRM data.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
+    },
+    "/api/v1/controlplane": {
+      "get": {
+        "operationId": "listControlPlanes",
+        "summary": "List all KoreNet control planes",
+        "description": "Returns every wired control plane (Benjii Prime control-plane, MCP control-plane, Apex Elite master control plane, PNR, Sentinel, KoreOracle) with its key and status path. Use to discover which control planes are reachable before reading a specific one's status.",
+        "responses": { "200": { "description": "Control-plane catalog.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/controlplane/{plane}/status": {
+      "get": {
+        "operationId": "getControlPlaneStatus",
+        "summary": "Read a control plane's live status",
+        "description": "Returns the live health/status of a named control plane via the Sovereign Gateway (read-only, approval-required). Use the key from listControlPlanes, e.g. benjii-controlplane, mcp-control-plane, apex-elite, pnr, sentinel, koreoracle.",
+        "parameters": [
+          { "name": "plane", "in": "path", "required": true, "schema": { "type": "string" }, "description": "Control-plane key" }
+        ],
+        "responses": { "200": { "description": "Control-plane status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/mesh/status": {
+      "get": {
+        "operationId": "getMeshStatus",
+        "summary": "Get KoreNet mesh status",
+        "description": "Returns the mesh membership + fleet topology snapshot (agent registry, VectorMesh persistence tier, heartbeats) via the Sovereign Gateway. Use to see the live shape of the fleet mesh.",
+        "responses": { "200": { "description": "Mesh status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/memory/retrieve": {
+      "post": {
+        "operationId": "retrieveMemory",
+        "summary": "Retrieve from VectorMesh unified memory",
+        "description": "Semantic retrieval from the VectorMesh unified durable memory (episodic/semantic/operational/evidence layers) via the Sovereign Gateway. Body: { query, layers, topK, tenantId? }. Read-only. Always include correlationId.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "Memory records.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/memory/write": {
+      "post": {
+        "operationId": "writeMemory",
+        "summary": "Signed write into VectorMesh memory",
+        "description": "Persist a memory record into VectorMesh via the Sovereign Gateway. The write is LICK-sealed and approval-required downstream (rejected without a valid seal). Body: { layer, text, metadata, koreId, seal }. Always include correlationId and causationId.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "Write receipt.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/mcp": {
+      "get": {
+        "operationId": "listMcpServers",
+        "summary": "List all MCP servers in the mesh",
+        "description": "Returns every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one.",
+        "responses": { "200": { "description": "MCP catalog.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/mcp/{server}/invoke": {
+      "post": {
+        "operationId": "invokeMcp",
+        "summary": "Invoke an MCP server (JSON-RPC)",
+        "description": "Forward a JSON-RPC request to a named MCP server via the Sovereign Gateway (approval-required access allow-list, approval-required). Use the server key from listMcpServers. Body is a JSON-RPC 2.0 envelope: { jsonrpc, id, method, params }. Always include correlationId.",
+        "parameters": [
+          { "name": "server", "in": "path", "required": true, "schema": { "type": "string" }, "description": "MCP server key" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "MCP response.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
     }
   },
   "components": {

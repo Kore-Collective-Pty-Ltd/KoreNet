@@ -25,7 +25,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
 {
     private const string ChiefFinancialOfficerAuthorityRef = "Zaheer Sheikh CFO";
     private const string ChiefExecutiveOfficerAuthorityRef = "Bryan Maiden CEO";
-    private const string ProcessAckAuthorityRef = "Guy Vandal Ops";
+    private const string ProcessAckAuthorityRef = "The Operator Ops";
     private const string RequiredApprovalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE";
 
     private static readonly string[] RequiredApprovalAuthorityRefs =
@@ -280,7 +280,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
 
         var processAck = CanonicalProcessAckAuthorityRef(request.AcknowledgedBy);
         if (processAck is null)
-            return Halt(release, "Process acknowledgement must resolve to Guy Vandal Ops", release.Phase);
+            return Halt(release, "Process acknowledgement must resolve to The Operator Ops", release.Phase);
 
         var updated = release with
         {
@@ -312,7 +312,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             return Halt(release, "Dual approval not complete (Zaheer Sheikh CFO + Bryan Maiden CEO)", release.Phase);
 
         if (!SameAuthority(release.ProcessAcknowledgedBy, ProcessAckAuthorityRef))
-            return Halt(release, "Process acknowledgement missing from Guy Vandal Ops", release.Phase);
+            return Halt(release, "Process acknowledgement missing from The Operator Ops", release.Phase);
 
         var eftBatchRef = $"EFT-BATCH-EPR-{DateTime.UtcNow:yyyyMMddHHmmss}";
         var updatedPayments = new List<EmergencyPayrollPaymentLine>();

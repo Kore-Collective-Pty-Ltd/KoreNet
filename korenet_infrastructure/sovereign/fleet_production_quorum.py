@@ -159,7 +159,7 @@ def build_fleet_quorum_envelope(
             "king-kong",
             "hachiko",
             "tokoloshe",
-            "general-benjii",
+            "benjii-prime",
             "mass",
             "copilot-prime",
         ],

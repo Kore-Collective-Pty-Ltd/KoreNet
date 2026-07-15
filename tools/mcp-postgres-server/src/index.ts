@@ -22,6 +22,7 @@ import { Pool } from 'pg';
 import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -144,7 +145,10 @@ async function runReadOnly<T extends QueryResultRow = QueryResultRow>(
   const client: PoolClient = await (await getPool()).connect();
   try {
     await client.query('BEGIN TRANSACTION READ ONLY');
-    await client.query('SET LOCAL statement_timeout = $1', [STATEMENT_TIMEOUT_MS]);
+    // NOTE: Postgres does not accept bind parameters in a SET statement
+    // ("syntax error at or near $1"). set_config(setting, value, is_local)
+    // is the parameterizable equivalent; is_local=true == SET LOCAL.
+    await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
     const result = await client.query<T>({ text: sql, values: params });
     const truncated = result.rows.length > maxRows;
     const rows = truncated ? result.rows.slice(0, maxRows) : result.rows;
@@ -160,15 +164,61 @@ async function runReadOnly<T extends QueryResultRow = QueryResultRow>(
   }
 }
 
+/**
+ * Unwrap an error into its human-readable message plus the full inner-exception
+ * (cause) chain and any Postgres / Node system error fields. This is what lets
+ * the MCP caller see the REAL failure (e.g. ECONNREFUSED, 28P01 invalid
+ * password, 42P01 undefined table) instead of an opaque top-level message.
+ */
+function describeError(err: unknown): { message: string; detail: Record<string, unknown> } {
+  const detail: Record<string, unknown> = {};
+  const parts: string[] = [];
+  const PG_FIELDS = [
+    'code', 'detail', 'hint', 'severity', 'schema', 'table', 'column',
+    'constraint', 'dataType', 'routine', 'position', 'internalQuery', 'where',
+    'errno', 'syscall', 'address', 'port',
+  ] as const;
+  let current: unknown = err;
+  let depth = 0;
+  while (current != null && depth < 6) {
+    if (current instanceof Error) {
+      if (current.message) parts.push(current.message);
+      for (const key of PG_FIELDS) {
+        const v = (current as unknown as Record<string, unknown>)[key];
+        if (v !== undefined && v !== null && v !== '') {
+          detail[`${depth === 0 ? '' : `cause${depth}.`}${key}`] = v;
+        }
+      }
+      current = (current as { cause?: unknown }).cause;
+    } else {
+      parts.push(String(current));
+      current = undefined;
+    }
+    depth += 1;
+  }
+  return { message: parts.filter(Boolean).join(' <- caused by: ') || 'Unknown error', detail };
+}
+
 async function pgTool<T>(tool: string, correlationId: string, op: () => Promise<T>, context?: unknown) {
   try {
     const data = await op();
     log(correlationId, 'LOW', tool, context);
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    throw new Error(`${tool} [correlationId=${correlationId}]: ${message}`);
+    const { message, detail } = describeError(err);
+    const stack = err instanceof Error && err.stack ? err.stack.split('\n').slice(0, 8).join('\n') : undefined;
+    await routeError(
+      correlationId,
+      `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`,
+      `${tool} failed: ${message}`,
+      { context, detail }
+    );
+    return createToolFailureResult(
+      tool,
+      correlationId,
+      { context, detail, ...(stack ? { stack } : {}) },
+      err,
+    );
   }
 }
 

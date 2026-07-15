@@ -35,6 +35,7 @@ import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 import { v4 as uuidv4 } from 'uuid';
 import { createHmac, timingSafeEqual } from 'crypto';
 
@@ -243,7 +244,21 @@ async function oracleGet<T>(path: string, correlationId: string): Promise<T> {
     throw new Error(`KoreOracle ${response.status} for ${path}: ${body.slice(0, 256)}`);
   }
 
-  return response.json() as Promise<T>;
+  // Tolerant parse: most KoreOracle endpoints return JSON, but health probes
+  // (e.g. ASP.NET health checks) emit the plain-text literal "Healthy". Calling
+  // response.json() on that throws `Unexpected token 'H'` and breaks
+  // koreoracle.getHealth. Read once as text, parse JSON when possible, and
+  // otherwise wrap the raw body in a structured, JSON-serialisable shape so
+  // callers get a usable result instead of a parse error.
+  const text = await response.text();
+  if (text.length === 0) {
+    return {} as T;
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return { status: text.trim(), raw: text } as unknown as T;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -402,7 +417,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getPriceFeed',
+    'koreoracle_getPriceFeed',
     'Read latest LICK-anchored price feed for an asset pair (e.g. ETH/USD). Returns MAD-filtered TWAP and evidence. READ-ONLY.',
     {
       assetPair: z.string().describe('Asset pair (e.g. "ETH/USD", "BTC/ZAR")'),
@@ -427,14 +442,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getPriceFeed failed: ${msg}`);
-        throw new Error(`koreoracle.getPriceFeed [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getPriceFeed', correlationId, { assetPair }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getMultiplePriceFeeds',
+    'koreoracle_getMultiplePriceFeeds',
     'Batch price feed lookup with shared LICK envelope; per-pair MAD filtering. READ-ONLY.',
     {
       assetPairs: z.array(z.string()).min(1).max(50).describe('Up to 50 asset pairs'),
@@ -461,16 +476,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getMultiplePriceFeeds failed: ${msg}`);
-        throw new Error(
-          `koreoracle.getMultiplePriceFeeds [correlationId=${correlationId}]: ${msg}`
-        );
+        return createToolFailureResult('koreoracle.getMultiplePriceFeeds', correlationId, { assetPairs }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getHistoricalPrice',
+    'koreoracle_getHistoricalPrice',
     'Historical price at an ISO timestamp for an asset pair. READ-ONLY.',
     {
       assetPair: z.string(),
@@ -486,14 +499,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getHistoricalPrice failed: ${msg}`);
-        throw new Error(`koreoracle.getHistoricalPrice [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getHistoricalPrice', correlationId, { assetPair, timestamp }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getExchangeRate',
+    'koreoracle_getExchangeRate',
     'Exchange rate from currency A to currency B with LICK anchor. READ-ONLY.',
     {
       fromCurrency: z.string().length(3).describe('ISO-4217 currency (e.g. "ZAR")'),
@@ -509,14 +522,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getExchangeRate failed: ${msg}`);
-        throw new Error(`koreoracle.getExchangeRate [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getExchangeRate', correlationId, { fromCurrency, toCurrency }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getCrossRate',
+    'koreoracle_getCrossRate',
     'Cross rates from one base currency to multiple targets. READ-ONLY.',
     {
       baseCurrency: z.string().length(3),
@@ -539,14 +552,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getCrossRate failed: ${msg}`);
-        throw new Error(`koreoracle.getCrossRate [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getCrossRate', correlationId, { baseCurrency, targetCurrencies }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getMarketData',
+    'koreoracle_getMarketData',
     'Per-symbol market data (volume, depth, last). READ-ONLY.',
     { symbol: z.string() },
     async ({ symbol }: { symbol: string }) => {
@@ -561,14 +574,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getMarketData failed: ${msg}`);
-        throw new Error(`koreoracle.getMarketData [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getMarketData', correlationId, { symbol }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getMarketSummary',
+    'koreoracle_getMarketSummary',
     'Multi-symbol market summary. READ-ONLY.',
     { symbols: z.array(z.string()).min(1).max(100) },
     async ({ symbols }: { symbols: string[] }) => {
@@ -582,14 +595,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getMarketSummary failed: ${msg}`);
-        throw new Error(`koreoracle.getMarketSummary [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getMarketSummary', correlationId, { symbols }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getBlockchainData',
+    'koreoracle_getBlockchainData',
     'Per-network blockchain data (block height, hash rate, fees). READ-ONLY.',
     {
       network: z.string().describe('e.g. "ethereum", "bitcoin", "tron"'),
@@ -607,14 +620,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getBlockchainData failed: ${msg}`);
-        throw new Error(`koreoracle.getBlockchainData [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getBlockchainData', correlationId, { network, dataType }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getGasPrice',
+    'koreoracle_getGasPrice',
     'Per-network gas price for ULL cost forecasting. READ-ONLY.',
     { network: z.string() },
     async ({ network }: { network: string }) => {
@@ -629,14 +642,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getGasPrice failed: ${msg}`);
-        throw new Error(`koreoracle.getGasPrice [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getGasPrice', correlationId, { network }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.verifyDataIntegrity',
+    'koreoracle_verifyDataIntegrity',
     'Verify a data_id against an expected hash. Returns LICK-signed verification envelope. READ-ONLY.',
     {
       dataId: z.string(),
@@ -693,14 +706,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.verifyDataIntegrity failed: ${msg}`);
-        throw new Error(`koreoracle.verifyDataIntegrity [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.verifyDataIntegrity', correlationId, { dataId }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getDataProvenance',
+    'koreoracle_getDataProvenance',
     'Fetch the full provenance chain (source → ULL anchor → ledger proof) for a data_id. READ-ONLY.',
     { dataId: z.string() },
     async ({ dataId }: { dataId: string }) => {
@@ -715,26 +728,26 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getDataProvenance failed: ${msg}`);
-        throw new Error(`koreoracle.getDataProvenance [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getDataProvenance', correlationId, { dataId }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'koreoracle.getHealth',
+    'koreoracle_getHealth',
     'KoreOracle health snapshot — sources reachable, last-tick age, error counters. READ-ONLY.',
     {},
     async () => {
       const correlationId = uuidv4();
       try {
-        const data = await oracleGet<unknown>('/api/v1/health', correlationId);
+        const data = await oracleGet<unknown>(KORE_ORACLE_HEALTH_PATH, correlationId);
         log(correlationId, 'LOW', 'koreoracle.getHealth');
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `koreoracle.getHealth failed: ${msg}`);
-        throw new Error(`koreoracle.getHealth [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('koreoracle.getHealth', correlationId, {}, err);
       }
     }
   );

@@ -9,6 +9,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddKoreOpsPnrControlPlane(this IServiceCollection services)
     {
+        services.AddSingleton<IPnrGoLiveStatePersistence, FilePnrGoLiveStatePersistence>();
         services.AddSingleton<IPnrGoLiveStateStore, PnrGoLiveStateStore>();
         services.AddSingleton<IEmergencyPayrollStateStore, EmergencyPayrollStateStore>();
         services.AddHostedService<PnrGoLiveBootstrapHostedService>();
@@ -30,6 +31,13 @@ public static class DependencyInjection
         services.AddSingleton(sp => PnrErrorBusConsumerOptions.FromConfiguration(
             sp.GetRequiredService<IConfiguration>()));
         services.AddHostedService<PnrErrorBusConsumerService>();
+
+        // ExecutionAgent: first consumer of pnr.approval.approved. Delegates to
+        // the canonical gated executor (ExecutePaymentsAsync), honours the
+        // kill-switch fail-closed, and routes failures to korenet-payment-errors.
+        services.AddSingleton(sp => PnrExecutionAgentConsumerOptions.FromConfiguration(
+            sp.GetRequiredService<IConfiguration>()));
+        services.AddHostedService<PnrExecutionAgentConsumerService>();
         return services;
     }
 }
