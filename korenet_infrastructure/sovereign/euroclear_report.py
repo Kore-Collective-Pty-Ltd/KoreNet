@@ -16,6 +16,12 @@ Honesty / provenance (see the Provenance & Disclaimer page):
   * Identifier VALID/INVALID flags are computed here from the check digits;
     "registered" reflects KoreNet registry state, not a live external CSD query.
 
+Immutability guarantee:
+  * The generator NEVER mutates, reissues or rounds instrument values. The input
+    is shallow-copied and read-only; identifiers and amounts are rendered
+    verbatim (amounts via Decimal on the original string, so no IEEE-754 float
+    error is introduced and no value is truncated or rounded).
+
 Public API:
   * ``build_euroclear_report_pdf(instrument: dict) -> bytes`` — 24-page PDF.
   * ``report_filename(instrument: dict) -> str``
@@ -192,6 +198,36 @@ def _wrap_long(text: str, n: int = 44) -> str:
     return " ".join(out)
 
 
+def _fmt_amount(v: Any) -> str:
+    """Render a monetary amount VERBATIM (immutable) for display.
+
+    Values are never rounded or altered: thousands separators are added only
+    when the amount is an exact integer; any fractional part is preserved
+    digit-for-digit (via Decimal on the original string, so IEEE-754 float
+    error is never introduced). Non-numeric values pass through unchanged.
+    """
+    if isinstance(v, bool):
+        return str(v)
+    if isinstance(v, int):
+        return f"{v:,}"
+    s = str(v).strip()
+    if not s:
+        return "0"
+    try:
+        from decimal import Decimal
+
+        d = Decimal(s)
+        if d == d.to_integral_value():
+            return f"{int(d):,}"
+        sign = "-" if s.startswith("-") else ""
+        ip, _, fp = s.lstrip("-+").partition(".")
+        if ip.isdigit():
+            return f"{sign}{int(ip):,}.{fp}"
+        return s
+    except Exception:
+        return s
+
+
 # ---------------------------------------------------------------------------
 # PDF document
 # ---------------------------------------------------------------------------
@@ -208,10 +244,7 @@ def build_euroclear_report_pdf(instrument: Dict[str, Any]) -> bytes:
     inst_id = str(_g(inst, "ncd_id", "id", "reference", default="—"))
     ccy = str(_g(inst, "currency", default="USD"))
     face = _g(inst, "face_value_usd", "principal_zar", "principal", "amount", default=0)
-    try:
-        face_str = f"{float(face):,.2f}"
-    except (TypeError, ValueError):
-        face_str = str(face)
+    face_str = _fmt_amount(face)  # verbatim; never rounded/mutated
     report_id = "EC-RPT-" + _seal(inst_id + name + str(face))[:16].upper()
 
     class _Report(FPDF):
