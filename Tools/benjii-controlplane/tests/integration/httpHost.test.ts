@@ -6,6 +6,7 @@ import type {
   FabricWritePort,
   LickSignerPort,
   McpReadPort,
+  MemoryPort,
 } from "../../src/core/ports";
 import { createControlPlane } from "../../src/composition/controlPlane";
 import { handleRequest } from "../../src/host/httpServer";
@@ -404,6 +405,93 @@ describe("HTTP host — sovereignty/compliance/governance endpoints", () => {
         "humanOverride",
       ]),
     );
+  });
+});
+
+describe("HTTP host — VectorMesh unified-memory endpoints", () => {
+  it("recalls records via the wired memory port", async () => {
+    const memory: MemoryPort = {
+      async retrieve() {
+        return [
+          { id: "m1", layer: "operational", text: "prior SITREP", score: 0.9, metadata: {} },
+        ];
+      },
+      async writeSigned() {
+        return { ok: true, id: "w1" };
+      },
+    };
+    const bus = new InMemoryEventBus();
+    const cp = createControlPlane({
+      bus,
+      fleet: JsonFleetRegistry.fromRegistry({ agents: [] }),
+      status,
+      invoker,
+      intents: { resolve: () => undefined },
+      signer,
+      fabric,
+      audit: new AuditPublisher(bus, clock, noopLog),
+      clock,
+      memory,
+    });
+
+    const recall = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/memory/recall",
+      headers: {},
+      body: { layer: "operational", text: "latest settlement" },
+    });
+    expect(recall.status).toBe(200);
+    expect((recall.body as { records: unknown[] }).records).toHaveLength(1);
+
+    const remember = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/memory/remember",
+      headers: {},
+      body: {
+        layer: "operational",
+        text: "deploy completed",
+        koreId: "KORE-1",
+        metadata: { source: "ops" },
+        seal: { agentId: "a1", signature: "sig", timestamp: clock.nowIso(), nonce: "n" },
+      },
+    });
+    expect(remember.status).toBe(201);
+    expect((remember.body as { id?: string }).id).toBe("w1");
+  });
+
+  it("403s an unsigned remember", async () => {
+    const cp = cpFixture();
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/memory/remember",
+      headers: {},
+      body: { layer: "semantic", text: "x", koreId: "KORE-2" },
+    });
+    expect(res.status).toBe(403);
+    expect((res.body as { error: string }).error).toBe("MEMORY_WRITE_UNSIGNED");
+  });
+
+  it("fail-closed no-op memory returns empty recall when unwired", async () => {
+    const cp = cpFixture();
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/memory/recall",
+      headers: {},
+      body: { layer: "episodic", text: "anything" },
+    });
+    expect(res.status).toBe(200);
+    expect((res.body as { records: unknown[] }).records).toEqual([]);
+  });
+
+  it("400s recall with an invalid layer", async () => {
+    const cp = cpFixture();
+    const res = await handleRequest(cp, {
+      method: "POST",
+      path: "/api/v1/controlplane/memory/recall",
+      headers: {},
+      body: { layer: "bogus", text: "x" },
+    });
+    expect(res.status).toBe(400);
   });
 });
 
