@@ -89,6 +89,41 @@ async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+/**
+ * Build an MCP tool result that surfaces the ACTUAL underlying error to the
+ * caller (isError result) instead of throwing. A thrown error is reported
+ * opaquely as "cancelled" by the MCP client; an isError result carries the
+ * real message, error name, wrapped cause (fetch/undici hide the real reason
+ * in .cause) and a short stack so operators can see what actually failed.
+ */
+function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
+  const message = err instanceof Error ? err.message : String(err);
+  const name = err instanceof Error ? err.name : 'Error';
+  const cause = err instanceof Error && err.cause !== undefined
+    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
+    : undefined;
+  const stack = err instanceof Error && err.stack
+    ? err.stack.split('\n').slice(0, 6).join('\n')
+    : undefined;
+  return {
+    isError: true as const,
+    content: [{
+      type: 'text' as const,
+      text: JSON.stringify({
+        success: false,
+        error: `${tool} failed`,
+        tool,
+        correlationId,
+        message,
+        name,
+        ...(cause !== undefined ? { cause } : {}),
+        ...(context !== undefined ? { context } : {}),
+        ...(stack ? { stack } : {}),
+      }, null, 2),
+    }],
+  };
+}
+
 // ---------------------------------------------------------------------------
 // MCP Server
 // ---------------------------------------------------------------------------
@@ -150,7 +185,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getSettlementTotals failed: ${msg}`);
-        throw new Error(`korenet.getSettlementTotals [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('korenet.getSettlementTotals', correlationId, err);
       }
     }
   );
@@ -177,7 +212,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getPendingSettlements failed: ${msg}`);
-        throw new Error(`korenet.getPendingSettlements [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('korenet.getPendingSettlements', correlationId, err);
       }
     }
   );
@@ -198,7 +233,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getReconciliationSummary failed: ${msg}`);
-        throw new Error(`korenet.getReconciliationSummary [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('korenet.getReconciliationSummary', correlationId, err);
       }
     }
   );
@@ -222,7 +257,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getExceptionSummary failed: ${msg}`);
-        throw new Error(`korenet.getExceptionSummary [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('korenet.getExceptionSummary', correlationId, err);
       }
     }
   );
@@ -243,7 +278,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getSlaStatus failed: ${msg}`);
-        throw new Error(`korenet.getSlaStatus [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('korenet.getSlaStatus', correlationId, err);
       }
     }
   );
@@ -278,7 +313,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getFleetTopology failed: ${msg}`);
-        throw new Error(`korenet.getFleetTopology [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('korenet.getFleetTopology', correlationId, err);
       }
     }
   );
@@ -307,7 +342,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getAgentHeartbeats failed: ${msg}`);
-        throw new Error(`korenet.getAgentHeartbeats [correlationId=${correlationId}]: ${msg}`);
+        return toolFailure('korenet.getAgentHeartbeats', correlationId, err);
       }
     }
   );
