@@ -422,7 +422,10 @@ korebridge:
 cardtokenvault:
   enabled: true
 fabric-data:
-  enabled: true
+  # Retired: redundant with the standalone fabric-data.korenet.svc release that
+  # consumers (JPM genesis config + Sentinel) already use. Disabling removes only the
+  # umbrella-owned korenet-akskoreneet-fabric-data Deployment/Service. Reversible: set true.
+  enabled: false
 korenet-data:
   enabled: true
 koreid:
@@ -1523,7 +1526,10 @@ sentinel-worker:
       topicName: "korenet-events"
       subscriptionName: "sentinel-worker"
     fabricGrpc:
-      endpoint: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
+      # Consolidated onto the standalone fabric-data release (fabric-data.korenet.svc,
+      # the same gRPC endpoint the JPM genesis integration uses). The umbrella-owned
+      # korenet-akskoreneet-fabric-data copy is retired via fabric-data.enabled=false below.
+      endpoint: "http://fabric-data.korenet.svc.cluster.local:50051"
     slaTimer:
       intervalSeconds: 60
       batchSize: 100
