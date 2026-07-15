@@ -1,9 +1,9 @@
-# Autonomous Operator  -  KoreNet Foundry Toolkit Agent Manifest
+﻿# Autonomous Operator  -  KoreNet Foundry Toolkit Agent Manifest
 
 **Version**: 90.0.0
 **Bot ID / App ID**: `e27d344e-568d-4d2a-bd46-30207143337a`
-**Folder**: `autonomous-operator`
-**Generated**: 20260705_102822
+**Folder**: `operator-guided-operator`
+**Generated**: 20260715_223047
 
 ## Endpoints
 
@@ -47,18 +47,18 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-- GT training certificate: `GT-L0-Autonomous Operator-20260704-7F2C9B8D` (catalog-published package attestation)
+- GT training certificate: `GT-L0-AUTONOMOUS-OPERATOR-20260714-E27D344E` (catalog-published package attestation)
 
 ## EventBus Topics
 
 ### Error Routing (outbound  -  all errors)
-- `korenet-compliance-errors`
 - `korenet-infrastructure-errors`
+- `korenet-payment-errors`
+- `korenet-settlement-errors`
+- `korenet-compliance-errors`
 
 ### Domain Events (outbound  -  normal operations)
-- `ops.receipt.validated`
-- `compliance.dualapproval.enforced`
-- `audit.trace.recorded`
+- `korenet-infrastructure-events`
 
 ## Governance
 
@@ -72,7 +72,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |
