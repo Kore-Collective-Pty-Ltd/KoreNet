@@ -316,6 +316,20 @@ function createMcpServer(): McpServer {
     version: '7.7.8',
   });
 
+  // Dual-register: expose every tool under a dot-free (compliant) name AND its
+  // legacy dotted name so existing callers keep working during migration.
+  {
+    const _rawTool = (mcpServer.tool as any).bind(mcpServer);
+    (mcpServer as any).tool = (toolName: string, ...rest: unknown[]) => {
+      const compliant = toolName.replace(/\./g, '_');
+      const registration = _rawTool(compliant, ...rest);
+      if (compliant !== toolName) {
+        try { _rawTool(toolName, ...rest); } catch { /* alias best-effort */ }
+      }
+      return registration;
+    };
+  }
+
   // --- golive.getGoLiveReadiness (READ) ---
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
