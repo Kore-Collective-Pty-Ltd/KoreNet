@@ -6,6 +6,10 @@ name: KoreAcademy CI
 
 on:
   push:
+    # Scope push CI to main only. Feature-branch pushes are validated via the
+    # pull_request trigger below; running on every branch push (esp. broad
+    # tests/** changes) flooded the shared self-hosted runners.
+    branches: [main]
     paths:
       - 'services/koreacademy/**'
       - 'docs/whitepapers/build/courses/**'
