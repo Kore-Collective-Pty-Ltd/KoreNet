@@ -104,6 +104,7 @@ hardcoded in manifests, code, or env values.
 | The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
 | The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
 | Tokoloshe | `.github/agents/tokoloshe.agent.md` | African folklore and trickster-intelligence — Hosh Tokoloshe intro, voice and file upload support, per-agent LICK signature |
+| Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | Continuous monitoring, maintenance, and self-healing across Trade Platform, CRM, NCD and connected automations — real-time error detection/resolution, EventBus-logged actions, Teams-gated deploy approvals |
 
 ---
 
@@ -256,6 +257,17 @@ WRITE : msgraph_subscribeToOpsMailbox   (create a Graph webhook for the ops mail
 WRITE : msgraph_renewSubscription       (extend expirationDateTime before the Graph resource cap)
 READ  : msgraph_listSubscriptions       (reconcile what we expect with what Graph has)
 WRITE : msgraph_deleteSubscription      (tear down a webhook cleanly)
+
+# Go-Live / Deployment Orchestration (MCP). Read-only status + readiness, plus a
+# gated rollout PROPOSAL. The golive server never executes — it proposes a
+# runbook and returns the exact confirmation phrase; execution is performed only
+# by runbook-executor (runbooks_execute) after a human confirms. LICK-HMAC signed
+# + PNR-preflight gated. Authorized agents listed under "Authorized Go-Live
+# Orchestration Agents" below.
+READ  : golive_getGoLiveReadiness       (PNR armed-state + kill-switch -> READY/NOT-READY verdict)
+READ  : golive_getDeploymentStatus      (image + replica status per service, with health gate)
+READ  : golive_getRolloutHealth         (updated/ready/available replica gate for one service)
+WRITE : golive_proposeRolloutRunbook    (PROPOSE only — LICK-signed runbook proposal + confirmation phrase; never executes)
 ```
 
 ### Authorized Graph Subscription Managers
@@ -268,6 +280,7 @@ Today granted to:
 - The Commander — sovereign ops orchestration.
 - Sentinel — security event monitoring (subscribes to high-risk channels).
 - KoreMesh — service discovery (subscribes to operational channels).
+- Autonomous Operator — self-healing operator; manages Teams webhook subscriptions for the real-time error / notification flow.
 
 Any agent can call `msgraph_postTeamsMessage` (preexisting); only the listed
 agents can manage channel or ops mailbox subscriptions.
@@ -286,6 +299,7 @@ events to do their job. Today these are:
 - MASS — multi-agent surveillance correlation.
 - Inspector Gadget — audit and compliance evidence packs.
 - KoreNet Fleet Intel — operational SITREP.
+- Autonomous Operator — continuous monitoring / self-healing; consumes error + notification events to drive remediation.
 
 Any other agent that needs the read side must add the relevant `eventbus.*`
 tools to its own `.agent.md` in a separate PR, with reviewer sign-off on the
@@ -304,6 +318,29 @@ If processing fails transiently → `abandon` (will be redelivered).
 If processing fails permanently → `deadletter` with a `reason` (e.g.
 `schema-violation`, `unauthorized-payload`). Never `complete` a message you
 could not process.
+
+---
+
+### Authorized Go-Live Orchestration Agents
+
+The `golive.*` tools (mcp-golive-server) give go-live readiness + deployment /
+rollout observability and a **gated** rollout PROPOSAL. `golive_getGoLiveReadiness`,
+`golive_getDeploymentStatus` and `golive_getRolloutHealth` are read-only.
+`golive_proposeRolloutRunbook` only *builds a proposal* — it never executes; the
+actual rollout runs through `runbooks_execute` after a human supplies the exact
+`CONFIRM RUNBOOK EXECUTION: <runbookId>` phrase. Per the tiered-authority policy
+(`docs/governance/agent-authority-tiers.md`) agents may action Tier-0/1
+autonomously but Tier-2 (money / settlement / arming / prod-payment rollout) is
+never agent-liftable. Granted to:
+
+- Sovereign Cloud, Copilot Prime — apex agents.
+- The Commander — sovereign ops tactical orchestration.
+- Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
+- Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
+
+Any other agent that needs the `golive.*` tools must add them to its own
+`.agent.md` in a separate PR. Execution of a proposed rollout remains gated by
+the runbook-executor confirmation phrase + PNR preflight for every agent.
 
 ---
 
@@ -328,6 +365,7 @@ are visible to ALL fleet agents via the Quantum Sovereign Mesh
 - KoreNet Fleet Intel
 - Inspector Gadget
 - The Scribe
+- Autonomous Operator
 
 ### Authorized GitHub Write Agents
 
@@ -381,6 +419,7 @@ Authorized agents:
 - MASS
 - Inspector Gadget
 - KoreNet Fleet Intel
+- Autonomous Operator
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
@@ -427,7 +466,8 @@ treasury-routing agents that consume rate / market / provenance data:
 - The Scribe           (immutable rate-evidence anchoring)
 - The Tart             (real-time analytics)
 - LiVinci Codex        (ML feature pipelines)
-- Benjii Prime         (quantum financial architecture)
+- Benjii               (quantum financial architecture)
+- Autonomous Operator  (platform stability — market / rate context for remediation)
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.
@@ -455,6 +495,7 @@ consumers needing schema or data context for SITREP, audit, or code generation:
 - LiVinci Codex        (ML feature pipeline queries)
 - The Tart             (real-time analytics)
 - KoreNet Fleet Intel  (operational reporting)
+- Autonomous Operator  (self-healing — schema / data context for diagnostics)
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.

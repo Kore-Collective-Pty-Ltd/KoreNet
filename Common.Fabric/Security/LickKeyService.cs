@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Azure.Identity;
@@ -67,16 +68,20 @@ namespace Common.Fabric.Security
 
         public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string timestamp, string signerId, CancellationToken ct = default)
         {
-            var keyBytes = await TryResolveKeyBytesAsync(signerId, ct);
-            if (keyBytes is null)
+            var candidateKeys = await ResolveCandidateKeyBytesAsync(signerId, ct);
+            if (candidateKeys.Count == 0)
             {
                 await EmitLickAuthErrorAsync("LICK_KEY_UNAVAILABLE", $"signerId={signerId}");
                 return false;
             }
 
             var canonical = LickHmac.Canonicalize(payload);
-            var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp.ToString(), keyBytes);
-            var valid = LickHmac.EqualsSig(expectedSignature, signature);
+            var valid = false;
+            foreach (var keyBytes in candidateKeys)
+            {
+                var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
+                valid |= LickHmac.EqualsSig(expectedSignature, signature);
+            }
             if (!valid)
                 await EmitLickAuthErrorAsync("LICK_SIGNATURE_INVALID", $"signerId={signerId}");
             return valid;
@@ -84,56 +89,74 @@ namespace Common.Fabric.Security
 
         public async Task<bool> ValidateUniversalLickSignatureAsync(string payload, string signature, string timestamp, string nonce, string signerId, CancellationToken ct = default)
         {
-            var keyBytes = await TryResolveKeyBytesAsync(signerId, ct);
-            if (keyBytes is null)
+            var candidateKeys = await ResolveCandidateKeyBytesAsync(signerId, ct);
+            if (candidateKeys.Count == 0)
             {
                 await EmitLickAuthErrorAsync("LICK_KEY_UNAVAILABLE", $"signerId={signerId}");
                 return false;
             }
 
-            // Try canonical format first (body + newline + timestamp, hex)
             var canonical = LickHmac.Canonicalize(payload);
-            var expectedCanonicalHex = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
-            if (LickHmac.EqualsSig(expectedCanonicalHex, signature))
-            {
-                return true;
-            }
-
-            // Fallback: try legacy format (payload|timestamp|nonce|signerId, base64)
             var legacyPayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
-            using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
-            var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(legacyPayload));
-            var expectedLegacySignature = Convert.ToBase64String(hash);
+            var universalValid = false;
+            foreach (var keyBytes in candidateKeys)
+            {
+                var expectedCanonicalHex = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
+                universalValid |= LickHmac.EqualsSig(expectedCanonicalHex, signature);
 
-            var universalValid = string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
+                using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
+                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(legacyPayload));
+                var expectedLegacySignature = Convert.ToBase64String(hash);
+                universalValid |= string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
+            }
             if (!universalValid)
                 await EmitLickAuthErrorAsync("LICK_UNIVERSAL_SIGNATURE_INVALID", $"signerId={signerId}");
             return universalValid;
         }
 
-        private async Task<byte[]?> TryResolveKeyBytesAsync(string signerId, CancellationToken ct)
+        private async Task<IReadOnlyList<byte[]>> ResolveCandidateKeyBytesAsync(string signerId, CancellationToken ct)
         {
+            var candidates = new List<byte[]>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var envName in new[]
+            {
+                "LICK__HmacKey",
+                "UNIVERSAL_LICK_HMAC_KEY",
+                "KORE_LICK_HMAC_KEY",
+                "LICK_HMAC_KEY",
+            })
+            {
+                var configured = Environment.GetEnvironmentVariable(envName);
+                if (!string.IsNullOrWhiteSpace(configured) && seen.Add(configured))
+                    candidates.Add(DecodeKey(configured));
+            }
+
+            if (candidates.Count > 0)
+                return candidates;
+
             try
             {
                 var key = await GetLickKeyAsync(signerId, ct);
-                if (string.IsNullOrWhiteSpace(key))
-                    return null;
-
-                byte[] keyBytes;
-                try
-                {
-                    keyBytes = Convert.FromBase64String(key);
-                }
-                catch
-                {
-                    keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
-                }
-
-                return keyBytes.Length > 0 ? keyBytes : null;
+                if (!string.IsNullOrWhiteSpace(key))
+                    candidates.Add(DecodeKey(key));
             }
             catch
             {
-                return null;
+                return candidates;
+            }
+
+            return candidates;
+        }
+
+        private static byte[] DecodeKey(string key)
+        {
+            try
+            {
+                return Convert.FromBase64String(key);
+            }
+            catch
+            {
+                return System.Text.Encoding.UTF8.GetBytes(key);
             }
         }
 

@@ -27,6 +27,13 @@ from korenet_auth import register_auth  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 app = Flask(__name__)
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Command Dashboard")
+except Exception:
+    pass
 CORS(app)
 
 
