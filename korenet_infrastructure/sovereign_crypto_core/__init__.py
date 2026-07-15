@@ -117,6 +117,15 @@ from .drift import (
     LayerPairDiff,
     LayerSnapshot,
 )
+from .drift_response import DriftBand as DriftResponseBand
+from .drift_response import (
+    DriftDecision,
+    DriftPolicy,
+    DriftResponseEngine,
+    DriftResponseError,
+    ResponseAction,
+    default_drift_policy,
+)
 from .dvp_pvp import (
     AtomicSettlement,
     AtomicSettlementEngine,
@@ -165,6 +174,11 @@ from .gas_sponsorship import (
     GasSponsorError,
     SponsorPolicy,
     SponsorshipResult,
+)
+from .golden_path import (
+    GatewayVerdict,
+    GoldenPathError,
+    GuardedInferenceGateway,
 )
 from .hybrid_signature import HybridPolicy, HybridSigner
 from .intent_orchestration import (
@@ -285,6 +299,13 @@ from .risk_oracle import (
     RiskOracleMesh,
     RiskSignal,
     RiskVerdict,
+)
+from .sdk import (
+    DEFAULT_ALGORITHM,
+    SovereignClient,
+    SovereignClientError,
+    SubmissionResult,
+    new_hmac_client,
 )
 from .selective_disclosure import (
     Claim,
@@ -612,5 +633,20 @@ __all__ = [
     "integers",
     "lists",
     "sampled_from",
+    "DriftDecision",
+    "DriftPolicy",
+    "DriftResponseBand",
+    "DriftResponseEngine",
+    "DriftResponseError",
+    "ResponseAction",
+    "default_drift_policy",
+    "GatewayVerdict",
+    "GoldenPathError",
+    "GuardedInferenceGateway",
+    "DEFAULT_ALGORITHM",
+    "SovereignClient",
+    "SovereignClientError",
+    "SubmissionResult",
+    "new_hmac_client",
     "default_registry",
 ]
