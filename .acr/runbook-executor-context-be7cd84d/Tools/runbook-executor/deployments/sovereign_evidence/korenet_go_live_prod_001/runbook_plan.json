@@ -1,8 +1,0 @@
-{
-  "runbookId": "RB-KORENET-GO-LIVE-PROD-001",
-  "operation": "KORENET_PRODUCTION_GO_LIVE",
-  "title": "KoreNet Production Go-Live",
-  "version": "1.0.0",
-  "risk": "CRITICAL",
-  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-KORENET-GO-LIVE-PROD-001"
-}

@@ -1,16 +1,32 @@
-# CARDS AND ISSUING REGISTER
+# Cards & Issuing Register — RB-MASTER-SOVEREIGN-FULL-STACK-V1
 
-Runbook: RB-MASTER-SOVEREIGN-FULL-STACK-V1
+> KoreOne card model. Shadow mode: NO authorisation approvals executed.
 
-Mode: SHADOW_ONLY
+## KoreOne card model
+| Attribute | Value |
+|---|---|
+| Product | KoreOne |
+| Form factors | physical, virtual |
+| BIN range | `{template}` |
+| Network | `{template}` |
+| Funding | settlement-linked (Section F token stack) |
 
-| Domain | Scope | Status |
+## Lifecycle
+| Stage | Description | Shadow behaviour |
 |---|---|---|
-| KoreOne card model | card product architecture | INCLUDED |
-| Physical cards | manufacture and lifecycle | INCLUDED |
-| Virtual cards | instant issuance and controls | INCLUDED |
-| Authorisation | auth rules and decisioning | INCLUDED |
-| Settlement linkage | card settlement tie-in | INCLUDED |
-| Fraud/compliance overlay | risk and regulatory controls | INCLUDED |
+| Issue | create physical/virtual card | trace only |
+| Authorisation | auth request decisioning | **simulated, never approved live** |
+| Settlement linkage | link auth → settlement token | trace only |
+| Fraud overlay | anomaly_ai scoring | score only |
+| Compliance overlay | pre-clearance / sanctions | screen only |
 
-Execution restriction: no live authorisation or settlement action from this runbook.
+## Subsystem wiring
+- `CardManagementPortal.Module` (portal)
+- `KoreCardOrchestrator.Module` / `CardOrchestrationService`
+- `ICardsOrchestrationService` (KoreNet.API)
+- Control plane: `cardportal` (NEW — added to registry)
+
+## Shadow assertions
+- [ ] `cardAuthorisation` toggle remains OFF (no live approvals)
+- [ ] No PAN logged in full (masked `****-****-****-1234`)
+- [ ] Fail-closed on missing compliance result

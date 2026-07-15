@@ -69,7 +69,7 @@ LICK_KEY    = "KoreVault-HMAC-Key-2024-Production"
 LICK_ALTS   = [
     "KoreVault-HMAC-Key-2024-Production",
     "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0=",
-    "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=",
+    "REDACTED_ROTATED_USE_KEYVAULT",
     "kore-lick-hmac-production-key-2024",
 ]
 

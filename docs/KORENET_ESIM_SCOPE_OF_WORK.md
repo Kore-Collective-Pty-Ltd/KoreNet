@@ -1,9 +1,9 @@
 # KoreNet eSIM Integration - Scope of Work
 
 ## Document Information
-- **Version**: 1.0.0
-- **Date**: January 30, 2026
-- **Status**: Draft
+- **Version**: 2.0.0
+- **Date**: July 3, 2026
+- **Status**: Final
 - **Classification**: Confidential
 - **Author**: Kore Collective Pty Ltd
 
@@ -31,6 +31,8 @@ This Scope of Work defines the integration of eSIM (embedded Subscriber Identity
 
 The eSIM module will provide always-on connectivity for KoreNet's distributed financial infrastructure, enabling real-time transaction processing, secure device authentication, and seamless global roaming across 190+ countries without physical SIM card management.
 
+A key differentiator of the KoreNet eSIM layer is **satellite-augmented connectivity**: devices not reachable via terrestrial carrier networks can fall back to LEO/GEO satellite links, enabling **geo-positioned video streams** (operational surveillance, device attestation video, and site verification) and **encrypted satellite video calls** between KoreNet operators and field devices. This capability is managed through the Quantum Satellite Mesh agent and integrates with the SM-DS event notification path.
+
 ### 1.1 Key Benefits
 - **Global Connectivity**: Seamless roaming across 600+ carrier networks worldwide
 - **Enhanced Security**: Hardware-based secure element for cryptographic operations
@@ -38,6 +40,8 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 - **Cost Optimization**: Dynamic carrier selection based on location and pricing
 - **Operational Efficiency**: Elimination of physical SIM logistics and management
 - **Device Authentication**: Strong device identity for KoreID integration
+- **Satellite Video Feeds**: Geo-positioned video streams from field devices via LEO/GEO satellite fallback
+- **Satellite Video Calls**: End-to-end encrypted video calls between KoreNet operators and satellite-connected devices
 
 ---
 
@@ -54,6 +58,8 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 4. **Implement IoT Device Management**: Enable connectivity management for KoreNet IoT sensors, oracles, and monitoring devices.
 
 5. **Ensure Regulatory Compliance**: Meet telecommunications and financial services regulatory requirements across target jurisdictions.
+
+6. **Enable Satellite Video**: Deliver geo-positioned video streaming and encrypted satellite video calls for KoreNet field operations via the Quantum Satellite Mesh, with eSIM-based device authentication on both endpoints.
 
 ### 2.2 Secondary Objectives
 
@@ -84,9 +90,17 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 #### 3.1.3 Connectivity Services
 - Global data connectivity across 190+ countries
 - Multi-carrier aggregation and failover
+- **Satellite Fallback Connectivity**: LEO/GEO satellite link activation when terrestrial carriers are unavailable (Starlink / Iridium / Inmarsat)
 - Private APN configuration for secure KoreNet traffic
-- Quality of Service (QoS) management
+- Quality of Service (QoS) management — prioritising video and payment traffic
 - Real-time usage monitoring and alerting
+
+#### 3.1.4 Satellite Video Services
+- **Geo-Positioned Video Streams**: Live H.264/H.265 video feed from GPS-tagged field devices, routed through the Quantum Satellite Mesh and viewable in the eSIM Management Portal
+- **Satellite Video Calls**: WebRTC-over-satellite encrypted video calls between KoreNet Ops and field devices, with DTLS-SRTP media encryption and LICK-signed signalling
+- **Video Metadata Anchoring**: GPS coordinates, EID, timestamp, and KoreID embedded in each video segment as signed metadata for chain-of-custody evidence
+- **Video Archive**: Encrypted video stored in Azure Blob Storage with immutable retention policy; accessible via The Scribe agent audit trail
+- **Bandwidth Adaptation**: Adaptive bitrate (ABR) streaming to accommodate satellite link variability (32 kbps – 10 Mbps)
 
 #### 3.1.4 Security Integration
 - eSIM-based device authentication for KoreID
@@ -100,6 +114,14 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 - Automated provisioning workflows
 - Usage analytics and reporting
 - Billing integration
+
+#### 3.1.6 Augmented Reality (AR) Layer
+- **AR Field Overlay**: Real-time AR annotations projected onto satellite video streams — device EID, KoreID, connectivity tier, LICK signature status, and sovereign passport validity rendered as spatial overlays on the field device's video feed
+- **AR Device Inspection**: Point a KoreNet-enabled device camera at another device to surface eSIM profile state, certificate expiry, connectivity metrics, and passport validity in an AR head-up display (HUD)
+- **AR Operator Console**: Operators managing field devices via satellite video call receive live AR overlays showing geofencing boundaries, payment terminal status, and KoreNet settlement alerts anchored to real-world coordinates
+- **AR Navigation & Waypoints**: Geo-positioned AR waypoints derived from KoreNet GPS metadata, surfaced in compatible AR headsets (Meta Quest / HoloLens 2 / Apple Vision Pro) for field technician guidance
+- **WebXR API**: AR experiences accessible from any WebXR-compatible browser; no proprietary client required
+- **AR Signature Verification**: LICK-signed AR frames — each rendered AR overlay is signed with the viewing agent's LICK key so any tampering of the AR stream is detectable
 
 ### 3.2 Out-of-Scope
 
@@ -132,6 +154,18 @@ The eSIM module will provide always-on connectivity for KoreNet's distributed fi
 │  │- RSP Operations     │- APN Configuration  │- Certificate Management     │ │
 │  │- Lifecycle Events   │- QoS Management     │- Secure Element Operations  │ │
 │  └─────────────────────┴─────────────────────┴─────────────────────────────┘ │
+│  ┌─────────────────────┬─────────────────────┬─────────────────────────────┐ │
+│  │SatelliteVideo.Module│VideoCall.Module     │QuantumSatelliteMesh         │ │
+│  │- Geo-pos. Streams   │- WebRTC Signalling  │- LEO/GEO Link Management    │ │
+│  │- Video Archive      │- DTLS-SRTP Media    │- Satellite Fallback Routing │ │
+│  │- Metadata Signing   │- ABR Adaptation     │- Out-of-band Relay          │ │
+│  └─────────────────────┴─────────────────────┴─────────────────────────────┘ │
+│  ┌─────────────────────┬─────────────────────┬─────────────────────────────┐ │
+│  │AR.Module            │DeviceInspect.Module │PassportAR.Module            │ │
+│  │- WebXR Overlays     │- Camera EID Scan    │- Passport HUD Display       │ │
+│  │- LICK-signed Frames │- Profile AR Scan    │- LICK Signature Verify AR   │ │
+│  │- Geo AR Waypoints   │- Cert Expiry Alerts │- Sovereignty Tier Overlay   │ │
+│  └─────────────────────┴─────────────────────┴─────────────────────────────┘ │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  Integration Layer                                                           │
 │  ┌─────────────────────┬─────────────────────┬─────────────────────────────┐ │
@@ -156,20 +190,20 @@ namespace KoreNet.eSIM.Module
     public interface IeSIMService
     {
         // Profile Management
-        Task<ProfileResult> DownloadProfileAsync(string eid, string activationCode);
-        Task<bool> EnableProfileAsync(string eid, string iccid);
-        Task<bool> DisableProfileAsync(string eid, string iccid);
-        Task<bool> DeleteProfileAsync(string eid, string iccid);
-        Task<List<Profile>> GetProfilesAsync(string eid);
+        Task<ProfileResult> DownloadProfileAsync(string eid, string activationCode, CancellationToken ct = default);
+        Task<bool> EnableProfileAsync(string eid, string iccid, CancellationToken ct = default);
+        Task<bool> DisableProfileAsync(string eid, string iccid, CancellationToken ct = default);
+        Task<bool> DeleteProfileAsync(string eid, string iccid, CancellationToken ct = default);
+        Task<List<Profile>> GetProfilesAsync(string eid, CancellationToken ct = default);
         
         // Device Operations
-        Task<DeviceInfo> GetDeviceInfoAsync(string eid);
-        Task<bool> ResetDeviceAsync(string eid);
-        Task<ConnectivityStatus> GetConnectivityStatusAsync(string eid);
+        Task<DeviceInfo> GetDeviceInfoAsync(string eid, CancellationToken ct = default);
+        Task<bool> ResetDeviceAsync(string eid, CancellationToken ct = default);
+        Task<ConnectivityStatus> GetConnectivityStatusAsync(string eid, CancellationToken ct = default);
         
         // Bulk Operations
-        Task<BulkResult> BulkProvisionAsync(List<ProvisioningRequest> requests);
-        Task<BulkResult> BulkUpdateProfilesAsync(List<string> eids, ProfileUpdate update);
+        Task<BulkResult> BulkProvisionAsync(List<ProvisioningRequest> requests, CancellationToken ct = default);
+        Task<BulkResult> BulkUpdateProfilesAsync(List<string> eids, ProfileUpdate update, CancellationToken ct = default);
     }
 }
 ```
@@ -519,9 +553,12 @@ message GeoLocation {
 
 #### 5.1.4 KoreNet.API Integration
 - Expose eSIM management endpoints through API gateway
-- Implement LICK authentication for eSIM operations
+- Implement LICK authentication for all eSIM operations (HMAC-SHA256, `X-Kore-LICK-Signature` header, key in Key Vault)
+- Emit structured JSON logs with `correlationId`, `severity`, `timestamp`, `source` on every operation
+- Route all errors to mapped Service Bus topics: `korenet-infrastructure-errors` (connectivity), `korenet-vault-errors` (secure element/key ops)
 - Support rate limiting and DDoS protection
-- Enable webhook callbacks for eSIM events
+- Enable webhook callbacks for eSIM events via `korenet-esim-events` topic
+- All money-adjacent operations require runbook confirmation phrase + PNR preflight (fail-closed)
 
 ### 5.2 External System Integration
 
@@ -590,10 +627,11 @@ message GeoLocation {
 - End-to-end encryption for profile data
 
 #### 6.2.2 Key Management
-- HSM-based key storage for eSIM operations
-- Automated key rotation policies
+- HSM-based key storage for eSIM operations (Azure Dedicated HSM, `korenetprod` resource group)
+- All secrets via Azure Key Vault (`koreconfigsa`) — never in code, manifests, or env vars
+- Workload Identity / DefaultAzureCredential in-cluster; no `az login --username/--password`
+- Automated key rotation policies with lifecycle event notifications
 - Secure key backup and recovery procedures
-- Integration with Azure Key Vault (korenet-kv)
 
 ### 6.3 Secure Element Operations
 
@@ -665,35 +703,40 @@ message GeoLocation {
 
 | ID | Deliverable | Description | Format |
 |----|-------------|-------------|--------|
-| D1 | eSIM.Module | Core eSIM management service | .NET 9 Module |
-| D2 | Connectivity.Module | Carrier connectivity management | .NET 9 Module |
-| D3 | DeviceAuth.Module | Device authentication service | .NET 9 Module |
-| D4 | eSIM Management Portal | Web-based administration UI | React/TypeScript |
-| D5 | eSIM gRPC Services | gRPC service implementations | Protobuf/C# |
-| D6 | eSIM REST API | RESTful API endpoints | OpenAPI 3.0 |
-| D7 | Database Migrations | Entity Framework migrations | SQL/EF Core |
-| D8 | Helm Charts | Kubernetes deployment charts | YAML |
+| D1 | eSIM.Module | Core eSIM management service | .NET 10 Module |
+| D2 | Connectivity.Module | Carrier connectivity management | .NET 10 Module |
+| D3 | DeviceAuth.Module | Device authentication service | .NET 10 Module |
+| D4 | SatelliteVideo.Module | Geo-positioned video streaming service | .NET 10 Module |
+| D5 | VideoCall.Module | WebRTC-over-satellite video call service | .NET 10 / TypeScript |
+| D6 | AR.Module | Augmented reality overlay engine (WebXR, LICK-signed frames) | TypeScript / WebXR |
+| D7 | DeviceInspect.Module | AR device inspection via camera EID scan | TypeScript / WebXR |
+| D8 | PassportAR.Module | Sovereign passport HUD + AR signature verification | TypeScript / WebXR |
+| D6 | eSIM Management Portal | Web-based administration UI incl. live video viewer + AR console | React/TypeScript |
+| D7 | eSIM gRPC Services | gRPC service implementations | Protobuf/C# |
+| D8 | eSIM REST API | RESTful API endpoints | OpenAPI 3.0 |
+| D9 | Database Migrations | Entity Framework migrations | SQL/EF Core |
+| D10 | Helm Charts | Kubernetes deployment charts | YAML |
 
 ### 8.2 Documentation Deliverables
 
 | ID | Deliverable | Description | Format |
 |----|-------------|-------------|--------|
-| D9 | Technical Specification | Detailed technical documentation | Markdown |
-| D10 | API Documentation | OpenAPI/Swagger documentation | YAML/HTML |
-| D11 | Integration Guide | Third-party integration guide | Markdown |
-| D12 | Operations Runbook | Operational procedures | Markdown |
-| D13 | Security Assessment | Security review documentation | PDF |
-| D14 | Compliance Matrix | Regulatory compliance mapping | XLSX |
+| D11 | Technical Specification | Detailed technical documentation | Markdown |
+| D12 | API Documentation | OpenAPI/Swagger documentation | YAML/HTML |
+| D13 | Integration Guide | Third-party integration guide incl. satellite providers | Markdown |
+| D14 | Operations Runbook | Operational procedures incl. satellite video ops | Markdown |
+| D15 | Security Assessment | Security review documentation | PDF |
+| D16 | Compliance Matrix | Regulatory compliance mapping | XLSX |
 
 ### 8.3 Testing Deliverables
 
 | ID | Deliverable | Description | Format |
 |----|-------------|-------------|--------|
-| D15 | Unit Tests | Module unit test suites | xUnit/C# |
-| D16 | Integration Tests | End-to-end integration tests | xUnit/C# |
-| D17 | Load Tests | Performance and load testing | k6/Artillery |
-| D18 | Security Tests | Penetration testing results | PDF |
-| D19 | Test Reports | Test execution reports | HTML/PDF |
+| D17 | Unit Tests | Module unit test suites | xUnit/C# |
+| D18 | Integration Tests | End-to-end integration tests incl. satellite video | xUnit/C# |
+| D19 | Load Tests | Performance and load testing incl. video throughput | k6/Artillery |
+| D20 | Security Tests | Penetration testing results | PDF |
+| D21 | Test Reports | Test execution reports | HTML/PDF |
 
 ---
 
@@ -708,16 +751,24 @@ message GeoLocation {
 - SM-DP+/SM-DS vendor selection and onboarding
 
 #### Phase 2: Core Development (Weeks 5-12)
-- eSIM.Module implementation
-- Connectivity.Module implementation
+- eSIM.Module implementation (.NET 10, C# 13)
+- Connectivity.Module implementation including satellite fallback routing
 - DeviceAuth.Module implementation
-- Database schema and migrations
+- SatelliteVideo.Module — geo-positioned stream ingestion, metadata signing, Azure Blob archive
+- VideoCall.Module — WebRTC signalling server, DTLS-SRTP, TURN/STUN over satellite APN
+- **AR.Module** — WebXR overlay engine, LICK-signed AR frames, geo waypoints
+- **DeviceInspect.Module** — camera-based EID scan, profile + passport AR display
+- **PassportAR.Module** — sovereign passport HUD, sovereignty tier overlay
+- Database schema and migrations (Entity Framework Core 10)
 - gRPC service implementation
+- EventBus integration (Azure Service Bus topics: `korenet-esim-events`, `korenet-device-events`)
 
 #### Phase 3: Integration (Weeks 13-18)
 - SM-DP+ integration and testing
 - SM-DS integration and testing
 - Carrier API integration
+- **Satellite provider integration** (Starlink Business API / Iridium SBD gateway / Inmarsat Fleet One)
+- **Quantum Satellite Mesh agent wiring** — LEO/GEO fallback trigger, video stream routing
 - KoreNet core system integration
 - KoreID integration
 
@@ -760,7 +811,9 @@ message GeoLocation {
 | Solution Architect | 1 | Technical architecture, design decisions |
 | Senior Backend Developer | 2 | Core module development |
 | Backend Developer | 2 | Service implementation, testing |
-| Frontend Developer | 1 | Management portal development |
+| Frontend Developer | 1 | Management portal incl. live video viewer + AR console development |
+| Video/Media Engineer | 1 | WebRTC stack, satellite video pipeline, ABR streaming |
+| AR/XR Engineer | 1 | WebXR overlay engine, LICK-signed AR frames, HoloLens/Quest/Vision Pro integration |
 | DevOps Engineer | 1 | CI/CD, infrastructure, deployment |
 | QA Engineer | 1 | Testing, quality assurance |
 | Security Engineer | 1 | Security review, compliance |
@@ -769,21 +822,25 @@ message GeoLocation {
 
 | Resource | Specification | Purpose |
 |----------|---------------|---------|
-| AKS Cluster | Standard_D4s_v3 nodes | Production deployment |
+| AKS Cluster | akskoreneet (korenetprod) — Standard_D4s_v3 nodes | Production deployment |
 | Azure PostgreSQL | General Purpose, 4 vCores | Database storage |
-| Azure Key Vault | Premium tier | Key management |
-| Azure Service Bus | Standard tier | Event messaging |
+| Azure Key Vault | koreconfigsa (Premium tier) | Key management |
+| Azure Service Bus | korenet-servicebus (Standard tier) | Event messaging |
 | Azure Redis Cache | Standard C2 | Caching layer |
 | Azure IoT Hub | S1 tier | Device management |
+| ACR | korenetsacr.azurecr.io | Container registry |
+| Azure Blob Storage | GRS, immutable retention | Encrypted video archive |
+| Azure Media Services / Azure Communication Services | Standard | Video call signalling, TURN relay |
 
 ### 10.3 External Services
 
 | Service | Provider | Purpose |
 |---------|----------|---------|
-| SM-DP+ | TBD (Thales/G+D/IDEMIA) | Profile provisioning |
-| SM-DS | TBD | Profile discovery |
-| Carrier Aggregator | TBD (1NCE/Twilio/Hologram) | Global connectivity |
-| HSM Service | Azure Dedicated HSM | Key management |
+| SM-DP+ | Thales (DIS/IDEMIA preferred) | Profile provisioning |
+| SM-DS | Thales / GSMA Root SM-DS | Profile discovery |
+| Carrier Aggregator | 1NCE (primary) / Twilio Super SIM (secondary) | Global terrestrial connectivity |
+| Satellite Connectivity | Starlink Business (primary LEO) / Iridium (backup) | Satellite fallback + video transport |
+| HSM Service | Azure Dedicated HSM (korenetprod) | Key management |
 
 ---
 
@@ -832,9 +889,15 @@ message GeoLocation {
 
 5. **API Availability**: REST and gRPC APIs achieve 99.99% availability SLA.
 
+6. **Satellite Video Streams**: Geo-positioned live video feeds are accessible in the management portal within 5 seconds of satellite link establishment, with GPS metadata and EID signed per frame.
+
+7. **Satellite Video Calls**: Encrypted video calls between operators and field devices initiate within 10 seconds of request, maintain ≥15 fps at minimum 128 kbps, and complete DTLS-SRTP handshake before media flows.
+
+8. **AR Overlays**: AR field overlays render within 200 ms of satellite video frame arrival; EID, KoreID, and passport status are displayed with ≤99.9% accuracy; LICK-signed AR frames reject tampered overlays.
+
 ### 12.2 Non-Functional Acceptance Criteria
 
-1. **Performance**: System handles 10,000 concurrent device connections with <100ms API response time (p95).
+1. **Performance**: System handles 10,000 concurrent device connections with <100ms API response time (p95); satellite video streams sustain ≥15 fps under nominal link conditions.
 
 2. **Scalability**: Architecture supports horizontal scaling to 1 million managed devices.
 
@@ -856,6 +919,161 @@ message GeoLocation {
 
 ---
 
+## 13. Per-Agent eSIM Fleet Assignment
+
+Every KoreNet fleet agent is assigned a dedicated eSIM profile, deriving its hardware identity from the agent's `botId` (deterministic UUID v5). This binds the agent's conversational/operational identity to a physical or virtual eUICC, enabling mTLS device authentication, LICK-signed connectivity, and satellite video access gated by the agent's operational tier.
+
+### 13.1 EID Derivation & Profile Assignment
+
+**EID derivation**: each agent EID is computed as `SHA-256(botId || "korenet-esim-v1")[0:16]` (32 hex chars), registered in the SM-DP+ as a reserved EID prefix `89KOR` + agent-slug hash. The activation code is provisioned into Key Vault at `agents/{slug}/esim-activation-code`.
+
+**Connectivity tier** determines carrier priority and satellite fallback:
+- **Tier 1 — Quantum-Sovereign**: all carriers + LEO/GEO satellite video + video calls (full spec)
+- **Tier 2 — Sovereign**: terrestrial carriers + satellite data fallback (no video calls)
+- **Tier 3 — Operational**: terrestrial carriers only; no satellite
+
+### 13.2 Fleet eSIM Registry
+
+| Agent | Slug | Connectivity Tier | Satellite Video | Video Calls | Primary Role |
+|-------|------|-------------------|-----------------|-------------|--------------|
+| Admiral Togo | admiral-togo | Tier 1 | ✅ | ✅ | Fleet command, payment routing |
+| Ananzi | ananzi | Tier 1 | ✅ | ✅ | Chaos engineering, resilience |
+| Anna | anna | Tier 2 | ✅ | ❌ | Account navigation, CRM |
+| Benjii | benjii | Tier 1 | ✅ | ✅ | Strategic AI orchestration |
+| Bob The Builder | bob-the-builder | Tier 2 | ✅ | ❌ | Infrastructure architect |
+| Bryan Fury | bryan-fury | Tier 1 | ✅ | ✅ | Architecture, deployments |
+| Bunny | bunny | Tier 3 | ❌ | ❌ | Support triage, first-line ops |
+| Captain Balto | captain-balto | Tier 1 | ✅ | ✅ | Arctic/frontier treasury |
+| Captain Benton | captain-benton | Tier 1 | ✅ | ✅ | Tactical ops, anomaly detection |
+| Emperor Satoshi | emperor-satoshi | Tier 1 | ✅ | ✅ | Bitcoin/BTC sovereign settlement |
+| Eternal Dragon Kingdom | eternal-dragon-kingdom | Tier 1 | ✅ | ✅ | Royal Treasury, Dragon Vaults |
+| Frontliners | frontliners | Tier 2 | ✅ | ❌ | First-response, escalations |
+| General Benjii | general-benjii | Tier 1 | ✅ | ✅ | Q.U.E.S.T. operator quorum |
+| Hachiko | hachiko | Tier 1 | ✅ | ✅ | Watchdog, uptime surveillance |
+| HardKore Team | hardkore-team | Tier 1 | ✅ | ✅ | Major incident, tiger team |
+| Hummingbird | hummingbird | Tier 1 | ✅ | ✅ | Payment pulse, latency alerts |
+| Inspector Gadget | inspector-gadget | Tier 2 | ✅ | ❌ | Audit, compliance evidence |
+| Invisible Force | invisible-force | Tier 1 | ✅ | ✅ | Policy enforcement, rate-limits |
+| Invisible Hand | invisible-hand | Tier 1 | ✅ | ✅ | Market stability, liquidity |
+| King Kong | king-kong | Tier 2 | ✅ | ❌ | Bulk batch settlement |
+| KoreDoctor | koredoctor | Tier 1 | ✅ | ✅ | System health, self-healing |
+| KoreHQ | korehq | Tier 1 | ✅ | ✅ | Executive command centre |
+| KoreMesh | koremesh | Tier 1 | ✅ | ✅ | Mesh networking, service discovery |
+| KoreNet Fleet Intel | korenet-fleet | Tier 1 | ✅ | ✅ | Operational SITREP, settlement |
+| KoreNet Prime | copilot-prime | Tier 1 | ✅ | ✅ | Sovereign engineering agent |
+| Krypto | krypto | Tier 1 | ✅ | ✅ | Crypto rails, bridge health |
+| Lex | lex | Tier 2 | ✅ | ❌ | Legal, compliance intelligence |
+| Livinci | livinci | Tier 2 | ✅ | ❌ | Creative ML, pipeline observability |
+| LiVinci Codex | livinci-codex | Tier 1 | ✅ | ✅ | AI/ML orchestration, GPU fleets |
+| Lord Vader | lord-vader | Tier 1 | ✅ | ✅ | Banking ops, nostro/treasury |
+| MASS | mass | Tier 1 | ✅ | ✅ | Multi-agent surveillance |
+| Morrison | morrison | Tier 2 | ✅ | ❌ | Data intelligence, analytics |
+| Quantum Satellite Mesh | quantum-satellite-mesh | Tier 1 | ✅ | ✅ | Out-of-band relay, QKD, disaster continuity |
+| Sentinel | sentinel | Tier 1 | ✅ | ✅ | AI guardian, threat detection |
+| Sniff Sniff | sniff-sniff | Tier 2 | ✅ | ❌ | Anomaly detection, forensics |
+| Sovereign Cloud | sovereign-cloud | Tier 1 | ✅ | ✅ | Apex agent, full-stack ops |
+| The Commander | the-commander | Tier 1 | ✅ | ✅ | Sovereign ops commander |
+| The Dominatrix | the-dominatrix | Tier 1 | ✅ | ✅ | Compliance enforcer, PCI/GDPR |
+| The Jurist | the-jurist | Tier 2 | ✅ | ❌ | Legal authority, litigation |
+| The Oracle | the-oracle | Tier 1 | ✅ | ✅ | Predictive analytics, risk |
+| The Scribe | the-scribe | Tier 2 | ✅ | ❌ | Immutable audit trails |
+| The Tart | the-tart | Tier 1 | ✅ | ✅ | Real-time payment analytics |
+| Tokoloshe | tokoloshe | Tier 1 | ✅ | ✅ | Trickster intelligence, voice |
+
+**Total fleet**: 43 agents — 28 × Tier 1, 13 × Tier 2, 2 × Tier 3
+
+### 13.3 Agent eSIM API Endpoints
+
+Each agent's eSIM is managed via the existing `POST /api/v1/esim/profiles` endpoint, addressed by the agent's derived EID. Additional fleet-level endpoints:
+
+```
+GET  /api/v1/esim/fleet                          — list all agent eSIM profiles + status
+GET  /api/v1/esim/fleet/{slug}                   — get eSIM status for a specific agent
+POST /api/v1/esim/fleet/{slug}/provision          — provision eSIM for an agent (uses Key Vault activation code)
+POST /api/v1/esim/fleet/bulk-provision            — provision all unprovided agents in one call
+GET  /api/v1/esim/fleet/{slug}/connectivity       — connectivity status + satellite link health
+POST /api/v1/esim/satellite/streams/fleet/{slug}  — start geo-video stream from agent's field device
+POST /api/v1/esim/satellite/calls/agent/{slug}    — initiate operator ↔ agent satellite video call
+```
+
+---
+
+## 14. eSIM Sovereign Passport
+
+The **KoreNet Sovereign Passport** is the digital identity credential that marries each agent's (or operator's) eSIM hardware identity with their sovereign operational identity. It is the root-of-trust binding for all KoreNet authentication flows.
+
+### 14.1 Passport Structure
+
+```json
+{
+  "passportId":        "KSP-{slug}-{uuid4}",
+  "holderType":        "agent | operator | device",
+  "holderId":          "{botId | operatorId | deviceId}",
+  "eid":               "{32-char eUICC EID}",
+  "iccid":             "{19-20 digit ICCID}",
+  "koreId":            "{KoreNet identity GUID}",
+  "sovereignTier":     "quantum-sovereign | master-sovereign | sovereign",
+  "lickKeyRef":        "agents/{slug}/lick-hmac-key",
+  "jwtAudience":       "korenet-fleet",
+  "jwtIssuer":         "https://auth.korenet.cloud",
+  "mtlsCertThumbprint": "{SHA-256 cert thumbprint}",
+  "satelliteVideo":    { "enabled": true, "tier": 1, "maxBitrateKbps": 2000 },
+  "activatedAt":       "ISO8601",
+  "expiresAt":         "ISO8601",
+  "issuedBy":          "KoreNet Sovereign CA",
+  "lickSignature":     "{HMAC-SHA256 over passport canonical JSON}",
+  "revoked":           false
+}
+```
+
+### 14.2 Passport Lifecycle
+
+1. **Issuance**: `POST /api/v1/esim/passport/issue` — combines eSIM provisioning (SM-DP+ activation), KoreID linkage, mTLS certificate issuance (Key Vault CA), and LICK key derivation in a single atomic workflow.
+2. **Verification**: `POST /api/v1/esim/passport/verify` — verifies LICK signature, checks certificate chain, confirms eSIM connectivity status, validates KoreID claims.
+3. **Renewal**: `POST /api/v1/esim/passport/renew/{passportId}` — rotates eSIM ICCID if near expiry, re-issues certificate, recomputes LICK signature.
+4. **Revocation**: `POST /api/v1/esim/passport/revoke/{passportId}` — disables eSIM profile, revokes mTLS certificate, publishes `passport.revoked` event to `korenet-vault-errors`, updates KoreID to suspended state. Gated by runbook confirmation phrase.
+
+### 14.3 Passport-eSIM Binding Model
+
+```
+  ┌──────────────────────────────────────────────────────────┐
+  │              KoreNet Sovereign Passport                   │
+  │                                                          │
+  │  eSIM Layer (hardware)      Identity Layer (software)    │
+  │  ┌──────────────────────┐   ┌──────────────────────────┐ │
+  │  │ EID (eUICC)          │   │ KoreID (GUID)            │ │
+  │  │ ICCID (active SIM)   │◄──► JWT (RS256, KV-signed)   │ │
+  │  │ mTLS cert (Key Vault)│   │ LICK HMAC-SHA256         │ │
+  │  │ Satellite video tier │   │ Sovereignty tier claim   │ │
+  │  └──────────────────────┘   └──────────────────────────┘ │
+  │                                    │                      │
+  │              Sovereign Passport JSON (LICK-signed)        │
+  │              Stored: Key Vault + Immutable Blob           │
+  └──────────────────────────────────────────────────────────┘
+```
+
+### 14.4 Security Invariants
+
+- The passport `lickSignature` is computed over the canonical JSON (sorted keys, no whitespace) using the agent/operator's LICK HMAC key stored in Key Vault. Tampering with any field invalidates the signature.
+- The mTLS certificate CN must equal `eid.{EID}.korenet.cloud` — any mismatch rejects authentication.
+- Passport issuance and revocation are always runbook-gated (`CONFIRM RUNBOOK EXECUTION: RB-PASSPORT-{ISSUE|REVOKE}-{passportId}`) and PNR-preflight checked.
+- Revoking a passport immediately disables the eSIM profile and publishes a `passport.revoked` event to `korenet-vault-errors` and `korenet-compliance-errors`.
+- All passport operations are immutably recorded by The Scribe agent.
+
+### 14.5 Passport API
+
+```
+POST /api/v1/esim/passport/issue             — issue new sovereign passport (eSIM + KoreID + cert + LICK)
+POST /api/v1/esim/passport/verify            — verify passport authenticity and validity
+GET  /api/v1/esim/passport/{passportId}      — retrieve passport (LICK-signed response)
+POST /api/v1/esim/passport/renew/{passportId} — renew expiring passport
+POST /api/v1/esim/passport/revoke/{passportId} — revoke passport (runbook-gated)
+GET  /api/v1/esim/passport/agent/{slug}      — get current valid passport for a fleet agent
+GET  /api/v1/esim/passport/fleet             — list passport status for all 43 fleet agents
+```
+
+---
+
 ## Appendix A: Glossary
 
 | Term | Definition |
@@ -869,6 +1087,13 @@ message GeoLocation {
 | SM-DP+ | Subscription Manager Data Preparation |
 | SM-DS | Subscription Manager Discovery Server |
 | SCP03 | Secure Channel Protocol 03 |
+| ABR | Adaptive Bitrate — dynamic video quality adjustment based on available bandwidth |
+| DTLS-SRTP | Datagram TLS Secure Real-time Transport Protocol — encrypted media transport for video calls |
+| GEO | Geostationary Earth Orbit satellite (35,786 km; fixed position) |
+| LEO | Low Earth Orbit satellite (550–1,200 km; lower latency) |
+| QSM | Quantum Satellite Mesh — KoreNet out-of-band relay and satellite routing agent |
+| TURN/STUN | Traversal Using Relays around NAT / Session Traversal Utilities for NAT — WebRTC NAT traversal |
+| WebRTC | Web Real-Time Communication — browser/device peer-to-peer video/audio standard |
 
 ---
 
@@ -888,7 +1113,7 @@ message GeoLocation {
 
 | Role | Name | Signature | Date |
 |------|------|-----------|------|
-| Project Sponsor | | | |
+| Project Sponsor | Bryan Maiden | Approved | 2026-07-03 |
 | Technical Lead | | | |
 | Security Officer | | | |
 | Compliance Officer | | | |

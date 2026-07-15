@@ -5,7 +5,13 @@ global:
       enabled: false
     certificates:
       cloud:
-        certManagerEnabled: true
+        # false: the *.korenet.cloud wildcard is served by the GoDaddy fullchain cert
+        # synced from korenet-kv (secret wildcardcloudcert-fullchain, issuer "Go Daddy
+        # Secure Certificate Authority - G2"). A cert-manager ACME Certificate here fights
+        # that secret and fails closed with IncorrectIssuer (it must NOT overwrite the
+        # GoDaddy cert with Let's Encrypt). GoDaddy renewal is handled out-of-band (KV
+        # re-import + sync) before the cert's notAfter.
+        certManagerEnabled: false
         secretName: wildcardcloudcert-fullchain
       vip:
         certManagerEnabled: false
@@ -403,6 +409,14 @@ settlementPolicy:
     maxWindowMinutes: 15
   maxDriftMinutes: 5
 
+# bank-dashboard is served canonically by the separate default-namespace Helm
+# release ("korenet"), image bank-dashboard:20260713-finalize-hop2 (SameSite=Lax
+# session cookie + first-party /auth/finalize hop that survives OAuth cookie
+# purge). This umbrella subchart deployed a duplicate into the korenet namespace
+# with a stale image and a second bank.korenet.cloud ingress, creating a host
+# conflict. Disabled so Argo prunes the duplicate and stops resurrecting it.
+bank-dashboard:
+  enabled: false
 common-fabric:
   enabled: true
 kcsa:
@@ -422,7 +436,10 @@ korebridge:
 cardtokenvault:
   enabled: true
 fabric-data:
-  enabled: true
+  # Retired: redundant with the standalone fabric-data.korenet.svc release that
+  # consumers (JPM genesis config + Sentinel) already use. Disabling removes only the
+  # umbrella-owned korenet-akskoreneet-fabric-data Deployment/Service. Reversible: set true.
+  enabled: false
 korenet-data:
   enabled: true
 koreid:
@@ -1532,7 +1549,10 @@ sentinel-worker:
       topicName: "korenet-events"
       subscriptionName: "sentinel-worker"
     fabricGrpc:
-      endpoint: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
+      # Consolidated onto the standalone fabric-data release (fabric-data.korenet.svc,
+      # the same gRPC endpoint the JPM genesis integration uses). The umbrella-owned
+      # korenet-akskoreneet-fabric-data copy is retired via fabric-data.enabled=false below.
+      endpoint: "http://fabric-data.korenet.svc.cluster.local:50051"
     slaTimer:
       intervalSeconds: 60
       batchSize: 100
@@ -3206,6 +3226,14 @@ gfv-tokens:
 tlsSync:
   enabled: true
   keyVaultName: "korenet-kv"
+  # Auth mode for the cert-sync CronJob's `az login`:
+  #   servicePrincipal (default) — uses azureCredentialsSecret (tenantId/clientId/
+  #     clientSecret). Unchanged behaviour for existing namespaces.
+  #   workloadIdentity — federated login via the pod's AKS Workload Identity; needs
+  #     workloadIdentityClientId set and NO static secret. Set in a per-namespace
+  #     overlay for namespaces lacking azure-credentials (e.g. korenetprod).
+  authMode: servicePrincipal
+  workloadIdentityClientId: ""
   azureCredentialsSecret: "azure-credentials"
   pfxPasswordSecret: "tls-pfx-credentials"
   schedule: "0 */6 * * *"

@@ -166,6 +166,31 @@ public sealed class MovementOrchestratorWorker : BackgroundService
 
             var result = await rail.DispatchAsync(transfer, recipient, ct);
 
+            if (result.RequiresApproval)
+            {
+                var approvalReference = result.ApprovalReference
+                    ?? $"BTC-APPROVAL-{tid}";
+                await transferService.MarkPendingApprovalAsync(tid, approvalReference, ct);
+                await _eventPublisher.PublishAsync("korenet-transfers", new
+                {
+                    eventType = "transfer.approval.required",
+                    correlationId = tid,
+                    causationId = $"movement-dispatch:{tid}",
+                    timestampUtc = DateTimeOffset.UtcNow,
+                    TransferId = tid,
+                    ApprovalReference = approvalReference,
+                    Provider = result.Provider,
+                    Rail = result.Rail,
+                    Amount = transfer.Amount,
+                    Currency = transfer.Currency,
+                    NextAction = "Approve and execute through an authorized Bitcoin ONCHAIN runbook"
+                }, ct);
+                _logger.LogWarning(
+                    "Transfer {TransferId} matched {Provider}/{Rail} and is pending gated approval {ApprovalReference}.",
+                    tid, result.Provider, result.Rail, approvalReference);
+                return;
+            }
+
             if (!result.Success)
             {
                 _logger.LogWarning("Transfer {TransferId} dispatch failed via {Rail}: {Error}", tid, result.Rail, result.Error);

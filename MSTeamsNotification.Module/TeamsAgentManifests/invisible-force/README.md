@@ -1,9 +1,9 @@
-﻿# Invisible Force  -  KoreNet Foundry Toolkit Agent Manifest
+# Invisible Force  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.5
-**Bot ID / App ID**: `c3d4e5f6-a7b8-4901-c234-56789abcde02`
+**Version**: 90.0.0
+**Bot ID / App ID**: `a28298cd-d4b9-49c9-bd09-e59e71a875db`
 **Folder**: `invisible-force`
-**Generated**: 20260628_220611
+**Generated**: 20260713_162854
 
 ## Endpoints
 
@@ -70,7 +70,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

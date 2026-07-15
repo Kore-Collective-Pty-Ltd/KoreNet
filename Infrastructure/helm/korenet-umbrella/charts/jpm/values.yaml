@@ -366,7 +366,7 @@ configMap:
   JPM_LEI: 8I5DZWZKVSZI1NUHU748
   COMPLIANCE_LEVEL: FDIC_INSURED
   MULTI_SIG_THRESHOLD: '2'
-  AUTHORIZED_SIGNERS: General Benjii,BW Maiden,Governor,Kore Society Sovereign DAO Cooperative
+  AUTHORIZED_SIGNERS: Benjii Prime,BW Maiden,Governor,Kore Society Sovereign DAO Cooperative
 volumeMounts:
 - name: tmp
   mountPath: /tmp

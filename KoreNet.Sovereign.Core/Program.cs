@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using KoreNet.Sovereign.Core.Data;
+using KoreNet.Sovereign.Core.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,8 +22,22 @@ builder.Services.AddHealthChecks()
     .AddDbContextCheck<SovereignDbContext>("sovereign-db");
 
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.Authority = "https://auth.korenet.cloud";
+    options.Audience = "korenet-fleet";
+    options.RequireHttpsMetadata = true;
+});
+builder.Services.AddAuthorization();
+builder.Services.AddSingleton<ChainAnalyticsIndex>();
+builder.Services.AddSingleton<ProofOfReservesEvaluator>();
+builder.Services.AddSingleton<DigitalAssetFreezePolicyEngine>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<DigitalAssetControlContextProvider>();
 
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGrpcReflectionService();
 
@@ -86,4 +102,26 @@ app.MapGet("/api/sovereign/constitutional-events", () => Results.Ok(new
     Message = "No constitutional events recorded"
 }));
 
+app.MapPost("/api/v1/controls/validate/chain-analytics",
+    (ChainAnalyticsRequest request, ChainAnalyticsIndex index) =>
+        Results.Ok(index.Build(request.Blocks, request.RequiredConfirmations))).RequireAuthorization();
+
+app.MapPost("/api/v1/controls/preview/proof-of-reserves",
+    (ProofOfReservesEvaluationRequest request, ProofOfReservesEvaluator evaluator) =>
+        Results.Ok(evaluator.Evaluate(request with { EvidenceAuthenticityVerified = false }))).RequireAuthorization();
+
+app.MapPost("/api/v1/controls/validate/digital-asset-freeze",
+    (DigitalAssetFreezeRequest request, HttpContext httpContext, DigitalAssetFreezePolicyEngine engine,
+        DigitalAssetControlContextProvider contextProvider) =>
+    {
+        var correlationId = httpContext.Request.Headers["X-Correlation-Id"].ToString();
+        var causationId = httpContext.Request.Headers["X-Causation-Id"].ToString();
+        if (string.IsNullOrWhiteSpace(correlationId) || string.IsNullOrWhiteSpace(causationId))
+            return Results.BadRequest(new { Error = "X-Correlation-Id and X-Causation-Id are required" });
+        return Results.Ok(engine.Evaluate(request.Order, contextProvider.Create(correlationId, causationId)));
+    }).RequireAuthorization();
+
 app.Run();
+
+public sealed record ChainAnalyticsRequest(IReadOnlyList<IndexedChainBlock> Blocks, int RequiredConfirmations);
+public sealed record DigitalAssetFreezeRequest(DigitalAssetControlOrder Order);

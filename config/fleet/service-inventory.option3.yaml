@@ -54,8 +54,30 @@ serviceDomains:
     services: [crypto, cryptohost, korechain, explorer, smartcontracts, flashloan, atomicswap, dex, exchange]
   - name: telemetry-analytics
     services: [korenow, korevalues, korepulse]
+  - name: messaging-trading
+    services: [koremessages, koretradex]
 
 services:
+  - key: koremessages
+    aliases: [schema-registry, message-registry]
+    host: null
+    namespace: korenet-prod
+    domain: messaging-trading
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [signed-ingestion, schema-governance, durable-replay]
+
+  - key: koretradex
+    aliases: [trade-exchange]
+    host: koretradex.korenet.cloud
+    namespace: korenet-prod
+    domain: messaging-trading
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [production-read-only, pretrade-risk, surveillance]
+
   - key: superadmin
     aliases: [superadmin-dashboard]
     host: superadmin.korenet.cloud
