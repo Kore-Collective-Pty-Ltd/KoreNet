@@ -58,11 +58,29 @@ def _viewer_key(request: Request, current_tenant: Callable[[Request], Any]) -> s
 
 
 class _JsonStore:
-    """Tiny atomic per-viewer JSON store (favorites + read-state)."""
+    """Tiny atomic per-viewer JSON store (favorites + read-state).
+
+    Fail-safe: if the configured root is not writable (e.g. read-only or
+    non-root container filesystem) the store falls back to a temp directory
+    and, if even that is unavailable, degrades to no-op writes. It must never
+    raise from __init__ / write, so the viewer-scoped UX layer can never block
+    portal startup.
+    """
 
     def __init__(self, root: Path) -> None:
         self.root = root
-        self.root.mkdir(parents=True, exist_ok=True)
+        self._writable = self._ensure_dir(self.root)
+        if not self._writable:
+            self.root = Path(tempfile.gettempdir()) / "portal_ux"
+            self._writable = self._ensure_dir(self.root)
+
+    @staticmethod
+    def _ensure_dir(path: Path) -> bool:
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+            return os.access(str(path), os.W_OK)
+        except OSError:
+            return False
 
     def _path(self, viewer: str) -> Path:
         return self.root / f"{viewer}.json"
@@ -80,6 +98,8 @@ class _JsonStore:
             return {"favorites": [], "read_ids": []}
 
     def write(self, viewer: str, data: dict) -> None:
+        if not self._writable:
+            return
         path = self._path(viewer)
         with _LOCK:
             fd, tmp = tempfile.mkstemp(dir=str(self.root), suffix=".tmp")
