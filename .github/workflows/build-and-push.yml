@@ -1,9 +1,9 @@
 name: KoreNet Build, Push & Deploy
 
 on:
-  push:
-    branches:
-      - main
+  # `push` trigger removed 2026-07-15 — it re-deployed the whole service catalog into
+  # ns korenet on every merge to main (placeholder-tag stub releases, colliding with the
+  # ArgoCD-managed korenet-akskoreneet umbrella). Manual-dispatch only from now on.
   workflow_dispatch:
     inputs:
       services_json:
