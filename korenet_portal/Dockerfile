@@ -49,6 +49,14 @@ COPY korenet_portal/packs_meta /app/packs_meta
 COPY welcome-packs /app/welcome-packs
 COPY Scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
 
+# Minimal sovereign package closure needed by the Euroclear report endpoint.
+# The sovereign package __init__ is lazy (PEP 562 __getattr__), so only these
+# modules are actually imported at runtime: euroclear_report -> ncd_registry.
+COPY korenet_infrastructure/__init__.py /app/korenet_infrastructure/__init__.py
+COPY korenet_infrastructure/sovereign/__init__.py /app/korenet_infrastructure/sovereign/__init__.py
+COPY korenet_infrastructure/sovereign/ncd_registry.py /app/korenet_infrastructure/sovereign/ncd_registry.py
+COPY korenet_infrastructure/sovereign/euroclear_report.py /app/korenet_infrastructure/sovereign/euroclear_report.py
+
 # Bake per-tenant welcome-pack ZIPs into the image. The build script reads
 # from /app/packs_meta + /app/welcome-packs and writes ZIPs to /app/packs.
 # Each tenant's pack is named <slug>-welcome-pack-v7.7.12.zip and contains
