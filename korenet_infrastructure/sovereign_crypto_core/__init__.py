@@ -300,6 +300,13 @@ from .risk_oracle import (
     RiskSignal,
     RiskVerdict,
 )
+from .sdk import (
+    DEFAULT_ALGORITHM,
+    SovereignClient,
+    SovereignClientError,
+    SubmissionResult,
+    new_hmac_client,
+)
 from .selective_disclosure import (
     Claim,
     DisclosureBundle,
@@ -636,5 +643,10 @@ __all__ = [
     "GatewayVerdict",
     "GoldenPathError",
     "GuardedInferenceGateway",
+    "DEFAULT_ALGORITHM",
+    "SovereignClient",
+    "SovereignClientError",
+    "SubmissionResult",
+    "new_hmac_client",
     "default_registry",
 ]
