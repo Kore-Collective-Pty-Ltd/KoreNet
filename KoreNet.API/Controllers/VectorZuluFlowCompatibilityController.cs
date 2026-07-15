@@ -20,6 +20,9 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
     }
 
     [HttpGet("/api/v1/vaults/{vaultId}/balance")]
+    [HttpGet("/api/v1/vault/{vaultId}/balance")]
+    [HttpGet("/api/vault/{vaultId}/balance")]
+    [HttpGet("/v1/vaults/{vaultId}/balance")]
     public async Task<IActionResult> GetVaultBalance(string vaultId)
     {
         try
@@ -48,6 +51,7 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
 
     [HttpGet("/api/ull/status/{uetr}")]
     [HttpGet("/api/v1/ull/status/{uetr}")]
+    [HttpGet("/api/ull/transaction/{uetr}")]
     public Task<IActionResult> GetUllStatus(string uetr, CancellationToken cancellationToken) =>
         GetProposalStatus(uetr, "ULL", cancellationToken);
 
@@ -59,6 +63,26 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
     [HttpGet("/api/v1/payment-mirror/{uetr}")]
     public Task<IActionResult> GetPaymentMirrorStatus(string uetr, CancellationToken cancellationToken) =>
         GetProposalStatus(uetr, "PAYMENT_MIRROR", cancellationToken);
+
+    [HttpGet("/api/v1/insurance/health")]
+    public IActionResult GetInsuranceHealth() => Ok(new
+    {
+        success = true,
+        service = "insurance-compatibility",
+        status = "available",
+        executionEnabled = false,
+        timestampUtc = DateTimeOffset.UtcNow
+    });
+
+    [HttpGet("/api/v1/claims/health")]
+    public IActionResult GetClaimsHealth() => Ok(new
+    {
+        success = true,
+        service = "claims-compatibility",
+        status = "available",
+        executionEnabled = false,
+        timestampUtc = DateTimeOffset.UtcNow
+    });
 
     private async Task<IActionResult> GetProposalStatus(
         string uetr,

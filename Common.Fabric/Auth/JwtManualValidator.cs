@@ -58,6 +58,20 @@ public static class JwtManualValidator
         if (_hmacKeyBytes == null)
             return null; // Not initialized
 
+        return ValidateHmacToken(rawToken, tvp, _hmacKeyBytes);
+    }
+
+    /// <summary>
+    /// Validates an HMAC-SHA256 JWT with caller-supplied key bytes. This keeps
+    /// tenant-specific compatibility keys isolated from the default API key.
+    /// </summary>
+    public static ClaimsPrincipal? ValidateHmacToken(
+        string rawToken,
+        TokenValidationParameters tvp,
+        byte[] hmacKeyBytes)
+    {
+        ArgumentNullException.ThrowIfNull(hmacKeyBytes);
+
         var parts = rawToken.Split('.');
         if (parts.Length != 3)
             return null;
@@ -73,7 +87,7 @@ public static class JwtManualValidator
 
         // Verify signature using the raw HMAC key bytes resolved at startup
         var signatureInput = Encoding.ASCII.GetBytes($"{parts[0]}.{parts[1]}");
-        var expectedSig = ComputeHmacSha256(_hmacKeyBytes, signatureInput);
+        var expectedSig = ComputeHmacSha256(hmacKeyBytes, signatureInput);
         var actualSig = Base64UrlDecodeBytes(parts[2]);
 
         if (!CryptographicOperations.FixedTimeEquals(expectedSig, actualSig))

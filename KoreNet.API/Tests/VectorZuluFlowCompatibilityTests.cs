@@ -56,6 +56,51 @@ public sealed class VectorZuluFlowCompatibilityTests
     }
 
     [Fact]
+    public async Task DifferentSignedTenantIsRejectedEvenWhenHeaderClaimsVectorZulu()
+    {
+        var keys = new Mock<ILickKeyService>();
+        keys.Setup(service => service.ValidateLickSignatureAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var (context, db) = CreateContext(keys.Object, BuildPayload(), "/api/v1/ach/submit");
+        context.User = new ClaimsPrincipal(new ClaimsIdentity(
+            new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, "another-tenant"),
+                new Claim("tenant", "another-tenant")
+            },
+            "Test"));
+
+        await CreateMiddleware().InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status401Unauthorized, context.Response.StatusCode);
+        Assert.Empty(await db.TreasuryTransfers.ToListAsync());
+        keys.Verify(service => service.ValidateLickSignatureAsync(
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DefaultAuthenticatedPrincipalIsRejectedWhenVectorZuluSchemeFails()
+    {
+        var keys = new Mock<ILickKeyService>();
+        keys.Setup(service => service.ValidateLickSignatureAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var (context, db) = CreateContext(
+            keys.Object,
+            BuildPayload(),
+            "/api/v1/ach/submit",
+            vectorZuluAuthenticationSucceeds: false);
+
+        await CreateMiddleware().InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status401Unauthorized, context.Response.StatusCode);
+        Assert.Empty(await db.TreasuryTransfers.ToListAsync());
+        keys.Verify(service => service.ValidateLickSignatureAsync(
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task ValidCanonicalLickPersistsOnlyPendingApprovalProposal()
     {
         var keys = new Mock<ILickKeyService>();
@@ -114,6 +159,90 @@ public sealed class VectorZuluFlowCompatibilityTests
         Assert.Contains("PDNG", JsonSerializer.Serialize(ok.Value));
     }
 
+    [Theory]
+    [InlineData("/api/swift/pacs008")]
+    [InlineData("/api/v1/swift/pacs008")]
+    [InlineData("/api/v1/pacs008/submit")]
+    public async Task Pacs008AliasesPersistOnlyPendingApprovalProposal(string path)
+    {
+        var keys = new Mock<ILickKeyService>();
+        keys.Setup(service => service.ValidateLickSignatureAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), "vector-zulu", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var (context, db) = CreateContext(keys.Object, BuildPayload(), path);
+
+        await CreateMiddleware().InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status202Accepted, context.Response.StatusCode);
+        var proposal = Assert.Single(await db.TreasuryTransfers.ToListAsync());
+        Assert.Equal("PENDING_APPROVAL", proposal.Status);
+        Assert.Equal("SWIFT", proposal.Provider);
+        Assert.Equal("PACS008", proposal.Method);
+    }
+
+    [Fact]
+    public async Task Pacs008AliasesAreIdempotentForSameUetr()
+    {
+        var keys = new Mock<ILickKeyService>();
+        keys.Setup(service => service.ValidateLickSignatureAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), "vector-zulu", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var (context, db) = CreateContext(keys.Object, BuildPayload(), "/api/swift/pacs008");
+        var middleware = CreateMiddleware();
+
+        await middleware.InvokeAsync(context);
+        context.Request.Path = "/api/v1/swift/pacs008/submit";
+        context.Request.Body.Position = 0;
+        context.Response.Body = new MemoryStream();
+
+        await middleware.InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status202Accepted, context.Response.StatusCode);
+        Assert.Single(await db.TreasuryTransfers.ToListAsync());
+        context.Response.Body.Position = 0;
+        using var reader = new StreamReader(context.Response.Body);
+        Assert.Contains("\"idempotent\":true", await reader.ReadToEndAsync());
+    }
+
+    [Fact]
+    public async Task LegacySanctionsAliasReturnsPendingExternalScreeningWithoutProposal()
+    {
+        var keys = new Mock<ILickKeyService>();
+        keys.Setup(service => service.ValidateLickSignatureAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), "vector-zulu", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var body = JsonSerializer.Serialize(new
+        {
+            entityName = "Test Entity Ltd",
+            jurisdiction = "GLOBAL"
+        });
+        var (context, db) = CreateContext(keys.Object, body, "/api/v1/oracle/sanctions");
+
+        await CreateMiddleware().InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status202Accepted, context.Response.StatusCode);
+        Assert.Empty(await db.TreasuryTransfers.ToListAsync());
+        context.Response.Body.Position = 0;
+        using var reader = new StreamReader(context.Response.Body);
+        Assert.Contains("PENDING_EXTERNAL_SCREENING", await reader.ReadToEndAsync());
+    }
+
+    [Fact]
+    public void CompatibilityHealthEndpointsReportExecutionDisabled()
+    {
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        using var db = new FabricDbContext(options);
+        var controller = new VectorZuluFlowCompatibilityController(db, Mock.Of<IVaultHandler>());
+
+        var insurance = Assert.IsType<OkObjectResult>(controller.GetInsuranceHealth());
+        var claims = Assert.IsType<OkObjectResult>(controller.GetClaimsHealth());
+
+        Assert.Contains("\"executionEnabled\":false", JsonSerializer.Serialize(insurance.Value));
+        Assert.Contains("\"executionEnabled\":false", JsonSerializer.Serialize(claims.Value));
+    }
+
     [Fact]
     public async Task HistoricalSettlementIsReturnedWhenNoProposalExists()
     {
@@ -152,7 +281,8 @@ public sealed class VectorZuluFlowCompatibilityTests
     private static (DefaultHttpContext Context, FabricDbContext Db) CreateContext(
         ILickKeyService keys,
         string body,
-        string path)
+        string path,
+        bool vectorZuluAuthenticationSucceeds = true)
     {
         var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -162,8 +292,12 @@ public sealed class VectorZuluFlowCompatibilityTests
         publisher.Setup(service => service.PublishAsync(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
         var authentication = new Mock<Microsoft.AspNetCore.Authentication.IAuthenticationService>();
-        authentication.Setup(service => service.AuthenticateAsync(It.IsAny<HttpContext>(), It.IsAny<string?>()))
-            .ReturnsAsync(AuthenticateResult.NoResult());
+        authentication.Setup(service => service.AuthenticateAsync(It.IsAny<HttpContext>(), "VectorZulu"))
+            .Returns((HttpContext httpContext, string? _) =>
+                Task.FromResult(vectorZuluAuthenticationSucceeds
+                    && httpContext.User.Identity?.IsAuthenticated == true
+                    ? AuthenticateResult.Success(new AuthenticationTicket(httpContext.User, "VectorZulu"))
+                    : AuthenticateResult.NoResult()));
 
         var services = new ServiceCollection()
             .AddSingleton(db)
@@ -179,7 +313,11 @@ public sealed class VectorZuluFlowCompatibilityTests
         };
         context.Request.Method = HttpMethods.Post;
         context.User = new ClaimsPrincipal(new ClaimsIdentity(
-            new[] { new Claim(ClaimTypes.NameIdentifier, "vector-zulu") },
+            new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, "vector-zulu"),
+                new Claim("tenant", "vector-zulu")
+            },
             "Test"));
         context.Request.Path = path;
         context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
