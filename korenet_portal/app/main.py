@@ -594,31 +594,115 @@ def ncd_view(request: Request):
 @app.post("/ncd/issue")
 def ncd_issue(
     request: Request,
-    counterparty: str = Form(...),
-    principal: float = Form(...),
-    rate_bp: int = Form(...),
-    tenor_days: int = Form(...),
+    counterparty: str = Form(""),
+    principal: str = Form(""),
+    rate_bp: str = Form(""),
+    tenor_days: str = Form(""),
 ):
+    # NOTE: numeric fields are accepted as raw strings (not float/int Form
+    # params) so a blank/omitted <input type=number> never trips FastAPI's
+    # 422 coercion error on submit. We parse + validate ourselves and return
+    # a friendly toast on bad input rather than a raw 422 JSON body.
     t = require_tenant(request)
     if "ncd:issue" not in t.scopes:
         raise HTTPException(403, "insufficient_scope")
+
+    def _num(raw: str, cast, default):
+        try:
+            return cast(str(raw).strip())
+        except (TypeError, ValueError):
+            return default
+
+    counterparty = (counterparty or "").strip()
+    principal_v = _num(principal, float, 0.0)
+    rate_v = _num(rate_bp, int, -1)
+    tenor_v = _num(tenor_days, int, 0)
+
+    invalid: list[str] = []
+    if not counterparty:
+        invalid.append("counterparty")
+    if principal_v <= 0:
+        invalid.append("principal (must be > 0)")
+    if rate_v < 0:
+        invalid.append("rate (bp ≥ 0)")
+    if tenor_v <= 0:
+        invalid.append("tenor (days > 0)")
+    if invalid:
+        request.session["toast"] = "NCD not issued · check: " + ", ".join(invalid)
+        return RedirectResponse("/ncd", status_code=303)
+
     nid = "ncd-" + secrets.token_hex(10)
     NCDS[t.tenant_id].append(
         {
             "id": nid,
             "counterparty": counterparty,
-            "principal_zar": principal,
-            "rate_bp": rate_bp,
-            "tenor_days": tenor_days,
-            "maturity": f"T+{tenor_days}d",
+            "principal_zar": principal_v,
+            "rate_bp": rate_v,
+            "tenor_days": tenor_v,
+            "maturity": f"T+{tenor_v}d",
             "state": "ISSUED",
             "ts": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ"),
             "anchor": "korechain:" + hashlib.sha256(nid.encode()).hexdigest()[:24],
-            "lick": _lick_sign(nid + counterparty + str(principal))[:32],
+            "lick": _lick_sign(nid + counterparty + str(principal_v))[:32],
         }
     )
     request.session["toast"] = f"NCD issued · {nid}"
     return RedirectResponse("/ncd", status_code=303)
+
+
+def _ncd_to_instrument(n: dict, tenant: Optional[Tenant]) -> dict:
+    """Map a stored NCD record to the euroclear_report instrument shape."""
+    ec = n.get("euroclear") if isinstance(n.get("euroclear"), dict) else {
+        "euroclear_account": n.get("euroclear_account", ""),
+        "isin": n.get("isin", ""),
+        "cusip": n.get("cusip", ""),
+    }
+    return {
+        "instrument_type": n.get("instrument_type", "NCD"),
+        "ncd_id": n.get("id", ""),
+        "instrument_name": n.get("instrument_name")
+        or f"{getattr(tenant, 'display', 'KoreNation')} NCD {n.get('id', '')}",
+        "issuer": getattr(tenant, "display", "KoreNation"),
+        "bank_name": n.get("counterparty", ""),
+        "currency": n.get("currency", "ZAR"),
+        "principal_zar": n.get("principal_zar", 0),
+        "coupon_rate_pct": n.get("rate_bp", ""),
+        "tenor_days": n.get("tenor_days", ""),
+        "maturity": n.get("maturity", ""),
+        "isin": n.get("isin", "") or (ec.get("isin", "") if isinstance(ec, dict) else ""),
+        "cusip": n.get("cusip", "") or (ec.get("cusip", "") if isinstance(ec, dict) else ""),
+        "euroclear": ec,
+        "lick": n.get("lick", ""),
+        "anchor": n.get("anchor", ""),
+        "counterparty": n.get("counterparty", ""),
+        "ts": n.get("ts", ""),
+    }
+
+
+@app.get("/ncd/{ncd_id}/euroclear-report.pdf")
+def ncd_euroclear_report(request: Request, ncd_id: str):
+    """Stream the 24-page Euroclear Registration & Custody Report for an NCD."""
+    t = require_tenant(request)
+    if "ncd:issue" not in t.scopes:
+        raise HTTPException(403, "insufficient_scope")
+    record = next((n for n in NCDS[t.tenant_id] if n.get("id") == ncd_id), None)
+    if not record:
+        raise HTTPException(404, "NCD not found")
+    try:
+        from korenet_infrastructure.sovereign.euroclear_report import (
+            build_euroclear_report_pdf,
+            report_filename,
+        )
+    except Exception as exc:  # fpdf2 missing / import error — fail explicitly
+        raise HTTPException(503, f"Euroclear report generator unavailable: {exc}")
+    pdf = build_euroclear_report_pdf(_ncd_to_instrument(record, t))
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="{report_filename({"ncd_id": ncd_id})}"'
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -659,3 +743,39 @@ def oidc_config():
 async def toast_middleware(request: Request, call_next):
     response = await call_next(request)
     return response
+
+
+# ---------------------------------------------------------------------------
+# UX enhancement layer — same-origin /api/portal endpoints powering the
+# client runtime in static/js/enhancements.js (command palette + search,
+# in-app notifications, favorites, contextual help, changelog). Viewer-scoped
+# and fail-safe; see app/portal_ux.py.
+# ---------------------------------------------------------------------------
+from app import portal_ux  # noqa: E402
+from app import deals as deals_feed  # noqa: E402
+from app import portal_bank  # noqa: E402
+from app.portal_operators import deals_scope_from_session  # noqa: E402
+
+
+def _portal_host(request: Request) -> str:
+    """Viewer host (tenant subdomain), matching current_tenant()'s derivation."""
+    return request.headers.get("host", "").split(":", 1)[0].lower().strip()
+
+
+def _portal_scope(request: Request) -> Optional[str]:
+    """Operator deals-visibility scope from the signed-in session, if any."""
+    try:
+        return deals_scope_from_session(request.session)
+    except Exception:  # pragma: no cover - anonymous viewer / no session
+        return None
+
+
+portal_ux.register(
+    app,
+    current_tenant=current_tenant,
+    deals_feed=deals_feed,
+    portal_bank=portal_bank,
+    host_fn=_portal_host,
+    scope_fn=_portal_scope,
+    base_dir=BASE,
+)

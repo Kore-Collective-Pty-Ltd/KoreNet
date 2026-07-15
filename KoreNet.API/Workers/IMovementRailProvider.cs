@@ -11,6 +11,10 @@ public sealed class RailDispatchResult
 {
     public bool Success { get; init; }
 
+    public bool RequiresApproval { get; init; }
+
+    public string? ApprovalReference { get; init; }
+
     /// <summary>RFC4122 UETR assigned by the network, or pre-allocated by the worker on success.</summary>
     public string? Uetr { get; init; }
 
