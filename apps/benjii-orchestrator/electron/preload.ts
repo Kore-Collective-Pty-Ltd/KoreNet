@@ -9,6 +9,13 @@ contextBridge.exposeInMainWorld('benjii', {
   run: (message: string): Promise<{ correlationId: string; answer: string }> =>
     ipcRenderer.invoke('agent:run', message),
   reset: (): Promise<{ ok: boolean }> => ipcRenderer.invoke('agent:reset'),
+
+  // Voice — TTS (gpt-4o-mini-tts) + STT (whisper) via the sovereign OpenAI
+  // deployment. Available to every agent the orchestrator drives.
+  tts: (text: string, voice?: string): Promise<{ ok: boolean; audioBase64?: string; mimeType?: string; error?: string }> =>
+    ipcRenderer.invoke('speech:tts', text, voice),
+  stt: (audioBase64: string, mimeType: string): Promise<{ ok: boolean; text?: string; error?: string }> =>
+    ipcRenderer.invoke('speech:stt', audioBase64, mimeType),
   pickKorenetRoot: (): Promise<{ ok: boolean; path?: string }> =>
     ipcRenderer.invoke('workspace:pick-korenet-root'),
 
@@ -38,6 +45,13 @@ contextBridge.exposeInMainWorld('benjii', {
   onAgentStep: (cb: (payload: unknown) => void) => ipcRenderer.on('agent:step', (_e, p) => cb(p)),
   onMeshEvent: (cb: (evt: unknown) => void) => ipcRenderer.on('mesh:event', (_e, evt) => cb(evt)),
   onServerEvent: (cb: (evt: unknown) => void) => ipcRenderer.on('mesh:server-event', (_e, evt) => cb(evt)),
+  // Real-time shared-memory + presence sync (primary-identity awareness).
+  onMemoryStatus: (cb: (status: unknown) => void) => ipcRenderer.on('memory:status', (_e, s) => cb(s)),
+  onMemoryChanges: (cb: (changes: unknown) => void) => ipcRenderer.on('memory:changes', (_e, c) => cb(c)),
+  onPresenceWindows: (cb: (windows: unknown) => void) => ipcRenderer.on('presence:windows', (_e, w) => cb(w)),
+  // Auto-update lifecycle (sovereign install feed).
+  onUpdateAvailable: (cb: (info: { version: string }) => void) => ipcRenderer.on('update:available', (_e, i) => cb(i)),
+  onUpdateReady: (cb: (info: { version: string }) => void) => ipcRenderer.on('update:ready', (_e, i) => cb(i)),
 
   // Signals the main process that the renderer has mounted and attached its IPC
   // listeners, so it can (re)send the cached boot state without a race.
@@ -49,6 +63,8 @@ contextBridge.exposeInMainWorld('benjii', {
   configureM365: (cfg: { clientId?: string; tenantId?: string; username?: string; password?: string }): Promise<{ configured: boolean; disabled: boolean }> =>
     ipcRenderer.invoke('auth:configure', cfg),
   authStatus: (): Promise<{ configured: boolean; disabled: boolean }> => ipcRenderer.invoke('auth:status'),
+  getKoreId: (): Promise<{ koreId?: string; present: boolean; required: boolean }> => ipcRenderer.invoke('koreid:get'),
+  setKoreId: (id: string): Promise<{ koreId?: string; present: boolean; required: boolean }> => ipcRenderer.invoke('koreid:set', id),
 
   // LICK-signed SQGA envelopes for the auth/credential/settings events.
   getAuthEnvelopes: (): Promise<unknown[]> => ipcRenderer.invoke('auth:envelopes'),

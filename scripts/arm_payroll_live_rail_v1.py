@@ -250,7 +250,7 @@ def main() -> int:
     parser.add_argument("--correlation-id", default=os.getenv("CORRELATION_ID", str(uuid.uuid4())))
     parser.add_argument("--period", default=datetime.now(timezone.utc).strftime("%Y-%m"))
     parser.add_argument("--ack-reference", default="")
-    parser.add_argument("--acknowledged-by", default=os.getenv("PAYROLL_CORRIDOR_BANK_ACK_BY", "Guy Vandal Ops"))
+    parser.add_argument("--acknowledged-by", default=os.getenv("PAYROLL_CORRIDOR_BANK_ACK_BY", "The Operator Ops"))
     parser.add_argument("--balance-zar", type=int, default=DEFAULT_BALANCE_ZAR)
     parser.add_argument("--runbook-id", default="")
     parser.add_argument(

@@ -33,7 +33,7 @@ echo "[3/6] Updating Redis connection strings..."
 
 # Redis__ConnectionString - used by Configuration["Redis:ConnectionString"]
 # Format: host:port,password=XXX (StackExchange.Redis format)
-REDIS_CONN_STRING="korenet-redis-master:6379,password=${REDIS_PASSWORD}"
+REDIS_CONN_STRING="korenet-redis.redis.cache.windows.net:6380,password=${REDIS_PASSWORD},ssl=True,abortConnect=False"
 kubectl patch secret korenet-config -n korenet-prod --type='json' \
   -p="[{\"op\": \"replace\", \"path\": \"/data/Redis__ConnectionString\", \"value\": \"$(echo -n "${REDIS_CONN_STRING}" | base64 -w 0)\"}]"
 echo "  ✓ Updated Redis__ConnectionString"
@@ -89,7 +89,7 @@ echo "3. Check for RabbitMQ connection errors (should be gone)"
 echo "4. Test with a simple operation that uses both services"
 echo ""
 echo "Summary of changes:"
-echo "  - Redis__ConnectionString: korenet-redis-master:6379,password=${REDIS_PASSWORD}"
+echo "  - Redis__ConnectionString: korenet-redis.redis.cache.windows.net:6380,password=${REDIS_PASSWORD},ssl=True"
 echo "  - RabbitMQ__ConnectionString: amqp://${RABBITMQ_USER}:***@korenet-rabbitmq:5672/"
 echo "  - Both PostgreSQL and JWT were already working correctly (no changes)"
 echo ""

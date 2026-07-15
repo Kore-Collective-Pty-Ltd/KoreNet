@@ -1,8 +1,15 @@
 // ============================================================================
 // KoreNet Core Error & Operational Topics — Azure Bicep Template
-// Version: 7.7.7
+// Version: 7.7.8
 // Provisions the 5 core error topics + korenet-github-events + sentinel-events
-// on the existing korenet-servicebus namespace.
+// + satellite-telemetry on the existing korenet-servicebus namespace.
+//
+// NOTE: requiresDuplicateDetection is 'false' on every topic here to MATCH the
+// live namespace. That property is IMMUTABLE in Azure Service Bus — the live
+// topics were created without duplicate detection, so declaring 'true' would
+// make a deployment attempt an immutable change (fails, or forces destructive
+// topic recreation that would drop subscriptions + in-flight messages). Keep it
+// false unless the topics are being recreated from scratch in a fresh namespace.
 // ============================================================================
 
 @description('Existing Service Bus namespace name')
@@ -26,7 +33,7 @@ resource paymentErrorsTopic 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-p
   properties: {
     defaultMessageTimeToLive: 'P7D'
     maxSizeInMegabytes: 5120
-    requiresDuplicateDetection: true
+    requiresDuplicateDetection: false
     duplicateDetectionHistoryTimeWindow: 'PT10M'
     enablePartitioning: false
   }
@@ -38,7 +45,7 @@ resource settlementErrorsTopic 'Microsoft.ServiceBus/namespaces/topics@2022-10-0
   properties: {
     defaultMessageTimeToLive: 'P7D'
     maxSizeInMegabytes: 5120
-    requiresDuplicateDetection: true
+    requiresDuplicateDetection: false
     duplicateDetectionHistoryTimeWindow: 'PT10M'
     enablePartitioning: false
   }
@@ -50,7 +57,7 @@ resource complianceErrorsTopic 'Microsoft.ServiceBus/namespaces/topics@2022-10-0
   properties: {
     defaultMessageTimeToLive: 'P7D'
     maxSizeInMegabytes: 5120
-    requiresDuplicateDetection: true
+    requiresDuplicateDetection: false
     duplicateDetectionHistoryTimeWindow: 'PT10M'
     enablePartitioning: false
   }
@@ -62,7 +69,7 @@ resource infrastructureErrorsTopic 'Microsoft.ServiceBus/namespaces/topics@2022-
   properties: {
     defaultMessageTimeToLive: 'P7D'
     maxSizeInMegabytes: 5120
-    requiresDuplicateDetection: true
+    requiresDuplicateDetection: false
     duplicateDetectionHistoryTimeWindow: 'PT10M'
     enablePartitioning: false
   }
@@ -74,7 +81,7 @@ resource vaultErrorsTopic 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-pre
   properties: {
     defaultMessageTimeToLive: 'P7D'
     maxSizeInMegabytes: 5120
-    requiresDuplicateDetection: true
+    requiresDuplicateDetection: false
     duplicateDetectionHistoryTimeWindow: 'PT10M'
     enablePartitioning: false
   }
@@ -90,7 +97,7 @@ resource githubEventsTopic 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-pr
   properties: {
     defaultMessageTimeToLive: 'P3D'
     maxSizeInMegabytes: 5120
-    requiresDuplicateDetection: true
+    requiresDuplicateDetection: false
     duplicateDetectionHistoryTimeWindow: 'PT10M'
     enablePartitioning: false
   }
@@ -102,7 +109,7 @@ resource sentinelEventsTopic 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-
   properties: {
     defaultMessageTimeToLive: 'P7D'
     maxSizeInMegabytes: 5120
-    requiresDuplicateDetection: true
+    requiresDuplicateDetection: false
     duplicateDetectionHistoryTimeWindow: 'PT10M'
     enablePartitioning: false
   }
@@ -114,7 +121,19 @@ resource graphEventsTopic 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-pre
   properties: {
     defaultMessageTimeToLive: 'P3D'
     maxSizeInMegabytes: 5120
-    requiresDuplicateDetection: true
+    requiresDuplicateDetection: false
+    duplicateDetectionHistoryTimeWindow: 'PT10M'
+    enablePartitioning: false
+  }
+}
+
+resource satelliteTelemetryTopic 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-preview' = {
+  parent: serviceBus
+  name: 'satellite-telemetry'
+  properties: {
+    defaultMessageTimeToLive: 'P7D'
+    maxSizeInMegabytes: 5120
+    requiresDuplicateDetection: false
     duplicateDetectionHistoryTimeWindow: 'PT10M'
     enablePartitioning: false
   }
@@ -358,6 +377,40 @@ resource graphEvents_commander 'Microsoft.ServiceBus/namespaces/topics/subscript
   }
 }
 
+// --- Satellite Telemetry subscriptions ---
+// fleetReporting.transports.telemetry = satellite-telemetry (see AGENTS.md +
+// benjii-prime-fleet-inheritance.option3.yaml). Benjii Prime is the reporting
+// hub; MASS correlates fleet analytics; Hachiko watches continuity.
+resource satelliteTelemetry_benjiiPrime 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: satelliteTelemetryTopic
+  name: 'benjii-prime-hub'
+  properties: {
+    maxDeliveryCount: 10
+    lockDuration: 'PT30S'
+    defaultMessageTimeToLive: 'P7D'
+  }
+}
+
+resource satelliteTelemetry_mass 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: satelliteTelemetryTopic
+  name: 'mass-surveillance'
+  properties: {
+    maxDeliveryCount: 10
+    lockDuration: 'PT30S'
+    defaultMessageTimeToLive: 'P7D'
+  }
+}
+
+resource satelliteTelemetry_hachiko 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: satelliteTelemetryTopic
+  name: 'hachiko-watchdog'
+  properties: {
+    maxDeliveryCount: 10
+    lockDuration: 'PT30S'
+    defaultMessageTimeToLive: 'P7D'
+  }
+}
+
 // ============================================================================
 // Outputs
 // ============================================================================
@@ -370,3 +423,4 @@ output vaultErrorsTopicName string = vaultErrorsTopic.name
 output githubEventsTopicName string = githubEventsTopic.name
 output sentinelEventsTopicName string = sentinelEventsTopic.name
 output graphEventsTopicName string = graphEventsTopic.name
+output satelliteTelemetryTopicName string = satelliteTelemetryTopic.name

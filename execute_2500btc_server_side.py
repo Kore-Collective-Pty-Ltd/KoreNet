@@ -14,8 +14,11 @@ from datetime import datetime, timezone
 import psycopg2
 import requests
 
-# Production database connection
-DB_CONN = "host=postgres.korenet.svc port=5432 dbname=FabricDb user=korenet password=korenet123"
+# Production database connection (Azure Database for PostgreSQL, managed)
+DB_CONN = os.getenv(
+    "KORENET_PG_CONNECTION_STRING",
+    "host=korenetprog.postgres.database.azure.com port=5432 dbname=FabricDb sslmode=require",
+)
 
 
 def generate_kore_id():

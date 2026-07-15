@@ -29,6 +29,8 @@ echo "== Attach OIDC federated credentials (no secrets) =="
 # az ad app federated-credential create --id "$APP_ID" --parameters @"$HERE/fic-github-main.json"
 # GitHub Actions — 'production' environment (recommended; gated by env protection):
 # az ad app federated-credential create --id "$APP_ID" --parameters @"$HERE/fic-github-environment-production.json"
+# GitHub Actions — 'benjii-controlplane-production' environment (Benjii control-plane gated deploy):
+# az ad app federated-credential create --id "$APP_ID" --parameters @"$HERE/fic-github-environment-benjii-controlplane-production.json"
 # AKS Workload Identity — korenet-deploy SA (korenetprod):
 # az ad app federated-credential create --id "$APP_ID" --parameters @"$HERE/fic-aks-sa-korenetprod.json"
 # AKS Workload Identity — korenet-deploy SA (default):

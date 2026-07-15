@@ -10,7 +10,7 @@ agent has its OWN Foundry assistant (never the shared fallback / "limited mode")
 Auth / config (never inline — read from environment):
   AZURE_OPENAI_ENDPOINT           e.g. https://korehubservices.cognitiveservices.azure.com
   AZURE_OPENAI_API_KEY            Foundry data-plane key (from Key Vault / k8s secret)
-  FOUNDRY_ASSISTANT_MODEL         model deployment name (default: gpt-4.1)
+  FOUNDRY_ASSISTANT_MODEL         model deployment name (default: gpt-5.4-pro)
   FOUNDRY_ASSISTANTS_API_VERSION  default: 2024-05-01-preview
 
 Usage:
@@ -106,7 +106,7 @@ def main() -> int:
 
     endpoint = (os.environ.get("AZURE_OPENAI_ENDPOINT") or "").rstrip("/")
     key = os.environ.get("AZURE_OPENAI_API_KEY") or ""
-    model = os.environ.get("FOUNDRY_ASSISTANT_MODEL", "gpt-4.1")
+    model = os.environ.get("FOUNDRY_ASSISTANT_MODEL", "gpt-5.4-pro")
     api_version = os.environ.get("FOUNDRY_ASSISTANTS_API_VERSION", "2024-05-01-preview")
 
     if not endpoint or not key:

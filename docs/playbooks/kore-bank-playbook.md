@@ -284,7 +284,7 @@ Deployed via `sre-monitoring` Helm chart (`korenetsacr.azurecr.io/sre-monitoring
 ### Alerting
 
 Alerts route to:
-- Teams: `https://hooks.teams.com/triggers/T09BN1H6D37/9401233304756/5e1b67c692b1b445f2cbfc3ba1036977`
+- Teams: `<TEAMS_WEBHOOK_URL — injected from Key Vault / GitHub secret>`
 - Primary contact: Bryan Maiden (bryan@korechain.cloud)
 
 **Alert Categories**:
