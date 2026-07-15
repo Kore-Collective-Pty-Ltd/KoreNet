@@ -110,10 +110,6 @@ ingress:
         pathType: Exact
       - path: /api/v1/vaults
         pathType: Prefix
-      - path: /api/v1/vault
-        pathType: Prefix
-      - path: /api/vault
-        pathType: Prefix
       - path: /v1/vaults
         pathType: Prefix
       - path: /api/v1/vaults/
@@ -123,6 +119,12 @@ ingress:
       - path: /api/v1/vaults/VZ-USDT-VAULT/balance
         pathType: Exact
       - path: /api/v1/vaults/VZ-BTC-VAULT/balance
+        pathType: Exact
+      - path: /api/v1/vault/VZ-USD-VAULT/balance
+        pathType: Exact
+      - path: /api/v1/vault/VZ-USDT-VAULT/balance
+        pathType: Exact
+      - path: /api/v1/vault/VZ-BTC-VAULT/balance
         pathType: Exact
       - path: /api/v1/swift
         pathType: Prefix
@@ -139,6 +141,8 @@ ingress:
       - path: /api/swift/pacs002/status
         pathType: Prefix
       - path: /api/ull/status
+        pathType: Prefix
+      - path: /api/v1/ull/status
         pathType: Prefix
       - path: /api/ull/transaction
         pathType: Prefix
