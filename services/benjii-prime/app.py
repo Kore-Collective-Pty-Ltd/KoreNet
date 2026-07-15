@@ -19,6 +19,7 @@ import os
 import re
 import sys
 import threading
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
@@ -143,6 +144,53 @@ _CANON = AlignmentState(
 )
 PRIME = BenjiiPrime(canonical=_CANON, event_sink=_event_sink)
 
+
+def _bootstrap_partner_agents(config_json: str) -> Dict[str, str]:
+    if not config_json.strip():
+        return {}
+
+    try:
+        agents = json.loads(config_json)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("BENJII_BOOTSTRAP_AGENTS_JSON is not valid JSON") from exc
+    if not isinstance(agents, list):
+        raise RuntimeError("BENJII_BOOTSTRAP_AGENTS_JSON must contain a JSON array")
+
+    bootstrapped: Dict[str, str] = {}
+    for agent in agents:
+        if not isinstance(agent, dict):
+            raise RuntimeError("each bootstrap agent must be a JSON object")
+        try:
+            instance_id = str(agent["instance_id"]).strip()
+            created_at = datetime.fromisoformat(
+                str(agent["created_at"]).replace("Z", "+00:00")
+            )
+            agent_kore_id = koreid.mint(
+                str(agent.get("type", "AGT")),
+                str(agent["domain"]),
+                agent["payload"],
+                parent=str(agent.get("parent", koreid.GENESIS_ROOT)),
+                when=created_at,
+            )
+        except (KeyError, TypeError, ValueError, KoreIdError) as exc:
+            raise RuntimeError(f"invalid bootstrap agent configuration: {exc}") from exc
+
+        PRIME.register_instance(
+            instance_id,
+            agent_kore_id,
+            PRIME.canonical.alignment_version,
+            PRIME.canonical.model_version,
+            PRIME.canonical.memory_digest,
+        )
+        bootstrapped[instance_id] = agent_kore_id
+
+    return bootstrapped
+
+
+BOOTSTRAPPED_AGENT_KOREIDS = _bootstrap_partner_agents(
+    os.getenv("BENJII_BOOTSTRAP_AGENTS_JSON", "")
+)
+
 app = FastAPI(
     title="Benjii Prime",
     version=VERSION,
@@ -176,6 +224,7 @@ _QUEST_OPEN_PATHS = {
     # runtimeMemoryAndControlPlaneBinding contract). Open so it is diagnosable
     # even while the operational gate is failing.
     "/api/v1/controlplane/bindings",
+    "/api/v1/koreid/verify-lineage",
 }
 
 
@@ -706,6 +755,14 @@ class ValidateReq(BaseModel):
     kore_id: str
 
 
+class VerifyLineageReq(BaseModel):
+    kore_id: str
+    type: Optional[str] = None
+    domain: Optional[str] = None
+    payload: Optional[Any] = None
+    parent: str = koreid.GENESIS_ROOT
+
+
 class RegisterReq(BaseModel):
     instance_id: str
     kore_id: str
@@ -780,6 +837,67 @@ def koreid_validate(req: ValidateReq) -> Dict[str, Any]:
         "domain": p.domain,
         "date": p.date,
         "hash": p.hash,
+    }
+
+
+@app.post("/api/v1/koreid/verify-lineage")
+def koreid_verify_lineage(req: VerifyLineageReq, request: Request) -> Dict[str, Any]:
+    correlation_id = request.headers.get("x-correlation-id") or str(uuid.uuid4())
+    if not koreid.is_valid(req.kore_id):
+        return {
+            "correlationId": correlation_id,
+            "kore_id": req.kore_id,
+            "structurally_valid": False,
+            "routing": None,
+            "genesis_root": koreid.GENESIS_ROOT,
+            "integrity_checked": False,
+            "integrity_verified": False,
+            "genesis_anchored": None,
+            "reason": "malformed KoreID",
+        }
+
+    parsed = koreid.parse(req.kore_id)
+    supplied = (req.type is not None, req.domain is not None, req.payload is not None)
+    integrity_checked = all(supplied)
+
+    if any(supplied) and not integrity_checked:
+        integrity_verified = False
+        genesis_anchored = None
+        reason = "integrity inputs incomplete; type, domain, and payload are required together"
+    elif integrity_checked:
+        integrity_verified = koreid.verify(
+            req.kore_id,
+            req.type or "",
+            req.domain or "",
+            req.payload,
+            parent=req.parent,
+        )
+        genesis_anchored = integrity_verified and req.parent == koreid.GENESIS_ROOT
+        if genesis_anchored:
+            reason = "integrity verified; anchors directly to GENESIS-07"
+        elif integrity_verified:
+            reason = "integrity verified; parent is not GENESIS-07"
+        else:
+            reason = "integrity inputs failed verification"
+    else:
+        integrity_verified = False
+        genesis_anchored = None
+        reason = "structure valid; no integrity inputs supplied"
+
+    return {
+        "correlationId": correlation_id,
+        "kore_id": req.kore_id,
+        "structurally_valid": True,
+        "routing": {
+            "type": parsed.type,
+            "domain": parsed.domain,
+            "date": parsed.date,
+        },
+        "genesis_root": koreid.GENESIS_ROOT,
+        "integrity_checked": integrity_checked,
+        "integrity_verified": integrity_verified,
+        "genesis_anchored": genesis_anchored,
+        "reason": reason,
     }
 
 
