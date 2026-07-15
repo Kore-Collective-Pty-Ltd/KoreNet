@@ -11,8 +11,8 @@
 # arming / kill-switch / secrets / production-payment rollout) is human-gated
 # and CANNOT be lifted or self-approved by any agent.
 version: 1
-ratifiedBy: ""            # human governance owner sign-off (leave empty until ratified)
-ratifiedAt: ""
+ratifiedBy: "Bryan Maiden - KoreNet Sovereign Governance Owner (human operator directive)"            # human governance owner sign-off (leave empty until ratified)
+ratifiedAt: "2026-07-15T17:32:15Z"
 
 tiers:
   tier0_read:
