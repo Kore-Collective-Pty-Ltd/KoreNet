@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Security.Claims;
 using Common.Fabric.Security;
 using Fabric.Data.Data;
+using Fabric.Data.Entities;
 using KoreNet.API.Controllers;
 using KoreNet.API.Handlers;
 using KoreNet.API.Messaging;
@@ -111,6 +112,38 @@ public sealed class VectorZuluFlowCompatibilityTests
         Assert.Equal(StatusCodes.Status200OK, ok.StatusCode);
         Assert.Contains("PENDING_APPROVAL", JsonSerializer.Serialize(ok.Value));
         Assert.Contains("PDNG", JsonSerializer.Serialize(ok.Value));
+    }
+
+    [Fact]
+    public async Task HistoricalSettlementIsReturnedWhenNoProposalExists()
+    {
+        var keys = new Mock<ILickKeyService>();
+        var (_, db) = CreateContext(keys.Object, BuildPayload(), "/unused");
+        db.SettlementTransactions.Add(new SettlementTransactionEntity
+        {
+            Id = Guid.NewGuid(),
+            PaymentId = "KID-TRF-PAY-20260715-2e63a5708cce00f2",
+            Uetr = "cf404e1a-455b-4a87-a74e-ca81a17c6260",
+            Status = "SETTLED",
+            GlPosted = true,
+            Amount = 1m,
+            Currency = "USD",
+            CreatedAt = DateTime.UtcNow.AddMinutes(-1),
+            SettledAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+        var vaultHandler = new Mock<IVaultHandler>();
+        var controller = new VectorZuluFlowCompatibilityController(db, vaultHandler.Object);
+
+        var result = await controller.GetPacs002Status(
+            "cf404e1a-455b-4a87-a74e-ca81a17c6260",
+            CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var json = JsonSerializer.Serialize(ok.Value);
+        Assert.Contains("SETTLED", json);
+        Assert.Contains("ACCC", json);
+        Assert.Contains("settlement-transactions", json);
     }
 
     private static VectorZuluFlowCompatibilityMiddleware CreateMiddleware() =>
