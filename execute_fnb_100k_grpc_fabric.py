@@ -30,7 +30,7 @@ CURRENCY = "ZAR"
 LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-BEARER_TOKEN = "3e6b641e5bfeb5e3383778d3767071a7526c4ef8efba7377af"
+BEARER_TOKEN = "REDACTED_ROTATED_USE_KEYVAULT"
 
 
 def generate_lick_signature(data: str, timestamp: int) -> str:

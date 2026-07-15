@@ -20,7 +20,7 @@
     },
     {
       "slug": "invisible-force",
-      "bot_id": "c3d4e5f6-a7b8-4901-c234-56789abcde02",
+      "bot_id": "a28298cd-d4b9-49c9-bd09-e59e71a875db",
       "display_name": "Invisible Force",
       "status": "provisioned",
       "correlation_id": "5b9a655a-116d-43cb-bda7-5bfa5180bb73",
@@ -33,7 +33,7 @@
     },
     {
       "slug": "invisible-hand",
-      "bot_id": "b2c3d4e5-f6a7-4890-b123-456789abcd01",
+      "bot_id": "e411b173-d423-4f55-a4b4-84e46c5bd18f",
       "display_name": "Invisible Hand",
       "status": "provisioned",
       "correlation_id": "0b956122-c50e-4b00-a06f-3a69bec73b3f",
@@ -46,7 +46,7 @@
     },
     {
       "slug": "koredoctor",
-      "bot_id": "e5f6a7b8-c9d0-4123-e456-789abcdef104",
+      "bot_id": "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
       "display_name": "KoreDoctor",
       "status": "provisioned",
       "correlation_id": "efa95d67-f145-4279-a578-30635d06a78e",
@@ -59,7 +59,7 @@
     },
     {
       "slug": "morrison",
-      "bot_id": "d4e5f6a7-b8c9-4012-d345-6789abcdef03",
+      "bot_id": "00946523-fd8d-4c29-a05c-1159fdc57b9c",
       "display_name": "Morrison",
       "status": "provisioned",
       "correlation_id": "5ada99f2-0dac-455f-b6a2-63513549dcc2",

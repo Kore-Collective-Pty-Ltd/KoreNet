@@ -15,7 +15,7 @@ import requests
 
 def generate_production_jwt():
     """Generate production JWT with real Azure Key Vault secret"""
-    jwt_secret_base64 = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+    jwt_secret_base64 = "REDACTED_ROTATED_USE_KEYVAULT"
     jwt_secret = base64.b64decode(jwt_secret_base64).decode("utf-8")
 
     payload = {

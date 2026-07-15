@@ -47,6 +47,13 @@ from live_settlements import fetch_settlements_payload, settlements_index  # noq
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Verification", service="verification-portal")
 
+# ──────────── UX enhancement layer (fail-safe) ───────────────────────────
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Verification Portal")
+except Exception:
+    pass
+
 # ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability

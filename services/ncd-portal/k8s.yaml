@@ -70,7 +70,7 @@ spec:
             - name: ncd-data
               mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/korenet/ncd-portal:77.7.62-ultra
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:20260705-isinfix
           imagePullPolicy: Always
           ports:
             - name: http
@@ -96,6 +96,10 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
+            # Session cookie SameSite=Lax fixes the strict-browser M365 login loop
+            # (server-side OAuth flow store makes SameSite=None unnecessary).
+            - name: AUTH_SESSION_COOKIE_SAMESITE
+              value: "Lax"
             - name: MIGRATION_HEADLESS_SERVICE
               value: "ncd-portal"
             - name: MIGRATION_LEADER_ORDINAL

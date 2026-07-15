@@ -1,7 +1,7 @@
 # Operator / dev environment IP whitelist for api.korenet.cloud external runners.
 # Applied at:
 #   - KoreNet.API appsettings.Production.json (ZeroTrust.AllowedIPs / TrustedCIDRs)
-#   - Infrastructure/helm/KoreNet-umbrella/templates/omniversal-config.yaml
+#   - Infrastructure/helm/korenet-umbrella/templates/omniversal-config.yaml
 #   - Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml (nginx whitelist-source-range)
 #
 # Dynamic registration (when edge allows LICK/JWT through):

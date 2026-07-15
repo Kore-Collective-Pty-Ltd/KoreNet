@@ -19,7 +19,7 @@ $EmergencyApiUrl = "https://api.livinci-codex.com/api/v1/emergency"
 $ComplianceApiUrl = "https://api.livinci-codex.com/api/v1/compliance"
 
 # JWT Authentication
-$env:JWT_SECRET_KEY = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
+$env:JWT_SECRET_KEY = "REDACTED_ROTATED_USE_KEYVAULT"
 $JwtToken = $env:JWT_TOKEN ?? "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrb3JlbmV0LXN5c3RlbSIsInNjb3BlcyI6WyJ2YXVsdDp3cml0ZSIsImNhcmQ6d3JpdGUiLCJsZWRnZXI6cmVhZCIsInNldHRsZW1lbnQ6d3JpdGUiLCJlbWVyZ2VuY3k6b3ZlcnJpZGUiXSwiZXhwIjoxNzI4MjUyMDAwfQ.KoreNetSecureCardPairingTokenV2024"
 $EmergencyJwtToken = $env:EMERGENCY_JWT_TOKEN ?? "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.emergency.override.korenet.v2024"
 

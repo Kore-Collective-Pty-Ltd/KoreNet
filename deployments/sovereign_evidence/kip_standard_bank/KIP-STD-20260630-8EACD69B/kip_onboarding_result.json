@@ -1,0 +1,36 @@
+{
+  "vault_id": "STANDBANK_ZAR_CORRIDOR",
+  "kip_session_id": "KIP-STD-20260630-8EACD69B",
+  "success": false,
+  "halted_reason": "No account attestation",
+  "ledger_drift_detected": false,
+  "account_attestation_present": false,
+  "supported_rails": [
+    "RTGS",
+    "EFT"
+  ],
+  "korechain_anchor": "",
+  "steps": [
+    {
+      "step": "HANDSHAKE",
+      "success": true,
+      "status": "SYNCED",
+      "detail": "Handshake OK (readiness probe)",
+      "hash": "16263f6ad8435db8f716b51f7e7ac60f"
+    },
+    {
+      "step": "CAPABILITY_PROBE",
+      "success": true,
+      "status": "SYNCED",
+      "detail": "Rails confirmed: RTGS, EFT",
+      "hash": "3909aaffeab78c1732ad3454478e4342"
+    },
+    {
+      "step": "STATE_SNAPSHOT",
+      "success": false,
+      "status": "FAILED",
+      "detail": "Missing account attestation",
+      "hash": "18794837325017a50a3fb429ad35571e"
+    }
+  ]
+}

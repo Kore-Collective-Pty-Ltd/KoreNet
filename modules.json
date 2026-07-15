@@ -1741,5 +1741,19 @@
         "dockerfile":  "portals/card-pairing-portal/Dockerfile",
         "image":  "korenetsacr.azurecr.io/korenet/card-pairing-portal",
         "version":  "7.7.7"
+    },
+    {
+        "name":  "koremessages",
+        "path":  "KoreEcoSystem/repos/KoreMessages",
+        "dockerfile":  "KoreEcoSystem/repos/KoreMessages/Dockerfile",
+        "image":  "korenetsacr.azurecr.io/koremessages",
+        "version":  "7.7.7"
+    },
+    {
+        "name":  "koretradex",
+        "path":  "KoreTradeX.Module",
+        "dockerfile":  "KoreTradeX.Module/Dockerfile",
+        "image":  "korenetsacr.azurecr.io/koretradex",
+        "version":  "7.7.7"
     }
 ]

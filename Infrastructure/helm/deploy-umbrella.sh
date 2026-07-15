@@ -75,42 +75,26 @@ echo -e "${YELLOW}🔑 Creating secrets${NC}"
 echo -e "${YELLOW}⚠️  Please set the following environment variables before deployment:${NC}"
 echo "  DATABASE_CONNECTION_STRING, JWT_SECRET_KEY, ENCRYPTION_KEY, PAYLOCKX_API_KEY, RABBITMQ_PASSWORD"
 
-if [ -z "$DATABASE_CONNECTION_STRING" ]; then
-    DATABASE_CONNECTION_STRING="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password"
-fi
-if [ -z "$JWT_SECRET_KEY" ]; then
-    JWT_SECRET_KEY="korenet-JWT-Secret-Key-2024-Production-Grade"
-fi
-if [ -z "$ENCRYPTION_KEY" ]; then
-    ENCRYPTION_KEY="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ="
-fi
-if [ -z "$PAYLOCKX_API_KEY" ]; then
-    PAYLOCKX_API_KEY="your-paylockx-api-key"
-fi
-if [ -z "$RABBITMQ_PASSWORD" ]; then
-    RABBITMQ_PASSWORD="korenet-rabbitmq-password"
-fi
+# FAIL-CLOSED: secrets must be supplied via the environment (sourced from Azure Key Vault
+# by the deploy pipeline). No hardcoded fallback — refuse to deploy with baked credentials.
+: "${DATABASE_CONNECTION_STRING:?DATABASE_CONNECTION_STRING must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${ENCRYPTION_KEY:?ENCRYPTION_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${PAYLOCKX_API_KEY:?PAYLOCKX_API_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD must be set (Key Vault) - refusing to deploy with a baked default}"
 
 if [ -z "$TEAMS_WEBHOOK_URL" ]; then
     TEAMS_WEBHOOK_URL="https://outlook.office.com/webhook/PLACEHOLDER"
 fi
-if [ -z "$LEDGER_API_KEY" ]; then
-    LEDGER_API_KEY="your-ledger-api-key"
-fi
-if [ -z "$BANK_API_KEY" ]; then
-    BANK_API_KEY="your-bank-api-key"
-fi
-if [ -z "$SIGNATURE_API_KEY" ]; then
-    SIGNATURE_API_KEY="your-signature-api-key"
-fi
+: "${LEDGER_API_KEY:?LEDGER_API_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${BANK_API_KEY:?BANK_API_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
+: "${SIGNATURE_API_KEY:?SIGNATURE_API_KEY must be set (Key Vault) - refusing to deploy with a baked default}"
 
 if [ -z "$CONTROLCENTER_ENABLED" ]; then
     CONTROLCENTER_ENABLED="true"
 fi
 
-if [ -z "$CONTROLCENTER_AUTH_TOKEN" ]; then
-    CONTROLCENTER_AUTH_TOKEN="test_superadmin_token_bryan_korenet_cloud"
-fi
+: "${CONTROLCENTER_AUTH_TOKEN:?CONTROLCENTER_AUTH_TOKEN must be set (Key Vault) - refusing to deploy with a baked default}"
 
 echo -e "${YELLOW}📋 Note: Secrets will be managed by Helm during deployment${NC}"
 

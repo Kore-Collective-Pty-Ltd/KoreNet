@@ -61,6 +61,6 @@ Recommended image tag format:
 
 ## Safety notes
 
-- Do not patch production directly outside `runbooks.execute`.
+- Do not patch production directly outside `runbooks_execute`.
 - Do not inject or print secret values.
 - The existing executor PNR preflight endpoint has been returning HTTP 500 for `https://pnr.korenet.cloud/api/v1/pnr/go-live/status`; this must be repaired before mutation can proceed.
