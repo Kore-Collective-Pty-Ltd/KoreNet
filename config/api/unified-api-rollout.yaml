@@ -1,10 +1,12 @@
-# Unified API — KoreNet.API (.NET) is the sole public gateway.
-# FastAPI upstream is disabled; armed waves route to .NET controllers only.
+# Unified API — KoreNet.API (.NET) is the public gateway.
+# FastAPI upstream is ENABLED: unmatched /api/* paths fall through the YARP
+# catch-all to the FastAPI service (korenet-infrastructure-fastapi, ns default,
+# replicas: 2). .NET controllers still take precedence for matched routes.
 
 version: 1
 gateway:
   dotnet_host: KoreNet.API
-  fastapi_upstream_enabled: false
+  fastapi_upstream_enabled: true
   fastapi_upstream_env: KORENET_FASTAPI_UPSTREAM
   yarp_catchall: /api/{**catch-all}
 
