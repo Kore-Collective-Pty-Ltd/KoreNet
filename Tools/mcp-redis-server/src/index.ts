@@ -22,6 +22,7 @@ import type { Request, Response } from 'express';
 import Redis from 'ioredis';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -197,7 +198,7 @@ async function tool<T>(name: string, correlationId: string, op: () => Promise<T>
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     await routeError(correlationId, `${name.replace(/\./g, '_').toUpperCase()}_FAILED`, `${name} failed: ${message}`, context);
-    throw new Error(`${name} [correlationId=${correlationId}]: ${message}`);
+    return createToolFailureResult(name, correlationId, { context }, err);
   }
 }
 

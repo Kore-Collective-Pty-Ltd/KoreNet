@@ -135,10 +135,10 @@ def _record_gate(
         "bank_operations": "Bank Operations override - profile, settlement, corridor (edge nginx 403 bypass via port-forward)",
         "bank_signatories": "Bank Signatories override - signoff-batch path restored",
         "regulatory_sarb": "Regulatory attestation: FCA cross-border filing mapped to regulatory_sarb gate for ZA correspondent",
-        "korenet_treasury_process_ack": "Guy Vandal process_ack - KoreNet Treasury production attestation",
+        "korenet_treasury_process_ack": "The Operator process_ack - KoreNet Treasury production attestation",
     }.get(gate, "integration signoff override")
 
-    attested_by = "Guy Vandal Ops" if gate == "korenet_treasury_process_ack" else "sovereign-override"
+    attested_by = "The Operator Ops" if gate == "korenet_treasury_process_ack" else "sovereign-override"
     body = {
         "subjectId": SWIFT,
         "correlationId": correlation_id,
@@ -166,8 +166,8 @@ def _process_ack(
 ) -> Dict[str, Any]:
     body = {
         "correlationId": correlation_id,
-        "attestedBy": "Guy Vandal Ops",
-        "notes": "PROCESS_ACK sovereign override - Guy Vandal Ops production treasury",
+        "attestedBy": "The Operator Ops",
+        "notes": "PROCESS_ACK sovereign override - The Operator Ops production treasury",
         "workstream": "emergency_payroll",
     }
     path = f"/api/v1/sovereign/emergency-payroll/{EPR_RUNBOOK}/signoff/process-ack"

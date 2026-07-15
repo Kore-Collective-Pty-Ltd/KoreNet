@@ -1,9 +1,23 @@
 replicaCount: 1
 
 image:
-  repository: korecollective.azurecr.io/koremessages
-  pullPolicy: IfNotPresent
+  repository: korenetsacr.azurecr.io/koremessages
+  pullPolicy: Always
   tag: "7.7.7"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1654
+  runAsGroup: 1654
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
 
 service:
   type: ClusterIP
@@ -11,6 +25,14 @@ service:
 
 ingress:
   enabled: false
+
+serviceAccount:
+  name: koremessages
+  clientId: ""
+
+replayTable:
+  endpoint: ""
+  name: KoreMessagesReplay
 
 resources:
   limits:

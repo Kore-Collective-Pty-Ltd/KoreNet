@@ -1,4 +1,6 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
+import electronUpdater from 'electron-updater';
+const { autoUpdater } = electronUpdater;
 import path from 'node:path';
 import fs from 'node:fs';
 import { McpManager } from './mcp/manager.js';
@@ -8,12 +10,14 @@ import { detectRepoRoot, resolveWorkspaces, WorkspaceConfig, ResolvedWorkspace }
 import { BenjiiOrchestrator, OrchestratorStep } from './agent/orchestrator.js';
 import { MeshBridge, MeshEvent } from './mesh/mesh-bridge.js';
 import { m365Login, m365Configured, M365Identity, loadPersistedM365Config, setRuntimeM365Config, setM365Password, getM365Config } from './auth/m365.js';
+import { loadPersistedKoreId, setKoreId, koreIdStatus, koreIdSatisfied } from './auth/koreid.js';
 import { provisionUserCredentials, credentialStatus, provisionFromEnv } from './auth/credentials.js';
 import { lickKeyAvailable } from './agent/lick.js';
 import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope.js';
-import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow } from './agent/memory.js';
+import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow, MemorySyncEngine, MemoryChange } from './agent/memory.js';
 import { runSync } from './agent/sync.js';
-import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA } from './agent/config-store.js';
+import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA, provisionFromCache } from './agent/config-store.js';
+import { synthesizeSpeech, transcribeAudio } from './agent/speech.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
@@ -27,6 +31,9 @@ let lastBoot: unknown = null;
 let lastBootError: string | null = null;
 /** Active presence windows (other environments/users on the shared mesh). */
 let presenceWindows: PresenceWindow[] = [];
+
+/** Real-time shared-memory + presence sync engine (started after provisioning). */
+let memorySync: MemorySyncEngine | undefined;
 /**
  * In-memory ring of LICK-signed SQGA envelopes for the auth / credential /
  * settings events (the "above" features). Bounded; audit records only — never
@@ -76,13 +83,19 @@ function loadConfig(): WorkspaceConfig & Record<string, any> {
 function send(channel: string, payload: unknown): void {
   if (channel === 'boot:state') lastBoot = payload;
   if (channel === 'boot:error') lastBootError = payload as string;
-  win?.webContents.send(channel, payload);
+  // On shutdown `win` is still a non-null reference but its webContents is torn
+  // down, so a late send() (from timers/updater) throws "Object has been
+  // destroyed". A null-check alone is insufficient; check isDestroyed() too.
+  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
+    win.webContents.send(channel, payload);
+  }
 }
 
 /** Resend the cached boot state/error to the renderer (after it is ready). */
 function resendBoot(): void {
-  if (lastBoot) win?.webContents.send('boot:state', lastBoot);
-  if (lastBootError) win?.webContents.send('boot:error', lastBootError);
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+  if (lastBoot) win.webContents.send('boot:state', lastBoot);
+  if (lastBootError) win.webContents.send('boot:error', lastBootError);
 }
 
 async function bootstrap(): Promise<void> {
@@ -159,6 +172,7 @@ async function bootstrap(): Promise<void> {
     tools: mcp.allTools().map((t) => ({ serverId: t.serverId, name: t.name, gated: t.gated, description: t.description })),
     llm: { provider: llm.config.provider, model: llm.config.model, configured: llm.isConfigured() },
     identity: identity ?? { authenticated: false },
+    koreId: koreIdStatus(),
     lick: lickKeyAvailable(),
     credentials: credentialStatus(),
     memory: memoryStatus(),
@@ -205,18 +219,71 @@ async function bootstrap(): Promise<void> {
 
 
 /**
+ * Start (or re-point) the real-time shared-memory + presence sync engine so the
+ * primary identity stays PRESENT across every user and shared memories stream
+ * live to this window. Idempotent and fail-closed.
+ */
+function startMemorySync(): void {
+  // Fail-closed: no presence/sync until the operator's KoreID is entered up front.
+  if (!koreIdSatisfied()) return;
+  if (!memorySync) {
+    memorySync = new MemorySyncEngine({
+      onStatus: (status) => {
+        send('memory:status', status);
+        refreshBoot?.();
+      },
+      onPresence: (windows: PresenceWindow[]) => {
+        presenceWindows = windows;
+        send('presence:windows', windows);
+        refreshBoot?.();
+      },
+      onMemory: (changes: MemoryChange[]) => send('memory:changes', changes),
+    });
+  }
+  memorySync.setIdentity(identity);
+  if (!memorySync.isRunning()) memorySync.start(identity);
+}
+
+/**
  * Provision the current identity's sovereign credentials (LICK / fleet JWT /
  * mTLS) + connect shared memory + register presence, refreshing the boot state.
  * Fail-closed and a no-op when not signed in or on the dev bypass.
  */
 async function provisionCurrentIdentity(): Promise<void> {
   try {
+    // Auto-load the sovereign identity + secrets from the ENCRYPTED local cache
+    // (written by the last successful koreconfigsa pull) so LICK/JWT/mTLS +
+    // GitHub creds are available IMMEDIATELY on this launch, before/without a
+    // live broker or koreconfigsa round-trip. Fail-closed: no cache = no-op.
+    try {
+      const cached = provisionFromCache();
+      if (cached.ok && cached.pulled.length) {
+        await mcp?.connectAll();
+        refreshBoot?.();
+      }
+    } catch {
+      /* fail-closed: cache miss/decrypt failure leaves creds unprovisioned */
+    }
     if (identity?.authenticated && !identity.bypass) {
       await provisionUserCredentials(identity);
       refreshBoot?.();
+      // Credentials (LICK signing key / GitHub token) are now in the process
+      // environment. Any MCP server that fail-closed at first boot — before the
+      // koreconfigsa blob was pulled (e.g. koreoracle needs KORE_LICK_HMAC_KEY,
+      // github needs a token) — is retried now that its secret is available.
+      // connectAll() is idempotent: already-connected servers are skipped.
+      try {
+        await mcp?.connectAll();
+        refreshBoot?.();
+      } catch {
+        /* fail-open: a reconnect failure is surfaced via server events */
+      }
       await memoryPing();
-      await registerPresence(identity);
-      presenceWindows = (await listPresence()).windows;
+      if (koreIdSatisfied()) {
+        await registerPresence(identity);
+        presenceWindows = (await listPresence()).windows;
+        startMemorySync();
+      }
       const cs = credentialStatus();
       recordEnvelope('credentials.provisioned', {
         upn: identity.username,
@@ -281,6 +348,17 @@ function registerIpc(): void {
 
   // Report whether M365 is configured (a client id is present) / disabled.
   ipcMain.handle('auth:status', async () => m365Configured());
+
+  // KoreID (entered up front): read status; set + self-register presence/sync.
+  ipcMain.handle('koreid:get', async () => koreIdStatus());
+  ipcMain.handle('koreid:set', async (_e, id: string) => {
+    setKoreId(id);
+    // Now a KoreID is present: provision presence + start real-time sync (fail-open on errors).
+    void provisionCurrentIdentity();
+    startMemorySync();
+    refreshBoot?.();
+    return koreIdStatus();
+  });
 
   // Settings window: read status, save config, and pull secrets from KoreConfigSA.
   ipcMain.handle('settings:get', async () => ({ ...settingsStatus(), m365: getM365Config() }));
@@ -368,6 +446,26 @@ function registerIpc(): void {
     return { ok: true };
   });
 
+  // Voice: TTS (gpt-4o-mini-tts) + STT (whisper) on the sovereign OpenAI
+  // deployment. Fail-closed: a provider error is returned to the renderer, never
+  // fabricated audio/text.
+  ipcMain.handle('speech:tts', async (_e, text: string, voice?: string) => {
+    try {
+      const r = await synthesizeSpeech(text, voice);
+      return { ok: true, audioBase64: r.audioBase64, mimeType: r.mimeType };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
+  ipcMain.handle('speech:stt', async (_e, audioBase64: string, mimeType: string) => {
+    try {
+      const r = await transcribeAudio(audioBase64, mimeType);
+      return { ok: true, text: r.text };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
+
   // Live read-only mesh panel data. Only non-gated READ tools are callable here;
   // any gated/state-changing tool is rejected (those must go through chat with
   // the operator confirmation dialog). Returns real backend data or a precise
@@ -421,6 +519,24 @@ function registerIpc(): void {
   });
 }
 
+/**
+ * Self-updating client: check the sovereign install feed for a newer build and
+ * download it in the background. Fail-safe — update problems NEVER block the app,
+ * and it is a no-op in dev (unpackaged) or when BENJII_AUTO_UPDATE=off.
+ */
+function initAutoUpdate(): void {
+  if (process.env.BENJII_AUTO_UPDATE === 'off' || !app.isPackaged) return;
+  try {
+    autoUpdater.autoDownload = true;
+    autoUpdater.on('update-available', (info) => send('update:available', { version: info.version }));
+    autoUpdater.on('update-downloaded', (info) => send('update:ready', { version: info.version }));
+    autoUpdater.on('error', (err) => send('update:error', err instanceof Error ? err.message : String(err)));
+    void autoUpdater.checkForUpdatesAndNotify();
+  } catch (err) {
+    send('update:error', err instanceof Error ? err.message : String(err));
+  }
+}
+
 function createWindow(): void {
   win = new BrowserWindow({
     width: 1440,
@@ -441,6 +557,12 @@ function createWindow(): void {
   // Belt-and-suspenders: as soon as the page finishes loading, push the cached
   // boot state (covers the case where bootstrap finished before the window did).
   win.webContents.on('did-finish-load', () => resendBoot());
+
+  // Null out the reference on close so any late timer/updater send() no-ops
+  // instead of touching a destroyed webContents ("Object has been destroyed").
+  win.on('closed', () => {
+    win = null;
+  });
 }
 
 app.whenReady().then(async () => {
@@ -450,6 +572,7 @@ app.whenReady().then(async () => {
   // button). Every privileged action stays credential-gated / fail-closed until
   // sign-in provisions the LICK key / fleet JWT / mTLS cert.
   loadPersistedM365Config();
+  loadPersistedKoreId();
   loadSettings();
   const authCfg = m365Configured();
   if (authCfg.configured && !authCfg.disabled) {
@@ -461,6 +584,7 @@ app.whenReady().then(async () => {
   }
   registerIpc();
   createWindow();
+  initAutoUpdate();
   try {
     await bootstrap();
   } catch (err) {
@@ -472,6 +596,7 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', async () => {
+  memorySync?.stop();
   mesh?.stop();
   await mcp?.shutdown();
   if (process.platform !== 'darwin') app.quit();
