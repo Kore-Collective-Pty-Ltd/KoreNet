@@ -2836,6 +2836,8 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseMiddleware<KoreNet.API.Middleware.VectorZuluFlowCompatibilityMiddleware>();
+
 app.Use(async (context, next) =>
 {
     var endpoint = context.GetEndpoint();
@@ -2911,6 +2913,7 @@ app.Use(async (context, next) =>
         ?? context.Request.Headers["x-lick-signature"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
     var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
+    var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault();
 
     // Welcome-pack core onboarding (institutionalSubmit + intakeApply): sovereign override probes
     // send override headers + JWT without LICK — grant internal principal before LICK gate.
@@ -3109,15 +3112,21 @@ app.Use(async (context, next) =>
             var lickKeyService = context.RequestServices.GetRequiredService<global::Common.Fabric.Security.ILickKeyService>();
 
             bool isValid;
-            if (!string.IsNullOrEmpty(lickNonce))
+            if (string.Equals(lickVariant, "universal", StringComparison.OrdinalIgnoreCase))
             {
+                if (string.IsNullOrEmpty(lickNonce))
+                {
+                    context.Response.StatusCode = 401;
+                    await context.Response.WriteAsync("LICK authentication failed: universal nonce required");
+                    return;
+                }
                 isValid = await lickKeyService.ValidateUniversalLickSignatureAsync(body, lickSig, lickTs, lickNonce, signerId, CancellationToken.None);
-                logger2.LogInformation($"Universal LICK validation (with nonce): {isValid}");
+                logger2.LogInformation("Universal LICK validation: {IsValid}", isValid);
             }
             else
             {
                 isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
-                logger2.LogInformation($"Standard LICK validation (no nonce): {isValid}");
+                logger2.LogInformation("Canonical LICK validation: {IsValid}", isValid);
             }
 
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
