@@ -6,9 +6,9 @@
 # must instead run the dedicated Escrow microservice image that carries the
 # durable PostgreSQL persistence layer. Apply with:
 #
-#   helm upgrade escrow Infrastructure/helm/KoreNet-umbrella/charts/escrow \
+#   helm upgrade escrow Infrastructure/helm/korenet-umbrella/charts/escrow \
 #     -n default --reuse-values \
-#     -f Infrastructure/helm/KoreNet-umbrella/charts/escrow/values-default-prod.yaml
+#     -f Infrastructure/helm/korenet-umbrella/charts/escrow/values-default-prod.yaml
 #
 # DB (POSTGRES_CONNECTION_STRING), mesh (ConnectionStrings__ServiceBus) and
 # Fabric signing (KORE_LICK_HMAC_KEY) env are supplied by the chart template

@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Dict, List, Any, Optional
 
 # LICK HMAC Key (from Azure Key Vault)
-LICK_HMAC_KEY = "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+LICK_HMAC_KEY = "REDACTED_ROTATED_USE_KEYVAULT"
 
 # Execution timestamp
 EXECUTION_TIMESTAMP = int(datetime.now(timezone.utc).timestamp())

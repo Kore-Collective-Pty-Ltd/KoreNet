@@ -31,6 +31,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Update="fleet-registry.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Fleet data files consumed at runtime by PersonaRouter -->
+    <Content Update="fleet-registry.json" Condition="Exists('fleet-registry.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Update="foundry-assistants.json" Condition="Exists('foundry-assistants.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>

@@ -10,7 +10,7 @@ image:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 replicaCount: 1
 

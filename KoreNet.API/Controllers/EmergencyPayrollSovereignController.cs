@@ -115,7 +115,7 @@ public class EmergencyPayrollSovereignController : ControllerBase
         return Ok(new { success = true, failGated = true, runbookId, signoff = result.Record });
     }
 
-    /// <summary>Record Guy Vandal Ops process_ack override attestation (override must be armed).</summary>
+    /// <summary>Record The Operator Ops process_ack override attestation (override must be armed).</summary>
     [HttpPost("{runbookId}/signoff/process-ack")]
     public async Task<IActionResult> RecordProcessAckSignoff(
         string runbookId,

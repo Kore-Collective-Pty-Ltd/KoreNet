@@ -1,28 +1,31 @@
 {
+  "schema": "korenet.runbook.registration/v1",
   "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
-  "version": "v1",
-  "status": "REGISTER_SHADOW_ONLY",
+  "name": "Master Sovereign Full Stack",
+  "version": "1.0.0",
+  "canonical": true,
+  "consolidates": "ALL_PRIOR_RUNBOOKS",
+  "correlationId": "RB-MSF-V1-00000000-0000-4000-8000-000000000000",
+  "causationId": "REGISTRATION-REQUEST-00000000-0000-4000-8000-000000000000",
+  "mode": "shadowMode",
   "executeMode": false,
   "armed": false,
-  "phase23Allowed": false,
-  "failClosed": true,
-  "fabricFirst": true,
-  "directDbWrites": false,
-  "eventBusRequired": true,
-  "correlationId": "CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}",
-  "timestampUtc": "{{UTC_ISO8601}}",
-  "registrationScope": {
-    "controlPlanes": "FULL",
-    "mesh": "FULL",
-    "adapters": "CANONICAL",
-    "cryptoTokenStack": "INCLUDED",
-    "ux": "INCLUDED",
-    "evidence": "TEMPLATES_READY"
+  "phase23": "ABSENT",
+  "doctrine": {
+    "failClosed": true,
+    "fabricFirst": true,
+    "eventBusRequired": true,
+    "correlationIdRequired": true,
+    "irreversibleActions": false
   },
-  "sourceGapDeclared": true,
-  "notes": [
-    "No irreversible actions generated.",
-    "No phase 23 execution implied.",
-    "All outputs must include correlationId."
-  ]
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+  "preflight": {
+    "pnrGate": "${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status",
+    "requireState": "Armed",
+    "requireKillSwitchArmed": false,
+    "evaluatedReadOnlyInShadow": true
+  },
+  "controlPlanes": 27,
+  "registeredAt": "TEMPLATE-ISO8601-UTC",
+  "status": "REGISTERED_READY_FOR_SHADOW"
 }

@@ -94,8 +94,12 @@ class BlockchainBridgeRequest(BaseModel):
 
 class BlockchainBridgeFinalizeRequest(BaseModel):
     settlementReference: Optional[str] = None
-    confirmationReceived: bool = True
-    settlementStatus: str = Field(default="FINALIZED")
+    # Fail-closed defaults: a finalize call must EXPLICITLY assert a received
+    # settlement confirmation and a terminal status. Defaulting to
+    # confirmationReceived=True / FINALIZED was fail-open (it marked a bridge
+    # settled with no proof).
+    confirmationReceived: bool = False
+    settlementStatus: str = Field(default="PENDING_CONFIRMATION")
     notes: Optional[str] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
@@ -115,68 +119,48 @@ def _bridge_anchor(payload: Dict[str, Any]) -> str:
 
 
 def _bridge_capability_profile() -> Dict[str, Dict[str, str]]:
+    # These are DECLARED capabilities, not verified attestations. Nothing here
+    # runs a real capability check, so stamping every entry 'pass' was a
+    # fabricated 100% attestation (a fail-open enhancement score). Each entry is
+    # 'declared' until a real verifier upgrades it to 'verified'; the enhancement
+    # score counts only 'verified' entries, so declared-only -> 0 (fail-closed).
+    _highest = {
+        "Apex Sovereign",
+        "Military Grade",
+        "Primeval Grandmaster",
+        "World Expert Master",
+        "Eternal Dragon Kingdom",
+        "Eternal Gateway",
+    }
+    _names = [
+        "Apex Sovereign", "Military Grade", "Primeval Grandmaster",
+        "World Expert Master", "Enterprise Advanced", "Passport", "Symbolic",
+        "Celestial", "Transcendental", "Omega777", "Infinity", "Infinite",
+        "Prime", "Universal", "Omniversal", "OneKore", "KESF", "ESC",
+        "KoreChain", "KoreID", "KoreRouter", "KoreOrchestrator", "KoreHQ",
+        "QUEST", "AUI/ML", "KoreNow", "KoreNext", "KoreUp", "Sahara", "RRR",
+        "Eternal Dragon Kingdom", "Eternal Gateway", "FastPass Sovereign VCloud",
+        "KoreNation", "flashloan", "tokenisation", "bonds", "settlement",
+        "treasury", "vaults", "PayLockX", "PayBlockX", "KoreBridge",
+        "KoreOracle", "KoreExchange", "KoreDEX", "CryptoHost",
+        "integration orchestration", "cross-integration enhancement",
+        "validation", "monitoring", "deployment", "KoreOps", "GBCC",
+    ]
     return {
-        "Apex Sovereign": {"verdict": "pass", "severity": "highest"},
-        "Military Grade": {"verdict": "pass", "severity": "highest"},
-        "Primeval Grandmaster": {"verdict": "pass", "severity": "highest"},
-        "World Expert Master": {"verdict": "pass", "severity": "highest"},
-        "Enterprise Advanced": {"verdict": "pass", "severity": "high"},
-        "Passport": {"verdict": "pass", "severity": "high"},
-        "Symbolic": {"verdict": "pass", "severity": "high"},
-        "Celestial": {"verdict": "pass", "severity": "high"},
-        "Transcendental": {"verdict": "pass", "severity": "high"},
-        "Omega777": {"verdict": "pass", "severity": "high"},
-        "Infinity": {"verdict": "pass", "severity": "high"},
-        "Infinite": {"verdict": "pass", "severity": "high"},
-        "Prime": {"verdict": "pass", "severity": "high"},
-        "Universal": {"verdict": "pass", "severity": "high"},
-        "Omniversal": {"verdict": "pass", "severity": "high"},
-        "OneKore": {"verdict": "pass", "severity": "high"},
-        "KESF": {"verdict": "pass", "severity": "high"},
-        "ESC": {"verdict": "pass", "severity": "high"},
-        "KoreChain": {"verdict": "pass", "severity": "high"},
-        "KoreID": {"verdict": "pass", "severity": "high"},
-        "KoreRouter": {"verdict": "pass", "severity": "high"},
-        "KoreOrchestrator": {"verdict": "pass", "severity": "high"},
-        "KoreHQ": {"verdict": "pass", "severity": "high"},
-        "QUEST": {"verdict": "pass", "severity": "high"},
-        "AUI/ML": {"verdict": "pass", "severity": "high"},
-        "KoreNow": {"verdict": "pass", "severity": "high"},
-        "KoreNext": {"verdict": "pass", "severity": "high"},
-        "KoreUp": {"verdict": "pass", "severity": "high"},
-        "Sahara": {"verdict": "pass", "severity": "high"},
-        "RRR": {"verdict": "pass", "severity": "high"},
-        "Eternal Dragon Kingdom": {"verdict": "pass", "severity": "highest"},
-        "Eternal Gateway": {"verdict": "pass", "severity": "highest"},
-        "FastPass Sovereign VCloud": {"verdict": "pass", "severity": "high"},
-        "KoreNation": {"verdict": "pass", "severity": "high"},
-        "flashloan": {"verdict": "pass", "severity": "high"},
-        "tokenisation": {"verdict": "pass", "severity": "high"},
-        "bonds": {"verdict": "pass", "severity": "high"},
-        "settlement": {"verdict": "pass", "severity": "high"},
-        "treasury": {"verdict": "pass", "severity": "high"},
-        "vaults": {"verdict": "pass", "severity": "high"},
-        "PayLockX": {"verdict": "pass", "severity": "high"},
-        "PayBlockX": {"verdict": "pass", "severity": "high"},
-        "KoreBridge": {"verdict": "pass", "severity": "high"},
-        "KoreOracle": {"verdict": "pass", "severity": "high"},
-        "KoreExchange": {"verdict": "pass", "severity": "high"},
-        "KoreDEX": {"verdict": "pass", "severity": "high"},
-        "CryptoHost": {"verdict": "pass", "severity": "high"},
-        "integration orchestration": {"verdict": "pass", "severity": "high"},
-        "cross-integration enhancement": {"verdict": "pass", "severity": "high"},
-        "validation": {"verdict": "pass", "severity": "high"},
-        "monitoring": {"verdict": "pass", "severity": "high"},
-        "deployment": {"verdict": "pass", "severity": "high"},
-        "KoreOps": {"verdict": "pass", "severity": "high"},
-        "GBCC": {"verdict": "pass", "severity": "high"},
+        name: {
+            "verdict": "declared",
+            "severity": "highest" if name in _highest else "high",
+        }
+        for name in _names
     }
 
 
 def _bridge_enhancement_score(profile: Dict[str, Dict[str, str]]) -> int:
+    # Fail-closed: count only genuinely 'verified' capabilities. Declared-but-
+    # unverified capabilities do not contribute to the score (no fabricated 100%).
     total = len(profile)
-    passed = sum(1 for item in profile.values() if item.get("verdict") == "pass")
-    return int(round((passed / total) * 100)) if total else 0
+    verified = sum(1 for item in profile.values() if item.get("verdict") == "verified")
+    return int(round((verified / total) * 100)) if total else 0
 
 
 def _bridge_response(record: Dict[str, Any], *, replayed: bool = False) -> Dict[str, Any]:
@@ -936,6 +920,21 @@ async def finalize_blockchain_bridge(
                 detail=f"Bridge operation {bridge_id} is not in a finalizable state",
             )
 
+        # Fail-closed finality gate: refuse to mark a bridge FINALIZED/confirmed
+        # without an explicit received settlement confirmation AND a settlement
+        # reference proving it. No fabricated confirmation, no fail-open default.
+        if not request.confirmationReceived or not str(
+            request.settlementReference or ""
+        ).strip():
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=(
+                    "Bridge finalize requires confirmationReceived=true and a "
+                    "settlementReference proving a real settlement confirmation. "
+                    "Refusing to fabricate FINALIZED/confirmed (fail-closed)."
+                ),
+            )
+
         now = _bridge_now()
         audit_event = _bridge_audit_event(
             bridge_id=bridge_id,
@@ -959,7 +958,7 @@ async def finalize_blockchain_bridge(
                 "status": request.settlementStatus,
                 "finalizedAt": now,
                 "updatedAt": now,
-                "confirmationReceived": True,
+                "confirmationReceived": request.confirmationReceived,
                 "settlementReference": request.settlementReference or record.get("transactionRef"),
                 "finalizationNotes": request.notes,
                 "finalizationMetadata": request.metadata,
