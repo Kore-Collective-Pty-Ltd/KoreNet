@@ -21,8 +21,12 @@ public sealed class VectorZuluFlowCompatibilityMiddleware
             ["/api/v1/ach/submit"] = new("ach.submit", "ACH", "SUBMIT", "sentinel-events"),
             ["/api/v1/payment-mirror/mint"] = new("payment-mirror.mint", "PAYMENT_MIRROR", "MINT", "sentinel-events"),
             ["/api/swift/pacs008/submit"] = new("pacs008.submit", "SWIFT", "PACS008", "sentinel-events"),
+            ["/api/swift/pacs008"] = new("pacs008.submit", "SWIFT", "PACS008", "sentinel-events"),
             ["/api/v1/swift/pacs008/submit"] = new("pacs008.submit", "SWIFT", "PACS008", "sentinel-events"),
+            ["/api/v1/swift/pacs008"] = new("pacs008.submit", "SWIFT", "PACS008", "sentinel-events"),
+            ["/api/v1/pacs008/submit"] = new("pacs008.submit", "SWIFT", "PACS008", "sentinel-events"),
             ["/api/v1/oracle/sanctions-screen"] = new("sanctions.screen", "COMPLIANCE", "SANCTIONS", "sentinel-events"),
+            ["/api/v1/oracle/sanctions"] = new("sanctions.screen", "COMPLIANCE", "SANCTIONS", "sentinel-events"),
         };
 
     private readonly RequestDelegate _next;
@@ -55,15 +59,15 @@ public sealed class VectorZuluFlowCompatibilityMiddleware
         {
             var authorization = context.Request.Headers.Authorization.FirstOrDefault();
             var tenant = context.Request.Headers["X-Tenant-Id"].FirstOrDefault();
-            if (context.User.Identity?.IsAuthenticated != true)
-            {
-                var authentication = await context.AuthenticateAsync();
-                if (authentication.Succeeded && authentication.Principal is not null)
-                    context.User = authentication.Principal;
-            }
+            var vectorZuluAuthentication = await context.AuthenticateAsync("VectorZulu");
+            context.User = vectorZuluAuthentication.Succeeded && vectorZuluAuthentication.Principal is not null
+                ? vectorZuluAuthentication.Principal
+                : new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity());
+            var authenticatedTenant = context.User.FindFirst("tenant")?.Value;
             if (string.IsNullOrWhiteSpace(authorization)
                 || !authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
                 || !string.Equals(tenant, "vector-zulu", StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(authenticatedTenant, "vector-zulu", StringComparison.OrdinalIgnoreCase)
                 || context.User.Identity?.IsAuthenticated != true)
             {
                 await WriteJsonAsync(context, StatusCodes.Status401Unauthorized, new
