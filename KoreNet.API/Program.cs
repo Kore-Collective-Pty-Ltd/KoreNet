@@ -495,9 +495,11 @@ builder.Services.AddHttpClient("BlockchainMonitor", client =>
 builder.Services.AddHttpClient("RailsService", client => client.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddScoped<IRailsService, RailsService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
-builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, global::Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, KoreNet.API.Services.LazyUniversalLickService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IVisibilityMetricsDataService, KoreNet.API.Services.FabricVisibilityMetricsDataService>();
-builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, global::Common.Fabric.Services.UniversalVisibilityService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.UniversalVisibilityService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, KoreNet.API.Services.LazyUniversalVisibilityService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAuthServiceHealthProbe, KoreNet.API.Services.AuthServiceHealthProbe>();
 builder.Services.AddScoped<KoreNet.API.Services.ILiveDependencyHealthService, KoreNet.API.Services.LiveDependencyHealthService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionEndpointResolver, KoreNet.API.Services.ProductionEndpointResolver>();
@@ -521,6 +523,7 @@ builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
     builder.Configuration.GetSection(KoreNet.API.Workers.MovementOrchestratorOptions.SectionName));
 
 // Rail providers (registration order = dispatch priority)
+builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.BitcoinOnchainRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.PayShapRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WiseRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WellsFargoRailProvider>(); // default/catch-all
@@ -564,6 +567,14 @@ builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService
 builder.Services.AddHttpClient("KoreNetInternal");
 builder.Services.AddHttpClient("esim-smdp");
 builder.Services.AddHttpClient("esim-voice");
+// ── Sovereign Gateway: single allow-listed egress to control planes, MCP fleet,
+//    mesh topology, and VectorMesh memory. Read-oriented, fail-closed, correlationId.
+builder.Services.AddHttpClient(KoreNet.API.Services.Gateway.SovereignGatewayService.HttpClientName, client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
+builder.Services.AddSingleton<KoreNet.API.Services.Gateway.ISovereignGatewayService,
+    KoreNet.API.Services.Gateway.SovereignGatewayService>();
 builder.Services.AddHttpClient("esim-data");
 builder.Services.AddHttpClient("esim-vpn");
 // eSIM module services — profile management, connectivity, device auth, satellite video, fleet, passport, AR
@@ -626,7 +637,14 @@ builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet
 
 // builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>(); // KipResyncOrchestrator excluded (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
-builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.UllBroadcastOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.UllBroadcastOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.LazyUllBroadcastOrchestrator>();
+builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, KoreNet.API.Services.UllRepositoryAdapter>();
+builder.Services.AddScoped<KoreNet.API.Services.IProductionOperationalGuard, KoreNet.API.Services.ProductionOperationalGuard>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.RailsProvisioningService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsProvisioningService, KoreNet.API.Services.LazyRailsProvisioningService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.RailsSyncService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsSyncService, KoreNet.API.Services.LazyRailsSyncService>();
 builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, KoreNet.API.Services.ReleaseWorkflowOrchestrator>();
 builder.Services.AddScoped<UCC.Module.Services.IUCCDeedService, UCC.Module.Services.UCCDeedService>();
 builder.Services.AddScoped<global::Common.Fabric.ULL.IULLComplianceBroadcastService, global::Common.Fabric.ULL.ULLComplianceBroadcastService>();
@@ -723,8 +741,6 @@ builder.Services.AddSingleton<global::Common.Fabric.Consensus.IConsensusService,
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
-// NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
-// builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
@@ -2820,6 +2836,8 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseMiddleware<KoreNet.API.Middleware.VectorZuluFlowCompatibilityMiddleware>();
+
 app.Use(async (context, next) =>
 {
     var endpoint = context.GetEndpoint();
@@ -2895,6 +2913,7 @@ app.Use(async (context, next) =>
         ?? context.Request.Headers["x-lick-signature"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
     var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
+    var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault();
 
     // Welcome-pack core onboarding (institutionalSubmit + intakeApply): sovereign override probes
     // send override headers + JWT without LICK — grant internal principal before LICK gate.
@@ -3086,25 +3105,28 @@ app.Use(async (context, next) =>
             var logger2 = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG START ===");
             logger2.LogInformation($"Raw body length: {body.Length} bytes");
-            logger2.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
             logger2.LogInformation($"Timestamp: {lickTs}");
-            logger2.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
             logger2.LogInformation($"Signer: {lickSigner ?? "default"}");
-            logger2.LogInformation($"Client signature: {lickSig}");
 
             var signerId = lickSigner ?? "bryan-maiden";
             var lickKeyService = context.RequestServices.GetRequiredService<global::Common.Fabric.Security.ILickKeyService>();
 
             bool isValid;
-            if (!string.IsNullOrEmpty(lickNonce))
+            if (string.Equals(lickVariant, "universal", StringComparison.OrdinalIgnoreCase))
             {
+                if (string.IsNullOrEmpty(lickNonce))
+                {
+                    context.Response.StatusCode = 401;
+                    await context.Response.WriteAsync("LICK authentication failed: universal nonce required");
+                    return;
+                }
                 isValid = await lickKeyService.ValidateUniversalLickSignatureAsync(body, lickSig, lickTs, lickNonce, signerId, CancellationToken.None);
-                logger2.LogInformation($"Universal LICK validation (with nonce): {isValid}");
+                logger2.LogInformation("Universal LICK validation: {IsValid}", isValid);
             }
             else
             {
                 isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
-                logger2.LogInformation($"Standard LICK validation (no nonce): {isValid}");
+                logger2.LogInformation("Canonical LICK validation: {IsValid}", isValid);
             }
 
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");

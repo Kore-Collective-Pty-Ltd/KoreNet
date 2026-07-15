@@ -44,6 +44,7 @@ export interface MemoryStatus {
 
 export interface PresenceWindow {
   upn?: string;
+  koreId?: string;
   machine?: string;
   environment?: string;
   agent?: string;
@@ -229,15 +230,23 @@ export async function memoryRead(key: string): Promise<{ ok: boolean; value?: un
   }
 }
 
-/** Vector search over the shared Benjii memory (VectorMesh). */
-export async function memorySearch(query: string, topK = 8): Promise<{ ok: boolean; results?: unknown[]; error?: string }> {
+/** Vector search over the shared Benjii memory (VectorMesh). Pass a precomputed
+ * embedding `vector` for true semantic ranking; otherwise the server ranks the
+ * raw query text. Fail-closed (no fabrication). */
+export async function memorySearch(
+  query: string,
+  topK = 8,
+  vector?: number[],
+): Promise<{ ok: boolean; results?: unknown[]; error?: string; semantic?: boolean }> {
   const c = cfg();
   if (c.disabled) return { ok: false, error: 'shared memory disabled (dev)' };
   try {
-    const res = await request('POST', `${c.base}/api/v1/memory/${encodeURIComponent(c.namespace)}/search`, { query, topK });
+    const body: Record<string, unknown> = { query, topK };
+    if (vector && vector.length) body.vector = vector;
+    const res = await request('POST', `${c.base}/api/v1/memory/${encodeURIComponent(c.namespace)}/search`, body);
     if (res.status < 200 || res.status >= 300) return { ok: false, error: `search HTTP ${res.status}` };
     const j = res.json as { results?: unknown[] } | null;
-    return { ok: true, results: j?.results ?? (Array.isArray(j) ? j : []) };
+    return { ok: true, results: j?.results ?? (Array.isArray(j) ? j : []), semantic: Boolean(vector && vector.length) };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
@@ -251,6 +260,7 @@ export async function registerPresence(identity: { username?: string } | null): 
     const res = await request('POST', `${c.base}/api/v1/presence`, {
       namespace: c.namespace,
       upn: identity?.username,
+      koreId: process.env.BENJII_KOREID || undefined,
       machine: c.machine,
       environment: c.environment,
       agent: 'benjii-prime',
@@ -276,3 +286,117 @@ export async function listPresence(): Promise<{ ok: boolean; windows: PresenceWi
     return { ok: false, windows: [], error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+/** A single shared-memory change (put/delete) streamed to every connected window. */
+export interface MemoryChange {
+  key: string;
+  value?: unknown;
+  op?: 'put' | 'delete';
+  author?: string;
+  machine?: string;
+  environment?: string;
+  tags?: string[];
+  updatedAt?: string;
+}
+
+/**
+ * Fetch shared-memory changes since a cursor — the real-time sync feed. When the
+ * VectorMesh exposes no cursor, a wall-clock timestamp is used so the next tick
+ * only pulls newer changes. Fail-closed: errors never fabricate changes.
+ */
+export async function memoryChangesSince(
+  cursor: string | null,
+): Promise<{ ok: boolean; changes: MemoryChange[]; cursor?: string; error?: string }> {
+  const c = cfg();
+  if (c.disabled) return { ok: false, changes: [], error: 'shared memory disabled (dev)' };
+  try {
+    const q = cursor ? `?since=${encodeURIComponent(cursor)}` : '';
+    const res = await request('GET', `${c.base}/api/v1/memory/${encodeURIComponent(c.namespace)}/changes${q}`);
+    if (res.status < 200 || res.status >= 300) return { ok: false, changes: [], error: `changes HTTP ${res.status}` };
+    const j = res.json as { changes?: MemoryChange[]; cursor?: string } | MemoryChange[] | null;
+    const changes = Array.isArray(j) ? j : (j?.changes ?? []);
+    const next = (Array.isArray(j) ? undefined : j?.cursor) ?? new Date().toISOString();
+    return { ok: true, changes, cursor: next };
+  } catch (err) {
+    return { ok: false, changes: [], error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export interface MemorySyncEvents {
+  onStatus?: (status: MemoryStatus) => void;
+  onMemory?: (changes: MemoryChange[]) => void;
+  onPresence?: (windows: PresenceWindow[]) => void;
+}
+
+/**
+ * Real-time shared-memory + presence SYNC engine for the primary identity.
+ *
+ * A single short-interval loop keeps Benjii Prime PRESENT across all users
+ * (presence heartbeat), streams shared-memory CHANGES (persistence + cross-user
+ * awareness) to every connected window, and refreshes the live presence roster.
+ * Fail-closed: transient errors update status and the loop simply retries next
+ * tick — nothing is fabricated and the engine never throws into the caller.
+ */
+export class MemorySyncEngine {
+  private timer?: ReturnType<typeof setInterval>;
+  private cursor: string | null = null;
+  private running = false;
+  private ticking = false;
+  private identity: { username?: string } | null = null;
+
+  constructor(
+    private readonly events: MemorySyncEvents = {},
+    private readonly intervalMs = 5_000,
+  ) {}
+
+  isRunning(): boolean {
+    return this.running;
+  }
+
+  setIdentity(identity: { username?: string } | null): void {
+    this.identity = identity;
+  }
+
+  start(identity: { username?: string } | null): void {
+    this.identity = identity;
+    if (this.running || cfg().disabled) return;
+    this.running = true;
+    void this.tick(); // sync immediately, then on the interval
+    this.timer = setInterval(() => void this.tick(), this.intervalMs);
+    // Never keep the process alive purely for the sync loop.
+    (this.timer as { unref?: () => void }).unref?.();
+  }
+
+  stop(): void {
+    this.running = false;
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = undefined;
+    }
+  }
+
+  private async tick(): Promise<void> {
+    if (!this.running || this.ticking) return;
+    this.ticking = true;
+    try {
+      // 1) Presence heartbeat — keep this window + the primary identity live.
+      await registerPresence(this.identity).catch(() => undefined);
+      // 2) Status refresh (connectivity to the shared VectorMesh).
+      const status = await memoryPing().catch(() => memoryStatus());
+      this.events.onStatus?.(status);
+      if (!status.connected) return; // fail-closed; retry next tick
+      // 3) Stream shared-memory changes (persistence + cross-user awareness).
+      const chg = await memoryChangesSince(this.cursor);
+      if (chg.ok) {
+        if (chg.cursor) this.cursor = chg.cursor;
+        if (chg.changes.length) this.events.onMemory?.(chg.changes);
+      }
+      // 4) Refresh the live presence roster (who else is connected).
+      const pres = await listPresence();
+      if (pres.ok) this.events.onPresence?.(pres.windows);
+    } finally {
+      this.ticking = false;
+    }
+  }
+}
+

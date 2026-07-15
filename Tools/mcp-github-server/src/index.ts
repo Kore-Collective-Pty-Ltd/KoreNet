@@ -48,6 +48,7 @@ import {
   isAllowedEvent,
   verifyGitHubSignature,
 } from './webhook.js';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
@@ -84,11 +85,20 @@ const GITHUB_APP_PRIVATE_KEY = process.env['GITHUB_APP_PRIVATE_KEY'];
 const GITHUB_APP_INSTALLATION_ID = process.env['GITHUB_APP_INSTALLATION_ID'];
 const GITHUB_EVENTS_TOPIC = 'korenet-github-events';
 
+// Observability/desktop mode (e.g. Benjii Prime spawns this server locally with
+// KORENET_MCP_MODE=observability). In this mode the inbound GitHub-webhook
+// receiver is not used, so GITHUB_WEBHOOK_SECRET is not required, and the read
+// tools may authenticate with a GITHUB_TOKEN (PAT) fallback when full GitHub App
+// installation credentials are not provisioned on the desktop.
+const OBSERVABILITY_MODE = process.env['KORENET_MCP_MODE'] === 'observability';
+const GITHUB_TOKEN = process.env['GITHUB_TOKEN'] ?? process.env['GH_TOKEN'];
+const HAS_APP_CREDS = Boolean(GITHUB_APP_ID && GITHUB_APP_PRIVATE_KEY && GITHUB_APP_INSTALLATION_ID);
+
 if (!SB_NAMESPACE_FQDN) {
   log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN env var is required');
   process.exit(1);
 }
-if (!GITHUB_WEBHOOK_SECRET || GITHUB_WEBHOOK_SECRET.length < 16) {
+if (!OBSERVABILITY_MODE && (!GITHUB_WEBHOOK_SECRET || GITHUB_WEBHOOK_SECRET.length < 16)) {
   log(
     'startup',
     'CRITICAL',
@@ -96,11 +106,11 @@ if (!GITHUB_WEBHOOK_SECRET || GITHUB_WEBHOOK_SECRET.length < 16) {
   );
   process.exit(1);
 }
-if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
+if (!HAS_APP_CREDS && !(OBSERVABILITY_MODE && GITHUB_TOKEN)) {
   log(
     'startup',
     'CRITICAL',
-    'GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY / GITHUB_APP_INSTALLATION_ID env vars are required (sourced from Key Vault; used to mint installation tokens for the read MCP tools).'
+    'GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY / GITHUB_APP_INSTALLATION_ID env vars are required (sourced from Key Vault; used to mint installation tokens for the read MCP tools). In observability mode a GITHUB_TOKEN (PAT) may be supplied instead.'
   );
   process.exit(1);
 }
@@ -113,14 +123,16 @@ const credential: TokenCredential = new DefaultAzureCredential();
 const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
 const githubEventsSender = sbClient.createSender(GITHUB_EVENTS_TOPIC);
 
-const octokit = new Octokit({
-  authStrategy: createAppAuth,
-  auth: {
-    appId: GITHUB_APP_ID,
-    privateKey: GITHUB_APP_PRIVATE_KEY,
-    installationId: GITHUB_APP_INSTALLATION_ID,
-  },
-});
+const octokit = HAS_APP_CREDS
+  ? new Octokit({
+      authStrategy: createAppAuth,
+      auth: {
+        appId: GITHUB_APP_ID,
+        privateKey: GITHUB_APP_PRIVATE_KEY,
+        installationId: GITHUB_APP_INSTALLATION_ID,
+      },
+    })
+  : new Octokit({ auth: GITHUB_TOKEN });
 
 // ---------------------------------------------------------------------------
 // MCP Server
@@ -241,7 +253,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.getRepo failed: ${msg}`);
-        throw new Error(`github.getRepo [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.getRepo', corrId, { repo: input.repo }, err);
       }
     }
   );
@@ -287,7 +299,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listPullRequests failed: ${msg}`);
-        throw new Error(`github.listPullRequests [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.listPullRequests', corrId, { repo: input.repo, state: input.state }, err);
       }
     }
   );
@@ -341,7 +353,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listIssues failed: ${msg}`);
-        throw new Error(`github.listIssues [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.listIssues', corrId, { repo: input.repo, state: input.state }, err);
       }
     }
   );
@@ -391,7 +403,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listWorkflowRuns failed: ${msg}`);
-        throw new Error(`github.listWorkflowRuns [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.listWorkflowRuns', corrId, { repo: input.repo, status: input.status }, err);
       }
     }
   );
@@ -432,7 +444,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `github.commentOnIssue failed: ${msg}`);
-        throw new Error(`github.commentOnIssue [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('github.commentOnIssue', corrId, { repo: input.repo, issueNumber: input.issueNumber }, err);
       }
     }
   );
@@ -566,7 +578,10 @@ app.post(
   async (req: RawBodyRequest, res: Response) => {
     const headers = extractGitHubHeaders(req.headers as Record<string, unknown>);
     if (!headers) {
-      log('webhook-noheaders', 'HIGH', 'GitHub webhook missing required headers');
+      // A request without the X-GitHub-* headers is a benign client error
+      // (health probes, port scanners, misdirected traffic) — reject with 400
+      // but log at LOW so it does not flood the HIGH-severity error stream.
+      log('webhook-noheaders', 'LOW', 'GitHub webhook missing required headers (rejected)');
       res.status(400).json({ error: 'missing required X-GitHub-* headers' });
       return;
     }

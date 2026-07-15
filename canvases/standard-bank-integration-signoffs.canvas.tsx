@@ -103,7 +103,7 @@ const ROWS: HeatmapRow[] = [
     cells: [
       { state: 'signed', note: 'od_activate' },
       { state: 'signed' },
-      { state: 'signed', note: 'Guy Vandal process_ack' },
+      { state: 'signed', note: 'The Operator process_ack' },
       { state: 'signed' },
       { state: 'signed', note: 'ops accounts' },
       { state: 'na' },
@@ -130,7 +130,7 @@ const PRODUCTION_ROWS: string[][] = [
   [`${SWIFT} signoff gates`, `GET ${SIGNOFF_API}/${SWIFT}`, '200', '8/8 gates / count=8 / sovereignOverride'],
   ['Signoff batch', `/api/v1/sovereign/emergency-payroll/integration/${SWIFT}/signoff-batch`, '200', 'recorded=8 failed=0'],
   ['Parallel 4-gate fix', 'POST /api/v1/sovereign/signoff/record (4 threads)', '200', 'elapsed=0.149s port-forward 18081'],
-  ['Process-ack EPR', '/api/v1/sovereign/emergency-payroll/SOV-EPR-FRESH-20260521065707/signoff/process-ack', '200', 'Guy Vandal Ops'],
+  ['Process-ack EPR', '/api/v1/sovereign/emergency-payroll/SOV-EPR-FRESH-20260521065707/signoff/process-ack', '200', 'The Operator Ops'],
   ['Orchestrate-all', '/api/v1/sovereign/stack/orchestrate-all', '200', '10/10 phases / allHumanSigned=true'],
   ['Integration cert', `GET ${INTEGRATION_CERT_API}`, '200', INTEGRATION_CERT],
   ['Provision global', '/api/v1/sovereign/stack/provision/global', '200', `entity=${CORRIDOR}`],
@@ -231,7 +231,7 @@ export default function StandardBankIntegrationSignoffs() {
       />
 
       <Callout tone="success" title={`${SWIFT}: 4 blocked human gates cleared via port-forward`}>
-        Bank Operations, Bank Signatories, Regulatory (FCA mapped), and KoreNet Treasury (Guy Vandal process_ack)
+        Bank Operations, Bank Signatories, Regulatory (FCA mapped), and KoreNet Treasury (The Operator process_ack)
         recorded in parallel (0.149s). Evidence: deployments/sovereign_evidence/signoff_overrides/SBZAZAJJ/.
       </Callout>
 

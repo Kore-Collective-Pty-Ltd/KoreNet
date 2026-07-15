@@ -14,7 +14,7 @@ Usage:
   set KIP_SKIP_LIVE_HANDSHAKE=1
   rem Corridor-level ACK (Standard Bank SBZAZAJJ channel, before DISPATCH):
   set PAYROLL_CORRIDOR_BANK_ACK=MT199-ACK-...   # bank channel confirms hub prefund / MT199
-  set PAYROLL_CORRIDOR_BANK_ACK_BY=Guy Vandal Ops
+  set PAYROLL_CORRIDOR_BANK_ACK_BY=The Operator Ops
   set PAYROLL_CORRIDOR_BANK_ACK_CHANNEL=standard-bank-zar
   rem Or record into evidence: python Scripts/record_corridor_bank_channel_ack.py <runbook> ...
   rem Per-payment EFT/SWIFT ACK (separate gate during dispatch):

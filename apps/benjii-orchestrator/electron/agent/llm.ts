@@ -28,11 +28,11 @@ import { DefaultAzureCredential } from '@azure/identity';
  * override) and the whole fleet moves up automatically — no code change at the
  * call sites.
  */
-const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://koreoainew.openai.azure.com';
+const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://korehubservices.cognitiveservices.azure.com';
 // Benjii Prime primary is gpt-5.5, with a client-side task router (below) that
 // picks the best deployed model per request. No Opus/Claude fallback.
-const AZURE_MODEL_LADDER = ['gpt-5.5'];
-const ANTHROPIC_MODEL_LADDER = ['gpt-5.5'];
+const AZURE_MODEL_LADDER = ['gpt-5.5', 'gpt-4o-mini'];
+const ANTHROPIC_MODEL_LADDER = ['claude-opus-4-8'];
 const DEFAULT_AZURE_OPENAI_DEPLOYMENT = AZURE_MODEL_LADDER[0];
 const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
 const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
@@ -49,11 +49,16 @@ const DEFAULT_MAX_TOKENS = 16_384;
 // deployments (names below MUST match real deployments on koreoainew). Each
 // class is env-overridable; set BENJII_MODEL_ROUTER=off to pin the default.
 // ---------------------------------------------------------------------------
+// Defaults MUST be real deployments on the orchestrator's endpoint (koreoainew).
+// Deployed interactive models there: 'gpt-5.5' (cap 100) and 'gpt-4o' (cap 50).
+// Undeployed names (gpt-5-nano / gpt-5.3 / gpt-5-pro / claude-*) fail closed at
+// call time, so every tier falls back to a deployed model unless overridden.
 const MODEL_ROUTER = {
   default: () => process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.5',
-  coding: () => process.env.BENJII_MODEL_CODING || 'gpt-5.3', // gpt-5.3-codex
-  reasoning: () => process.env.BENJII_MODEL_REASONING || 'gpt-5-pro',
-  fast: () => process.env.BENJII_MODEL_FAST || 'gpt-5-nano',
+  coding: () => process.env.BENJII_MODEL_CODING || 'gpt-5.3-codex',
+  reasoning: () => process.env.BENJII_MODEL_REASONING || 'gpt-5.5',
+  fast: () => process.env.BENJII_MODEL_FAST || 'gpt-4o-mini',
+  premium: () => process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'gpt-5.5',
 };
 
 const CODING_RE =
@@ -62,9 +67,18 @@ const REASONING_RE =
   /\b(deep|thoroughly|rigorous|prove|derive|analy[sz]e in depth|complex reasoning|architect|architecture|strategy|trade-?off|root cause|step by step|reason carefully|think hard)\b/i;
 const FAST_RE =
   /\b(quick|quickly|tl;?dr|one[- ]liner|short answer|summar(y|ize|ise)|list |status|ping|health check|yes\/no)\b/i;
+const PREMIUM_RE =
+  /\b(opus|premium|deepest|maximum reasoning|max reasoning|hardest|most complex|highest quality|best model|world[- ]class analysis|sovereign review)\b/i;
 
-/** Route a request to the best deployed model based on the latest user intent. */
-function routeDeployment(messages: LlmMessage[], fallback: string): string {
+/** Where a request is routed: which provider + which model/deployment. */
+export interface RouteTarget {
+  provider: 'azure-openai' | 'anthropic';
+  model: string;
+}
+
+/** Route a request to the best model based on the latest user intent. */
+function routeTarget(messages: LlmMessage[], cfg: LlmConfig): RouteTarget {
+  const fallback: RouteTarget = { provider: cfg.provider, model: cfg.model };
   if ((process.env.BENJII_MODEL_ROUTER || '').toLowerCase() === 'off') return fallback;
   const text = messages
     .filter((m) => m.role === 'user')
@@ -72,9 +86,16 @@ function routeDeployment(messages: LlmMessage[], fallback: string): string {
     .join('\n')
     .slice(0, 4000);
   if (!text) return fallback;
-  if (CODING_RE.test(text)) return MODEL_ROUTER.coding();
-  if (REASONING_RE.test(text)) return MODEL_ROUTER.reasoning();
-  if (FAST_RE.test(text)) return MODEL_ROUTER.fast();
+  // Premium route — deepest reasoning via Claude Opus 4.8 ONLY when the
+  // Anthropic key is present; otherwise fall through to the strongest deployed
+  // Azure model (gpt-5.5) so the route never fails closed on config.
+  if (PREMIUM_RE.test(text)) {
+    if (process.env.ANTHROPIC_API_KEY) return { provider: 'anthropic', model: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8' };
+    return { provider: 'azure-openai', model: MODEL_ROUTER.reasoning() };
+  }
+  if (CODING_RE.test(text)) return { provider: 'azure-openai', model: MODEL_ROUTER.coding() };
+  if (REASONING_RE.test(text)) return { provider: 'azure-openai', model: MODEL_ROUTER.reasoning() };
+  if (FAST_RE.test(text)) return { provider: 'azure-openai', model: MODEL_ROUTER.fast() };
   return fallback;
 }
 
@@ -86,6 +107,72 @@ function clamp(n: number, lo: number, hi: number): number {
 /** Resolve the output-token cap from env, clamped within provider bounds. */
 function resolveMaxTokens(): number {
   return clamp(Number(process.env.BENJII_MAX_TOKENS) || DEFAULT_MAX_TOKENS, 1, MAX_OUTPUT_TOKENS_CEILING);
+}
+
+// ---------------------------------------------------------------------------
+// Resilience: retry-with-backoff + failover across the deployed model fleet.
+// A transient 429 / 5xx first retries the same deployment with jittered
+// exponential backoff (honouring Retry-After); if it keeps failing, Benjii
+// fails over to the next model in the chain so a single throttled/unavailable
+// deployment never takes the orchestrator down. Non-retryable errors (e.g. a
+// 400 bad request) propagate immediately — no pointless retries or failover.
+// ---------------------------------------------------------------------------
+const MAX_LLM_RETRIES = 3;
+const AZURE_FAILOVER_TAIL = ['gpt-5.5', 'gpt-4o'];
+
+class LlmHttpError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'LlmHttpError';
+  }
+}
+
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || (status >= 500 && status <= 599);
+}
+
+function backoffMs(attempt: number): number {
+  return Math.min(8_000, 500 * 2 ** attempt) + Math.floor(Math.random() * 250);
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Ordered failover chain: the routed model first, then env/default fallbacks (deduped). */
+function azureFailoverChain(primary: string): string[] {
+  if ((process.env.BENJII_MODEL_FAILOVER || '').toLowerCase() === 'off') return [primary];
+  const envTail = (process.env.BENJII_MODEL_FALLBACKS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const tail = envTail.length ? envTail : AZURE_FAILOVER_TAIL;
+  return [...new Set([primary, ...tail])];
+}
+
+// Circuit breaker: quarantine a deployment after a retryable failure so failover
+// stops hammering a throttled/unavailable model. Cleared on the next success.
+const CIRCUIT = new Map<string, number>(); // deployment -> quarantined-until epoch ms
+const BREAKER_COOLDOWN_MS = 30_000;
+function breakerCooldownMs(): number {
+  return Number(process.env.BENJII_BREAKER_COOLDOWN_MS) || BREAKER_COOLDOWN_MS;
+}
+function isQuarantined(model: string): boolean {
+  const until = CIRCUIT.get(model);
+  return until !== undefined && Date.now() < until;
+}
+function quarantine(model: string): void {
+  CIRCUIT.set(model, Date.now() + breakerCooldownMs());
+}
+function clearBreaker(model: string): void {
+  CIRCUIT.delete(model);
+}
+
+/** Snapshot of currently-quarantined deployments (for operator visibility). */
+export function circuitSnapshot(): Array<{ model: string; quarantinedForMs: number }> {
+  const now = Date.now();
+  return [...CIRCUIT.entries()].filter(([, u]) => u > now).map(([model, u]) => ({ model, quarantinedForMs: u - now }));
 }
 
 /** The provider's model ladder (newest first) — for operator visibility / auto-upgrade. */
@@ -116,6 +203,10 @@ export interface LlmResponse {
   content: string;
   toolCalls: LlmToolCall[];
   finishReason: string;
+  /** The model/deployment that actually served the response (after routing + failover). */
+  model?: string;
+  /** Token usage for this call, when the provider reports it. */
+  usage?: { promptTokens: number; completionTokens: number; totalTokens: number };
 }
 
 export interface LlmConfig {
@@ -126,7 +217,14 @@ export interface LlmConfig {
 }
 
 export function resolveLlmConfig(): LlmConfig {
-  const provider = (process.env.BENJII_LLM_PROVIDER as LlmConfig['provider']) || 'azure-openai';
+  // MAIN MODEL: Benjii Prime + the prime-tier agents run Claude Opus 4.8 as the
+  // primary model whenever an Anthropic key is provisioned (from the koreconfigsa
+  // blob / env). An explicit BENJII_LLM_PROVIDER always wins; with no Anthropic
+  // key we fail SAFE to the sovereign Azure OpenAI default (gpt-5.5) so the
+  // orchestrator never fails closed on a missing key.
+  const explicit = process.env.BENJII_LLM_PROVIDER as LlmConfig['provider'] | undefined;
+  const provider: LlmConfig['provider'] =
+    explicit || (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'azure-openai');
   // Auto-upgrade: use the env override if given, else the NEWEST model in the ladder.
   const model =
     provider === 'anthropic'
@@ -141,6 +239,7 @@ export class LlmClient {
   private readonly cfg: LlmConfig;
   private credential?: DefaultAzureCredential;
   private cachedToken?: { token: string; expiresOnMs: number };
+  private usageTotals = { promptTokens: 0, completionTokens: 0, totalTokens: 0, calls: 0 };
   constructor(cfg = resolveLlmConfig()) {
     this.cfg = cfg;
   }
@@ -168,6 +267,42 @@ export class LlmClient {
     return this.cfg;
   }
 
+  private recordUsage(u: { promptTokens: number; completionTokens: number; totalTokens: number }): void {
+    this.usageTotals.promptTokens += u.promptTokens;
+    this.usageTotals.completionTokens += u.completionTokens;
+    this.usageTotals.totalTokens += u.totalTokens;
+    this.usageTotals.calls += 1;
+  }
+
+  /** Cumulative token usage for this client (session cost/telemetry). */
+  getUsageTotals(): { promptTokens: number; completionTokens: number; totalTokens: number; calls: number } {
+    return { ...this.usageTotals };
+  }
+
+  /**
+   * Embed text with the deployed embeddings model (default text-embedding-3-large)
+   * for semantic search. FAIL-OPEN: returns undefined on any error so callers can
+   * fall back to keyword search rather than failing the request.
+   */
+  async embed(text: string): Promise<number[] | undefined> {
+    if (this.cfg.provider !== 'azure-openai' || !text.trim()) return undefined;
+    const deployment = process.env.AZURE_OPENAI_EMBEDDING_DEPLOYMENT || 'text-embedding-3-large';
+    const url = `${this.cfg.endpoint}/openai/deployments/${deployment}/embeddings?api-version=${this.cfg.apiVersion}`;
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (process.env.AZURE_OPENAI_API_KEY) headers['api-key'] = process.env.AZURE_OPENAI_API_KEY;
+      else if (process.env.AZURE_OPENAI_AD_TOKEN) headers['Authorization'] = `Bearer ${process.env.AZURE_OPENAI_AD_TOKEN}`;
+      else headers['Authorization'] = `Bearer ${await this.getEntraToken()}`;
+      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ input: text }) });
+      if (!res.ok) return undefined;
+      const json = (await res.json()) as any;
+      const vec = json?.data?.[0]?.embedding;
+      return Array.isArray(vec) ? (vec as number[]) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   /** Mint (and cache) a short-lived Entra bearer for the Cognitive Services scope. */
   private async getEntraToken(): Promise<string> {
     const now = Date.now();
@@ -186,32 +321,18 @@ export class LlmClient {
   }
 
   async chat(messages: LlmMessage[], tools: LlmTool[]): Promise<LlmResponse> {
-    if (this.cfg.provider === 'anthropic') {
+    const target = routeTarget(messages, this.cfg);
+    if (target.provider === 'anthropic') {
       if (!process.env.ANTHROPIC_API_KEY) {
         throw new Error("LLM provider 'anthropic' is not configured. Set ANTHROPIC_API_KEY (see README).");
       }
-      return this.chatAnthropic(messages, tools);
+      return this.chatAnthropic(messages, tools, target.model);
     }
-    return this.chatAzureOpenAI(messages, tools);
+    return this.chatAzureOpenAI(messages, tools, target.model);
   }
 
-  private async chatAzureOpenAI(messages: LlmMessage[], tools: LlmTool[]): Promise<LlmResponse> {
-    const endpoint = this.cfg.endpoint;
-    // Client-side router: pick the best deployed model for this request; the
-    // configured model (env/ladder) is the fallback when no class matches.
-    const deployment = routeDeployment(messages, this.cfg.model);
-    const apiVersion = this.cfg.apiVersion;
-    const url = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`;
+  private async chatAzureOpenAI(messages: LlmMessage[], tools: LlmTool[], deployment = this.cfg.model): Promise<LlmResponse> {
     const maxTokens = resolveMaxTokens();
-
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (process.env.AZURE_OPENAI_API_KEY) {
-      headers['api-key'] = process.env.AZURE_OPENAI_API_KEY;
-    } else if (process.env.AZURE_OPENAI_AD_TOKEN) {
-      headers['Authorization'] = `Bearer ${process.env.AZURE_OPENAI_AD_TOKEN}`;
-    } else {
-      headers['Authorization'] = `Bearer ${await this.getEntraToken()}`;
-    }
 
     const body = {
       messages: messages.map((m) => ({
@@ -229,33 +350,94 @@ export class LlmClient {
         function: { name: t.name, description: t.description, parameters: t.parameters },
       })),
       tool_choice: tools.length ? 'auto' : undefined,
-      // gpt-5.5 supports only the default temperature/top_p — omit them.
+      // gpt-5.x supports only the default temperature/top_p — omit them.
       max_completion_tokens: maxTokens,
     };
 
-    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
-    if (!res.ok) throw new Error(`Azure OpenAI ${res.status}: ${await res.text()}`);
-    const json = (await res.json()) as any;
-    const choice = json.choices?.[0];
-    const toolCalls: LlmToolCall[] = (choice?.message?.tool_calls ?? []).map((c: any) => ({
-      id: c.id,
-      name: c.function.name,
-      arguments: safeParse(c.function.arguments),
-    }));
-    return {
-      content: choice?.message?.content ?? '',
-      toolCalls,
-      finishReason: choice?.finish_reason ?? 'stop',
-    };
+    // Resilient dispatch: retry-with-backoff per deployment, then fail over
+    // across the fleet so one throttled/unavailable model never blocks Benjii.
+    // A circuit breaker skips deployments recently seen failing (when a healthy
+    // alternative exists) and is cleared on the next success.
+    const chain = azureFailoverChain(deployment);
+    const hasHealthy = chain.some((m) => !isQuarantined(m));
+    let lastErr: unknown;
+    for (const model of chain) {
+      if (hasHealthy && isQuarantined(model)) continue;
+      try {
+        const res = await this.callAzureWithRetry(model, body);
+        clearBreaker(model);
+        return res;
+      } catch (err) {
+        lastErr = err;
+        // Fail over only on retryable HTTP errors; propagate 4xx (e.g. 400) at once.
+        if (!(err instanceof LlmHttpError) || !isRetryableStatus(err.status)) throw err;
+        quarantine(model);
+      }
+    }
+    throw lastErr instanceof Error ? lastErr : new Error('Azure OpenAI call failed');
   }
 
-  private async chatAnthropic(messages: LlmMessage[], tools: LlmTool[]): Promise<LlmResponse> {
-    const url = 'https://api.anthropic.com/v1/messages';
+  /** POST to one Azure deployment with retry-on-429/5xx (honours Retry-After). */
+  private async callAzureWithRetry(deployment: string, body: unknown): Promise<LlmResponse> {
+    const url = `${this.cfg.endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${this.cfg.apiVersion}`;
+    let lastStatus = 0;
+    let lastText = '';
+    for (let attempt = 0; attempt <= MAX_LLM_RETRIES; attempt++) {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (process.env.AZURE_OPENAI_API_KEY) {
+        headers['api-key'] = process.env.AZURE_OPENAI_API_KEY;
+      } else if (process.env.AZURE_OPENAI_AD_TOKEN) {
+        headers['Authorization'] = `Bearer ${process.env.AZURE_OPENAI_AD_TOKEN}`;
+      } else {
+        headers['Authorization'] = `Bearer ${await this.getEntraToken()}`;
+      }
+
+      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+      if (res.ok) {
+        const json = (await res.json()) as any;
+        const choice = json.choices?.[0];
+        const toolCalls: LlmToolCall[] = (choice?.message?.tool_calls ?? []).map((c: any) => ({
+          id: c.id,
+          name: c.function.name,
+          arguments: safeParse(c.function.arguments),
+        }));
+        const usage = json.usage
+          ? {
+              promptTokens: Number(json.usage.prompt_tokens ?? 0),
+              completionTokens: Number(json.usage.completion_tokens ?? 0),
+              totalTokens: Number(json.usage.total_tokens ?? 0),
+            }
+          : undefined;
+        if (usage) this.recordUsage(usage);
+        return {
+          content: choice?.message?.content ?? '',
+          toolCalls,
+          finishReason: choice?.finish_reason ?? 'stop',
+          model: (json.model as string) ?? deployment,
+          usage,
+        };
+      }
+      lastStatus = res.status;
+      lastText = await res.text();
+      if (!isRetryableStatus(res.status) || attempt === MAX_LLM_RETRIES) break;
+      const retryAfter = Number(res.headers.get('retry-after'));
+      await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : backoffMs(attempt));
+    }
+    throw new LlmHttpError(lastStatus, `Azure OpenAI ${lastStatus} (${deployment}): ${lastText}`);
+  }
+
+  private async chatAnthropic(messages: LlmMessage[], tools: LlmTool[], model = this.cfg.model): Promise<LlmResponse> {
+    const azureAnthropicEndpoint = (
+      process.env.AZURE_ANTHROPIC_ENDPOINT || process.env.ANTHROPIC_ENDPOINT || ''
+    ).replace(/\/$/, '');
+    const url = azureAnthropicEndpoint
+      ? `${azureAnthropicEndpoint}/anthropic/v1/messages`
+      : 'https://api.anthropic.com/v1/messages';
     const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
     const convo = messages.filter((m) => m.role !== 'system');
 
     const body = {
-      model: this.cfg.model,
+      model,
       max_tokens: resolveMaxTokens(),
       system,
       tools: tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters })),
@@ -281,16 +463,26 @@ export class LlmClient {
       }),
     };
 
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY!,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
+    let res!: Awaited<ReturnType<typeof fetch>>;
+    let lastText = '';
+    for (let attempt = 0; attempt <= MAX_LLM_RETRIES; attempt++) {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.ANTHROPIC_API_KEY!,
+          'anthropic-version': process.env.AZURE_ANTHROPIC_VERSION || '2023-06-01',
+        },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) break;
+      lastText = await res.text();
+      if (!isRetryableStatus(res.status) || attempt === MAX_LLM_RETRIES) {
+        throw new Error(`Anthropic ${res.status}: ${lastText}`);
+      }
+      const retryAfter = Number(res.headers.get('retry-after'));
+      await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : backoffMs(attempt));
+    }
     const json = (await res.json()) as any;
     const toolCalls: LlmToolCall[] = [];
     let content = '';
@@ -299,7 +491,7 @@ export class LlmClient {
       else if (block.type === 'tool_use')
         toolCalls.push({ id: block.id, name: block.name, arguments: block.input ?? {} });
     }
-    return { content, toolCalls, finishReason: json.stop_reason ?? 'end_turn' };
+    return { content, toolCalls, finishReason: json.stop_reason ?? 'end_turn', model: (json.model as string) ?? model };
   }
 }
 

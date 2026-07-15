@@ -22,6 +22,13 @@ from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Bank Dashboard")
+except Exception:
+    pass
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
@@ -36,7 +43,8 @@ try:
     _obs.init_app(app)
 except Exception:
     pass
-\n# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
     _apex_cp = register_apex_elite(app, "bank")

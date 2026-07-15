@@ -1,3 +1,0 @@
-2 unhealthy deployments (ready < desired):
-  default/cryptohost-cryptohost-service: 1/2
-  default/koreswiftnet: 1/2
