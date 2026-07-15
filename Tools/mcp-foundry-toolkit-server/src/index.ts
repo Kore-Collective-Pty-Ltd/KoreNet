@@ -158,6 +158,20 @@ async function tool<T>(name: string, correlationId: string, op: () => Promise<T>
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
+  // Dual-register: expose every tool under a dot-free (compliant) name AND its
+  // legacy dotted name so existing callers keep working during migration.
+  {
+    const _rawTool = (mcpServer.tool as any).bind(mcpServer);
+    (mcpServer as any).tool = (toolName: string, ...rest: unknown[]) => {
+      const compliant = toolName.replace(/\./g, '_');
+      const registration = _rawTool(compliant, ...rest);
+      if (compliant !== toolName) {
+        try { _rawTool(toolName, ...rest); } catch { /* alias best-effort */ }
+      }
+      return registration;
+    };
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'foundry.listModels',
