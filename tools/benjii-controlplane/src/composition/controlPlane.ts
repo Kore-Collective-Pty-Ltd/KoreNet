@@ -21,6 +21,7 @@ import type {
   LickSignerPort,
   Logger,
   McpReadPort,
+  MemoryPort,
 } from "../core/ports";
 import { QueryFleetService } from "../application/services/queryFleetService";
 import { RouteToAgentService } from "../application/services/routeToAgentService";
@@ -31,6 +32,7 @@ import { TaskPlanner } from "../application/planning/taskPlanner";
 import { PromptOrchestrator } from "../application/reasoning/promptOrchestrator";
 import { RetrievalPolicy } from "../application/memory/retrievalPolicy";
 import { ContextStitcher } from "../application/memory/contextStitcher";
+import { LayeredMemoryStore } from "../application/memory/memoryLayers";
 import { ContextHandoff } from "../application/context/contextHandoff";
 import { ErrorPublisher } from "../infrastructure/errorPublisher";
 import { JsonLogger } from "../infrastructure/logging/jsonLogger";
@@ -105,6 +107,13 @@ export interface ControlPlaneDeps {
    * fail-closed (READ_NOT_CONFIGURED) until a real read client is wired.
    */
   readonly read?: McpReadPort;
+  /**
+   * Optional VectorMesh unified-memory client (fronts the live benjii-prime
+   * /api/v1/mesh surface). When omitted, memory is a fail-closed no-op
+   * (retrieve => [], writeSigned => { ok: false }) so recall never fabricates
+   * records and writes never silently succeed.
+   */
+  readonly memory?: MemoryPort;
   /** WORM evidence backend (default: in-memory, for local/tests). */
   readonly wormBackend?: WormBackendPort;
   /** Data-residency rule set (default: empty => deny-by-default). */
@@ -139,6 +148,10 @@ export interface ControlPlane {
   readonly retrieval: RetrievalPolicy;
   readonly stitcher: ContextStitcher;
   readonly handoff: ContextHandoff;
+  /** VectorMesh unified-memory port (live when configured, else fail-closed no-op). */
+  readonly memory: MemoryPort;
+  /** Layer-scoped recall/remember facade over the unified-memory port. */
+  readonly memoryStore: LayeredMemoryStore;
   readonly telemetrySink: TelemetrySink;
   readonly authority: AuthorityGuard;
   /** The injected clock — exposed so HTTP/host boundaries stamp time consistently. */
@@ -269,6 +282,20 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
     { ...(deps.overrideAction ? { overrideAction: deps.overrideAction } : {}) },
   );
 
+  // --- VectorMesh unified memory (live client when wired; else fail-closed no-op) ---
+  const memory: MemoryPort =
+    deps.memory ?? {
+      async retrieve() {
+        // Fail-closed: never fabricate recalled records when unwired.
+        return [];
+      },
+      async writeSigned() {
+        // Fail-closed: an unwired memory never reports a successful write.
+        return { ok: false };
+      },
+    };
+  const memoryStore = new LayeredMemoryStore(memory);
+
   return {
     router,
     route,
@@ -281,6 +308,8 @@ export function createControlPlane(deps: ControlPlaneDeps): ControlPlane {
     retrieval: new RetrievalPolicy(),
     stitcher: new ContextStitcher(),
     handoff: new ContextHandoff(clock),
+    memory,
+    memoryStore,
     telemetrySink,
     authority,
     clock,
