@@ -81,6 +81,14 @@ ingress:
         pathType: Prefix
       - path: /api/v1/blockchain
         pathType: Prefix
+      - path: /api/v1/standardbank/iso20022
+        pathType: Prefix
+      - path: /api/v1/universal-ledger
+        pathType: Prefix
+      - path: /api/rails
+        pathType: Prefix
+      - path: /api/ull
+        pathType: Prefix
       - path: /api/quantumhandshake
         pathType: Prefix
   className: nginx
