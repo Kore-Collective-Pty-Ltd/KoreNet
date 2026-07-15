@@ -92,7 +92,8 @@ class SymbolicMigrationSystem:
         return {
             "database": {
                 "url": os.getenv(
-                    "SYMBOLIC_DB_URL", "postgresql://user:pass@localhost:5432/kore_db"
+                    "SYMBOLIC_DB_URL",
+                    "postgresql://${DB_USERNAME}:${DB_PASSWORD}@korenetprog.postgres.database.azure.com:5432/kore_db?sslmode=require",
                 ),
                 "active_env": os.getenv("SYMBOLIC_ACTIVE_ENV", "development"),
             },

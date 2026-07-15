@@ -88,6 +88,10 @@ from .crypto_agility import (
     SigningProvider,
     UnwiredProvider,
 )
+from .hsm_backend import (
+    AzureKeyVaultSigningBackend,
+    wire_azure_kv_signing,
+)
 from .custody_policy import (
     AssetClass,
     CustodyDecision,
@@ -300,6 +304,13 @@ from .risk_oracle import (
     RiskSignal,
     RiskVerdict,
 )
+from .sdk import (
+    DEFAULT_ALGORITHM,
+    SovereignClient,
+    SovereignClientError,
+    SubmissionResult,
+    new_hmac_client,
+)
 from .selective_disclosure import (
     Claim,
     DisclosureBundle,
@@ -475,6 +486,8 @@ __all__ = [
     "ZkVerificationGateway",
     "CompensatingEntry",
     "CryptoAgilityRegistry",
+    "AzureKeyVaultSigningBackend",
+    "wire_azure_kv_signing",
     "KeyShareHolder",
     "MpcCustodyError",
     "MpcQuorum",
@@ -636,5 +649,10 @@ __all__ = [
     "GatewayVerdict",
     "GoldenPathError",
     "GuardedInferenceGateway",
+    "DEFAULT_ALGORITHM",
+    "SovereignClient",
+    "SovereignClientError",
+    "SubmissionResult",
+    "new_hmac_client",
     "default_registry",
 ]
