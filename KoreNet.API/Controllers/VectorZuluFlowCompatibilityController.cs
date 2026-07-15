@@ -21,7 +21,6 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
 
     [HttpGet("/api/v1/vaults/{vaultId}/balance")]
     [HttpGet("/api/v1/vault/{vaultId}/balance")]
-    [HttpGet("/api/vault/{vaultId}/balance")]
     [HttpGet("/v1/vaults/{vaultId}/balance")]
     public async Task<IActionResult> GetVaultBalance(string vaultId)
     {
