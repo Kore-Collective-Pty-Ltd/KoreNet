@@ -91,6 +91,41 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
   );
 }
 
+/**
+ * Build an MCP tool result that surfaces the ACTUAL underlying error to the
+ * caller (isError result) instead of throwing. A thrown error is reported
+ * opaquely as "cancelled" by the MCP client; an isError result carries the
+ * real message, error name, wrapped cause (Graph/fetch hide the real reason
+ * in .cause) and a short stack so operators can see what actually failed.
+ */
+function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
+  const message = err instanceof Error ? err.message : String(err);
+  const name = err instanceof Error ? err.name : 'Error';
+  const cause = err instanceof Error && err.cause !== undefined
+    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
+    : undefined;
+  const stack = err instanceof Error && err.stack
+    ? err.stack.split('\n').slice(0, 6).join('\n')
+    : undefined;
+  return {
+    isError: true as const,
+    content: [{
+      type: 'text' as const,
+      text: JSON.stringify({
+        success: false,
+        error: `${tool} failed`,
+        tool,
+        correlationId,
+        message,
+        name,
+        ...(cause !== undefined ? { cause } : {}),
+        ...(context !== undefined ? { context } : {}),
+        ...(stack ? { stack } : {}),
+      }, null, 2),
+    }],
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
@@ -367,7 +402,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.postTeamsMessage failed: ${msg}`);
-        throw new Error(`msgraph.postTeamsMessage [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('msgraph.postTeamsMessage', corrId, err);
       }
     }
   );
@@ -413,7 +448,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.subscribeToChannel failed: ${msg}`);
-        throw new Error(`msgraph.subscribeToChannel [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('msgraph.subscribeToChannel', corrId, err);
       }
     }
   );
@@ -428,7 +463,7 @@ function createMcpServer(): McpServer {
       const corrId = input.correlationId ?? uuidv4();
       const mailboxUpn = input.mailboxUpn ?? OPS_MAILBOX_UPN;
       if (!mailboxUpn) {
-        throw new Error(`msgraph.subscribeToOpsMailbox [correlationId=${corrId}]: OPS_MAILBOX_UPN env var is required when mailboxUpn is not provided`);
+        return toolFailure('msgraph.subscribeToOpsMailbox', corrId, new Error('OPS_MAILBOX_UPN env var is required when mailboxUpn is not provided'));
       }
       try {
         const body = buildCreateMailSubscriptionRequest({
@@ -463,7 +498,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.subscribeToOpsMailbox failed: ${msg}`);
-        throw new Error(`msgraph.subscribeToOpsMailbox [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('msgraph.subscribeToOpsMailbox', corrId, err);
       }
     }
   );
@@ -502,7 +537,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.renewSubscription failed: ${msg}`);
-        throw new Error(`msgraph.renewSubscription [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('msgraph.renewSubscription', corrId, err);
       }
     }
   );
@@ -537,7 +572,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.listSubscriptions failed: ${msg}`);
-        throw new Error(`msgraph.listSubscriptions [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('msgraph.listSubscriptions', corrId, err);
       }
     }
   );
@@ -567,7 +602,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.deleteSubscription failed: ${msg}`);
-        throw new Error(`msgraph.deleteSubscription [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('msgraph.deleteSubscription', corrId, err);
       }
     }
   );

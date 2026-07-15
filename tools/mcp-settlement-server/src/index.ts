@@ -66,6 +66,41 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   return response.json() as Promise<unknown>;
 }
 
+/**
+ * Build an MCP tool result that surfaces the ACTUAL underlying error to the
+ * caller (isError result) instead of throwing. A thrown error is reported
+ * opaquely as "cancelled" by the MCP client; an isError result carries the
+ * real message, error name, wrapped cause (fetch/undici hide the real reason
+ * in .cause) and a short stack so operators can see what actually failed.
+ */
+function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
+  const message = err instanceof Error ? err.message : String(err);
+  const name = err instanceof Error ? err.name : 'Error';
+  const cause = err instanceof Error && err.cause !== undefined
+    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
+    : undefined;
+  const stack = err instanceof Error && err.stack
+    ? err.stack.split('\n').slice(0, 6).join('\n')
+    : undefined;
+  return {
+    isError: true as const,
+    content: [{
+      type: 'text' as const,
+      text: JSON.stringify({
+        success: false,
+        error: `${tool} failed`,
+        tool,
+        correlationId,
+        message,
+        name,
+        ...(cause !== undefined ? { cause } : {}),
+        ...(context !== undefined ? { context } : {}),
+        ...(stack ? { stack } : {}),
+      }, null, 2),
+    }],
+  };
+}
+
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
   try {
     const data = await korenetGet(path, correlationId);
@@ -74,7 +109,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    throw new Error(`${tool} [correlationId=${correlationId}]: ${message}`);
+    return toolFailure(tool, correlationId, err, context);
   }
 }
 
