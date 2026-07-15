@@ -9,6 +9,7 @@ import os
 import json
 import argparse
 import requests
+import tempfile
 import time
 import sys
 from datetime import datetime, timezone
@@ -405,10 +406,44 @@ class StripeWebhookInjector:
         print(f"   Webhook ID: {webhook_id}")
         print(f"✅ [{environment.upper()}] KoreNow analytics integration configured")
 
-    def generate_report(
-        self, output_path: str = "stripe_webhook_deployment_report.json"
-    ):
+    @staticmethod
+    def _resolve_report_path(output_path: Optional[str] = None) -> str:
+        """Resolve a writable path for the deployment report.
+
+        The container image runs with a read-only root filesystem, so the
+        historical default of writing ``stripe_webhook_deployment_report.json``
+        into the working directory (``/app``) fails with ``Permission denied``
+        and crashes the CronJob. Prefer, in order: an explicit ``output_path``
+        argument, the ``STRIPE_WEBHOOK_REPORT_PATH`` env override, the writable
+        ``reports`` volume the chart mounts at ``/app/reports``, then the OS
+        temp dir. The chosen directory is created defensively.
+        """
+        candidate = (
+            output_path
+            or os.getenv("STRIPE_WEBHOOK_REPORT_PATH")
+            or "/app/reports/stripe_webhook_deployment_report.json"
+        )
+        target_dir = os.path.dirname(candidate) or "."
+        try:
+            os.makedirs(target_dir, exist_ok=True)
+            probe = os.path.join(target_dir, ".write_probe")
+            with open(probe, "w", encoding="utf-8") as f:
+                f.write("")
+            os.remove(probe)
+            return candidate
+        except OSError:
+            fallback = os.path.join(
+                tempfile.gettempdir(), "stripe_webhook_deployment_report.json"
+            )
+            print(
+                f"WARNING: report dir '{target_dir}' not writable; "
+                f"falling back to '{fallback}'"
+            )
+            return fallback
+
+    def generate_report(self, output_path: Optional[str] = None):
         """Generate comprehensive deployment report"""
+        output_path = self._resolve_report_path(output_path)
         report = {
             "deployment_pipeline": "KoreNet Stripe Webhook Auto-Injection",
             "version": self.config.get("version", "7.7.7"),

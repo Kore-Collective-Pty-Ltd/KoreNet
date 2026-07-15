@@ -463,9 +463,14 @@ class RailDispatcher:
             "status": fnb_connector.connectivity_status,
         }
 
-        # Initialize shared SWIFT connector
-        SWIFTConnectorCls = _get_swift_connector_class()
-        self._swift_connector = SWIFTConnectorCls()
+        # Initialize shared SWIFT connector.
+        # Reuse an instance already handed out via get_swift_connector() so
+        # callers that captured the connector before initialize() ran (e.g.
+        # API endpoint wiring during a deferred/background warm-up) share the
+        # SAME tracker-bearing instance the payment pipeline uses.
+        if self._swift_connector is None:
+            SWIFTConnectorCls = _get_swift_connector_class()
+            self._swift_connector = SWIFTConnectorCls()
         _safe_connect(self._swift_connector, credentials or {}, "SWIFT")
 
         self._initialized = True
