@@ -109,8 +109,14 @@
     "KORENET_API_BASE_URL": "https://api.korenet.cloud",
     "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net",
     "KOREORACLE_BASE_URL": "https://koreoracle.korenet.cloud",
+    "KORE_ORACLE_ENDPOINT": "https://koreoracle.korenet.cloud",
+    "TEAMS_TEAM_ID": "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4",
+    "TEAMS_CHANNEL_ID": "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2",
     "PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud",
-    "_note": "Non-secret endpoint defaults so observability servers start. Secrets (Service Bus auth, GRAPH_CLIENT_STATE_SECRET, GITHUB_WEBHOOK_SECRET, bearer tokens) and any overrides come from the OS environment / Key Vault only. Servers needing secrets will show as 'error' until those are provided."
+    "BENJII_MEMORY_URL": "https://benjii-prime.korenet.cloud",
+    "BENJII_MEMORY_NAMESPACE": "benjii-prime",
+    "VECTORMESH_URL": "https://benjii-prime.korenet.cloud",
+    "_note": "Non-secret endpoint defaults so observability servers start. BENJII_MEMORY_URL/VECTORMESH_URL point the shared-memory + presence engine at the LIVE primary Benjii Prime (realtime shared VectorMesh). Redis cache + Service Bus auth, GRAPH_CLIENT_STATE_SECRET, GITHUB_WEBHOOK_SECRET, REDIS_URL and any bearer tokens come from the OS environment / Key Vault only. Servers needing secrets will show as 'error' until those are provided."
   },
   "safety": {
     "routeErrorsToEventBus": true,
@@ -189,16 +195,16 @@
       "note": "Benjii Prime is the sole sovereign prime. Benjii + General Benjii are retired/superseded and donate their skillsets to him. Arming/authority NEVER bypasses the state-change gate (confirmation + PNR preflight, fail-closed). Kill switch is Bryan's."
     },
     "models": {
-      "primary": ["gpt-5.5"],
+      "primary": ["claude-opus-4-8", "gpt-5.4-pro"],
       "autoUpgrade": false,
       "maxTokens": 16384,
       "maxTokensCeiling": 128000,
       "router": {
         "enabled": true,
-        "default": "gpt-5.5",
-        "coding": "gpt-5.3",
-        "reasoning": "gpt-5-pro",
-        "fast": "gpt-5-nano",
+        "default": "claude-opus-4-8",
+        "coding": "gpt-5.5",
+        "reasoning": "claude-opus-4-8",
+        "fast": "gpt-4o-mini",
         "premium": "claude-opus-4-8",
         "disableEnv": "BENJII_MODEL_ROUTER=off",
         "resilience": {
@@ -209,9 +215,9 @@
           "failoverOverrideEnv": "BENJII_MODEL_FALLBACKS",
           "note": "Transient 429/5xx retries the same deployment with backoff, then fails over across the fleet. Non-retryable 4xx (e.g. 400) propagate immediately. Served model is returned on LlmResponse.model."
         },
-        "overrideEnv": ["AZURE_OPENAI_DEPLOYMENT", "BENJII_MODEL_CODING", "BENJII_MODEL_REASONING", "BENJII_MODEL_FAST", "BENJII_MODEL_PREMIUM", "ANTHROPIC_MODEL"]
+        "overrideEnv": ["AZURE_OPENAI_DEPLOYMENT", "BENJII_MODEL_CODING", "BENJII_MODEL_REASONING", "BENJII_MODEL_FAST", "BENJII_MODEL_PREMIUM", "ANTHROPIC_MODEL", "AZURE_ANTHROPIC_ENDPOINT", "AZURE_ANTHROPIC_VERSION"]
       },
-      "note": "Provider-aware client-side model router (electron/agent/llm.ts routeTarget) picks the best model per request: coding->gpt-5.3(codex), deep-reasoning->gpt-5-pro, fast->gpt-5-nano, premium/opus->Anthropic claude-opus-4-8 (requires ANTHROPIC_API_KEY; falls back to gpt-5-pro if unset), default->gpt-5.5. Azure managed model-router is not available on koreoainew, so routing is client-side. gpt-5.4-pro does NOT exist in the catalog and gpt-5.4 base is quota-exhausted; gpt-5-pro is the pro tier. Deployed Azure fleet: gpt-5.5, gpt-5.3(codex), gpt-5-pro, gpt-5.2, gpt-5.1, gpt-5-codex, gpt-5.1-codex, gpt-5.2-codex, gpt-5-nano, o3, gpt-4.1, gpt-4o, o4-mini. Only the output-token cap is tunable (max_completion_tokens clamped [1,128000], default 16384 via BENJII_MAX_TOKENS); temperature/top_p are NOT sent. Set BENJII_MODEL_ROUTER=off to pin the default."
+      "note": "Provider-aware client-side routing uses Azure PAYG Claude Opus 4.8 as the primary/reasoning/premium model through the Anthropic Messages API, with gpt-5.5 as the OpenAI coding/fallback lane and gpt-4o-mini for fast requests on KoreHubServices. Secure config hydrates both Azure Anthropic and Azure OpenAI endpoints; no key is embedded in the package. Only the output-token cap is tunable (max_completion_tokens clamped [1,128000], default 16384 via BENJII_MAX_TOKENS); temperature/top_p are not sent. Any tier remains environment-overridable; set BENJII_MODEL_ROUTER=off to pin the resolved primary."
     },
     "controlPlane": {
       "masterOrchestration": true,

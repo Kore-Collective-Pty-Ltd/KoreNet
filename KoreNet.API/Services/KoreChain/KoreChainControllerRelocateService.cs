@@ -148,21 +148,4 @@ public sealed class KoreChainControllerRelocateService : IKoreChainControllerRel
         throw new InvalidOperationException($"Transaction {txHash} not confirmed");
     }
 
-    private static async Task WaitForReceiptAsync(Web3 web3, string txHash)
-    {
-        for (var i = 0; i < 90; i++)
-        {
-            var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
-            if (receipt != null)
-            {
-                if (receipt.Status?.Value != 1)
-                {
-                    throw new InvalidOperationException($"Transaction {txHash} reverted");
-                }
-                return;
-            }
-            await Task.Delay(2000);
-        }
-        throw new InvalidOperationException($"Transaction {txHash} not confirmed");
-    }
 }

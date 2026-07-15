@@ -1,6 +1,6 @@
 ﻿{
-  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.28",
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.24",
   "version": "90.0.0",
   "id": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
   "developer": {
@@ -220,48 +220,6 @@
     "*.windows.net",
     "eventhubs.azure.net"
   ],
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamsActivity.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "Sites.ReadWrite.All.Group",
-          "type": "Application"
-        },
-        {
-          "name": "Files.Read.Group",
-          "type": "Delegated"
-        }
-      ]
-    }
-  },
   "configurableTabs": [
     {
       "configurationUrl": "https://api.korenet.cloud/agent-config.html",
@@ -284,7 +242,36 @@
       }
     ]
   },
-  "supportsChannelFeatures": "tier1",
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        }
+      ]
+    }
+  },
   "activities": {
     "activityTypes": [
       {

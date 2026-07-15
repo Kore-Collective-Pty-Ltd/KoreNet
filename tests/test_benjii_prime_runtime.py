@@ -330,3 +330,88 @@ def test_audit_integrity_after_run(runtime):
     )
     assert runtime.audit.validate() is True
     assert len(runtime.audit) > 0
+
+
+# ---------------------------------------------------------------- SQGA (real)
+def test_sqga_signs_and_anchors(monkeypatch):
+    monkeypatch.setenv("RUNTIME_ENV", "production")
+    monkeypatch.setenv("SAFE_MODE", "false")
+    monkeypatch.setenv("BENJII_ALLOW_INMEMORY", "true")
+    monkeypatch.setenv("KORENET_LICK_HMAC_KEY", "unit-lick-key-0123456789abcdef")
+    monkeypatch.delenv("TEAMS_WEBHOOK_URL", raising=False)
+    rt = build_runtime(force_in_memory=True)
+    rt.handle_command(
+        {"command": "RUN_EXTREME_SIMULATION", "correlationId": "sqga", "params": {}}
+    )
+    s = rt.audit.sqga_status()
+    assert s["enabled"] is True and s["enforced"] is True
+    assert s["signedRecords"] > 0
+    assert s["lickVerified"] is True
+    assert s["chainValid"] is True
+    assert rt.audit.validate() is True
+
+
+def test_sqga_fail_closed_without_key(monkeypatch):
+    monkeypatch.setenv("RUNTIME_ENV", "production")
+    monkeypatch.setenv("BENJII_ALLOW_INMEMORY", "true")
+    monkeypatch.delenv("KORENET_LICK_HMAC_KEY", raising=False)
+    monkeypatch.delenv("LICK_KEY_BENJII_PRIME", raising=False)
+    with pytest.raises(Exception):
+        build_runtime(force_in_memory=True)
+
+
+def test_eventbus_fail_closed_in_production(monkeypatch):
+    from benjii_eventbus import EventBusError, build_event_bus
+
+    monkeypatch.setenv("RUNTIME_ENV", "production")
+    monkeypatch.delenv("SERVICE_BUS_NAMESPACE_FQDN", raising=False)
+    monkeypatch.delenv("BENJII_ALLOW_INMEMORY", raising=False)
+    with pytest.raises(EventBusError):
+        build_event_bus()
+
+
+def test_compliance_requires_valid_koreid():
+    from benjii_agents import ComplianceAgent
+    from benjii_runtime_domain import ExecutionStatus
+
+    agent = ComplianceAgent(require_provider=False)
+    res = agent.execute(
+        "compliance_validate", {"subject": "not-a-koreid"}, correlation_id="c"
+    )
+    assert res.status == ExecutionStatus.FAILED  # invalid KoreID rejected
+
+
+def test_compliance_fail_closed_in_production_without_provider():
+    import koreid
+    from benjii_agents import ComplianceAgent
+    from benjii_runtime_domain import ExecutionStatus
+
+    kid = koreid.mint("CUST", "BENJII", {"n": "1"})
+    agent = ComplianceAgent(require_provider=True)
+    res = agent.execute(
+        "compliance_validate",
+        {"subject": "acme", "subjectKoreId": kid},
+        correlation_id="c",
+    )
+    assert res.status == ExecutionStatus.FAILED  # no provider + enforced -> fail-closed
+
+
+def test_compliance_provider_clears():
+    import koreid
+    from benjii_agents import ComplianceAgent
+    from benjii_runtime_domain import ExecutionStatus
+
+    kid = koreid.mint("CUST", "BENJII", {"n": "2"})
+    provider = lambda subject, params: {
+        "sanctions": "CLEAR",
+        "aml": "CLEAR",
+        "kyc": "VERIFIED",
+    }
+    agent = ComplianceAgent(provider, require_provider=True)
+    res = agent.execute(
+        "compliance_validate",
+        {"subject": "acme", "subjectKoreId": kid},
+        correlation_id="c",
+    )
+    assert res.status == ExecutionStatus.SUCCESS
+    assert res.output["checks"]["sanctions"] == "CLEAR"

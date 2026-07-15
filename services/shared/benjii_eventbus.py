@@ -233,18 +233,28 @@ class ServiceBusEventBus(EventBus):
 
 
 def build_event_bus(*, force_in_memory: bool = False) -> EventBus:
-    """Factory: Service Bus when configured, else the in-memory fallback.
+    """Factory: real Azure Service Bus, with a fail-closed production posture.
 
-    Selecting the in-memory bus in dev/staging is explicit and logged — there is
-    no silent downgrade in production: set ``BENJII_REQUIRE_SERVICE_BUS=true`` to
-    make a missing SERVICE_BUS_NAMESPACE_FQDN a hard error.
+    Production (``RUNTIME_ENV=production``) ALWAYS requires the real bus — there
+    is no in-memory downgrade — unless ``BENJII_ALLOW_INMEMORY=true`` is set
+    explicitly. Outside production, ``BENJII_REQUIRE_SERVICE_BUS=true`` also makes
+    a missing ``SERVICE_BUS_NAMESPACE_FQDN`` a hard error. The in-memory bus is
+    only ever selected for dev/staging or tests (``force_in_memory``).
     """
     fqdn = (os.getenv("SERVICE_BUS_NAMESPACE_FQDN") or "").strip()
-    require = os.getenv("BENJII_REQUIRE_SERVICE_BUS", "false").strip().lower() == "true"
+    env = (os.getenv("RUNTIME_ENV") or "dev").strip().lower()
+    allow_inmemory = (
+        os.getenv("BENJII_ALLOW_INMEMORY", "false").strip().lower() == "true"
+    )
+    require = os.getenv(
+        "BENJII_REQUIRE_SERVICE_BUS", "false"
+    ).strip().lower() == "true" or (env == "production" and not allow_inmemory)
     if force_in_memory or not fqdn:
-        if require:
+        if require and not (force_in_memory and allow_inmemory):
             raise EventBusError(
-                "BENJII_REQUIRE_SERVICE_BUS=true but SERVICE_BUS_NAMESPACE_FQDN is unset"
+                "Service Bus is required (RUNTIME_ENV=production or "
+                "BENJII_REQUIRE_SERVICE_BUS=true) but SERVICE_BUS_NAMESPACE_FQDN "
+                "is unset — refusing to run on the in-memory bus (fail-closed)"
             )
         _log.info(
             json.dumps(

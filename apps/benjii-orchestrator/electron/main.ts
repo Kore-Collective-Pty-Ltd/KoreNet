@@ -16,7 +16,8 @@ import { lickKeyAvailable } from './agent/lick.js';
 import { generateEnvelope, verifyEnvelope, SqgaEnvelope } from './agent/envelope.js';
 import { memoryPing, memoryStatus, registerPresence, listPresence, PresenceWindow, MemorySyncEngine, MemoryChange } from './agent/memory.js';
 import { runSync } from './agent/sync.js';
-import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA } from './agent/config-store.js';
+import { loadSettings, setSettings, settingsStatus, pullFromKoreConfigSA, provisionFromCache } from './agent/config-store.js';
+import { synthesizeSpeech, transcribeAudio } from './agent/speech.js';
 
 let win: BrowserWindow | null = null;
 let mcp: McpManager;
@@ -82,13 +83,19 @@ function loadConfig(): WorkspaceConfig & Record<string, any> {
 function send(channel: string, payload: unknown): void {
   if (channel === 'boot:state') lastBoot = payload;
   if (channel === 'boot:error') lastBootError = payload as string;
-  win?.webContents.send(channel, payload);
+  // On shutdown `win` is still a non-null reference but its webContents is torn
+  // down, so a late send() (from timers/updater) throws "Object has been
+  // destroyed". A null-check alone is insufficient; check isDestroyed() too.
+  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
+    win.webContents.send(channel, payload);
+  }
 }
 
 /** Resend the cached boot state/error to the renderer (after it is ready). */
 function resendBoot(): void {
-  if (lastBoot) win?.webContents.send('boot:state', lastBoot);
-  if (lastBootError) win?.webContents.send('boot:error', lastBootError);
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+  if (lastBoot) win.webContents.send('boot:state', lastBoot);
+  if (lastBootError) win.webContents.send('boot:error', lastBootError);
 }
 
 async function bootstrap(): Promise<void> {
@@ -244,9 +251,33 @@ function startMemorySync(): void {
  */
 async function provisionCurrentIdentity(): Promise<void> {
   try {
+    // Auto-load the sovereign identity + secrets from the ENCRYPTED local cache
+    // (written by the last successful koreconfigsa pull) so LICK/JWT/mTLS +
+    // GitHub creds are available IMMEDIATELY on this launch, before/without a
+    // live broker or koreconfigsa round-trip. Fail-closed: no cache = no-op.
+    try {
+      const cached = provisionFromCache();
+      if (cached.ok && cached.pulled.length) {
+        await mcp?.connectAll();
+        refreshBoot?.();
+      }
+    } catch {
+      /* fail-closed: cache miss/decrypt failure leaves creds unprovisioned */
+    }
     if (identity?.authenticated && !identity.bypass) {
       await provisionUserCredentials(identity);
       refreshBoot?.();
+      // Credentials (LICK signing key / GitHub token) are now in the process
+      // environment. Any MCP server that fail-closed at first boot — before the
+      // koreconfigsa blob was pulled (e.g. koreoracle needs KORE_LICK_HMAC_KEY,
+      // github needs a token) — is retried now that its secret is available.
+      // connectAll() is idempotent: already-connected servers are skipped.
+      try {
+        await mcp?.connectAll();
+        refreshBoot?.();
+      } catch {
+        /* fail-open: a reconnect failure is surfaced via server events */
+      }
       await memoryPing();
       if (koreIdSatisfied()) {
         await registerPresence(identity);
@@ -415,6 +446,26 @@ function registerIpc(): void {
     return { ok: true };
   });
 
+  // Voice: TTS (gpt-4o-mini-tts) + STT (whisper) on the sovereign OpenAI
+  // deployment. Fail-closed: a provider error is returned to the renderer, never
+  // fabricated audio/text.
+  ipcMain.handle('speech:tts', async (_e, text: string, voice?: string) => {
+    try {
+      const r = await synthesizeSpeech(text, voice);
+      return { ok: true, audioBase64: r.audioBase64, mimeType: r.mimeType };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
+  ipcMain.handle('speech:stt', async (_e, audioBase64: string, mimeType: string) => {
+    try {
+      const r = await transcribeAudio(audioBase64, mimeType);
+      return { ok: true, text: r.text };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
+
   // Live read-only mesh panel data. Only non-gated READ tools are callable here;
   // any gated/state-changing tool is rejected (those must go through chat with
   // the operator confirmation dialog). Returns real backend data or a precise
@@ -506,6 +557,12 @@ function createWindow(): void {
   // Belt-and-suspenders: as soon as the page finishes loading, push the cached
   // boot state (covers the case where bootstrap finished before the window did).
   win.webContents.on('did-finish-load', () => resendBoot());
+
+  // Null out the reference on close so any late timer/updater send() no-ops
+  // instead of touching a destroyed webContents ("Object has been destroyed").
+  win.on('closed', () => {
+    win = null;
+  });
 }
 
 app.whenReady().then(async () => {

@@ -18,7 +18,10 @@ import grpc
 import psycopg2
 import requests
 
-DB_CONN_STRING = "postgresql://korenet:korenet_prod_password@postgres:5432/korenet"
+DB_CONN_STRING = os.getenv(
+    "KORENET_PG_CONNECTION_STRING",
+    "postgresql://${DB_USERNAME}:${DB_PASSWORD}@korenetprog.postgres.database.azure.com:5432/korenet?sslmode=require",
+)
 
 GRPC_HOST = "korenet-api.default.svc.cluster.local:50051"
 

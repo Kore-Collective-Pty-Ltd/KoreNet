@@ -1,7 +1,7 @@
 {
   "name": "benjii-orchestrator",
   "productName": "KoreNation Benjii Prime Quantum Sovereign Orchestrator",
-  "version": "99.9.26",
+  "version": "100.1.2",
   "description": "KoreNation-branded Windows desktop orchestrator — Benjii Prime quantum-sovereign agent commanding 8 orchestration workers + fleet specialists (Inspector Gadget, MASS, Quantum Satellite Mesh, KoreNet Prime/Devin), with a Devin-style autonomous coding skillset wired to the full KoreNet MCP mesh.",
   "author": "KoreNet",
   "license": "UNLICENSED",
@@ -42,6 +42,7 @@
   "build": {
     "appId": "cloud.korenation.benjii-prime.orchestrator",
     "productName": "KoreNation Benjii Prime Quantum Sovereign Orchestrator",
+    "executableName": "BenjiiPrime",
     "icon": "build/icon.png",
     "directories": {
       "output": "release"
@@ -64,7 +65,13 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "BenjiiOrchestrator-${version}-Setup.${ext}"
+      "artifactName": "BenjiiOrchestrator-${version}-Setup.${ext}",
+      "publisherName": "korenet.cloud",
+      "azureSignOptions": {
+        "endpoint": "https://eus.codesigning.azure.net",
+        "codeSigningAccountName": "korenet-signing",
+        "certificateProfileName": "KoreCollective"
+      }
     },
     "nsis": {
       "oneClick": false,

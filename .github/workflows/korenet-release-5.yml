@@ -1,12 +1,12 @@
 name: KoreNet Release Deploy
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'Infrastructure/helm/korenet-umbrella/**'
-      - 'korenet*/**'
-      - 'base_images.json'
+  # `push` trigger removed 2026-07-15. On every merge to main touching korenet*/**
+  # this workflow re-ran a full-catalog `helm upgrade --install` per service into ns
+  # korenet, spraying ~120 standalone <svc> releases on a placeholder tag and
+  # double-managing the umbrella that the ArgoCD app `korenet-akskoreneet` already
+  # owns. Failed/absent builds landed on the :7.7.7 stub -> crashloops. The ArgoCD
+  # umbrella is the source of truth; this workflow is now manual-dispatch only.
   workflow_dispatch:
     inputs:
       tag:

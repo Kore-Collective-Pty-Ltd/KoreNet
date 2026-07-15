@@ -204,7 +204,7 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
     handler: async (args, ctx) => {
       const objective = String(args.objective ?? '').trim();
       if (!objective) return { ok: false, output: 'spawn_swarm requires an objective.' };
-      const CAP = 6;
+      const CAP = 60;
       const requested = Number(args.size);
       const available = ctx.mcp.listServers().filter((s) => s.status === 'connected').map((s) => s.spec.id);
       if (!available.length) return { ok: false, output: 'No connected mesh servers — cannot spawn a swarm.' };
@@ -281,10 +281,10 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
       const broken = circuitSnapshot();
       const routerEnabled = (process.env.BENJII_MODEL_ROUTER || '').toLowerCase() !== 'off';
       const router = {
-        default: process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.5',
-        coding: process.env.BENJII_MODEL_CODING || 'gpt-5.3',
-        reasoning: process.env.BENJII_MODEL_REASONING || 'gpt-5-pro',
-        fast: process.env.BENJII_MODEL_FAST || 'gpt-5-nano',
+        default: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
+        coding: process.env.BENJII_MODEL_CODING || 'gpt-5.5',
+        reasoning: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
+        fast: process.env.BENJII_MODEL_FAST || 'gpt-4o',
         premium: process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
       };
       const lines = [
