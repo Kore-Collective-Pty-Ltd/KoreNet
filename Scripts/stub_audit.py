@@ -1,6 +1,9 @@
 import os, re, sys
 
-ROOT = r"C:\Code\KoreNetFinal\KoreNet"
+# Repo root is the parent directory of this script's Scripts/ folder, resolved
+# dynamically so the audit works from any checkout location (was previously a
+# stale hardcoded absolute path that walked nothing).
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PATTERNS = [
     re.compile(r"raise NotImplementedError", re.I),
@@ -41,3 +44,6 @@ for rel in sorted(hits):
     print(f"\n  {rel}  ({len(lines)})")
     for ln, l in lines[:4]:
         print(f"    L{ln}: {l}")
+
+# Non-zero exit when genuine production stubs are found so CI/callers can gate.
+sys.exit(1 if hits else 0)
