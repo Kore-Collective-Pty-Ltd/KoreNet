@@ -2,6 +2,7 @@ using Common.Fabric.Services;
 using KoreNet.API.Controllers;
 using KoreNet.API.Services;
 using KoreNet.API.Services.CorePlatform;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -51,7 +52,10 @@ public sealed class LazyUniversalVisibilityServiceTests
         using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
 
-        Assert.IsType<RailsController>(scope.ServiceProvider.GetRequiredService<RailsController>());
-        Assert.IsType<UllController>(scope.ServiceProvider.GetRequiredService<UllController>());
+        var railsController = scope.ServiceProvider.GetRequiredService<RailsController>();
+        var ullController = scope.ServiceProvider.GetRequiredService<UllController>();
+
+        Assert.Equal(200, Assert.IsType<OkObjectResult>(railsController.Health()).StatusCode);
+        Assert.Equal(200, Assert.IsType<OkObjectResult>(ullController.Health()).StatusCode);
     }
 }
