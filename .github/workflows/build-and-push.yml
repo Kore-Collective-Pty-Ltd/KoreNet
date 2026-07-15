@@ -411,29 +411,18 @@ jobs:
             echo "Skipping $RELEASE - no Chart.yaml found"
           fi
 
-      - name: Clean up existing resources
+      - name: Check existing Helm release
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
-          
-          echo "Cleaning up existing resources for $RELEASE"
-          
-          # Clean up existing ingress resources that might conflict
-          kubectl delete ingress $RELEASE --namespace $NAMESPACE --ignore-not-found=true || true
-          kubectl delete ingress ${RELEASE}-ingress --namespace $NAMESPACE --ignore-not-found=true || true
-          
-          # Clean up existing services that might conflict
-          kubectl delete service $RELEASE --namespace $NAMESPACE --ignore-not-found=true || true
-          
-          # Clean up stuck Helm releases
-          helm uninstall $RELEASE --namespace $NAMESPACE || true
-          
-          # Wait for cleanup to complete
-          sleep 15
-          
-          # Verify cleanup completed
-          kubectl get ingress --namespace $NAMESPACE | grep $RELEASE || echo "No conflicting ingress found"
+
+          if helm status "$RELEASE" --namespace "$NAMESPACE" >/dev/null 2>&1; then
+            echo "Existing Helm release $RELEASE will be upgraded atomically"
+            helm status "$RELEASE" --namespace "$NAMESPACE"
+          else
+            echo "No existing Helm release $RELEASE; Helm will install it atomically"
+          fi
 
       - name: Build Helm Dependencies
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
