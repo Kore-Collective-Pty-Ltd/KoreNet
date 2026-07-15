@@ -47,6 +47,25 @@ public sealed class TransferRailRoutingService
                 serviceName);
 
             var result = await provider.DispatchAsync(transfer, recipient, ct);
+            if (result.RequiresApproval)
+            {
+                return new ObjectResult(new
+                {
+                    success = false,
+                    pendingApproval = true,
+                    operation,
+                    rail = result.Rail,
+                    provider = result.Provider,
+                    approvalReference = result.ApprovalReference,
+                    message = result.Error,
+                    service = serviceName,
+                    timestamp = DateTime.UtcNow
+                })
+                {
+                    StatusCode = StatusCodes.Status202Accepted
+                };
+            }
+
             if (!result.Success)
             {
                 return new ObjectResult(new
