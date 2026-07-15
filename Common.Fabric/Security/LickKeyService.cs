@@ -118,6 +118,13 @@ namespace Common.Fabric.Security
         {
             var candidates = new List<byte[]>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
+            if (string.Equals(signerId, "vector-zulu", StringComparison.OrdinalIgnoreCase))
+            {
+                AddCandidate("VECTOR_ZULU_LICK_KEY");
+                if (candidates.Count > 0)
+                    return candidates;
+            }
+
             foreach (var envName in new[]
             {
                 "LICK__HmacKey",
@@ -126,9 +133,7 @@ namespace Common.Fabric.Security
                 "LICK_HMAC_KEY",
             })
             {
-                var configured = Environment.GetEnvironmentVariable(envName);
-                if (!string.IsNullOrWhiteSpace(configured) && seen.Add(configured))
-                    candidates.Add(DecodeKey(configured));
+                AddCandidate(envName);
             }
 
             if (candidates.Count > 0)
@@ -146,6 +151,13 @@ namespace Common.Fabric.Security
             }
 
             return candidates;
+
+            void AddCandidate(string envName)
+            {
+                var configured = Environment.GetEnvironmentVariable(envName);
+                if (!string.IsNullOrWhiteSpace(configured) && seen.Add(configured))
+                    candidates.Add(DecodeKey(configured));
+            }
         }
 
         private static byte[] DecodeKey(string key)
