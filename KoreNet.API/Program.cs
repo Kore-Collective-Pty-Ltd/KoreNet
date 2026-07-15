@@ -636,6 +636,9 @@ builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet
 // builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>(); // KipResyncOrchestrator excluded (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.UllBroadcastOrchestrator>();
+builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, KoreNet.API.Services.UllRepositoryAdapter>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsProvisioningService, KoreNet.API.Services.CorePlatform.RailsProvisioningService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsSyncService, KoreNet.API.Services.CorePlatform.RailsSyncService>();
 builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, KoreNet.API.Services.ReleaseWorkflowOrchestrator>();
 builder.Services.AddScoped<UCC.Module.Services.IUCCDeedService, UCC.Module.Services.UCCDeedService>();
 builder.Services.AddScoped<global::Common.Fabric.ULL.IULLComplianceBroadcastService, global::Common.Fabric.ULL.ULLComplianceBroadcastService>();
@@ -732,8 +735,6 @@ builder.Services.AddSingleton<global::Common.Fabric.Consensus.IConsensusService,
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
-// NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
-// builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
