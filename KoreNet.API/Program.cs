@@ -2604,6 +2604,17 @@ else
 //
 // Config-based routes (if present in appsettings / env overrides) take
 // precedence over the in-code defaults via AddReverseProxy().LoadFrom… order.
+//
+// In addition to the in-code FastAPI routes below, the "ReverseProxy" section
+// in appsettings.json unifies the satellite .NET module APIs behind this same
+// gateway under collision-free "/svc/<name>/{**catch-all}" prefixes (each with
+// a PathRemovePrefix transform so the backend sees its native path). This is
+// required because those modules reuse generic prefixes (api, api/v1) that would
+// otherwise collide with each other, with this API's own controllers, and with
+// the FastAPI "/api/{**catch-all}" route. Every backend address is env-overridable
+// (ReverseProxy__Clusters__svc-<name>__Destinations__d1__Address) since there is
+// no single canonical namespace across deployment topologies. Each module also
+// keeps its own direct ingress host, so it is reachable directly or via this gateway.
 var fastApiUpstream =
     builder.Configuration["ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address"]
     ?? Environment.GetEnvironmentVariable("KORENET_FASTAPI_UPSTREAM")
