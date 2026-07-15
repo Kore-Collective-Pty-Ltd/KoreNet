@@ -92,8 +92,8 @@ def validate_phase0(deployment_path: Path, hpa_path: Path) -> list[Finding]:
     mount = next((item for item in _executor_container(deployment).get("volumeMounts", []) if item.get("name") == "runbook-executor-kv"), None)
     csi_valid = (
         isinstance(volume, dict)
-        and volume.get("csi", {}).get("driver") == "secrets-store.csi.x-k8s.io"
-        and volume.get("csi", {}).get("volumeAttributes", {}).get("secretProviderClass") == "korenet-life-ladder"
+        and volume.get("csi", {}).get("driver") == "secrets-store.csi.k8s.io"
+        and volume.get("csi", {}).get("volumeAttributes", {}).get("secretProviderClass") == "runbook-executor-governance"
         and isinstance(mount, dict)
         and mount.get("readOnly") is True
     )
