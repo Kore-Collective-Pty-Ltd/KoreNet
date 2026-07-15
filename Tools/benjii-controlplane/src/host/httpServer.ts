@@ -22,6 +22,8 @@
  *   POST /api/v1/controlplane/governance/explainability
  *   POST /api/v1/controlplane/governance/override
  *   POST /api/v1/controlplane/governance/policy/decide      (only when policy engine configured)
+ *   POST /api/v1/controlplane/memory/recall                 (VectorMesh unified-memory read)
+ *   POST /api/v1/controlplane/memory/remember               (VectorMesh LICK-signed write)
  */
 
 import { createServer as nodeCreateServer, type Server } from "node:http";
@@ -42,6 +44,7 @@ import type { Region } from "../sovereignty/policies/dataResidencyPolicyEngine";
 import type { Regime } from "../compliance/evidence/complianceEvidencePackService";
 import type { Severity as IncidentSeverity } from "../governance/incidentCommandService";
 import type { ActionRisk } from "../governance/explainabilityEnvelopeBuilder";
+import type { MemoryLayer } from "../core/ports";
 
 export interface HttpRequestLike {
   readonly method: string;
@@ -79,6 +82,8 @@ const WIRED_SERVICES = [
   "explainability",
   "humanOverride",
   "policyDecision",
+  "memory",
+  "memoryStore",
 ] as const;
 
 const VALID_ROLES: readonly ActorRole[] = [
@@ -94,6 +99,12 @@ const REGIMES: readonly Regime[] = ["FICA", "FAIS", "POPIA", "AML"];
 const SEVERITIES: readonly IncidentSeverity[] = ["SEV1", "SEV2", "SEV3", "SEV4"];
 const RISKS: readonly ActionRisk[] = ["low", "medium", "high", "restricted"];
 const DISPOSITIONS = ["halt", "approve", "modify"] as const;
+const MEMORY_LAYERS: readonly MemoryLayer[] = [
+  "episodic",
+  "semantic",
+  "operational",
+  "evidence",
+];
 const CP_PREFIX = "/api/v1/controlplane/";
 
 /** Build a CorrelationContext from inbound headers (mirrors the router). */
@@ -445,6 +456,62 @@ export async function handleRequest(
       return { status: 200, body: { ok: true, correlationId: ctx.correlationId, decision } };
     }
 
+    // Unified memory (VectorMesh): recall — read-only layer-scoped retrieval.
+    if (method === "POST" && req.path === `${CP_PREFIX}memory/recall`) {
+      const layer = body.layer as MemoryLayer;
+      const text = typeof body.text === "string" ? body.text : undefined;
+      if (!MEMORY_LAYERS.includes(layer) || !text) {
+        return badRequest(
+          "valid layer (episodic|semantic|operational|evidence) and text (string) required",
+          ctx.correlationId,
+        );
+      }
+      const topK = typeof body.topK === "number" ? body.topK : 8;
+      const metadataFilter =
+        body.metadataFilter && typeof body.metadataFilter === "object"
+          ? (body.metadataFilter as Record<string, string>)
+          : undefined;
+      const records = await cp.memoryStore.recall(ctx, layer, text, topK, metadataFilter);
+      return {
+        status: 200,
+        body: { ok: true, correlationId: ctx.correlationId, records },
+      };
+    }
+
+    // Unified memory (VectorMesh): remember — LICK-signed write (fail-closed).
+    if (method === "POST" && req.path === `${CP_PREFIX}memory/remember`) {
+      const layer = body.layer as MemoryLayer;
+      const text = typeof body.text === "string" ? body.text : undefined;
+      const koreId = typeof body.koreId === "string" ? body.koreId : undefined;
+      const metadata =
+        body.metadata && typeof body.metadata === "object"
+          ? (body.metadata as Record<string, string>)
+          : {};
+      const seal = body.seal as LickSeal | undefined;
+      if (!MEMORY_LAYERS.includes(layer) || !text || !koreId) {
+        return badRequest(
+          "valid layer, text (string), koreId (string) required",
+          ctx.correlationId,
+        );
+      }
+      if (!seal?.signature) {
+        return {
+          status: 403,
+          body: {
+            ok: false,
+            error: "MEMORY_WRITE_UNSIGNED",
+            message: "a LICK seal is required to write memory",
+            correlationId: ctx.correlationId,
+          },
+        };
+      }
+      const result = await cp.memoryStore.remember(ctx, layer, text, metadata, koreId, seal);
+      return {
+        status: result.ok ? 201 : 502,
+        body: { ok: result.ok, correlationId: ctx.correlationId, ...(result.id ? { id: result.id } : {}) },
+      };
+    }
+
     return { status: 404, body: { ok: false, error: "not found", correlationId: ctx.correlationId } };
   }
 
@@ -488,7 +555,19 @@ export function createServer(cp: ControlPlane, opts: HttpHostOptions): Server {
             headers[CorrelationHeaders.correlationId] ?? "",
         });
         res.end(JSON.stringify(result.body));
-      })();
+      })().catch(() => {
+        // Last-resort guard: an unexpected error in a route handler must NEVER
+        // become an unhandled promise rejection that crashes the host process.
+        // Return a structured 500 instead (fail-closed availability).
+        try {
+          if (!res.headersSent) {
+            res.writeHead(500, { "content-type": "application/json" });
+          }
+          res.end(JSON.stringify({ ok: false, error: "INTERNAL" }));
+        } catch {
+          /* socket already closed — nothing further to do */
+        }
+      });
     });
   });
   server.listen(opts.port);
