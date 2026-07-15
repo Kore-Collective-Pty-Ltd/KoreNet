@@ -40,6 +40,7 @@ RUN pip install \
       "docxtpl==0.20.0" \
       "bcrypt==4.2.0" \
       "cryptography==43.0.1" \
+      "fpdf2==2.8.7" \
       "requests==2.31.0"
 
 COPY config/portal/visibility_settlements.json /app/config/portal/visibility_settlements.json
