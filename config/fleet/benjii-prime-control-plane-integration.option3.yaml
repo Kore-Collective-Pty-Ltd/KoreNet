@@ -208,7 +208,7 @@ dataAndExecution:
 fleet:
   discovery:
     service: queryFleet
-    expectedAgents: 51
+    expectedAgents: 52
     requirements:
       - verify_agent_visibility
       - verify_persona_assignment
