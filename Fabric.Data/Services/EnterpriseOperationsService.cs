@@ -159,8 +159,8 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "redis-master-0";
-                component.ReplicaNodes = new List<string> { "redis-replica-1", "redis-replica-2" };
+                component.PrimaryNode = "korenet-redis.redis.cache.windows.net";
+                component.ReplicaNodes = new List<string>();
                 component.ReplicationLag = 0.01; // 10ms lag
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;

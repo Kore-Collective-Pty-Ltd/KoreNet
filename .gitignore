@@ -90,3 +90,10 @@ _rbx*.tar
 # Build-source tarballs (staged image build context) - never commit
 *_src.tar.gz
 _sovgw_src.tar.gz
+
+# Signing keystores - NEVER commit (Android/mobile release signing secrets)
+*.keystore
+*.jks
+
+# Identity allocation / KoreID rosters (contain PII) - NEVER commit
+*-allocation-list.csv

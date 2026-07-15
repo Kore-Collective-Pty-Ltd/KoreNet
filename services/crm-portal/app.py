@@ -92,6 +92,13 @@ CORS(app)
 register_auth(app, service_name="CRM Portal Â· crm.korenet.cloud")
 register_ai_chat_popout(app, brand="CRM", service="crm-portal")
 
+# UX enhancement layer (fail-safe)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="CRM Portal")
+except Exception:
+    pass
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
@@ -14778,21 +14785,157 @@ def put_instrument(inst_id: str):
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ DOCUMENT REPRINT / REFRESH â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
+def _resolve_instrument_parties(subject: dict) -> dict:
+    """Resolve issuer + beneficiary display names for a crm_instruments row so the
+    certificate shows human-readable parties (matching the exact instrument)."""
+    issuer_name = subject.get("issuer") or ""
+    beneficiary_name = ""
+
+    async def _q():
+        nonlocal issuer_name, beneficiary_name
+        async with _pool.acquire() as conn:
+            if subject.get("issuer_entity_id"):
+                r = await conn.fetchrow(
+                    "SELECT name, swift_bic FROM crm_bank_entities WHERE id::text=$1",
+                    str(subject["issuer_entity_id"]),
+                )
+                if r:
+                    issuer_name = r["name"] + (f" ({r['swift_bic']})" if r["swift_bic"] else "")
+            if subject.get("beneficiary_id"):
+                r = await conn.fetchrow(
+                    "SELECT name, bic FROM crm_beneficiaries WHERE id::text=$1",
+                    str(subject["beneficiary_id"]),
+                )
+                if r:
+                    beneficiary_name = r["name"] + (f" ({r['bic']})" if r["bic"] else "")
+
+    try:
+        run_async(_q())
+    except Exception as exc:  # best-effort — fall back to raw values
+        log.warning("instrument party resolve failed for %s: %s", subject.get("instrument_id"), exc)
+    return {"issuer_name": issuer_name, "beneficiary_name": beneficiary_name}
+
+
+def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
+    """Render a certificate PDF for THIS specific instrument (bound to its
+    instrument_id) into _CRM_DOCS_DIR. Returns (path, filename)."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+
+    parties = _resolve_instrument_parties(subject)
+    instrument_id = str(subject.get("instrument_id") or subject.get("id") or "UNKNOWN")
+    safe_id = re.sub(r"[^A-Za-z0-9_.-]", "_", instrument_id)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+    fname = f"Instrument_Certificate_{safe_id}_{ts}.pdf"
+    os.makedirs(_CRM_DOCS_DIR, exist_ok=True)
+    path = os.path.join(_CRM_DOCS_DIR, fname)
+
+    def _fmt_money(v):
+        try:
+            return f"{float(v):,.2f}"
+        except (TypeError, ValueError):
+            return str(v or "")
+
+    itype = str(subject.get("instrument_type") or "Instrument")
+    title = f"{itype.replace('_', ' ').title()} Certificate"
+    # Field rows — every value comes from THIS instrument's record.
+    rows = [
+        ("Instrument ID", instrument_id),
+        ("Name", subject.get("name") or ""),
+        ("Type", itype),
+        ("Status", subject.get("status") or ""),
+        ("Issuer", parties["issuer_name"] or "—"),
+        ("Beneficiary", parties["beneficiary_name"] or "—"),
+        ("Currency", subject.get("currency") or ""),
+        ("Face Value", _fmt_money(subject.get("face_value"))),
+        ("Coupon Rate", str(subject.get("coupon_rate") or "")),
+        ("Maturity Date", str(subject.get("maturity_date") or "")),
+        ("ISIN", subject.get("isin") or ""),
+        ("CUSIP", subject.get("cusip") or ""),
+        ("CINS", subject.get("cins") or ""),
+        ("Euroclear ISIN", subject.get("euroclear_isin") or ""),
+        ("Clearstream ISIN", subject.get("clearstream_isin") or ""),
+        ("Bloomberg", subject.get("bloomberg_ticker") or subject.get("bloomberg_id") or ""),
+        ("Smart Contract", subject.get("smart_contract_address") or ""),
+        ("Network", subject.get("smart_contract_network") or ""),
+        ("Tokenised", "Yes" if subject.get("is_tokenised") else "No"),
+        ("Omega777 ID", subject.get("omega777_id") or ""),
+    ]
+    rows = [(k, v) for k, v in rows if str(v).strip() and str(v) != "None"]
+
+    styles = getSampleStyleSheet()
+    h = ParagraphStyle("kh", parent=styles["Title"], fontSize=18, spaceAfter=4)
+    sub = ParagraphStyle("ks", parent=styles["Normal"], fontSize=9, textColor=colors.HexColor("#666666"))
+    foot = ParagraphStyle("kf", parent=styles["Normal"], fontSize=7.5, textColor=colors.HexColor("#888888"))
+    doc = SimpleDocTemplate(path, pagesize=A4, topMargin=22 * mm, bottomMargin=18 * mm,
+                            leftMargin=20 * mm, rightMargin=20 * mm, title=title)
+    tbl = Table([[k, str(v)] for k, v in rows], colWidths=[55 * mm, 105 * mm])
+    tbl.setStyle(TableStyle([
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+        ("FONTSIZE", (0, 0), (-1, -1), 9.5),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#1a1a2e")),
+        ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, colors.HexColor("#f4f6fb")]),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#dddddd")),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    story = [
+        Paragraph("KoreNet Sovereign Stack", sub),
+        Paragraph(title, h),
+        Paragraph(f"Certificate for instrument <b>{instrument_id}</b>", sub),
+        Spacer(1, 8 * mm), tbl, Spacer(1, 10 * mm),
+        Paragraph(
+            f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} · "
+            f"This document is bound to instrument {instrument_id} and reflects its "
+            "current KoreNet CRM registry state.", foot),
+    ]
+    doc.build(story)
+    return path, fname
+
+
 @app.route("/api/documents/reprint/<doc_type>/<doc_id>", methods=["POST"])
 def reprint_document(doc_type: str, doc_id: str):
     """
-    Queue / trigger document reprint.
-    For payment: triggers Final Pack PDF + POP slip regeneration.
-    For vault-pack: triggers vault PDF regeneration.
-    For instrument: triggers instrument certificate.
-    For pop: triggers POP / deposit slip specifically.
+    Trigger document reprint.
+    For instrument: generates the certificate PDF for the EXACT instrument
+    identified by doc_id and returns a download url so the print matches it.
+    For payment/vault-pack/pop/etc.: queued (handled by the pack generators).
     """
     log.info(f"Document reprint requested: type={doc_type} id={doc_id}")
-    # In production this would invoke the PDF generator service
+
+    if doc_type == "instrument":
+        subject = _fetch_crm_subject("instrument", doc_id)
+        if not subject:
+            return _err(f"Instrument {doc_id} not found", 404)
+        try:
+            _path, fname = _generate_instrument_certificate_pdf(subject)
+        except Exception as exc:
+            log.exception("instrument certificate generation failed for %s", doc_id)
+            return _err(f"Certificate generation failed: {exc}", 500)
+        url = f"/api/docs/download/{fname}"
+        return jsonify(
+            {
+                "ok": True,
+                "doc_type": doc_type,
+                "doc_id": doc_id,
+                "instrument_id": subject.get("instrument_id"),
+                "url": url,
+                "download_url": url,
+                "pdf_filename": fname,
+                "message": f"Instrument Certificate generated for {subject.get('name') or doc_id}",
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+
+    # Other document types are produced by their dedicated pack generators.
     type_map = {
         "payment": "Final Payment Pack PDF",
         "pop": "Proof of Payment / Deposit Slip",
-        "instrument": "Instrument Certificate PDF",
         "vault-pack": "Vault Pack PDF (sovereign)",
         "vault": "Vault Certificate PDF",
         "crypto-tx": "Crypto Transaction Record PDF",

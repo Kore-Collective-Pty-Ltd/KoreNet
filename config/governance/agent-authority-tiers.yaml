@@ -2,17 +2,21 @@
 # ---------------------------------------------------------------------------
 # Reviewable governance policy DATA (machine-readable). This file DEFINES what
 # each authority tier permits; it does NOT itself grant anything at runtime.
-# Enforcement lives in the runbook-executor (Tier 2, unchanged) and the
-# low-risk autonomous path (Tier 1). A human governance owner ratifies changes
-# to this file via PR review — never an agent.
+# Tier-2 enforcement is the runbook-executor (confirmation phrase + PNR preflight +
+# kill-switch), unchanged. Tier-0/1 is governed by per-agent .agent.md tool grants
+# plus this policy as the authority reviewers apply at PR time. A human governance
+# owner ratifies changes to this file via PR review — never an agent.
 #
 # Model: agents do ALL the prep and may AUTONOMOUSLY action Tier 0-1 (read-only
 # + low-risk reversible). Every Tier-2 action (money / settlement / ledger /
 # arming / kill-switch / secrets / production-payment rollout) is human-gated
 # and CANNOT be lifted or self-approved by any agent.
+policyId: "KORENET-AGENT-AUTHORITY-TIERS"
 version: 1
-ratifiedBy: ""            # human governance owner sign-off (leave empty until ratified)
-ratifiedAt: ""
+effectiveDate: "2026-07-15"
+ratifiedBy: "Bryan Maiden - KoreNet Sovereign Governance Owner"
+ratifiedAt: "2026-07-15T17:32:15Z"
+ratificationMethod: "human operator directive (interactive governance session)"
 
 tiers:
   tier0_read:
