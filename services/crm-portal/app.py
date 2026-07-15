@@ -92,6 +92,13 @@ CORS(app)
 register_auth(app, service_name="CRM Portal Â· crm.korenet.cloud")
 register_ai_chat_popout(app, brand="CRM", service="crm-portal")
 
+# UX enhancement layer (fail-safe)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="CRM Portal")
+except Exception:
+    pass
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability

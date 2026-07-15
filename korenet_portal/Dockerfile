@@ -19,26 +19,18 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# Build context for this Dockerfile is ``korenet_portal/`` (its own
-# .dockerignore is permissive; the repo-root .dockerignore is locked
-# down for the KoreNet API build and would exclude the FastAPI app).
+# IMPORTANT: this Dockerfile expects ``docker build`` to be invoked with the
+# REPO ROOT as the build context, not ``korenet_portal/`` itself:
 #
-# Per-tenant welcome-pack ZIPs are generated INTO ``korenet_portal/packs/``
-# by ``scripts/build_welcome_packs.py`` before ``docker build`` is run,
-# then ``COPY packs /app/packs`` bakes them into the image so
-# ``/packs/<tid>/download`` serves a real file instead of redirecting
-# to an expired CDN URL.
-
-COPY pyproject.toml /app/pyproject.toml
-# NOTE: install plain ``fastapi`` (NOT the ``[standard]`` extra). The extra
-# drags in ``fastapi-cli[standard]`` -> ``fastapi-cloud-cli`` -> ``fastar`` /
-# ``sentry-sdk`` / ``rich-toolkit`` via floating version ranges, which drift
-# and break the resolve on python:3.12-slim. The portal is served by
-# ``uvicorn app.main:app`` (below) and never uses the ``fastapi`` CLI. The
-# only ``[standard]`` deps the app needs (jinja2, python-multipart,
-# uvicorn[standard]) are pinned explicitly here; httpx is test-only.
+#   docker build -f korenet_portal/Dockerfile -t korenet-portal:7.7.12 .
+#
+# We need access to ``welcome-packs/`` and ``scripts/build_welcome_packs.py``
+# at build time so the per-tenant welcome-pack ZIPs can be assembled INSIDE
+# the container (rather than relying on a pre-build step that may not have
+# been run).
+COPY korenet_portal/pyproject.toml /app/pyproject.toml
 RUN pip install \
-      "fastapi==0.115.2" \
+      "fastapi[standard]==0.115.2" \
       "uvicorn[standard]==0.32.0" \
       "jinja2==3.1.4" \
       "python-multipart==0.0.12" \
@@ -47,22 +39,43 @@ RUN pip install \
       "python-docx==1.1.2" \
       "docxtpl==0.20.0" \
       "bcrypt==4.2.0" \
-      "cryptography==43.0.1"
+      "cryptography==43.0.1" \
+      "fpdf2==2.8.7" \
+      "requests==2.31.0"
 
-# COPY sources are resolved RELATIVE TO THE BUILD CONTEXT, which is
-# ``korenet_portal/`` (see Scripts/korenet-portal/build.sh). The repo-root
-# .dockerignore excludes ``*.py`` and does NOT re-include korenet_portal, so a
-# repo-root context would strip the FastAPI app — the context MUST be
-# korenet_portal. Paths here are therefore context-relative (``app`` not
-# ``korenet_portal/app``). ``deals.py`` resolves visibility_settlements.json via
-# candidate paths (ConfigMap mount / graceful fallback) and ``main.py``
-# pack_download builds packs on demand when absent, so neither the repo-root
-# config/ nor welcome-packs/ nor scripts/ need to be baked in.
-COPY app /app/app
-COPY packs_meta /app/packs_meta
+COPY config/portal/visibility_settlements.json /app/config/portal/visibility_settlements.json
+COPY korenet_portal/app /app/app
+COPY korenet_portal/packs_meta /app/packs_meta
+COPY welcome-packs /app/welcome-packs
+COPY Scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
 
-# Pre-built per-tenant welcome-pack ZIPs staged under korenet_portal/packs.
-COPY packs /app/packs
+# Minimal sovereign package closure needed by the Euroclear report endpoint.
+# The sovereign package __init__ is lazy (PEP 562 __getattr__), so only these
+# modules are actually imported at runtime: euroclear_report -> ncd_registry.
+COPY korenet_infrastructure/__init__.py /app/korenet_infrastructure/__init__.py
+COPY korenet_infrastructure/sovereign/__init__.py /app/korenet_infrastructure/sovereign/__init__.py
+COPY korenet_infrastructure/sovereign/ncd_registry.py /app/korenet_infrastructure/sovereign/ncd_registry.py
+COPY korenet_infrastructure/sovereign/euroclear_report.py /app/korenet_infrastructure/sovereign/euroclear_report.py
+
+# Bake per-tenant welcome-pack ZIPs into the image. The build script reads
+# from /app/packs_meta + /app/welcome-packs and writes ZIPs to /app/packs.
+# Each tenant's pack is named <slug>-welcome-pack-v7.7.12.zip and contains
+# CREDENTIALS.txt, client_config.yaml, README.md, WELCOME_LETTER.txt, the
+# reference welcome-pack tree (if any), and a MANIFEST.json with SHA-256
+# hashes. The script reads PACKS_META_DIR / WELCOME_PACKS_DIR / OUTPUT_DIR
+# from compiled-in absolute paths relative to the repo root, so we
+# temporarily relocate the build script's view of the layout so it
+# resolves to /app instead of /app/korenet_portal.
+RUN cd / && mkdir -p /app/packs && \
+    PACKS_META_DIR=/app/packs_meta \
+    WELCOME_PACKS_DIR=/app/welcome-packs \
+    OUTPUT_DIR=/app/packs \
+    python3 -c "import sys, os, pathlib; sys.path.insert(0, '/app/scripts'); \
+import build_welcome_packs as b; \
+b.PACKS_META_DIR = pathlib.Path('/app/packs_meta'); \
+b.WELCOME_PACKS_DIR = pathlib.Path('/app/welcome-packs'); \
+b.OUTPUT_DIR = pathlib.Path('/app/packs'); \
+sys.exit(b.main())"
 
 # Pre-create data dirs for every tenant the portal knows about. In production
 # the PVC mounts at /var/lib/korenet-portal and overlays these; the dirs
@@ -70,7 +83,7 @@ COPY packs /app/packs
 # on the very first request before the PVC has any tenant folders. The
 # container drops to uid=10001 at runtime, so we chown the tree here.
 RUN set -eux; \
-    for slug in vector-zulu absa investec sarb len24 stanbic-uganda absa-uganda ncba-uganda; do \
+    for slug in vector-zulu absa investec sarb len24 stanbic-uganda absa-uganda ncba-uganda bankabc-zimbabwe abc-kenya; do \
       mkdir -p \
         /var/lib/korenet-portal/$slug/intake \
         /var/lib/korenet-portal/$slug/tokens \
