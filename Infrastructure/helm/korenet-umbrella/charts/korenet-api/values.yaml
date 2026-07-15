@@ -76,6 +76,8 @@ ingress:
         pathType: Prefix
       - path: /api/v1/payments
         pathType: Prefix
+      - path: /api/v1/blockchain
+        pathType: Prefix
       - path: /api/quantumhandshake
         pathType: Prefix
   className: nginx

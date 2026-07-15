@@ -22,6 +22,9 @@ namespace KoreNet.API.Services
         /// <summary>Marks a transfer as successfully dispatched to the SWIFT/ACH rail.</summary>
         Task<TreasuryTransfer> MarkDispatchedAsync(string transferId, string uetr, CancellationToken ct = default);
 
+        /// <summary>Holds a matched transfer outside the dispatch queue until its runbook is approved.</summary>
+        Task<TreasuryTransfer> MarkPendingApprovalAsync(string transferId, string approvalReference, CancellationToken ct = default);
+
         /// <summary>
         /// Records a failed dispatch attempt: increments AttemptCount, extends lease for backoff,
         /// stores error detail. If maxAttempts is reached, sets MovementStatus=DLQ and Status=FAILED.
