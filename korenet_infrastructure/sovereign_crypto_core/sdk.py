@@ -182,6 +182,21 @@ class SovereignClient:
             self._signer.verify(data, sig, policy=self._hybrid_policy)
         return True
 
+    def load_envelope(self, data: Dict[str, Any]) -> OperationEnvelope:
+        """Rehydrate a received envelope dict (its ``to_dict`` form) into an
+        :class:`OperationEnvelope`. Parse-only — no signature check. Fail-closed
+        on malformed input."""
+        return OperationEnvelope.from_dict(data)
+
+    def load_and_verify(self, data: Dict[str, Any]) -> OperationEnvelope:
+        """Rehydrate a received envelope dict and verify its signature(s)
+        end-to-end. This is the receiving-party counterpart of
+        :meth:`prepare_submission`. Fail-closed: malformed input, or an absent /
+        invalid signature, raises. Returns the verified envelope on success."""
+        envelope = self.load_envelope(data)
+        self.verify(envelope)
+        return envelope
+
     # ── custody ─────────────────────────────────────────────────────────
     def authorize_custody(
         self,
