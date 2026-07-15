@@ -31,7 +31,7 @@ import { DefaultAzureCredential } from '@azure/identity';
 const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://korehubservices.cognitiveservices.azure.com';
 // Benjii Prime primary is gpt-5.5, with a client-side task router (below) that
 // picks the best deployed model per request. No Opus/Claude fallback.
-const AZURE_MODEL_LADDER = ['gpt-5.4-pro', 'gpt-4o-mini'];
+const AZURE_MODEL_LADDER = ['gpt-5.5', 'gpt-4o-mini'];
 const ANTHROPIC_MODEL_LADDER = ['claude-opus-4-8'];
 const DEFAULT_AZURE_OPENAI_DEPLOYMENT = AZURE_MODEL_LADDER[0];
 const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
@@ -54,11 +54,11 @@ const DEFAULT_MAX_TOKENS = 16_384;
 // Undeployed names (gpt-5-nano / gpt-5.3 / gpt-5-pro / claude-*) fail closed at
 // call time, so every tier falls back to a deployed model unless overridden.
 const MODEL_ROUTER = {
-  default: () => process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.4-pro',
-  coding: () => process.env.BENJII_MODEL_CODING || 'gpt-5.4-pro',
-  reasoning: () => process.env.BENJII_MODEL_REASONING || 'gpt-5.4-pro',
+  default: () => process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.5',
+  coding: () => process.env.BENJII_MODEL_CODING || 'gpt-5.3-codex',
+  reasoning: () => process.env.BENJII_MODEL_REASONING || 'gpt-5.5',
   fast: () => process.env.BENJII_MODEL_FAST || 'gpt-4o-mini',
-  premium: () => process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'gpt-5.4-pro',
+  premium: () => process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'gpt-5.5',
 };
 
 const CODING_RE =
@@ -118,7 +118,7 @@ function resolveMaxTokens(): number {
 // 400 bad request) propagate immediately — no pointless retries or failover.
 // ---------------------------------------------------------------------------
 const MAX_LLM_RETRIES = 3;
-const AZURE_FAILOVER_TAIL = ['gpt-5.4-pro', 'gpt-4o-mini'];
+const AZURE_FAILOVER_TAIL = ['gpt-5.5', 'gpt-4o'];
 
 class LlmHttpError extends Error {
   constructor(
