@@ -3731,7 +3731,7 @@
 		{
 			"label": "run-fix-kore-secrets",
 			"type": "shell",
-			"command": "powershell -ExecutionPolicy Bypass -File c:\\Code\\KoreNet\\KoreNet\\_fix_kore_secrets_db.ps1 2>&1",
+			"command": "powershell -ExecutionPolicy Bypass -File c:\\Code\\korenetnew\\_fix_kore_secrets_db.ps1 2>&1",
 			"isBackground": false
 		},
 		{
