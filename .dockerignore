@@ -87,3 +87,10 @@ docs/
 **/.vs/
 **/node_modules/
 **/TestResults/
+
+# --- korenet_portal build context: the portal Dockerfile COPYs welcome-packs/
+# (per-tenant welcome-pack sources) and bakes ZIPs at build time. It is git-tracked
+# but excluded above (line ~50) and by broad patterns (*.zip, *.md). Re-include the
+# full tree here so it always wins for the portal image build.
+!welcome-packs
+!welcome-packs/**
