@@ -521,6 +521,7 @@ builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
     builder.Configuration.GetSection(KoreNet.API.Workers.MovementOrchestratorOptions.SectionName));
 
 // Rail providers (registration order = dispatch priority)
+builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.BitcoinOnchainRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.PayShapRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WiseRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WellsFargoRailProvider>(); // default/catch-all
@@ -3094,11 +3095,8 @@ app.Use(async (context, next) =>
             var logger2 = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG START ===");
             logger2.LogInformation($"Raw body length: {body.Length} bytes");
-            logger2.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
             logger2.LogInformation($"Timestamp: {lickTs}");
-            logger2.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
             logger2.LogInformation($"Signer: {lickSigner ?? "default"}");
-            logger2.LogInformation($"Client signature: {lickSig}");
 
             var signerId = lickSigner ?? "bryan-maiden";
             var lickKeyService = context.RequestServices.GetRequiredService<global::Common.Fabric.Security.ILickKeyService>();
