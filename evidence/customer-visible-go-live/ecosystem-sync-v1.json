@@ -4,32 +4,36 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase6-ecosystem-sync",
-  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "timestamp": "2026-06-17T16:17:13Z",
+  "correlationId": "cvgl-oplocal-003",
+  "timestamp": "2026-06-22T08:06:17Z",
   "executeMode": true,
   "crmBase": "https://crm.korenet.cloud",
   "calls": [
     {
       "endpoint": "/api/sync/ncd-instruments",
-      "httpStatus": 401,
-      "ok": false,
+      "httpStatus": 200,
+      "ok": true,
       "body": {
-        "detail": "Invalid or expired token",
-        "error": "unauthorized"
+        "error_count": 0,
+        "errors": [],
+        "fetched": 379,
+        "ok": true,
+        "upserted": 379
       },
-      "detail": "{\"detail\":\"Invalid or expired token\",\"error\":\"unauthorized\"}\n"
+      "detail": null
     },
     {
       "endpoint": "/api/users/sync-m365",
-      "httpStatus": 401,
+      "httpStatus": 503,
       "ok": false,
       "body": {
-        "detail": "Invalid or expired token",
-        "error": "unauthorized"
+        "hint": "Ensure the Entra app registration has User.Read.All (Application) granted and admin-consented.",
+        "message": "AADSTS7000215: Invalid client secret provided. Ensure the secret being sent in the request is the client secret value, not the client secret ID, for a secret added to app '806affba-91cf-427b-b5bd-2442e24b4961'. Trace ID: 92adce4f-3423-4345-9b2f-6466bd970d00 Correlation ID: 01555fd8-ad09-40f6-9d67-f20ef4e7eac1 Timestamp: 2026-06-22 08:06:17Z",
+        "status": "error"
       },
-      "detail": "{\"detail\":\"Invalid or expired token\",\"error\":\"unauthorized\"}\n"
+      "detail": "{\"hint\":\"Ensure the Entra app registration has User.Read.All (Application) granted and admin-consented.\",\"message\":\"AADSTS7000215: Invalid client secret provided. Ensure the secret being sent in the request is the client secret value, not the client secret ID, for a secret added to app '806affba-91cf-427b-b5bd-2442e24b4961'. Trace ID: 92adce4f-3423-4345-9b2f-6466bd970d00 Correlation ID: 01555fd8-ad09-40f6-9d67-f20ef4e7eac1 Timestamp: 2026-06-22 08:06:17Z\",\"status\":\"error\"}\n"
     }
   ],
-  "lickSignatureHex": "32bd2e96b162b421d8c4327f66e820292321d519b41789212742b23bc839a03d",
-  "evidencePackPath": "/workspace/evidence/customer-visible-go-live/ecosystem-sync-v1-4443124b2102.json"
+  "lickSignatureHex": "83279e31d8ce1b14a2de2dc99aea9e58b85069477e1dd858c38179c2a84f3fc7",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\ecosystem-sync-v1-d0725bc2b687.json"
 }

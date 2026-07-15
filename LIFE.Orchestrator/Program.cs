@@ -41,5 +41,7 @@ if (app.Environment.IsDevelopment())
 app.UseRouting();
 app.MapControllers();
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/ready");
+app.MapHealthChecks("/health/live");
 
 app.Run();

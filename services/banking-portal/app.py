@@ -80,19 +80,26 @@ _ADMIN_FRAME_ANCESTORS = (
     "'self' https://adminportal.korenet.cloud "
     "https://admin.korenet.cloud https://approvals.korenet.cloud"
 )
-_VAULT_ROLES = frozenset({"personal_vault"})
-_WALLET_ROLES = frozenset({"koresafe_wallet", "payment_mirror", "institutional_wallet"})
+_VAULT_ROLES = frozenset({"personal_vault", "kcsa_vault"})
+_WALLET_ROLES = frozenset(
+    {"koresafe_wallet", "payment_mirror", "institutional_wallet", "kma", "uma"}
+)
 _EXTERNAL_PORTAL_LINKS = [
     ("KoreVault", "https://vault.korenet.cloud", "Sovereign personal vault"),
     ("KoreSafe", "https://koresafe.korenet.cloud", "Quantum-secured KoreSafe wallet"),
     ("KMA / Payment Mirror", "https://kma.korenet.cloud", "KorePaymentMirror & money access"),
+    ("KMA", "https://kma.korenet.cloud", "Kore Managed Account"),
+    ("UMA", "https://uma.korenet.cloud", "Universal Money Address"),
     ("KoreVault Master", "https://korevault.korenet.cloud", "Institutional custody wallet"),
 ]
 _ROLE_PORTAL_URL = {
     "personal_vault": "https://vault.korenet.cloud",
+    "kcsa_vault": "https://vault.korenet.cloud",
     "koresafe_wallet": "https://koresafe.korenet.cloud",
     "payment_mirror": "https://kma.korenet.cloud",
     "institutional_wallet": "https://korevault.korenet.cloud",
+    "kma": "https://kma.korenet.cloud",
+    "uma": "https://uma.korenet.cloud",
 }
 
 
@@ -379,6 +386,11 @@ try:
     _obs.init_app(app)
 except Exception:
     pass
+
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
+_apex_cp = register_apex_elite(app, "banking")
 
 CORS(
     app,

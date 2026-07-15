@@ -42,6 +42,22 @@ CREATE INDEX IF NOT EXISTS idx_scaffold_audit_service ON scaffold_service_audit(
 _schema_ready = False
 _schema_lock = RLock()
 
+# Database-global advisory-lock key used to serialize scaffold schema
+# initialization (the CREATE TABLE / CREATE INDEX / ALTER TABLE DDL below)
+# across every FastAPI pod and replica. The in-process ``_schema_lock`` only
+# serializes threads within a single process; when multiple pods boot at once
+# they each grab AccessExclusiveLocks on the same objects in overlapping order
+# and PostgreSQL raises a deadlock, wedging startup. Wrapping the DDL in a
+# transaction-scoped advisory lock means exactly one pod runs the DDL at a
+# time; the rest block briefly, then find every object already present (all
+# statements are IF NOT EXISTS, so a no-op). ``pg_advisory_xact_lock`` is used
+# rather than the session variant so the lock is released automatically when
+# ``_connect``'s transaction commits or rolls back — no leak, no explicit
+# unlock, no risk of a crashed pod holding it. The constant is a fixed
+# application-wide bigint chosen to be distinctive and unlikely to collide
+# with any other advisory-lock namespace in the platform.
+_SCHEMA_ADVISORY_LOCK_KEY = 5238410720260715
+
 
 def _is_production() -> bool:
     env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
@@ -174,26 +190,68 @@ class ScaffoldStore:
         with _schema_lock:
             if _schema_ready:
                 return
-            try:
-                from korenet_infrastructure.persistence.pg_database import (
-                    DB_CRM,
-                    KoreNetPGDatabase,
-                )
+            import time as _time
 
-                db = KoreNetPGDatabase(database=DB_CRM)
-                if db.is_pg:
-                    with db._connect() as conn:
-                        cur = conn.cursor()
-                        cur.execute(_SCHEMA)
-                    logger.info("Scaffold persistence schema ready on %s", DB_CRM)
-                _schema_ready = True
-            except Exception as exc:
-                if _is_production():
-                    raise RuntimeError(
-                        f"Scaffold persistence schema init failed in production: {exc}"
-                    ) from exc
-                logger.warning("Scaffold schema init deferred (dev volatile): %s", exc)
-                _schema_ready = True
+            last_exc: Optional[Exception] = None
+            for attempt in range(3):
+                try:
+                    from korenet_infrastructure.persistence.pg_database import (
+                        DB_CRM,
+                        KoreNetPGDatabase,
+                    )
+
+                    db = KoreNetPGDatabase(database=DB_CRM)
+                    if db.is_pg:
+                        with db._connect() as conn:
+                            cur = conn.cursor()
+                            # Serialize schema DDL across all pods/replicas via
+                            # a transaction-scoped advisory lock. Only one pod
+                            # runs the CREATE/ALTER DDL at a time; the rest block
+                            # here, then proceed once it commits (all statements
+                            # are IF NOT EXISTS → no-op). This removes the
+                            # concurrent-DDL AccessExclusiveLock deadlock that
+                            # wedged startup. The lock auto-releases when this
+                            # transaction commits/rolls back (see
+                            # KoreNetPGDatabase._connect).
+                            cur.execute(
+                                "SELECT pg_advisory_xact_lock(%s)",
+                                (_SCHEMA_ADVISORY_LOCK_KEY,),
+                            )
+                            cur.execute(_SCHEMA)
+                            # Self-heal: tables created before tenant_id was added
+                            # to _SCHEMA are migrated additively and idempotently.
+                            # This ADD COLUMN IF NOT EXISTS is a no-op when the
+                            # column is already present, and also makes startup
+                            # resilient to the concurrent-DDL race that can briefly
+                            # surface "column ... does not exist" when multiple
+                            # pods run CREATE TABLE simultaneously on first boot.
+                            cur.execute(
+                                "ALTER TABLE scaffold_service_records "
+                                "ADD COLUMN IF NOT EXISTS tenant_id TEXT NOT NULL DEFAULT ''"
+                            )
+                        logger.info("Scaffold persistence schema ready on %s", DB_CRM)
+                    _schema_ready = True
+                    return
+                except Exception as exc:  # noqa: BLE001 - retried below; fail-closed after
+                    last_exc = exc
+                    logger.warning(
+                        "Scaffold schema init attempt %d/3 failed: %s", attempt + 1, exc
+                    )
+                    _time.sleep(0.5 * (attempt + 1))
+
+            # All retries exhausted: a persistent (not transient) failure.
+            # Fail-closed in production — the scaffold store is a durable backend
+            # and silently degrading it would mask real persistence loss. The
+            # CRM/tenant_id schema-drift that historically surfaced here is now
+            # self-healed inside _CRM_SCHEMA (idempotent ADD COLUMN before index
+            # creation), so a remaining failure here is genuinely actionable.
+            if _is_production():
+                raise RuntimeError(
+                    f"Scaffold persistence schema init failed in production "
+                    f"after retries: {last_exc}"
+                ) from last_exc
+            logger.warning("Scaffold schema init deferred (dev volatile): %s", last_exc)
+            _schema_ready = True
 
     def _db(self):
         from korenet_infrastructure.persistence.pg_database import DB_CRM, KoreNetPGDatabase

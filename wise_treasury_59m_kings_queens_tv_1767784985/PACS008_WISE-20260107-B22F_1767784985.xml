@@ -21,7 +21,7 @@
         <LclInstrm><Cd>TRSY</Cd></LclInstrm>
       </PmtTpInf>
       <IntrBkSttlmAmt Ccy="EUR">59000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-01-07</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <InstdAmt Ccy="EUR">59000000.00</InstdAmt>
       <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>

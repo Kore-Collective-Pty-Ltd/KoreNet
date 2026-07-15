@@ -1,9 +1,9 @@
 ﻿# KoreHQ  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.5
+**Version**: 90.0.0
 **Bot ID / App ID**: `2a711324-b907-4c32-a794-05716a312528`
 **Folder**: `korehq`
-**Generated**: 20260622_051058
+**Generated**: 20260713_162854
 
 ## Endpoints
 
@@ -69,7 +69,7 @@
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.24) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

@@ -2,6 +2,8 @@
 # Sync Azure Cache for Redis connection string from Key Vault into korenet-secrets.
 set -euo pipefail
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
 VAULT="${KORENET_KEYVAULT_NAME:-koreconfigsa}"
 RESOURCE_GROUP="${AZURE_RESOURCE_GROUP:-korenetprod}"
 CLUSTER="${AKS_CLUSTER:-akskoreneet}"
@@ -27,7 +29,7 @@ fetch_secret() {
 }
 
 VALUE=""
-for kv_name in REDIS_CONNECTION_STRING REDIS-CONNECTION-STRING redis-connection-string redis-url REDIS-URL; do
+for kv_name in REDIS_CONNECTION_STRING REDIS-CONNECTION-STRING redis-connection-string redis-url REDIS-URL Redis-ConnectionString; do
   candidate="$(fetch_secret "${kv_name}")"
   if [ -n "${candidate}" ]; then
     VALUE="${candidate}"
@@ -41,12 +43,6 @@ if [ -z "${VALUE}" ]; then
   exit 1
 fi
 
-TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "${TMP_DIR}"' EXIT
-printf '%s' "${VALUE}" > "${TMP_DIR}/REDIS_CONNECTION_STRING"
-printf '%s' "${VALUE}" > "${TMP_DIR}/redis-connection-string"
-printf '%s' "${VALUE}" > "${TMP_DIR}/KORENET_REDIS_URL"
-
 az aks get-credentials -g "${RESOURCE_GROUP}" -n "${CLUSTER}" --overwrite-existing >/dev/null
 if command -v kubelogin >/dev/null 2>&1; then
   kubelogin convert-kubeconfig -l azurecli
@@ -56,12 +52,11 @@ IFS=',' read -ra NS_LIST <<< "${NAMESPACES}"
 for NS in "${NS_LIST[@]}"; do
   NS="$(echo "${NS}" | xargs)"
   [ -n "${NS}" ] || continue
-  log "Patching korenet-secrets in namespace ${NS} (REDIS_CONNECTION_STRING)"
-  kubectl -n "${NS}" create secret generic korenet-secrets \
-    --from-file=REDIS_CONNECTION_STRING="${TMP_DIR}/REDIS_CONNECTION_STRING" \
-    --from-file=redis-connection-string="${TMP_DIR}/redis-connection-string" \
-    --from-file=KORENET_REDIS_URL="${TMP_DIR}/KORENET_REDIS_URL" \
-    --dry-run=client -o yaml | kubectl apply -f -
+  log "Merging Redis keys into korenet-secrets in namespace ${NS}"
+  "${REPO_ROOT}/Scripts/deploy/merge-korenet-secret.sh" "${NS}" \
+    "REDIS_CONNECTION_STRING=${VALUE}" \
+    "redis-connection-string=${VALUE}" \
+    "KORENET_REDIS_URL=${VALUE}"
 done
 
 log "Redis secret sync complete"

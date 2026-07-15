@@ -14,12 +14,6 @@ Local scripts below are a fallback when ADO is unavailable.
 3. YAML: `.azure/pipelines/go-live-full-stack-deploy.yml`
 4. Run on `main` with `skipFastApiBuild: true` for dotnet-primary mode
 
-CLI trigger (after `az login`):
-
-```bash
-./Scripts/trigger-ado-go-live-full-stack.sh
-```
-
 ## Local fallback
 
 From repo root, after `az login`:

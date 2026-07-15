@@ -18,17 +18,16 @@ if _shared not in sys.path:
 from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
-
-# UX enhancement layer (fail-safe; injected by patch_portals_ux)
-try:
-    from ux_enhancements import register_ux  # noqa: E402
-    register_ux(app, service_name="Wise Portal")
-except Exception:
-    pass
 CORS(app, resources={r"/*": {"origins": ["https://wise.korenet.cloud", "https://api.korenet.cloud"]}})
 
 register_auth(app, service_name="Wise Payments Portal - wise.korenet.cloud")
 
+\n# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+    _apex_cp = register_apex_elite(app, "wise")
+except Exception:  # pragma: no cover
+    pass
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 WISE_INFO_PATH = "/api/wise/portal/info"
 

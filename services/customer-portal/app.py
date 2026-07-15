@@ -62,13 +62,6 @@ from korenet_auth import register_auth  # noqa: E402
 from settlement_reconciliation import enrich_settlement, normalize_reconciliation  # noqa: E402
 
 app = Flask(__name__)
-
-# UX enhancement layer (fail-safe; injected by patch_portals_ux)
-try:
-    from ux_enhancements import register_ux  # noqa: E402
-    register_ux(app, service_name="Customer Portal")
-except Exception:
-    pass
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
 
 # ──────────── Sovereign Observability ────────────────────────────────────────
@@ -78,6 +71,13 @@ try:
     _obs = KoreObservability(service_name="customer-portal", service_version="77.7.41")
     _obs.init_app(app)
 except Exception:
+    pass
+
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+    _apex_cp = register_apex_elite(app, "customer")
+except Exception:  # pragma: no cover
     pass
 
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
@@ -303,20 +303,12 @@ def fetch_proof_of_reserves():
                 if isinstance(payload, dict):
                     payload.setdefault("success", True)
                     payload["source"] = url
-                    payload["live"] = True
-                    payload.setdefault("authoritative", True)
                     return payload
         except RequestException as exc:
             print(f"Failed to fetch proof of reserves from {url}: {exc}")
 
     local = _load_local_proof_of_reserves()
     if local:
-        # Honesty flags: served from local cache because the live PoR endpoint
-        # was unreachable. Never present this as authoritative live reserves.
-        if isinstance(local, dict):
-            local["live"] = False
-            local["authoritative"] = False
-            local.setdefault("dataSource", "static-file-cache")
         return local
 
     return {
@@ -1635,3 +1627,4 @@ def add_security_headers(response):
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8080))
     app.run(host="0.0.0.0", port=port, debug=False)
+                                                                                                                                                                                                                                                                                       

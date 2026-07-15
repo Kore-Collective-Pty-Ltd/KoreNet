@@ -145,10 +145,39 @@ def evidence_dir(
     env: Optional[Dict[str, str]] = None,
     default: str = "/home/ubuntu/repos/KoreNet/deployments/sovereign_evidence",
 ) -> Path:
+    """Resolve (and create) the sovereign evidence directory.
+
+    Resolution order, first writable wins:
+      1. ``KORENET_SOVEREIGN_EVIDENCE_DIR`` (production: a mounted volume).
+      2. ``default`` (the dev workstation path).
+      3. ``<tempdir>/korenet_sovereign_evidence`` — always writable.
+
+    The function is import-safe under a non-root container user: the dev
+    ``default`` (``/home/ubuntu/...``) is not creatable as uid 1000, so we
+    fall back to a writable temp dir rather than raising ``PermissionError``
+    at module import and aborting the whole API boot (the sovereign mesh
+    router is mounted at import time).
+    """
     source = env if env is not None else os.environ
-    p = Path(source.get("KORENET_SOVEREIGN_EVIDENCE_DIR", default))
-    p.mkdir(parents=True, exist_ok=True)
-    return p
+    candidates = []
+    configured = source.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "").strip()
+    if configured:
+        candidates.append(Path(configured))
+    if default:
+        candidates.append(Path(default))
+    candidates.append(Path(tempfile.gettempdir()) / "korenet_sovereign_evidence")
+    last_exc: Optional[OSError] = None
+    for p in candidates:
+        try:
+            p.mkdir(parents=True, exist_ok=True)
+            return p
+        except OSError as exc:
+            last_exc = exc
+            continue
+    # Should be unreachable (tempdir is writable); fail-closed if it is not.
+    raise SovereignEvidenceError(
+        f"no writable evidence directory among {candidates!r}: {last_exc}"
+    )
 
 
 def write_evidence_pack(

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace KoreNet.API.Services.Sovereign;
 
 /// <summary>
-/// Canonical signature gate identifiers for sovereign override attestation (operational only — not payment execution).
+/// Canonical signature gate identifiers for sovereign override attestation (operational only ï¿½ not payment execution).
 /// </summary>
 public static class SovereignSignatureGateTypes
 {
@@ -60,7 +60,7 @@ public static class SovereignSignatureGateTypes
         BankOperations => "Bank Operations human integration signoff",
         BankSignatories => "Bank Signatories mandate countersignature",
         RegulatorySarb => "Regulatory (SARB) filing confirmation",
-        KorenetTreasuryProcessAck => "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        KorenetTreasuryProcessAck => "KoreNet Treasury process_ack (The Operator Ops)",
         Board => "Board corporate resolution (not applicable)",
         _ => gateType,
     };

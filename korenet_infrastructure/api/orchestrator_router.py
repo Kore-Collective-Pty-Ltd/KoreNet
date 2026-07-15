@@ -90,10 +90,10 @@ async def gfo777_force(
 
 @orchestrator_router.post("/transfers/execute")
 async def transfers_execute(
-    request: Dict[str, Any] = Body(default_factory=dict),
-    service: BofaTreasuryJournalService = Depends(_orchestrator_journal_service),
-) -> Dict[str, Any]:
-    return service.execute_orchestrated_transfer(request)
+    request: Request,
+    body: Dict[str, Any] = Body(default_factory=dict),
+) -> Any:
+    return await _proxy_post(request, "/api/v1/transfers/execute", body)
 
 
 @orchestrator_router.post("/settlement/execute")

@@ -2106,6 +2106,44 @@ CREATE TABLE IF NOT EXISTS crm_audit_trail (
     timestamp TEXT NOT NULL,
     data JSONB
 );
+-- Self-heal: an existing crm_contacts may predate this schema (e.g. an early
+-- M365-contacts shape with only id/name/company/email/phone/...), and
+-- CREATE TABLE IF NOT EXISTS is a no-op on it. Without these idempotent ADD
+-- COLUMNs the indexes below would raise 'column "<col>" does not exist' and
+-- abort the entire CRM schema init (and every caller that constructs
+-- KoreNetPGDatabase(database=DB_CRM), including the scaffold store). Each ADD
+-- COLUMN IF NOT EXISTS is additive, nullable/defaulted, and loss-free.
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS contact_type TEXT NOT NULL DEFAULT 'INDIVIDUAL';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'ACTIVE';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS full_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS organization_name TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS email TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS phone TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS mobile TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS country TEXT DEFAULT 'ZA';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS primary_bic TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS primary_account TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS primary_bank_name TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS primary_currency TEXT DEFAULT 'ZAR';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS kyc_status TEXT DEFAULT 'NOT_STARTED';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS risk_rating TEXT DEFAULT 'UNRATED';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS sanctions_status TEXT DEFAULT 'CLEAR';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS pep_status TEXT DEFAULT 'NOT_CHECKED';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS segment TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS tier TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS assigned_to TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS total_payments INTEGER DEFAULT 0;
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS total_payment_value_zar REAL DEFAULT 0.0;
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS total_settlements INTEGER DEFAULT 0;
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS created_by TEXT DEFAULT 'system';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS lick_signature TEXT DEFAULT '';
+ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS data JSONB;
+ALTER TABLE crm_interactions ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_notes ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_relationships ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_beneficiary_links ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+ALTER TABLE crm_audit_trail ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_tenant ON crm_contacts(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_email ON crm_contacts(email);
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_bic ON crm_contacts(primary_bic);

@@ -4,23 +4,31 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase4-gl-posting-gate",
-  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "timestamp": "2026-06-17T16:17:13Z",
+  "correlationId": "cvgl-oplocal-003",
+  "timestamp": "2026-06-22T08:05:57Z",
   "executeMode": true,
   "endpointProbes": [
     {
-      "url": "https://api.korenet.cloud/api/ledger/post",
+      "url": "https://api.korenet.cloud/api/ledger-dashboard/gfo/execute",
       "reachable": true,
-      "httpStatus": 404,
-      "detail": "{\"detail\":\"Not Found\"}"
+      "httpStatus": 401,
+      "detail": "LICK authentication failed: invalid signature"
     },
     {
-      "url": "https://api.korenet.cloud/api/posting/apply",
+      "url": "https://api.korenet.cloud/api/bank-documentation/gfo/execute",
       "reachable": true,
-      "httpStatus": 404,
-      "detail": "{\"detail\":\"Not Found\"}"
+      "httpStatus": 503,
+      "detail": "{\"success\":false,\"operation\":\"gfo/execute\",\"service\":\"BankDocumentation\",\"error\":\"Live operation 'gfo/execute' is unavailable in this deployment. Synthetic responses are disabled.\",\"timestamp\":\"2026-0"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/ledger-dashboard/health",
+      "reachable": true,
+      "httpStatus": 401,
+      "detail": "LICK authentication failed: invalid signature"
     }
   ],
+  "gateOk": false,
+  "criticalGfoExecuteOk": false,
   "livePosts": [
     {
       "note": "GL live posting skipped - requires per-vault mapping and operator-supplied entries",
@@ -28,6 +36,6 @@
     }
   ],
   "policy": "Settlement truth must be posted to GL before customer M1 promotion",
-  "lickSignatureHex": "b94a830a918bc8271f3e35e07cdce17bd89cc88ab76f5b678a4a3fcb7be0cb88",
-  "evidencePackPath": "/workspace/evidence/customer-visible-go-live/gl-posting-gate-v1-e1c77ab73b0f.json"
+  "lickSignatureHex": "0f932a5341e5820354bff456ee75295b65b98d31b53bc0e6832e1d3332c32f50",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\gl-posting-gate-v1-5bdb6077bb5f.json"
 }

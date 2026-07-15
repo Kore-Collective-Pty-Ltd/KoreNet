@@ -54,8 +54,30 @@ serviceDomains:
     services: [crypto, cryptohost, korechain, explorer, smartcontracts, flashloan, atomicswap, dex, exchange]
   - name: telemetry-analytics
     services: [korenow, korevalues, korepulse]
+  - name: messaging-trading
+    services: [koremessages, koretradex]
 
 services:
+  - key: koremessages
+    aliases: [schema-registry, message-registry]
+    host: null
+    namespace: korenet-prod
+    domain: messaging-trading
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [signed-ingestion, schema-governance, durable-replay]
+
+  - key: koretradex
+    aliases: [trade-exchange]
+    host: koretradex.korenet.cloud
+    namespace: korenet-prod
+    domain: messaging-trading
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [production-read-only, pretrade-risk, surveillance]
+
   - key: superadmin
     aliases: [superadmin-dashboard]
     host: superadmin.korenet.cloud
@@ -455,6 +477,58 @@ services:
       root: n/a
       health: n/a
     adapterHints: [tenant-provisioning, platform-core]
+
+  # ─── MCP Server Fleet (new implementations) ───────────────────────────────
+
+  - key: mcp-postgres
+    aliases: [postgres-mcp]
+    host: mcp-postgres.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [read-only-sql, workload-identity, schema-discovery]
+
+  - key: mcp-redis
+    aliases: [redis-mcp]
+    host: mcp-redis.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [cache-reads, fabric-gated-writes, workload-identity]
+
+  - key: mcp-fabric-proxy
+    aliases: [fabric-proxy-mcp, fabric-mcp]
+    host: mcp-fabric-proxy.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [fabric-first-writes, mutation-gateway, workload-identity]
+
+  - key: mcp-devin
+    aliases: [devin-mcp]
+    host: mcp-devin.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [devin-api-bridge, session-management, workload-identity]
+
+  - key: mcp-foundry-toolkit
+    aliases: [foundry-toolkit-mcp, foundry-mcp]
+    host: mcp-foundry-toolkit.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [azure-openai, ai-foundry, model-invocation, workload-identity]
 
 verificationPriorities:
   - remediate korerouter root/health timeouts

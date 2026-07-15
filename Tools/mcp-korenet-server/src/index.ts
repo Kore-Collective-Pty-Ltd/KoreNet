@@ -18,9 +18,13 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { DefaultAzureCredential } from '@azure/identity';
+import { createHmac } from 'node:crypto';
+import { request as httpsRequest } from 'node:https';
+import { readFileSync } from 'node:fs';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 import { v4 as uuidv4 } from 'uuid';
 
 
@@ -66,20 +70,120 @@ if (!KORENET_API_BASE_URL) {
 const credential = new DefaultAzureCredential();
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
 
-async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
+// In-cluster JWT auth (preferred): the KoreNet API validates a kid-less HS256
+// token signed with KORENET_JWT_SECRET (Common.Fabric.Auth.JwtManualValidator).
+// Using it avoids the cross-tenant Entra dependency (api://korenet-api) that is
+// unavailable to the mcp-korenet-sa workload identity. Falls back to Workload
+// Identity (DefaultAzureCredential) when KORENET_JWT_SECRET is not set.
+const KORENET_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
+const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
+const KORENET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
+const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-korenet-observability';
+
+function base64Url(input: string | Buffer): string {
+  return Buffer.from(input).toString('base64url');
+}
+
+function mintKorenetJwt(secret: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(
+    JSON.stringify({
+      sub: KORENET_JWT_SUBJECT,
+      iss: KORENET_JWT_ISSUER,
+      aud: KORENET_JWT_AUDIENCE,
+      role: 'observer',
+      iat: now,
+      nbf: now,
+      exp: now + 300,
+    }),
+  );
+  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${signature}`;
+}
+
+async function getBearerToken(): Promise<string> {
+  if (KORENET_API_BEARER) {
+    return KORENET_API_BEARER;
+  }
+  if (KORENET_JWT_SECRET) {
+    return mintKorenetJwt(KORENET_JWT_SECRET);
+  }
   const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
   if (!tokenResponse?.token) {
     throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
   }
+  return tokenResponse.token;
+}
+
+// The public KoreNet API ingress enforces mutual TLS. Present the client
+// certificate mounted at KORENET_CLIENT_CERT_FILE / KORENET_CLIENT_KEY_FILE so
+// requests are not rejected with "400 No required SSL certificate was sent".
+const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'];
+const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'];
+let clientCert: Buffer | undefined;
+let clientKey: Buffer | undefined;
+try {
+  if (CLIENT_CERT_FILE && CLIENT_KEY_FILE) {
+    clientCert = readFileSync(CLIENT_CERT_FILE);
+    clientKey = readFileSync(CLIENT_KEY_FILE);
+  }
+} catch {
+  clientCert = undefined;
+  clientKey = undefined;
+}
+
+function httpsGetJson(
+  url: string,
+  headers: Record<string, string>,
+): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = httpsRequest(
+      {
+        hostname: u.hostname,
+        port: u.port ? Number(u.port) : 443,
+        path: `${u.pathname}${u.search}`,
+        method: 'GET',
+        servername: u.hostname,
+        headers,
+        ...(clientCert && clientKey ? { cert: clientCert, key: clientKey } : {}),
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (c) => (data += c));
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: data }));
+      },
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
+  const token = await getBearerToken();
 
   const url = `${KORENET_API_BASE_URL}${path}`;
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+    'x-correlation-id': correlationId,
+    Accept: 'application/json',
+  };
+
+  // Use node:https with the mounted client certificate for HTTPS (mTLS) targets;
+  // fall back to fetch for plain-HTTP in-cluster targets.
+  if (url.startsWith('https://')) {
+    const { status, body } = await httpsGetJson(url, headers);
+    if (status < 200 || status >= 300) {
+      throw new Error(`KoreNet API error ${status} for ${path}: ${body}`);
+    }
+    return JSON.parse(body) as T;
+  }
+
   const response = await fetch(url, {
     method: 'GET',
-    headers: {
-      Authorization: `Bearer ${tokenResponse.token}`,
-      'x-correlation-id': correlationId,
-      Accept: 'application/json',
-    },
+    headers,
   });
 
   if (!response.ok) {
@@ -87,41 +191,6 @@ async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
   }
 
   return response.json() as Promise<T>;
-}
-
-/**
- * Build an MCP tool result that surfaces the ACTUAL underlying error to the
- * caller (isError result) instead of throwing. A thrown error is reported
- * opaquely as "cancelled" by the MCP client; an isError result carries the
- * real message, error name, wrapped cause (fetch/undici hide the real reason
- * in .cause) and a short stack so operators can see what actually failed.
- */
-function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
-  const name = err instanceof Error ? err.name : 'Error';
-  const cause = err instanceof Error && err.cause !== undefined
-    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
-    : undefined;
-  const stack = err instanceof Error && err.stack
-    ? err.stack.split('\n').slice(0, 6).join('\n')
-    : undefined;
-  return {
-    isError: true as const,
-    content: [{
-      type: 'text' as const,
-      text: JSON.stringify({
-        success: false,
-        error: `${tool} failed`,
-        tool,
-        correlationId,
-        message,
-        name,
-        ...(cause !== undefined ? { cause } : {}),
-        ...(context !== undefined ? { context } : {}),
-        ...(stack ? { stack } : {}),
-      }, null, 2),
-    }],
-  };
 }
 
 // ---------------------------------------------------------------------------
@@ -168,7 +237,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getSettlementTotals',
+    'korenet_getSettlementTotals',
     'Read settlement totals for a given settlement window, optionally filtered by corridor. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier (e.g. "2026-05-09T00:00:00Z/PT1H")'),
@@ -185,14 +254,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getSettlementTotals failed: ${msg}`);
-        return toolFailure('korenet.getSettlementTotals', correlationId, err);
+        return createToolFailureResult('korenet.getSettlementTotals', correlationId, { window, corridor }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getPendingSettlements',
+    'korenet_getPendingSettlements',
     'Read the pending settlement queue with optional aging bucket breakdown. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier'),
@@ -212,14 +281,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getPendingSettlements failed: ${msg}`);
-        return toolFailure('korenet.getPendingSettlements', correlationId, err);
+        return createToolFailureResult('korenet.getPendingSettlements', correlationId, { window, agingBuckets }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getReconciliationSummary',
+    'korenet_getReconciliationSummary',
     'Read reconciliation state for a settlement window. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier'),
@@ -233,14 +302,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getReconciliationSummary failed: ${msg}`);
-        return toolFailure('korenet.getReconciliationSummary', correlationId, err);
+        return createToolFailureResult('korenet.getReconciliationSummary', correlationId, { window }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getExceptionSummary',
+    'korenet_getExceptionSummary',
     'Read exception queue summary for a settlement window with optional type filter. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier'),
@@ -257,14 +326,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getExceptionSummary failed: ${msg}`);
-        return toolFailure('korenet.getExceptionSummary', correlationId, err);
+        return createToolFailureResult('korenet.getExceptionSummary', correlationId, { window, type }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getSlaStatus',
+    'korenet_getSlaStatus',
     'Read SLA compliance metrics for a settlement window. READ-ONLY.',
     {
       window: z.string().describe('Settlement window identifier'),
@@ -278,14 +347,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getSlaStatus failed: ${msg}`);
-        return toolFailure('korenet.getSlaStatus', correlationId, err);
+        return createToolFailureResult('korenet.getSlaStatus', correlationId, { window }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getFleetTopology',
+    'korenet_getFleetTopology',
     'List the KoreNet fleet agent registry with each agent\'s Service Bus error/domain topics. ' +
       'Used by operational-intelligence agents to discover peer agents and the topic surface they consume. READ-ONLY.',
     {
@@ -313,14 +382,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getFleetTopology failed: ${msg}`);
-        return toolFailure('korenet.getFleetTopology', correlationId, err);
+        return createToolFailureResult('korenet.getFleetTopology', correlationId, { status, topic }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'korenet.getAgentHeartbeats',
+    'korenet_getAgentHeartbeats',
     'Snapshot of the fleet heartbeat store: lastHeartbeat, eventsProcessed, errorCount, currentLoad, source per agent. ' +
       'Combines HTTP-path heartbeats and bus-path heartbeats. ' +
       'Pass agentId to scope to a single agent. READ-ONLY.',
@@ -342,7 +411,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `korenet.getAgentHeartbeats failed: ${msg}`);
-        return toolFailure('korenet.getAgentHeartbeats', correlationId, err);
+        return createToolFailureResult('korenet.getAgentHeartbeats', correlationId, { agentId }, err);
       }
     }
   );

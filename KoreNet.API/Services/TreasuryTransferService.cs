@@ -88,7 +88,9 @@ namespace KoreNet.API.Services
             //  (c) NOT already in terminal state (DISPATCHED or DLQ)
             var candidates = await _context.TreasuryTransfers
                 .Where(t =>
-                    (t.MovementStatus == "PENDING" || (t.ProviderReference != null && t.ProviderReference.StartsWith("DEVIN-"))) &&
+                    (t.MovementStatus == "PENDING" ||
+                     t.MovementStatus == "PROCESSING" ||
+                     (t.ProviderReference != null && t.ProviderReference.StartsWith("DEVIN-"))) &&
                     t.MovementStatus != "DLQ" &&
                     t.MovementStatus != "DISPATCHED" &&
                     (t.ProcessingLeaseUntil == null || t.ProcessingLeaseUntil < now))
@@ -131,6 +133,34 @@ namespace KoreNet.API.Services
                 uetr = LogSanitizer.SanitizeForLog(uetr),
                 provider = "WellsFargo",
                 rail = "SWIFT"
+            });
+
+            return transfer;
+        }
+
+        public async Task<TreasuryTransfer> MarkPendingApprovalAsync(
+            string transferId,
+            string approvalReference,
+            CancellationToken ct = default)
+        {
+            var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
+                ?? throw new InvalidOperationException($"Transfer {transferId} not found");
+
+            transfer.MovementStatus = "PENDING_APPROVAL";
+            transfer.Status = TransferStatus.Pending;
+            transfer.ProviderReference = approvalReference;
+            transfer.ProcessingLeaseUntil = null;
+            transfer.ErrorMessage = null;
+            transfer.LastError = null;
+
+            await _context.SaveChangesAsync(ct);
+
+            await _auditTrail.LogAsync("TransferApprovalRequired", new
+            {
+                transferId,
+                approvalReference = LogSanitizer.SanitizeForLog(approvalReference),
+                provider = "Bitcoin",
+                rail = "BTC_ONCHAIN"
             });
 
             return transfer;

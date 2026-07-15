@@ -52,7 +52,7 @@
     "status": "routed_to_quantum",
     "region": "UK",
     "settlement_reference": "OB_UK_20251207_1954f9f5",
-    "mt103Message": "{1:F01ABSAZAJJXXXX0000000000}\n{2:I103CABLZAJJXXXXN}\n{3:{108:29061147-90b8-4e50-8d1b-7fec19ef3a9c}}\n{4:\n:20:ABSA-OB-20251207-1D2D\n:23B:CRED\n:32A:251207ZAR1000000.00\n:33B:ZAR1000000.00\n:50K:/4095419033\nKore Collective Pty Ltd - Commercial Treasury\n70 Kruger Street President Park AH,\n:52A:ABSAZAJJ\n:53A:ABSAZAJJ\n:57A:CABLZAJJ\n:59:/1560706447\nBryan Wayne Maiden\nFNB Bank City, Simmonds Street, Joh\n:70:KC-TREASURY-BWM-T0\n07122501/91221FE8-8D0D-4B22-A6E1-321F\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/REC/DOMESTIC EFT T+0 SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+    "mt103Message": "{1:F01ABSAZAJJXXXX0000000000}\n{2:I103CABLZAJJXXXXN}\n{3:{108:29061147-90b8-4e50-8d1b-7fec19ef3a9c}}\n{4:\n:20:ABSA-OB-20251207-1D2D\n:23B:CRED\n:32A:260625ZAR1000000.00\n:33B:ZAR1000000.00\n:50K:/4095419033\nKore Collective Pty Ltd - Commercial Treasury\n70 Kruger Street President Park AH,\n:52A:ABSAZAJJ\n:53A:ABSAZAJJ\n:57A:CABLZAJJ\n:59:/1560706447\nBryan Wayne Maiden\nFNB Bank City, Simmonds Street, Joh\n:70:KC-TREASURY-BWM-T0\n07122501/91221FE8-8D0D-4B22-A6E1-321F\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/REC/DOMESTIC EFT T+0 SETTLEMENT\n:86:/KORE/ABSA-OB-20251207-1D2D/VAL/260625/CHGS/OUR/RMT/KC-TREASURY-BWM-T0\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
     "koreId": "07122501/91221FE8-8D0D-4B22-A6E1-321F",
     "uetr": "29061147-90b8-4e50-8d1b-7fec19ef3a9c",
     "trn": "ABSA-OB-20251207-1D2D"
@@ -121,7 +121,7 @@
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:31.637951+00:00",
   "resync_version": "7.7.7",
-  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "resync_note": "Full resync pass 2 — force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:31.637951+00:00",
   "visibility_dependable": true,

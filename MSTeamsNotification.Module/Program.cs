@@ -19,7 +19,7 @@ builder.Services.AddHttpClient("FleetHeartbeat", client =>
 builder.Services.AddHostedService<FleetHeartbeatReporterService>();
 builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
 
-// Bot Framework registration - MultiBotAuthentication supports all 16 agent personas
+// Bot Framework registration - MultiBotAuthentication supports all fleet agent personas
 builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication>();
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
@@ -67,7 +67,21 @@ builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.
 builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
 builder.Services.AddSingleton<IConversationReferenceStore, ConversationReferenceStore>();
 builder.Services.AddHttpClient("foundry");
-builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
+builder.Services.AddHttpClient("anthropic");
+// Primary conversational model: Claude Opus 4.8 via the Anthropic Messages API when the
+// Azure Anthropic endpoint + key are configured; otherwise fall back to the OpenAI/Foundry
+// Assistants path (gpt-5.4-pro). Opus can't use the OpenAI Assistants API, hence the dedicated service.
+var anthropicConfigured =
+    !string.IsNullOrEmpty(builder.Configuration["AzureAnthropic__Endpoint"]
+        ?? builder.Configuration["AzureAnthropic:Endpoint"]
+        ?? Environment.GetEnvironmentVariable("AZURE_ANTHROPIC_ENDPOINT"))
+    && !string.IsNullOrEmpty(builder.Configuration["AzureAnthropic__ApiKey"]
+        ?? builder.Configuration["AzureAnthropic:ApiKey"]
+        ?? Environment.GetEnvironmentVariable("AZURE_ANTHROPIC_API_KEY"));
+if (anthropicConfigured)
+    builder.Services.AddSingleton<IConversationalAIService, AnthropicConversationalService>();
+else
+    builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBotWithMemory>();
 
 
@@ -130,23 +144,8 @@ app.MapPost("/api/proactive", async (
             convRef,
             async (turnContext, ct) =>
             {
-                var cardContent = new
-                {
-                    type = "AdaptiveCard",
-                    version = "1.4",
-                    body = new object[]
-                    {
-                        new { type = "TextBlock", text = title, weight = "Bolder", size = "Large", color = "Accent" },
-                        new { type = "TextBlock", text = req.Message, wrap = true },
-                        new { type = "TextBlock", text = $"KoreNet v8.0.0 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}", size = "Small", isSubtle = true }
-                    }
-                };
-                var attachment = new Microsoft.Bot.Schema.Attachment
-                {
-                    ContentType = "application/vnd.microsoft.card.adaptive",
-                    Content = cardContent
-                };
-                await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Attachment(attachment), ct);
+                var activity = MSTeamsNotification.Module.Services.KoreNetMessageFactory.Card(title, req.Message);
+                await turnContext.SendActivityAsync(activity, ct);
             },
             cancellationToken);
 
@@ -209,16 +208,17 @@ app.MapPost("/api/proactive-message", async (
             {
                 if (req.AdaptiveCard != null)
                 {
-                    var attachment = new Microsoft.Bot.Schema.Attachment
-                    {
-                        ContentType = "application/vnd.microsoft.card.adaptive",
-                        Content = req.AdaptiveCard
-                    };
-                    await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Attachment(attachment), ct);
+                    // Caller-supplied Adaptive Card: send verbatim but attach a
+                    // plain-text fallback (Activity.Summary) so non-card surfaces
+                    // still render readable text.
+                    var activity = MSTeamsNotification.Module.Services.KoreNetMessageFactory
+                        .CardFromContent(req.AdaptiveCard, message);
+                    await turnContext.SendActivityAsync(activity, ct);
                 }
                 else
                 {
-                    await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Text(message), ct);
+                    await turnContext.SendActivityAsync(
+                        MSTeamsNotification.Module.Services.KoreNetMessageFactory.Text(message), ct);
                 }
             },
             cancellationToken);

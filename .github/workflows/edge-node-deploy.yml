@@ -1,18 +1,16 @@
 name: Deploy Edge Nodes - SA + UG Banks
 
 on:
-  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
-  # hosted runners. Run manually via workflow_dispatch until billing is restored.
-#  push:
-#    branches: [main]
-#    paths:
-#      - 'EdgeNode.Service/**'
-#      - 'Infrastructure/edge-nodes/**'
-#  pull_request:
-#    branches: [main]
-#    paths:
-#      - 'EdgeNode.Service/**'
-#      - 'Infrastructure/edge-nodes/**'
+  push:
+    branches: [main]
+    paths:
+      - 'EdgeNode.Service/**'
+      - 'Infrastructure/edge-nodes/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'EdgeNode.Service/**'
+      - 'Infrastructure/edge-nodes/**'
   workflow_dispatch:
     inputs:
       country:

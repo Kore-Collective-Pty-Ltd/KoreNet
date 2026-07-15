@@ -1,7 +1,6 @@
 """BoFA treasury internal journal entry service — validation, LICK evidence, rail dispatch."""
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import json

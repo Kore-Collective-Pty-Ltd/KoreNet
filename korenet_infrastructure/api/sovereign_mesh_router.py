@@ -15,8 +15,27 @@ from korenet_infrastructure.sovereign.sovereign_mesh_handlers import MESH_HANDLE
 
 router = APIRouter(tags=["Sovereign Mesh"])
 
-_infinity_mesh = GlobalInfinityMesh()
-_infinity_vortex = InfinityVortex()
+
+# The infinity mesh / vortex managers carry a fail-closed dependency on
+# LICK_HMAC_KEY and a writable sovereign-evidence directory, resolved in their
+# __init__. Instantiating them at module import made *importing this router*
+# (and therefore the whole sovereign API, under NO_STUBS) crash whenever those
+# runtime prerequisites were absent at boot. We instead build them lazily on
+# first access via PEP 562 module __getattr__: every existing ``_infinity_mesh``
+# / ``_infinity_vortex`` reference keeps working unchanged, the singletons are
+# created once and cached, and any LICK/evidence misconfiguration now surfaces
+# fail-closed at the calling endpoint rather than aborting API boot.
+def __getattr__(name: str):
+    if name == "_infinity_mesh":
+        instance = GlobalInfinityMesh()
+        globals()["_infinity_mesh"] = instance
+        return instance
+    if name == "_infinity_vortex":
+        instance = InfinityVortex()
+        globals()["_infinity_vortex"] = instance
+        return instance
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 
 class ChannelPaymentRequest(BaseModel):

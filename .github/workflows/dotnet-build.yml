@@ -1,34 +1,8 @@
 name: dotnet-build
 
 on:
-  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
-  # hosted runners. Run manually via workflow_dispatch until billing is restored.
-#  pull_request:
-#    branches: [ "main" ]
-#    paths:
-#      - '**/*.sln'
-#      - '**/*.csproj'
-#      - '**/*.cs'
-#      - 'Common.Fabric/**'
-#      - 'KoreNet.API/**'
-#      - 'Kore*.Module/**'
-#      - '.github/workflows/dotnet-build.yml'
-#      - 'services/crm-portal/**'
-#      - '!kip_pack/**'
-#      - '!.github/workflows/python-kip-pack.yml'
-#  push:
-#    branches: [ "main" ]
-#    paths:
-#      - '**/*.sln'
-#      - '**/*.csproj'
-#      - '**/*.cs'
-#      - 'Common.Fabric/**'
-#      - 'KoreNet.API/**'
-#      - 'Kore*.Module/**'
-#      - '.github/workflows/dotnet-build.yml'
-#      - 'services/crm-portal/**'
-#      - '!kip_pack/**'
-#      - '!.github/workflows/python-kip-pack.yml'
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
   workflow_dispatch:
 
 env:
@@ -38,7 +12,7 @@ env:
 
 jobs:
   conflict-check:
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +50,7 @@ jobs:
 
   build:
     needs: conflict-check
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -163,7 +137,7 @@ jobs:
             "${WEBHOOK}" || true
 
   fail-gate-enforcement:
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

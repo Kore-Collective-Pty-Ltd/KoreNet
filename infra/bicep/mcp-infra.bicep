@@ -123,6 +123,9 @@ output mcpGithubClientId string = identity.outputs.mcpGithubClientId
 @description('Client ID of uami-mcp-koreoracle.')
 output mcpKoreoracleClientId string = identity.outputs.mcpKoreoracleClientId
 
+@description('Client ID of uami-mcp-auditor (read-only).')
+output mcpAuditorClientId string = identity.outputs.mcpAuditorClientId
+
 @description('Principal ID of uami-mcp-eventbus.')
 output mcpEventbusPrincipalId string = identity.outputs.mcpEventbusPrincipalId
 
@@ -137,6 +140,9 @@ output mcpGithubPrincipalId string = identity.outputs.mcpGithubPrincipalId
 
 @description('Principal ID of uami-mcp-koreoracle.')
 output mcpKoreoraclePrincipalId string = identity.outputs.mcpKoreoraclePrincipalId
+
+@description('Principal ID of uami-mcp-auditor (read-only).')
+output mcpAuditorPrincipalId string = identity.outputs.mcpAuditorPrincipalId
 
 @description('Command to retrieve AKS OIDC issuer URL for Workload Identity federation.')
 output aksOidcIssuerCommand string = 'az aks show --name ${aksClusterName} --resource-group ${existingAksResourceGroup} --subscription ${existingAksSubscriptionId} --query "oidcIssuerProfile.issuerUrl" -o tsv'

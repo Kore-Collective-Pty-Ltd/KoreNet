@@ -146,8 +146,11 @@
   {
     "employee_id": "EMP-001",
     "full_name": "Bryan Wayne Maiden",
-    "account_number": "63193789155",
-    "bic": "FIRNZAJJ",
+    "account_number": "10277185279",
+    "bic": "SBZAZAJJ",
+    "bank_name": "Standard Bank of South Africa Limited",
+    "branch_code": "051001",
+    "account_type": "Signature Account",
     "currency": "ZAR",
     "email": "bryan@korenet.cloud",
     "salary": 9530500.0

@@ -93,6 +93,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: ETERNAL_GATEWAY_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: FASTPASS_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: LICK__HmacKey
               valueFrom:
                 secretKeyRef:

@@ -86,39 +86,9 @@ namespace KoreNet.API.Controllers
 
         {
 
-            var msgId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var result = await _iso20022Service.ExecuteAsync("pacs.008.initiate", new Dictionary<string, object> { ["request"] = request });
 
-            var uetr = Guid.NewGuid().ToString().ToUpper();
-
-            return Ok(new
-
-            {
-
-                success = true,
-
-                messageId = msgId,
-
-                uetr,
-
-                messageType = "pacs.008.001.10",
-
-                creationDateTime = DateTime.UtcNow.ToString("O"),
-
-                numberOfTransactions = 1,
-
-                settlementMethod = "CLRG",
-
-                instructedAmount = new { amount = request.Amount, currency = request.Currency },
-
-                debtorAgent = new { bicfi = request.DebtorBic },
-
-                creditorAgent = new { bicfi = request.CreditorBic },
-
-                remittanceInformation = request.RemittanceInfo,
-
-                status = "ACSP"
-
-            });
+            return Ok(result);
 
         }
 
@@ -146,27 +116,9 @@ namespace KoreNet.API.Controllers
 
         {
 
-            return Ok(new
+            var result = await _iso20022Service.ExecuteAsync("pacs.002.status", new Dictionary<string, object> { ["request"] = request });
 
-            {
-
-                success = true,
-
-                messageType = "pacs.002.001.12",
-
-                originalMessageId = request.OriginalMessageId,
-
-                originalUetr = request.OriginalUetr,
-
-                groupStatus = "ACCP",
-
-                statusReasonCode = "AC01",
-
-                acceptanceDateTime = DateTime.UtcNow.ToString("O"),
-
-                transactionStatus = new { status = "ACSP", reason = "AcceptedSettlementInProcess" }
-
-            });
+            return Ok(result);
 
         }
 
@@ -194,41 +146,9 @@ namespace KoreNet.API.Controllers
 
         {
 
-            var msgId = $"PAIN001-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var result = await _iso20022Service.ExecuteAsync("pain.001.initiate", new Dictionary<string, object> { ["request"] = request });
 
-            return Ok(new
-
-            {
-
-                success = true,
-
-                messageId = msgId,
-
-                messageType = "pain.001.001.11",
-
-                creationDateTime = DateTime.UtcNow.ToString("O"),
-
-                numberOfTransactions = request.PaymentCount,
-
-                controlSum = request.TotalAmount,
-
-                initiatingParty = request.InitiatingParty,
-
-                paymentInformation = new
-
-                {
-
-                    paymentMethod = "TRF",
-
-                    requestedExecutionDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-
-                    serviceLevel = "SEPA"
-
-                },
-
-                status = "ACTC"
-
-            });
+            return Ok(result);
 
         }
 
@@ -256,23 +176,9 @@ namespace KoreNet.API.Controllers
 
         {
 
-            return Ok(new
+            var result = await _iso20022Service.ExecuteAsync("pain.002.status", new Dictionary<string, object> { ["request"] = request });
 
-            {
-
-                success = true,
-
-                messageType = "pain.002.001.12",
-
-                originalMessageId = request.OriginalMessageId,
-
-                groupStatus = "ACCP",
-
-                originalCreationDateTime = request.OriginalCreationDate,
-
-                statusReasonInformation = new { reason = "AcceptedCustomerProfile", additionalInfo = "Payment accepted for processing" }
-
-            });
+            return Ok(result);
 
         }
 
@@ -300,31 +206,9 @@ namespace KoreNet.API.Controllers
 
         {
 
-            return Ok(new
+            var result = await _iso20022Service.ExecuteAsync("camt.053.statement", new Dictionary<string, object> { ["request"] = request });
 
-            {
-
-                success = true,
-
-                messageType = "camt.053.001.08",
-
-                statementId = $"STMT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
-
-                accountId = request.AccountId,
-
-                fromDate = request.FromDate,
-
-                toDate = request.ToDate,
-
-                openingBalance = request.OpeningBalance,
-
-                closingBalance = request.ClosingBalance,
-
-                entries = new List<object>(),
-
-                creationDateTime = DateTime.UtcNow.ToString("O")
-
-            });
+            return Ok(result);
 
         }
 
@@ -352,29 +236,9 @@ namespace KoreNet.API.Controllers
 
         {
 
-            return Ok(new
+            var result = await _iso20022Service.ExecuteAsync("camt.054.notification", new Dictionary<string, object> { ["request"] = request });
 
-            {
-
-                success = true,
-
-                messageType = "camt.054.001.08",
-
-                notificationId = $"NTFN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
-
-                accountId = request.AccountId,
-
-                creditDebitIndicator = request.CreditDebit,
-
-                amount = request.Amount,
-
-                currency = request.Currency,
-
-                valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-
-                status = "BOOK"
-
-            });
+            return Ok(result);
 
         }
 
@@ -702,7 +566,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("gfo/execute")]
 
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
 
         /// <summary>
@@ -725,7 +589,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("cross-integration/sync")]
 
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
 
         /// <summary>
@@ -748,7 +612,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("orchestrator/execute")]
 
-        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 
 }

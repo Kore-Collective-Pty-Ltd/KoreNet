@@ -14,6 +14,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
@@ -66,41 +67,6 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   return response.json() as Promise<unknown>;
 }
 
-/**
- * Build an MCP tool result that surfaces the ACTUAL underlying error to the
- * caller (isError result) instead of throwing. A thrown error is reported
- * opaquely as "cancelled" by the MCP client; an isError result carries the
- * real message, error name, wrapped cause (fetch/undici hide the real reason
- * in .cause) and a short stack so operators can see what actually failed.
- */
-function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
-  const name = err instanceof Error ? err.name : 'Error';
-  const cause = err instanceof Error && err.cause !== undefined
-    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
-    : undefined;
-  const stack = err instanceof Error && err.stack
-    ? err.stack.split('\n').slice(0, 6).join('\n')
-    : undefined;
-  return {
-    isError: true as const,
-    content: [{
-      type: 'text' as const,
-      text: JSON.stringify({
-        success: false,
-        error: `${tool} failed`,
-        tool,
-        correlationId,
-        message,
-        name,
-        ...(cause !== undefined ? { cause } : {}),
-        ...(context !== undefined ? { context } : {}),
-        ...(stack ? { stack } : {}),
-      }, null, 2),
-    }],
-  };
-}
-
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
   try {
     const data = await korenetGet(path, correlationId);
@@ -109,7 +75,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    return toolFailure(tool, correlationId, err, context);
+    return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }
 
@@ -119,7 +85,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.getStatus',
+    'controlPlane_getStatus',
     'Read KoreNet control-plane watchdog status. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -130,7 +96,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.listServices',
+    'controlPlane_listServices',
     'Read control-plane monitored services. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -141,7 +107,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.getMetrics',
+    'controlPlane_getMetrics',
     'Read watchdog/control-plane metrics for an optional time range. READ-ONLY.',
     { from: z.string().datetime().optional(), to: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
     async ({ from, to, correlationId }: { from?: string; to?: string; correlationId?: string }) => {
@@ -156,7 +122,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.checkServiceHealth',
+    'controlPlane_checkServiceHealth',
     'Read one control-plane service health state. READ-ONLY.',
     { serviceId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ serviceId, correlationId }: { serviceId: string; correlationId?: string }) => {
@@ -167,7 +133,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.checkAllServiceHealth',
+    'controlPlane_checkAllServiceHealth',
     'Read all monitored control-plane service health states. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -178,7 +144,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.getActiveAlerts',
+    'controlPlane_getActiveAlerts',
     'Read active watchdog alerts with optional severity filter. READ-ONLY.',
     { severity: z.string().optional(), limit: z.number().int().min(1).max(500).default(50), correlationId: z.string().uuid().optional() },
     async ({ severity, limit, correlationId }: { severity?: string; limit: number; correlationId?: string }) => {
@@ -191,7 +157,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.getIncidentHistory',
+    'controlPlane_getIncidentHistory',
     'Read watchdog incident history for an optional time range. READ-ONLY.',
     { from: z.string().datetime().optional(), to: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
     async ({ from, to, correlationId }: { from?: string; to?: string; correlationId?: string }) => {
@@ -206,7 +172,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.getRecoveryActions',
+    'controlPlane_getRecoveryActions',
     'Read available recovery actions for a monitored service. READ-ONLY.',
     { serviceId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ serviceId, correlationId }: { serviceId: string; correlationId?: string }) => {
@@ -217,7 +183,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.getSystemHealth',
+    'controlPlane_getSystemHealth',
     'Read full monitoring system health report. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -228,7 +194,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.getSystemServices',
+    'controlPlane_getSystemServices',
     'Read monitoring-engine service status inventory. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -239,7 +205,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.getSystemMetricsSnapshot',
+    'controlPlane_getSystemMetricsSnapshot',
     'Read current monitoring metrics snapshot. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -250,7 +216,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'controlPlane.proposeRestartRunbook',
+    'controlPlane_proposeRestartRunbook',
     'Return the gated service restart runbook and exact confirmation phrase. Does not restart anything.',
     { serviceId: z.string().min(1), reason: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ serviceId, reason, correlationId }: { serviceId: string; reason: string; correlationId?: string }) => {
@@ -261,7 +227,7 @@ function createMcpServer(): McpServer {
         parameters: { serviceId, reason },
         expectedOutcome: 'Rolling restart requested only through runbook-mcp after human confirmation',
         confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-        executionTool: 'runbooks.execute',
+        executionTool: 'runbooks_execute',
         note: 'This control-plane MCP server never calls restart endpoints directly.',
         correlationId: corrId,
       };

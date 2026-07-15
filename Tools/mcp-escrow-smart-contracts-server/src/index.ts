@@ -14,6 +14,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
@@ -66,41 +67,6 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   return response.json() as Promise<unknown>;
 }
 
-/**
- * Build an MCP tool result that surfaces the ACTUAL underlying error to the
- * caller (isError result) instead of throwing. A thrown error is reported
- * opaquely as "cancelled" by the MCP client; an isError result carries the
- * real message, error name, wrapped cause (fetch/undici hide the real reason
- * in .cause) and a short stack so operators can see what actually failed.
- */
-function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
-  const name = err instanceof Error ? err.name : 'Error';
-  const cause = err instanceof Error && err.cause !== undefined
-    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
-    : undefined;
-  const stack = err instanceof Error && err.stack
-    ? err.stack.split('\n').slice(0, 6).join('\n')
-    : undefined;
-  return {
-    isError: true as const,
-    content: [{
-      type: 'text' as const,
-      text: JSON.stringify({
-        success: false,
-        error: `${tool} failed`,
-        tool,
-        correlationId,
-        message,
-        name,
-        ...(cause !== undefined ? { cause } : {}),
-        ...(context !== undefined ? { context } : {}),
-        ...(stack ? { stack } : {}),
-      }, null, 2),
-    }],
-  };
-}
-
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
   try {
     const data = await korenetGet(path, correlationId);
@@ -109,7 +75,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    return toolFailure(tool, correlationId, err, context);
+    return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }
 
@@ -119,7 +85,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.getContractStatus',
+    'escrow_getContractStatus',
     'Read escrow smart contract settlement status and hashes. READ-ONLY.',
     { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
@@ -130,7 +96,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.listContractStatuses',
+    'escrow_listContractStatuses',
     'Read escrow smart contract settlement status page. READ-ONLY.',
     {
       page: z.number().int().min(0).default(0),
@@ -145,7 +111,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.getMetrics',
+    'escrow_getMetrics',
     'Read escrow service metrics. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -156,7 +122,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.getEscrow',
+    'escrow_getEscrow',
     'Read escrow record by escrowId. READ-ONLY.',
     { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
@@ -167,7 +133,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.getStats',
+    'escrow_getStats',
     'Read escrow aggregate stats. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -178,7 +144,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.getAuditTrail',
+    'escrow_getAuditTrail',
     'Read escrow audit trail by escrowId. READ-ONLY.',
     { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
@@ -189,7 +155,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.getSettlementPreview',
+    'escrow_getSettlementPreview',
     'Read escrow settlement preview by escrowId. READ-ONLY.',
     { escrowId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ escrowId, correlationId }: { escrowId: string; correlationId?: string }) => {
@@ -200,7 +166,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.monitorSettlement',
+    'escrow_monitorSettlement',
     'Read escrow settlement monitor state by UETR. READ-ONLY.',
     { uetr: z.string().uuid('UETR must be a lowercase UUID with hyphens'), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
@@ -211,7 +177,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.getRuntimeEndpoint',
+    'escrow_getRuntimeEndpoint',
     'Read escrow health/readiness/metrics endpoints. READ-ONLY.',
     { component: z.enum(['escrow', 'escrowStatus']), endpoint: z.enum(['health', 'readiness', 'metrics']), correlationId: z.string().uuid().optional() },
     async ({
@@ -242,7 +208,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'escrow.getAnchoringPolicy',
+    'escrow_getAnchoringPolicy',
     'Return escrow anchoring posture for agents: KoreChain preferred, no external Ethereum RPC writes.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {

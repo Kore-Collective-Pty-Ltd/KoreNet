@@ -5,7 +5,13 @@ global:
       enabled: false
     certificates:
       cloud:
-        certManagerEnabled: true
+        # false: the *.korenet.cloud wildcard is served by the GoDaddy fullchain cert
+        # synced from korenet-kv (secret wildcardcloudcert-fullchain, issuer "Go Daddy
+        # Secure Certificate Authority - G2"). A cert-manager ACME Certificate here fights
+        # that secret and fails closed with IncorrectIssuer (it must NOT overwrite the
+        # GoDaddy cert with Let's Encrypt). GoDaddy renewal is handled out-of-band (KV
+        # re-import + sync) before the cert's notAfter.
+        certManagerEnabled: false
         secretName: wildcardcloudcert-fullchain
       vip:
         certManagerEnabled: false
@@ -403,6 +409,14 @@ settlementPolicy:
     maxWindowMinutes: 15
   maxDriftMinutes: 5
 
+# bank-dashboard is served canonically by the separate default-namespace Helm
+# release ("korenet"), image bank-dashboard:20260713-finalize-hop2 (SameSite=Lax
+# session cookie + first-party /auth/finalize hop that survives OAuth cookie
+# purge). This umbrella subchart deployed a duplicate into the korenet namespace
+# with a stale image and a second bank.korenet.cloud ingress, creating a host
+# conflict. Disabled so Argo prunes the duplicate and stops resurrecting it.
+bank-dashboard:
+  enabled: false
 common-fabric:
   enabled: true
 kcsa:
@@ -485,6 +499,12 @@ tokenization:
   enabled: true
 lickcli:
   enabled: true
+  # Global imageTag 20260429-live1 was never published to the lickcli repo
+  # (ImagePullBackOff: not found). Override with a known-good published tag.
+  # (SOV-FIX-IMGTAG-20260624)
+  image:
+    repository: korenetsacr.azurecr.io/lickcli
+    tag: "77.7.11"
 onofframp:
   enabled: true
 ucc:
@@ -769,7 +789,10 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.41"
+    # 77.7.41 was never published to ACR (ImagePullBackOff: not found). Pin to
+    # the known-good published tag that the serving pod already runs.
+    # (SOV-FIX-IMGTAG-20260624)
+    tag: "sso-20260623a"
   autoscaling:
     enabled: false
   service:
@@ -3203,6 +3226,14 @@ gfv-tokens:
 tlsSync:
   enabled: true
   keyVaultName: "korenet-kv"
+  # Auth mode for the cert-sync CronJob's `az login`:
+  #   servicePrincipal (default) — uses azureCredentialsSecret (tenantId/clientId/
+  #     clientSecret). Unchanged behaviour for existing namespaces.
+  #   workloadIdentity — federated login via the pod's AKS Workload Identity; needs
+  #     workloadIdentityClientId set and NO static secret. Set in a per-namespace
+  #     overlay for namespaces lacking azure-credentials (e.g. korenetprod).
+  authMode: servicePrincipal
+  workloadIdentityClientId: ""
   azureCredentialsSecret: "azure-credentials"
   pfxPasswordSecret: "tls-pfx-credentials"
   schedule: "0 */6 * * *"
@@ -3270,7 +3301,7 @@ kore-praetor:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "77.7.39"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3310,7 +3341,7 @@ kore-aegis:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "77.7.39"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3350,7 +3381,7 @@ kore-diplomat:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "77.7.39"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3390,7 +3421,7 @@ kore-veritas:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "77.7.39"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3420,3 +3451,53 @@ kore-veritas:
     limits:
       cpu: "1"
       memory: 1Gi
+
+teams-approval-integration:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/teams-approval-integration
+    tag: "7.7.7"
+    pullPolicy: Always
+  serviceAccount:
+    create: false
+    name: "korenet-deploy"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: teams-approval.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - teams-approval.korenet.cloud
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 80
+  env:
+    - name: PRODUCTION_MODE
+      value: "true"
+    - name: GOVERNANCE_EMAIL
+      value: "bryan@korenet.cloud"
+    - name: LICK_ENABLED
+      value: "true"
+    - name: EVENTBUS_ENABLED
+      value: "true"

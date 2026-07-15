@@ -184,6 +184,36 @@ def enrich_instrument_from_isin_record(
     return changed
 
 
+def _registry_record_is_anchored(rec: dict) -> bool:
+    """A registry record is the signed source of truth when externally anchored."""
+    if not isinstance(rec, dict):
+        return False
+    if rec.get("externally_provided"):
+        return True
+    validation = rec.get("validation") or {}
+    if validation.get("externally_validated"):
+        return True
+    ec = rec.get("euroclear_certification") or {}
+    if ec.get("euroclear_eligible"):
+        return True
+    return False
+
+
+def _anchored_isin_by_ncd_id(records: dict) -> Dict[str, str]:
+    """Map ncd_id -> signed ISIN for externally-anchored registry records only."""
+    index: Dict[str, str] = {}
+    for isin_key, rec in (records or {}).items():
+        if not _registry_record_is_anchored(rec):
+            continue
+        ncd_id = (rec.get("ncd_id") or "").strip()
+        if not ncd_id:
+            continue
+        signed = (rec.get("isin") or isin_key or "").strip().upper()
+        if signed:
+            index[ncd_id] = signed
+    return index
+
+
 def restore_signed_isins(
     instruments: list,
     *,
@@ -194,12 +224,25 @@ def restore_signed_isins(
     from identifier_registry import populate_anna_fields
 
     records = isin_records or {}
+    # ncd_id -> signed ISIN, derived from externally-anchored registry records.
+    # This converges instruments whose ISIN drifted via a sovereign refresh even
+    # when no ``superseded_invalid_isin`` breadcrumb was recorded on the row.
+    anchored_by_ncd = _anchored_isin_by_ncd_id(records)
     changed = 0
     enriched = 0
 
     for inst in instruments:
         signed = (inst.get("superseded_invalid_isin") or "").strip().upper()
         current = (inst.get("isin") or "").strip().upper()
+
+        if not signed:
+            ncd_id = (inst.get("ncd_id") or "").strip()
+            anchored = anchored_by_ncd.get(ncd_id, "")
+            # Only converge when the registry's signed value actually differs
+            # from what the row currently shows (the drift we are correcting).
+            if anchored and anchored != current:
+                signed = anchored
+
         if not signed or signed == current:
             continue
 

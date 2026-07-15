@@ -1,24 +1,13 @@
 name: Ingress TLS (GoDaddy full chain)
 
 on:
-  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
-  # hosted runners. Run manually via workflow_dispatch until billing is restored.
-#  pull_request:
-#    paths:
-#      - 'services/**'
-#      - 'ops/ingress/**'
-#      - 'Infrastructure/helm/**'
-#      - 'Infrastructure/scripts/**'
-#      - 'Infrastructure/k8s/policies/**'
-#      - 'scripts/lint-ingress-tls-godaddy.sh'
-#  push:
-#    branches:
-#      - main
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
   workflow_dispatch:
 
 jobs:
   lint-ingress-tls:
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     steps:
       - uses: actions/checkout@v4
       - name: Forbid private-CA / legacy TLS secret names in ingress manifests

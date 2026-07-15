@@ -534,7 +534,9 @@ def _is_hex_token(value: str, minimum_length: int = 16) -> bool:
     return all(ch in "0123456789abcdef" for ch in candidate)
 
 
-def _matches_anchor_prefix(expected: str, supplied: str, prefix_length: int = 32) -> bool:
+def _matches_anchor_prefix(
+    expected: str, supplied: str, prefix_length: int = 32
+) -> bool:
     if not expected or not supplied:
         return False
     return hmac.compare_digest(expected[:prefix_length], supplied[:prefix_length])
@@ -626,9 +628,8 @@ def validate_passport(
         if passport_id
         else ""
     )
-    validated = (
-        bool(passport_id)
-        and _matches_anchor_prefix(expected_chain, authorization_chain)
+    validated = bool(passport_id) and _matches_anchor_prefix(
+        expected_chain, authorization_chain
     )
     return {
         "passport_validated": validated,
@@ -823,11 +824,15 @@ def validate_apex_sovereign(
         "apex_id": apex_id,
         "sovereign_seal": sovereign_seal[:32],
         "apex_chain": apex_chain[:32],
-        "jurisdiction_approvals": evidence.get("jurisdiction_approvals", jurisdiction_approvals),
+        "jurisdiction_approvals": evidence.get(
+            "jurisdiction_approvals", jurisdiction_approvals
+        ),
         "authority_tier": evidence.get("authority_tier", "UNVERIFIED"),
         "supreme_authorization": bool(evidence.get("supreme_authorization", False)),
         "settlement_authority": evidence.get("settlement_authority", "UNVERIFIED"),
-        "cross_jurisdiction_cleared": bool(evidence.get("cross_jurisdiction_cleared", False)),
+        "cross_jurisdiction_cleared": bool(
+            evidence.get("cross_jurisdiction_cleared", False)
+        ),
         "timestamp": ts_val,
     }
 
@@ -875,7 +880,8 @@ def validate_omnivision(
             "health": target_evidence.get("health", "UNKNOWN"),
             "monitoring": target_evidence.get("monitoring", "UNKNOWN"),
             "alerts": target_evidence.get("alerts", None),
-            "anchor_verified": visible and _matches_anchor_prefix(target_anchor, anchor, 16),
+            "anchor_verified": visible
+            and _matches_anchor_prefix(target_anchor, anchor, 16),
         }
     validated = (
         bool(omnivision_id)
@@ -905,23 +911,101 @@ def validate_omnivision(
     }
 
 
+NEXUS_AUDIT_VARIANT = "nexus-quantum-global-audit"
+
+
+def _nexus_lick_seal(data: str) -> Optional[str]:
+    """LICK-HMAC seal over ``data`` under the NEXUS Quantum Global Audit variant.
+
+    Returns ``None`` when ``KORE_LICK_HMAC_KEY`` is not configured. Callers MUST
+    treat a ``None`` seal as an audit failure (fail-closed): the audit cannot be
+    cryptographically sealed without its keying material, so it is NOT reported
+    as complete. No silent success.
+    """
+    if not LICK_HMAC_KEY:
+        return None
+    return generate_lick_variant_signature(NEXUS_AUDIT_VARIANT, data)
+
+
+def _verify_nexus_seal(data: str, seal: Optional[str]) -> bool:
+    """Recompute and constant-time-verify a NEXUS LICK seal over ``data``."""
+    if not seal:
+        return False
+    expected = _nexus_lick_seal(data)
+    if expected is None:
+        return False
+    return hmac.compare_digest(expected, seal)
+
+
 def run_global_audit(
     session_id: str,
     step: int,
     operation: str,
     payload: Dict[str, Any],
 ) -> Dict[str, Any]:
+    """NEXUS Quantum Global Audit.
+
+    Propagates a hash-chained, quantum-anchored, LICK-sealed audit across all
+    ULL broadcast targets and returns an HONEST, fail-closed verdict. Every
+    per-target ``delivered`` flag is derived from an actual cryptographic
+    verification (anchor recomputation + LICK-seal recompute/compare) — there is
+    no blanket ``True``. If the LICK keying material is absent, or any target or
+    the top-level NEXUS/quantum seal fails to verify, ``audit_complete`` and
+    ``sealed`` are ``False`` (no silent success).
+    """
     audit_id = _id("AUDIT")
     audit_anchor = _anchor(f"AUDIT:{audit_id}:{session_id}:{step}:{operation}")
-    propagation_results = {}
+
+    propagation_results: Dict[str, Any] = {}
+    delivered_count = 0
     for target in ULL_BROADCAST_TARGETS:
-        target_hash = _anchor(f"AUDIT_PROP:{audit_id}:{target}")
+        target_input = (
+            f"NEXUS:AUDIT_PROP:{audit_id}:{session_id}:{step}:{operation}:{target}"
+        )
+        target_anchor = _anchor(target_input)
+        seal_input = f"{audit_id}:{target}:{target_anchor}"
+
+        verified = False
+        attempts = 0
+        delivery_seal: Optional[str] = None
+        # Real repeat-resilience loop: recompute the anchor and its LICK seal and
+        # verify both. A configuration failure (missing LICK key) never verifies,
+        # so the loop exhausts its retries and the target is reported as NOT
+        # delivered rather than falsely sealed.
+        for attempt in range(1, REPEAT_RESILIENCE + 1):
+            attempts = attempt
+            anchor_ok = hmac.compare_digest(_anchor(target_input), target_anchor)
+            delivery_seal = _nexus_lick_seal(seal_input)
+            seal_ok = _verify_nexus_seal(seal_input, delivery_seal)
+            if anchor_ok and seal_ok:
+                verified = True
+                break
+
+        if verified:
+            delivered_count += 1
         propagation_results[target] = {
-            "delivered": True,
-            "hash": target_hash[:16],
-            "attempts": 1,
+            "delivered": verified,
+            "verified": verified,
+            "anchor": target_anchor[:16],
+            "delivery_seal": delivery_seal[:32] if delivery_seal else None,
+            "attempts": attempts,
             "max_retries": REPEAT_RESILIENCE,
         }
+
+    targets_total = len(ULL_BROADCAST_TARGETS)
+    all_targets_verified = delivered_count == targets_total
+
+    quantum_anchor = _anchor(
+        f"NEXUS:QUANTUM:AUDIT:{audit_id}:{session_id}:{step}:{operation}"
+    )
+    composite = (
+        f"{audit_anchor}:{quantum_anchor}:{delivered_count}/{targets_total}:{operation}"
+    )
+    nexus_seal = _nexus_lick_seal(composite)
+    nexus_seal_verified = _verify_nexus_seal(composite, nexus_seal)
+
+    audit_complete = all_targets_verified and nexus_seal_verified
+
     return {
         "audit_id": audit_id,
         "audit_anchor": audit_anchor[:32],
@@ -930,8 +1014,20 @@ def run_global_audit(
         "parallel_propagation": PARALLEL_CONCURRENCY,
         "repeat_resilience": REPEAT_RESILIENCE,
         "targets_propagated": len(propagation_results),
+        "targets_verified": delivered_count,
         "propagation_results": propagation_results,
-        "sealed": True,
+        "nexus_quantum_global_audit": {
+            "audit_complete": audit_complete,
+            "variant": NEXUS_AUDIT_VARIANT,
+            "quantum_anchor": quantum_anchor[:32],
+            "nexus_seal": nexus_seal[:32] if nexus_seal else None,
+            "nexus_seal_verified": nexus_seal_verified,
+            "lick_sealed": nexus_seal is not None,
+            "targets_verified": delivered_count,
+            "targets_total": targets_total,
+            "all_targets_verified": all_targets_verified,
+        },
+        "sealed": audit_complete,
         "timestamp": _ts(),
     }
 
@@ -1650,6 +1746,71 @@ def full_ecosystem_auth(
         "global_audit": audit,
         "ecosystem_status": "FULLY_AUTHENTICATED",
         "auth_mode": "ENFORCED_LICK_UV_SUPERADMIN_MTLS",
+    }
+
+
+@router.post("/nexus/quantum-global-audit")
+async def nexus_quantum_global_audit(
+    request: Dict[str, Any],
+    authorization: Optional[str] = Header(None),
+    x_lick_ts: Optional[str] = Header(None),
+    x_lick_sig: Optional[str] = Header(None),
+    x_lick_variant: Optional[str] = Header(None),
+):
+    """NEXUS Quantum Global Audit.
+
+    Superadmin-gated (LICK + UV + SUPERADMIN token + mTLS material), read-only
+    audit that propagates a quantum-anchored, LICK-sealed audit across all ULL
+    broadcast targets and returns a FAIL-CLOSED verdict. It verifies and seals
+    only — it moves no funds and changes no ledger state. An incomplete or
+    unsealed audit is returned as HTTP 503 (never a silent success).
+    """
+    session_id = request.get("sessionId", _id("SESS"))
+    step = int(request.get("step", 0))
+    operation = str(request.get("operation", "NEXUS_QUANTUM_GLOBAL_AUDIT"))
+    payload_json = json.dumps(
+        request, separators=(",", ":"), sort_keys=True, default=str
+    )
+    auth_result = full_ecosystem_auth(
+        request,
+        session_id,
+        operation,
+        step,
+        payload_json,
+        authorization,
+        x_lick_ts,
+        x_lick_sig,
+        x_lick_variant,
+    )
+    audit = auth_result["global_audit"]
+    nexus = audit["nexus_quantum_global_audit"]
+    if not nexus["audit_complete"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "error": "nexus_quantum_global_audit_incomplete",
+                "audit_complete": False,
+                "targets_verified": nexus["targets_verified"],
+                "targets_total": nexus["targets_total"],
+                "lick_sealed": nexus["lick_sealed"],
+                "nexus_seal_verified": nexus["nexus_seal_verified"],
+            },
+        )
+    return {
+        "status": "SEALED",
+        "read_only": True,
+        "session_id": session_id,
+        "audit_id": audit["audit_id"],
+        "audit_anchor": audit["audit_anchor"],
+        "nexus_quantum_global_audit": nexus,
+        "targets_verified": audit["targets_verified"],
+        "targets_total": nexus["targets_total"],
+        "propagation_results": audit["propagation_results"],
+        "authentication": {
+            "ecosystem_status": auth_result["ecosystem_status"],
+            "auth_mode": auth_result["auth_mode"],
+        },
+        "timestamp": _ts(),
     }
 
 
@@ -3149,7 +3310,9 @@ async def ecosystem_health():
             mtls_validation["mtls_material_configured"],
         )
     )
-    ecosystem_status = "HEALTHY" if redis_status == "HEALTHY" and auth_ready else "DEGRADED"
+    ecosystem_status = (
+        "HEALTHY" if redis_status == "HEALTHY" and auth_ready else "DEGRADED"
+    )
 
     return {
         "status": ecosystem_status,

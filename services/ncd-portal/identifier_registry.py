@@ -56,12 +56,16 @@ def _isin_luhn_valid(isin: str) -> bool:
     total = 0
     for i, d in enumerate(reversed(digits)):
         n = int(d)
-        if i % 2 == 0:
+        if i % 2 == 1:  # double every second digit from right, NOT the check digit
             n *= 2
             if n > 9:
                 n -= 9
         total += n
-    return (10 - (total % 10)) % 10 == int(isin_clean[11])
+    # `digits` is the FULL 12-char ISIN expanded (check digit included), so a
+    # valid ISIN's Luhn sum is congruent to 0 mod 10 (ISO 6166). Do NOT re-derive
+    # the check digit here — that conflates validation with computation and
+    # wrongly rejects valid ISINs (e.g. US0378331005).
+    return total % 10 == 0
 
 
 def isin_validation_error(isin: str) -> Optional[str]:
@@ -176,7 +180,9 @@ def _build_depository_additional_data(
     except (TypeError, ValueError):
         period_years = 5
 
-    euroclear_ref = _depository_ref(metadata, "ECL", "pof_euroclear_ref", "include_euroclear")
+    euroclear_ref = _depository_ref(
+        metadata, "ECL", "pof_euroclear_ref", "include_euroclear"
+    )
     clearstream_ref = _depository_ref(
         metadata, "CLR", "pof_clearstream_ref", "include_clearstream"
     )
@@ -184,7 +190,9 @@ def _build_depository_additional_data(
     if _coerce_bool(metadata.get("include_binance"), False):
         binance_ref = _clean(metadata.get("binance_account_id")) or f"BNB-{isin}"
     okx_ref = ""
-    if _coerce_bool(metadata.get("register_okx"), False) or metadata.get("okx_account_id"):
+    if _coerce_bool(metadata.get("register_okx"), False) or metadata.get(
+        "okx_account_id"
+    ):
         okx_ref = _clean(metadata.get("okx_account_id")) or f"OKX-{isin}"
 
     beneficiary_swift = _clean(metadata.get("beneficiary_swift_code"))
@@ -286,8 +294,10 @@ class IdentifierRegistry:
         self.ncd_registry_path = ncd_registry_path
         self.global_registry_path = global_registry_path
         self.portal_base_url = portal_base_url
-        self.repo_root = repo_root or os.environ.get("NCD_REPO_ROOT") or os.path.normpath(
-            os.path.join(os.path.dirname(__file__), "..", "..")
+        self.repo_root = (
+            repo_root
+            or os.environ.get("NCD_REPO_ROOT")
+            or os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
         )
 
     @staticmethod
@@ -321,9 +331,7 @@ class IdentifierRegistry:
     @staticmethod
     def _global_record_ncd_id(rec: dict) -> str:
         return _clean(
-            rec.get("ncd_id")
-            or (rec.get("additional_data") or {}).get("ncd_id")
-            or ""
+            rec.get("ncd_id") or (rec.get("additional_data") or {}).get("ncd_id") or ""
         )
 
     def _load_global_isins(self) -> Dict[str, dict]:
@@ -381,14 +389,14 @@ class IdentifierRegistry:
 
         global_isins = self._load_global_isins()
         for isin_key, rec in global_isins.items():
-            if exclude_ncd_id and self._global_record_ncd_id(rec) == _clean(exclude_ncd_id):
+            if exclude_ncd_id and self._global_record_ncd_id(rec) == _clean(
+                exclude_ncd_id
+            ):
                 continue
             if exclude_kore_id:
                 si0 = rec.get("searchable_identifiers") or {}
                 rec_kid = _clean(
-                    rec.get("instrument_kore_id")
-                    or si0.get("instrument_kore_id")
-                    or ""
+                    rec.get("instrument_kore_id") or si0.get("instrument_kore_id") or ""
                 )
                 if rec_kid == _clean(exclude_kore_id):
                     continue
@@ -401,7 +409,10 @@ class IdentifierRegistry:
             ]
             if id_type in ("all", "isin") and _clean(isin_key) == needle:
                 pass
-            elif id_type == "cusip" and needle not in (_clean(rec.get("cusip")), _clean(si.get("cusip"))):
+            elif id_type == "cusip" and needle not in (
+                _clean(rec.get("cusip")),
+                _clean(si.get("cusip")),
+            ):
                 continue
             elif id_type == "cins" and needle != _clean(si.get("cins")):
                 continue
@@ -446,12 +457,32 @@ class IdentifierRegistry:
 
         global_isins = self._load_global_isins()
         for isin_key, rec in global_isins.items():
-            if exclude_ncd_id and self._global_record_ncd_id(rec) == _clean(exclude_ncd_id):
+            if exclude_ncd_id and self._global_record_ncd_id(rec) == _clean(
+                exclude_ncd_id
+            ):
                 continue
+            # Mirror search(): a global record must also be excluded when it
+            # belongs to the same instrument by its canonical kore_id. Without
+            # this, an instrument whose globally-published ISIN is keyed by
+            # kore_id (with a non-matching/empty ncd_id) collides with ITS OWN
+            # ISIN, so resolve_identifiers regenerates it on every refresh and
+            # the registry ISIN drifts away from the already-issued PDFs.
+            if exclude_kore_id:
+                si0 = rec.get("searchable_identifiers") or {}
+                rec_kid = _clean(
+                    rec.get("instrument_kore_id")
+                    or si0.get("instrument_kore_id")
+                    or ""
+                )
+                if rec_kid == _clean(exclude_kore_id):
+                    continue
             if id_type == "isin" and _clean(isin_key) == val:
                 return False
             si = rec.get("searchable_identifiers") or {}
-            if id_type == "cusip" and _clean(rec.get("cusip") or si.get("cusip")) == val:
+            if (
+                id_type == "cusip"
+                and _clean(rec.get("cusip") or si.get("cusip")) == val
+            ):
                 return False
             if id_type == "cins" and _clean(si.get("cins")) == val:
                 return False
@@ -490,9 +521,7 @@ class IdentifierRegistry:
         global_hit = self._load_global_isins().get(isin_clean)
         si = (global_hit or {}).get("searchable_identifiers") or {}
         anna_reg = _clean(
-            (global_hit or {}).get("anna_dsb")
-            or si.get("anna_dsb")
-            or isin_clean
+            (global_hit or {}).get("anna_dsb") or si.get("anna_dsb") or isin_clean
         )
         return {
             "ok": unique and (search["found"] or bool(global_hit) or bool(isin_clean)),
@@ -519,7 +548,11 @@ class IdentifierRegistry:
             f"{self.portal_base_url}/registry/"
             f"{metadata.get('instrument_kore_id') or metadata.get('ncd_id') or value_clean}"
         )
-        published = {"local": True, "global": False, "verification_url": verification_url}
+        published = {
+            "local": True,
+            "global": False,
+            "verification_url": verification_url,
+        }
         if id_type != "isin" or not value_clean:
             return {"ok": True, **published}
 
@@ -541,16 +574,16 @@ class IdentifierRegistry:
                 sys.path.insert(0, repo_tools)
             from isin_registry import ISINRegistry  # type: ignore
 
-            reg = ISINRegistry(
-                registry_file=__import__("pathlib").Path(global_path)
-            )
+            reg = ISINRegistry(registry_file=__import__("pathlib").Path(global_path))
             country = value_clean[:2]
             maturity_date = _compute_maturity_date(metadata)
             issue_date = str(
                 metadata.get("issue_date")
                 or datetime.now(timezone.utc).strftime("%Y-%m-%d")
             )[:10]
-            additional_data = _build_depository_additional_data(metadata, verification_url)
+            additional_data = _build_depository_additional_data(
+                metadata, verification_url
+            )
             deposit_reference = additional_data.get("clearstream_ref") or (
                 f"CLEARSTREAM-{metadata.get('ncd_id') or value_clean}"
             )
@@ -567,7 +600,9 @@ class IdentifierRegistry:
                 reg.register_existing_isin(
                     isin=value_clean,
                     instrument_type=metadata.get("instrument_type", "NCD"),
-                    issuer=metadata.get("bank_name") or metadata.get("issuer_name") or "KoreNet",
+                    issuer=metadata.get("bank_name")
+                    or metadata.get("issuer_name")
+                    or "KoreNet",
                     principal=float(metadata.get("amount") or 0),
                     currency=metadata.get("currency", "USD"),
                     issue_date=issue_date,
@@ -620,9 +655,17 @@ class IdentifierRegistry:
                 value = ""
 
             if value:
-                located = self.search(value, id_type, exclude_ncd_id=exclude_ncd_id, exclude_kore_id=exclude_kore_id)
+                located = self.search(
+                    value,
+                    id_type,
+                    exclude_ncd_id=exclude_ncd_id,
+                    exclude_kore_id=exclude_kore_id,
+                )
                 unique = self.is_unique(
-                    id_type, value, exclude_ncd_id=exclude_ncd_id, exclude_kore_id=exclude_kore_id
+                    id_type,
+                    value,
+                    exclude_ncd_id=exclude_ncd_id,
+                    exclude_kore_id=exclude_kore_id,
                 )
                 if not unique:
                     new_val = generate_fn()
@@ -634,7 +677,9 @@ class IdentifierRegistry:
                 if not located["found"]:
                     pub = self.publish_public(id_type, value, params)
                     if pub.get("ok"):
-                        trace.append(f"{id_type}: set specified {value} and published public")
+                        trace.append(
+                            f"{id_type}: set specified {value} and published public"
+                        )
                     else:
                         new_val = generate_fn()
                         trace.append(
@@ -654,11 +699,15 @@ class IdentifierRegistry:
                         pub = self.publish_public(id_type, value, params)
                         if not pub.get("ok"):
                             new_val = generate_fn()
-                            trace.append(f"{id_type}: ANNA check failed - reissued {new_val}")
+                            trace.append(
+                                f"{id_type}: ANNA check failed - reissued {new_val}"
+                            )
                             value = _clean(new_val)
                             self.publish_public(id_type, value, params)
                         else:
-                            trace.append(f"{id_type}: ANNA fallback publish for {value}")
+                            trace.append(
+                                f"{id_type}: ANNA fallback publish for {value}"
+                            )
                 return value
 
             value = _clean(generate_fn())

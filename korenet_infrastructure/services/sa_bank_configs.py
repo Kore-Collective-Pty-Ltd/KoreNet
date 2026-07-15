@@ -3,7 +3,6 @@ South African Bank Configurations - Production-grade bank setup for 18 SA banks.
 Each bank has: name, BIC, universal branch code, supported rails, and config.
 """
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -147,7 +146,7 @@ STANDARD_BANK_CONFIG = SABankConfig(
 
 DISCOVERY_BANK_CONFIG = SABankConfig(
     bank_name="Discovery Bank Limited",
-    bic="LOYDZA2X",
+    bic="DISCZAJJ",
     universal_branch_code="679000",
     supported_rails=["EFT", "PayShap", "RTGS"],
     account_formats={"length": "10", "prefix": ""},
@@ -157,7 +156,7 @@ DISCOVERY_BANK_CONFIG = SABankConfig(
 
 TYMEBANK_CONFIG = SABankConfig(
     bank_name="TymeBank Limited",
-    bic="CBZAZAJJ",
+    bic="TYMEZAJJ",
     universal_branch_code="678910",
     supported_rails=["EFT", "PayShap"],
     account_formats={"length": "10", "prefix": ""},
@@ -167,7 +166,7 @@ TYMEBANK_CONFIG = SABankConfig(
 
 AFRICAN_BANK_CONFIG = SABankConfig(
     bank_name="African Bank Limited",
-    bic="AFRCZAJJ",
+    bic="AFBOZAJJ",
     universal_branch_code="430000",
     supported_rails=["EFT", "PayShap"],
     account_formats={"length": "13", "prefix": ""},

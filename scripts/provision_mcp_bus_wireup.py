@@ -459,5 +459,4 @@ def run() -> int:
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(run())
+if __name__ == "__main__"

@@ -39,9 +39,7 @@ RESOURCE_GROUP="korenetprod"
 
 if [ "${INGRESS_ONLY}" -eq 0 ]; then
   chmod +x "${REPO_ROOT}/Scripts/deploy/deploy-go-live-korenet-api.sh"
-  chmod +x "${REPO_ROOT}/Scripts/deploy/deploy-go-live-fastapi.sh"
   "${REPO_ROOT}/Scripts/deploy/deploy-go-live-korenet-api.sh" "${API_ARGS[@]}"
-  "${REPO_ROOT}/Scripts/deploy/deploy-go-live-fastapi.sh" "${API_ARGS[@]}"
 else
   if ! command -v kubelogin >/dev/null 2>&1; then
     echo "kubelogin not found" >&2

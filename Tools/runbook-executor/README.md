@@ -6,7 +6,9 @@ Gated, audited execution API for KoreNet state-changing operations.
 
 **Every state-changing operation in KoreNet MUST go through this executor.**
 
-1. Agent proposes a runbook with `runbookId` and parameters.
+1. Agent proposes a runbook with `runbookId`, parameters and correlation ID.
+1. An enabled trusted authority signs a short-lived RS256 approval envelope bound to the runbook, correlation ID and canonical parameter hash.
+1. The executor verifies authority, role, source channel, signature, lifetime and context, then atomically persists the accepted approval with durable nonce consumption.
 1. Agent presents the required confirmation phrase to the human operator.
 1. Human types the exact phrase:
 
@@ -14,7 +16,7 @@ Gated, audited execution API for KoreNet state-changing operations.
    CONFIRM RUNBOOK EXECUTION: <runbookId>
    ```
 
-1. Executor validates the phrase (constant-time comparison).
+1. Executor validates the phrase using a constant-time comparison, evaluates the change freeze and performs PNR preflight.
 1. On match: emits pre-execution audit event → dispatches runbook → emits post-execution event.
 1. On mismatch: emits rejection audit event → returns security error.
 
@@ -23,14 +25,38 @@ Gated, audited execution API for KoreNet state-changing operations.
 ## Tool Interface
 
 ```typescript
-runbooks.execute({
+runbooks_execute({
   runbookId: string,           // e.g. "RB-SETTLEMENT-RETRY-001"
   parameters: Record<string, unknown>,
   confirmationPhrase: string,  // MUST equal "CONFIRM RUNBOOK EXECUTION: <runbookId>"
   correlationId?: string,      // UUID v4; auto-generated if not provided
-  severity?: "LOW"|"MEDIUM"|"HIGH"|"CRITICAL"  // default: HIGH
+  severity?: "LOW"|"MEDIUM"|"HIGH"|"CRITICAL", // default: HIGH
+  approvalEnvelope: {
+    version: 1,
+    algorithm: "RS256",
+    authorityId: string,
+    authorityRole: string,
+    sourceChannel: string,
+    runbookId: string,
+    correlationId: string,
+    parametersSha256: string,
+    nonce: string,
+    issuedAt: string,
+    expiresAt: string,
+    signature: string
+  }
+})
+
+runbooks_getAuthorityProvenance({
+  requestCorrelationId: string,    // UUID for the read and its audit event
+  approvalCorrelationId?: string,
+  runbookId?: string,
+  authorityId?: string,
+  limit?: number                   // 1..100, default 50
 })
 ```
+
+`runbooks_getAuthorityProvenance` is read-only. It returns bounded accepted-approval records with integrity status and cannot approve or execute a runbook. Records contain irreversible nonce/parameter/envelope hashes, not the raw nonce or parameter payload.
 
 ## Audit Events
 
@@ -42,26 +68,27 @@ Every call publishes to `korenet-infrastructure-errors` Service Bus topic:
 | `RUNBOOK_EXECUTION_AUTHORIZED` | Phrase validated, before dispatch |
 | `RUNBOOK_EXECUTION_COMPLETED` | After successful dispatch |
 | `RUNBOOK_EXECUTION_FAILED` | On dispatch error |
+| `AUTHORITY_PROVENANCE_QUERIED` | Successful bounded provenance read |
+| `AUTHORITY_PROVENANCE_QUERY_FAILED` | Provenance read failure |
 
 ## Environment Variables
 
 | Variable | Required | Description |
 | --- | --- | --- |
 | `SERVICE_BUS_NAMESPACE_FQDN` | Yes | e.g. `sb-korenet-prod.servicebus.windows.net` |
+| `KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON` | Yes | Enabled authority IDs, roles, channels, algorithms and RS256 public keys. Source through governed configuration; do not embed private keys. |
+| `KORENET_APPROVAL_NONCE_TABLE_ENDPOINT` | Yes | Azure Table HTTPS endpoint used for atomic nonce consumption and accepted-approval provenance. |
+| `KORENET_APPROVAL_NONCE_TABLE_NAME` | Yes | Azure Table name for approval provenance records. |
+| `KORENET_APPROVAL_RECEIPT_KEY_ID` | Yes | Versioned Azure Key Vault RSA key URL used through Workload Identity to sign `APPROVAL_ACCEPTANCE_RECEIPT` records. The Phase 0 Bicep output `receiptSigningKeyId` supplies this non-secret value. |
 | `HEALTH_PORT` | No | Health HTTP port (default: 8080) |
 | `MCP_HTTP_ENABLED` | No | Set to `true` to expose Streamable HTTP MCP at `/mcp` |
 | `MCP_HTTP_STATELESS` | No | Defaults to `true`; keeps `/mcp` safe across pod restarts and non-sticky ingress/load balancers. Set to `false` only when you require stateful MCP sessions and have sticky routing. |
 
 ## Implementing Runbooks
 
-Replace the STUB section in `src/index.ts` with your runbook backend:
+Register new runbooks through the existing dispatcher and preserve every gate: signed approval, durable replay protection, confirmation phrase, change freeze, PNR preflight, execution-intent policy and audit events. Runbook-specific secrets must come from Key Vault through Workload Identity and must never be embedded in source or manifests.
 
-```typescript
-// Wire to actual runbook backend
-const result = await runbookBackend.execute(runbookId, parameters, corrId);
-```
-
-Runbook definitions must be stored in a secured registry (Azure App Configuration or Key Vault), not hardcoded.
+The Phase 0 infrastructure template creates a dedicated non-exportable 3072-bit RSA receipt key and grants the executor identity key-scoped `Key Vault Crypto User`. Deployment automation must place the template's versioned `receiptSigningKeyId` output in the required `runbook-executor-crypto-config` ConfigMap key `approval-receipt-key-id`. The URI is not secret; the private key never leaves Key Vault. Missing configuration prevents pod startup, and receipt-signing failure rejects approval before nonce consumption.
 
 ## Local Dev
 
@@ -72,20 +99,18 @@ SERVICE_BUS_NAMESPACE_FQDN=sb-korenet-dev.servicebus.windows.net npm run dev
 
 ## Real MCP Invocation (Streamable HTTP)
 
-Use the built-in invoker to execute `runbooks.execute` via a persistent MCP client session (avoids ad-hoc HTTP session issues):
+Use the built-in invoker to execute `runbooks_execute` via a persistent MCP client session (avoids ad-hoc HTTP session issues):
 
 ```bash
-npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/mcp --runbook-id RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001 --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001" --correlation-id <uuid>
+npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/mcp --runbook-id RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001 --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001" --correlation-id <uuid> --approval-envelope-file <approved-envelope.json>
 ```
 
 Optional: pass runbook parameters with `--parameters-json '{"key":"value"}'`.
 
-Production `/mcp` is expected to run in stateless mode (`MCP_HTTP_STATELESS=true`) so the endpoint survives pod restarts and load-balanced follow-up requests without returning `Session not found`. If a client sees a stale stateful session, reconnect/retry with a fresh MCP client before falling back to local endpoints.
+Stripe + BaaS KoreOne settlement rail activation runbook:
 
-For local Windows operator terminals, `NODE_EXTRA_CA_CERTS` should point at the checked-in public GoDaddy fullchain bundle:
-
-```text
-.certs/godaddy/korenet-cloud-godaddy-fullchain.pem
+```bash
+npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/mcp --runbook-id RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001 --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001" --parameters-json '{"tenant":"korenet-global","product":"koreone","provider":"stripe","enableStripeService":true,"enableStripeCardIssuing":true,"enableSettlementRail":true,"approvedExecution":true}' --correlation-id <uuid> --approval-envelope-file <approved-envelope.json>
 ```
 
 ### Endpoint Resolution Order

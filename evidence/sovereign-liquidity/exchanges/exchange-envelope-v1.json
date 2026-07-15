@@ -22,6 +22,6 @@
   "bybitMaxPct": 35,
   "cexTotalMaxPct": 60,
   "envelopeVersion": "v1",
-  "lickSignatureHex": "57733b0c92ed340872d333374a0bea97361885c4703231863bcd15a9cfcbab5c",
-  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/exchanges-envelope-v1-d69f57cb212e.json"
+  "lickSignatureHex": "168b90dd2b9190f4278d12b2a264d0267232d98e7ca943fc917bba28b77231d9",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\exchanges-envelope-v1-9efc31e2ace2.json"
 }

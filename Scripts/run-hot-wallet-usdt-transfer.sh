@@ -66,7 +66,9 @@ kubectl create secret generic "${RUNTIME_SECRET}" -n "${NAMESPACE}" \
 log "Creating script bundle configmap..."
 kubectl delete configmap hot-wallet-usdt-transfer-bundle -n "${NAMESPACE}" --ignore-not-found
 kubectl create configmap hot-wallet-usdt-transfer-bundle -n "${NAMESPACE}" \
-  --from-file=execute_hot_wallet_usdt_transfer.py=Scripts/execute_hot_wallet_usdt_transfer.py
+  --from-file=execute_hot_wallet_usdt_transfer.py=scripts/execute_hot_wallet_usdt_transfer.py \
+  --from-file=probe_hot_wallet_treasury_preflight.py=scripts/probe_hot_wallet_treasury_preflight.py \
+  --dry-run=client -o yaml | kubectl apply -f -
 
 log "Applying job ${JOB} amount=${USDT_AMOUNT} wallet=${HOT_WALLET}..."
 kubectl delete job "${JOB}" -n "${NAMESPACE}" --ignore-not-found

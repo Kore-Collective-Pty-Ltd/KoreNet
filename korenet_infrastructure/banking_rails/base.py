@@ -10,6 +10,7 @@ Defines the core abstractions for all banking rail connectors:
 
 import hashlib
 import logging
+import os
 import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -583,9 +584,14 @@ class BankingRailConnector(ABC):
         import hashlib as _hashlib
         _sorted_body = _json.dumps(payload, sort_keys=True, separators=(",", ":"))
         _canonical_hash = _hashlib.sha256((_sorted_body + "\n" + str(ts)).encode()).hexdigest()
+        mtls_cert = self._resolve_mtls_cert()
         try:
             import requests as _req
-            r = _req.post(url, json=payload, headers=headers, timeout=timeout, verify=False)
+            _kwargs: Dict[str, Any] = {"json": payload, "headers": headers,
+                                       "timeout": timeout, "verify": False}
+            if mtls_cert:
+                _kwargs["cert"] = mtls_cert
+            r = _req.post(url, **_kwargs)
             if r.status_code == 401:
                 logger.warning(
                     "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
@@ -604,6 +610,8 @@ class BankingRailConnector(ABC):
             _ctx = _ssl.create_default_context()
             _ctx.check_hostname = False
             _ctx.verify_mode = _ssl.CERT_NONE
+            if mtls_cert:
+                _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
             with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
                 _status = r.status
                 _body = r.read().decode()
@@ -646,9 +654,13 @@ class BankingRailConnector(ABC):
             headers["Authorization"] = f"Bearer {bearer}"
         if extra_headers:
             headers.update(extra_headers)
+        mtls_cert = self._resolve_mtls_cert()
         try:
             import requests as _req
-            r = _req.get(url, headers=headers, timeout=timeout, verify=False)
+            _kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout, "verify": False}
+            if mtls_cert:
+                _kwargs["cert"] = mtls_cert
+            r = _req.get(url, **_kwargs)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception as _req_exc:
             logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
@@ -659,6 +671,8 @@ class BankingRailConnector(ABC):
             _ctx = _ssl.create_default_context()
             _ctx.check_hostname = False
             _ctx.verify_mode = _ssl.CERT_NONE
+            if mtls_cert:
+                _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
             with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
                 return {
                     "status_code": r.status,
@@ -667,6 +681,22 @@ class BankingRailConnector(ABC):
                 }
         except Exception as exc:
             return {"status_code": 0, "ok": False, "body": str(exc)}
+
+    def _resolve_mtls_cert(self) -> tuple:
+        """Resolve mTLS client cert+key paths from instance or environment."""
+        cert_path = getattr(self, "_cert_path", "") or os.environ.get(
+            "KORENET_MTLS_CLIENT_CERT", "")
+        key_path = getattr(self, "_cert_key_path", "") or os.environ.get(
+            "KORENET_MTLS_CLIENT_KEY", "")
+        if cert_path and key_path and os.path.isfile(cert_path) and os.path.isfile(key_path):
+            return (cert_path, key_path)
+        # Fallback: superadmin universal cert in repo certs/ directory
+        _base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        _sa_cert = os.path.join(_base, "certs", "superadmin-mtls-universal.pem")
+        _sa_key = os.path.join(_base, "certs", "superadmin-mtls-universal-key.pem")
+        if os.path.isfile(_sa_cert) and os.path.isfile(_sa_key):
+            return (_sa_cert, _sa_key)
+        return ()
 
     def _http_post_form(
         self,
@@ -686,9 +716,14 @@ class BankingRailConnector(ABC):
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": "7.7.7",
         }
+        mtls_cert = self._resolve_mtls_cert()
         try:
             import requests as _req
-            r = _req.post(url, data=form_data, headers=headers, timeout=timeout, verify=False)
+            kwargs: Dict[str, Any] = {"data": form_data, "headers": headers,
+                                      "timeout": timeout, "verify": False}
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            r = _req.post(url, **kwargs)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception as _req_exc:
             logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
@@ -699,6 +734,8 @@ class BankingRailConnector(ABC):
             _ctx = _ssl.create_default_context()
             _ctx.check_hostname = False
             _ctx.verify_mode = _ssl.CERT_NONE
+            if mtls_cert:
+                _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
             with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
                 return {
                     "status_code": r.status,

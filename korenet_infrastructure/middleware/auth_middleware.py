@@ -207,6 +207,103 @@ def _validate_lick_signature(
     return hmac.compare_digest(expected_sig, sig)
 
 
+# --- Entra (Azure AD) workload-identity federation -> AUDITOR (read-only) ---
+# Optional. Lets an Azure Workload Identity authenticate as a read-only AUDITOR
+# WITHOUT any static KoreNet JWT. Active only when all three env vars are set:
+#   KORENET_ENTRA_TENANT_ID         - the Entra tenant GUID
+#   KORENET_ENTRA_AUDIENCE          - expected token audience (api app-id URI / GUID)
+#   KORENET_ENTRA_AUDITOR_CLIENT_IDS- comma-separated app-id/object-id allowlist
+# The mapped role is AUDITOR only (read + compliance:read; NO payment/execute).
+_ENTRA_AUDITOR_PERMISSIONS = [
+    "payment:read", "monitor:read", "onboard:read", "topology:read",
+    "swift:read", "settlement:read", "audit:read", "audit:export",
+    "compliance:read", "dashboard:read",
+]
+
+_entra_jwks_client = None
+
+
+def _entra_config() -> Optional[Dict[str, str]]:
+    tenant = (os.environ.get("KORENET_ENTRA_TENANT_ID") or "").strip()
+    audience = (os.environ.get("KORENET_ENTRA_AUDIENCE") or "").strip()
+    allowed = (os.environ.get("KORENET_ENTRA_AUDITOR_CLIENT_IDS") or "").strip()
+    if not (tenant and audience and allowed):
+        return None
+    return {
+        "tenant": tenant,
+        "audience": audience,
+        "allowed": {a.strip() for a in allowed.split(",") if a.strip()},
+    }
+
+
+def _entra_federated_auth(bearer_token: str) -> Optional[Dict[str, Any]]:
+    """Validate an Entra (Azure AD) workload-identity token and map it to AUDITOR.
+
+    Returns a read-only auth payload on success, or None when not configured,
+    the token is not a valid Entra token, or the identity is not allowlisted.
+    Never raises — a None return falls through to normal KoreNet auth handling.
+    """
+    cfg = _entra_config()
+    if not cfg or not bearer_token:
+        return None
+    try:
+        import jwt  # PyJWT
+        from jwt import PyJWKClient
+    except Exception:
+        logger.debug("Entra federation configured but PyJWT unavailable; skipping")
+        return None
+
+    global _entra_jwks_client
+    try:
+        if _entra_jwks_client is None:
+            jwks_url = (
+                f"https://login.microsoftonline.com/{cfg['tenant']}/discovery/v2.0/keys"
+            )
+            _entra_jwks_client = PyJWKClient(jwks_url)
+        signing_key = _entra_jwks_client.get_signing_key_from_jwt(bearer_token)
+        # Accept a comma-separated audience list so either the API client-id or
+        # the App ID URI form of `aud` validates without reconfiguration.
+        audiences = [a.strip() for a in cfg["audience"].split(",") if a.strip()]
+        claims = jwt.decode(
+            bearer_token,
+            signing_key.key,
+            algorithms=["RS256"],
+            audience=audiences if len(audiences) > 1 else audiences[0],
+            options={"verify_iss": False},  # issuer validated manually (v1.0/v2.0)
+        )
+    except Exception as exc:
+        logger.debug("Entra token validation failed: %s", exc)
+        return None
+
+    valid_issuers = {
+        f"https://login.microsoftonline.com/{cfg['tenant']}/v2.0",
+        f"https://sts.windows.net/{cfg['tenant']}/",
+    }
+    if (claims.get("iss") or "") not in valid_issuers:
+        logger.warning("Entra token issuer mismatch: %s", claims.get("iss"))
+        return None
+
+    identity = (
+        claims.get("azp")
+        or claims.get("appid")
+        or claims.get("oid")
+        or claims.get("sub")
+        or ""
+    )
+    if identity not in cfg["allowed"]:
+        logger.warning("Entra identity %s not in AUDITOR allowlist", identity)
+        return None
+
+    logger.info("Entra-federated AUDITOR auth accepted: identity=%s", identity)
+    return {
+        "user_id": f"entra:{identity}",
+        "username": claims.get("app_displayname") or f"entra-auditor:{identity}",
+        "role": "AUDITOR",
+        "permissions": list(_ENTRA_AUDITOR_PERMISSIONS),
+        "auth_method": "entra_federated",
+    }
+
+
 class AuthMiddleware:
     """
     JWT authentication middleware for KoreNet API.
@@ -335,6 +432,12 @@ class AuthMiddleware:
                 "auth_method": "jwt",
             }
         except AuthenticationError as e:
+            # Fall back to Entra workload-identity federation (read-only AUDITOR).
+            # Only active when KORENET_ENTRA_* env vars are configured; otherwise
+            # returns None and the original KoreNet auth error is raised.
+            entra_auth = _entra_federated_auth(credentials.credentials)
+            if entra_auth:
+                return entra_auth
             raise HTTPException(
                 status_code=401,
                 detail=str(e),

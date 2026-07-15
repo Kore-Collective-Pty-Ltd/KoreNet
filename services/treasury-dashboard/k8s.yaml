@@ -1,4 +1,4 @@
----
+﻿---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -48,7 +48,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: treasury-dashboard
-          image: korenetsacr.azurecr.io/treasury-dashboard:zt-policy-20260608
+          image: korenetsacr.azurecr.io/treasury-dashboard:latest
           imagePullPolicy: Always
           ports:
             - name: http
@@ -62,10 +62,10 @@ spec:
           env:
             - name: KORENET_API_URL
               value: "http://korenet-api.default.svc.cluster.local:8080"
-            - name: AUTH_REQUIRE_M365_DOMAIN
-              value: "korenet.cloud"
-            - name: AUTH_BYPASS_PATHS
-              value: "/health,/metrics,/auth,/static"
+            # Shared Flask portal session secret. All replicas MUST sign the
+            # session cookie with the same key so the OAuth `auth_state`
+            # round-trip survives load-balanced delivery. korenet_auth.py
+            # now fails closed if this is unset (PR #4892).
             - name: AUTH_SESSION_SECRET
               valueFrom:
                 secretKeyRef:
@@ -76,26 +76,6 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
-            - name: KORENET_SERVICE_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: KORENET_SERVICE_SECRET
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: AZURE_TENANT_ID
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: AZURE_CLIENT_ID
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: AZURE_CLIENT_SECRET
           resources:
             requests:
               memory: "128Mi"
@@ -159,17 +139,14 @@ metadata:
   name: treasury-dashboard
   namespace: default
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
-      more_clear_headers X-Frame-Options;
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "Content-Security-Policy: frame-ancestors 'self' https://adminportal.korenet.cloud https://admin.korenet.cloud https://approvals.korenet.cloud";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
       more_set_headers "X-Content-Type-Options: nosniff";
       more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
       more_set_headers "X-XSS-Protection: 1; mode=block";
@@ -178,7 +155,7 @@ spec:
   tls:
     - hosts:
         - treasury.korenet.cloud
-      secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
+      secretName: wildcard-korenet-cloud-tls
   rules:
     - host: treasury.korenet.cloud
       http:

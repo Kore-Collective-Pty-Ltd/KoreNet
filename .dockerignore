@@ -6,7 +6,8 @@
 **/obj
 bank_docs_output
 bank_packs_v777
-artifacts
+artifacts/**
+!artifacts/isin_registration_proof_20260424T121636Z.json
 _publish
 global_sovereign_binder_output
 whitepapers
@@ -34,18 +35,22 @@ agent-transcripts
 *.py
 !korenet_infrastructure/
 !korenet_infrastructure/**
+!korenet_infrastructure/**/*.py
 !korenet_mtls_config.py
 !scripts/pay_pack_v7_7_7_locked_template.py
 !Scripts/
 !Scripts/**
-!execute_global_vault_sync_and_pairing_release.py
-!execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
-!kore_lick_key_shim.py
-!generate_superadmin_jwt_token.py
 !tests/
 !tests/**
+!execute_global_vault_sync_and_pairing_release.py
+!execute_fnb_treasury_observability_onboarding.py
+!execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
+!generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
+!kore_lick_key_shim.py
+!generate_superadmin_jwt_token.py
 _*.txt
 _*.json
+!_all_employees_extracted.json
 Complete_*
 welcome-packs
 # Portal shared libs + Python entrypoints (CRM/NCD/admin Dockerfiles COPY these)
@@ -64,6 +69,8 @@ korenet-cli*
 .vscode
 *.md
 infra/
+!infra/agent-registry/
+!infra/agent-registry/agents.yaml
 k8s/
 Infrastructure/
 deploy/
@@ -94,3 +101,54 @@ docs/
 # full tree here so it always wins for the portal image build.
 !welcome-packs
 !welcome-packs/**
+
+# Rendered/scratch + evidence dirs (not needed for .NET module image builds).
+.acr/
+evidence/
+**/__pycache__/
+
+# --- mcp/runbook-executor build context (appended, last-match-wins) ---
+# The runbook-executor Dockerfile COPYs these tracked sources, but the .NET-tuned
+# rules above exclude them via *.py, _*.json and infra/. Re-include exactly the
+# files it needs so a clean `az acr build` (CONTEXT=".") reproduces the image.
+!_all_employees_extracted.json
+!infra/agent-registry/
+!infra/agent-registry/agents.yaml
+!scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+!scripts/execute_emergency_payroll_dispatch.py
+!scripts/execute_korenet_go_live_prod_001.py
+!symbolic/core/
+!symbolic/core/koreid_display_service.py
+
+# --- Large unrelated trees not COPYd by the runbook-executor Dockerfile ---
+# These dominate the build context (apps ~7.7 GiB of mobile build artifacts) and
+# are never referenced by Tools/runbook-executor/Dockerfile. Excluding them takes
+# the `az acr build` context from ~8.5 GiB to <1 GiB. Placed last (last-match-wins)
+# and nothing re-includes them afterward. Use bare-name + /** globs (the trailing-
+# slash-only form is not honored by the ACR ignore parser).
+apps
+apps/**
+KoreNetMobileApp
+KoreNetMobileApp/**
+SentinelMobileApp
+SentinelMobileApp/**
+_publish_api_ctx
+_publish_api_ctx/**
+
+# --- SECURITY: never bake PII / credentials / evidence exports / large binaries
+# into any image. Placed LAST so last-match-wins overrides every earlier
+# re-include (including the `!deployments/sovereign_evidence/**` line above).
+# purged_rows_export.json is an onboarding-purge export that can contain
+# passwords/PII; koreid-allocation.* are identity records; _rbx.tar is a 37MB
+# build blob. Match at any depth with **/ globs (ACR parser honors these).
+**/sovereign_evidence
+**/sovereign_evidence/**
+**/purged_rows_export.json
+**/onboarding_backfill_purge_*
+**/onboarding_backfill_purge_*/**
+koreid-allocation.json
+koreid-allocation-list.csv
+_rbx.tar
+**/*.tar
+_backup_*.yaml
+_dossier_*.xml

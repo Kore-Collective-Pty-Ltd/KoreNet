@@ -140,7 +140,7 @@ def _dispatch_or_fail(
             status_code=503,
             detail={"error": "RAIL_DISPATCHER_DISABLED", "message": "Rail dispatcher not enabled"},
         )
-    if not dispatcher._initialized:  # noqa: SLF001 — operational guard for payroll dispatch
+    if not dispatcher._initialized:  # noqa: SLF001 - operational guard for payroll dispatch
         raise HTTPException(
             status_code=503,
             detail={"error": "RAIL_DISPATCHER_NOT_INITIALIZED", "message": "Call initialize() first"},
@@ -293,7 +293,7 @@ def generate_pacs008(
             rail_type=BankingRailType.SWIFT_PACS008,
         )
         try:
-            message = swift._generate_pacs008(pay_req)  # noqa: SLF001 — payroll needs canonical generator
+            message = swift._generate_pacs008(pay_req)  # noqa: SLF001 - payroll needs canonical generator
             return {
                 "success": True,
                 "uetr": uetr,

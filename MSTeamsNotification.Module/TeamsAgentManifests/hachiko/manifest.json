@@ -1,7 +1,7 @@
 ﻿{
-  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.28",
-  "version": "80.0.5",
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.24",
+  "version": "90.0.0",
   "id": "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -14,8 +14,8 @@
     "full": "Hachiko - Loyalty Monitoring & Watchdog Services"
   },
   "description": {
-    "short": "Loyalty monitoring, watchdog services, and persistent surveillance",
-    "full": "The ever-faithful watchdog of KoreNet operations. Provides persistent monitoring, loyalty tracking, and unwavering surveillance of system health. Never stops watching, never stops alerting. Ensures service uptime and operational continuity."
+    "short": "Loyalty monitoring, watchdog services, and persistent operational monitoring",
+    "full": "The ever-faithful watchdog of KoreNet operations. Provides persistent monitoring, loyalty tracking, and unwavering operational monitoring of system health. Never stops watching, never stops alerting. Ensures service uptime and operational continuity."
   },
   "icons": {
     "color": "color.png",
@@ -212,48 +212,6 @@
     "*.windows.net",
     "eventhubs.azure.net"
   ],
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamsActivity.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "Sites.ReadWrite.All.Group",
-          "type": "Application"
-        },
-        {
-          "name": "Files.Read.Group",
-          "type": "Delegated"
-        }
-      ]
-    }
-  },
   "configurableTabs": [
     {
       "configurationUrl": "https://api.korenet.cloud/agent-config.html",
@@ -276,7 +234,36 @@
       }
     ]
   },
-  "supportsChannelFeatures": "tier1",
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        }
+      ]
+    }
+  },
   "activities": {
     "activityTypes": [
       {

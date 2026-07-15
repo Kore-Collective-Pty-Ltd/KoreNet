@@ -16,19 +16,12 @@ Config:
 from __future__ import annotations
 
 import os
-import sys
 
 import requests
-from flask import Flask, jsonify, render_template_string, request
+from flask import Flask, render_template_string
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from ui import BRAND, FOOT, HEAD, HUB_BODY, MODULE_BODY, TOPBAR
-
-_shared = os.path.join(os.path.dirname(__file__), "..", "shared")
-if _shared not in sys.path:
-    sys.path.insert(0, _shared)
-from korenet_auth import register_auth  # noqa: E402
-from portal_integration_mesh import build_integration_status, merge_portal_health  # noqa: E402
 
 API_BASE = os.environ.get("KORENET_API_BASE", "http://localhost:8000").rstrip("/")
 VERSION = "7.7.7"
@@ -43,7 +36,19 @@ try:
 except Exception:
     pass
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
-register_auth(app, service_name="Business Suite · suite.korenet.cloud")
+
+import os as _os
+import sys as _sys
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+try:
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+    _apex_cp = register_apex_elite(app, "suite")
+except Exception:  # pragma: no cover
+    pass
 
 
 # Canonical module catalogue. Mirrors /api/v1/suite. ``kpis`` maps a display
@@ -214,40 +219,10 @@ for _m in MODULES:
     app.add_url_rule(_m["home"], f"module_{_m['key']}", _make_route(_m["key"]))
 
 
-@app.route("/api/apex/integration-status")
-def api_apex_integration_status():
-    """Cross-portal Omega Ultra federation health (Business Suite mesh)."""
-    no_recurse = request.args.get("no_recurse") == "1"
-    suite_health = _fetch("/api/v1/suite/health") or {}
-    extra = {
-        "suite_api": {
-            "url": API_BASE,
-            "reachable": suite_health is not None,
-            "healthy": suite_health.get("status") == "ok",
-            "payload": suite_health,
-        }
-    }
-    return jsonify(
-        build_integration_status(
-            "suite",
-            service_name="Business Suite · suite.korenet.cloud",
-            public_url=os.environ.get("SUITE_PORTAL_PUBLIC_URL", "https://suite.korenet.cloud"),
-            no_recurse=no_recurse,
-            extra_peers=extra,
-        )
-    )
-
-
 @app.route("/health")
 @app.route("/health/live")
 def health_live():
-    base = {"status": "ok", "service": "business-suite-portal", "version": VERSION}
-    return merge_portal_health(
-        base,
-        "suite",
-        public_url=os.environ.get("SUITE_PORTAL_PUBLIC_URL", "https://suite.korenet.cloud"),
-        korenet_api_url=API_BASE,
-    )
+    return {"status": "ok", "service": "business-suite-portal", "version": VERSION}
 
 
 @app.route("/health/ready")

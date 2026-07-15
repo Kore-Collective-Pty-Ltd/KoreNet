@@ -263,48 +263,5 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     }
 
     private static IActivity CreateAdaptiveCard(string title, string body)
-    {
-        var cardContent = new
-        {
-            type = "AdaptiveCard",
-            version = "1.4",
-            // Render full-width in the Teams chat pane so long AI replies and
-            // tables reflow responsively instead of being clipped to a narrow card.
-            msteams = new { width = "Full" },
-            body = new object[]
-            {
-                new
-                {
-                    type = "TextBlock",
-                    text = title,
-                    weight = "Bolder",
-                    size = "Large",
-                    color = "Accent",
-                    wrap = true
-                },
-                new
-                {
-                    type = "TextBlock",
-                    text = body,
-                    wrap = true
-                },
-                new
-                {
-                    type = "TextBlock",
-                    text = $"KoreNet v8.0.0 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}",
-                    size = "Small",
-                    isSubtle = true,
-                    wrap = true
-                }
-            }
-        };
-
-        var attachment = new Attachment
-        {
-            ContentType = "application/vnd.microsoft.card.adaptive",
-            Content = cardContent
-        };
-
-        return MessageFactory.Attachment(attachment);
-    }
+        => KoreNetMessageFactory.Card(title, body);
 }

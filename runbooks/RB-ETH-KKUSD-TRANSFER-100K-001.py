@@ -108,6 +108,11 @@ ETH_RPC_URL = os.environ.get(
     "ETH_RPC_URL",
     f"https://mainnet.infura.io/v3/{INFURA_API_KEY}" if INFURA_API_KEY else "",
 )
+HOT_WALLET_KEY = (
+    os.environ.get("KORENET_HOT_WALLET_KEY", "")
+    or os.environ.get("OPERATOR_PRIVATE_KEY", "")
+    or os.environ.get("ETHEREUM_TREASURY_PRIVATE_KEY", "")
+)
 
 ERC20_ABI = [
     {
@@ -266,7 +271,7 @@ async def gate_balance(amount: Decimal, *, dry_run: bool) -> str:
     if not w3.is_connected():
         raise RunbookGateError("Cannot connect to Ethereum RPC")
 
-    account = w3.eth.account.from_key(hot_key)
+    account = w3.eth.account.from_key(HOT_WALLET_KEY)
     token = w3.eth.contract(address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI)
     balance_raw = token.functions.balanceOf(account.address).call()
     balance = Decimal(balance_raw) / Decimal(10**KKUSD_DECIMALS)
@@ -347,7 +352,7 @@ async def execute_transfer(
     from web3 import Web3
 
     w3 = Web3(Web3.HTTPProvider(ETH_RPC_URL))
-    account = w3.eth.account.from_key(hot_key)
+    account = w3.eth.account.from_key(HOT_WALLET_KEY)
     token = w3.eth.contract(address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI)
 
     amount_raw = int(amount * Decimal(10**KKUSD_DECIMALS))
@@ -362,7 +367,7 @@ async def execute_transfer(
             "chainId": CHAIN_ID,
         }
     )
-    signed = w3.eth.account.sign_transaction(tx, hot_key)
+    signed = w3.eth.account.sign_transaction(tx, HOT_WALLET_KEY)
     tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
     tx_hash_hex = tx_hash.hex()
 

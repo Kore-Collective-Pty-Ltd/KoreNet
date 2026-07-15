@@ -14,6 +14,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
@@ -66,41 +67,6 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   return response.json() as Promise<unknown>;
 }
 
-/**
- * Build an MCP tool result that surfaces the ACTUAL underlying error to the
- * caller (isError result) instead of throwing. A thrown error is reported
- * opaquely as "cancelled" by the MCP client; an isError result carries the
- * real message, error name, wrapped cause (fetch/undici hide the real reason
- * in .cause) and a short stack so operators can see what actually failed.
- */
-function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
-  const name = err instanceof Error ? err.name : 'Error';
-  const cause = err instanceof Error && err.cause !== undefined
-    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
-    : undefined;
-  const stack = err instanceof Error && err.stack
-    ? err.stack.split('\n').slice(0, 6).join('\n')
-    : undefined;
-  return {
-    isError: true as const,
-    content: [{
-      type: 'text' as const,
-      text: JSON.stringify({
-        success: false,
-        error: `${tool} failed`,
-        tool,
-        correlationId,
-        message,
-        name,
-        ...(cause !== undefined ? { cause } : {}),
-        ...(context !== undefined ? { context } : {}),
-        ...(stack ? { stack } : {}),
-      }, null, 2),
-    }],
-  };
-}
-
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
   try {
     const data = await korenetGet(path, correlationId);
@@ -109,7 +75,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    return toolFailure(tool, correlationId, err, context);
+    return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }
 
@@ -119,7 +85,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'atomicSettlement.getMetrics',
+    'atomicSettlement_getMetrics',
     'Read atomic settlement service metrics and capabilities. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -130,7 +96,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'atomicSettlement.getCrossIntegrationStatus',
+    'atomicSettlement_getCrossIntegrationStatus',
     'Read atomic settlement cross-integration status. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -141,7 +107,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'atomicSettlement.getDocumentStatus',
+    'atomicSettlement_getDocumentStatus',
     'Read generated atomic settlement document artifact by type. READ-ONLY.',
     {
       artifactType: z.enum(['settlement', 'batch', 'remediation']),
@@ -156,7 +122,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'atomicSettlement.getRuntimeEndpoint',
+    'atomicSettlement_getRuntimeEndpoint',
     'Read atomic settlement health/readiness/cross-integration endpoints. READ-ONLY.',
     { endpoint: z.enum(['health', 'readiness', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
     async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'crossIntegrationStatus'; correlationId?: string }) => {
@@ -172,7 +138,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'atomicSettlement.getSwap',
+    'atomicSettlement_getSwap',
     'Read atomic swap state by swapId from the v1 atomic module. READ-ONLY.',
     { swapId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ swapId, correlationId }: { swapId: string; correlationId?: string }) => {
@@ -183,7 +149,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'atomicSettlement.getActiveSwaps',
+    'atomicSettlement_getActiveSwaps',
     'Read active atomic swaps from the v1 atomic module. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -194,7 +160,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'atomicSettlement.getAtomicModuleHealth',
+    'atomicSettlement_getAtomicModuleHealth',
     'Read v1 atomic module health. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -205,7 +171,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'atomicSettlement.proposeRunbook',
+    'atomicSettlement_proposeRunbook',
     'Return a gated atomic settlement runbook proposal. Does not execute anything.',
     {
       runbookId: z.enum(['RB-SETTLEMENT-RETRY-001', 'RB-RECONCILIATION-FORCE-001']),
@@ -219,7 +185,7 @@ function createMcpServer(): McpServer {
         parameters,
         expectedOutcome: 'Atomic settlement remediation/retry is submitted only through runbook-mcp after human confirmation',
         confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-        executionTool: 'runbooks.execute',
+        executionTool: 'runbooks_execute',
         note: 'This atomic settlement MCP server does not expose settlement execution endpoints.',
         correlationId: corrId,
       };

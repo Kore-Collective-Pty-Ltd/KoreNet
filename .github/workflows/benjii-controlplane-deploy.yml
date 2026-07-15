@@ -1,0 +1,122 @@
+name: Benjii control-plane deploy (gated)
+
+# Build + deploy the Benjii control-plane host to AKS. GATED and dispatch-only:
+#   * build runs on demand; deploy requires manual approval via the protected
+#     GitHub Environment `benjii-controlplane-production` (configure required
+#     reviewers there).
+#   * self-hosted runners only (control-plane posture).
+#   * OIDC federated login only — no long-lived Azure credentials.
+# This does NOT bypass the KoreNet state-change gate; it is an infra rollout of a
+# read/observe + governed-write service whose own writes remain LICK-signed and
+# fabric-gated at runtime.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag (defaults to the commit SHA)"
+        required: false
+        default: ""
+      action:
+        description: "Pipeline action"
+        required: true
+        default: "build-only"
+        type: choice
+        options:
+          - build-only
+          - build-and-deploy
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: benjii-controlplane-deploy
+  cancel-in-progress: false
+
+env:
+  ACR: korenetsacr
+  IMAGE: benjii-controlplane
+  CLUSTER: akskoreneet
+
+jobs:
+  build:
+    name: Build & push image (ACR)
+    # Runner-posture exemption (governance-approved 2026-07-13): GitHub-hosted to
+    # bypass a hung self-hosted runner fleet. Build only does OIDC login + `az acr
+    # build` (offloaded to ACR Tasks). See .github/runner-posture-exemptions.yml.
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          [ -z "$TAG" ] && TAG="${GITHUB_SHA::12}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: ACR build
+        run: |
+          az acr build \
+            --registry "${{ env.ACR }}" \
+            --image "${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}" \
+            --file Tools/benjii-controlplane/Dockerfile \
+            Tools/benjii-controlplane
+      - name: Logout
+        if: always()
+        run: az logout || true
+
+  deploy:
+    name: Deploy to AKS (MANUAL APPROVAL)
+    needs: build
+    if: github.event.inputs.action == 'build-and-deploy'
+    # Runner-posture exemption (governance-approved 2026-07-13): GitHub-hosted
+    # apply reaches the public AKS API via OIDC + kubelogin; the production gate
+    # remains the protected environment approval below. See
+    # .github/runner-posture-exemptions.yml.
+    runs-on: ubuntu-latest
+    environment: benjii-controlplane-production # <- protected: required reviewers
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
+      - name: Render + apply manifest
+        run: |
+          set -euo pipefail
+          MANIFEST=Tools/benjii-controlplane/deploy/k8s.yaml
+          sed \
+            -e "s|REPLACE_IMAGE_TAG|${{ needs.build.outputs.image_tag }}|g" \
+            -e "s|REPLACE_AZURE_CLIENT_ID|${{ vars.CONTROLPLANE_UAMI_CLIENT_ID }}|g" \
+            -e "s|REPLACE_SERVICEBUS_FQDN|${{ vars.SERVICE_BUS_NAMESPACE_FQDN }}|g" \
+            -e "s|REPLACE_KEY_VAULT_URL|${{ vars.KEY_VAULT_URL }}|g" \
+            "$MANIFEST" > /tmp/benjii-controlplane.yaml
+          # Fleet registry ConfigMap from the generated JSON.
+          kubectl create configmap benjii-controlplane-fleet-registry \
+            --from-file=fleet-registry.json=MSTeamsNotification.Module/fleet-registry.json \
+            -n default --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -f /tmp/benjii-controlplane.yaml
+          kubectl -n default rollout status deploy/benjii-controlplane --timeout=300s
+      - name: Post-deploy health check
+        run: |
+          POD="$(kubectl get pods -n default -l app=benjii-controlplane -o jsonpath='{.items[0].metadata.name}')"
+          kubectl exec -n default "$POD" -- \
+            node -e "require('http').get('http://localhost:8080/health',r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>{console.log(d);process.exit(r.statusCode===200?0:1)})})"
+      - name: Logout
+        if: always()
+        run: az logout || true

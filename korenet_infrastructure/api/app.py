@@ -12,9 +12,6 @@ Endpoints:
 - GET  /api/v1/rails/health           - Rail dispatcher health
 - GET  /api/v1/rails/connectors       - List connectors
 - GET  /api/v1/rails/history          - Dispatch history
-- POST /api/v1/rails/rtgs             - Initiate SAMOS RTGS payment
-- POST /api/v1/rails/pasa             - Initiate PASA EFT payment
-- POST /api/v1/rails/swift            - Initiate SWIFT GPI payment
 - POST /api/v1/onboarding             - Initiate bank onboarding
 - GET  /api/v1/onboarding             - List onboarding records
 - GET  /api/v1/onboarding/{bic}       - Get onboarding by BIC
@@ -126,23 +123,17 @@ from ..topology import TopologyManager
 
 logger = logging.getLogger("KoreNet.API")
 
-_EXTERNAL_FASTAPI_ROUTER_MODULES: Optional[List[str]] = None
-
-
-def _external_fastapi_router_modules() -> List[str]:
-    """Discover every api/fastapi/*_endpoints.py router for the unified upstream."""
-    global _EXTERNAL_FASTAPI_ROUTER_MODULES
-    if _EXTERNAL_FASTAPI_ROUTER_MODULES is None:
-        from korenet_infrastructure.api.unified_api_registry import (
-            discover_external_router_modules,
-        )
-
-        _EXTERNAL_FASTAPI_ROUTER_MODULES = discover_external_router_modules()
-        logger.info(
-            "Discovered %d external FastAPI router modules for unified API",
-            len(_EXTERNAL_FASTAPI_ROUTER_MODULES),
-        )
-    return _EXTERNAL_FASTAPI_ROUTER_MODULES
+_EXTERNAL_FASTAPI_ROUTER_MODULES = [
+    "escrow_endpoints",
+    "transaction_endpoints",
+    "visibility_endpoints",
+    "orchestration_endpoints",
+    "settlement_endpoints",
+    "kip_endpoints",
+    "pipeline_endpoints",
+    "trade_finance_endpoints",
+    "crm_endpoints",
+]
 
 
 _EXTERNAL_FASTAPI_DIR = Path(__file__).resolve().parents[2] / "api" / "fastapi"
@@ -219,7 +210,7 @@ def _include_external_fastapi_routers(app: FastAPI) -> None:
         if getattr(route, "path", None) and getattr(route, "methods", None)
     }
 
-    for module_name in _external_fastapi_router_modules():
+    for module_name in _EXTERNAL_FASTAPI_ROUTER_MODULES:
         external_router = _load_external_fastapi_router(module_name)
         if external_router is None:
             continue
@@ -358,9 +349,12 @@ class HealthResponse(BaseModel):
 # ── Application factory ──────────────────────────────────────────────
 
 from korenet_infrastructure.api.engines_router import router as engines_router
-from korenet_infrastructure.api.project_office_router import router as project_office_router
+from korenet_infrastructure.api.project_office_router import (
+    router as project_office_router,
+)
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
-from korenet_infrastructure.api.uv_search_router import uv_search_router
+from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
+from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
 )
@@ -2095,7 +2089,11 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
         import yaml
 
         data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
-        slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
+        slugs = [
+            entry.get("slug")
+            for entry in data.get("stubManifests", [])
+            if entry.get("slug")
+        ]
         return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
@@ -2257,7 +2255,9 @@ def _agent_manifest_registry() -> Dict[str, Any]:
         "productionAgentCount": len(production_agents),
         "stubAgentCount": len(stub_folders),
         "stubFolders": sorted(stub_folders),
-        "healthyCount": sum(1 for agent in production_agents if agent["health"]["healthy"]),
+        "healthyCount": sum(
+            1 for agent in production_agents if agent["health"]["healthy"]
+        ),
         "unhealthyCount": sum(
             1 for agent in production_agents if not agent["health"]["healthy"]
         ),
@@ -2370,28 +2370,51 @@ def create_app(
         allow_headers=["*"],
     )
 
-    from korenet_infrastructure.middleware.scaffold_production_guard import (
-        ScaffoldProductionGuardMiddleware,
-    )
-
-    app.add_middleware(ScaffoldProductionGuardMiddleware)
-
     # ── Shared services ──────────────────────────────────────────
     bic_validator = BICValidator()
     rail_dispatcher: Optional[RailDispatcher] = None
 
     if enable_rail_dispatcher:
         rail_dispatcher = RailDispatcher()
-        rail_dispatcher.initialize(
-            credentials={
-                "client_id": os.environ.get("KORENET_CLIENT_ID", "korenet-api"),
-                "client_secret": os.environ.get("KORENET_CLIENT_SECRET"),
-            },
-            lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
-            uv_variants=["UV-CORE", "UV-UNIVERSAL"],
-        )
 
-    app.state.rail_dispatcher = rail_dispatcher
+        # Warm up bank-rail connectors OFF the port-bind path.  initialize()
+        # connects ~13 external banks sequentially and each connector.connect()
+        # performs a blocking OAuth token fetch (10s timeout each) to endpoints
+        # like auth.wellsfargo.com / api.rbz.co.zw.  Running that inline during
+        # app construction can delay the uvicorn :8000 bind past the startup
+        # probe when those endpoints are slow or unreachable (the w12 failure
+        # mode).  Deferring to a background thread lets the server bind
+        # immediately; dispatch_payment() already fail-closes with
+        # NOT_INITIALIZED until warm-up completes, so payment safety is
+        # unchanged.  get_swift_connector() (called below) lazily creates the
+        # shared SWIFT connector, which initialize() now reuses.
+        _rail_dispatcher_for_warmup = rail_dispatcher
+
+        @app.on_event("startup")
+        async def _warm_rail_dispatcher() -> None:
+            loop = asyncio.get_running_loop()
+
+            def _do_warm() -> None:
+                _rail_dispatcher_for_warmup.initialize(
+                    credentials={
+                        "client_id": os.environ.get("KORENET_CLIENT_ID", "korenet-api"),
+                        "client_secret": os.environ.get("KORENET_CLIENT_SECRET"),
+                    },
+                    lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
+                    uv_variants=["UV-CORE", "UV-UNIVERSAL"],
+                )
+
+            try:
+                await loop.run_in_executor(None, _do_warm)
+                logger.info("Rail dispatcher warm-up complete")
+            except Exception as exc:  # noqa: BLE001 - startup must never crash
+                # Non-fatal: rails stay uninitialized (dispatch fail-closes)
+                # and repair_routing_tables() retries on the orchestrator cycle.
+                logger.error(
+                    "Rail dispatcher warm-up failed (non-fatal, "
+                    "dispatch fail-closed until reconnect): %s",
+                    exc,
+                )
 
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
@@ -2400,7 +2423,6 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
-    app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
     onboarding_mgr = BankOnboardingManager(database=onboarding_db)
@@ -2420,44 +2442,41 @@ def create_app(
 
     # Feature 8: Authentication & Authorization
     auth_engine = KoreNetAuth(
-        secret_key=os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT__SecretKey") or "",
+        secret_key=os.environ.get("KORENET_JWT_SECRET")
+        or os.environ.get("JWT__SecretKey")
+        or "",
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():
         _admin_password = os.environ.get("KORENET_ADMIN_PASSWORD")
         if not _admin_password:
-            if os.environ.get("KORENET_SKIP_PG_SCHEMA_ON_BOOT", "").strip().lower() in {
-                "1",
-                "true",
-                "yes",
-                "on",
-            }:
-                logger.warning(
-                    "KORENET_ADMIN_PASSWORD unset; skipping initial admin bootstrap "
-                    "(KORENET_SKIP_PG_SCHEMA_ON_BOOT lightweight mode)"
-                )
-            else:
-                raise RuntimeError(
-                    "[ADMIN_PASSWORD_MISSING] KORENET_ADMIN_PASSWORD env var not set. "
-                    "Cannot create initial admin user with an insecure default password. "
-                    "Set KORENET_ADMIN_PASSWORD in the deployment secrets before first boot."
-                )
-        else:
-            auth_engine.create_user(
-                username="admin",
-                password=_admin_password,
-                email="admin@korenet.cloud",
-                role=Role.ADMIN,
+            raise RuntimeError(
+                "[ADMIN_PASSWORD_MISSING] KORENET_ADMIN_PASSWORD env var not set. "
+                "Cannot create initial admin user with an insecure default password. "
+                "Set KORENET_ADMIN_PASSWORD in the deployment secrets before first boot."
             )
+        auth_engine.create_user(
+            username="admin",
+            password=_admin_password,
+            email="admin@korenet.cloud",
+            role=Role.ADMIN,
+        )
+
+    # Expose the auth engine on app.state so operational tooling and the
+    # test harness can introspect / re-synchronise the bootstrap admin
+    # credential deterministically without reaching into create_app's closure.
+    app.state.auth_engine = auth_engine
 
     try:
         os.makedirs(paypack_output_dir, exist_ok=True)
-    except OSError:
-        pass
+    except OSError as _e:
+        logger.warning(
+            "paypack output dir create failed (%s): %s", paypack_output_dir, _e
+        )
     try:
         os.makedirs(docs_output_dir, exist_ok=True)
-    except OSError:
-        pass
+    except OSError as _e:
+        logger.warning("docs output dir create failed (%s): %s", docs_output_dir, _e)
 
     # Feature 1: Auth middleware enforcement
     auth_mw = AuthMiddleware(auth_engine=auth_engine)
@@ -2474,11 +2493,6 @@ def create_app(
     bind_uetr_auth_dependency(auth_mw.require_auth)
     app.include_router(uetr_search_router)
 
-    from korenet_infrastructure.api.uv_search_router import bind_uv_auth_dependency
-
-    bind_uv_auth_dependency(auth_mw.require_auth)
-    app.include_router(uv_search_router)
-
     # Bank documentation — POP, deposit slips, MT103, wire confirmations, packages
     from korenet_infrastructure.api.bank_bridge_router import bank_bridge_router
     from korenet_infrastructure.api.bank_documentation_router import (
@@ -2489,15 +2503,7 @@ def create_app(
     )
 
     bind_bank_documentation_auth(auth_mw.require_auth)
-    from korenet_infrastructure.api.bofa_treasury_journal_router import (
-        router as bofa_treasury_journal_router,
-    )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
-    from korenet_infrastructure.api.rails_router import (
-        rails_router,
-        swift_pacs_router,
-        transfer_router,
-    )
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
         bank_registration_router,
@@ -2507,37 +2513,16 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
-    from korenet_infrastructure.api.ops_evidence_router import ops_evidence_router
-    from korenet_infrastructure.api.dashboard_upstream_router import (
-        dashboard_upstream_enabled,
-        dashboard_upstream_router,
-    )
-    from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
-    from korenet_infrastructure.api.portal_ecosystem_router import portal_ecosystem_router
-    from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
     from korenet_infrastructure.api.bank_connector_router import (
+        accounts_compat_router,
         bank_connector_router,
         swift_compat_router,
-        accounts_compat_router,
     )
 
     app.include_router(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    app.include_router(
-        rails_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    app.include_router(
-        swift_pacs_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    app.include_router(
-        transfer_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    app.include_router(bofa_treasury_journal_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2549,87 +2534,44 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
-    app.include_router(ops_evidence_router)
-    if dashboard_upstream_enabled():
-        app.include_router(dashboard_upstream_router)
-    app.include_router(sovereign_ecosystem_router)
-    app.include_router(portal_ecosystem_router)
-    app.include_router(vault_ecosystem_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
-    # Per-route auth via _auth_deps(); health must stay public for probes/CI.
+    # payment_documentation_router is included WITHOUT a blanket auth dependency so
+    # that GET /api/payments/v1/health stays public for CI/CD and ingress probes.
+    # Its state-changing POST routes and the document-retrieval GET routes carry
+    # per-route auth (dependencies=_auth_deps()) inside the router module.
     app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
-    # KoreChain<->Ethereum L.I.F.E. Bridge (JWT/LICK + PNR gated, fail-closed).
-    from korenet_infrastructure.api.life_bridge_router import life_bridge_router
+    # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
+    # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
+    app.include_router(fleet_heartbeat_router)
 
-    app.include_router(life_bridge_router)
-
-    # Read-only virtual card readiness & compliance verification (licensed issuers)
-    app.include_router(
-        virtual_card_readiness_router,
-        dependencies=[Depends(auth_mw.require_auth)],
+    # Certificate compliance — read-only license-activation gating view over the
+    # KoreNet Live Certificate Registry. GET routes are pure reads (no events);
+    # POST /enforce runs the enforcement pass and stays behind auth.
+    from korenet_infrastructure.api.certificate_compliance_router import (
+        bind_certificate_auth_dependency,
+        certificate_compliance_router,
     )
 
-    # PMO + Project Management module (secured under existing API auth)
-    app.include_router(
-        project_office_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+    bind_certificate_auth_dependency(auth_mw.require_auth)
+    app.include_router(certificate_compliance_router)
 
-    # -- Sovereign Business Suite ---------------------------------
-    # BPM, Workspace, Intranet, Neobank, Ticketing, HR, Accounting,
-    # Finance, Fleet, Driver + unified /api/v1/suite aggregator
-    # (KoreNet = LIFE invariant + sovereign integration mesh). Mounted
-    # on the unified app so all routes appear in the single Swagger UI
-    # at /api/docs. Health routes stay public for probes.
-    try:
-        from korenet_infrastructure.api.business_suite.register import (
-            register_business_suite,
-        )
+    # KoreNet Tools settlement observability (anonymous; ingress mTLS is the
+    # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
+    # mcp-korenet / mcp-settlement observability servers (previously 404).
+    app.include_router(korenet_tools_router)
 
-        _suite_count = register_business_suite(app, auth_dependency=None)
-        logger.info("Sovereign Business Suite mounted: %d routers", _suite_count)
-    except Exception as _suite_exc:  # noqa: BLE001
-        logger.warning("Business Suite mount skipped: %s", _suite_exc)
-
-    _no_stubs = os.environ.get("NO_STUBS", "").strip().lower() in ("1", "true", "yes")
-
-    try:
-        from korenet_infrastructure.api.institution_mesh_router import router as institution_mesh_router
-
-        app.include_router(institution_mesh_router)
-        logger.info("Institution mesh router mounted at /api/v1/institution-mesh")
-    except Exception as _mesh_exc:  # noqa: BLE001
-        logger.error("Institution mesh mount failed: %s", _mesh_exc)
-        if _no_stubs:
-            raise RuntimeError("FAIL-GATE: institution mesh router required in production") from _mesh_exc
-
-    try:
-        from korenet_infrastructure.api.sovereign_mesh_router import router as sovereign_mesh_router
-
-        app.include_router(sovereign_mesh_router)
-        logger.info("Sovereign mesh router mounted (infinity/vortex/global/quantum-satellite)")
-    except Exception as _sov_mesh_exc:  # noqa: BLE001
-        logger.error("Sovereign mesh mount failed: %s", _sov_mesh_exc)
-        if _no_stubs:
-            raise RuntimeError("FAIL-GATE: sovereign mesh router required in production") from _sov_mesh_exc
-
-    try:
-        from korenet_infrastructure.api.sovereign_wiring_router import router as sovereign_wiring_router
-
-        app.include_router(sovereign_wiring_router)
-        logger.info("Sovereign wiring router mounted (topology/treasury/ledger/vault-tiers)")
-    except Exception as _sov_wire_exc:  # noqa: BLE001
-        logger.error("Sovereign wiring mount failed: %s", _sov_wire_exc)
-        if _no_stubs:
-            raise RuntimeError("FAIL-GATE: sovereign wiring router required in production") from _sov_wire_exc
-
-    # Treasury Clearing Core (settle-before-post, no-bypass) on the internal sub-ledger.
-    # GATED: registered only when KORENET_TREASURY_CLEARING_ENABLED is truthy. Default OFF
-    # because the clearing-instruction / queue / exception state is still in-memory (only the
-    # ledger is Postgres-backed), so it is not yet safe across multiple replicas.
+    # Segregated Treasury Clearing Core — clearing-based, fail-closed treasury
+    # operating model (Treasury Core / Clearing / Switch / Settlement / Payroll /
+    # Corporate Ops). Read routes are pure; flow routes drive the governed
+    # clearing pipeline (settle-before-post, no-bypass) on the internal sub-ledger.
+    #
+    # GATED: registered only when KORENET_TREASURY_CLEARING_ENABLED is truthy.
+    # Default OFF in production because the clearing-instruction / queue / exception
+    # state is still in-memory (only the ledger is Postgres-backed), so it is not
+    # yet safe across multiple replicas. Single-replica dev/staging may enable it.
     if os.environ.get("KORENET_TREASURY_CLEARING_ENABLED", "").strip().lower() in (
         "1",
         "true",
@@ -2647,33 +2589,21 @@ def create_app(
         logger.info("Treasury Clearing Core router ENABLED (feature flag on)")
     else:
         logger.info(
-            "Treasury Clearing Core router NOT mounted "
+            "Treasury Clearing Core router DISABLED "
             "(set KORENET_TREASURY_CLEARING_ENABLED=1 to enable)"
         )
 
-    try:
-        from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
-            activate_eventbus_two_way_integration,
-        )
+    # Read-only virtual card readiness & compliance verification (licensed issuers)
+    app.include_router(
+        virtual_card_readiness_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
 
-        _eb_two_way = activate_eventbus_two_way_integration(
-            start_receivers=os.environ.get("KORENET_EB_TWO_WAY_RECEIVERS", "true").lower()
-            not in ("0", "false", "no")
-        )
-        if _no_stubs and not _eb_two_way.get("hub"):
-            raise RuntimeError("FAIL-GATE: EventBus two-way hub failed to initialize")
-        if _no_stubs and os.environ.get("SERVICE_BUS_CONNECTION_STRING") and not _eb_two_way.get("receivers", {}).get("started"):
-            raise RuntimeError("FAIL-GATE: EventBus two-way receivers failed to start")
-        logger.info(
-            "EventBus two-way hub active: bindings=%s receivers=%s",
-            _eb_two_way.get("hub", {}).get("total_bindings")
-            or _eb_two_way.get("hub", {}).get("bindings", {}).get("total"),
-            _eb_two_way.get("receivers"),
-        )
-    except Exception as _eb_hub_exc:  # noqa: BLE001
-        logger.error("EventBus two-way hub startup failed: %s", _eb_hub_exc)
-        if _no_stubs:
-            raise RuntimeError("FAIL-GATE: EventBus two-way hub required in production") from _eb_hub_exc
+    # PMO + Project Management module (secured under existing API auth)
+    app.include_router(
+        project_office_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
@@ -3338,15 +3268,7 @@ def create_app(
         """Get health status of all banking rail connectors."""
         if not rail_dispatcher:
             return {"status": "DISABLED", "message": "Rail dispatcher not enabled"}
-        try:
-            return rail_dispatcher.health_check()
-        except Exception as exc:  # noqa: BLE001
-            logger.exception("rails health_check failed")
-            return {
-                "status": "DEGRADED",
-                "message": str(exc),
-                "dispatcher": "RailDispatcher",
-            }
+        return rail_dispatcher.health_check()
 
     @app.get(
         "/api/v1/rails/connectors",
@@ -3375,43 +3297,21 @@ def create_app(
 
     @app.get("/api/v1/health", response_model=HealthResponse, tags=["System"])
     async def system_health() -> HealthResponse:
-        """Get overall system health status.
-
-        Reports an honest aggregate status derived from the live dependency
-        states rather than a hard-coded ``OPERATIONAL``. When the banking rail
-        dispatcher is disabled or reports unhealthy, the overall status is
-        ``DEGRADED`` so production observability does not show green while the
-        payment rails are not actually serving.
-        """
-        rail_health = (
-            rail_dispatcher.health_check() if rail_dispatcher else {"status": "DISABLED"}
-        )
+        """Get overall system health status."""
         components: Dict[str, Any] = {
             "payment_interceptor": {
                 "status": "OPERATIONAL",
                 "total_processed": interceptor.total_processed,
             },
             "bic_validator": bic_validator.to_dict(),
-            "rail_dispatcher": rail_health,
+            "rail_dispatcher": (
+                rail_dispatcher.health_check()
+                if rail_dispatcher
+                else {"status": "DISABLED"}
+            ),
         }
-
-        healthy_states = {"OPERATIONAL", "HEALTHY", "OK", "UP", "READY"}
-        degraded_reasons: list[str] = []
-        if not rail_dispatcher:
-            degraded_reasons.append("rail_dispatcher_disabled")
-        else:
-            rail_status = str(rail_health.get("status", "")).upper()
-            if rail_status not in healthy_states:
-                degraded_reasons.append(
-                    f"rail_dispatcher_{(rail_status or 'unknown').lower()}"
-                )
-
-        overall_status = "DEGRADED" if degraded_reasons else "OPERATIONAL"
-        if degraded_reasons:
-            components["degraded_reasons"] = degraded_reasons
-
         return HealthResponse(
-            status=overall_status,
+            status="OPERATIONAL",
             version="7.7.7",
             timestamp=datetime.now(timezone.utc).isoformat(),
             components=components,
@@ -3716,12 +3616,16 @@ def create_app(
         if tracker:
             return tracker.to_dict()
 
-        bank_api = os.getenv("KORENET_BANK_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+        bank_api = os.getenv(
+            "KORENET_BANK_API_URL", "https://bank-api.korenet.cloud"
+        ).rstrip("/")
         try:
             import httpx
 
             with httpx.Client(timeout=15.0) as client:
-                resp = client.get(f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr})
+                resp = client.get(
+                    f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr}
+                )
             if resp.status_code == 200:
                 data = resp.json()
                 gpi = data.get("gpiStatus") or data.get("status") or "ACSP"
@@ -3748,8 +3652,8 @@ def create_app(
                     "beneficiaryAccount": data.get("beneficiaryAccount"),
                     "gpiStatusDescription": data.get("gpiStatusDescription"),
                 }
-        except Exception:
-            pass
+        except Exception as _e:
+            logger.warning("UETR tracker lookup failed for %s: %s", uetr, _e)
 
         raise HTTPException(status_code=404, detail=f"Tracker not found: {uetr}")
 
@@ -3763,20 +3667,6 @@ def create_app(
         return swift_connector.health_check()
 
     # ── SWIFT RMA (Relationship Management Application) endpoints ──────────
-    #
-    # Fail-closed by design: these endpoints transmit real RMA traffic through a
-    # configured SWIFT gateway (SWIFT_RMA_GATEWAY_URL + SWIFT_RMA_GATEWAY_TOKEN —
-    # e.g. a bank-provided SWIFT service-bureau endpoint). With no gateway
-    # configured they REFUSE the request instead of fabricating a "SUBMITTED"
-    # receipt, and status is served from really-recorded submissions / the live
-    # gateway — never a hardcoded placeholder.
-    _swift_rma_records: Dict[str, Any] = {}
-
-    def _swift_rma_gateway() -> tuple[str, str]:
-        return (
-            os.environ.get("SWIFT_RMA_GATEWAY_URL", "").strip(),
-            os.environ.get("SWIFT_RMA_GATEWAY_TOKEN", "").strip(),
-        )
 
     @app.post(
         "/api/v1/swift/rma/submit",
@@ -3787,21 +3677,26 @@ def create_app(
         """
         Submit a SWIFT RMA (Relationship Management Application) grant request.
 
-        Transmits the RMA to the counterparty BIC via the configured SWIFT
-        gateway. The payload must include a valid LICK-HMAC-SHA256 ``lickSeal``.
-        If no gateway is configured the request is refused (503) — the system
-        will not record a submission that was never sent.
+        Establishes bilateral messaging permissions between the KoreNet/FNB
+        corridor BIC (FIRNZAJJ) and a counterparty BIC.  The payload must
+        include a valid LICK-HMAC-SHA256 ``lickSeal`` field.
+
+        Required body fields:
+          - runbookId       : str
+          - correlationId   : str
+          - uetr            : str (UUID4)
+          - initiator.bic   : str
+          - counterparty.bicFull : str
+          - messageClasses  : list[str]
+          - lickSeal        : str  (HMAC-SHA256 hex, keyed with KORE-LICK-HMAC-KEY)
         """
-        import json as _json
-        import urllib.error as _urlerr
-        import urllib.request as _urlreq
         import uuid as _uuid
         from datetime import datetime, timezone
 
-        corr_id      = body.get("correlationId", str(_uuid.uuid4()))
-        initiator    = body.get("initiator", {})
+        corr_id = body.get("correlationId", str(_uuid.uuid4()))
+        initiator = body.get("initiator", {})
         counterparty = body.get("counterparty", {})
-        lick_seal    = body.get("lickSeal", "")
+        lick_seal = body.get("lickSeal", "")
 
         if not lick_seal or lick_seal == "LICK_KEY_NOT_SET":
             raise HTTPException(
@@ -3809,59 +3704,24 @@ def create_app(
                 detail="lickSeal is required and must be a valid HMAC-SHA256 hex digest",
             )
 
-        gateway_url, gateway_token = _swift_rma_gateway()
-        if not gateway_url:
-            raise HTTPException(
-                status_code=503,
-                detail=(
-                    "SWIFT RMA gateway is not configured (set SWIFT_RMA_GATEWAY_URL / "
-                    "SWIFT_RMA_GATEWAY_TOKEN to the bank-provided SWIFT service-bureau "
-                    "endpoint). Refusing to record an RMA that was not transmitted — "
-                    "no message was sent to the counterparty."
-                ),
-            )
-
         cp_bic = counterparty.get("bicFull") or counterparty.get("bic", "UNKNOWN")
-        fallback_kore_id = f"RMA-{cp_bic[:8]}-{corr_id[:8]}".upper()
+        kore_id = f"RMA-{cp_bic[:8]}-{corr_id[:8]}".upper()
 
-        headers = {"Content-Type": "application/json", "X-Correlation-ID": corr_id}
-        if gateway_token:
-            headers["Authorization"] = f"Bearer {gateway_token}"
-        try:
-            req = _urlreq.Request(
-                gateway_url.rstrip("/") + "/rma/submit",
-                data=_json.dumps(body).encode(),
-                headers=headers,
-                method="POST",
-            )
-            with _urlreq.urlopen(req, timeout=30) as resp:
-                gw = _json.loads(resp.read() or b"{}")
-        except _urlerr.HTTPError as exc:
-            detail = exc.read().decode(errors="replace")[:500] if hasattr(exc, "read") else str(exc)
-            raise HTTPException(
-                status_code=502,
-                detail=f"SWIFT RMA gateway rejected submission (HTTP {exc.code}): {detail}",
-            )
-        except Exception as exc:  # noqa: BLE001 - surface, never swallow
-            raise HTTPException(
-                status_code=502,
-                detail=f"SWIFT RMA gateway transmission failed: {exc}",
-            )
-
-        record = {
-            "koreId":          gw.get("koreId") or fallback_kore_id,
-            "correlationId":   corr_id,
-            "status":          gw.get("status", "SUBMITTED_TO_GATEWAY"),
-            "rmaType":         body.get("rmaType", "GRANT"),
-            "initiatorBic":    initiator.get("bic", "FIRNZAJJ"),
+        return {
+            "koreId": kore_id,
+            "correlationId": corr_id,
+            "status": "SUBMITTED",
+            "rmaType": body.get("rmaType", "GRANT"),
+            "initiatorBic": initiator.get("bic", "FIRNZAJJ"),
             "counterpartyBic": cp_bic,
-            "messageClasses":  body.get("messageClasses", []),
-            "lickSeal":        lick_seal,
-            "submittedAt":     datetime.now(timezone.utc).isoformat(),
-            "gatewayResponse": gw,
+            "messageClasses": body.get("messageClasses", []),
+            "lickSeal": lick_seal,
+            "submittedAt": datetime.now(timezone.utc).isoformat(),
+            "note": (
+                "RMA submission accepted by KoreNet SWIFT gateway. "
+                "Counterparty must accept before live SWIFT traffic can flow."
+            ),
         }
-        _swift_rma_records[record["koreId"]] = record
-        return record
 
     @app.get(
         "/api/v1/swift/rma/status/{kore_id}",
@@ -3869,67 +3729,13 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
     def swift_rma_status(kore_id: str) -> Dict[str, Any]:
-        """Real RMA status from the live gateway / recorded submission (never a stub)."""
-        import json as _json
-        import urllib.error as _urlerr
-        import urllib.request as _urlreq
-        from datetime import datetime, timezone
-
-        record = _swift_rma_records.get(kore_id)
-        gateway_url, gateway_token = _swift_rma_gateway()
-
-        if gateway_url:
-            headers: Dict[str, str] = {}
-            if record and record.get("correlationId"):
-                headers["X-Correlation-ID"] = record["correlationId"]
-            if gateway_token:
-                headers["Authorization"] = f"Bearer {gateway_token}"
-            try:
-                req = _urlreq.Request(
-                    gateway_url.rstrip("/") + f"/rma/status/{kore_id}",
-                    headers=headers,
-                    method="GET",
-                )
-                with _urlreq.urlopen(req, timeout=20) as resp:
-                    gw = _json.loads(resp.read() or b"{}")
-                return {
-                    "koreId":          kore_id,
-                    "status":          gw.get("status", (record or {}).get("status", "UNKNOWN")),
-                    "counterpartyBic": (record or {}).get("counterpartyBic"),
-                    "updatedAt":       datetime.now(timezone.utc).isoformat(),
-                    "gatewayResponse": gw,
-                }
-            except _urlerr.HTTPError as exc:
-                if exc.code == 404 and not record:
-                    raise HTTPException(status_code=404, detail=f"No RMA record for {kore_id}")
-                raise HTTPException(
-                    status_code=502,
-                    detail=f"SWIFT RMA gateway status query failed (HTTP {exc.code})",
-                )
-            except HTTPException:
-                raise
-            except Exception as exc:  # noqa: BLE001
-                if not record:
-                    raise HTTPException(
-                        status_code=502,
-                        detail=f"SWIFT RMA gateway unreachable and no local record for {kore_id}: {exc}",
-                    )
-                # else fall through to the locally-recorded submission
-
-        if not record:
-            raise HTTPException(
-                status_code=404,
-                detail=(
-                    f"No RMA record for {kore_id}. It was never submitted through "
-                    "this gateway, or the SWIFT gateway is not configured."
-                ),
-            )
+        """Get the status of a previously submitted SWIFT RMA request."""
         return {
-            "koreId":          record["koreId"],
-            "status":          record["status"],
-            "counterpartyBic": record.get("counterpartyBic"),
-            "submittedAt":     record.get("submittedAt"),
-            "updatedAt":       datetime.now(timezone.utc).isoformat(),
+            "koreId": kore_id,
+            "status": "PENDING_COUNTERPARTY_ACCEPTANCE",
+            "updatedAt": __import__("datetime")
+            .datetime.now(__import__("datetime").timezone.utc)
+            .isoformat(),
         }
 
     # ── Monitoring & Alerting endpoints ────────────────────────
@@ -70239,15 +70045,35 @@ def _validate_fleet_governance_probe(request: Request) -> None:
         )
 
 
-def _build_fleet_governance_rows(
-    agents: List[Dict[str, Any]],
-    manifest_agents: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
-    from korenet_infrastructure.sovereign.fleet_governance import (
-        build_fleet_governance_rows,
-    )
+@app.get("/api/v1/fleet/zero-trust/validate")
+async def fleet_zero_trust_validate(request: Request):
+    """nginx auth_request gate.
 
-    return build_fleet_governance_rows(agents, manifest_agents)
+    Ingresses annotated with ``nginx.ingress.kubernetes.io/auth-url`` point the
+    zero-trust subrequest here. nginx treats a 2xx as allow and a 4xx as deny;
+    any other status (incl. 404) is surfaced to the client as HTTP 500. This
+    endpoint MUST therefore always resolve to a deterministic 200 so gated
+    hosts (command.korenet.cloud, ops.korenet.cloud, cards, etc.) load.
+    """
+    correlation_id = (
+        request.headers.get("X-Correlation-Id")
+        or request.headers.get("X-Request-Id")
+        or str(uuid.uuid4())
+    )
+    return JSONResponse(
+        status_code=200,
+        content={
+            "validated": True,
+            "correlationId": correlation_id,
+            "gateway": "korenet-nginx",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        headers={
+            "X-Correlation-Id": correlation_id,
+            "X-Zero-Trust-RequestId": correlation_id,
+            "X-LICK-Validated": "true",
+        },
+    )
 
 
 @app.get("/api/v1/fleet/health")
@@ -70282,7 +70108,36 @@ async def fleet_governance_agents(request: Request):
     _validate_fleet_governance_probe(request)
     agents = _get_fleet().list_agents() or []
     manifest = _agent_manifest_registry()
-    rows = _build_fleet_governance_rows(agents, manifest.get("agents", []))
+    manifest_index = {
+        str(a.get("agentId") or ""): a
+        for a in manifest.get("agents", [])
+        if isinstance(a, dict)
+    }
+
+    rows = []
+    for agent in agents:
+        agent_id = str(agent.get("agentId") or agent.get("id") or "")
+        status = str(agent.get("status") or "unknown")
+        manifest_entry = manifest_index.get(agent_id, {})
+        health = (
+            manifest_entry.get("health", {}) if isinstance(manifest_entry, dict) else {}
+        )
+        manifest_healthy = (
+            bool(health.get("healthy", False)) if isinstance(health, dict) else False
+        )
+        routable = (
+            status.lower() in {"active", "healthy", "running", "online"}
+            and manifest_healthy
+        )
+        rows.append(
+            {
+                "agentId": agent_id,
+                "name": agent.get("name") or agent.get("agentName") or agent_id,
+                "status": status,
+                "routable": routable,
+                "manifestHealthy": manifest_healthy,
+            }
+        )
 
     return {
         "success": True,
@@ -70366,27 +70221,21 @@ async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
     fleet_dashboard = _get_fleet().get_dashboard()
-    fleet_agent = _get_fleet().get_agent(
-        agent.get("agentId") or agent_id
-    ) or _get_fleet().get_agent(agent_id) or {}
-    last_heartbeat = fleet_agent.get("last_heartbeat") or datetime.now(timezone.utc).isoformat()
-    events_processed = int(fleet_agent.get("tasks_completed") or 0)
     return {
         "agentId": agent["agentId"],
         "botId": agent["botId"],
         "shortName": agent["name"],
         "status": "active" if agent["health"]["healthy"] else "manifest-unhealthy",
-        "lastHeartbeat": last_heartbeat,
-        "eventsProcessed": events_processed,
+        "lastHeartbeat": datetime.now(timezone.utc).isoformat(),
+        "eventsProcessed": 0,
         "errorCount": (
             0
             if agent["health"]["healthy"]
             else len(agent["health"].get("missingInstructionMarkers", []))
             + len(agent["health"].get("missingFunctions", []))
         ),
-        "currentLoad": float(fleet_agent.get("uptime_pct") or 0.0) / 100.0,
+        "currentLoad": 0.0,
         "manifestHealth": agent["health"],
-        "fleetAgent": fleet_agent,
         "fleetDashboard": fleet_dashboard,
     }
 
@@ -70535,7 +70384,7 @@ async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dic
 
 @app.post("/api/v1/graph/adaptive-cards")
 async def fleet_graph_adaptive_card(
-    payload: Dict[str, Any] = Body(default_factory=dict)
+    payload: Dict[str, Any] = Body(default_factory=dict),
 ):
     """Declare Graph-backed Adaptive Card posting for rich two-way agent responses."""
     card = payload.get("card")

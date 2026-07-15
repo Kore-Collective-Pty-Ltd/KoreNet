@@ -3,6 +3,8 @@
 # Fail-closed: missing KV secrets are skipped (never fabricated).
 set -euo pipefail
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
 VAULT="${KORENET_KEYVAULT_NAME:-koreconfigsa}"
 RESOURCE_GROUP="${AZURE_RESOURCE_GROUP:-korenetprod}"
 CLUSTER="${AKS_CLUSTER:-akskoreneet}"
@@ -36,10 +38,7 @@ declare -A PAIRS=(
   [CITIBANK_OPERATOR_APPROVAL_SECRET]="CITIBANK-OPERATOR-APPROVAL-SECRET"
 )
 
-TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "${TMP_DIR}"' EXIT
-
-LITERAL_ARGS=()
+MERGE_ARGS=()
 PRESENT=0
 MISSING=0
 
@@ -54,8 +53,7 @@ for env_key in "${!PAIRS[@]}"; do
     fi
   done
   if [ -n "${value}" ]; then
-    printf '%s' "${value}" > "${TMP_DIR}/${env_key}"
-    LITERAL_ARGS+=(--from-file="${env_key}=${TMP_DIR}/${env_key}")
+    MERGE_ARGS+=("${env_key}=${value}")
     PRESENT=$((PRESENT + 1))
   else
     log "MISSING ${env_key} (no KV secret found)"
@@ -77,10 +75,8 @@ IFS=',' read -ra NS_LIST <<< "${NAMESPACES}"
 for NS in "${NS_LIST[@]}"; do
   NS="$(echo "${NS}" | xargs)"
   [ -n "${NS}" ] || continue
-  log "Patching korenet-secrets in namespace ${NS} (${PRESENT} keys)"
-  kubectl -n "${NS}" create secret generic korenet-secrets \
-    "${LITERAL_ARGS[@]}" \
-    --dry-run=client -o yaml | kubectl apply -f -
+  log "Merging Citibank keys into korenet-secrets in namespace ${NS} (${PRESENT} keys)"
+  "${REPO_ROOT}/Scripts/deploy/merge-korenet-secret.sh" "${NS}" "${MERGE_ARGS[@]}"
 done
 
 log "Citibank secret sync complete: present=${PRESENT} missing=${MISSING}"

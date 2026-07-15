@@ -338,7 +338,7 @@ public class KipReportDocxController : ControllerBase
 
         [HttpPost("gfo/execute")]
 
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
 
         /// <summary>
@@ -361,7 +361,7 @@ public class KipReportDocxController : ControllerBase
 
                 [HttpPost("cross-integration/sync")]
 
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
 
         /// <summary>
@@ -379,8 +379,6 @@ public class KipReportDocxController : ControllerBase
         /// <response code="401">Unauthorized</response>
 
         /// <response code="500">Internal Server Error</response>
-
-        [HttpPost("orchestrator/execute")]
 
         [HttpGet("readiness")]
 
@@ -442,7 +440,9 @@ public class KipReportDocxController : ControllerBase
 
 
 
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KipReportDocx", timestamp = DateTime.UtcNow });
+        [HttpPost("orchestrator/execute")]
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 
 
 

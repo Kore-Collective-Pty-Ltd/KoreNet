@@ -14,7 +14,9 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-
+import { createToolFailureResult } from './toolFailureResult.js';
+import https from 'node:https';
+import fs from 'node:fs';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -54,51 +56,55 @@ async function routeError(correlationId: string, errorCode: string, message: str
   }
 }
 
+const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'];
+const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'];
+const CA_FILE = process.env['KORENET_CA_FILE'];
+
+let mtlsAgent: https.Agent | undefined;
+if (CLIENT_CERT_FILE && CLIENT_KEY_FILE) {
+  try {
+    mtlsAgent = new https.Agent({
+      cert: fs.readFileSync(CLIENT_CERT_FILE),
+      key: fs.readFileSync(CLIENT_KEY_FILE),
+      ...(CA_FILE ? { ca: fs.readFileSync(CA_FILE) } : {}),
+    });
+    log('startup', 'LOW', 'mTLS client certificate loaded for outbound KoreNet API calls', { certFile: CLIENT_CERT_FILE });
+  } catch (err) {
+    log('startup', 'CRITICAL', `Failed to load mTLS client certificate: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+function korenetRequest(path: string, correlationId: string, token: string): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const url = new URL(`${KORENET_API_BASE_URL}${path}`);
+    const req = https.request(
+      {
+        hostname: url.hostname,
+        port: url.port ? Number(url.port) : 443,
+        path: `${url.pathname}${url.search}`,
+        method: 'GET',
+        agent: mtlsAgent,
+        headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
+      },
+      (res) => {
+        let data = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => { data += chunk; });
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: data }));
+      }
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
   const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
   if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-  const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
-    method: 'GET',
-    headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
-  });
-  if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
-  return response.json() as Promise<unknown>;
-}
-
-/**
- * Build an MCP tool result that surfaces the ACTUAL underlying error to the
- * caller (isError result) instead of throwing. A thrown error is reported
- * opaquely as "cancelled" by the MCP client; an isError result carries the
- * real message, error name, wrapped cause (fetch/undici hide the real reason
- * in .cause) and a short stack so operators can see what actually failed.
- */
-function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
-  const name = err instanceof Error ? err.name : 'Error';
-  const cause = err instanceof Error && err.cause !== undefined
-    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
-    : undefined;
-  const stack = err instanceof Error && err.stack
-    ? err.stack.split('\n').slice(0, 6).join('\n')
-    : undefined;
-  return {
-    isError: true as const,
-    content: [{
-      type: 'text' as const,
-      text: JSON.stringify({
-        success: false,
-        error: `${tool} failed`,
-        tool,
-        correlationId,
-        message,
-        name,
-        ...(cause !== undefined ? { cause } : {}),
-        ...(context !== undefined ? { context } : {}),
-        ...(stack ? { stack } : {}),
-      }, null, 2),
-    }],
-  };
+  const response = await korenetRequest(path, correlationId, tokenResponse.token);
+  if (response.status < 200 || response.status >= 300) throw new Error(`KoreNet API error ${response.status} for ${path}: ${response.body}`);
+  return JSON.parse(response.body) as unknown;
 }
 
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
@@ -109,7 +115,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
-    return toolFailure(tool, correlationId, err, context);
+    return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }
 
@@ -119,7 +125,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getSystemStatus',
+    'ull_getSystemStatus',
     'Read Universal Liquidity Ledger system status. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -130,7 +136,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getLiquiditySnapshot',
+    'ull_getLiquiditySnapshot',
     'Read global liquidity snapshot at an optional timestamp. READ-ONLY.',
     { timestamp: z.string().datetime().optional(), correlationId: z.string().uuid().optional() },
     async ({ timestamp, correlationId }: { timestamp?: string; correlationId?: string }) => {
@@ -144,7 +150,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.validateCompliance',
+    'ull_validateCompliance',
     'Read ULL compliance validation state. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -155,7 +161,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getValidatorNetworkStatus',
+    'ull_getValidatorNetworkStatus',
     'Read ULL validator network status. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -166,7 +172,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getMetrics',
+    'ull_getMetrics',
     'Read Universal Liquidity Ledger metrics. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
@@ -177,7 +183,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.getRuntimeEndpoint',
+    'ull_getRuntimeEndpoint',
     'Read ULL health/readiness/cross-integration endpoints. READ-ONLY.',
     { endpoint: z.enum(['health', 'readiness', 'crossIntegrationStatus']), correlationId: z.string().uuid().optional() },
     async ({ endpoint, correlationId }: { endpoint: 'health' | 'readiness' | 'crossIntegrationStatus'; correlationId?: string }) => {
@@ -193,7 +199,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'ull.proposeRunbook',
+    'ull_proposeRunbook',
     'Return a gated ULL operations runbook proposal. Does not execute anything.',
     {
       runbookId: z.enum(['RB-ULL-DEPLOY-001', 'RB-ULL-BANKING-INTEGRATE-001', 'RB-ULL-VALIDATOR-DEPLOY-001', 'RB-ULL-CIRCUIT-BREAKER-001']),
@@ -207,7 +213,7 @@ function createMcpServer(): McpServer {
         parameters,
         expectedOutcome: 'ULL operation submitted only through runbook-mcp after human confirmation',
         confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-        executionTool: 'runbooks.execute',
+        executionTool: 'runbooks_execute',
         note: 'This ULL MCP server is observability-only and never calls deployment, banking integration, validator, CBDC, or circuit-breaker endpoints directly.',
         correlationId: corrId,
       };
