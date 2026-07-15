@@ -63,7 +63,16 @@ async function routeError(correlationId, errorCode, message, context) {
         log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) });
     }
     finally {
-        await sender.close();
+        // Never let sender teardown throw out of routeError: a throw here would
+        // propagate out of the tool handler's catch (which awaits routeError
+        // before returning), turning a reportable failure into an opaque
+        // "cancelled" tool call that hides the real message.
+        try {
+            await sender.close();
+        }
+        catch {
+            /* best-effort teardown */
+        }
     }
 }
 // ---------------------------------------------------------------------------
@@ -197,23 +206,23 @@ async function pgTool(tool, correlationId, op, context) {
         const { message, detail } = describeError(err);
         const stack = err instanceof Error && err.stack ? err.stack.split('\n').slice(0, 8).join('\n') : undefined;
         await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, { context, detail });
-        // Return a proper isError result rather than throwing a bare Error. A thrown
-        // Error surfaces to MCP clients as an opaque failure (often rendered as a
-        // "cancelled" tool call); an isError result carries the REAL message, the
-        // full inner-exception (cause) chain, the Postgres error fields, and a stack
-        // snippet back to the caller so the true failure is visible.
+        // Return the failure as a NORMAL (non-isError) text result. VS Code's MCP
+        // client renders isError results as an opaque "cancelled" tool call and
+        // hides the content, so the caller never sees why it failed. A plain text
+        // result with an explicit failure prefix guarantees the REAL message,
+        // Postgres error fields (cause chain) and stack are surfaced to the caller.
+        const payload = {
+            error: `${tool} failed`,
+            correlationId,
+            message,
+            ...(Object.keys(detail).length ? { detail } : {}),
+            ...(stack ? { stack } : {}),
+        };
         return {
-            isError: true,
             content: [
                 {
                     type: 'text',
-                    text: JSON.stringify({
-                        error: `${tool} failed`,
-                        correlationId,
-                        message,
-                        ...(Object.keys(detail).length ? { detail } : {}),
-                        ...(stack ? { stack } : {}),
-                    }, null, 2),
+                    text: `TOOL FAILED (${tool}): ${message}\n\n` + JSON.stringify(payload, null, 2),
                 },
             ],
         };
