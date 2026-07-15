@@ -31,6 +31,13 @@ def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _require(data: Dict[str, Any], key: str, ctx: str) -> Any:
+    """Fail-closed required-field accessor for ``from_dict`` parsing."""
+    if key not in data:
+        raise EnvelopeValidationError(f"{ctx} missing required field '{key}'")
+    return data[key]
+
+
 class OperationStatus(str, Enum):
     """Canonical status enum shared across all modules (no ad-hoc strings)."""
 
@@ -86,6 +93,24 @@ class ProofReference:
             out["proofId"] = self.proof_id
         return out
 
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "ProofReference":
+        """Rehydrate a ProofReference from its ``to_dict`` form (fail-closed)."""
+        if not isinstance(data, dict):
+            raise EnvelopeValidationError("proof reference must be an object")
+        raw_type = _require(data, "proofType", "proof reference")
+        try:
+            proof_type = ProofType(raw_type)
+        except ValueError as exc:
+            raise EnvelopeValidationError(f"unknown proofType '{raw_type}'") from exc
+        return cls(
+            proof_type=proof_type,
+            reference=_require(data, "reference", "proof reference"),
+            verifier=data.get("verifier", ""),
+            verified=bool(data.get("verified", False)),
+            proof_id=data.get("proofId", ""),
+        )
+
 
 @dataclass(frozen=True)
 class SignatureEnvelope:
@@ -109,6 +134,22 @@ class SignatureEnvelope:
         if self.hybrid_component is not None:
             out["hybridComponent"] = self.hybrid_component.to_dict()
         return out
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "SignatureEnvelope":
+        """Rehydrate a SignatureEnvelope, including any nested hybrid component,
+        from its ``to_dict`` form (fail-closed on missing required fields)."""
+        if not isinstance(data, dict):
+            raise EnvelopeValidationError("signature must be an object")
+        hybrid = data.get("hybridComponent")
+        return cls(
+            algorithm=_require(data, "algorithm", "signature"),
+            signer_id=_require(data, "signerId", "signature"),
+            signature_b64=_require(data, "signature", "signature"),
+            key_id=data.get("keyId", ""),
+            signed_at=data.get("signedAt", _utcnow()),
+            hybrid_component=cls.from_dict(hybrid) if hybrid is not None else None,
+        )
 
 
 @dataclass
@@ -182,6 +223,43 @@ class OperationEnvelope:
             "signatures": [s.to_dict() for s in self.signatures],
             "createdAt": self.created_at,
         }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "OperationEnvelope":
+        """Rehydrate a canonical envelope from its ``to_dict`` form.
+
+        Byte-faithful: ``operation``/``uetr``/``idempotencyKey``/``correlationId``
+        /``payload``/``status``/``createdAt``/``causationId`` are restored
+        exactly, so ``signing_bytes()`` reproduces the original digest and any
+        signature made over it still verifies. Fail-closed on a missing required
+        field, an unknown status, or a malformed payload / proofs / signatures.
+        """
+        if not isinstance(data, dict):
+            raise EnvelopeValidationError("envelope must be an object")
+        raw_status = _require(data, "status", "envelope")
+        try:
+            status = OperationStatus(raw_status)
+        except ValueError as exc:
+            raise EnvelopeValidationError(f"unknown status '{raw_status}'") from exc
+        payload = data.get("payload", {})
+        if not isinstance(payload, dict):
+            raise EnvelopeValidationError("payload must be an object")
+        proofs_raw = data.get("proofs", []) or []
+        sigs_raw = data.get("signatures", []) or []
+        if not isinstance(proofs_raw, list) or not isinstance(sigs_raw, list):
+            raise EnvelopeValidationError("proofs and signatures must be arrays")
+        return cls(
+            operation=_require(data, "operation", "envelope"),
+            uetr=_require(data, "uetr", "envelope"),
+            idempotency_key=_require(data, "idempotencyKey", "envelope"),
+            correlation_id=_require(data, "correlationId", "envelope"),
+            payload=dict(payload),
+            status=status,
+            proofs=[ProofReference.from_dict(p) for p in proofs_raw],
+            signatures=[SignatureEnvelope.from_dict(s) for s in sigs_raw],
+            created_at=_require(data, "createdAt", "envelope"),
+            causation_id=data.get("causationId", ""),
+        )
 
     def derive_child(
         self,

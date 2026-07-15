@@ -290,8 +290,22 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14
   so the signature attests to the final state. Library-only, offline-testable,
   wire-compatible with future .NET/Go/TS ports (same canonical signing bytes) —
   16 tests, `tests/test_sovereign_sdk_core.py`.
+- **Wave 18** — SDK receiving side (Phase-3, #45 completion): full envelope
+  deserialization so a receiving party can rehydrate and verify a serialized
+  operation. Added byte-faithful `from_dict` to `ProofReference`,
+  `SignatureEnvelope` (incl. nested hybrid component) and `OperationEnvelope`
+  (`operation`/`uetr`/`idempotencyKey`/`correlationId`/`payload`/`status`/
+  `createdAt`/`causationId` restored exactly so the reconstructed
+  `signing_bytes()` reproduces the original digest and any signature still
+  verifies), plus SDK `SovereignClient.load_envelope` (parse-only) and
+  `load_and_verify` (parse + end-to-end signature check) — the receiving-party
+  counterpart of `prepare_submission`. Fail-closed on a missing required field,
+  unknown status/proofType, malformed payload/arrays, or an absent/invalid
+  signature — 11 tests (`tests/test_sovereign_sdk_core.py`,
+  `tests/test_sovereign_crypto_core.py`).
 
-Running total: **489 tests passing**, black + isort clean, no static errors.
+Running total: **500 tests passing**, black + isort clean, no static errors.
 Phase-4 delivered so far: #36, #37, #47, #48, #49, #50.
-Phase-3 SDK (#45): Python client delivered; .NET/Go/TS ports remain as future
-language slices that mirror the same canonical envelope/signing contract.
+Phase-3 SDK (#45): Python client delivered end-to-end (build/sign/verify +
+receive/rehydrate/verify); .NET/Go/TS ports remain as future language slices
+that mirror the same canonical envelope/signing contract.
