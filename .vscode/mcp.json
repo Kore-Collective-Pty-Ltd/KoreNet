@@ -1,191 +1,4 @@
 {
-	"servers": {
-		"korenet-mcp": {
-			"type": "http",
-			"url": "https://mcp-korenet.korenet.cloud/mcp"
-		},
-		"korenet-fleet-topology-mcp": {
-			"type": "http",
-			"url": "https://mcp-korenet.korenet.cloud/mcp"
-		},
-		"eventbus-mcp": {
-			"type": "http",
-			"url": "https://mcp-eventbus.korenet.cloud/mcp"
-		},
-		"graph-mcp": {
-			"type": "http",
-			"url": "https://mcp-graph.korenet.cloud/mcp"
-		},
-		"runbook-mcp": {
-			"type": "http",
-			"url": "https://mcp-runbook-executor.korenet.cloud/mcp"
-		},
-		"azure-mcp": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"@azure/mcp@latest",
-				"server",
-				"start"
-			]
-		},
-		"github": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"@modelcontextprotocol/server-github"
-			],
-			"env": {
-				"GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_pat}"
-			}
-		},
-		"filesystem": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"@modelcontextprotocol/server-filesystem",
-				"C:\\Code\\korenetnew"
-			]
-		},
-		"memory": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"@modelcontextprotocol/server-memory"
-			]
-		},
-		"playwright": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"@playwright/mcp@latest"
-			]
-		},
-		"docker": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"@docker/mcp-server"
-			]
-		},
-		"kubernetes": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"mcp-server-kubernetes"
-			],
-			"env": {
-				"PATH": "${env:USERPROFILE}\\.azure-kubelogin;${env:USERPROFILE}\\.azure-kubectl;${env:PATH}"
-			}
-		},
-		"sequential-thinking": {
-			"type": "stdio",
-			"command": "C:\\Program Files\\nodejs\\npx.cmd",
-			"args": [
-				"-y",
-				"@modelcontextprotocol/server-sequential-thinking"
-			]
-		},
-		"payments-mcp": {
-			"type": "http",
-			"url": "https://mcp-payments.korenet.cloud/mcp"
-		},
-		"settlement-mcp": {
-			"type": "http",
-			"url": "https://mcp-settlement.korenet.cloud/mcp"
-		},
-		"ull-mcp": {
-			"type": "http",
-			"url": "https://mcp-ull.korenet.cloud/mcp"
-		},
-		"koreoracle-mcp": {
-			"type": "http",
-			"url": "https://mcp-koreoracle.korenet.cloud/mcp"
-		},
-		"escrow-smart-contracts-mcp": {
-			"type": "http",
-			"url": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp"
-		},
-		"atomic-settlement-mcp": {
-			"type": "http",
-			"url": "https://mcp-atomic-settlement.korenet.cloud/mcp"
-		},
-		"control-plane-mcp": {
-			"type": "http",
-			"url": "https://mcp-control-plane.korenet.cloud/mcp"
-		},
-		"github-mcp": {
-			"type": "http",
-			"url": "https://mcp-github.korenet.cloud/mcp"
-		},
-		"fabric-proxy-mcp": {
-			"type": "http",
-			"url": "https://mcp-fabric-proxy.korenet.cloud/mcp"
-		},
-		"redis-mcp": {
-			"type": "http",
-			"url": "https://mcp-redis.korenet.cloud/mcp"
-		},
-		"devin-mcp": {
-			"type": "http",
-			"url": "https://mcp-devin.korenet.cloud/mcp"
-		},
-		"foundry-toolkit-mcp": {
-			"type": "http",
-			"url": "https://mcp-foundry-toolkit.korenet.cloud/mcp"
-		},
-		"postgres-mcp": {
-			"type": "http",
-			"url": "https://mcp-postgres.korenet.cloud/mcp"
-		},
-		"microsoft-sentinel": {
-			"url": "https://sentinel.microsoft.com/mcp/data-exploration",
-			"type": "http"
-		},
-		"com.microsoft/azure": {
-			"type": "stdio",
-			"command": "dnx",
-			"args": [
-				"Azure.Mcp@3.0.0-beta.6",
-				"--yes",
-				"--",
-				"server",
-				"start"
-			],
-			"gallery": "https://api.mcp.github.com",
-			"version": "3.0.0-beta.6"
-		},
-		"microsoft/playwright-mcp": {
-			"type": "stdio",
-			"command": "npx",
-			"args": [
-				"@playwright/mcp@latest"
-			],
-			"gallery": "https://api.mcp.github.com",
-			"version": "0.0.1-seed"
-		},
-		"io.github.github/github-mcp-server": {
-			"type": "stdio",
-			"command": "docker",
-			"args": [
-				"run",
-				"-i",
-				"--rm",
-				"-e",
-				"GITHUB_PERSONAL_ACCESS_TOKEN=${input:token}",
-				"ghcr.io/github/github-mcp-server:1.1.2"
-			],
-			"gallery": "https://api.mcp.github.com",
-			"version": "1.1.2"
-		}
-	},
 	"inputs": [
 		{
 			"id": "github_pat",
@@ -307,5 +120,196 @@
 			"description": "",
 			"password": true
 		}
-	]
+	],
+	"servers": {
+		"korenet-mcp": {
+			"type": "http",
+			"url": "https://mcp-korenet.korenet.cloud/mcp"
+		},
+		"korenet-fleet-topology-mcp": {
+			"type": "http",
+			"url": "https://mcp-korenet.korenet.cloud/mcp"
+		},
+		"eventbus-mcp": {
+			"type": "http",
+			"url": "https://mcp-eventbus.korenet.cloud/mcp"
+		},
+		"graph-mcp": {
+			"type": "http",
+			"url": "https://mcp-graph.korenet.cloud/mcp"
+		},
+		"runbook-mcp": {
+			"type": "http",
+			"url": "https://mcp-runbook-executor.korenet.cloud/mcp"
+		},
+		"azure-mcp": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@azure/mcp@latest",
+				"server",
+				"start"
+			]
+		},
+		"github": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-github"
+			],
+			"env": {
+				"GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_pat}"
+			}
+		},
+		"filesystem": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-filesystem",
+				"C:\\Code\\korenetnew"
+			]
+		},
+		"memory": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-memory"
+			]
+		},
+		"playwright": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@playwright/mcp@latest"
+			]
+		},
+		"docker": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@docker/mcp-server"
+			]
+		},
+		"sequential-thinking": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-sequential-thinking"
+			]
+		},
+		"settlement-mcp": {
+			"type": "http",
+			"url": "https://mcp-settlement.korenet.cloud/mcp"
+		},
+		"ull-mcp": {
+			"type": "http",
+			"url": "https://mcp-ull.korenet.cloud/mcp"
+		},
+		"koreoracle-mcp": {
+			"type": "http",
+			"url": "https://mcp-koreoracle.korenet.cloud/mcp"
+		},
+		"escrow-smart-contracts-mcp": {
+			"type": "http",
+			"url": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp"
+		},
+		"atomic-settlement-mcp": {
+			"type": "http",
+			"url": "https://mcp-atomic-settlement.korenet.cloud/mcp"
+		},
+		"control-plane-mcp": {
+			"type": "http",
+			"url": "https://mcp-control-plane.korenet.cloud/mcp"
+		},
+		"github-mcp": {
+			"type": "http",
+			"url": "https://mcp-github.korenet.cloud/mcp"
+		},
+		"fabric-proxy-mcp": {
+			"type": "http",
+			"url": "https://mcp-fabric-proxy.korenet.cloud/mcp"
+		},
+		"devin-mcp": {
+			"type": "http",
+			"url": "https://mcp-devin.korenet.cloud/mcp"
+		},
+		"foundry-toolkit-mcp": {
+			"type": "http",
+			"url": "https://mcp-foundry-toolkit.korenet.cloud/mcp"
+		},
+		"golive-mcp": {
+			"type": "http",
+			"url": "https://mcp-golive.korenet.cloud/mcp"
+		},
+		"payments-mcp": {
+			"type": "http",
+			"url": "https://mcp-payments.korenet.cloud/mcp"
+		},
+		"redis-mcp": {
+			"type": "http",
+			"url": "https://mcp-redis.korenet.cloud/mcp"
+		},
+		"postgres-mcp": {
+			"type": "http",
+			"url": "https://mcp-postgres.korenet.cloud/mcp"
+		},
+		"kubernetes": {
+			"type": "stdio",
+			"command": "C:\\Program Files\\nodejs\\npx.cmd",
+			"args": [
+				"-y",
+				"mcp-server-kubernetes"
+			],
+			"env": {
+				"PATH": "${env:USERPROFILE}\\.azure-kubelogin;${env:USERPROFILE}\\.azure-kubectl;${env:PATH}"
+			}
+		},
+		"microsoft-sentinel": {
+			"type": "http",
+			"url": "https://sentinel.microsoft.com/mcp/data-exploration"
+		},
+		"com.microsoft/azure": {
+			"type": "stdio",
+			"command": "dnx",
+			"args": [
+				"Azure.Mcp@3.0.0-beta.6",
+				"--yes",
+				"--",
+				"server",
+				"start"
+			],
+			"gallery": "https://api.mcp.github.com",
+			"version": "3.0.0-beta.6"
+		},
+		"microsoft/playwright-mcp": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest"
+			],
+			"gallery": "https://api.mcp.github.com",
+			"version": "0.0.1-seed"
+		},
+		"io.github.github/github-mcp-server": {
+			"type": "stdio",
+			"command": "docker",
+			"args": [
+				"run",
+				"-i",
+				"--rm",
+				"-e",
+				"GITHUB_PERSONAL_ACCESS_TOKEN=${input:token}",
+				"ghcr.io/github/github-mcp-server:1.1.2"
+			],
+			"gallery": "https://api.mcp.github.com",
+			"version": "1.1.2"
+		}
+	}
 }
