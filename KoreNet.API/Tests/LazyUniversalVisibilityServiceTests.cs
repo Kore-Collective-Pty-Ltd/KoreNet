@@ -1,5 +1,7 @@
 using Common.Fabric.Services;
+using KoreNet.API.Controllers;
 using KoreNet.API.Services;
+using KoreNet.API.Services.CorePlatform;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -31,5 +33,25 @@ public sealed class LazyUniversalVisibilityServiceTests
 
         Assert.IsType<LazyUniversalLickService>(
             scope.ServiceProvider.GetRequiredService<IUniversalLickService>());
+    }
+
+    [Fact]
+    public void ResolvingHealthControllersDoesNotConstructOperationalGraphs()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddScoped<IUniversalVisibilityService, LazyUniversalVisibilityService>();
+        services.AddScoped<IUniversalLickService, LazyUniversalLickService>();
+        services.AddScoped<IRailsProvisioningService, LazyRailsProvisioningService>();
+        services.AddScoped<IRailsSyncService, LazyRailsSyncService>();
+        services.AddScoped<IUllBroadcastOrchestrator, LazyUllBroadcastOrchestrator>();
+        services.AddTransient<RailsController>();
+        services.AddTransient<UllController>();
+
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        Assert.IsType<RailsController>(scope.ServiceProvider.GetRequiredService<RailsController>());
+        Assert.IsType<UllController>(scope.ServiceProvider.GetRequiredService<UllController>());
     }
 }
