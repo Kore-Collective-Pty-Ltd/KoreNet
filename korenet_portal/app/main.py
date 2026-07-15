@@ -752,6 +752,8 @@ async def toast_middleware(request: Request, call_next):
 # and fail-safe; see app/portal_ux.py.
 # ---------------------------------------------------------------------------
 from app import portal_ux  # noqa: E402
+from app import deals as deals_feed  # noqa: E402
+from app import portal_bank  # noqa: E402
 
 portal_ux.register(
     app,
