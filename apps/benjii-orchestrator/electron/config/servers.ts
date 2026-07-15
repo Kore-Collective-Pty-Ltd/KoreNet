@@ -109,6 +109,15 @@ export const KORENET_MCP_SERVERS: McpServerSpec[] = [
     description: 'LICK-anchored price feeds, FX cross-rates, market data, blockchain, provenance.',
   },
   {
+    id: 'golive',
+    label: 'Go-Live / Deployment Orchestration',
+    entry: 'Tools/mcp-golive-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['golive.proposeRolloutRunbook'],
+    description:
+      'Go-live readiness, deployment/rollout status, and a gated health-gated rollout PROPOSAL (propose-only; execution runs via runbook-executor after human confirmation).',
+  },
+  {
     id: 'payments',
     label: 'Payments',
     entry: 'Tools/mcp-payments-server/dist/index.js',
