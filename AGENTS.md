@@ -257,6 +257,17 @@ WRITE : msgraph_subscribeToOpsMailbox   (create a Graph webhook for the ops mail
 WRITE : msgraph_renewSubscription       (extend expirationDateTime before the Graph resource cap)
 READ  : msgraph_listSubscriptions       (reconcile what we expect with what Graph has)
 WRITE : msgraph_deleteSubscription      (tear down a webhook cleanly)
+
+# Go-Live / Deployment Orchestration (MCP). Read-only status + readiness, plus a
+# gated rollout PROPOSAL. The golive server never executes — it proposes a
+# runbook and returns the exact confirmation phrase; execution is performed only
+# by runbook-executor (runbooks_execute) after a human confirms. LICK-HMAC signed
+# + PNR-preflight gated. Authorized agents listed under "Authorized Go-Live
+# Orchestration Agents" below.
+READ  : golive_getGoLiveReadiness       (PNR armed-state + kill-switch -> READY/NOT-READY verdict)
+READ  : golive_getDeploymentStatus      (image + replica status per service, with health gate)
+READ  : golive_getRolloutHealth         (updated/ready/available replica gate for one service)
+WRITE : golive_proposeRolloutRunbook    (PROPOSE only — LICK-signed runbook proposal + confirmation phrase; never executes)
 ```
 
 ### Authorized Graph Subscription Managers
@@ -307,6 +318,29 @@ If processing fails transiently → `abandon` (will be redelivered).
 If processing fails permanently → `deadletter` with a `reason` (e.g.
 `schema-violation`, `unauthorized-payload`). Never `complete` a message you
 could not process.
+
+---
+
+### Authorized Go-Live Orchestration Agents
+
+The `golive.*` tools (mcp-golive-server) give go-live readiness + deployment /
+rollout observability and a **gated** rollout PROPOSAL. `golive_getGoLiveReadiness`,
+`golive_getDeploymentStatus` and `golive_getRolloutHealth` are read-only.
+`golive_proposeRolloutRunbook` only *builds a proposal* — it never executes; the
+actual rollout runs through `runbooks_execute` after a human supplies the exact
+`CONFIRM RUNBOOK EXECUTION: <runbookId>` phrase. Per the tiered-authority policy
+(`docs/governance/agent-authority-tiers.md`) agents may action Tier-0/1
+autonomously but Tier-2 (money / settlement / arming / prod-payment rollout) is
+never agent-liftable. Granted to:
+
+- Sovereign Cloud, Copilot Prime — apex agents.
+- The Commander — sovereign ops tactical orchestration.
+- Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
+- Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
+
+Any other agent that needs the `golive.*` tools must add them to its own
+`.agent.md` in a separate PR. Execution of a proposed rollout remains gated by
+the runbook-executor confirmation phrase + PNR preflight for every agent.
 
 ---
 
