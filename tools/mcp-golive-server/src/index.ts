@@ -313,7 +313,7 @@ function evaluateHealthGate(d: DeploymentRecord): HealthGate {
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({
     name: 'mcp-golive-server',
-    version: '7.7.7',
+    version: '7.7.8',
   });
 
   // --- golive.getGoLiveReadiness (READ) ---
