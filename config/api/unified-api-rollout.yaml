@@ -52,3 +52,49 @@ waves:
         route: /api/v1/transfers/execute
         risk: high
         action: dotnet_primary
+
+  # --- Unified-surface declaration for the remaining first-class APIs. ---
+  # All DISARMED (armed: false): this only records that these prefixes are
+  # unified under the KoreNet.API gateway; it does NOT change live routing.
+  # Arming (flip to true) reroutes live traffic and is a separate gated step.
+  - id: wave-2-korechain-blockchain
+    status: dotnet-primary
+    armed: false
+    notes: KoreChain / blockchain settlement served by KoreNet.API controllers (Blockchain, BitcoinValidator, BitcoinSwiftBridge)
+    dotnet_primary:
+      - prefix: /api/Blockchain
+      - prefix: /api/BitcoinValidator
+      - prefix: /api/BitcoinSwiftBridge
+
+  - id: wave-3-vault-custody
+    status: dotnet-primary
+    armed: false
+    notes: Vault / custody API served by KoreNet.API controllers (Vault, BunkerVault)
+    dotnet_primary:
+      - prefix: /api/Vault
+      - prefix: /api/vault
+      - prefix: /api/BunkerVault
+
+  - id: wave-4-open-banking
+    status: dotnet-primary
+    armed: false
+    notes: Open Banking API served by KoreNet.API OpenBankingController
+    dotnet_primary:
+      - prefix: /api/open-banking
+      - prefix: /api/OpenBanking
+      - prefix: /api/openbanking
+
+  - id: wave-5-ull-liquidity
+    status: dotnet-primary
+    armed: false
+    notes: ULL / liquidity broadcast + status served via the KoreNet.API gateway
+    dotnet_primary:
+      - prefix: /api/ull
+      - prefix: /api/liquidity
+
+  - id: wave-6-cards-fastapi
+    status: fastapi-upstream
+    armed: false
+    notes: Card portal served by the FastAPI upstream (reached via the YARP catch-all)
+    fastapi_primary:
+      - prefix: /api/card
