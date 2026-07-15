@@ -249,6 +249,49 @@ Phase-3 delivered so far: #1, #5, #4, #11, #12, #3, #28, #30, #32, #24, #13, #14
   deterministic snapshot; fail-closed on unknown/duplicate metric, negative
   counter increment, or non-increasing histogram bounds) — 39 tests,
   `tests/test_sovereign_assurance_core.py`.
+- **Wave 15** — reference cluster (Phase-4): #48 drift-response policy engine
+  (`drift_response.py`, integer drift-basis-point bands [0, 10000] tiled
+  contiguously by a validated `DriftPolicy`, mapped to an ordered
+  `ResponseAction` ladder MONITOR→THROTTLE→DEGRADE→QUARANTINE→HALT; the
+  thread-safe `DriftResponseEngine` applies asymmetric hysteresis — escalation is
+  immediate, de-escalation is gated behind a configurable run of consecutive
+  calmer observations and any spike resets the dwell counter, so the engine
+  fail-closed holds the more-severe posture; fully deterministic — identical
+  score streams yield byte-identical decisions), #50 golden-path guarded
+  inference gateway (`golden_path.py`, composes the drift engine with the Wave-14
+  observability registry to admit/refuse/degrade requests against a
+  QUARANTINE refusal floor, emitting `requests/admitted/refused/degraded`
+  counters, a posture-rank gauge and a drift-score histogram; fail-closed on bad
+  request id or out-of-range score, deterministic snapshot) — 35 tests,
+  `tests/test_sovereign_reference_core.py`. Note: `drift_response.DriftBand` is
+  exported from the package as `DriftResponseBand` to avoid collision with the
+  Wave-… `drift.DriftBand`.
 
-Running total: **438 tests passing**, black + isort clean, no static errors.
-Phase-4 delivered so far: #36, #37, #47.
+- **Wave 16** — documentation overhaul (Phase-4): #49 docs & ADR overhaul —
+  `ADR-0002-assurance-reference.md` documents the Phase-4 assurance /
+  observability / resiliency cluster and the reference golden-path that composes
+  them (drift score → `DriftPolicy` → `DriftResponseEngine` hysteresis →
+  `GuardedInferenceGateway` admit/refuse/degrade + metrics), with a full threat
+  model (drift/poisoning, flapping-oscillation attack, silent invariant
+  violation, region/validator outage, divergent ledger layers) and an
+  operational deploy runbook note capturing the two pre-existing FastAPI image
+  boot hazards (concurrent-replica schema-init `AccessExclusiveLock` deadlock;
+  runtime `pip install` startup slowness). Documentation-only; no code change.
+- **Wave 17** — developer SDK (Phase-3): #45 developer SDKs — Python client
+  slice (`sdk.py`, `SovereignClient`) composing the primitives into the calls an
+  application developer needs: `build_operation` (#46 envelope), `sign`/`verify`
+  (#34 crypto-agility + #35 hybrid signature, classical + PQC-ready),
+  `authorize_custody` (#16), `finality_status`/`is_final` (#39), and a headline
+  `prepare_submission` one-call fail-closed gate (custody-authorize → build →
+  sign → self-verify) returning a signed, authorized, submission-ready
+  `SubmissionResult`. Fail-closed: refuses to construct without a signing
+  backend, refuses to treat an unsigned envelope as verified, and never signs a
+  custody-denied operation; the AUTHORIZED status is stamped **before** signing
+  so the signature attests to the final state. Library-only, offline-testable,
+  wire-compatible with future .NET/Go/TS ports (same canonical signing bytes) —
+  16 tests, `tests/test_sovereign_sdk_core.py`.
+
+Running total: **489 tests passing**, black + isort clean, no static errors.
+Phase-4 delivered so far: #36, #37, #47, #48, #49, #50.
+Phase-3 SDK (#45): Python client delivered; .NET/Go/TS ports remain as future
+language slices that mirror the same canonical envelope/signing contract.

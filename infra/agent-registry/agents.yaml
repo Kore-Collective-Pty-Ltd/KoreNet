@@ -1,9 +1,9 @@
 version: 1.0.0
 manifestVersion: 80.0.0
 counts:
-  productionFleet: 51
+  productionFleet: 52
   stubManifests: 0
-  githubCopilotAgents: 51
+  githubCopilotAgents: 52
 stubManifests: []
 agents:
 - slug: admiral-togo
@@ -1069,6 +1069,28 @@ agents:
   credentials:
     lickHmacKeyRef: agents/kore-ops-01/lick-hmac-key
     azureClientIdRef: agents/kore-ops-01/azure-client-id
+    jwtAudience: korenet-sovereign
+  channels:
+    githubCopilot: true
+    teamsAgents365: true
+    azureBotService: true
+- slug: autonomous-operator
+  tier: production
+  botId: e27d344e-568d-4d2a-bd46-30207143337a
+  displayName: Autonomous Operator
+  accentColor: '#1F6F3D'
+  errorTopics:
+  - korenet-infrastructure-errors
+  - korenet-payment-errors
+  - korenet-settlement-errors
+  - korenet-compliance-errors
+  domainTopics:
+  - korenet-infrastructure-events
+  gtCode: GT-L0-AUTONOMOUS-OPERATOR-20260714-E27D344E
+  foundryUrl: https://build.nvidia.com/korenet/autonomous-operator
+  credentials:
+    lickHmacKeyRef: agents/autonomous-operator/lick-hmac-key
+    azureClientIdRef: agents/autonomous-operator/azure-client-id
     jwtAudience: korenet-sovereign
   channels:
     githubCopilot: true
