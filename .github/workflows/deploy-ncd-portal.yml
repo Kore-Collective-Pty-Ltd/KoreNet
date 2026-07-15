@@ -53,10 +53,19 @@ jobs:
             --resource-group "${{ vars.AKS_RESOURCE_GROUP }}" \
             --name "${{ vars.AKS_CLUSTER_NAME }}" \
             --overwrite-existing
+          # AAD-integrated AKS: convert the kubeconfig so kubelogin mints tokens
+          # from the OIDC-obtained Azure CLI session instead of prompting for
+          # interactive/device login (otherwise kubectl fails with
+          # "ERROR: Please run 'az login'").
+          kubelogin convert-kubeconfig -l azurecli
           kubectl set image statefulset/ncd-portal \
             ncd-portal="${{ vars.ACR_LOGIN_SERVER }}/${{ env.IMAGE }}:${{ github.sha }}" \
             -n default
-          kubectl rollout status statefulset/ncd-portal -n default --timeout=300s
+          # ncd-portal has a slow cold start (imports korenet_infrastructure,
+          # bakes reference data, opens bank/Postgres connections), so a 300s
+          # wait times out even though the pod becomes Ready shortly after.
+          # Allow up to 10 minutes for the StatefulSet roll to complete.
+          kubectl rollout status statefulset/ncd-portal -n default --timeout=600s
 
       - name: Verify UETR module import
         run: |

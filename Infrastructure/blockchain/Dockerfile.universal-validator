@@ -80,7 +80,15 @@ COPY universal-validator-config.yaml /etc/validator/config.yaml
 COPY fast_sync_booster.sh /usr/local/bin/fast_sync_booster.sh
 COPY universal-validator-entrypoint.sh /usr/local/bin/entrypoint.sh
 
-RUN chmod +x /usr/local/bin/fast_sync_booster.sh /usr/local/bin/entrypoint.sh
+# Normalize line endings (strip CR) so scripts run regardless of host checkout, then make executable
+RUN sed -i 's/\r$//' /usr/local/bin/fast_sync_booster.sh /usr/local/bin/entrypoint.sh /etc/validator/config.yaml \
+    && chmod +x /usr/local/bin/fast_sync_booster.sh /usr/local/bin/entrypoint.sh
+
+# Fetch the canonical java-tron mainnet config (official genesis + seed nodes).
+# Hand-rolling this risks a wrong genesis/fork, so we use the upstream source of truth.
+# NOTE: placed in /opt (NOT /etc/validator) because the StatefulSet mounts the
+# config ConfigMap at /etc/validator, which would mask anything baked in there.
+RUN wget -q https://raw.githubusercontent.com/tronprotocol/TronDeployment/master/main_net_config.conf -O /opt/tron-config.conf
 
 # Expose ports for all chains
 # Bitcoin: 8332, 8333

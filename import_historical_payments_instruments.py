@@ -455,7 +455,7 @@ def main():
 
     conn_str = os.getenv(
         "DATABASE_CONNECTION_STRING",
-        "Host=postgres.default.svc.cluster.local;Port=5432;Database=koreops;Username=kore_user;Password=secure_pass"
+        "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=koreops;Username=${DB_USERNAME};Password=${DB_PASSWORD};SSL Mode=Require"
     )
 
     scan_dir = os.path.abspath(args.dir)

@@ -53,6 +53,24 @@ public class TogglePolicyConformanceTests
     }
 
     [Fact]
+    public async Task Resolve_KoreIdScopeUsesCanonicalPrefix()
+    {
+        await _store.SetAsync(new Toggle
+        {
+            Name = "RailEnabled", Scope = "KoreID:KID-0123456789ABCD", Enabled = true
+        });
+
+        var result = await _resolver.ResolveAsync(new ResolveRequest
+        {
+            ToggleName = "RailEnabled", KoreId = "KID-0123456789ABCD"
+        });
+
+        Assert.NotNull(result);
+        Assert.True(result.Enabled);
+        Assert.Equal("KoreID:KID-0123456789ABCD", result.Scope);
+    }
+
+    [Fact]
     public async Task Change_RequiresApproval()
     {
         var change = await _changeSvc.RequestChangeAsync(new ToggleChangeRequest

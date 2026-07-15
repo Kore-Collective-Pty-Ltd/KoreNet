@@ -168,7 +168,7 @@ class FinalPackPDFGenerator:
         canvas.setFillColor(colors.white)
         canvas.drawString(0.5*inch, 0.28*inch, f"KoreID: {self.tx['kore_id']} | UETR: {self.tx['uetr']} | TRN: {self.tx['trn']}")
         canvas.drawRightString(A4[0] - 0.5*inch, 0.28*inch, f'Page {doc.page}')
-        canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
+        canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: Authorized Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
         
         canvas.restoreState()
     
@@ -932,7 +932,7 @@ For any queries, please contact:
             ['RELEASE STATUS', ''],
             ['Overall Status', 'RELEASED'],
             ['Release Timestamp', f"{self.tx['value_date']}T05:57:13Z"],
-            ['Authorized By', 'BW Maiden Governor, General Benjii'],
+            ['Authorized By', 'Authorized Governor, General Benjii'],
         ]
         table = Table(release_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
@@ -1419,7 +1419,7 @@ UIP Status: OPEN AND VISIBLE
         sig_text = f"""
 This document has been digitally signed and notarized by:
 
-BW Maiden, Governor                    ________________________  Date: {self.tx['value_date']}
+Authorized Governor                    ________________________  Date: {self.tx['value_date']}
 
 General Benjii                         ________________________  Date: {self.tx['value_date']}
 
@@ -1455,15 +1455,15 @@ def generate_final_pack_for_transaction(tx_data: Dict[str, Any], output_dir: str
 
 
 # ============================================================================
-# TRANSACTION DATA FOR R5.25M CAPITEC TO FNB LEGAL PRACTITIONER TRUST
+# EXAMPLE TRANSACTION DATA (R5.25M) — synthetic placeholders only, no real PII.
 # ============================================================================
 TX_5_25M = {
-    'transfer_id': 'MX-20260126-5695',
-    'kore_id': 'KORE-TXN-048CDFC5-B1B1',
-    'uetr': 'bae7c16d-11d7-4c83-ac1f-9f6de80d4963',
-    'trn': 'MX-20260126-5695',
-    'message_id': 'PACS008-20260126055713-048CDFC5',
-    'instruction_id': 'INSTR-CAPITEC-FNB-20260126',
+    'transfer_id': 'MX-YYYYMMDD-0000',
+    'kore_id': f'KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}',
+    'uetr': str(uuid.uuid4()),
+    'trn': 'MX-YYYYMMDD-0000',
+    'message_id': f'PACS008-YYYYMMDD-{uuid.uuid4().hex[:8].upper()}',
+    'instruction_id': 'INSTR-EXAMPLE-00000000',
     'amount': Decimal('5250000.00'),
     'currency': 'ZAR',
     'formatted_amount': 'R5,250,000.00',
@@ -1473,34 +1473,34 @@ TX_5_25M = {
     'purpose': 'Treasury Settlement',
     
     # Originator (Sender) - LOCKED IN BRANDING
-    'originator_name': 'KORE COLLECTIVE PTY LTD',
-    'originator_account': '1051447178',
+    'originator_name': 'ORIGINATOR NAME',
+    'originator_account': '0000000000',
     'originator_bank': 'CAPITEC BANK LIMITED',
     'originator_swift': 'CABLZAJJ',
     'originator_branch': '470010',
     'originator_color': '#003087',
     
     # Beneficiary
-    'beneficiary_name': 'Legal Practitioner Trust',
-    'beneficiary_account': '62576012555',
+    'beneficiary_name': 'BENEFICIARY NAME',
+    'beneficiary_account': '0000000000',
     'beneficiary_bank': 'First National Bank',
     'beneficiary_swift': 'FIRNZAJJ',
     'beneficiary_branch': '250655',
     
-    # Release Codes
-    'escrow_id': 'ESC-20260126-8EBD29845C0E',
-    'release_id': 'REL-20260126055713-AA76F09C',
-    'certificate_hash': '1c8d2a8c3b28c6ef3e52531556adc5a5',
-    'settlement_tx_id': 'KESF-20260126-9676f9413cbe',
-    'compliance_cert': 'CC-20260126-0ad5ec8d1cf8',
-    'primary_pid': 'PID-P-572FE94842EF',
-    'secondary_pid': 'PID-S-E5C4B7155E9F',
-    'verification_hash': '44f03ef6397a5e0f7e556c42c68d3e0eec8218cca44e2dacaceea18975406b83',
-    'blockchain_anchor': '3116b5ca82e4eccee9ee136f7a57f0dd112f9899a0f706c3f50dc4fafafbbe15',
+    # Release Codes (synthetic placeholders)
+    'escrow_id': f'ESC-YYYYMMDD-{uuid.uuid4().hex[:12].upper()}',
+    'release_id': f'REL-YYYYMMDD-{uuid.uuid4().hex[:8].upper()}',
+    'certificate_hash': hashlib.md5(b'example-template-525m').hexdigest(),
+    'settlement_tx_id': f'KESF-YYYYMMDD-{uuid.uuid4().hex[:12]}',
+    'compliance_cert': f'CC-YYYYMMDD-{uuid.uuid4().hex[:12]}',
+    'primary_pid': f'PID-P-{uuid.uuid4().hex[:12].upper()}',
+    'secondary_pid': f'PID-S-{uuid.uuid4().hex[:12].upper()}',
+    'verification_hash': hashlib.sha256(b'example-template-525m-verification').hexdigest(),
+    'blockchain_anchor': hashlib.sha256(b'example-template-525m-blockchain').hexdigest(),
 }
 
 # ============================================================================
-# TRANSACTION DATA FOR R80,000 TO BW MAIDEN
+# EXAMPLE TRANSACTION DATA (R80,000) — synthetic placeholders only, no real PII.
 # ============================================================================
 TX_80K = {
     'transfer_id': 'MX-20260126-8000',
@@ -1518,16 +1518,16 @@ TX_80K = {
     'purpose': 'Treasury Settlement',
     
     # Originator (Sender) - LOCKED IN BRANDING
-    'originator_name': 'KORE COLLECTIVE PTY LTD',
-    'originator_account': '1051447178',
+    'originator_name': 'ORIGINATOR NAME',
+    'originator_account': '0000000000',
     'originator_bank': 'CAPITEC BANK LIMITED',
     'originator_swift': 'CABLZAJJ',
     'originator_branch': '470010',
     'originator_color': '#003087',
     
-    # Beneficiary - BW Maiden at FNB
-    'beneficiary_name': 'BW MAIDEN',
-    'beneficiary_account': '63143136273',
+    # Beneficiary
+    'beneficiary_name': 'BENEFICIARY NAME',
+    'beneficiary_account': '0000000000',
     'beneficiary_bank': 'First National Bank',
     'beneficiary_swift': 'FIRNZAJJ',
     'beneficiary_branch': '250655',
@@ -1535,22 +1535,22 @@ TX_80K = {
     # Release Codes
     'escrow_id': f'ESC-20260126-{uuid.uuid4().hex[:12].upper()}',
     'release_id': f'REL-20260126-{uuid.uuid4().hex[:8].upper()}',
-    'certificate_hash': hashlib.md5(b'80000-bw-maiden').hexdigest(),
-    'settlement_tx_id': f'KESF-20260126-{uuid.uuid4().hex[:12]}',
-    'compliance_cert': f'CC-20260126-{uuid.uuid4().hex[:12]}',
+    'certificate_hash': hashlib.md5(b'example-template-80k').hexdigest(),
+    'settlement_tx_id': f'KESF-YYYYMMDD-{uuid.uuid4().hex[:12]}',
+    'compliance_cert': f'CC-YYYYMMDD-{uuid.uuid4().hex[:12]}',
     'primary_pid': f'PID-P-{uuid.uuid4().hex[:12].upper()}',
     'secondary_pid': f'PID-S-{uuid.uuid4().hex[:12].upper()}',
-    'verification_hash': hashlib.sha256(b'80000-bw-maiden-verification').hexdigest(),
-    'blockchain_anchor': hashlib.sha256(b'80000-bw-maiden-blockchain').hexdigest(),
+    'verification_hash': hashlib.sha256(b'example-template-80k-verification').hexdigest(),
+    'blockchain_anchor': hashlib.sha256(b'example-template-80k-blockchain').hexdigest(),
 }
 
 
 if __name__ == "__main__":
     # Create output directories
-    output_dir_5_25m = Path('/home/ubuntu/repos/KoreNet/payment_confirmations/capitec_treasury_5_25m_fnb_legal_trust_mx_t0_1769407033')
+    output_dir_5_25m = Path('./payment_confirmations/example_5_25m')
     output_dir_5_25m.mkdir(parents=True, exist_ok=True)
     
-    output_dir_80k = Path('/home/ubuntu/repos/KoreNet/payment_confirmations/capitec_80k_fnb_bw_maiden_mx_t0')
+    output_dir_80k = Path('./payment_confirmations/example_80k')
     output_dir_80k.mkdir(parents=True, exist_ok=True)
     
     # Generate Final Pack PDFs
@@ -1558,12 +1558,12 @@ if __name__ == "__main__":
     print("GENERATING COMPREHENSIVE FINAL PACK PDFs - LOCKED-IN TEMPLATE")
     print("=" * 80)
     
-    # R5.25M to FNB Legal Practitioner Trust
-    print("\n[1] R5.25M to FNB Legal Practitioner Trust")
+    # Example [1] R5.25M
+    print("\n[1] Example R5.25M Final Pack")
     pdf_5_25m = generate_final_pack_for_transaction(TX_5_25M, str(output_dir_5_25m))
     
-    # R80,000 to BW Maiden
-    print("\n[2] R80,000 to BW Maiden")
+    # Example [2] R80,000
+    print("\n[2] Example R80,000 Final Pack")
     pdf_80k = generate_final_pack_for_transaction(TX_80K, str(output_dir_80k))
     
     print("\n" + "=" * 80)

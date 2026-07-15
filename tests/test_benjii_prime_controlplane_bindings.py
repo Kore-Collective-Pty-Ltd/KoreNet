@@ -1,0 +1,183 @@
+from __future__ import annotations
+
+import importlib.util
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+_REPO = Path(__file__).resolve().parents[1]
+_SHARED = _REPO / "services" / "shared"
+_APP = _REPO / "services" / "benjii-prime" / "app.py"
+
+
+def _load_app():
+    """Load services/benjii-prime/app.py under a unique module name.
+
+    Avoids colliding with other top-level `app` modules in the test session and
+    keeps the service self-contained (gate/quest disabled, no external deps)."""
+    if str(_SHARED) not in sys.path:
+        sys.path.insert(0, str(_SHARED))
+    os.environ.setdefault("QUEST_ENFORCE", "false")
+    os.environ.setdefault("BENJII_GATE_ENFORCE", "false")
+    spec = importlib.util.spec_from_file_location("benjii_prime_app", _APP)
+    module = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def client_and_app():
+    fastapi_testclient = pytest.importorskip("fastapi.testclient")
+    bpa = _load_app()
+    return fastapi_testclient.TestClient(bpa.app), bpa
+
+
+def test_bindings_report_all_declared_targets(client_and_app) -> None:
+    client, bpa = client_and_app
+    r = client.get("/api/v1/controlplane/bindings", params={"correlationId": "COR-X"})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["correlationId"] == "COR-X"
+    assert d["declaredTargets"] == bpa._CONTROL_PLANE_TARGETS
+    reported = {b["target"] for b in d["bindings"]}
+    assert reported == set(bpa._CONTROL_PLANE_TARGETS)
+    assert d["missingFromReport"] == []
+
+
+def test_bindings_are_honest_and_well_formed(client_and_app) -> None:
+    client, _bpa = client_and_app
+    d = client.get("/api/v1/controlplane/bindings").json()
+    for b in d["bindings"]:
+        assert {"target", "role", "inProcess", "status", "detail"} <= set(b)
+        assert b["status"] in {"bound", "degraded", "not-wired"}
+        assert isinstance(b["inProcess"], bool)
+    targets = {b["target"]: b for b in d["bindings"]}
+    # These surfaces live inside the control-plane process itself.
+    for t in (
+        "VectorMesh",
+        "fabric-proxy-mcp",
+        "EventBus",
+        "queryFleet",
+        "routeToAgent",
+    ):
+        assert targets[t]["inProcess"] is True
+    # correlationId is always present (contract: end-to-end correlation).
+    assert d["correlationId"]
+
+
+def test_bindings_endpoint_is_read_only_open_path(client_and_app) -> None:
+    _client, bpa = client_and_app
+    # Must be an observability-open path so it stays diagnosable under the gate.
+    assert "/api/v1/controlplane/bindings" in bpa._QUEST_OPEN_PATHS
+    assert "/api/v1/koreid/verify-lineage" in bpa._QUEST_OPEN_PATHS
+
+
+def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
+    client, bpa = client_and_app
+    payload = {"tenant": "vector-zulu", "purpose": "agent-lineage"}
+    kore_id = bpa.koreid.mint("AGT", "VZ", payload)
+
+    response = client.post(
+        "/api/v1/koreid/verify-lineage",
+        headers={"X-Correlation-Id": "corr-vz-lineage-001"},
+        json={
+            "kore_id": kore_id,
+            "type": "AGT",
+            "domain": "VZ",
+            "payload": payload,
+            "parent": "GENESIS-07",
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["correlationId"] == "corr-vz-lineage-001"
+    assert body["structurally_valid"] is True
+    assert body["routing"]["type"] == "AGT"
+    assert body["routing"]["domain"] == "VZ"
+    assert body["integrity_checked"] is True
+    assert body["integrity_verified"] is True
+    assert body["genesis_anchored"] is True
+
+
+def test_verify_lineage_distinguishes_parent_and_tampering(client_and_app) -> None:
+    client, bpa = client_and_app
+    parent = bpa.koreid.mint("AGT", "PRIME", {"authority": "parent"})
+    payload = {"tenant": "vector-zulu"}
+    child = bpa.koreid.mint("AGT", "VZ", payload, parent=parent)
+
+    verified = client.post(
+        "/api/v1/koreid/verify-lineage",
+        json={
+            "kore_id": child,
+            "type": "AGT",
+            "domain": "VZ",
+            "payload": payload,
+            "parent": parent,
+        },
+    ).json()
+    tampered = client.post(
+        "/api/v1/koreid/verify-lineage",
+        json={
+            "kore_id": child,
+            "type": "AGT",
+            "domain": "VZ",
+            "payload": {"tenant": "other"},
+            "parent": parent,
+        },
+    ).json()
+
+    assert verified["integrity_verified"] is True
+    assert verified["genesis_anchored"] is False
+    assert tampered["integrity_verified"] is False
+    assert tampered["genesis_anchored"] is False
+
+
+def test_verify_lineage_fails_closed_for_missing_or_malformed_inputs(
+    client_and_app,
+) -> None:
+    client, bpa = client_and_app
+    kore_id = bpa.koreid.mint("AGT", "VZ", {"tenant": "vector-zulu"})
+
+    structure_only = client.post(
+        "/api/v1/koreid/verify-lineage", json={"kore_id": kore_id}
+    ).json()
+    incomplete = client.post(
+        "/api/v1/koreid/verify-lineage",
+        json={"kore_id": kore_id, "type": "AGT"},
+    ).json()
+    malformed = client.post(
+        "/api/v1/koreid/verify-lineage", json={"kore_id": "not-a-koreid"}
+    ).json()
+
+    assert structure_only["integrity_checked"] is False
+    assert structure_only["genesis_anchored"] is None
+    assert incomplete["integrity_verified"] is False
+    assert incomplete["genesis_anchored"] is None
+    assert malformed["structurally_valid"] is False
+
+
+def test_vector_zulu_agent_bootstrap_is_stable_and_genesis_linked(
+    client_and_app,
+) -> None:
+    client, bpa = client_and_app
+    config = (
+        '[{"instance_id":"vector-zulu","type":"AGT","domain":"VZ",'
+        '"payload":{"tenant":"vector-zulu","subject":"tenant:vector-zulu",'
+        '"role":"integration-partner"},"parent":"GENESIS-07",'
+        '"created_at":"2026-07-15T00:00:00Z"}]'
+    )
+
+    first = bpa._bootstrap_partner_agents(config)
+    second = bpa._bootstrap_partner_agents(config)
+    instances = client.get("/api/v1/prime/instances").json()
+    vector_zulu = next(item for item in instances if item["instance_id"] == "vector-zulu")
+
+    assert first == second
+    assert first["vector-zulu"].startswith("KID-AGT-VZ-20260715-")
+    assert vector_zulu["kore_id"] == first["vector-zulu"]
+    assert vector_zulu["status"] == "aligned"

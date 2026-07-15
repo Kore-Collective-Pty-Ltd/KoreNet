@@ -52,3 +52,73 @@ def test_scaffold_persisted_records_append_and_get():
     assert found is not None
     assert found.value == 42.0
     assert len(records.list_all()) == 1
+
+
+def test_ensure_schema_acquires_advisory_lock_before_ddl(monkeypatch):
+    """Schema init must take a transaction-scoped advisory lock BEFORE any DDL.
+
+    This serializes CREATE/ALTER across all pods/replicas and removes the
+    concurrent-DDL AccessExclusiveLock deadlock that wedged FastAPI startup.
+    No live database is required: a fake connection records executed SQL.
+    """
+    import contextlib
+
+    import korenet_infrastructure.persistence.pg_database as pgdb
+    import korenet_infrastructure.services.scaffold_persistence as sp
+
+    executed: list[tuple[str, object]] = []
+
+    class _FakeCursor:
+        def execute(self, sql, params=None):
+            executed.append((sql, params))
+
+        def close(self):
+            pass
+
+    class _FakeConn:
+        def cursor(self):
+            return _FakeCursor()
+
+        def commit(self):
+            pass
+
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+
+    class _FakeDB:
+        is_pg = True
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        @contextlib.contextmanager
+        def _connect(self):
+            yield _FakeConn()
+
+    monkeypatch.setattr(pgdb, "KoreNetPGDatabase", _FakeDB)
+    monkeypatch.setattr(pgdb, "DB_CRM", "korenet_crm", raising=False)
+    # Force a fresh schema-init pass (module global is a process-wide gate).
+    monkeypatch.setattr(sp, "_schema_ready", False, raising=False)
+
+    # Constructing a ScaffoldStore triggers _ensure_schema() in __init__.
+    sp.ScaffoldStore("advisory_lock_test_service")
+
+    assert executed, "expected schema-init SQL to be executed against the DB"
+
+    lowered = [sql.lower() for sql, _ in executed]
+    lock_idx = next(
+        (i for i, s in enumerate(lowered) if "pg_advisory_xact_lock" in s), None
+    )
+    ddl_idx = next((i for i, s in enumerate(lowered) if "create table" in s), None)
+
+    assert lock_idx is not None, "advisory lock was never acquired"
+    assert ddl_idx is not None, "schema DDL was never executed"
+    assert lock_idx < ddl_idx, "advisory lock must be acquired BEFORE schema DDL"
+    # The lock is the very first statement in the transaction.
+    assert lock_idx == 0, "advisory lock must be the first statement in the transaction"
+    # The lock key is passed as a bound parameter (no SQL injection surface).
+    assert executed[lock_idx][1] == (sp._SCHEMA_ADVISORY_LOCK_KEY,)
+    assert sp._schema_ready is True

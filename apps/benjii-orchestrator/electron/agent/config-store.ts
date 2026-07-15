@@ -3,7 +3,7 @@ import path from 'node:path';
 import https from 'node:https';
 import http from 'node:http';
 import { URL } from 'node:url';
-import { app } from 'electron';
+import { app, safeStorage } from 'electron';
 import { DefaultAzureCredential } from '@azure/identity';
 import { setProvisionedCredentials } from '../auth/credentials.js';
 
@@ -180,62 +180,160 @@ export async function pullFromKoreConfigSA(): Promise<{ ok: boolean; pulled: str
       lastError = `koreconfigsa HTTP ${res.status} (fail-closed)`;
       return { ok: false, pulled: [], error: lastError };
     }
-    let j: Record<string, unknown>;
-    try {
-      j = JSON.parse(res.text) as Record<string, unknown>;
-    } catch {
-      lastError = 'koreconfigsa blob is not valid JSON (fail-closed)';
-      return { ok: false, pulled: [], error: lastError };
+    const applied = applyBlobText(res.text);
+    if (!applied.ok) {
+      lastError = applied.error;
+      return { ok: false, pulled: [], error: applied.error };
     }
-    const pulled: string[] = [];
-    const s = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
-    const gh = (j.github ?? {}) as Record<string, unknown>;
-    const dv = (j.devops ?? {}) as Record<string, unknown>;
-    const az = (j.azure ?? {}) as Record<string, unknown>;
-
-    const ghToken = s(j.githubToken) ?? s(gh.token);
-    if (ghToken) { secrets.githubToken = ghToken; pulled.push('githubToken'); }
-    const dvToken = s(j.devopsToken) ?? s(dv.token);
-    if (dvToken) { secrets.devopsToken = dvToken; pulled.push('devopsToken'); }
-    const azSecret = s(j.azureClientSecret) ?? s(az.clientSecret);
-    if (azSecret) { secrets.azureClientSecret = azSecret; pulled.push('azureClientSecret'); }
-
-    // Sovereign credentials (LICK key / fleet JWT / mTLS) may also live in the
-    // KoreConfigSA blob — provision them so signing + fleet calls work without
-    // the M365 broker. Recognises the omega777 sovereign-superadmin aliases and
-    // the General Benjii 777 credentials. Held in main-process memory only.
-    const mtlsRaw = ((j.mtls ?? j.omega777Mtls ?? j.superadminMtls) ?? {}) as Record<string, unknown>;
-    const lickKey = s(j.lickKey) ?? s(j.lick) ?? s(j.sovereignLickKey) ?? s(j.omega777LickKey) ?? s(j.universalLickKey);
-    const fleetJwt =
-      s(j.jwt) ?? s(j.fleetJwt) ?? s(j.superadminJwt) ?? s(j.omega777Jwt) ?? s(j.generalBenjii777Jwt) ?? s(j.generalBenjiiJwt);
-    const certPem = s(mtlsRaw.certPem) ?? s(mtlsRaw.cert);
-    const keyPem = s(mtlsRaw.keyPem) ?? s(mtlsRaw.key);
-    const mtls = certPem && keyPem ? { certPem, keyPem, caPem: s(mtlsRaw.caPem) ?? s(mtlsRaw.ca) } : undefined;
-    if (lickKey || fleetJwt || mtls) {
-      setProvisionedCredentials({ fleetJwt, lickKey, mtls, expiresAt: s(j.expiresAt), source: 'koreconfigsa-omega777' });
-      if (lickKey) pulled.push('lickKey');
-      if (fleetJwt) pulled.push('fleetJwt');
-      if (mtls) pulled.push('mtls');
-    }
-
-    // Non-secret overrides (only fill blanks; operator-set values win).
-    if (s(gh.org)) persisted.github.org ??= s(gh.org);
-    if (s(gh.user)) persisted.github.user ??= s(gh.user);
-    if (s(dv.org)) persisted.devops.org ??= s(dv.org);
-    if (s(dv.project)) persisted.devops.project ??= s(dv.project);
-    if (s(j.sharepointUrl)) persisted.sharepoint.url = s(j.sharepointUrl)!;
-    if (s(az.tenantId)) persisted.azure.tenantId ??= s(az.tenantId);
-    if (s(az.subscriptionId)) persisted.azure.subscriptionId ??= s(az.subscriptionId);
-    if (s(az.clientId)) persisted.azure.clientId ??= s(az.clientId);
-    save();
-
+    // Persist the raw blob ENCRYPTED (OS-level safeStorage) so the sovereign
+    // identity + secrets auto-load on the NEXT launch even if koreconfigsa is
+    // unreachable. Opt out with BENJII_SECRET_CACHE_DISABLED=true.
+    cacheSecretsBlob(res.text);
     lastPull = new Date().toISOString();
     lastError = undefined;
-    return { ok: true, pulled };
+    return { ok: true, pulled: applied.pulled };
   } catch (err) {
     lastError = `koreconfigsa unreachable (fail-closed): ${err instanceof Error ? err.message : String(err)}`;
     return { ok: false, pulled: [], error: lastError };
   }
+}
+
+/**
+ * Apply a koreconfigsa secrets blob (raw JSON text) — provisions GitHub PAT/App
+ * creds, DevOps/Azure secrets, and the sovereign LICK/JWT/mTLS identity, and
+ * merges non-secret pointers. Shared by the live pull and the encrypted-cache
+ * auto-load. Strips a leading UTF-8 BOM (PowerShell `Set-Content -Encoding utf8`
+ * prepends one) before the strict JSON.parse. FAIL-CLOSED: fabricates nothing.
+ */
+function applyBlobText(text: string): { ok: boolean; pulled: string[]; error?: string } {
+  let j: Record<string, unknown>;
+  try {
+    j = JSON.parse(text.replace(/^\uFEFF/, '')) as Record<string, unknown>;
+  } catch {
+    return { ok: false, pulled: [], error: 'koreconfigsa blob is not valid JSON (fail-closed)' };
+  }
+  const pulled: string[] = [];
+  const s = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+  const gh = (j.github ?? {}) as Record<string, unknown>;
+  const dv = (j.devops ?? {}) as Record<string, unknown>;
+  const az = (j.azure ?? {}) as Record<string, unknown>;
+
+  const ghToken = s(j.githubToken) ?? s(gh.token);
+  if (ghToken) {
+    secrets.githubToken = ghToken;
+    process.env.GITHUB_TOKEN ??= ghToken;
+    pulled.push('githubToken');
+  }
+  const ghAppId = s(j.githubAppId) ?? s(gh.appId);
+  const ghAppInstall = s(j.githubAppInstallationId) ?? s(gh.installationId);
+  const ghAppKey = s(j.githubAppPrivateKey) ?? s(gh.privateKey);
+  if (ghAppId && ghAppInstall && ghAppKey) {
+    process.env.GITHUB_APP_ID ??= ghAppId;
+    process.env.GITHUB_APP_INSTALLATION_ID ??= ghAppInstall;
+    process.env.GITHUB_APP_PRIVATE_KEY ??= ghAppKey;
+    pulled.push('githubApp');
+  }
+  const dvToken = s(j.devopsToken) ?? s(dv.token);
+  if (dvToken) { secrets.devopsToken = dvToken; pulled.push('devopsToken'); }
+  const azSecret = s(j.azureClientSecret) ?? s(az.clientSecret);
+  if (azSecret) { secrets.azureClientSecret = azSecret; pulled.push('azureClientSecret'); }
+  const azureOpenAiEndpoint = s(j.azureOpenAiEndpoint) ?? s(j.azureOpenAIEndpoint) ?? s(az.openAiEndpoint);
+  if (azureOpenAiEndpoint) {
+    process.env.AZURE_OPENAI_ENDPOINT ??= azureOpenAiEndpoint;
+    pulled.push('azureOpenAiEndpoint');
+  }
+  const azureOpenAiDeployment = s(j.azureOpenAiDeployment) ?? s(j.azureOpenAIDeployment) ?? s(az.openAiDeployment);
+  if (azureOpenAiDeployment) process.env.AZURE_OPENAI_DEPLOYMENT ??= azureOpenAiDeployment;
+
+  // Anthropic (Claude Opus 4.8) key — provisioning it makes Opus 4.8 the MAIN
+  // model for Benjii Prime + the prime-tier agents (see resolveLlmConfig). An
+  // optional model override picks a specific Claude deployment.
+  const anthropicKey = s(j.anthropicApiKey) ?? s(j.anthropicKey) ?? s(j.claudeApiKey);
+  if (anthropicKey) {
+    process.env.ANTHROPIC_API_KEY ??= anthropicKey;
+    pulled.push('anthropicApiKey');
+  }
+  const anthropicModel = s(j.anthropicModel) ?? s(j.claudeModel);
+  if (anthropicModel) process.env.ANTHROPIC_MODEL ??= anthropicModel;
+  const anthropicEndpoint = s(j.azureAnthropicEndpoint) ?? s(j.anthropicEndpoint) ?? s(j.claudeEndpoint);
+  if (anthropicEndpoint) {
+    process.env.AZURE_ANTHROPIC_ENDPOINT ??= anthropicEndpoint;
+    pulled.push('anthropicEndpoint');
+  }
+  const anthropicVersion = s(j.azureAnthropicVersion) ?? s(j.anthropicVersion);
+  if (anthropicVersion) process.env.AZURE_ANTHROPIC_VERSION ??= anthropicVersion;
+
+  const mtlsRaw = ((j.mtls ?? j.omega777Mtls ?? j.superadminMtls) ?? {}) as Record<string, unknown>;
+  const lickKey = s(j.lickKey) ?? s(j.lick) ?? s(j.sovereignLickKey) ?? s(j.omega777LickKey) ?? s(j.universalLickKey);
+  const fleetJwt =
+    s(j.jwt) ?? s(j.fleetJwt) ?? s(j.superadminJwt) ?? s(j.omega777Jwt) ?? s(j.generalBenjii777Jwt) ?? s(j.generalBenjiiJwt);
+  const certPem = s(mtlsRaw.certPem) ?? s(mtlsRaw.cert);
+  const keyPem = s(mtlsRaw.keyPem) ?? s(mtlsRaw.key);
+  const mtls = certPem && keyPem ? { certPem, keyPem, caPem: s(mtlsRaw.caPem) ?? s(mtlsRaw.ca) } : undefined;
+  if (lickKey || fleetJwt || mtls) {
+    setProvisionedCredentials({ fleetJwt, lickKey, mtls, expiresAt: s(j.expiresAt), source: 'koreconfigsa-omega777' });
+    if (lickKey) pulled.push('lickKey');
+    if (fleetJwt) pulled.push('fleetJwt');
+    if (mtls) pulled.push('mtls');
+  }
+
+  // Non-secret overrides (only fill blanks; operator-set values win).
+  if (s(gh.org)) persisted.github.org ??= s(gh.org);
+  if (s(gh.user)) persisted.github.user ??= s(gh.user);
+  if (s(dv.org)) persisted.devops.org ??= s(dv.org);
+  if (s(dv.project)) persisted.devops.project ??= s(dv.project);
+  if (s(j.sharepointUrl)) persisted.sharepoint.url = s(j.sharepointUrl)!;
+  if (s(az.tenantId)) persisted.azure.tenantId ??= s(az.tenantId);
+  if (s(az.subscriptionId)) persisted.azure.subscriptionId ??= s(az.subscriptionId);
+  if (s(az.clientId)) persisted.azure.clientId ??= s(az.clientId);
+  save();
+  return { ok: true, pulled };
+}
+
+function secretsCachePath(): string {
+  try {
+    return path.join(app.getPath('userData'), 'benjii-secrets.enc');
+  } catch {
+    return path.join(process.cwd(), 'benjii-secrets.enc');
+  }
+}
+
+/** Encrypt (OS safeStorage) + persist the raw secrets blob for next-launch auto-load. */
+function cacheSecretsBlob(text: string): void {
+  if (process.env.BENJII_SECRET_CACHE_DISABLED === 'true') return;
+  try {
+    if (!safeStorage.isEncryptionAvailable()) return;
+    fs.writeFileSync(secretsCachePath(), safeStorage.encryptString(text), { mode: 0o600 });
+  } catch {
+    /* best-effort persistence */
+  }
+}
+
+/** Decrypt the cached secrets blob written by the last successful pull. */
+function readCachedBlob(): string | undefined {
+  try {
+    const p = secretsCachePath();
+    if (!fs.existsSync(p)) return undefined;
+    if (!safeStorage.isEncryptionAvailable()) return undefined;
+    return safeStorage.decryptString(fs.readFileSync(p));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Provision the sovereign identity + secrets from the ENCRYPTED local cache
+ * written by the last successful koreconfigsa pull — so the operator's
+ * LICK/JWT/mTLS + GitHub creds load AUTOMATICALLY on the next launch without
+ * waiting on (or requiring) koreconfigsa. Call at startup, before the live pull.
+ * FAIL-CLOSED: no cache -> nothing provisioned.
+ */
+export function provisionFromCache(): { ok: boolean; pulled: string[]; source: 'cache' | 'none' } {
+  const text = readCachedBlob();
+  if (!text) return { ok: false, pulled: [], source: 'none' };
+  const applied = applyBlobText(text);
+  if (applied.ok) { lastPull = lastPull ?? 'cache'; lastError = undefined; }
+  return { ok: applied.ok, pulled: applied.pulled, source: 'cache' };
 }
 
 export function getGithubToken(): string | undefined {

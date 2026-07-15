@@ -45,15 +45,31 @@ export const ENV_PASSTHROUGH = [
   'TEAMS_CHANNEL_ID',
   'GITHUB_OWNER',
   'GITHUB_REPO',
+  'GITHUB_APP_ID',
+  'GITHUB_APP_INSTALLATION_ID',
   'KOREORACLE_BASE_URL',
+  'KORE_ORACLE_ENDPOINT',
   'PNR_PREFLIGHT_URL',
   // Secrets (forwarded only if the user has them set in their environment):
   'SERVICEBUS_CONNECTION_STRING',
   'KORENET_PG_CONNECTION_STRING',
   'GRAPH_CLIENT_STATE_SECRET',
   'GITHUB_WEBHOOK_SECRET',
+  'GITHUB_TOKEN',
+  'GITHUB_APP_PRIVATE_KEY',
+  'KORE_LICK_HMAC_KEY',
+  'BENJII_MTLS_CERT_FILE',
+  'BENJII_MTLS_KEY_FILE',
+  'BENJII_MTLS_CA_FILE',
   'KORENET_BEARER_TOKEN',
   'SENTINEL_BEARER',
+  // Shared-memory / presence (window to the LIVE primary Benjii Prime) + mesh cache:
+  'BENJII_MEMORY_URL',
+  'BENJII_MEMORY_NAMESPACE',
+  'VECTORMESH_URL',
+  'VECTORMESH_PATH',
+  'REDIS_URL',
+  'REDIS_CONNECTION_STRING',
 ];
 
 export const KORENET_MCP_SERVERS: McpServerSpec[] = [
@@ -91,6 +107,15 @@ export const KORENET_MCP_SERVERS: McpServerSpec[] = [
     entry: 'Tools/mcp-koreoracle-server/dist/index.js',
     readOnly: true,
     description: 'LICK-anchored price feeds, FX cross-rates, market data, blockchain, provenance.',
+  },
+  {
+    id: 'golive',
+    label: 'Go-Live / Deployment Orchestration',
+    entry: 'Tools/mcp-golive-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['golive.proposeRolloutRunbook'],
+    description:
+      'Go-live readiness, deployment/rollout status, and a gated health-gated rollout PROPOSAL (propose-only; execution runs via runbook-executor after human confirmation).',
   },
   {
     id: 'payments',
@@ -147,6 +172,44 @@ export const KORENET_MCP_SERVERS: McpServerSpec[] = [
     readOnly: false,
     gatedTools: ['*'],
     description: 'Gated state-changing runbooks — requires CONFIRM RUNBOOK EXECUTION phrase + PNR preflight.',
+  },
+  {
+    id: 'postgres',
+    label: 'PostgreSQL (read-only)',
+    entry: 'Tools/mcp-postgres-server/dist/index.js',
+    readOnly: true,
+    description: 'Read-only parameterized SELECT + schema discovery (query/listSchemas/listTables/describeTable).',
+  },
+  {
+    id: 'fabric-proxy',
+    label: 'Fabric Proxy (write path)',
+    entry: 'Tools/mcp-fabric-proxy-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['fabric.execute', 'fabric.postgresExecute', 'fabric.confirmRoute'],
+    description: 'Microsoft Fabric write-back proxy — all mesh mutations routed here, gated.',
+  },
+  {
+    id: 'foundry-toolkit',
+    label: 'Foundry Toolkit',
+    entry: 'Tools/mcp-foundry-toolkit-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['foundry.invoke'],
+    description: 'Azure AI Foundry model invocation + eval status (unthrottled model access; gates intact).',
+  },
+  {
+    id: 'redis',
+    label: 'Redis Cache',
+    entry: 'Tools/mcp-redis-server/dist/index.js',
+    readOnly: false,
+    description: 'Low-latency cache tier fronting the durable mesh persistence (VectorMesh/Postgres/Cosmos).',
+  },
+  {
+    id: 'devin',
+    label: 'Devin Automation',
+    entry: 'Tools/mcp-devin-server/dist/index.js',
+    readOnly: false,
+    gatedTools: ['devin.createSession', 'devin.postMessage'],
+    description: 'Autonomous engineering sessions — spawn/drive gated; getSession read-only.',
   },
 ];
 
