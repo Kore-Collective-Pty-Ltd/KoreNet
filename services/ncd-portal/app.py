@@ -5606,12 +5606,19 @@ def api_download(filename):
         return jsonify({"error": "Invalid filename"}), 400
     # Clean up old packs before searching
     _cleanup_old_ncd_packs()
-    # Search in /data/packs for the file
+    # Search in /data/packs for the file. If the same filename exists in more
+    # than one pack dir (e.g. after a reissue of the same instrument), serve the
+    # most recently written copy so the print reflects the instrument's CURRENT
+    # pack rather than a stale duplicate.
+    matches = []
     for d in os.listdir(_PACKS_DIR):
         if d.startswith("ncd_pack_"):
             fpath = os.path.join(_PACKS_DIR, d, safe_filename)
             if os.path.exists(fpath):
-                return send_file(fpath, as_attachment=True, download_name=safe_filename)
+                matches.append(fpath)
+    if matches:
+        newest = max(matches, key=os.path.getmtime)
+        return send_file(newest, as_attachment=True, download_name=safe_filename)
     return jsonify({"error": "File not found"}), 404
 
 
