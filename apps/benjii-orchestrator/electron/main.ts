@@ -1,9 +1,6 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
-// electron-updater is CommonJS with `__esModule` set but NO `default` export, so a
-// default import compiles to `electron_updater_1.default` which is `undefined` and
-// throws "Cannot destructure property 'autoUpdater' of undefined" at module load.
-// Use the named import so it binds to the real `autoUpdater` export.
-import { autoUpdater } from 'electron-updater';
+import electronUpdater from 'electron-updater';
+const { autoUpdater } = electronUpdater;
 import path from 'node:path';
 import fs from 'node:fs';
 import { McpManager } from './mcp/manager.js';
@@ -531,18 +528,10 @@ function initAutoUpdate(): void {
   if (process.env.BENJII_AUTO_UPDATE === 'off' || !app.isPackaged) return;
   try {
     autoUpdater.autoDownload = true;
-    autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.on('update-available', (info) => send('update:available', { version: info.version }));
     autoUpdater.on('update-downloaded', (info) => send('update:ready', { version: info.version }));
     autoUpdater.on('error', (err) => send('update:error', err instanceof Error ? err.message : String(err)));
-    // checkForUpdatesAndNotify() both emits 'error' AND rejects its promise; the
-    // rejection MUST be caught or a packaged app shows the native "A JavaScript
-    // error occurred in the main process" dialog on first launch (transient
-    // network, unreachable feed, or signature/hash edge cases). Fail-soft: the
-    // updater is best-effort and never blocks or crashes app startup.
-    autoUpdater.checkForUpdatesAndNotify().catch((err) => {
-      send('update:error', err instanceof Error ? err.message : String(err));
-    });
+    void autoUpdater.checkForUpdatesAndNotify();
   } catch (err) {
     send('update:error', err instanceof Error ? err.message : String(err));
   }

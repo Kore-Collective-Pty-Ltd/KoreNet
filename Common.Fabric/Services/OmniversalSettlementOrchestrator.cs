@@ -700,7 +700,9 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
 
     private string GenerateEscrowAddress()
     {
-        return $"0x{Guid.NewGuid().ToString("N")[..40]}";
+        // 40 hex chars (20-byte address). A single guid "N" is only 32 chars,
+        // so slicing [..40] threw at runtime; concatenate two before slicing.
+        return $"0x{(Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"))[..40]}";
     }
 
     // ======================================================
