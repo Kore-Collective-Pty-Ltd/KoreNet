@@ -58,6 +58,7 @@ using Fabric.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -2410,6 +2411,37 @@ var jwtTvp = new TokenValidationParameters
     ClockSkew = TimeSpan.FromMinutes(5)
 };
 
+var vectorZuluJwtSecret = Environment.GetEnvironmentVariable("VECTOR_ZULU_JWT_SECRET");
+if (string.IsNullOrWhiteSpace(vectorZuluJwtSecret))
+{
+    Log.Fatal("[VECTOR_ZULU_JWT_SECRET_MISSING] Dedicated Vector Zulu JWT signing secret is not configured. Cannot start.");
+    throw new InvalidOperationException(
+        "[VECTOR_ZULU_JWT_SECRET_MISSING] Configure VECTOR_ZULU_JWT_SECRET from Key Vault before deployment.");
+}
+var vectorZuluLickKey = Environment.GetEnvironmentVariable("VECTOR_ZULU_LICK_KEY");
+if (string.IsNullOrWhiteSpace(vectorZuluLickKey))
+{
+    Log.Fatal("[VECTOR_ZULU_LICK_KEY_MISSING] Dedicated Vector Zulu LICK key is not configured. Cannot start.");
+    throw new InvalidOperationException(
+        "[VECTOR_ZULU_LICK_KEY_MISSING] Configure VECTOR_ZULU_LICK_KEY from Key Vault before deployment.");
+}
+var vectorZuluRawJwtKeyBytes = Encoding.UTF8.GetBytes(vectorZuluJwtSecret);
+var vectorZuluJwtKeyBytes = vectorZuluRawJwtKeyBytes.Length is 16 or 24 or 32
+    ? vectorZuluRawJwtKeyBytes
+    : SHA256.HashData(vectorZuluRawJwtKeyBytes);
+var vectorZuluJwtTvp = new TokenValidationParameters
+{
+    ValidateIssuerSigningKey = true,
+    IssuerSigningKey = new SymmetricSecurityKey(vectorZuluJwtKeyBytes),
+    ValidateIssuer = true,
+    ValidIssuer = "https://auth.korenet.cloud",
+    ValidateAudience = true,
+    ValidAudience = "https://api.korenet.cloud",
+    ValidateLifetime = true,
+    RequireExpirationTime = true,
+    ClockSkew = TimeSpan.FromMinutes(5)
+};
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -2447,6 +2479,48 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 {
                     // Let the default handler attempt validation
                 }
+                return Task.CompletedTask;
+            }
+        };
+    })
+    .AddJwtBearer("VectorZulu", options =>
+    {
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = vectorZuluJwtTvp;
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var authHeader = context.Request.Headers.Authorization.ToString();
+                if (string.IsNullOrEmpty(authHeader)
+                    || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Task.CompletedTask;
+                }
+
+                var rawToken = authHeader["Bearer ".Length..].Trim();
+                try
+                {
+                    var principal = global::Common.Fabric.Auth.JwtManualValidator.ValidateHmacToken(
+                        rawToken,
+                        vectorZuluJwtTvp,
+                        vectorZuluJwtKeyBytes);
+                    if (principal is not null)
+                    {
+                        context.Principal = principal;
+                        context.Success();
+                    }
+                }
+                catch (Microsoft.IdentityModel.Tokens.SecurityTokenException ex)
+                {
+                    context.Fail(ex);
+                }
+                catch (Exception ex)
+                {
+                    context.Fail(ex);
+                }
+
                 return Task.CompletedTask;
             }
         };
