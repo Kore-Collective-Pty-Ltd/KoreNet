@@ -28,6 +28,13 @@ VERSION = "7.7.7"
 HTTP_TIMEOUT = float(os.environ.get("KORENET_API_TIMEOUT", "4"))
 
 app = Flask(__name__)
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Business Suite Portal")
+except Exception:
+    pass
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 import os as _os

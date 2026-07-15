@@ -90,6 +90,13 @@ export function App(): JSX.Element {
     setKoreIdInput('');
   }
 
+  async function submitKoreId(): Promise<void> {
+    const id = koreIdInput.trim();
+    if (!id) return;
+    await window.benjii.setKoreId(id);
+    setKoreIdInput('');
+  }
+
   async function doSignIn(): Promise<void> {
     const st = await window.benjii.authStatus();
     if (!st.configured && !st.disabled) {

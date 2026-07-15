@@ -145,7 +145,10 @@ async function runReadOnly<T extends QueryResultRow = QueryResultRow>(
   const client: PoolClient = await (await getPool()).connect();
   try {
     await client.query('BEGIN TRANSACTION READ ONLY');
-    await client.query('SET LOCAL statement_timeout = $1', [STATEMENT_TIMEOUT_MS]);
+    // NOTE: Postgres does not accept bind parameters in a SET statement
+    // ("syntax error at or near $1"). set_config(setting, value, is_local)
+    // is the parameterizable equivalent; is_local=true == SET LOCAL.
+    await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
     const result = await client.query<T>({ text: sql, values: params });
     const truncated = result.rows.length > maxRows;
     const rows = truncated ? result.rows.slice(0, maxRows) : result.rows;

@@ -282,9 +282,9 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
       const routerEnabled = (process.env.BENJII_MODEL_ROUTER || '').toLowerCase() !== 'off';
       const router = {
         default: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
-        coding: process.env.BENJII_MODEL_CODING || 'gpt-5.4-pro',
+        coding: process.env.BENJII_MODEL_CODING || 'gpt-5.5',
         reasoning: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
-        fast: process.env.BENJII_MODEL_FAST || 'gpt-4o-mini',
+        fast: process.env.BENJII_MODEL_FAST || 'gpt-4o',
         premium: process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
       };
       const lines = [

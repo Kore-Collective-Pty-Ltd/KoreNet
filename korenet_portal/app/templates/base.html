@@ -295,6 +295,25 @@
     100% { background-position: 0 50%; }
   }
 </style>
+<link rel="stylesheet" href="/static/css/enhancements.css">
+<script>
+  /* Anti-FOUC theme bootstrap — resolve the saved preference before paint.
+     CSP allows inline scripts (script-src 'self' 'unsafe-inline'). */
+  (function () {
+    try {
+      var pref = localStorage.getItem("kore-theme");
+      if (!pref) {
+        var m = document.cookie.match(/(?:^|; )kore_theme=([^;]+)/);
+        pref = m ? decodeURIComponent(m[1]) : "system";
+      }
+      var eff = pref === "system"
+        ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+        : pref;
+      document.documentElement.setAttribute("data-theme", eff);
+      document.documentElement.setAttribute("data-theme-pref", pref);
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -357,6 +376,7 @@
     {{ registration }} · The 4one7 Movement NPO · #NotOnMyContinent ·
     {% if generated_at_iso %}{{ freshness_badge(generated_at_iso, now, label='Rendered', tone='ok') }}{% else %}{{ now }}{% endif %}
   </footer>
+  <script src="/static/js/enhancements.js" defer></script>
   <script src="https://api.korenet.cloud/ai-chat/widget.js" defer></script>
 </body>
 </html>
