@@ -1,3 +1,6 @@
+global:
+  tlsSecret: wildcardcloudcert-fullchain
+
 replicaCount: 2
 zeroTrust:
   enabled: true
