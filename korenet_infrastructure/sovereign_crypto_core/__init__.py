@@ -88,6 +88,10 @@ from .crypto_agility import (
     SigningProvider,
     UnwiredProvider,
 )
+from .hsm_backend import (
+    AzureKeyVaultSigningBackend,
+    wire_azure_kv_signing,
+)
 from .custody_policy import (
     AssetClass,
     CustodyDecision,
@@ -482,6 +486,8 @@ __all__ = [
     "ZkVerificationGateway",
     "CompensatingEntry",
     "CryptoAgilityRegistry",
+    "AzureKeyVaultSigningBackend",
+    "wire_azure_kv_signing",
     "KeyShareHolder",
     "MpcCustodyError",
     "MpcQuorum",
