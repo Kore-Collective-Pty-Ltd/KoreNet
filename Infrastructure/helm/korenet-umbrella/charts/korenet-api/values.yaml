@@ -81,17 +81,41 @@ ingress:
         pathType: Prefix
       - path: /api/v1/treasury
         pathType: Prefix
+      - path: /api/v1/treasury/reservations/prepare
+        pathType: Exact
       - path: /api/v1/ach
         pathType: Prefix
+      - path: /api/v1/ach/submit
+        pathType: Exact
       - path: /api/v1/payment-mirror
+        pathType: Prefix
+      - path: /api/v1/payment-mirror/mint
+        pathType: Exact
+      - path: /api/v1/payment-mirror/
         pathType: Prefix
       - path: /api/v1/oracle
         pathType: Prefix
+      - path: /api/v1/oracle/sanctions-screen
+        pathType: Exact
       - path: /api/v1/vaults
         pathType: Prefix
+      - path: /api/v1/vaults/
+        pathType: Prefix
+      - path: /api/v1/vaults/VZ-USD-VAULT/balance
+        pathType: Exact
+      - path: /api/v1/vaults/VZ-USDT-VAULT/balance
+        pathType: Exact
+      - path: /api/v1/vaults/VZ-BTC-VAULT/balance
+        pathType: Exact
       - path: /api/v1/swift
         pathType: Prefix
       - path: /api/swift
+        pathType: Prefix
+      - path: /api/swift/pacs008/submit
+        pathType: Exact
+      - path: /api/swift/pacs002/status
+        pathType: Prefix
+      - path: /api/ull/status
         pathType: Prefix
       - path: /api/v1/blockchain
         pathType: Prefix
