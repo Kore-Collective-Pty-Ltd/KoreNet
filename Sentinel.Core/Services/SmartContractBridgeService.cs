@@ -261,7 +261,9 @@ public class SmartContractBridgeService : ISmartContractBridgeService
     {
         // PRODUCTION: Real smart contract bridge operation via service
         var contractId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_CONTRACT_ID"), out var cId) ? cId : (Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_BRIDGE_CONTRACT_ID"), out var bridgeId) ? bridgeId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_CONTRACT_ID"), out var fallbackContractId) ? fallbackContractId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_CONTRACT_ID"), out var defaultContractId) ? defaultContractId : new Guid("87654321-4321-8765-dcba-210987654321"));
-        var testAddress = $"0x{contractId.ToString("N")[..40]}";
+        // 40 hex chars (20-byte address). contractId.ToString("N") is only 32 chars,
+        // so slicing [..40] threw at runtime; pad with a second guid before slicing.
+        var testAddress = $"0x{(contractId.ToString("N") + Guid.NewGuid().ToString("N"))[..40]}";
         _logger.LogInformation("Test bridge contract deployed at {Address}", testAddress);
         return testAddress;
     }
