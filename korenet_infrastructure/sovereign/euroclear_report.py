@@ -231,6 +231,23 @@ def _fmt_amount(v: Any) -> str:
 # ---------------------------------------------------------------------------
 # PDF document
 # ---------------------------------------------------------------------------
+def build_settlement_field86(instrument: Dict[str, Any]) -> str:
+    """Return a COMPLETE SWIFT field 86 for this NCD / bond / T-bill / surety.
+
+    Delegates to the authoritative, fail-closed builder in
+    :mod:`korenet_infrastructure.sovereign.swift_field86`; raises
+    ``Field86ValidationError`` if the instrument lacks any required datum so a
+    settlement statement can never carry a partial :86:.
+    """
+    from korenet_infrastructure.sovereign.swift_field86 import (
+        field86_from_instrument,
+    )
+
+    inst = dict(instrument or {})
+    itype = str(_g(inst, "instrument_type", "type", default="NCD"))
+    return field86_from_instrument(inst, itype)
+
+
 def build_euroclear_report_pdf(instrument: Dict[str, Any]) -> bytes:
     """Build the 24-page Euroclear Registration & Custody Report as PDF bytes."""
     from fpdf import FPDF  # local import so the module imports without fpdf

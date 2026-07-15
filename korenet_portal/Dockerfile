@@ -60,6 +60,7 @@ COPY korenet_infrastructure/__init__.py /app/korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py /app/korenet_infrastructure/sovereign/__init__.py
 COPY korenet_infrastructure/sovereign/ncd_registry.py /app/korenet_infrastructure/sovereign/ncd_registry.py
 COPY korenet_infrastructure/sovereign/euroclear_report.py /app/korenet_infrastructure/sovereign/euroclear_report.py
+COPY korenet_infrastructure/sovereign/swift_field86.py /app/korenet_infrastructure/sovereign/swift_field86.py
 COPY korenet_infrastructure/sovereign/pack_country_registry.py /app/korenet_infrastructure/sovereign/pack_country_registry.py
 COPY korenet_infrastructure/sovereign/global_institution_registry.py /app/korenet_infrastructure/sovereign/global_institution_registry.py
 COPY korenet_infrastructure/sovereign/sa_bank_registry.py /app/korenet_infrastructure/sovereign/sa_bank_registry.py
