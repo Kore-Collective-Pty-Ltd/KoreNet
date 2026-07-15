@@ -102,6 +102,7 @@ AGENT_IDENTITY_CLASS = "FLEET_AGENT"
 USER_IDENTITY_CLASS = "HUMAN_USER"
 BIOMETRIC_IDENTITY_CLASS = "BIOMETRIC"
 ESIM_IDENTITY_CLASS = "ESIM"
+TENANT_IDENTITY_CLASS = "TENANT"
 
 # Key Vault path of the LICK HMAC key that seals every KoreID evidence pack
 # (env LICK_HMAC_KEY <- k8s korenet-secrets/LICK_HMAC_KEY <- Azure Key Vault).
@@ -419,6 +420,143 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
     }
 
 
+def issue_tenant(
+    slug: str,
+    name: str,
+    email: Optional[str] = None,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """Issue the full sovereign identity chain for a SINGLE tenant entity.
+
+    A tenant is neither a fleet agent, human user, platform app nor an
+    infrastructure entity, so it is issued through this explicit single-subject
+    path (the tenant-scoped counterpart to :func:`issue_all`). Mints, all
+    idempotently keyed by ``koreSlug``:
+
+      * primary TENANT KoreID
+      * chained BIOMETRIC (KORE-BIO)  parent = the tenant KoreID
+      * chained PASSPORT  (KORE-PASS) parent = the biometric (chain completion)
+      * chained eSIM      (KORE-ESIM) parent = the tenant KoreID
+
+    The eSIM is a sovereign device credential; it does NOT provision a carrier
+    profile and never fabricates an ICCID / IMSI / MSISDN / activation code.
+    """
+    slug = (slug or "").strip().lower()
+    name = (name or "").strip()
+    if not slug or not name:
+        raise ValueError("issue_tenant requires a non-empty slug and name")
+    if slug in FORBIDDEN_SLUGS:
+        raise ValueError(f"slug '{slug}' is a forbidden identity")
+
+    svc = _build_service()
+    existing = _index_by_slug(svc)
+
+    issued: List[Dict[str, str]] = []
+    skipped: List[Dict[str, str]] = []
+    biometrics: List[Dict[str, str]] = []
+    passports: List[Dict[str, str]] = []
+    esims: List[Dict[str, str]] = []
+
+    # 1) primary TENANT KoreID
+    if slug in existing:
+        skipped.append({"slug": slug, "kore_id": existing[slug]["identity_id"]})
+    elif dry_run:
+        issued.append({"slug": slug, "kore_id": "(dry-run)", "class": TENANT_IDENTITY_CLASS})
+    else:
+        claims = {
+            "koreSlug": slug,
+            "kind": "tenant",
+            "requiresKoreIdToOperate": True,
+        }
+        if email:
+            claims["email"] = email
+        rec = svc.issue_identity(name, TENANT_IDENTITY_CLASS, claims)
+        issued.append({"slug": slug, "kore_id": rec.identity_id, "class": TENANT_IDENTITY_CLASS})
+
+    # Refresh so chained children parent to the freshly-minted KoreID.
+    index_after = existing if dry_run else _index_by_slug(svc)
+    identity_kid = (index_after.get(slug) or {}).get("identity_id")
+
+    # 2) chained biometric (KORE-BIO), parent = tenant KoreID
+    bio_slug = f"{slug}-bio"
+    bio_kid: Optional[str] = None
+    if bio_slug in index_after:
+        bio_kid = index_after[bio_slug]["identity_id"]
+        skipped.append({"slug": bio_slug, "kore_id": bio_kid})
+    elif dry_run:
+        biometrics.append({"slug": bio_slug, "kore_id": "(dry-run)", "parent": slug})
+    else:
+        bio = svc.issue_identity(
+            f"Biometric: {name}",
+            BIOMETRIC_IDENTITY_CLASS,
+            {
+                "koreSlug": bio_slug,
+                "kind": "biometric",
+                "koreIdType": "KORE-BIO",
+                "holder": slug,
+                "parentKoreId": identity_kid,
+                "chain": "sovereign-identity",
+                "requiresKoreIdToOperate": True,
+            },
+        )
+        bio_kid = bio.identity_id
+        biometrics.append({"slug": bio_slug, "kore_id": bio.identity_id, "parent": identity_kid or slug})
+
+    # 3) chained PASSPORT (KORE-PASS), parent = biometric (fallback KoreID)
+    pass_slug = f"{slug}-passport"
+    if pass_slug in index_after:
+        skipped.append({"slug": pass_slug, "kore_id": index_after[pass_slug]["identity_id"]})
+    elif dry_run:
+        passports.append({"slug": pass_slug, "kore_id": "(dry-run)", "parent": slug})
+    else:
+        p = svc.issue_identity(
+            f"Passport: {name}",
+            PASSPORT_IDENTITY_CLASS,
+            {
+                "koreSlug": pass_slug,
+                "kind": "passport",
+                "koreIdType": "KORE-PASS",
+                "holder": slug,
+                "parentKoreId": bio_kid or identity_kid,
+                "chain": "sovereign-identity",
+                "requiresKoreIdToOperate": True,
+            },
+        )
+        passports.append({"slug": pass_slug, "kore_id": p.identity_id, "parent": bio_kid or identity_kid or slug})
+
+    # 4) chained eSIM sovereign device credential (KORE-ESIM), parent = KoreID
+    esim_slug = f"{slug}-esim"
+    if esim_slug in index_after:
+        skipped.append({"slug": esim_slug, "kore_id": index_after[esim_slug]["identity_id"]})
+    elif dry_run:
+        esims.append({"slug": esim_slug, "kore_id": "(dry-run)", "parent": slug})
+    else:
+        e = svc.issue_identity(
+            f"eSIM: {name}",
+            ESIM_IDENTITY_CLASS,
+            {
+                "koreSlug": esim_slug,
+                "kind": "esim",
+                "koreIdType": "KORE-ESIM",
+                "holder": slug,
+                "parentKoreId": identity_kid,
+                "chain": "sovereign-identity",
+                "requiresKoreIdToOperate": True,
+            },
+        )
+        esims.append({"slug": esim_slug, "kore_id": e.identity_id, "parent": identity_kid or slug})
+
+    return {
+        "dry_run": dry_run,
+        "tenant": {"slug": slug, "name": name, "email": email or ""},
+        "issued": issued,
+        "skipped_already_active": skipped,
+        "biometrics_issued": biometrics,
+        "passports_issued": passports,
+        "esims_issued": esims,
+    }
+
+
 def build_register() -> Dict[str, Any]:
     """Read-only: emit the full enriched sovereign identity register.
 
@@ -673,6 +811,12 @@ def main() -> int:
         help="Issue a cross-entity passport authorizing HOLDER to operate in TARGET_ENTITY.",
     )
     parser.add_argument(
+        "--issue-tenant",
+        nargs="+",
+        metavar="SLUG NAME [EMAIL]",
+        help="Issue the full sovereign identity chain (KoreID + BIO + PASSPORT + eSIM) for one tenant entity.",
+    )
+    parser.add_argument(
         "--verify-cross",
         nargs=5,
         metavar=("APP_KOREID", "ACTOR_KOREID", "HOME_ENTITY", "OPERATING_ENTITY", "PASSPORT_KOREID"),
@@ -683,6 +827,25 @@ def main() -> int:
     if args.issue_passport:
         holder, home, target = args.issue_passport
         print(json.dumps(issue_passport(holder, home, target), indent=2))
+        return 0
+
+    if args.issue_tenant:
+        parts = list(args.issue_tenant)
+        if len(parts) < 2:
+            parser.error("--issue-tenant requires at least SLUG and NAME")
+        t_slug = parts[0]
+        rest = parts[1:]
+        # Trailing token containing '@' is treated as the tenant email.
+        if len(rest) >= 2 and "@" in rest[-1]:
+            t_email = rest[-1]
+            t_name = " ".join(rest[:-1])
+        else:
+            t_email = ""
+            t_name = " ".join(rest)
+        print(json.dumps(
+            issue_tenant(t_slug, t_name, t_email or None, dry_run=args.dry_run),
+            indent=2,
+        ))
         return 0
 
     if args.verify_cross:
