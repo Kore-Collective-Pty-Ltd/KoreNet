@@ -73,6 +73,41 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
   );
 }
 
+/**
+ * Build an MCP tool result that surfaces the ACTUAL underlying error to the
+ * caller (isError result) instead of throwing. A thrown error is reported
+ * opaquely as "cancelled" by the MCP client; an isError result carries the
+ * real message, error name, wrapped cause (Octokit/fetch hide the real reason
+ * in .cause) and a short stack so operators can see what actually failed.
+ */
+function toolFailure(tool: string, correlationId: string, err: unknown, context?: unknown) {
+  const message = err instanceof Error ? err.message : String(err);
+  const name = err instanceof Error ? err.name : 'Error';
+  const cause = err instanceof Error && err.cause !== undefined
+    ? (err.cause instanceof Error ? err.cause.message : String(err.cause))
+    : undefined;
+  const stack = err instanceof Error && err.stack
+    ? err.stack.split('\n').slice(0, 6).join('\n')
+    : undefined;
+  return {
+    isError: true as const,
+    content: [{
+      type: 'text' as const,
+      text: JSON.stringify({
+        success: false,
+        error: `${tool} failed`,
+        tool,
+        correlationId,
+        message,
+        name,
+        ...(cause !== undefined ? { cause } : {}),
+        ...(context !== undefined ? { context } : {}),
+        ...(stack ? { stack } : {}),
+      }, null, 2),
+    }],
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
@@ -241,7 +276,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.getRepo failed: ${msg}`);
-        throw new Error(`github.getRepo [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('github.getRepo', corrId, err);
       }
     }
   );
@@ -287,7 +322,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listPullRequests failed: ${msg}`);
-        throw new Error(`github.listPullRequests [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('github.listPullRequests', corrId, err);
       }
     }
   );
@@ -341,7 +376,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listIssues failed: ${msg}`);
-        throw new Error(`github.listIssues [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('github.listIssues', corrId, err);
       }
     }
   );
@@ -391,7 +426,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'HIGH', `github.listWorkflowRuns failed: ${msg}`);
-        throw new Error(`github.listWorkflowRuns [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('github.listWorkflowRuns', corrId, err);
       }
     }
   );
@@ -432,7 +467,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `github.commentOnIssue failed: ${msg}`);
-        throw new Error(`github.commentOnIssue [correlationId=${corrId}]: ${msg}`);
+        return toolFailure('github.commentOnIssue', corrId, err);
       }
     }
   );
