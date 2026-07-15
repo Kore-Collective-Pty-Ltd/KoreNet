@@ -17,9 +17,14 @@ on:
         options: [staging, production]
 
 env:
-  ACR_NAME: korecollective
+  ACR_NAME: korenetsacr
   IMAGE_NAME: korenet-api
   RESOURCE_GROUP: korenet-rg
+
+# OIDC federated auth (KoreNet doctrine: no long-lived registry passwords).
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   # ── Tests ───────────────────────────────────────────────────────
@@ -52,39 +57,48 @@ jobs:
     runs-on: self-hosted
     if: github.ref == 'refs/heads/main'
     outputs:
-      image_tag: ${{ steps.meta.outputs.tags }}
+      image_tag: ${{ steps.tag.outputs.tag }}
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Log in to Azure Container Registry
-        uses: azure/docker-login@v2
-        with:
-          login-server: ${{ env.ACR_NAME }}.azurecr.io
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+      - name: Compute image tag
+        id: tag
+        shell: bash
+        run: echo "tag=$(date +%Y%m%d)-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
 
-      - name: Docker metadata
-        id: meta
-        uses: docker/metadata-action@v5
+      # OIDC login — no long-lived secrets (KoreNet doctrine). Uses the same
+      # federated deploy app as benjii-controlplane-deploy.yml, which already
+      # has ACR build rights on korenetsacr.
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
         with:
-          images: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}
-          tags: |
-            type=sha,prefix=
-            type=raw,value=latest
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: deploy/korenet-api/Dockerfile
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+      # Server-side build + push via ACR Tasks. No docker login / registry
+      # password (replaces the docker-login + build-push-action path that
+      # failed 'unauthorized' on stale ACR_USERNAME/ACR_PASSWORD secrets).
+      - name: ACR build (server-side, OIDC)
+        shell: bash
+        run: |
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE_NAME}:${{ steps.tag.outputs.tag }}" \
+            --image "${IMAGE_NAME}:latest" \
+            --file deploy/korenet-api/Dockerfile \
+            .
 
   # ── Deploy to Azure Container Apps ──────────────────────────────
   deploy:
     name: Deploy (${{ github.event.inputs.environment || 'staging' }})
     needs: build
+    # Manual-dispatch only: prod korenet-api runs on AKS (deployed by the AKS
+    # workflows), NOT Azure Container Apps. Auto-running this Container-Apps
+    # deploy on every push to main always failed. Gate it so push-to-main just
+    # builds + pushes the image; use workflow_dispatch to exercise this path.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: self-hosted
     environment: ${{ github.event.inputs.environment || 'staging' }}
 

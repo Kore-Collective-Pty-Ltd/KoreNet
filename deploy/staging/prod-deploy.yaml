@@ -3568,7 +3568,7 @@ items:
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud
           - name: AUTH_SESSION_COOKIE_SAMESITE
             value: Lax
-          image: korenetsacr.azurecr.io/bank-dashboard:20260704-flowstore
+          image: korenetsacr.azurecr.io/bank-dashboard:20260713-finalize-hop2
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -3655,7 +3655,7 @@ items:
                 name: bank-dashboard-pg
           - name: AUTH_SESSION_COOKIE_SAMESITE
             value: Lax
-          image: korenetsacr.azurecr.io/bank-dashboard:20260704-flowstore
+          image: korenetsacr.azurecr.io/bank-dashboard:20260713-finalize-hop2
           imagePullPolicy: IfNotPresent
           name: bank-dashboard
           resources: {}
@@ -5601,9 +5601,15 @@ items:
                 key: ConnectionStrings__SentinelDb
                 name: korenet-secrets
           - name: ConnectionStrings__ServiceBus
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
           - name: SERVICEBUS_CONNECTION_STRING
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
           - name: ConnectionStrings__ReconcileDb
             valueFrom:
               secretKeyRef:
@@ -5663,7 +5669,10 @@ items:
           - name: POSTGRES_USER
             value: bryanadmin
           - name: AzureServiceBus__ConnectionString
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
           - name: OTEL_EXPORTER_OTLP_ENDPOINT
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -9888,7 +9897,10 @@ items:
           - name: BLOCKCHAIN_MODE
             value: PRODUCTION
           - name: ConnectionStrings__ServiceBus
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: NO_MOCKS
@@ -10078,14 +10090,20 @@ items:
           - name: Azure__Storage__ConnectionString
             value: DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
           - name: SERVICEBUS_CONNECTION_STRING
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 key: azure-servicebus-connection-string
                 name: korenet-secrets
           - name: AzureServiceBus__ConnectionString
-            value: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
           - name: AZURE_TENANT_ID
             valueFrom:
               secretKeyRef:
@@ -49704,7 +49722,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__18__AppId
-            value: c3d4e5f6-a7b8-4901-c234-56789abcde02
+            value: a28298cd-d4b9-49c9-bd09-e59e71a875db
           - name: BotAgents__18__AppPassword
             valueFrom:
               secretKeyRef:
@@ -49712,7 +49730,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__19__AppId
-            value: b2c3d4e5-f6a7-4890-b123-456789abcd01
+            value: e411b173-d423-4f55-a4b4-84e46c5bd18f
           - name: BotAgents__19__AppPassword
             valueFrom:
               secretKeyRef:
@@ -49728,7 +49746,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__21__AppId
-            value: e5f6a7b8-c9d0-4123-e456-789abcdef104
+            value: 5c77bc28-0d3a-451f-8f62-b771eb3cf717
           - name: BotAgents__21__AppPassword
             valueFrom:
               secretKeyRef:
@@ -49808,7 +49826,7 @@ items:
                 name: teams-bot-agents
                 optional: true
           - name: BotAgents__31__AppId
-            value: d4e5f6a7-b8c9-4012-d345-6789abcdef03
+            value: 00946523-fd8d-4c29-a05c-1159fdc57b9c
           - name: BotAgents__31__AppPassword
             valueFrom:
               secretKeyRef:

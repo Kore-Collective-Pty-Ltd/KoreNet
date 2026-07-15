@@ -5,6 +5,10 @@ kind: ServiceAccount
 metadata:
   name: tls-cert-sync
   namespace: {{ .Release.Namespace }}
+  {{- if eq (.Values.tlsSync.authMode | default "servicePrincipal") "workloadIdentity" }}
+  annotations:
+    azure.workload.identity/client-id: {{ .Values.tlsSync.workloadIdentityClientId | quote }}
+  {{- end }}
   labels:
     {{- include "korenet-umbrella.labels" . | nindent 4 }}
     app.kubernetes.io/component: tls-cert-sync
@@ -54,17 +58,32 @@ metadata:
 data:
   sync-certs.sh: |
     #!/bin/bash
-    set -e
+    # NOTE: intentionally NOT using `set -e` so a single unresolved/missing
+    # certificate does not abort the sync of the remaining (healthy) certs.
+    # Per-certificate failures are tracked and surfaced via a non-zero exit at
+    # the end of the run for observability.
+    set -uo pipefail
 
     NAMESPACE="{{ .Release.Namespace }}"
     KEYVAULT_NAME="{{ .Values.tlsSync.keyVaultName }}"
+    SYNC_FAILURES=0
 
     echo "[tls-cert-sync] Authenticating to Azure..."
+    {{- if eq (.Values.tlsSync.authMode | default "servicePrincipal") "workloadIdentity" }}
+    # Workload Identity: the AKS webhook injects AZURE_CLIENT_ID, AZURE_TENANT_ID
+    # and AZURE_FEDERATED_TOKEN_FILE into this pod — no static secret required.
+    az login --service-principal \
+      -u "$AZURE_CLIENT_ID" \
+      --tenant "$AZURE_TENANT_ID" \
+      --federated-token "$(cat "$AZURE_FEDERATED_TOKEN_FILE")" \
+      --output none
+    {{- else }}
     az login --service-principal \
       -u "$AZURE_CLIENT_ID" \
       -p "$AZURE_CLIENT_SECRET" \
       --tenant "$AZURE_TENANT_ID" \
       --output none
+    {{- end }}
 
     TEMP_DIR=$(mktemp -d)
     trap "rm -rf $TEMP_DIR" EXIT
@@ -73,17 +92,40 @@ data:
       local KV_CERT_NAME="$1"
       local K8S_SECRET_NAME="$2"
 
-      echo "[tls-cert-sync] Syncing $KV_CERT_NAME -> $K8S_SECRET_NAME"
+      # Resolve the actual Key Vault secret name. Certificates may be stored
+      # under their base name, or with an appended object-id suffix produced by
+      # rotation tooling (e.g. "wildcardcloudcert4f0cf0a3-..."). Try the exact
+      # name first, then fall back to a UNIQUE prefix match so suffixed names
+      # still resolve. Ambiguous (>1) or absent (0) matches are treated as a
+      # per-certificate failure rather than aborting the whole run.
+      local RESOLVED_NAME="$KV_CERT_NAME"
+      if ! az keyvault secret show --vault-name "$KEYVAULT_NAME" -n "$KV_CERT_NAME" --query id -o tsv >/dev/null 2>&1; then
+        local MATCHES MATCH_COUNT
+        MATCHES=$(az keyvault secret list --vault-name "$KEYVAULT_NAME" --query "[?starts_with(name, '$KV_CERT_NAME')].name" -o tsv 2>/dev/null || echo "")
+        MATCH_COUNT=$(printf '%s\n' "$MATCHES" | grep -c . || true)
+        if [ "$MATCH_COUNT" -eq 1 ]; then
+          RESOLVED_NAME="$MATCHES"
+          echo "[tls-cert-sync] Resolved $KV_CERT_NAME -> $RESOLVED_NAME (prefix match)"
+        elif [ "$MATCH_COUNT" -gt 1 ]; then
+          echo "[tls-cert-sync] ERROR: ambiguous Key Vault secret prefix '$KV_CERT_NAME' ($MATCH_COUNT matches); skipping $K8S_SECRET_NAME"
+          return 1
+        else
+          echo "[tls-cert-sync] WARNING: no Key Vault secret found for '$KV_CERT_NAME'; skipping $K8S_SECRET_NAME"
+          return 1
+        fi
+      fi
+
+      echo "[tls-cert-sync] Syncing $RESOLVED_NAME -> $K8S_SECRET_NAME"
 
       az keyvault secret show \
         --vault-name "$KEYVAULT_NAME" \
-        -n "$KV_CERT_NAME" \
+        -n "$RESOLVED_NAME" \
         --query "value" -o tsv | base64 -d > "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" 2>/dev/null
 
       if [ ! -s "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" ]; then
         az keyvault secret download \
           --vault-name "$KEYVAULT_NAME" \
-          --name "$KV_CERT_NAME" \
+          --name "$RESOLVED_NAME" \
           --file "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" 2>/dev/null || true
       fi
 
@@ -116,23 +158,41 @@ data:
           echo "[tls-cert-sync] Certificate $K8S_SECRET_NAME is up-to-date (fingerprint: $NEW_FINGERPRINT)"
           return 0
         fi
+        # Downgrade guard: never replace a live certificate with an OLDER one.
+        # Compare notAfter (expiry) as epoch seconds and keep the existing secret
+        # when the Key Vault certificate expires at or before it. This makes the
+        # sync idempotent/safe when Key Vault holds a stale/older cert (e.g. after
+        # rotation under a different object name) instead of clobbering a newer,
+        # still-valid certificate that is already serving traffic.
+        NEW_ENDDATE=$(openssl x509 -in "$TEMP_DIR/${K8S_SECRET_NAME}.crt" -noout -enddate 2>/dev/null | cut -d= -f2)
+        EXISTING_ENDDATE=$(echo "$EXISTING_CERT" | base64 -d | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+        NEW_EPOCH=$(date -d "$NEW_ENDDATE" +%s 2>/dev/null || echo 0)
+        EXISTING_EPOCH=$(date -d "$EXISTING_ENDDATE" +%s 2>/dev/null || echo 0)
+        if [ "$NEW_EPOCH" -gt 0 ] && [ "$EXISTING_EPOCH" -gt 0 ] && [ "$NEW_EPOCH" -le "$EXISTING_EPOCH" ]; then
+          echo "[tls-cert-sync] Existing $K8S_SECRET_NAME (expires $EXISTING_ENDDATE) is newer/equal vs Key Vault ($NEW_ENDDATE); keeping existing (no downgrade)"
+          return 0
+        fi
       fi
 
       kubectl delete secret "$K8S_SECRET_NAME" -n "$NAMESPACE" 2>/dev/null || true
       kubectl create secret tls "$K8S_SECRET_NAME" \
         --cert="$TEMP_DIR/${K8S_SECRET_NAME}.crt" \
         --key="$TEMP_DIR/${K8S_SECRET_NAME}.key" \
-        -n "$NAMESPACE"
+        -n "$NAMESPACE" || return 1
 
       EXPIRY=$(openssl x509 -in "$TEMP_DIR/${K8S_SECRET_NAME}.crt" -noout -enddate 2>/dev/null | cut -d= -f2)
       echo "[tls-cert-sync] Updated $K8S_SECRET_NAME (fingerprint: $NEW_FINGERPRINT, expires: $EXPIRY)"
     }
 
     {{- range .Values.tlsSync.certificates }}
-    sync_certificate "{{ .keyVaultCertName }}" "{{ .secretName }}"
+    sync_certificate "{{ .keyVaultCertName }}" "{{ .secretName }}" || SYNC_FAILURES=$((SYNC_FAILURES + 1))
     {{- end }}
 
     echo "[tls-cert-sync] Certificate sync completed at $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    if [ "$SYNC_FAILURES" -gt 0 ]; then
+      echo "[tls-cert-sync] ERROR: $SYNC_FAILURES certificate(s) failed to sync"
+      exit 1
+    fi
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -154,6 +214,9 @@ spec:
         metadata:
           labels:
             app.kubernetes.io/component: tls-cert-sync
+            {{- if eq (.Values.tlsSync.authMode | default "servicePrincipal") "workloadIdentity" }}
+            azure.workload.identity/use: "true"
+            {{- end }}
         spec:
           serviceAccountName: tls-cert-sync
           restartPolicy: OnFailure
@@ -167,6 +230,7 @@ spec:
               chmod +x kubectl && mv kubectl /usr/local/bin/
               /scripts/sync-certs.sh
             env:
+            {{- if ne (.Values.tlsSync.authMode | default "servicePrincipal") "workloadIdentity" }}
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -182,6 +246,7 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.tlsSync.azureCredentialsSecret }}
                   key: clientSecret
+            {{- end }}
             {{- if .Values.tlsSync.pfxPasswordSecret }}
             - name: PFX_PASSWORD
               valueFrom:
