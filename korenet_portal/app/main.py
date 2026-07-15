@@ -754,6 +754,21 @@ async def toast_middleware(request: Request, call_next):
 from app import portal_ux  # noqa: E402
 from app import deals as deals_feed  # noqa: E402
 from app import portal_bank  # noqa: E402
+from app.portal_operators import deals_scope_from_session  # noqa: E402
+
+
+def _portal_host(request: Request) -> str:
+    """Viewer host (tenant subdomain), matching current_tenant()'s derivation."""
+    return request.headers.get("host", "").split(":", 1)[0].lower().strip()
+
+
+def _portal_scope(request: Request) -> Optional[str]:
+    """Operator deals-visibility scope from the signed-in session, if any."""
+    try:
+        return deals_scope_from_session(request.session)
+    except Exception:  # pragma: no cover - anonymous viewer / no session
+        return None
+
 
 portal_ux.register(
     app,
