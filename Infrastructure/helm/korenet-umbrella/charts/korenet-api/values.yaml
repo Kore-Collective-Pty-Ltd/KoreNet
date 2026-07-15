@@ -306,7 +306,7 @@ env:
         key: SENTINEL-BEARER
         optional: true
   - name: Fleet__ExpectedAgentCount
-    value: '43'
+    value: '52'
   - name: Fleet__HeartbeatStaleSeconds
     value: '300'
   - name: Orchestration__Cards__EnableValidation
