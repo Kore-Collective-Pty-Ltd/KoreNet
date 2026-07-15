@@ -14,7 +14,7 @@ PATTERNS = [
     re.compile(r"return\s+default;\s*//\s*(TODO|FIXME)", re.I),
 ]
 SKIP_DIRS = {"node_modules",".git","__pycache__","bin","obj",".venv","_publish","artifacts","_fxbuild_ctx",".tmp","Migrations","Common.Fabric.Tests","KoreNet.API.Tests"}
-SKIP_PATH = ["\\dist\\","\\bin\\","\\obj\\","__pycache__",".acr-context",".acr-minctx","AdminPortal\\dist","packages.lock","_pb2","\\welcome-packs\\","Complete_Investec","\\build\\","\\release\\","win-unpacked","\\intermediates\\","\\out\\"]
+SKIP_PATH = ["\\dist\\","\\bin\\","\\obj\\","__pycache__",".acr-context",".acr-minctx","AdminPortal\\dist","packages.lock","_pb2","\\welcome-packs\\","Complete_Investec","\\build\\","\\release\\","win-unpacked","\\intermediates\\","\\out\\","site-packages","\\.venv\\","\\venv\\"]
 SKIP_EXT = {".json",".pdf",".png",".jpg",".zip",".lock",".pids",".log",".txt",".xml",".yaml",".yml",".md",".csv",".tar",".gz",".map",".woff",".woff2",".ttf",".eot",".ico",".svg",".exe",".dll",".so",".dylib",".bin",".wasm"}
 SKIP_NAME = ["test_","_test.","spec.","mock_","_mock.",".min.js",".min.css","_pb2_grpc.py","_pb2.py"]
 
