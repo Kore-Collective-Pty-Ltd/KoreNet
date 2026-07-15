@@ -5,6 +5,7 @@ using Common.Fabric.Security;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Messaging;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Middleware;
@@ -54,9 +55,16 @@ public sealed class VectorZuluFlowCompatibilityMiddleware
         {
             var authorization = context.Request.Headers.Authorization.FirstOrDefault();
             var tenant = context.Request.Headers["X-Tenant-Id"].FirstOrDefault();
+            if (context.User.Identity?.IsAuthenticated != true)
+            {
+                var authentication = await context.AuthenticateAsync();
+                if (authentication.Succeeded && authentication.Principal is not null)
+                    context.User = authentication.Principal;
+            }
             if (string.IsNullOrWhiteSpace(authorization)
                 || !authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
-                || !string.Equals(tenant, "vector-zulu", StringComparison.OrdinalIgnoreCase))
+                || !string.Equals(tenant, "vector-zulu", StringComparison.OrdinalIgnoreCase)
+                || context.User.Identity?.IsAuthenticated != true)
             {
                 await WriteJsonAsync(context, StatusCodes.Status401Unauthorized, new
                 {
