@@ -22,6 +22,13 @@ from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Auth Dashboard")
+except Exception:
+    pass
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────

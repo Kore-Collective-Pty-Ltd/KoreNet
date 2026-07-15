@@ -31,6 +31,13 @@ logging.basicConfig(
 log = logging.getLogger("african-ai-engine")
 
 app = Flask(__name__)
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="African Ai Engine")
+except Exception:
+    pass
 CORS(app)
 
 # ─── African AI Configuration ────────────────────────────────────────────────
