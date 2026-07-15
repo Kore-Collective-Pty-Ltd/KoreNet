@@ -48,7 +48,10 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -f base_images.json ]]; then
-            NAMES_JSON="$(cat base_images.json)"
+            # Compact to a single line: base_images.json is pretty-printed, and a
+            # multi-line value breaks the `images=<json>` write to $GITHUB_OUTPUT
+            # ("Invalid format" on the second line). jq -c matches the else branch.
+            NAMES_JSON="$(jq -c . base_images.json)"
           else
             if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
               NAMES=$(find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d -printf '%f\n' \
