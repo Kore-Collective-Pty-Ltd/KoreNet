@@ -6626,6 +6626,13 @@ items:
               name: korenet-korenet-api
               port:
                 number: 8080
+          path: /api/v1/blockchain
+          pathType: Prefix
+        - backend:
+            service:
+              name: korenet-korenet-api
+              port:
+                number: 8080
           path: /api/v1/sovereign
           pathType: Prefix
         - backend:

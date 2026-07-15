@@ -2376,14 +2376,45 @@ def create_app(
 
     if enable_rail_dispatcher:
         rail_dispatcher = RailDispatcher()
-        rail_dispatcher.initialize(
-            credentials={
-                "client_id": os.environ.get("KORENET_CLIENT_ID", "korenet-api"),
-                "client_secret": os.environ.get("KORENET_CLIENT_SECRET"),
-            },
-            lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
-            uv_variants=["UV-CORE", "UV-UNIVERSAL"],
-        )
+
+        # Warm up bank-rail connectors OFF the port-bind path.  initialize()
+        # connects ~13 external banks sequentially and each connector.connect()
+        # performs a blocking OAuth token fetch (10s timeout each) to endpoints
+        # like auth.wellsfargo.com / api.rbz.co.zw.  Running that inline during
+        # app construction can delay the uvicorn :8000 bind past the startup
+        # probe when those endpoints are slow or unreachable (the w12 failure
+        # mode).  Deferring to a background thread lets the server bind
+        # immediately; dispatch_payment() already fail-closes with
+        # NOT_INITIALIZED until warm-up completes, so payment safety is
+        # unchanged.  get_swift_connector() (called below) lazily creates the
+        # shared SWIFT connector, which initialize() now reuses.
+        _rail_dispatcher_for_warmup = rail_dispatcher
+
+        @app.on_event("startup")
+        async def _warm_rail_dispatcher() -> None:
+            loop = asyncio.get_running_loop()
+
+            def _do_warm() -> None:
+                _rail_dispatcher_for_warmup.initialize(
+                    credentials={
+                        "client_id": os.environ.get("KORENET_CLIENT_ID", "korenet-api"),
+                        "client_secret": os.environ.get("KORENET_CLIENT_SECRET"),
+                    },
+                    lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
+                    uv_variants=["UV-CORE", "UV-UNIVERSAL"],
+                )
+
+            try:
+                await loop.run_in_executor(None, _do_warm)
+                logger.info("Rail dispatcher warm-up complete")
+            except Exception as exc:  # noqa: BLE001 - startup must never crash
+                # Non-fatal: rails stay uninitialized (dispatch fail-closes)
+                # and repair_routing_tables() retries on the orchestrator cycle.
+                logger.error(
+                    "Rail dispatcher warm-up failed (non-fatal, "
+                    "dispatch fail-closed until reconnect): %s",
+                    exc,
+                )
 
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
