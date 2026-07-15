@@ -140,6 +140,25 @@ public sealed class MovementOrchestratorTests : IDisposable
     }
 
     [Fact]
+    public async Task MarkPendingApproval_HoldsTransferOutsideDispatchQueue()
+    {
+        var transfer = SeedTransfer("PROCESSING");
+
+        var updated = await _sut.MarkPendingApprovalAsync(
+            transfer.TransferId,
+            "BTC-APPROVAL-TEST");
+        var claimed = await _sut.ClaimPendingTransfersAsync(
+            10,
+            TimeSpan.FromMinutes(2));
+
+        Assert.Equal("PENDING_APPROVAL", updated.MovementStatus);
+        Assert.Equal(TransferStatus.Pending, updated.Status);
+        Assert.Equal("BTC-APPROVAL-TEST", updated.ProviderReference);
+        Assert.Null(updated.ProcessingLeaseUntil);
+        Assert.Empty(claimed);
+    }
+
+    [Fact]
     public async Task RecordDispatchFailure_Increments_AttemptCount()
     {
         var t = SeedTransfer("PROCESSING", attempts: 0);
