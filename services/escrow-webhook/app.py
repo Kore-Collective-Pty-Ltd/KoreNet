@@ -16,6 +16,13 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Escrow Webhook")
+except Exception:
+    pass
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
