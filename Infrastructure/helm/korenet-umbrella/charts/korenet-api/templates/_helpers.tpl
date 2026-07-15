@@ -75,6 +75,14 @@ nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: {{ .Values.in
 
 {{- define "korenet-api.zeroTrustMtlsAnnotations" -}}
 nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName | default "ca-secret" }}"
+{{- /*
+  Edge mTLS is OPTIONAL, not mandatory: verify-client "on" makes nginx hard-reject every
+  certless client on the public api.korenet.cloud host with "400 No required SSL certificate
+  was sent" (an outage of the public API). Per this helper's own design intent, the edge must
+  NOT reject before ZeroTrustMiddleware + LICK enforce zero-trust in-process. Honour
+  values.ingress.clientAuth.verifyClient (default "optional"); certs are still verified and
+  passed upstream when presented.
+*/}}
 nginx.ingress.kubernetes.io/auth-tls-verify-client: {{ .Values.ingress.clientAuth.verifyClient | default "optional" | quote }}
 nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
 nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"

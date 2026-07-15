@@ -11,6 +11,15 @@ swiftGpi:
   secretName: korenet-secrets
   apiKeySecretKey: swift-gpi-api-key
   optional: true
+vectorZuluCredentials:
+  enabled: true
+  keyVaultName: koreconfigsa
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+  secretName: korenet-api-vector-zulu-credentials
+  jwtSigningSecretName: portal-vector-zulu-jwt-signing-secret
+  # Key Vault object name; synchronized into the dedicated Kubernetes secret.
+  lickSecretName: VECTOR-ZULU-LICK-KEY
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
@@ -97,7 +106,15 @@ ingress:
         pathType: Prefix
       - path: /api/v1/oracle/sanctions-screen
         pathType: Exact
+      - path: /api/v1/oracle/sanctions
+        pathType: Exact
       - path: /api/v1/vaults
+        pathType: Prefix
+      - path: /api/v1/vault
+        pathType: Prefix
+      - path: /api/vault
+        pathType: Prefix
+      - path: /v1/vaults
         pathType: Prefix
       - path: /api/v1/vaults/
         pathType: Prefix
@@ -113,10 +130,22 @@ ingress:
         pathType: Prefix
       - path: /api/swift/pacs008/submit
         pathType: Exact
+      - path: /api/swift/pacs008
+        pathType: Exact
+      - path: /api/v1/swift/pacs008
+        pathType: Exact
+      - path: /api/v1/pacs008/submit
+        pathType: Exact
       - path: /api/swift/pacs002/status
         pathType: Prefix
       - path: /api/ull/status
         pathType: Prefix
+      - path: /api/ull/transaction
+        pathType: Prefix
+      - path: /api/v1/insurance/health
+        pathType: Exact
+      - path: /api/v1/claims/health
+        pathType: Exact
       - path: /api/v1/blockchain
         pathType: Prefix
       - path: /api/v1/standardbank/iso20022
