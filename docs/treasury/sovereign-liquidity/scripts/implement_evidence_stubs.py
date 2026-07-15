@@ -27,7 +27,7 @@ SIGNER_MAP = {
     },
     "Treasurer": {
         "signerId": "gv2026",
-        "signerName": "Guy R Vandal",
+        "signerName": "The Operator",
         "organisation": "Kore Nation",
     },
 }

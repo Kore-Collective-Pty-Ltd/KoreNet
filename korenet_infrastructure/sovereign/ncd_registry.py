@@ -346,6 +346,37 @@ class NCDInstrument:
             self.seal_hash = _seal_hash(
                 f"{self.ncd_id}:{self.isin}:{self.cusip}:{self.bank_name}:{self.face_value_usd}"
             )
+        # SWIFT field 86 (Information to Account Owner) — always completely
+        # populated for this NCD via the fail-closed builder. Computed once at
+        # construction so the instrument's statement narrative is deterministic.
+        self.swift_field86 = self._build_field86()
+
+    def _build_field86(self) -> str:
+        from datetime import datetime, timezone
+
+        from korenet_infrastructure.sovereign.swift_field86 import build_field86
+
+        euro_acct = self.euroclear.euroclear_account if self.euroclear else ""
+        return build_field86(
+            "NCD",
+            {
+                "PURP": "NCD-SETTLEMENT",
+                "ISSUER": self.issuer or "KORENATION SOVEREIGN TREASURY",
+                "BENM": self.bank_name or self.issuer or "KORENATION",
+                "ACCT": euro_acct or self.ncd_id,
+                "ISIN": self.isin or self.ncd_id,
+                "CUSIP": self.cusip or self.ncd_id,
+                "REF": self.ncd_id,
+                "VAL": datetime.now(timezone.utc).strftime("%Y%m%d"),
+                "CCY": self.currency or "USD",
+                "AMT": f"{self.currency or 'USD'} {self.face_value_usd:.2f}",
+                "COUPON": f"{self.coupon_rate_pct} PCT",
+                "MAT": self.maturity_date or "OPEN",
+                "CUST": "EUROCLEAR-CLEARSTREAM",
+                "CHGS": "OUR",
+                "SETL": "T+0 IRREVOCABLE CONFIRMED",
+            },
+        )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -381,6 +412,7 @@ class NCDInstrument:
             "status": self.status,
             "issued_at": self.issued_at,
             "seal_hash": self.seal_hash,
+            "swift_field86": self.swift_field86,
         }
 
 

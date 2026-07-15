@@ -104,8 +104,14 @@ class TestLICKEngine:
         assert "x-lick-multi-sig" in headers
         assert "x-lick-variant-count" in headers
 
-    def test_no_secret_raises(self):
+    def test_no_secret_raises(self, monkeypatch):
         from korenet_infrastructure.engines.lick_engine import LICKEngine
+
+        # LICKEngine falls back to these env vars when root_secret is empty; the
+        # test harness (conftest) supplies throwaway values, so isolate them here
+        # to exercise the genuine "no secret configured" fail-closed path.
+        monkeypatch.delenv("KORE_LICK_HMAC_KEY", raising=False)
+        monkeypatch.delenv("LICK_HMAC_SECRET", raising=False)
 
         engine = LICKEngine(root_secret="")
         with pytest.raises(ValueError, match="not configured"):

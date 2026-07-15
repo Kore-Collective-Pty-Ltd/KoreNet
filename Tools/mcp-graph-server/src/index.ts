@@ -30,10 +30,12 @@
  *                                        `korenet-graph-events`.
  *
  * Authentication: Workload Identity (DefaultAzureCredential). Graph requires
- * application permissions: ChannelMessage.Send + Mail.ReadWrite +
+ * application permissions: ChannelMessage.Send + Mail.ReadWrite + Mail.Send +
  * Subscription.ReadWrite.All (admin consent). Service Bus requires Azure Service
  * Bus Data Sender on the
- * `korenet-graph-events` topic.
+ * `korenet-graph-events` topic. NOTE: msgraph.sendMail requires the Mail.Send
+ * application permission with admin consent (fleet gated-pack step G1); it fails
+ * closed until that consent is granted.
  *
  * INVARIANT: This server only sends Teams messages and manages its own Graph
  * subscriptions. It never reads message content directly; the only message
@@ -51,6 +53,7 @@ import { ServiceBusClient } from '@azure/service-bus';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -103,6 +106,14 @@ const GRAPH_CLIENT_STATE_SECRET = process.env['GRAPH_CLIENT_STATE_SECRET'];
 const OPS_MAILBOX_UPN = process.env['OPS_MAILBOX_UPN'];
 const GRAPH_EVENTS_TOPIC = 'korenet-graph-events';
 
+// Observability/desktop mode (e.g. the Benjii Prime orchestrator spawns this
+// server locally with KORENET_MCP_MODE=observability). In this mode the inbound
+// Graph-webhook / subscription features are not used, so their pre-shared
+// secrets are NOT required at startup — the read/outbound tools (e.g.
+// msgraph_postTeamsMessage) still work. The subscription tools remain gated and
+// will error clearly at call time if invoked without the secrets.
+const OBSERVABILITY_MODE = process.env['KORENET_MCP_MODE'] === 'observability';
+
 if (!TEAMS_TEAM_ID || !TEAMS_CHANNEL_ID) {
   log('startup', 'CRITICAL', 'TEAMS_TEAM_ID and TEAMS_CHANNEL_ID env vars are required');
   process.exit(1);
@@ -115,7 +126,7 @@ if (!SB_NAMESPACE_FQDN) {
   );
   process.exit(1);
 }
-if (!GRAPH_NOTIFICATION_URL) {
+if (!OBSERVABILITY_MODE && !GRAPH_NOTIFICATION_URL) {
   log(
     'startup',
     'CRITICAL',
@@ -123,7 +134,7 @@ if (!GRAPH_NOTIFICATION_URL) {
   );
   process.exit(1);
 }
-if (!GRAPH_CLIENT_STATE_SECRET || GRAPH_CLIENT_STATE_SECRET.length < 16) {
+if (!OBSERVABILITY_MODE && (!GRAPH_CLIENT_STATE_SECRET || GRAPH_CLIENT_STATE_SECRET.length < 16)) {
   log(
     'startup',
     'CRITICAL',
@@ -247,7 +258,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.postTeamsMessage',
+    'msgraph_postTeamsMessage',
     'Post a structured operational alert message to the configured KoreNet Teams channel.',
     {
       message: z.string().describe('Alert message body (plain text or Markdown)'),
@@ -367,14 +378,69 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.postTeamsMessage failed: ${msg}`);
-        throw new Error(`msgraph.postTeamsMessage [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.postTeamsMessage', corrId, { severity, channelId }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.subscribeToChannel',
+    'msgraph_sendMail',
+    'Send an email via Microsoft Graph from a configured KoreNet mailbox (app-only). Requires the Mail.Send application permission with admin consent (fleet gated-pack G1); fails closed until granted.',
+    {
+      to: z.array(z.string().email()).min(1).describe('Recipient email address(es).'),
+      subject: z.string().min(1).describe('Email subject line.'),
+      body: z.string().min(1).describe('Email body (plain text or HTML per bodyType).'),
+      bodyType: z.enum(['Text', 'HTML']).default('Text').describe('Body content type.'),
+      from: z.string().email().optional().describe('Sender mailbox UPN (defaults to OPS_MAILBOX_UPN env var).'),
+      cc: z.array(z.string().email()).optional().describe('CC recipients.'),
+      saveToSentItems: z.boolean().default(true).describe('Save a copy in the sender Sent Items.'),
+      correlationId: z.string().uuid().optional().describe('Correlation ID for tracing.'),
+    },
+    async ({ to, subject, body, bodyType, from, cc, saveToSentItems, correlationId }: { to: string[]; subject: string; body: string; bodyType: 'Text' | 'HTML'; from?: string; cc?: string[]; saveToSentItems: boolean; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      const sender = from ?? OPS_MAILBOX_UPN;
+      if (!sender) {
+        return createToolFailureResult('msgraph.sendMail', corrId, { recipientCount: to.length }, new Error("sender required (pass 'from' or set OPS_MAILBOX_UPN env var)"));
+      }
+      try {
+        const mail = {
+          message: {
+            subject,
+            body: { contentType: bodyType, content: body },
+            toRecipients: to.map((a) => ({ emailAddress: { address: a } })),
+            ...(cc && cc.length ? { ccRecipients: cc.map((a) => ({ emailAddress: { address: a } })) } : {}),
+          },
+          saveToSentItems,
+        };
+        await graphClient.api(`/users/${encodeURIComponent(sender)}/sendMail`).post(mail);
+        log(corrId, 'LOW', 'Graph mail sent', { from: sender, recipients: to.length, subject });
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                success: true,
+                correlationId: corrId,
+                from: sender,
+                to,
+                subject,
+                timestamp: new Date().toISOString(),
+              }),
+            },
+          ],
+        };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log(corrId, 'CRITICAL', `msgraph.sendMail failed: ${msg}`);
+        return createToolFailureResult('msgraph.sendMail', corrId, { sender, recipientCount: to.length }, err);
+      }
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'msgraph_subscribeToChannel',
     'Create a Microsoft Graph change-notification subscription for a Teams channel\u2019s messages. Notifications are delivered to this server\u2019s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
     SubscribeChannelInputSchema.shape,
     async (input: z.infer<typeof SubscribeChannelInputSchema>) => {
@@ -413,7 +479,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.subscribeToChannel failed: ${msg}`);
-        throw new Error(`msgraph.subscribeToChannel [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.subscribeToChannel', corrId, { teamId: input.teamId, channelId: input.channelId }, err);
       }
     }
   );
@@ -421,14 +487,14 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.subscribeToOpsMailbox',
+    'msgraph_subscribeToOpsMailbox',
     'Create a Microsoft Graph change-notification subscription for the configured ops mailbox Inbox. Notifications are delivered to this server’s /api/graph/notifications endpoint and re-published to the korenet-graph-events Service Bus topic.',
     SubscribeMailInputSchema.shape,
     async (input: z.infer<typeof SubscribeMailInputSchema>) => {
       const corrId = input.correlationId ?? uuidv4();
       const mailboxUpn = input.mailboxUpn ?? OPS_MAILBOX_UPN;
       if (!mailboxUpn) {
-        throw new Error(`msgraph.subscribeToOpsMailbox [correlationId=${corrId}]: OPS_MAILBOX_UPN env var is required when mailboxUpn is not provided`);
+        return createToolFailureResult('msgraph.subscribeToOpsMailbox', corrId, {}, new Error('OPS_MAILBOX_UPN env var is required when mailboxUpn is not provided'));
       }
       try {
         const body = buildCreateMailSubscriptionRequest({
@@ -463,14 +529,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.subscribeToOpsMailbox failed: ${msg}`);
-        throw new Error(`msgraph.subscribeToOpsMailbox [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.subscribeToOpsMailbox', corrId, { mailboxUpn }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.renewSubscription',
+    'msgraph_renewSubscription',
     'Extend an existing Graph subscription\u2019s expirationDateTime. Set resourceType=mail for ops mailbox subscriptions so the 4230-minute mail lifetime cap is used instead of the 60-minute channel/chat cap.',
     RenewInputSchema.shape,
     async (input: z.infer<typeof RenewInputSchema>) => {
@@ -502,14 +568,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.renewSubscription failed: ${msg}`);
-        throw new Error(`msgraph.renewSubscription [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.renewSubscription', corrId, { subscriptionId: input.subscriptionId, resourceType: input.resourceType }, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.listSubscriptions',
+    'msgraph_listSubscriptions',
     'List the Graph subscriptions currently owned by this app registration. Useful for reconciling subscription state with what KoreNet expects to be active.',
     ListInputSchema.shape,
     async (input: z.infer<typeof ListInputSchema>) => {
@@ -537,14 +603,14 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.listSubscriptions failed: ${msg}`);
-        throw new Error(`msgraph.listSubscriptions [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.listSubscriptions', corrId, {}, err);
       }
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'msgraph.deleteSubscription',
+    'msgraph_deleteSubscription',
     'Delete a Graph subscription by id. Use this to cleanly tear down a channel webhook when the corresponding KoreNet consumer is no longer active.',
     DeleteInputSchema.shape,
     async (input: z.infer<typeof DeleteInputSchema>) => {
@@ -567,7 +633,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(corrId, 'CRITICAL', `msgraph.deleteSubscription failed: ${msg}`);
-        throw new Error(`msgraph.deleteSubscription [correlationId=${corrId}]: ${msg}`);
+        return createToolFailureResult('msgraph.deleteSubscription', corrId, { subscriptionId: input.subscriptionId }, err);
       }
     }
   );

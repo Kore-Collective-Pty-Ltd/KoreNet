@@ -18,28 +18,29 @@ RUN echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80retries \
 # Create non-root user (UID 1002)
 RUN groupadd -r korenet && useradd -r -g korenet -u 1002 ncd
 
+# Build context MUST be the repo root (see .github/workflows/deploy-ncd-portal.yml:
+#   az acr build --file services/ncd-portal/Dockerfile .
+# so paths below are repo-root-relative. Install the PORTAL requirements (which
+# pin gunicorn) — NOT the repo-root requirements.txt, which omits gunicorn.
 WORKDIR /app
 COPY services/ncd-portal/requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
+# App code lands directly in /app so `gunicorn app:app` (WORKDIR /app) resolves.
 COPY services/ncd-portal/ .
 COPY services/shared/ /shared/
-# Minimal korenet_infrastructure package required at runtime. Without this the
-# portal raises ModuleNotFoundError when issuing an NCD:
-#   - uetr.py: from korenet_infrastructure.uetr import new_uetr / canonical_uetr
-#   - persistence leaf modules: from korenet_infrastructure.persistence.identifier_schema
-#     import upsert_instrument_identifiers (searchable UETR/ISIN/CUSIP/CINS sync).
-# The persistence/ dir is shipped WITHOUT its __init__.py on purpose so it loads
-# as a PEP 420 namespace package — that avoids executing the heavy real
-# persistence/__init__.py (which pulls in the full pg_database subsystem).
-COPY korenet_infrastructure/__init__.py korenet_infrastructure/uetr.py /app/korenet_infrastructure/
-COPY korenet_infrastructure/persistence/identifier_schema.py \
-     korenet_infrastructure/persistence/sync_ledger_schema.py \
-     korenet_infrastructure/persistence/ncd_dashboard_store.py \
-     /app/korenet_infrastructure/persistence/
+# Bundle the FULL korenet_infrastructure package (uetr + persistence.*) so imports
+# like `from korenet_infrastructure.persistence.ncd_dashboard_store import ...`
+# resolve. Copying individual modules previously caused missing-module crashes
+# when new submodules were added but not re-listed here.
+COPY korenet_infrastructure/ /app/korenet_infrastructure/
+ENV PYTHONPATH=/app
 RUN mkdir -p /app/assets
 COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
+# Reference data is BAKED INTO the image (NCD_REPO_ROOT=/app/repo). There is no
+# runtime volume mount at /app/repo, so these COPYs are required, not optional.
+# .dockerignore restricts Tools/ to Tools/runbook-executor, so the tools copy is small.
 COPY config/banks/ /app/repo/config/banks/
 COPY registries/ /app/repo/registries/
 COPY Tools/ /app/repo/tools/
@@ -55,9 +56,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
     CMD curl -fsS http://localhost:8080/health || exit 1
 
-# Threaded worker keeps /health (liveness) responsive while a request is busy
-# with long synchronous NCD pack generation (LibreOffice PDF conversion can take
-# ~60s). A single blocking sync worker starved the liveness probe and caused the
-# pod to be killed/restarted mid-issuance. One process bounds LibreOffice memory;
-# threads provide concurrency for health checks + I/O-bound work.
-CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8080", "--worker-class", "gthread", "--workers", "1", "--threads", "8", "--timeout", "300", "--graceful-timeout", "30", "app:app"]
+CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8080", "--timeout", "300", "--workers", "1", "app:app"]
