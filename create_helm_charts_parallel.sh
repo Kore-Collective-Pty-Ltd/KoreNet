@@ -125,7 +125,7 @@ configMap:
           "Port": 5672
         },
         "Redis": {
-          "ConnectionString": "redis.default.svc.cluster.local:6379"
+          "ConnectionString": "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False"
         }
       }
 EOF
