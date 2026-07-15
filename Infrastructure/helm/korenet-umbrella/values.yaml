@@ -3220,6 +3220,14 @@ gfv-tokens:
 tlsSync:
   enabled: true
   keyVaultName: "korenet-kv"
+  # Auth mode for the cert-sync CronJob's `az login`:
+  #   servicePrincipal (default) — uses azureCredentialsSecret (tenantId/clientId/
+  #     clientSecret). Unchanged behaviour for existing namespaces.
+  #   workloadIdentity — federated login via the pod's AKS Workload Identity; needs
+  #     workloadIdentityClientId set and NO static secret. Set in a per-namespace
+  #     overlay for namespaces lacking azure-credentials (e.g. korenetprod).
+  authMode: servicePrincipal
+  workloadIdentityClientId: ""
   azureCredentialsSecret: "azure-credentials"
   pfxPasswordSecret: "tls-pfx-credentials"
   schedule: "0 */6 * * *"
