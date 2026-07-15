@@ -1,5 +1,0 @@
-2026-06-11 00:43:03,406 - ERROR - [GODMODE] [CONFIG] Missing required env var: PAYMENT_1_PROXY
-2026-06-11 00:43:03,406 - ERROR - [GODMODE] [CONFIG] Missing required env var: PAYMENT_2_ACCOUNT_NUMBER
-2026-06-11 00:43:03,406 - ERROR - [GODMODE] [CONFIG] Missing required env var: PAYMENT_5_ACCOUNT_NUMBER
-2026-06-11 00:43:03,406 - ERROR - [GODMODE] [CONFIG] Either JWT_SECRET or JWT_BEARER must be set
-2026-06-11 00:43:03,406 - ERROR - [GODMODE] Aborting: required configuration is missing. Set the environment variables listed above.

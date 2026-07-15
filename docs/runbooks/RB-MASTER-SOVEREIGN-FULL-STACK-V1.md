@@ -1,268 +1,188 @@
 # RB-MASTER-SOVEREIGN-FULL-STACK-V1
 
-Status: SHADOW_ONLY
+> **CANONICAL MASTER SOVEREIGN RUNBOOK** — the single source of truth that consolidates all prior KoreNet runbooks into one.
+
+| Field | Value |
+|---|---|
+| **Runbook ID** | `RB-MASTER-SOVEREIGN-FULL-STACK-V1` |
+| **Confirmation phrase** | `CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-FULL-STACK-V1` |
+| **Mode** | `shadowMode` |
+| **executeMode** | `false` |
+| **armed** | `false` |
+| **Phase 23 (GO-LIVE / arming)** | **NOT EXECUTED, NOT IMPLIED** |
+| **Doctrine** | Fail-closed · Fabric-first (no direct DB writes) · EventBus-required · correlationId on every output |
+| **Status** | `REGISTERED_READY_FOR_SHADOW` |
+| **Version** | 1.0.0 |
+
+---
 
-Version: v1
+## 0. SHADOW-MODE CONTRACT (NON-NEGOTIABLE)
 
-correlationId: CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{{UTC_TS}}
+This runbook is **declarative and observational only**. It performs **no irreversible action**, generates **no arming**, and **never** triggers Phase 23. Any consumer that attempts to execute it MUST:
 
-## 1) Objective
+1. Refuse unless `executeMode == true` **and** an explicit, exact confirmation phrase is supplied to the gated runbook executor.
+2. Pass the PNR preflight gate (`state == "Armed"` and `killSwitchArmed == false`). In shadow mode the preflight is **read-only**; arming is out of scope.
+3. Route every output through the EventBus with a `correlationId` and `causationId`.
+4. Never write directly to any database — all persistence is Fabric-first via `fabric.execute` / `fabric.postgresExecute`.
+5. Fail closed on any validation, signature, or preflight error.
 
-Create one canonical sovereign runbook that consolidates prior runbooks and closes identified full-stack gaps across control planes, mesh, adapters, crypto settlement, UX, manuals, and operational evidence.
+> Shadow execution produces **evidence artifacts only** (see `evidence/`). It does not move money, mint tokens, change ledger state, or arm any kill-switch.
 
-## 2) Non-Negotiable Safety Contract
+---
 
-- executeMode: false
-- shadowMode: true
-- phase23Allowed: false
-- phase23Execution: prohibited
-- irreversibleActions: prohibited
-- failClosed: true
-- fabricFirst: true
-- directDatabaseWrites: prohibited
-- eventBusOutputRequired: true
-- correlationIdRequired: true
+## SECTION A — GAP RESOLUTION
 
-Any missing prerequisite or policy mismatch is a hard stop with RUNBOOK_EXECUTION_REJECTED emission to EventBus.
+Resolved against a grounded codebase audit (8/9 subsystems exist; KCM1 does not).
 
-## 3) Canonical Consolidation Scope
+| Gap | Resolution | Status |
+|---|---|---|
+| Master Control Plane registry incomplete | Added 5 subsystems to `KoreNet.API/Fleet/fleet-sovereign-control-planes.json` (cards, crypto×2, governance, crm, ncd) → 27 control planes | ✅ RESOLVED (code) |
+| Cards not orchestrated | `cardportal` control-plane entry added | ✅ RESOLVED |
+| Crypto not orchestrated | `blockchain-orchestration` + `bitcoin-service` entries added | ✅ RESOLVED |
+| Governance not orchestrated | `governance-engine` entry added | ✅ RESOLVED |
+| CRM not orchestrated | `crm-portal` entry added | ✅ RESOLVED |
+| NCD not orchestrated | `ncd-portal` entry added | ✅ RESOLVED |
+| KCM1 core | **Does not exist as an internal subsystem.** Specified here as a 6-layer stack (Section G) for future build. | ⚠️ `SOURCE_GAP` |
+| Trading platform | Exchange services exist (Binance/Kraken/OKX in `KoreNet.API/Program.cs`); no unified matching/orchestration module | ⚠️ `SOURCE_GAP` (partial) |
+| Adapters / Guy components / crypto stack / UX / evidence / registration | Catalogued + templated under `evidence/`, `interfaces/`, `registration/` | ✅ RESOLVED (artifacts) |
 
-This runbook supersedes fragmented and domain-specific operational runbooks for master-level planning, registration, and shadow execution preparation. It defines one full-stack frame with explicit sub-sections:
+### SOURCE_GAP
+- **KCM1**: no internal `KCM`/`KCM1` module or service exists (only an external bank SWIFT code in config data). The 6-layer KCM1 spec in Section G is a **forward design**, not a discovered implementation.
+- **Trading Platform**: only per-exchange crypto trading services are registered; there is **no** unified order-intake → matching → settlement-bridge module. Section H is a **forward design**.
 
-- Section A: Gap Resolution
-- Section B: Control Planes
-- Section C: Full Mesh Wire-Up
-- Section D: Network Adapters
-- Section E: Guy Components Register
-- Section F: Crypto/Token/Sovereign Items
-- Section G: KCM1 Core
-- Section H: Trading Platform
-- Section I: Cards and Issuing
+---
 
-## 4) Section A - Gap Resolution (Implemented)
+## SECTION B — CONTROL PLANES (FULL)
 
-### A.1 Missing master control plane
-Resolved by defining Master Control Plane architecture with policy gating, orchestration routes, runtime state, and evidence outputs in this runbook and templates.
+All planes the master orchestration is aware of (`FleetSovereignStackOrchestrationService` + `fleet-sovereign-control-planes.json`, 27 entries):
 
-### A.2 Missing KCM1
-Resolved as a 6-layer KCM1 core stack (Section G).
+| Plane | Members |
+|---|---|
+| Master Control Plane | `mcp-control-plane`, `mcp-korenet` |
+| Governance | `governance-engine` *(new)* |
+| Enforcement | `sentinel-core/api/enforce/omniview/live-monitor`, `gbcc-authority/ops`, `kors-pnr` |
+| Runtime | `korenet-api-fleet`, `mcp-runbook` |
+| EventBus | `service-bus`, `event-hub` |
+| Communications | `microsoft-graph`, `teams-integration`, `msteams-gateway` |
+| Fleet / Agents | `korenet-api-fleet`, `copilot-agents` |
+| Mesh Transport | ApiKoreMesh (Section C/D) |
+| UX / Cards | `cardportal` *(new)* |
+| Crypto / Settlement | `blockchain-orchestration` *(new)*, `bitcoin-service` *(new)*, `mcp-settlement`, `mcp-payments` |
+| CRM | `crm-portal` *(new)* |
+| NCD | `ncd-portal` *(new)* |
+| Fabric | `mcp-fabric` |
 
-### A.3 Missing trading platform
-Resolved with full trading flow from order intake through reconciliation (Section H).
+Shadow output: a health/liveness probe of every plane → `MASTER_CONTROL_PLANE_HEALTH_TEMPLATE.md`.
 
-### A.4 Missing cards/issuing
-Resolved with KoreOne card model and issuing lifecycle with compliance overlay (Section I).
+---
 
-### A.5 Missing adapters
-Resolved by canonical adapters catalogue and mesh/control-plane mapping (Section D).
+## SECTION C — FULL MESH WIRE-UP
 
-### A.6 Missing Guy components
-Resolved with complete register and implemented source paths (Section E and evidence register).
+| Component | Role | Shadow output |
+|---|---|---|
+| PeerGraph | Peer adjacency + identity map | topology graph |
+| GossipProtocol | Anti-entropy state dissemination | convergence metrics |
+| MTLSHandshake | Mutual-TLS peer attestation | MTLS attestation record |
+| MeshTelemetry | Latency / loss / throughput per edge | liveness matrix |
+| RouteTable | Corridor → next-hop routing | route dump |
+| IngressThrottle | Rate-limit / backpressure | throttle posture |
 
-### A.7 Missing crypto/token layer
-Resolved with CRYPTO_TOKEN_STACK model and evidence artifacts (Section F).
+Outputs: **topology**, **liveness**, **MTLS attestation** → `FULL_MESH_WIREUP_TEMPLATE.md`.
 
-### A.8 Missing UI/UX layer
-Resolved with cards, screens, toggles, dashboard layouts, Teams cards, and UI control plane map.
+---
 
-### A.9 Missing evidence layer
-Resolved with mandatory templates under docs/runbooks/evidence.
+## SECTION D — NETWORK ADAPTERS (CANONICAL)
 
-### A.10 Missing registration artefacts
-Resolved with mandatory registration envelope, EventBus message load, and KoreChain decision envelope.
+| Adapter Module | Purpose |
+|---|---|
+| `ApiKoreMesh.Module` | Mesh transport / service discovery |
+| `SwiftGateway.Module` | SWIFT MT/MX gateway |
+| `KoreISO20022.Module` | ISO 20022 pacs/camt/pain |
+| `KoreBridge.Module` | Cross-rail bridge |
+| `RTGSConnector.Module` | RTGS connector |
+| `MessagingRail.Adapters.Module` | ACH, RTGS, PASA, FIX, FpML, CardSettlement, **SEPA, Fedwire, CHAPS, PayShap** (10 adapters) |
+| `AzureEventGrid.Integration.Module` | Event Grid ingress/egress |
+| `SignalR.Integration.Module` | Realtime push (`/chatHub`) |
 
-### A.11 SOURCE_GAP
+Full catalogue → `NETWORK_ADAPTERS_CATALOGUE.md`.
 
-Mandatory component implementation status has been closed for the full requested list.
+---
 
-Previously missing paths are now present in repository and implemented for SHADOW_ONLY operation:
+## SECTION E — GUY COMPONENTS
 
-- banking/swift/adapter.py
-- banking/wise/adapter.py
-- banking/webhooks/listener.py
-- banking/router.py
-- banking/failover.py
-- core/eventbus/bus.py
-- core/ledger/engine.py
-- core/settlement/engine.py
-- agents/orchestrator.py
-- agents/self_heal.py
-- iso20022/validator.py
-- iso20022/parser.py
-- proof/hash.py
-- proof/legal/finality.py
-- compliance/preclearance/engine.py
-- compliance/anomaly_ai/model.py
-- dashboards/ui.jsx
-- teams/notify.py
+Registered in `GUY_COMPONENTS_REGISTER.md` (exact paths): banking (swift/wise/webhooks/router/failover), core (eventbus/ledger/settlement), agents (orchestrator/self_heal), iso20022 (validator/parser), proof (hash/legal.finality), compliance (preclearance/anomaly_ai), dashboards (ui.jsx), teams (notify).
 
-Residual gap policy:
+---
 
-- No synthetic execution logic generated for missing sources.
-- No state mutation paths enabled.
-- Registration remains SHADOW_ONLY and fail-closed.
+## SECTION F — CRYPTO / TOKEN / SOVEREIGN ITEMS
 
-## 5) Section B - Control Planes (Full)
+`CRYPTO_TOKEN_STACK`: Token Lifecycle · Settlement Tokens (UV, M1) · Chain Anchoring (KoreChain) · Hash Linking · Proof-of-Settlement · Reconciliation. Evidence artefact types: MT103, MT950, GPI trackers, UETR, token reconciliation, KoreChain anchors, settlement tokens, hash linkage → `CRYPTO_TOKEN_STACK_REGISTER.md`.
 
-### B.1 Master Control Plane
-Global runbook orchestrator for policy checks, execution graph assembly, and correlation-bound telemetry.
+---
 
-### B.2 Governance Control Plane
-Quorum and authority checks, policy versions, and delegation records.
+## SECTION G — KCM1 CORE (6-LAYER — `SOURCE_GAP`, forward design)
 
-### B.3 Enforcement Control Plane
-Sentinel, GBCC, KORS policy enforcement and deny-on-uncertainty posture.
+| Layer | Name | Responsibility |
+|---|---|---|
+| 0 | Account Validation | KYC/IBAN/BIC + SSI validation; fail-closed on mismatch |
+| 1 | Settlement Posting | Post settlement intent (shadow: no movement) |
+| 2 | Ledger Posting | Double-entry journal (Fabric-first) |
+| 3 | Merge & Reconcile | Nostro/UETR correlation + break detection |
+| 4 | Payment Execution | Rail dispatch via MessagingRail adapters (gated) |
+| 5 | Product Integration | Cards / NCD / CRM / trading product hooks |
 
-### B.4 Runtime Control Plane
-Step scheduler, timers, idempotency keys, and safe shadow simulation states.
+---
 
-### B.5 EventBus Control Plane
-Mandatory bus publication for all outputs, status, and evidence references.
+## SECTION H — TRADING PLATFORM (`SOURCE_GAP`, forward design)
 
-### B.6 Communications Control Plane
-Teams and Graph messaging contracts for operator visibility and approvals signaling.
+order intake → liquidity routing → bank/rail selection → ISO 20022 creation → execution → settlement bridge → reconciliation.
 
-### B.7 Fleet/Agents Control Plane
-Agent topology, role mapping, heartbeat and health views, and no autonomous mutation without explicit runbook gate.
+---
 
-### B.8 Mesh Transport Control Plane
-Peer routing, route table policy, MTLS posture, and ingress throttling.
+## SECTION I — CARDS & ISSUING
 
-### B.9 UX/Cards Control Plane
-Dashboard and card rendering governance, toggles, action states, and incident visibility.
+KoreOne card model · physical + virtual · authorisation · settlement linkage · fraud + compliance overlay → `CARDS_AND_ISSUING_REGISTER.md` + `RESPONSIVE_CARD_CATALOGUE.json`.
 
-### B.10 Crypto/Settlement Control Plane
-Token lifecycle, settlement token states (UV, M1), anchoring, and reconciliation controls.
+---
 
-## 6) Section C - Full Mesh Wire-Up
+## SECTION J — UX, INTERFACES, SCREENS
 
-Implemented mesh primitives:
+- **Screens**: Master Control Plane Dashboard, Settlement, Trading, Card Management Portal, Compliance Console, Mesh Status Panel → `UX_SCREEN_SPEC.md`.
+- **Toggles**: shadowMode, failClosed, killSwitch, atomicSettlement, autoFailover, selfHealing, cardAuthorisation, tradingExecution, meshRouting → `SYSTEM_TOGGLES_MATRIX.md`.
+- **Cards**: Master Control Status, Settlement Status, Bank Routing, Error, Incident Alert → `interfaces/TEAMS_CARDS_SPEC.json`.
+- **Dashboards**: Teams + Web, correlationId visible everywhere, real-time state → `interfaces/DASHBOARD_LAYOUTS.md`, `interfaces/CONTROL_PLANE_UI_MAP.md`.
 
-- PeerGraph
-- GossipProtocol
-- MTLSHandshake
-- MeshTelemetry
-- RouteTable
-- IngressThrottle
+---
 
-Expected outputs (shadow only):
+## SECTION K & L — MANUALS
 
-- topology snapshot
-- liveness snapshot
-- MTLS attestation snapshot
+`USER_MANUAL.md` (read dashboards, interpret cards, trace UETR/hashes, monitor settlement, use toggles read-only) and `OPERATOR_GUIDE.md` (run shadow execution, validate readiness, interpret EventBus, verify tokens/settlement, incident response, quorum escalation).
 
-All mesh outputs publish to EventBus with correlationId.
+---
 
-## 7) Section D - Network Adapters (Canonical)
+## SECTION M — EVENTBUS + REGISTRATION
 
-Adapters included:
+Events emitted on registration: `quest-decision-log`, `quest-campaign-events`. Every envelope carries `correlationId`, `causationId`, `runbookId`, `mode: shadowMode`, `armed: false` → `registration/RUNBOOK_EVENTBUS_MESSAGES.json`, `registration/RUNBOOK_REGISTRATION_ENVELOPE.json`, `registration/KORECHAIN_DECISION_ENVELOPE.json`.
 
-- ApiKoreMesh.Module
-- SwiftGateway.Module
-- KoreISO20022.Module
-- KoreBridge.Module
-- RTGSConnector.Module
-- MessagingRail.Adapters.Module
-- AzureEventGrid.Integration.Module
-- SignalR.Integration.Module
+---
 
-All adapter invocations in this runbook are SHADOW_ONLY and produce simulated transport outcomes only.
+## SECTION N — EXECUTION LOAD (SHADOW ONLY)
 
-## 8) Section E - Guy Components (Mandatory Register)
+See `RB-MASTER-SOVEREIGN-FULL-STACK-V1.yaml` for the declarative phase list. **No irreversible actions. No arming. Phase 23 absent.**
 
-Requested components are all represented in registry and evidence outputs, and are now implemented in-source for SHADOW_ONLY operation.
+---
 
-## 9) Section F - Crypto/Token/Sovereign Items
+## SECTION O — FINAL VALIDATION
 
-Evidence artefacts included:
+- ✅ Exactly one canonical runbook (`RB-MASTER-SOVEREIGN-FULL-STACK-V1`).
+- ✅ All control planes present (27).
+- ✅ All canonical adapters listed.
+- ✅ All Guy components registered.
+- ✅ Crypto/token stack included.
+- ✅ UX layer complete (screens/toggles/cards/dashboards).
+- ✅ User manual + operator guide present.
+- ✅ Registration artefacts generated.
+- ✅ `armed = false`, `executeMode = false`, Phase 23 absent.
 
-- MT103 confirmations
-- MT950 extracts
-- GPI trackers
-- UETR tracking
-- Token reconciliation (UV, M1)
-- KoreChain anchors
-- settlement tokens
-- hash linkage system
-
-CRYPTO_TOKEN_STACK model:
-
-1. Token Lifecycle
-2. Settlement Tokens (UV, M1)
-3. Chain Anchoring
-4. Hash Linking
-5. Proof-of-Settlement
-6. Reconciliation
-
-## 10) Section G - KCM1 Core (Mandatory)
-
-KCM1 layers:
-
-0. Account Validation
-1. Settlement Posting
-2. Ledger Posting
-3. Merge and Reconcile
-4. Payment Execution
-5. Product Integration
-
-Execution policy for all layers: shadow simulation only, no armed write operations.
-
-## 11) Section H - Trading Platform
-
-Full flow included:
-
-1. order intake
-2. liquidity routing
-3. bank/rail selection
-4. ISO creation
-5. execution (shadow)
-6. settlement bridge (shadow)
-7. reconciliation
-
-## 12) Section I - Cards and Issuing
-
-Included:
-
-- KoreOne card model
-- physical and virtual cards
-- authorisation flow
-- settlement linkage
-- fraud and compliance overlay
-
-## 13) Shadow Registration and Execution Load
-
-Registration and message load artifacts are defined under docs/runbooks/registration with executeMode=false and armed=false.
-
-## 14) EventBus Contract
-
-Every output MUST include:
-
-- correlationId
-- runbookId
-- stage
-- status
-- timestampUtc
-- payload
-
-Topic minimum set:
-
-- korenet-infrastructure-errors
-- korenet-settlement-errors
-- korenet-compliance-errors
-- korenet-ops-events
-
-## 15) Explicit Prohibitions
-
-- No phase 23 execution or implication.
-- No irreversible action generation.
-- No direct DB write path.
-- No hidden side-effects.
-
-## 16) Acceptance Criteria
-
-- One canonical runbook only: RB-MASTER-SOVEREIGN-FULL-STACK-V1
-- Shadow mode enforced and visible in all artifacts
-- Full control plane and mesh sections complete
-- Adapters and Guy registry complete with implemented source paths for mandatory components
-- Crypto/token, trading, cards sections complete
-- Registration + EventBus + evidence files generated
+**RUNBOOK_STATUS = REGISTERED_READY_FOR_SHADOW**
+**ARMED = false**

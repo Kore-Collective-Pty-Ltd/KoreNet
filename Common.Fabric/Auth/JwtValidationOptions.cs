@@ -16,10 +16,20 @@ namespace Common.Fabric.Auth
         public string SecretKey { get; set; } = string.Empty;
 
         /// <summary>
-        /// Default JWT secret key for KoreNet production systems.
-        /// Can be overridden via environment variables or configuration.
+        /// SECURITY (fail-closed): the hardcoded JWT default has been REMOVED. Accessing
+        /// this member throws. The signing key MUST be supplied via environment/Key Vault
+        /// (KORENET_JWT_SECRET / JWT__SecretKey). Legacy call sites of the form
+        /// "&lt;config&gt; ?? DefaultSecretKey" now short-circuit when the key is
+        /// configured (normal case), and FAIL CLOSED (throw) when it is absent — rather
+        /// than silently trusting a well-known key that anyone with the source could use
+        /// to mint valid tokens. This member is retained only so those call sites keep
+        /// compiling; do not reintroduce a literal default.
         /// </summary>
-        public const string DefaultSecretKey = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        public static string DefaultSecretKey =>
+            throw new InvalidOperationException(
+                "FAIL-CLOSED: no JWT signing secret is configured and the hardcoded default "
+                + "has been removed for security. Configure the signing key via Key Vault "
+                + "(KORENET_JWT_SECRET / JWT__SecretKey).");
 
         /// <summary>
         /// Resolves the JWT secret from environment variables, configuration, or default.

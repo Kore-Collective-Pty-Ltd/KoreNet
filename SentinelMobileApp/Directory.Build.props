@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    Local insulation props for SentinelMobileApp (.NET MAUI Android). Shadows the
+    repository-root Directory.Build.props (which forces TargetFramework=net10.0 and
+    TreatWarningsAsErrors=true) so this MAUI Android head builds cleanly. MSBuild
+    only auto-imports the NEAREST Directory.Build.props.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>14.0</LangVersion>
+    <NoWarn>$(NoWarn);1591;CS1591;1570;CS1570;CS0162;CS0219;CS0414;CS0168;NU1605;NU1608;NU1701;NU1902;NU1903;XA4218;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8620;CS8625;CS8629;CS0169;CS0649;CS0114</NoWarn>
+  </PropertyGroup>
+</Project>

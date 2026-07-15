@@ -10,7 +10,9 @@ NAMESPACE="${NAMESPACE:-korenet}"
 RELEASE_NAME="${RELEASE_NAME:-omniview}"
 IMAGE_TAG="${IMAGE_TAG:-7.7.7}"
 REGISTRY="${REGISTRY:-korenetsacr.azurecr.io}"
-TEAMS_WEBHOOK_URL="${TEAMS_WEBHOOK_URL:-https://hooks.teams.com/triggers/T09BN1H6D37/9401233304756/5e1b67c692b1b445f2cbfc3ba1036977}"
+# Never hardcode webhook URLs — inject via the TEAMS_WEBHOOK_URL env var
+# (from Key Vault / GitHub secret). Empty default = notifications simply skipped.
+TEAMS_WEBHOOK_URL="${TEAMS_WEBHOOK_URL:-}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

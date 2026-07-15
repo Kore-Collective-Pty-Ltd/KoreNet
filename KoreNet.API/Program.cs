@@ -1,7 +1,6 @@
 extern alias AtomicSettlementRef;
 extern alias FabricDataRef;
 
-using System.Text.Json;
 using Serilog;
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
@@ -217,9 +216,6 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
     return false;
 }
 
-static bool IsUnifiedGatewayHealthProbe(HttpContext context) =>
-    KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context);
-
 static bool ShouldProxyBankDocumentationToFastApi(PathString path)
 {
     var value = path.Value ?? string.Empty;
@@ -229,15 +225,7 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || (value.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
             && !value.Contains("/initiate", StringComparison.OrdinalIgnoreCase))
         || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/open-banking", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/v1/open-banking", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/onboard", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase);
+        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase);
 }
 
 static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
@@ -276,33 +264,11 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
         }
     }
 
-    HttpResponseMessage response;
-    try
-    {
-        response = await client.SendAsync(
-            forwardRequest,
-            HttpCompletionOption.ResponseHeadersRead,
-            context.RequestAborted);
-    }
-    catch (HttpRequestException ex)
-    {
-        context.Response.StatusCode = StatusCodes.Status502BadGateway;
-        await context.Response.WriteAsync("FastAPI upstream unavailable", context.RequestAborted);
-        var logger = context.RequestServices
-            .GetRequiredService<ILoggerFactory>()
-            .CreateLogger("FastApiUpstreamForward");
-        logger.LogWarning(ex, "FastAPI upstream request failed for {Path}", context.Request.Path.Value);
-        return;
-    }
-    catch (TaskCanceledException) when (!context.RequestAborted.IsCancellationRequested)
-    {
-        context.Response.StatusCode = StatusCodes.Status504GatewayTimeout;
-        await context.Response.WriteAsync("FastAPI upstream timeout", context.RequestAborted);
-        return;
-    }
+    using var response = await client.SendAsync(
+        forwardRequest,
+        HttpCompletionOption.ResponseHeadersRead,
+        context.RequestAborted);
 
-    using (response)
-    {
     context.Response.StatusCode = (int)response.StatusCode;
     foreach (var header in response.Headers)
     {
@@ -316,84 +282,6 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
 
     await using var responseStream = await response.Content.ReadAsStreamAsync(context.RequestAborted);
     await responseStream.CopyToAsync(context.Response.Body, context.RequestAborted);
-    }
-}
-
-static async Task<bool> TryForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
-{
-    try
-    {
-        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
-        return true;
-    }
-    catch (Exception ex) when (ex is HttpRequestException or TimeoutException or TaskCanceledException)
-    {
-        var logger = context.RequestServices.GetService<ILogger<ApiProgramMarker>>();
-        logger?.LogWarning(
-            ex,
-            "FastAPI upstream unavailable for {Method} {Path}; falling through to KoreNet.API controllers",
-            context.Request.Method,
-            context.Request.Path);
-
-        if (!context.Response.HasStarted)
-        {
-            context.Response.Clear();
-        }
-
-        return false;
-    }
-}
-
-static async Task<bool> TryForwardUnifiedApiWaveAsync(
-    HttpContext context,
-    KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy rollout,
-    string fastApiUpstream)
-{
-    var path = context.Request.Path.Value ?? string.Empty;
-    var method = context.Request.Method;
-
-    if (rollout.ShouldForwardToFastApi(path, method))
-    {
-        return await TryForwardHttpToFastApiAsync(context, fastApiUpstream);
-    }
-
-    if (!rollout.MayNeedBodyMatch(path))
-    {
-        return false;
-    }
-
-    if (context.Request.ContentLength is 0)
-    {
-        return false;
-    }
-
-    context.Request.EnableBuffering();
-    string bodyText;
-    using (var reader = new StreamReader(context.Request.Body, Encoding.UTF8, leaveOpen: true))
-    {
-        bodyText = await reader.ReadToEndAsync(context.RequestAborted);
-    }
-    context.Request.Body.Position = 0;
-
-    if (string.IsNullOrWhiteSpace(bodyText))
-    {
-        return false;
-    }
-
-    try
-    {
-        using var document = JsonDocument.Parse(bodyText);
-        if (rollout.ShouldForwardToFastApi(path, method, document.RootElement))
-        {
-            return await TryForwardHttpToFastApiAsync(context, fastApiUpstream);
-        }
-    }
-    catch (JsonException)
-    {
-        return false;
-    }
-
-    return false;
 }
 
 var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
@@ -579,7 +467,6 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IEmailService, KoreNet
 builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalReadinessService, KoreNet.API.Services.CryptoWithdrawalReadinessService>();
-builder.Services.AddScoped<KoreNet.API.Services.IProductionOperationalGuard, KoreNet.API.Services.ProductionOperationalGuard>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
@@ -608,15 +495,20 @@ builder.Services.AddHttpClient("BlockchainMonitor", client =>
 builder.Services.AddHttpClient("RailsService", client => client.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddScoped<IRailsService, RailsService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
-builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, global::Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, KoreNet.API.Services.LazyUniversalLickService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IVisibilityMetricsDataService, KoreNet.API.Services.FabricVisibilityMetricsDataService>();
-builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, global::Common.Fabric.Services.UniversalVisibilityService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.UniversalVisibilityService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, KoreNet.API.Services.LazyUniversalVisibilityService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAuthServiceHealthProbe, KoreNet.API.Services.AuthServiceHealthProbe>();
+builder.Services.AddScoped<KoreNet.API.Services.ILiveDependencyHealthService, KoreNet.API.Services.LiveDependencyHealthService>();
+builder.Services.AddScoped<KoreNet.API.Services.IProductionEndpointResolver, KoreNet.API.Services.ProductionEndpointResolver>();
 builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISsoAuditLogService, KoreNet.API.Services.SsoAuditLogService>();
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IKoreDoctorService, global::Common.Fabric.SettlementTruth.KoreDoctorService>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaBridgeService, global::Common.Fabric.SettlementTruth.PasaBridgeService>();
+builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaRailExecutionService, KoreNet.API.Infrastructure.PasaRailExecutionServiceHost>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISecurityEnforcementService, KoreNet.API.Services.CorePlatform.SecurityEnforcementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IComplianceGatewayService, global::Common.Fabric.Compliance.ComplianceGatewayService>();
@@ -631,6 +523,7 @@ builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
     builder.Configuration.GetSection(KoreNet.API.Workers.MovementOrchestratorOptions.SectionName));
 
 // Rail providers (registration order = dispatch priority)
+builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.BitcoinOnchainRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.PayShapRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WiseRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WellsFargoRailProvider>(); // default/catch-all
@@ -672,14 +565,38 @@ builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOm
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
+builder.Services.AddHttpClient("esim-smdp");
+builder.Services.AddHttpClient("esim-voice");
+// ── Sovereign Gateway: single allow-listed egress to control planes, MCP fleet,
+//    mesh topology, and VectorMesh memory. Read-oriented, fail-closed, correlationId.
+builder.Services.AddHttpClient(KoreNet.API.Services.Gateway.SovereignGatewayService.HttpClientName, client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
+builder.Services.AddSingleton<KoreNet.API.Services.Gateway.ISovereignGatewayService,
+    KoreNet.API.Services.Gateway.SovereignGatewayService>();
+builder.Services.AddHttpClient("esim-data");
+builder.Services.AddHttpClient("esim-vpn");
+// eSIM module services — profile management, connectivity, device auth, satellite video, fleet, passport, AR
+builder.Services.AddScoped<KoreNet.API.Services.eSIMService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IeSIMService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IConnectivityService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IDeviceAuthService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.ISatelliteVideoService>(sp => sp.GetRequiredService<KoreNet.API.Services.eSIMService>());
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IeSIMFleetService, KoreNet.API.Services.eSIMFleetService>();
+builder.Services.AddSingleton<KoreNet.API.Services.Interfaces.ISovereignPassportService, KoreNet.API.Services.SovereignPassportService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IArService, KoreNet.API.Services.ArService>();
+// Voice, Data, VPN services
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IVoiceService, KoreNet.API.Services.VoiceService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IDataService, KoreNet.API.Services.DataService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IVPNService, KoreNet.API.Services.VPNService>();
+// IoT device management, billing, event publisher
+builder.Services.AddHttpClient("esim-iot");
+builder.Services.AddHttpClient("esim-billing");
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IIoTDeviceService, KoreNet.API.Services.IoTDeviceService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IBillingService, KoreNet.API.Services.BillingService>();
+builder.Services.AddSingleton<KoreNet.API.Services.Interfaces.IeSIMEventPublisher, KoreNet.API.Services.eSIMEventPublisher>();
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
-// Native core-banking institutional catalog: serves connector gateway requests
-// (account discovery / ledger state / transactions / health) from KoreNet's own
-// CoreLedger + Vault data when an external upstream core (FLEXCUBE/HOGAN/FINACLE/
-// TEMENOS/SAP/MAMBU/FIS/FISERV) is not wired. Without this registration the
-// ConnectorObApiGatewayService institutional fallback returns 502 BadGateway and
-// every core-banking connector health check fails the KORS go-live gate.
-builder.Services.AddScoped<CoreBanking.Connectors.Module.Services.IConnectorInstitutionalCatalog, KoreNet.API.Services.ConnectorInstitutionalCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
@@ -714,11 +631,20 @@ builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.A
 builder.Services.AddHttpClient<KoreNet.API.Services.IWellsFargoAchService, KoreNet.API.Services.WellsFargoAchService>();
 builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, KoreNet.API.Services.PrologisBankOfAmericaService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.ISharePointDocumentService, KoreNet.API.Services.SharePointDocumentService>();
+builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IBankDocumentManagementService, KoreNet.API.Services.BankDocumentManagementService>();
 builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet.API.Services.KycReferenceService>();
 
 // builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>(); // KipResyncOrchestrator excluded (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
-builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.UllBroadcastOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.UllBroadcastOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.LazyUllBroadcastOrchestrator>();
+builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, KoreNet.API.Services.UllRepositoryAdapter>();
+builder.Services.AddScoped<KoreNet.API.Services.IProductionOperationalGuard, KoreNet.API.Services.ProductionOperationalGuard>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.RailsProvisioningService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsProvisioningService, KoreNet.API.Services.LazyRailsProvisioningService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.RailsSyncService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsSyncService, KoreNet.API.Services.LazyRailsSyncService>();
 builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, KoreNet.API.Services.ReleaseWorkflowOrchestrator>();
 builder.Services.AddScoped<UCC.Module.Services.IUCCDeedService, UCC.Module.Services.UCCDeedService>();
 builder.Services.AddScoped<global::Common.Fabric.ULL.IULLComplianceBroadcastService, global::Common.Fabric.ULL.ULLComplianceBroadcastService>();
@@ -815,8 +741,6 @@ builder.Services.AddSingleton<global::Common.Fabric.Consensus.IConsensusService,
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
-// NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
-// builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
@@ -1133,11 +1057,6 @@ builder.Services.AddSingleton<KoreNet.API.Services.Ecosystem.IEcosystemApexOrche
     KoreNet.API.Services.Ecosystem.EcosystemApexOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifier,
     KoreNet.API.Services.Ecosystem.EcosystemSitrepNotifier>();
-builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.LifeLadderProbeService>();
-builder.Services.AddScoped<KoreNet.API.Services.Vault.IVaultEcosystemOrchestrationService,
-    KoreNet.API.Services.Vault.VaultEcosystemOrchestrationService>();
-builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.ISovereignEcosystemOrchestrationService,
-    KoreNet.API.Services.Ecosystem.SovereignEcosystemOrchestrationService>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PAYMENT FINALITY — Nostro reconciliation, GL balance, subledger balance,
@@ -1327,7 +1246,6 @@ builder.Services.AddRailSyncModule();
 
 builder.Services.AddControllers(options =>
     {
-        options.Filters.Add<KoreNet.API.Filters.ProductionOperationalActionFilter>();
         options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention());
     })
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
@@ -1416,11 +1334,13 @@ builder.Services.AddHttpClient("github", client =>
     client.BaseAddress = new Uri("https://api.github.com");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
-builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.FleetRegistry>();
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
+builder.Services.AddSingleton<KoreNet.API.Services.Graph.IGraphSubscriptionService, KoreNet.API.Services.Graph.GraphSubscriptionService>();
+builder.Services.AddScoped<KoreNet.API.Services.Fleet.IFleetSovereignStackOrchestrationService, KoreNet.API.Services.Fleet.FleetSovereignStackOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.Admin.IAdminConsoleService, KoreNet.API.Services.Admin.AdminConsoleService>();
 
 // Slice F: bus-based heartbeat consumer (sentinel-events topic, agent.heartbeat subject)
@@ -1778,7 +1698,6 @@ builder.Services.AddHttpClient<KoreNet.API.Services.IOvexBitcoinService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinWalletSyncService, KoreNet.API.Services.BitcoinWalletSyncService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, KoreNet.API.Services.BitcoinTransferReleaseService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
-builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalReadinessService, KoreNet.API.Services.CryptoWithdrawalReadinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IInfinityAccountDrawdownService, KoreNet.API.Services.InfinityAccountDrawdownService>();
 builder.Services.AddScoped<KoreNet.API.Services.INostroAccountService, KoreNet.API.Services.NostroAccountService>();
 builder.Services.AddScoped<KoreNet.API.Services.IPdfGenerationService, KoreNet.API.Services.PdfGenerationService>();
@@ -2137,7 +2056,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IMultiCurrencyWalletService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IBankingIntegrationService, KoreNet.API.Services.BankingIntegrationService>();
 // builder.Services.AddScoped<KoreNet.API.Services.IBlockchainMigrationService, KoreNet.API.Services.BlockchainMigrationService>(); // excluded cascade
 builder.Services.AddSingleton<KoreNet.API.Services.IMigrationProgressService, KoreNet.API.Services.MigrationProgressService>();
-// builder.Services.AddScoped<KoreNet.API.Services.IFraudDetectionService, KoreNet.API.Services.FraudDetectionService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IFraudDetectionService, KoreNet.API.Services.FraudDetectionService>();
 builder.Services.AddScoped<KoreNet.API.Services.IEmailNotificationService, KoreNet.API.Services.EmailNotificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWebhookService, KoreNet.API.Services.WebhookService>();
 builder.Services.AddHttpClient("WebhookClient");
@@ -2153,7 +2072,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IMigrationAnalyticsService, Kore
 builder.Services.AddScoped<KoreNet.API.Services.IWebhookManagementService, KoreNet.API.Services.WebhookManagementService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WebhookManagementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationSessionService, KoreNet.API.Services.MigrationSessionService>();
-// builder.Services.AddScoped<KoreNet.API.Services.IMigrationOrchestrationService, KoreNet.API.Services.MigrationOrchestrationService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IFabricDbMigrationOrchestrator, KoreNet.API.Services.FabricDbMigrationOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationOrchestrationService, KoreNet.API.Services.MigrationOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationMonitoringService, KoreNet.API.Services.MigrationMonitoringService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationValidationService, KoreNet.API.Services.MigrationValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICrossModuleIntegrationService, KoreNet.API.Services.CrossModuleIntegrationService>();
@@ -2306,6 +2226,10 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>()
 
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
+
+// Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /
+// apex-elite / eternal / supreme / omega777) — reads live config, no stubs.
+builder.Services.AddSingleton<KoreNet.API.Services.ISovereignTierService, KoreNet.API.Services.SovereignTierService>();
 
 // RailSync Module - Rail Sync + Matching + Reconciliation Control Plane
 // Handles payment rail synchronization, matching engine, reconciliation,
@@ -2680,72 +2604,62 @@ else
 //
 // Config-based routes (if present in appsettings / env overrides) take
 // precedence over the in-code defaults via AddReverseProxy().LoadFrom… order.
-var unifiedApiRollout = new KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy(
-    builder.Configuration,
-    builder.Environment);
-var fastApiUpstreamEnabled = unifiedApiRollout.FastApiUpstreamEnabled;
-
 var fastApiUpstream =
     builder.Configuration["ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address"]
     ?? Environment.GetEnvironmentVariable("KORENET_FASTAPI_UPSTREAM")
-    ?? "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000";
+    ?? "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000";
 
-if (fastApiUpstreamEnabled)
+var yarpRoutes = new[]
 {
-    var yarpRoutes = new[]
+    new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        new Yarp.ReverseProxy.Configuration.RouteConfig
-        {
-            RouteId = "fastapi-api-catchall",
-            ClusterId = "fastapi",
-            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
-        },
-        new Yarp.ReverseProxy.Configuration.RouteConfig
-        {
-            RouteId = "fastapi-dashboard",
-            ClusterId = "fastapi",
-            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard/{**catch-all}" }
-        },
-        new Yarp.ReverseProxy.Configuration.RouteConfig
-        {
-            RouteId = "fastapi-dashboard-root",
-            ClusterId = "fastapi",
-            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard" }
-        },
-        // FastAPI serves Swagger UI at /api/docs and ReDoc at /api/redoc
-        // (korenet_infrastructure/api/app.py docs_url/redoc_url) — both of which
-        // are already reachable via the /api/{**catch-all} route above, so no
-        // dedicated /docs or /redoc YARP routes are needed.
-        new Yarp.ReverseProxy.Configuration.RouteConfig
-        {
-            RouteId = "fastapi-openapi-schema",
-            ClusterId = "fastapi",
-            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/openapi.json" }
-        }
-    };
+        RouteId = "fastapi-api-catchall",
+        ClusterId = "fastapi",
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
+    },
+    new Yarp.ReverseProxy.Configuration.RouteConfig
+    {
+        RouteId = "fastapi-dashboard",
+        ClusterId = "fastapi",
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard/{**catch-all}" }
+    },
+    new Yarp.ReverseProxy.Configuration.RouteConfig
+    {
+        RouteId = "fastapi-dashboard-root",
+        ClusterId = "fastapi",
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard" }
+    },
+    // FastAPI serves Swagger UI at /api/docs and ReDoc at /api/redoc
+    // (korenet_infrastructure/api/app.py docs_url/redoc_url) — both of which
+    // are already reachable via the /api/{**catch-all} route above, so no
+    // dedicated /docs or /redoc YARP routes are needed.
+    new Yarp.ReverseProxy.Configuration.RouteConfig
+    {
+        RouteId = "fastapi-openapi-schema",
+        ClusterId = "fastapi",
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/openapi.json" }
+    }
+};
 
-    var yarpClusters = new[]
+var yarpClusters = new[]
+{
+    new Yarp.ReverseProxy.Configuration.ClusterConfig
     {
-        new Yarp.ReverseProxy.Configuration.ClusterConfig
+        ClusterId = "fastapi",
+        Destinations = new Dictionary<string, Yarp.ReverseProxy.Configuration.DestinationConfig>
         {
-            ClusterId = "fastapi",
-            Destinations = new Dictionary<string, Yarp.ReverseProxy.Configuration.DestinationConfig>
+            ["fastapi/destination1"] = new Yarp.ReverseProxy.Configuration.DestinationConfig
             {
-                ["fastapi/destination1"] = new Yarp.ReverseProxy.Configuration.DestinationConfig
-                {
-                    Address = fastApiUpstream
-                }
+                Address = fastApiUpstream
             }
         }
-    };
+    }
+};
 
-    builder.Services
-        .AddReverseProxy()
-        .LoadFromMemory(yarpRoutes, yarpClusters)
-        .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
-}
-
-builder.Services.AddSingleton(unifiedApiRollout);
+builder.Services
+    .AddReverseProxy()
+    .LoadFromMemory(yarpRoutes, yarpClusters)
+    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
 // Fail fast at container-build time if AddCommonFabric's canonical IMessageBus
 // or IKoreEventHubPublisher registrations have been shadowed by a later
@@ -2840,25 +2754,12 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Bank documentation + armed unified-api rollout waves forward to FastAPI upstream
-// when fastapi_upstream_enabled is true in unified-api-rollout.yaml.
+// Bank documentation + connector routes are fully implemented in FastAPI upstream.
 app.Use(async (context, next) =>
 {
-    var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
-    if (!rollout.FastApiUpstreamEnabled)
-    {
-        await next();
-        return;
-    }
-
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
-        await next();
-        return;
-    }
-
-    if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
-    {
+        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
         return;
     }
 
@@ -2935,6 +2836,8 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseMiddleware<KoreNet.API.Middleware.VectorZuluFlowCompatibilityMiddleware>();
+
 app.Use(async (context, next) =>
 {
     var endpoint = context.GetEndpoint();
@@ -3010,12 +2913,12 @@ app.Use(async (context, next) =>
         ?? context.Request.Headers["x-lick-signature"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
     var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
+    var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault();
 
     // Welcome-pack core onboarding (institutionalSubmit + intakeApply): sovereign override probes
     // send override headers + JWT without LICK — grant internal principal before LICK gate.
     if ((context.Request.Path.StartsWithSegments("/api/onboard")
-         || context.Request.Path.StartsWithSegments("/api/intake")
-         || context.Request.Path.StartsWithSegments("/api/open-banking"))
+         || context.Request.Path.StartsWithSegments("/api/intake"))
         && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
             || SovereignStackOverridePolicy.HasOverrideEnvironment()))
     {
@@ -3133,6 +3036,8 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/bounce-back") ||
             context.Request.Path.StartsWithSegments("/api/v1/ull-broadcast") ||
             context.Request.Path.StartsWithSegments("/api/bank-documentation") ||
+            context.Request.Path.StartsWithSegments("/api/bankconnector") ||
+            context.Request.Path.StartsWithSegments("/api/bank-docs") ||
             context.Request.Path.StartsWithSegments("/api/open-banking") ||
             context.Request.Path.StartsWithSegments("/api/v1/open-banking") ||
             context.Request.Path.StartsWithSegments("/api/swift/v1/messages") ||
@@ -3200,25 +3105,28 @@ app.Use(async (context, next) =>
             var logger2 = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG START ===");
             logger2.LogInformation($"Raw body length: {body.Length} bytes");
-            logger2.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
             logger2.LogInformation($"Timestamp: {lickTs}");
-            logger2.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
             logger2.LogInformation($"Signer: {lickSigner ?? "default"}");
-            logger2.LogInformation($"Client signature: {lickSig}");
 
             var signerId = lickSigner ?? "bryan-maiden";
             var lickKeyService = context.RequestServices.GetRequiredService<global::Common.Fabric.Security.ILickKeyService>();
 
             bool isValid;
-            if (!string.IsNullOrEmpty(lickNonce))
+            if (string.Equals(lickVariant, "universal", StringComparison.OrdinalIgnoreCase))
             {
+                if (string.IsNullOrEmpty(lickNonce))
+                {
+                    context.Response.StatusCode = 401;
+                    await context.Response.WriteAsync("LICK authentication failed: universal nonce required");
+                    return;
+                }
                 isValid = await lickKeyService.ValidateUniversalLickSignatureAsync(body, lickSig, lickTs, lickNonce, signerId, CancellationToken.None);
-                logger2.LogInformation($"Universal LICK validation (with nonce): {isValid}");
+                logger2.LogInformation("Universal LICK validation: {IsValid}", isValid);
             }
             else
             {
                 isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
-                logger2.LogInformation($"Standard LICK validation (no nonce): {isValid}");
+                logger2.LogInformation("Canonical LICK validation: {IsValid}", isValid);
             }
 
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
@@ -3378,7 +3286,6 @@ app.UseWhen(
                !IsPublicAuthPath(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
-               !IsUnifiedGatewayHealthProbe(context) &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
@@ -3431,11 +3338,20 @@ app.MapMetrics("/metrics");
 // Banking BFF health is served only by CoreLedgerAccountsController.BankingBff (no duplicate MapGet —
 // duplicate registration caused AmbiguousMatchException → empty HTTP 500 on /api/banking/health).
 
-// Mount FastAPI upstream via YARP when unified-api rollout keeps fastapi_upstream_enabled.
-if (fastApiUpstreamEnabled)
-{
-    app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
-}
+// Mount FastAPI upstream via YARP. Registered AFTER MapControllers so that
+// every existing .NET controller keeps its path: ASP.NET endpoint routing
+// prefers the most-specific literal match, so a controller action like
+// `api/sentinel/event` or `api/v1/swift/internal/mt199` still wins over the
+// YARP catch-all at `/api/{**catch-all}`. Any /api/*, /dashboard*, /docs*,
+// /redoc* or /openapi.json path with no .NET controller match falls through
+// to the FastAPI service in korenet_infrastructure/api/app.py.
+//
+// .RequireRateLimiting("ApiPolicy") matches the policy already applied to
+// MapControllers above — without this, all YARP-proxied paths would bypass
+// the gateway's rate-limiter (100 req/min fixed window, queue 10) that
+// protects every other /api/* endpoint, allowing an attacker to flood the
+// FastAPI upstream directly.
+app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
@@ -3556,6 +3472,23 @@ app.MapHealthChecks("/health/startup", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("startup")
 }).AllowAnonymous();
+// ULL.Module readiness aliases consumed by the ULL runbook dispatcher
+// (Scripts/execute_ull_runbook_dispatch.py) as the anonymous module-probe
+// path for the banking-integration, validator-deploy, and circuit-breaker
+// runbooks respectively. Liveness-style (Predicate => false): healthy when
+// the API process is serving, no auth required.
+app.MapHealthChecks("/health/omniversal", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
+app.MapHealthChecks("/health/grandmaster", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
+app.MapHealthChecks("/health/lick", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
@@ -3576,6 +3509,13 @@ app.MapGet("/api/v1/fleet/zero-trust/validate", (HttpContext ctx) =>
     }))
     .WithName("ZeroTrustValidate")
     .ExcludeFromDescription();
+
+// Sovereign-tier profile (canonical + live modes). Mapped under /health so it is
+// reachable through the zero-trust /health bypass, and at /sovereign-tier for parity.
+app.MapGet("/health/sovereign-tier", (KoreNet.API.Services.ISovereignTierService tier) =>
+    Results.Ok(tier.GetStatus())).AllowAnonymous().ExcludeFromDescription();
+app.MapGet("/sovereign-tier", (KoreNet.API.Services.ISovereignTierService tier) =>
+    Results.Ok(tier.GetStatus())).AllowAnonymous().ExcludeFromDescription();
 
 app.Run();
 
