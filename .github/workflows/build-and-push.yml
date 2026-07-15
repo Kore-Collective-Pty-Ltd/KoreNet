@@ -5,6 +5,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      services_json:
+        description: 'Optional JSON array of module names to build and deploy'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -50,8 +55,20 @@ jobs:
 
       - name: Set static service matrix
         id: set-matrix
+        env:
+          TARGET_SERVICES_JSON: ${{ inputs.services_json }}
         run: |
           set +e  # Don't exit on error
+
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && -n "${TARGET_SERVICES_JSON}" ]]; then
+            if ! jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and length > 0)' \
+              <<< "${TARGET_SERVICES_JSON}" >/dev/null; then
+              echo "services_json must be a non-empty JSON array of service names"
+              exit 1
+            fi
+            echo "matrix_json=$(jq -c . <<< "${TARGET_SERVICES_JSON}")" >> $GITHUB_OUTPUT
+            exit 0
+          fi
 
           # Skip full matrix for docs-only changes
           if [[ "${{ steps.docs-check.outputs.docs_only }}" == "true" ]]; then
@@ -93,6 +110,7 @@ jobs:
     env:
       IMAGE_TAG: "7777.7.7"
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
+      AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ strategy.job-index }}
     strategy:
       matrix:
         service: ${{ fromJSON(needs['discover-and-set-matrix'].outputs.matrix_json || '["korenet-api"]') }}
@@ -270,13 +288,15 @@ jobs:
       - name: Notify Teams (non-blocking)
         if: always()
         continue-on-error: true
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
         run: |
           STATUS="${{ job.status }}"
           SVC="${{ matrix.service }}"
           VER="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
           REF="${GITHUB_REF}"
           MSG="build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}"
-          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          WEBHOOK="${TEAMS_WEBHOOK_URL}"
           if [[ -z "${WEBHOOK}" ]]; then
             echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
             exit 0
