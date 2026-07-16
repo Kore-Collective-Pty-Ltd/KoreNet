@@ -74,7 +74,7 @@ jobs:
           PORT_FORWARD_PID=$!
           trap 'kill "${PORT_FORWARD_PID}" 2>/dev/null || true' EXIT
           for attempt in 1 2 3 4 5; do
-            if curl -fsS --max-time 5 http://127.0.0.1:18080/api/v1/health >/tmp/vz-internal-health.json; then
+            if curl -fsS --max-time 5 http://127.0.0.1:18080/health/ready >/tmp/vz-internal-health.json; then
               break
             fi
             if [ "${attempt}" = "5" ]; then
@@ -88,6 +88,8 @@ jobs:
             -H 'Content-Type: application/json' \
             --data-binary '{}' \
             http://127.0.0.1:18080/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize)"
+          echo "Internal Vector Zulu probe -> HTTP ${CODE}"
+          cat /tmp/vz-internal-auth.json || true
           test "${CODE}" = "401"
           python - <<'PY'
           import json
@@ -107,6 +109,8 @@ jobs:
               --data-binary '{}' \
               https://vector-api.korenet.cloud/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize || true)"
             if [ "${CODE}" = "401" ]; then
+              echo "Public Vector Zulu probe -> HTTP ${CODE}"
+              cat /tmp/vz-route.json || true
               python - <<'PY'
           import json
           with open('/tmp/vz-route.json', encoding='utf-8') as stream:
