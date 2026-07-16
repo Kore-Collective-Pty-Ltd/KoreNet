@@ -118,6 +118,9 @@ class RedisRateLimiter:
         self._entries: Dict[str, RateLimitEntry] = {}
         self._enabled = True
         self._redis_connected = False
+        from .redis_url import normalize_redis_url
+
+        redis_url = normalize_redis_url(redis_url)
         self._redis_url = redis_url
 
         # Try Redis connection

@@ -162,6 +162,78 @@ def _get_lick_key_bytes() -> bytes:
         return secret.encode("utf-8")
 
 
+# --- RS256 dual-verify (HMAC-SHA256 -> RS256 HSM-backed signing migration) ---
+# LICK_ACCEPT_RS256 gates whether RS256 signatures are attempted; LICK_RS256_PUBLIC_KEY_PEM
+# carries the (non-secret) RSA public key. When the flag is off OR no key is configured, the
+# RS256 path is never reached and validation behavior is identical to the HMAC-only path.
+_RS256_KEY_CACHE: Dict[str, Any] = {}
+
+
+def _rs256_accept_enabled() -> bool:
+    return (os.environ.get("LICK_ACCEPT_RS256") or "").strip().lower() == "true"
+
+
+def _get_rs256_public_key() -> Any:
+    """Load and cache the RSA public key from LICK_RS256_PUBLIC_KEY_PEM.
+
+    Cached keyed on the PEM string so the key is parsed only when it changes. Returns a
+    cryptography RSAPublicKey or None. Fail-closed on any error (missing lib, bad PEM).
+    """
+    pem = os.environ.get("LICK_RS256_PUBLIC_KEY_PEM")
+    if not pem:
+        return None
+    if _RS256_KEY_CACHE.get("pem") == pem:
+        return _RS256_KEY_CACHE.get("key")
+    try:
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+
+        key = load_pem_public_key(pem.encode("utf-8"))
+    except Exception:
+        key = None
+    _RS256_KEY_CACHE["pem"] = pem
+    _RS256_KEY_CACHE["key"] = key
+    return key
+
+
+def _verify_rs256(message: str, sig: str, public_key: Any) -> bool:
+    """Verify an RS256 (RSASSA-PKCS1-v1_5 / SHA-256) signature over ``message``.
+
+    Accepts a base64 or hex encoded signature. Hex is a subset of the base64 alphabet, so
+    a clean even-length hex string is tried as hex first, then base64. Fail-closed.
+    """
+    if public_key is None or not sig:
+        return False
+    s = sig.strip()
+    candidates = []
+    if len(s) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in s):
+        try:
+            candidates.append(bytes.fromhex(s))
+        except ValueError:
+            pass
+    try:
+        candidates.append(base64.b64decode(s, validate=True))
+    except Exception:
+        pass
+    if not candidates:
+        return False
+    try:
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.asymmetric import padding
+    except Exception:
+        return False
+    data = message.encode("utf-8")
+    for sig_bytes in candidates:
+        try:
+            public_key.verify(sig_bytes, data, padding.PKCS1v15(), hashes.SHA256())
+            return True
+        except InvalidSignature:
+            continue
+        except Exception:
+            continue
+    return False
+
+
 def _validate_lick_signature(
     body_bytes: bytes,
     sig: str,
@@ -173,7 +245,7 @@ def _validate_lick_signature(
     The message format is: canonical_json(body) + newline + timestamp.
     This matches the client-side generate_lick_headers implementation.
     """
-    if not key_bytes or not sig or not timestamp:
+    if not sig or not timestamp:
         return False
 
     # Validate timestamp freshness
@@ -200,11 +272,24 @@ def _validate_lick_signature(
         canonical = body_bytes.decode("utf-8", errors="replace").strip() if body_bytes else ""
 
     message = f"{canonical}\n{timestamp}"
-    expected_sig = hmac.new(
-        key_bytes, message.encode("utf-8"), hashlib.sha256
-    ).hexdigest()
 
-    return hmac.compare_digest(expected_sig, sig)
+    if key_bytes:
+        expected_sig = hmac.new(
+            key_bytes, message.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        if hmac.compare_digest(expected_sig, sig):
+            return True
+
+    # RS256 dual-verify fallback (feature-flagged, additive). Only attempted after the HMAC
+    # comparison fails AND LICK_ACCEPT_RS256=true AND an RSA public key is configured. Uses
+    # the SAME canonical||ts message, so an RS256 signature over the identical input verifies.
+    if _rs256_accept_enabled():
+        public_key = _get_rs256_public_key()
+        if public_key is not None and _verify_rs256(message, sig, public_key):
+            logger.info("LICK auth accepted via RS256 dual-verify")
+            return True
+
+    return False
 
 
 # --- Entra (Azure AD) workload-identity federation -> AUDITOR (read-only) ---

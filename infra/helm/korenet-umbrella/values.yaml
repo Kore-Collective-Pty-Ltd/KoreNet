@@ -51,3 +51,27 @@ vectorZulu:
     apiBaseUrl: "https://withdrawal.korenet.cloud/api/v1"
     keyTtlHours: 12
     lickTimestampSkewSecs: 120
+
+# ── LICK RS256 dual-verify (HMAC-SHA256 -> RS256 HSM-backed signing migration) ──
+# Fleet-wide switch for the staged HMAC->RS256 cutover. Both the .NET verifier
+# (Common.Fabric UniversalLickService) and the Python verifier
+# (korenet_infrastructure/middleware/auth_middleware.py) read these two env vars:
+#
+#   LICK_ACCEPT_RS256        - "true" makes verifiers ALSO accept RS256 signatures
+#                              (attempted only after HMAC verification fails). Default
+#                              OFF: when unset/false, behavior is identical to HMAC-only.
+#   LICK_RS256_PUBLIC_KEY_PEM - PEM of the RSA PUBLIC key (NOT a secret) exported from the
+#                              HSM key kv-korenet-cjyr25pvnbxgm/keys/korenet-lick-sign-rsa.
+#
+# Rollout (S2c) ORDER IS SAFETY-CRITICAL:
+#   1. Deploy with acceptRs256=false (no-op, already the default everywhere).
+#   2. Set publicKeyPem, flip acceptRs256=true fleet-wide (verifiers now accept BOTH).
+#   3. Confirm every x-lick-sig verifier accepts a synthetic RS256 request.
+#   4. ONLY THEN flip SIGNING to RS256 (S3). Never sign RS256 before dual-verify is
+#      confirmed live on every verifier.
+# Because the default is OFF and an absent env var == OFF, no per-chart env change is
+# required to stay safe; these are injected at flip time (shared configMap / --set-string).
+lickRs256:
+  acceptRs256: false
+  publicKeyPem: ""
+
