@@ -123,7 +123,11 @@ class RedisMessageQueue:
     """
 
     def __init__(self, redis_url: str = "") -> None:
-        self._redis_url = redis_url or os.environ.get("KORENET_REDIS_URL")
+        from .redis_url import normalize_redis_url
+
+        self._redis_url = normalize_redis_url(
+            redis_url or os.environ.get("KORENET_REDIS_URL")
+        )
         self._redis_client: Any = None
         self._connected = False
         self._backend = "memory"
