@@ -437,15 +437,22 @@ def generate_mt103_message(pid_codes: dict) -> str:
     """Generate SWIFT MT103 message"""
     config = TRANSFER_CONFIG
 
-    # Field 32A value date is bound to the canonical transfer timestamp so it can
-    # never drift from message-build time, and the interbank settled amount (32A)
-    # and instructed amount (33B) are derived from config['amount'] rather than a
-    # hardcoded literal. SWIFT amount format: no thousands separator, comma decimal.
+    # Field 32A value date = the settlement (transfer) date. Bound to the canonical
+    # transfer timestamp so it is always "today" for a fresh run and never drifts
+    # from message-build time. 32A/33B amounts derive from config['amount'] with
+    # SWIFT formatting (no thousands separator, comma decimal).
     value_date = datetime.fromisoformat(config["timestamp"]).strftime("%y%m%d")
     currency = config["amount"]["currency"]
     swift_amount = f"{config['amount']['value']:.2f}".replace(".", ",")
 
-    mt103 = f"""{{1:F01SBZAZAJJAXXX0000000000}}{{2:I103SBZAZAJJXXXXN}}{{3:{{108:{config['uetr']}}}}}{{4:
+    # gpi searchability: the UETR MUST be carried in block-3 field 121 (the tag the
+    # SWIFT gpi Tracker indexes on) — NOT field 108, which is the Message User
+    # Reference (MUR). Field 111 (service type id) 001 marks this as a gpi payment.
+    # MUR is <=16 chars.
+    mur = pid_codes["ref_20"][:16]
+    uetr = config["uetr"]
+
+    mt103 = f"""{{1:F01SBZAZAJJAXXX0000000000}}{{2:I103SBZAZAJJXXXXN}}{{3:{{103:GEN}}{{108:{mur}}}{{111:001}}{{121:{uetr}}}}}{{4:
 :20:{pid_codes['ref_20']}
 :23B:CRED
 :32A:{value_date}{currency}{swift_amount}
@@ -461,11 +468,11 @@ JOHANNESBURG
 {config['beneficiary']['account_name'].upper()}
 {config['beneficiary']['address']['street'].upper()}
 {config['beneficiary']['address']['city'].upper()}
-:70:TREASURY TRANSFER
-/KOREID/{config['kore_id']}
+:70:/RFB/{config['kore_id']}
+TREASURY TRANSFER T+0
 :71A:OUR
 :72:/ACC/TREASURY TRANSFER T+0
-/ACK/REQUEST ACKNOWLEDGMENT
+/BNF/{config['beneficiary']['company_name'].upper()}
 -}}{{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
 
     return mt103
@@ -668,9 +675,12 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
