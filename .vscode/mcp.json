@@ -340,6 +340,42 @@
 			"type": "http",
 			"url": "https://mcp-ledger.korenet.cloud/mcp"
 		},
+		"bank-mcp": {
+			"type": "http",
+			"url": "https://mcp-bank.korenet.cloud/mcp"
+		},
+		"blockchainmonitor-mcp": {
+			"type": "http",
+			"url": "https://mcp-blockchainmonitor.korenet.cloud/mcp"
+		},
+		"compliance-mcp": {
+			"type": "http",
+			"url": "https://mcp-compliance.korenet.cloud/mcp"
+		},
+		"forex-mcp": {
+			"type": "http",
+			"url": "https://mcp-forex.korenet.cloud/mcp"
+		},
+		"koreaudit-mcp": {
+			"type": "http",
+			"url": "https://mcp-koreaudit.korenet.cloud/mcp"
+		},
+		"korehq-mcp": {
+			"type": "http",
+			"url": "https://mcp-korehq.korenet.cloud/mcp"
+		},
+		"korenation-mcp": {
+			"type": "http",
+			"url": "https://mcp-korenation.korenet.cloud/mcp"
+		},
+		"lickdashboard-mcp": {
+			"type": "http",
+			"url": "https://mcp-lickdashboard.korenet.cloud/mcp"
+		},
+		"omniview-mcp": {
+			"type": "http",
+			"url": "https://mcp-omniview.korenet.cloud/mcp"
+		},
 		"kubernetes": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",
