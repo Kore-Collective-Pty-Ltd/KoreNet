@@ -115,6 +115,11 @@ const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 // Verification-only EMP-001 payroll runbook. CANNOT move money or set
 // customer-visible state. Always dispatched with forced dry-run.
 const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
+// Continuity-Governance migration runbook (DRAFT). REGISTRATION-ONLY: no
+// executable script is bound, it is disabled for execution, and it moves no
+// money / sets no customer-visible state. Step-9 import stays Tier-2
+// human-gated. Listed so it is visible + auditable; grants NO ability to run.
+const KRN_CONT_MIGRATION_RUNBOOK_ID = 'RB-KRN-CONT-MIGRATION-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 // Recalculate corridor scoring — recomputes liquidity-coverage score per corridor
@@ -2018,7 +2023,7 @@ function validateConfirmationPhrase(runbookId: string, phrase: string): boolean 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({
     name: 'runbook-executor',
-    version: '1.0.0',
+    version: '103.1.0',
   });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -2240,6 +2245,17 @@ function createMcpServer(): McpServer {
                 + '(KORENET_STDBANK_CREDIT_CONFIRMATION) is supplied. KMIRROR/ETH and '
                 + 'ASSUMED_FULL_BANK_CREDIT never satisfy this.',
             },
+            {
+              runbookId: KRN_CONT_MIGRATION_RUNBOOK_ID,
+              title: 'Continuity-Governance Migration (DRAFT) — read-only inventory/extract/map; step-9 import Tier-2 human-gated',
+              registered: true,
+              executable: false,
+              disabledForExecution: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'LOW',
+              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-cont-migration-001.yaml + config/migration/*. Steps 2-8 are read-only evidence-gathering; step-9 import is Tier-2 and requires human PR ratification of the orchestrator, authoritative KRN-* source records, the exact confirmation phrase, and PNR preflight. Listing this runbook grants NO ability to run it.',
+            },
           ];
 
           return {
@@ -2255,6 +2271,11 @@ function createMcpServer(): McpServer {
     // never sees a rejected/aborted call. An internal failure surfaces as a
     // structured error message with isError=true instead of an invalid message.
     const message = err instanceof Error ? err.message : String(err);
+    // Observability: this read-only listing tool has no dependencies on the
+    // gated Phase-0 artifacts, so any failure here is unexpected and MUST be
+    // recorded — otherwise the isError payload is the only trace and diagnosis
+    // is impossible from server logs.
+    log('runbooks_listRegistered', 'HIGH', 'runbooks_listRegistered failed', { message });
     return {
       content: [
         {
@@ -3557,8 +3578,32 @@ async function main(): Promise<void> {
     await server.connect(transport);
   }
 
-  app.listen(PORT, () => {
+  const healthServer = app.listen(PORT, () => {
     log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
+  });
+
+  // Guard the health/HTTP listener against a fatal, un-catchable process crash.
+  // `app.listen` reports bind failures (e.g. EADDRINUSE when a second instance
+  // of this server or another process already holds the port) via an 'error'
+  // EVENT — NOT a thrown/rejected promise — so `main().catch` cannot see it and
+  // the default behaviour is an uncaught exception that kills the process.
+  //
+  // In stdio mode the MCP transport is already connected and serving tools
+  // (runbooks_listRegistered, runbooks_execute, ...); the health HTTP port is
+  // non-critical, so a bind collision must be tolerated (log + continue) rather
+  // than taking the whole MCP server down. In HTTP mode the port IS the service
+  // (the /mcp endpoint), so a bind failure remains fatal.
+  healthServer.on('error', (err: NodeJS.ErrnoException) => {
+    const isPortInUse = err.code === 'EADDRINUSE';
+    if (MCP_HTTP_ENABLED || !isPortInUse) {
+      log('startup', 'CRITICAL', `Health/MCP HTTP listener failed on :${PORT}: ${err.message}`);
+      process.exit(1);
+    }
+    log(
+      'startup',
+      'MEDIUM',
+      `Health port :${PORT} already in use — continuing without the health listener (stdio MCP transport is unaffected): ${err.message}`,
+    );
   });
 
   log('startup', 'LOW', 'runbook-executor started');
