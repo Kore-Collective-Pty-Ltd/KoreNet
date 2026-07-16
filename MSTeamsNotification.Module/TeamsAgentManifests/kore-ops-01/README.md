@@ -1,9 +1,9 @@
 ﻿# KORE-OPS-01  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 102.1.0
+**Version**: 107.7.7
 **Bot ID / App ID**: `d7ca2d9d-134c-4c6a-813d-9f0678caeb97`
 **Folder**: `kore-ops-01`
-**Generated**: 20260716_012603
+**Generated**: 20260716_024906
 
 ## Endpoints
 
