@@ -1,7 +1,7 @@
 {
-  "name": "mcp-sentinel-monitor-server",
+  "name": "mcp-sentinel-server",
   "version": "1.0.0",
-  "description": "KoreNet MCP server — read-only Sentinel monitoring observability (transactions, timelines, incident packs, monitoring-loop state)",
+  "description": "KoreNet MCP server — read-only observability across all Sentinel applications (Core/monitor, Escalation, Inbound, KoreNet API sentinel handler)",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

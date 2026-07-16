@@ -9,7 +9,7 @@ RUN npm run build
 
 FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
-LABEL org.opencontainers.image.description="KoreNet MCP Sentinel Monitor Server (read-only monitoring observability)"
+LABEL org.opencontainers.image.description="KoreNet MCP Sentinel Server (read-only observability across all Sentinel apps)"
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 WORKDIR /app
 COPY package*.json ./
