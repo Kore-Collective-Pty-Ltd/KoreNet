@@ -2018,7 +2018,7 @@ function validateConfirmationPhrase(runbookId: string, phrase: string): boolean 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({
     name: 'runbook-executor',
-    version: '1.0.0',
+    version: '103.1.0',
   });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
