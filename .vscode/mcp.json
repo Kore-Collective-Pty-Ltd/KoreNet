@@ -287,6 +287,10 @@
 			"type": "http",
 			"url": "https://sentinel.microsoft.com/mcp/data-exploration"
 		},
+		"sentinel-monitor-mcp": {
+			"type": "http",
+			"url": "https://mcp-sentinel-monitor.korenet.cloud/mcp"
+		},
 		"com.microsoft/azure": {
 			"type": "stdio",
 			"command": "dnx",
