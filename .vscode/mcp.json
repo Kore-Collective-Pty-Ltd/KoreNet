@@ -300,6 +300,26 @@
 			"type": "http",
 			"url": "https://mcp-koretradex.korenet.cloud/mcp"
 		},
+		"flashloan-mcp": {
+			"type": "http",
+			"url": "https://mcp-flashloan.korenet.cloud/mcp"
+		},
+		"onboarding-mcp": {
+			"type": "http",
+			"url": "https://mcp-onboarding.korenet.cloud/mcp"
+		},
+		"reconciliation-mcp": {
+			"type": "http",
+			"url": "https://mcp-reconciliation.korenet.cloud/mcp"
+		},
+		"fundstracker-mcp": {
+			"type": "http",
+			"url": "https://mcp-fundstracker.korenet.cloud/mcp"
+		},
+		"corebanking-mcp": {
+			"type": "http",
+			"url": "https://mcp-corebanking.korenet.cloud/mcp"
+		},
 		"kubernetes": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",
