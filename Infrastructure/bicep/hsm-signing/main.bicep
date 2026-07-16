@@ -1,7 +1,7 @@
-// KoreNet — HSM-backed signing key + RBAC for the crypto-agility signing surface.
+// KoreNet ΓÇö HSM-backed signing key + RBAC for the crypto-agility signing surface.
 //
 // Provisions an HSM-backed EC (or RSA) key in an EXISTING Premium Key Vault
-// (Premium SKU already gives FIPS 140-2 L2 HSM-backed keys — NO SKU upgrade
+// (Premium SKU already gives FIPS 140-2 L2 HSM-backed keys ΓÇö NO SKU upgrade
 // required; two Premium vaults already exist in the subscription) and grants
 // the API workload identity the least-privilege "Key Vault Crypto User" role so
 // it can sign/verify WITHOUT ever exporting the private key.
@@ -12,7 +12,7 @@
 //
 // The key is created HSM-backed (`kty: EC-HSM`); the corresponding crypto-agility
 // slot is "ES256" (P-256/SHA-256). For EdDSA (Ed25519) or PQC, use Managed HSM /
-// the classical Ed25519 provider — see the module docstring in hsm_backend.py.
+// the classical Ed25519 provider ΓÇö see the module docstring in hsm_backend.py.
 
 targetScope = 'resourceGroup'
 
@@ -30,6 +30,21 @@ param signingKeyName string = 'korenet-lick-sign'
 ])
 param curveName string = 'P-256'
 
+@description('Key type: EC-HSM (ES256/384/512) or RSA-HSM (RS256, matches the .NET LICKKeyService CryptographyClient path). RSA-HSM ignores curveName and uses rsaKeySize.')
+@allowed([
+  'EC-HSM'
+  'RSA-HSM'
+])
+param keyType string = 'EC-HSM'
+
+@description('RSA key size in bits (RSA-HSM only). 4096 matches LICK_KEY_SIZE / CreateRsaKeyAsync default.')
+@allowed([
+  2048
+  3072
+  4096
+])
+param rsaKeySize int = 4096
+
 @description('Object (principal) ID of the API workload user-assigned managed identity that will sign.')
 param signingIdentityPrincipalId string
 
@@ -44,7 +59,7 @@ param rotateBeforeExpiryDays int = 30
 @minValue(30)
 param keyExpiryDays int = 365
 
-// Built-in role: "Key Vault Crypto User" — sign/verify/wrap/unwrap, NO export.
+// Built-in role: "Key Vault Crypto User" ΓÇö sign/verify/wrap/unwrap, NO export.
 var cryptoUserRoleId = '12338af0-0e69-4776-bea7-57ae8d297424'
 
 resource kv 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
@@ -55,8 +70,9 @@ resource signingKey 'Microsoft.KeyVault/vaults/keys@2023-07-01' = {
   parent: kv
   name: signingKeyName
   properties: {
-    kty: 'EC-HSM'
-    curveName: curveName
+    kty: keyType
+    curveName: keyType == 'EC-HSM' ? curveName : null
+    keySize: keyType == 'RSA-HSM' ? rsaKeySize : null
     keyOps: [
       'sign'
       'verify'
