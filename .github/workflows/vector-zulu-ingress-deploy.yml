@@ -64,12 +64,44 @@ jobs:
           test "${BEFORE_IMAGE}" = "${AFTER_IMAGE}"
           kubectl -n "${NAMESPACE}" get ingress "${RELEASE}-vector-zulu"
 
+      - name: Verify internal KoreNet API service
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENDPOINTS="$(kubectl -n "${NAMESPACE}" get endpoints "${RELEASE}" -o jsonpath='{.subsets[*].addresses[*].ip}')"
+          test -n "${ENDPOINTS}"
+          kubectl -n "${NAMESPACE}" port-forward "service/${RELEASE}" 18080:8080 >/tmp/vz-port-forward.log 2>&1 &
+          PORT_FORWARD_PID=$!
+          trap 'kill "${PORT_FORWARD_PID}" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS --max-time 5 http://127.0.0.1:18080/api/v1/health >/tmp/vz-internal-health.json; then
+              break
+            fi
+            if [ "${attempt}" = "5" ]; then
+              cat /tmp/vz-port-forward.log || true
+              exit 1
+            fi
+            sleep 2
+          done
+          CODE="$(curl -sS --max-time 15 -o /tmp/vz-internal-auth.json -w '%{http_code}' \
+            -X POST \
+            -H 'Content-Type: application/json' \
+            --data-binary '{}' \
+            http://127.0.0.1:18080/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize)"
+          test "${CODE}" = "401"
+          python - <<'PY'
+          import json
+          with open('/tmp/vz-internal-auth.json', encoding='utf-8') as stream:
+              body = json.load(stream)
+          assert body.get('reason') == 'JWT_OR_TENANT_INVALID', body
+          PY
+
       - name: Verify dedicated Vector Zulu route
         shell: bash
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            CODE="$(curl -sS -o /tmp/vz-route.json -w '%{http_code}' \
+            CODE="$(curl -sS --max-time 15 -o /tmp/vz-route.json -w '%{http_code}' \
               -X POST \
               -H 'Content-Type: application/json' \
               --data-binary '{}' \
