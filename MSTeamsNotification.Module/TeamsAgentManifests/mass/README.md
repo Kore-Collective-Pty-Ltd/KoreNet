@@ -1,9 +1,9 @@
 ﻿# MASS  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 102.1.0
+**Version**: 107.7.7
 **Bot ID / App ID**: `90719879-0221-4dfa-a94e-77c815b60b17`
 **Folder**: `mass`
-**Generated**: 20260716_012603
+**Generated**: 20260716_024906
 
 ## Endpoints
 
