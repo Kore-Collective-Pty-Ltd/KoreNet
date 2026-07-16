@@ -26,7 +26,9 @@ def resolve_redis_url() -> str:
         or os.environ.get("Redis__ConnectionString")
     )
     if url:
-        return url.strip()
+        from .redis_url import normalize_redis_url
+
+        return normalize_redis_url(url)
 
     host = os.environ.get("REDIS_HOST") or os.environ.get("AZURE_REDIS_HOST")
     password = os.environ.get("REDIS_PASSWORD") or os.environ.get("AZURE_REDIS_KEY")
