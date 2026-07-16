@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -66,24 +67,46 @@ namespace Common.Fabric.Security
         {
             if (publicKey is null || string.IsNullOrEmpty(providedSignature)) return false;
             var data = Encoding.UTF8.GetBytes(canonical + "\n" + ts);
-            byte[] sig;
-            try
+
+            // A hex string is a strict subset of the base64 alphabet, so Convert.FromBase64String
+            // would silently mis-decode a hex signature into the wrong bytes. Try each plausible
+            // decoding and accept if ANY verifies (hex first when the string is clean hex).
+            foreach (var sig in DecodeSignatureCandidates(providedSignature))
             {
-                sig = Convert.FromBase64String(providedSignature);
+                try
+                {
+                    if (publicKey.VerifyData(data, sig, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
+                        return true;
+                }
+                catch (CryptographicException)
+                {
+                    // Wrong-length/garbage candidate: try the next encoding.
+                }
             }
-            catch
+            return false;
+        }
+
+        private static IEnumerable<byte[]> DecodeSignatureCandidates(string s)
+        {
+            bool looksHex = s.Length % 2 == 0;
+            if (looksHex)
             {
-                try { sig = Convert.FromHexString(providedSignature); }
-                catch { return false; }
+                foreach (var c in s)
+                {
+                    if (!Uri.IsHexDigit(c)) { looksHex = false; break; }
+                }
             }
-            try
+
+            byte[]? hex = null;
+            byte[]? b64 = null;
+            if (looksHex)
             {
-                return publicKey.VerifyData(data, sig, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                try { hex = Convert.FromHexString(s); } catch { }
             }
-            catch (CryptographicException)
-            {
-                return false;
-            }
+            try { b64 = Convert.FromBase64String(s); } catch { }
+
+            if (hex is not null) yield return hex;
+            if (b64 is not null) yield return b64;
         }
 
         /// <summary>
