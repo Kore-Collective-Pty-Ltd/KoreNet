@@ -1,9 +1,9 @@
 ﻿# Krypto  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 102.1.0
+**Version**: 107.7.7
 **Bot ID / App ID**: `dc26128c-8652-449b-8ae0-c8a96da59f10`
 **Folder**: `krypto`
-**Generated**: 20260716_012603
+**Generated**: 20260716_024906
 
 ## Endpoints
 

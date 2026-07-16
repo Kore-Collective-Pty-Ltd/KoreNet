@@ -1,9 +1,9 @@
 ﻿# Treasury Operations  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 102.1.0
+**Version**: 107.7.7
 **Bot ID / App ID**: `2873d0d6-d8d5-4ef6-8ed7-5fadf627659d`
 **Folder**: `lord-vader`
-**Generated**: 20260716_012603
+**Generated**: 20260716_024906
 
 ## Endpoints
 
