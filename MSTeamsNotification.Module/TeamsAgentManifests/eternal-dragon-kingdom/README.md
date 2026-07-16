@@ -1,9 +1,9 @@
 ﻿# KoreNet Corporate Treasury  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 102.1.0
+**Version**: 107.7.7
 **Bot ID / App ID**: `15d501a1-c147-40b5-b071-a9b8fb22d198`
 **Folder**: `eternal-treasury-kingdom`
-**Generated**: 20260716_012603
+**Generated**: 20260716_024906
 
 ## Endpoints
 
