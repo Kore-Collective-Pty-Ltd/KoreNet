@@ -115,6 +115,11 @@ const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 // Verification-only EMP-001 payroll runbook. CANNOT move money or set
 // customer-visible state. Always dispatched with forced dry-run.
 const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
+// Continuity-Governance migration runbook (DRAFT). REGISTRATION-ONLY: no
+// executable script is bound, it is disabled for execution, and it moves no
+// money / sets no customer-visible state. Step-9 import stays Tier-2
+// human-gated. Listed so it is visible + auditable; grants NO ability to run.
+const KRN_CONT_MIGRATION_RUNBOOK_ID = 'RB-KRN-CONT-MIGRATION-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 // Recalculate corridor scoring — recomputes liquidity-coverage score per corridor
@@ -2239,6 +2244,17 @@ function createMcpServer(): McpServer {
                 + 'withheld unless an independent Standard Bank credit confirmation '
                 + '(KORENET_STDBANK_CREDIT_CONFIRMATION) is supplied. KMIRROR/ETH and '
                 + 'ASSUMED_FULL_BANK_CREDIT never satisfy this.',
+            },
+            {
+              runbookId: KRN_CONT_MIGRATION_RUNBOOK_ID,
+              title: 'Continuity-Governance Migration (DRAFT) — read-only inventory/extract/map; step-9 import Tier-2 human-gated',
+              registered: true,
+              executable: false,
+              disabledForExecution: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'LOW',
+              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-cont-migration-001.yaml + config/migration/*. Steps 2-8 are read-only evidence-gathering; step-9 import is Tier-2 and requires human PR ratification of the orchestrator, authoritative KRN-* source records, the exact confirmation phrase, and PNR preflight. Listing this runbook grants NO ability to run it.',
             },
           ];
 
