@@ -1,9 +1,9 @@
 ﻿# Anna  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 102.1.0
+**Version**: 107.7.7
 **Bot ID / App ID**: `5b263293-e22b-42ae-8fa0-64e29c765b1c`
 **Folder**: `anna`
-**Generated**: 20260716_012603
+**Generated**: 20260716_024906
 
 ## Endpoints
 
