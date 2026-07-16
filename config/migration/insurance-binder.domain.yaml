@@ -1,0 +1,89 @@
+# KoreNet Insurance Binder — Continuity-Governance Domain (DRAFT scaffold)
+# ---------------------------------------------------------------------------
+# Reviewable governance ARTIFACT. This DEFINES the insurance-binder domain model
+# for the migration package; it does NOT assert, certify, or fabricate any
+# coverage, policy, limit, insurer, or premium. Every value below is either a
+# schema field (structure) or explicitly marked PENDING_SOURCE_DATA.
+#
+# It resolves the `insurance_binder` item that was pending_discovery in:
+#   - migration_package.system_context.domain (user-supplied)
+#   - config/migration/rb-krn-cont-migration-001.step9-import.proposal.yaml
+# A human governance owner must ratify via PR AND supply the authoritative binder
+# source before any coverage fact is treated as verified.
+
+domainId: "KRN-DOMAIN-INSURANCE-BINDER"
+classification: "Continuity_Governance"
+version: 0.1.0
+status: DRAFT
+reviewStatus: UNDER_REVIEW
+ratifiedBy: null                     # human PR only — never an agent
+authoredBy: "Copilot Prime (agent) — scaffold only, no certification"
+authoredAt: "2026-07-16T00:00:00Z"
+
+# --- Honest provenance -----------------------------------------------------
+provenance:
+  foundInCodeBeforeThisArtifact: false      # confirmed: no insurance_binder code (steps 4-7 scan)
+  sourceOfRecordSupplied: false
+  note: >
+    The "Active KoreNet insurance binder" was named in the migration package
+    source_scope but has NO in-repo representation. This scaffold is structure
+    ONLY. No insurer, policy number, coverage amount, limit, deductible, or
+    premium is asserted. Certification requires the authoritative binder document
+    + traceability (no_fabricated_verification).
+
+# --- Domain model (structure only — values are PENDING_SOURCE_DATA) ---------
+model:
+  binder:
+    binderId: PENDING_SOURCE_DATA
+    status: PENDING_SOURCE_DATA          # e.g. ACTIVE | LAPSED | UNDER_REVIEW
+    koreId: PENDING_SOURCE_DATA          # KoreID-anchored per entity model
+    holderEntityKoreId: PENDING_SOURCE_DATA   # -> entity_profiles.kore_id
+    effectiveDate: PENDING_SOURCE_DATA
+    expiryDate: PENDING_SOURCE_DATA
+    lickSignature: PENDING_SOURCE_DATA
+  policies:
+    - policyId: PENDING_SOURCE_DATA
+      insurer: PENDING_SOURCE_DATA
+      lineOfCover: PENDING_SOURCE_DATA   # e.g. crime/BBB, professional indemnity, cyber, D&O
+      coverageAmount: PENDING_SOURCE_DATA   # Decimal — never float; never fabricated
+      currency: PENDING_SOURCE_DATA
+      deductible: PENDING_SOURCE_DATA
+      jurisdiction: PENDING_SOURCE_DATA
+      evidenceRef: PENDING_SOURCE_DATA   # link to authoritative binder document
+  classification:
+    tier: PENDING_SOURCE_DATA            # aligns entity_profiles.tier
+    riskCategory: PENDING_SOURCE_DATA
+
+# --- Governance mapping (entity + doctrine) --------------------------------
+mapping:
+  entityAnchor: entity_profiles.kore_id           # KoreID-anchored, LICK-signed
+  governanceModel: config/migration/krn-orch-comp-001.orchestrator.yaml
+  agents:
+    - ContinuityAgent      # binder currency / continuity validation
+    - ComplianceAgent      # evidence_before_certification of coverage
+    - RiskAgent            # coverage adequacy vs risk category
+    - ClassificationAgent  # tier / risk category
+  controls:
+    - governance_before_execution
+    - evidence_before_certification
+    - immutable_audit
+    - no_silent_failures
+    - no_fabricated_verification
+
+# --- Preconditions before any coverage fact is verified --------------------
+preconditions:
+  - authoritative_binder_document_supplied: false
+  - per_policy_evidence_traceable: false
+  - human_ratification_via_PR: false
+
+observability:
+  correlationIdRequired: true
+  errorRouting:
+    compliance: korenet-compliance-errors
+    infrastructure: korenet-infrastructure-errors
+  visibility: [eventbus, dashboard, teams]
+
+verdict: >
+  Insurance-binder domain is now structurally DEFINED but UNPOPULATED. No coverage
+  fact exists or is asserted. Populating it is evidence-gated: supply the
+  authoritative binder + ratify via PR. Until then it stays DRAFT/PENDING_SOURCE_DATA.
