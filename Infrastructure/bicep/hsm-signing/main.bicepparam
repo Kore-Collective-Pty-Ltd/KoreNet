@@ -49,3 +49,8 @@ param curveName = 'P-256'
 // (and, ideally, rename/segregate it to a dedicated signing UAMI) before
 // granting Key Vault Crypto User.
 param signingIdentityPrincipalId = '19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1'
+
+// Target vault kv-korenet-cjyr25pvnbxgm is ACCESS-POLICY mode (enableRbacAuthorization=false), so grant
+// sign access via an access policy (least-privilege keys: get/sign/verify) rather than a 'Key Vault
+// Crypto User' RBAC role (inert there). Set false only for RBAC-mode vaults.
+param useVaultAccessPolicy = true

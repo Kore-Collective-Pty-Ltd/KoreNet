@@ -33,6 +33,9 @@ param curveName string = 'P-256'
 @description('Object (principal) ID of the API workload user-assigned managed identity that will sign.')
 param signingIdentityPrincipalId string
 
+@description('Grant sign access via a Key Vault ACCESS POLICY (true) instead of an RBAC `Key Vault Crypto User` role assignment (false). The default target vault (kv-korenet-cjyr25pvnbxgm) is access-policy mode (enableRbacAuthorization=false), where RBAC role assignments are NOT honored for data-plane crypto ops - so an RBAC grant would leave the signing identity unable to sign. Set false only for RBAC-mode vaults.')
+param useVaultAccessPolicy bool = true
+
 @description('Key rotation: days before expiry to auto-rotate (0 disables auto-rotation policy).')
 @minValue(0)
 param rotateBeforeExpiryDays int = 30
@@ -80,7 +83,30 @@ resource signingKey 'Microsoft.KeyVault/vaults/keys@2023-07-01' = {
   }
 }
 
-resource cryptoUserAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+// Access-policy grant (access-policy-mode vaults) - least-privilege keys: get/sign/verify.
+// Additive 'add' operation; does NOT replace existing access policies on the vault.
+resource signingAccessPolicy 'Microsoft.KeyVault/vaults/accessPolicies@2023-07-01' = if (useVaultAccessPolicy) {
+  parent: kv
+  name: 'add'
+  properties: {
+    accessPolicies: [
+      {
+        tenantId: kv.properties.tenantId
+        objectId: signingIdentityPrincipalId
+        permissions: {
+          keys: [
+            'get'
+            'sign'
+            'verify'
+          ]
+        }
+      }
+    ]
+  }
+}
+
+// RBAC grant (RBAC-mode vaults only) - 'Key Vault Crypto User': sign/verify/wrap/unwrap, NO export.
+resource cryptoUserAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!useVaultAccessPolicy) {
   name: guid(kv.id, signingIdentityPrincipalId, cryptoUserRoleId)
   scope: kv
   properties: {
