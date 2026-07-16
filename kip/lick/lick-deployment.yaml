@@ -19,9 +19,41 @@ spec:
       kubernetes:
         mountPath: /v1/auth/kubernetes
         role: lick
-        secretRef:
-          name: cert-manager-vault-token
-          key: token
+        serviceAccountRef:
+          name: cert-manager
+
+---
+# RBAC: allow cert-manager to mint a short-lived, bound ServiceAccount token
+# (TokenRequest) for the vault-issuer ClusterIssuer serviceAccountRef, replacing the
+# static, non-rotating cert-manager-vault-token SA-token Secret that Vault began
+# rejecting (403 permission denied). Namespace is cert-manager's
+# --cluster-resource-namespace (POD_NAMESPACE = cert-manager). cert-manager v1.13.3
+# supports serviceAccountRef but its controller SA lacked serviceaccounts/token 'create'.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cert-manager-vault-issuer-tokenrequest
+  namespace: cert-manager
+rules:
+- apiGroups: [""]
+  resources: ["serviceaccounts/token"]
+  resourceNames: ["cert-manager"]
+  verbs: ["create"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cert-manager-vault-issuer-tokenrequest
+  namespace: cert-manager
+subjects:
+- kind: ServiceAccount
+  name: cert-manager
+  namespace: cert-manager
+roleRef:
+  kind: Role
+  name: cert-manager-vault-issuer-tokenrequest
+  apiGroup: rbac.authorization.k8s.io
 
 ---
 apiVersion: cert-manager.io/v1
