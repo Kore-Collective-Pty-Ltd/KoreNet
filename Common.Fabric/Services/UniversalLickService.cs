@@ -45,6 +45,38 @@ namespace Common.Fabric.Services
             ["korepayx"] = "PAYX_LICK_KEY"
         };
 
+        // RS256 dual-verify (HMAC-SHA256 -> RS256 HSM-backed signing migration).
+        // LICK_ACCEPT_RS256 gates whether RS256 signatures are even attempted, and
+        // LICK_RS256_PUBLIC_KEY_PEM carries the (non-secret) RSA public key. The flag is
+        // read per-call so config changes take effect without a code change; the parsed
+        // public key is cached keyed on the PEM string so we only parse when it changes.
+        // When the flag is off OR no key is configured, the RS256 path is never reached and
+        // validation behavior is byte-identical to the HMAC-only path.
+        private static readonly object _rs256Lock = new();
+        private static string? _rs256CachedPem;
+        private static RSA? _rs256CachedKey;
+
+        private static bool Rs256AcceptEnabled =>
+            string.Equals(Environment.GetEnvironmentVariable("LICK_ACCEPT_RS256"), "true", StringComparison.OrdinalIgnoreCase);
+
+        private static RSA? Rs256PublicKey
+        {
+            get
+            {
+                var pem = Environment.GetEnvironmentVariable("LICK_RS256_PUBLIC_KEY_PEM");
+                if (string.IsNullOrWhiteSpace(pem)) return null;
+                lock (_rs256Lock)
+                {
+                    if (!string.Equals(pem, _rs256CachedPem, StringComparison.Ordinal))
+                    {
+                        _rs256CachedKey = LickHmac.LoadRsaPublicKeyFromPem(pem);
+                        _rs256CachedPem = pem;
+                    }
+                    return _rs256CachedKey;
+                }
+            }
+        }
+
         public UniversalLickService(
             ILogger<UniversalLickService> logger,
             ILickKeyService lickKeyService,
@@ -129,6 +161,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Validating LICK signature for signer {SignerId}", signerId);
 
+                var validationMethod = "HMAC-SHA256";
                 var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
                 
                 // Try legacy base64 format first
@@ -168,10 +201,46 @@ namespace Common.Fabric.Services
                     }
                 }
 
+                // RS256 dual-verify fallback (feature-flagged, additive). Only attempted when
+                // HMAC verification has already failed AND LICK_ACCEPT_RS256=true AND an RSA
+                // public key is configured. Uses the SAME canonical||ts input and the SAME
+                // ±30s sliding window as the HMAC path, so an RS256 signature produced over the
+                // identical signing input verifies here. Fail-closed via LickHmac.VerifyRs256.
+                if (!isValid && Rs256AcceptEnabled)
+                {
+                    var rsaPublicKey = Rs256PublicKey;
+                    if (rsaPublicKey is not null)
+                    {
+                        var canonical = LickHmac.Canonicalize(payload);
+                        var nowEpoch = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+                        for (long offset = 0; offset <= 30 && !isValid; offset++)
+                        {
+                            isValid = LickHmac.VerifyRs256(canonical, (nowEpoch - offset).ToString(), signature, rsaPublicKey);
+                            if (!isValid && offset > 0)
+                            {
+                                isValid = LickHmac.VerifyRs256(canonical, (nowEpoch + offset).ToString(), signature, rsaPublicKey);
+                            }
+                        }
+
+                        if (!isValid)
+                        {
+                            isValid = LickHmac.VerifyRs256(canonical, "", signature, rsaPublicKey);
+                        }
+
+                        if (isValid)
+                        {
+                            validationMethod = "RS256";
+                            _logger.LogInformation("LICK signature validated via RS256 dual-verify for signer {SignerId}", signerId);
+                        }
+                    }
+                }
+
                 await _auditTrail.LogAsync("UniversalLickSignatureValidated", new
                 {
                     signerId,
                     isValid,
+                    validationMethod,
                     payloadLength = payload.Length
                 });
 
@@ -180,7 +249,7 @@ namespace Common.Fabric.Services
                     IsValid = isValid,
                     SignerId = signerId,
                     ValidatedAt = DateTime.UtcNow,
-                    ValidationMethod = "HMAC-SHA256",
+                    ValidationMethod = validationMethod,
                     ComplianceLevel = isValid ? "PRODUCTION" : "FAILED"
                 };
             }
