@@ -163,16 +163,36 @@ function Publish-OrUpdate-TeamsAppZip {
     $existingId = if ($TeamsAppId) { $TeamsAppId } else { Get-ExistingTeamsAppId -ExternalId $ExternalId }
     if ($existingId) {
         $uri = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps/$existingId/appDefinitions"
-        $null = Invoke-GraphWithRetry -Label $DisplayLabel -Action {
-            Invoke-MgGraphRequest -Method POST -Uri $uri -InputFilePath $ZipPath -ContentType 'application/zip'
-        }
-        Write-Host "  [OK] $DisplayLabel - updated definition teamsAppId=$existingId externalId=$ExternalId" -ForegroundColor Green
-        return [pscustomobject]@{
-            success    = $true
-            status     = 'Updated'
-            name       = $DisplayLabel
-            teamsAppId = $existingId
-            externalId = $ExternalId
+        try {
+            $null = Invoke-GraphWithRetry -Label $DisplayLabel -Action {
+                Invoke-MgGraphRequest -Method POST -Uri $uri -InputFilePath $ZipPath -ContentType 'application/zip'
+            }
+            Write-Host "  [OK] $DisplayLabel - updated definition teamsAppId=$existingId externalId=$ExternalId" -ForegroundColor Green
+            return [pscustomobject]@{
+                success    = $true
+                status     = 'Updated'
+                name       = $DisplayLabel
+                teamsAppId = $existingId
+                externalId = $ExternalId
+            }
+        } catch {
+            $detail = Get-GraphErrorDetail -ErrorRecord $_
+            # MOS store rejects the in-place update when the existing catalog entry's workload
+            # classification no longer matches the package (e.g. a former bot-only app now carrying
+            # a Copilot declarative-agent manifest). The create path re-classifies cleanly, so we
+            # delete the stale entry and fall through to a fresh publish.
+            $isWorkloadBadRequest = $detail -match '(?i)Workload Unknown|UploadTenantAppPackageRequest|Update TenantAppDefinition failed'
+            if (-not $isWorkloadBadRequest) { throw }
+            Write-Host "  [WARN] $DisplayLabel - store rejected update (Workload Unknown); deleting stale catalog entry $existingId and re-creating..." -ForegroundColor Yellow
+            try {
+                Invoke-GraphWithRetry -Label "$DisplayLabel (delete stale)" -Action {
+                    Invoke-MgGraphRequest -Method DELETE -Uri "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps/$existingId"
+                } | Out-Null
+                Start-Sleep -Seconds 3
+            } catch {
+                Write-Host "  [WARN] $DisplayLabel - could not delete stale entry: $(Get-GraphErrorDetail -ErrorRecord $_)" -ForegroundColor DarkYellow
+            }
+            # fall through to create-fresh below
         }
     }
 
