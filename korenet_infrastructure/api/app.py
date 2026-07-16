@@ -2513,6 +2513,9 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.vector_zulu_proxy_router import (
+        vector_zulu_proxy_router,
+    )
     from korenet_infrastructure.api.bank_connector_router import (
         accounts_compat_router,
         bank_connector_router,
@@ -2534,6 +2537,7 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
+    app.include_router(vector_zulu_proxy_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
     # payment_documentation_router is included WITHOUT a blanket auth dependency so
