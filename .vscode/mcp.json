@@ -324,6 +324,22 @@
 			"type": "http",
 			"url": "https://mcp-railsync.korenet.cloud/mcp"
 		},
+		"stablecoin-mcp": {
+			"type": "http",
+			"url": "https://mcp-stablecoin.korenet.cloud/mcp"
+		},
+		"onekore-mcp": {
+			"type": "http",
+			"url": "https://mcp-onekore.korenet.cloud/mcp"
+		},
+		"governance-mcp": {
+			"type": "http",
+			"url": "https://mcp-governance.korenet.cloud/mcp"
+		},
+		"ledger-mcp": {
+			"type": "http",
+			"url": "https://mcp-ledger.korenet.cloud/mcp"
+		},
 		"kubernetes": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",
