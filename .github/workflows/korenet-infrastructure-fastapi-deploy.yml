@@ -65,7 +65,7 @@ jobs:
           KORENET_DEV_VOLATILE: "1"
         run: |
           . .venv/bin/activate
-          pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py -q
+          pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py tests/test_vector_zulu_proxy_routes.py -q
 
   build-push:
     name: Build & push image
