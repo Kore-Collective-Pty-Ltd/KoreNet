@@ -260,7 +260,14 @@ async function koreGet<T>(path: string, correlationId: string): Promise<T> {
     throw new Error(`KoreNet API ${response.status} for ${path}: ${body.slice(0, 256)}`);
   }
 
-  return response.json() as Promise<T>;
+  // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
+  const text = await response.text();
+  if (text.length === 0) return {} as unknown as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return { status: text.trim(), raw: text } as unknown as T;
+  }
 }
 
 // ---------------------------------------------------------------------------
