@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Security.Claims;
+using System.Reflection;
 using Common.Fabric.Security;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
@@ -11,6 +12,7 @@ using KoreNet.API.Middleware;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,6 +23,21 @@ namespace KoreNet.API.Tests;
 
 public sealed class VectorZuluFlowCompatibilityTests
 {
+    [Theory]
+    [InlineData(nameof(VectorZuluFlowCompatibilityController.GetProposalApprovalInstructions), "GET")]
+    [InlineData(nameof(VectorZuluFlowCompatibilityController.AuthorizeProposal), "POST")]
+    public void ProposalRoutesExplicitlyOutrankYarpCatchAll(
+        string methodName,
+        string httpMethod)
+    {
+        var method = typeof(VectorZuluFlowCompatibilityController).GetMethod(methodName);
+        var route = Assert.Single(
+            method!.GetCustomAttributes<HttpMethodAttribute>(),
+            attribute => attribute.HttpMethods.Contains(httpMethod));
+
+        Assert.Equal(-100, route.Order);
+    }
+
     [Fact]
     public async Task InvalidLickIsRejectedWithoutPersistingProposal()
     {
