@@ -320,6 +320,10 @@
 			"type": "http",
 			"url": "https://mcp-corebanking.korenet.cloud/mcp"
 		},
+		"railsync-mcp": {
+			"type": "http",
+			"url": "https://mcp-railsync.korenet.cloud/mcp"
+		},
 		"kubernetes": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",
