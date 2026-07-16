@@ -437,15 +437,22 @@ def generate_mt103_message(pid_codes: dict) -> str:
     """Generate SWIFT MT103 message"""
     config = TRANSFER_CONFIG
 
-    # Field 32A value date is bound to the canonical transfer timestamp so it can
-    # never drift from message-build time, and the interbank settled amount (32A)
-    # and instructed amount (33B) are derived from config['amount'] rather than a
-    # hardcoded literal. SWIFT amount format: no thousands separator, comma decimal.
+    # Field 32A value date = the settlement (transfer) date. Bound to the canonical
+    # transfer timestamp so it is always "today" for a fresh run and never drifts
+    # from message-build time. 32A/33B amounts derive from config['amount'] with
+    # SWIFT formatting (no thousands separator, comma decimal).
     value_date = datetime.fromisoformat(config["timestamp"]).strftime("%y%m%d")
     currency = config["amount"]["currency"]
     swift_amount = f"{config['amount']['value']:.2f}".replace(".", ",")
 
-    mt103 = f"""{{1:F01SBZAZAJJAXXX0000000000}}{{2:I103SBZAZAJJXXXXN}}{{3:{{108:{config['uetr']}}}}}{{4:
+    # gpi searchability: the UETR MUST be carried in block-3 field 121 (the tag the
+    # SWIFT gpi Tracker indexes on) — NOT field 108, which is the Message User
+    # Reference (MUR). Field 111 (service type id) 001 marks this as a gpi payment.
+    # MUR is <=16 chars.
+    mur = pid_codes["ref_20"][:16]
+    uetr = config["uetr"]
+
+    mt103 = f"""{{1:F01SBZAZAJJAXXX0000000000}}{{2:I103SBZAZAJJXXXXN}}{{3:{{103:GEN}}{{108:{mur}}}{{111:001}}{{121:{uetr}}}}}{{4:
 :20:{pid_codes['ref_20']}
 :23B:CRED
 :32A:{value_date}{currency}{swift_amount}
@@ -461,14 +468,56 @@ JOHANNESBURG
 {config['beneficiary']['account_name'].upper()}
 {config['beneficiary']['address']['street'].upper()}
 {config['beneficiary']['address']['city'].upper()}
-:70:TREASURY TRANSFER
-/KOREID/{config['kore_id']}
+:70:/RFB/{config['kore_id']}
+TREASURY TRANSFER T+0
 :71A:OUR
 :72:/ACC/TREASURY TRANSFER T+0
-/ACK/REQUEST ACKNOWLEDGMENT
+/BNF/{config['beneficiary']['company_name'].upper()}
 -}}{{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
 
     return mt103
+
+
+def generate_mt950_message(pid_codes: dict) -> str:
+    """Generate SWIFT MT950 statement message (beneficiary-side booked credit).
+
+    Field 86 (Information to Account Owner) is REQUIRED on the statement and is
+    populated here with the structured KoreNet narrative (KORE id, value date,
+    charges, remittance) plus the beneficiary and UETR. Value date and amount are
+    bound to the canonical transfer config so they never drift from the MT103.
+    """
+    config = TRANSFER_CONFIG
+    value_date = datetime.fromisoformat(config["timestamp"]).strftime("%y%m%d")
+    currency = config["amount"]["currency"]
+    swift_amount = f"{config['amount']['value']:.2f}".replace(".", ",")
+    stmt_num = hashlib.md5(
+        f"{config['uetr']}{config['transfer_id']}".encode()
+    ).hexdigest()[:6].upper()
+    uetr = config["uetr"]
+    bene = config["beneficiary"]
+
+    # Structured field 86 — MUST be present on an MT950 (it is the statement's
+    # information-to-account-owner narrative). Never emitted on an MT103.
+    field86 = (
+        f":86:/KORE/{config['kore_id']}/VAL/{value_date}/CHGS/OUR"
+        f"/RMT/TREASURY TRANSFER T+0"
+        f"\n/BNF/{bene['company_name'].upper()[:65]}"
+        f"\n/UETR/{uetr}"
+    )
+
+    mt950 = f"""{{1:F01SBZAZAJJAXXX0000000000}}{{2:O950{value_date}SBZAZAJJXXXXN}}{{3:{{108:{pid_codes['ref_20'][:16]}}}{{121:{uetr}}}}}{{4:
+:20:{pid_codes['ref_20']}
+:25:{bene['account_number']}
+:28C:1/{stmt_num}
+:60F:C{value_date}{currency}0,00
+:61:{value_date}{value_date}C{swift_amount}NTRF{pid_codes['ref_21'][:16]}
+//UETR/{uetr[:16]}
+{field86}
+:62F:C{value_date}{currency}{swift_amount}
+:64:C{value_date}{currency}{swift_amount}
+-}}{{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
+
+    return mt950
 
 
 def generate_pacs008_message() -> dict:
@@ -614,8 +663,10 @@ def execute_treasury_transfer():
     print("\n[10/10] Generating SWIFT MT103 and PACS.008 Messages...")
     results["mt103"] = generate_mt103_message(results["pid_codes"])
     results["pacs008"] = generate_pacs008_message()
+    results["mt950"] = generate_mt950_message(results["pid_codes"])
     print("  MT103: Generated")
     print("  PACS.008: Generated")
+    print("  MT950 (statement, field 86 populated): Generated")
 
     # Generate blockchain anchor
     results["blockchain_anchor"] = generate_blockchain_anchor(results)
@@ -656,6 +707,13 @@ def save_results(results: dict, output_dir: str):
         f.write(results["mt103"])
     print(f"MT103 saved to: {mt103_path}")
 
+    # Save MT950 statement (carries field 86)
+    mt950_path = f"{output_dir}/stb_treasury_transfer_2720m_zar_mt950_{timestamp}.txt"
+    if results.get("mt950"):
+        with open(mt950_path, "w") as f:
+            f.write(results["mt950"])
+        print(f"MT950 saved to: {mt950_path}")
+
     return json_path, mt103_path
 
 
@@ -668,9 +726,12 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
