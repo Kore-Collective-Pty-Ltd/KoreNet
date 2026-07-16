@@ -51,6 +51,15 @@ param signingIdentityPrincipalId string
 @description('Grant sign access via a Key Vault ACCESS POLICY (true) instead of an RBAC `Key Vault Crypto User` role assignment (false). The default target vault (kv-korenet-cjyr25pvnbxgm) is access-policy mode (enableRbacAuthorization=false), where RBAC role assignments are NOT honored for data-plane crypto ops - so an RBAC grant would leave the signing identity unable to sign. Set false only for RBAC-mode vaults.')
 param useVaultAccessPolicy bool = true
 
+@description('Create a DEDICATED user-assigned managed identity for signing (true) instead of granting the shared signingIdentityPrincipalId (false, default). When true the new UAMI receives the sign grant and its principalId/clientId are emitted for federated-credential wiring; signingIdentityPrincipalId is then ignored. NOTE: creating the UAMI + grant is safe/additive, but the runtime cutover (add a federated credential for the workload SA + point the signer at the new clientId) is a SEPARATE owner-gated step.')
+param createDedicatedSigningIdentity bool = false
+
+@description('Name of the dedicated signing UAMI created when createDedicatedSigningIdentity is true.')
+param dedicatedSigningIdentityName string = 'id-korenet-lick-signer'
+
+@description('Location for the dedicated signing UAMI (defaults to the resource group location).')
+param location string = resourceGroup().location
+
 @description('Key rotation: days before expiry to auto-rotate (0 disables auto-rotation policy).')
 @minValue(0)
 param rotateBeforeExpiryDays int = 30
@@ -61,6 +70,16 @@ param keyExpiryDays int = 365
 
 // Built-in role: "Key Vault Crypto User" ΓÇö sign/verify/wrap/unwrap, NO export.
 var cryptoUserRoleId = '12338af0-0e69-4776-bea7-57ae8d297424'
+
+// Dedicated signing identity (optional). When enabled, the sign grant targets THIS UAMI
+// instead of the shared signingIdentityPrincipalId (the "KoreNet Email Service" SP).
+resource dedicatedSigningIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = if (createDedicatedSigningIdentity) {
+  name: dedicatedSigningIdentityName
+  location: location
+}
+
+#disable-next-line BCP318
+var effectiveSigningPrincipalId = createDedicatedSigningIdentity ? dedicatedSigningIdentity.properties.principalId : signingIdentityPrincipalId
 
 resource kv 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: keyVaultName
@@ -108,7 +127,7 @@ resource signingAccessPolicy 'Microsoft.KeyVault/vaults/accessPolicies@2023-07-0
     accessPolicies: [
       {
         tenantId: kv.properties.tenantId
-        objectId: signingIdentityPrincipalId
+        objectId: effectiveSigningPrincipalId
         permissions: {
           keys: [
             'get'
@@ -123,11 +142,11 @@ resource signingAccessPolicy 'Microsoft.KeyVault/vaults/accessPolicies@2023-07-0
 
 // RBAC grant (RBAC-mode vaults only) - 'Key Vault Crypto User': sign/verify/wrap/unwrap, NO export.
 resource cryptoUserAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!useVaultAccessPolicy) {
-  name: guid(kv.id, signingIdentityPrincipalId, cryptoUserRoleId)
+  name: guid(kv.id, cryptoUserRoleId, createDedicatedSigningIdentity ? dedicatedSigningIdentity.id : signingIdentityPrincipalId)
   scope: kv
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cryptoUserRoleId)
-    principalId: signingIdentityPrincipalId
+    principalId: effectiveSigningPrincipalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -137,3 +156,14 @@ output signingKeyUri string = signingKey.properties.keyUri
 
 @description('Versionless key identifier (rotation-stable).')
 output signingKeyUriUnversioned string = signingKey.properties.keyUriWithVersion
+
+@description('Principal (object) ID of the dedicated signing UAMI, when created (empty otherwise).')
+#disable-next-line BCP318
+output dedicatedSigningIdentityPrincipalId string = createDedicatedSigningIdentity ? dedicatedSigningIdentity.properties.principalId : ''
+
+@description('Client ID of the dedicated signing UAMI for federated-credential / AZURE_CLIENT_ID wiring, when created (empty otherwise).')
+#disable-next-line BCP318
+output dedicatedSigningIdentityClientId string = createDedicatedSigningIdentity ? dedicatedSigningIdentity.properties.clientId : ''
+
+@description('Resource ID of the dedicated signing UAMI, when created (empty otherwise).')
+output dedicatedSigningIdentityResourceId string = createDedicatedSigningIdentity ? dedicatedSigningIdentity.id : ''
