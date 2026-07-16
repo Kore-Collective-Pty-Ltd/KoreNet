@@ -126,7 +126,9 @@ def generate_ssi() -> dict:
         "correspondent_bank": None,  # Direct domestic transfer
         "intermediary_bank": None,
         "settlement_currency": "ZAR",
-        "value_date": datetime.now().strftime("%Y-%m-%d"),
+        "value_date": datetime.fromisoformat(TRANSFER_CONFIG["timestamp"]).strftime(
+            "%Y-%m-%d"
+        ),
         "settlement_time": "T+0 INSTANT",
     }
 
@@ -435,11 +437,19 @@ def generate_mt103_message(pid_codes: dict) -> str:
     """Generate SWIFT MT103 message"""
     config = TRANSFER_CONFIG
 
+    # Field 32A value date is bound to the canonical transfer timestamp so it can
+    # never drift from message-build time, and the interbank settled amount (32A)
+    # and instructed amount (33B) are derived from config['amount'] rather than a
+    # hardcoded literal. SWIFT amount format: no thousands separator, comma decimal.
+    value_date = datetime.fromisoformat(config["timestamp"]).strftime("%y%m%d")
+    currency = config["amount"]["currency"]
+    swift_amount = f"{config['amount']['value']:.2f}".replace(".", ",")
+
     mt103 = f"""{{1:F01SBZAZAJJAXXX0000000000}}{{2:I103SBZAZAJJXXXXN}}{{3:{{108:{config['uetr']}}}}}{{4:
 :20:{pid_codes['ref_20']}
 :23B:CRED
-:32A:{datetime.now().strftime('%y%m%d')}ZAR2720007000,00
-:33B:ZAR2720007000,00
+:32A:{value_date}{currency}{swift_amount}
+:33B:{currency}{swift_amount}
 :50K:/{config['sender']['account_number']}
 KORE COLLECTIVE TREASURY ACCOUNT
 STANDARD BANK OF SOUTH AFRICA
