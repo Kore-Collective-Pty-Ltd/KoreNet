@@ -1,0 +1,154 @@
+# KoreNet Continuity-Governance Migration Orchestrator
+# ---------------------------------------------------------------------------
+# Reviewable governance ARTIFACT (machine-readable + human-readable). This file
+# DEFINES the migration orchestrator; it does NOT grant, execute, or certify
+# anything at runtime. It is a DRAFT under review until a human governance owner
+# ratifies it via PR — never an agent (mirrors config/governance/agent-authority-tiers.yaml).
+#
+# It reconciles the externally-asserted identifiers (KRN-ORCH-COMP-001 /
+# KRN-CONT-001 / RCPT-KRN-2026-0001), which have NO prior source record in this
+# repository, to the governance that IS implemented in-repo:
+#   - policy   : config/governance/agent-authority-tiers.yaml (KORENET-AGENT-AUTHORITY-TIERS)
+#   - gate     : Tools/runbook-executor (confirmation phrase + PNR preflight + kill-switch)
+#   - armed    : core/governance/armed_gate.py (fail-closed, Ed25519)
+#   - workflow : korenet_infrastructure/governance/global_change_governance.py (six-layer)
+#
+# The orchestrator has ZERO financial-execution authority. It orchestrates the
+# read-only migration inventory runbook and PREPARES proposals only. Every
+# state-changing step remains human-gated by the runbook-executor.
+
+orchestratorId: "KRN-ORCH-COMP-001"
+aliasOf: "Continuity-Governance Migration Orchestrator"
+classification: "Continuity_Governance"
+version: 0.1.0
+status: DRAFT
+reviewStatus: UNDER_REVIEW
+ratifiedBy: null            # requires human governance owner via PR — NOT an agent
+ratifiedAt: null
+ratificationMethod: "pending human PR review"
+authoredBy: "Copilot Prime (agent) — proposal only, no certification"
+authoredAt: "2026-07-16T00:00:00Z"
+
+# --- Honest provenance (no fabricated verification) ------------------------
+provenance:
+  identifiersAssertedExternally:
+    - KRN-ORCH-COMP-001
+    - KRN-CONT-001
+    - RCPT-KRN-2026-0001
+  identifiersFoundInRepoBeforeThisArtifact: false   # confirmed by read-only scan 2026-07-16
+  note: >
+    These KRN-* identifiers had no authoritative source record in the workspace.
+    This artifact is the FIRST in-repo definition. It is DRAFT/UNDER_REVIEW and
+    certifies nothing. Verification remains evidence-based; certification remains
+    traceability-based.
+
+# --- Authority posture (inherits KORENET-AGENT-AUTHORITY-TIERS) -------------
+authority:
+  maxTier: tier0_read           # orchestration + proposal-building only
+  tier2Posture: propose-only    # money/settlement/arming/rollout NEVER liftable
+  gate: runbook-executor        # unchanged confirmation phrase + PNR preflight
+  armingGate: KORS.GoLive
+  invariants:
+    - orchestrator has NO financial-execution authority
+    - orchestrator NEVER triggers, approves, or reverses payments/settlements
+    - orchestrator cannot lift, bypass, or self-supply any Tier-2 gate
+    - fail-closed on any missing evidence, gate, or preflight
+
+# --- Controlling doctrine (from ACTIVE_GOVERNANCE_MODEL) --------------------
+doctrine:
+  order:
+    - governance_before_execution
+    - authorization_before_execution
+    - validation_before_settlement
+    - immutable_audit
+    - operational_visibility
+  pipeline: >
+    Govern -> Validate -> Authorize -> Execute -> Retry -> Fallback -> Settle
+    -> Audit -> Publish Visibility
+  hardLines:
+    - no_silent_failures
+    - no_unaudited_settlement
+    - no_undocumented_execution
+    - no_governance_bypass
+    - no_authorization_bypass
+    - no_audit_deletion
+    - no_fabricated_verification
+
+# --- Governed subordinate agents (concept-level; from migration_package) ----
+agents:
+  - id: GovernanceAgent
+    role: enforce governance_before_execution; route change requests
+  - id: ComplianceAgent
+    role: evidence_before_certification; approval evidence retention
+  - id: ClassificationAgent
+    role: maintain classifications (entity_type, tier, kyc_status)
+  - id: PermissionAgent
+    role: apply Tier-0/1/2 authority; KoreID field-level enforcement
+  - id: ContinuityAgent
+    role: continuity validation; dead-man-switch + self-healing observability
+  - id: RiskAgent
+    role: risk controls; access-control + continuity-validation review
+
+# --- Migration runbook orchestration (the 9-step package) ------------------
+# steps 1-8 are read-only evidence-gathering; step 9 (import) is a HUMAN-GATED
+# Tier-2 proposal, never executed by the orchestrator.
+runbook:
+  runbookId: "RB-KRN-CONT-MIGRATION-001"   # DRAFT — not yet registered in runbook-executor
+  steps:
+    - id: 1
+      name: collect_source_assets
+      tier: tier0_read
+      status: pending
+    - id: 2
+      name: inventory_databases
+      tier: tier0_read
+      status: done            # /memories/repo/migration-inventory-step2-3.md
+    - id: 3
+      name: inventory_apis
+      tier: tier0_read
+      status: done
+    - id: 4
+      name: extract_workflows
+      tier: tier0_read
+      status: done
+    - id: 5
+      name: extract_policies
+      tier: tier0_read
+      status: done
+    - id: 6
+      name: extract_business_rules
+      tier: tier0_read
+      status: done
+    - id: 7
+      name: build_entity_mappings
+      tier: tier0_read
+      status: in_progress
+    - id: 8
+      name: validate_dependencies
+      tier: tier0_read
+      status: in_progress
+    - id: 9
+      name: import_to_korenet
+      tier: tier2_human_gated
+      status: blocked
+      gate: "CONFIRM RUNBOOK EXECUTION: RB-KRN-CONT-MIGRATION-001"
+      blockedReason: "Tier-2 human-gated; runbook not registered; no evidence to import yet"
+
+# --- Observability / audit (doctrine: no silent failures) ------------------
+observability:
+  correlationIdRequired: true
+  auditTrail: immutable
+  errorRouting:
+    infrastructure: korenet-infrastructure-errors
+    compliance: korenet-compliance-errors
+    vault_auth: korenet-vault-errors
+  visibility: [eventbus, dashboard, teams]
+
+# --- Success criteria ------------------------------------------------------
+successCriteria:
+  - no_governance_loss
+  - no_context_loss
+  - no_silent_failures
+  - no_audit_gaps
+  - no_unauthorized_execution
+  - no_fabricated_verification

@@ -1,0 +1,78 @@
+# KoreNet Continuity-Governance Migration — Step 9 Import PROPOSAL
+# ---------------------------------------------------------------------------
+# Tier-2 PROPOSE-ONLY package. This artifact PREPARES the step-9 import for human
+# authorization; it does NOT execute, register, or certify anything. It is DRAFT.
+#
+# Governance chain (unchanged, fail-closed):
+#   1. Human ratifies config/migration/krn-orch-comp-001.orchestrator.yaml via PR.
+#   2. A human registers this runbook in Tools/runbook-executor (separate step).
+#   3. Human supplies EXACT phrase below; runbook-executor runs PNR preflight +
+#      kill-switch check; only then does import proceed.
+# No agent may perform steps 1-3. No agent may lift the Tier-2 gate.
+
+proposalId: "RB-KRN-CONT-MIGRATION-001.step9.import"
+runbookId: "RB-KRN-CONT-MIGRATION-001"
+orchestrator: "KRN-ORCH-COMP-001"
+classification: "Continuity_Governance"
+tier: tier2_human_gated
+status: DRAFT
+registeredInExecutor: false          # confirmed NOT registered (config/runbooks scan 2026-07-16)
+proposedBy: "Copilot Prime (agent) — proposal only, no certification, no execution"
+proposedAt: "2026-07-16T00:00:00Z"
+
+# --- The ONLY remaining human step -----------------------------------------
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-CONT-MIGRATION-001"
+preflight:
+  pnr: required                       # KoreOps.PNR.Module go-live status must be Armed
+  killSwitch: must_be_disarmed
+  failClosed: true                    # missing/unreachable preflight => REFUSE
+
+# --- What step 9 would import (scope) --------------------------------------
+# NOTE: nothing here is a certified fact. These are the evidence-backed targets
+# gathered in steps 2-8; each requires per-item verification before import.
+importScope:
+  governanceModel:
+    source: /memories/repo/active-governance-model.md (session context)
+    target: config/governance/ (reviewable policy data)
+    reconcilesTo: KORENET-AGENT-AUTHORITY-TIERS
+  orchestrator:
+    source: config/migration/krn-orch-comp-001.orchestrator.yaml (DRAFT)
+    target: ratified governance artifact (post-PR)
+  entities:
+    source: korenet_entities schema (entity_profiles, entity_accounts, vault_pairings, credit_lines)
+    target: existing KoreID-anchored persistence (NO new schema proposed)
+  pendingDiscovery:
+    - insurance_binder      # NO code representation found; NOT importable until scaffolded/sourced
+    - trading_modules       # pending_discovery
+    - card_modules          # pending_discovery
+
+# --- Preconditions that MUST be true before a human confirms ---------------
+preconditions:
+  - orchestrator_ratified_by_human_via_PR: false      # blocker
+  - runbook_registered_in_executor: false             # blocker
+  - insurance_binder_source_or_scaffold_resolved: false
+  - per_item_evidence_verified_and_traceable: false
+  - authoritative_KRN_source_records_provided: false  # RCPT/KRN-CONT still absent
+
+# --- Doctrine gates (all must hold) ----------------------------------------
+gates:
+  - governance_before_execution
+  - authorization_before_execution
+  - validation_before_settlement
+  - immutable_audit
+  - no_silent_failures
+  - no_fabricated_verification
+
+observability:
+  correlationIdRequired: true
+  errorRouting:
+    infrastructure: korenet-infrastructure-errors
+    compliance: korenet-compliance-errors
+  visibility: [eventbus, dashboard, teams]
+
+# --- Honest status ---------------------------------------------------------
+verdict: >
+  Step 9 is BLOCKED. All preconditions are currently false. This proposal is the
+  complete agent-side package; execution requires human ratification (PR),
+  human runbook registration, and the exact confirmation phrase with a passing
+  PNR preflight. No import has occurred and none will occur without those.
