@@ -260,6 +260,10 @@
 			"type": "http",
 			"url": "https://mcp-postgres.korenet.cloud/mcp"
 		},
+		"vectormesh-mcp": {
+			"type": "http",
+			"url": "https://mcp-vectormesh.korenet.cloud/mcp"
+		},
 		"kubernetes": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",
