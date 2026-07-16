@@ -75,7 +75,7 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
     public Task<IActionResult> GetPaymentMirrorStatus(string uetr, CancellationToken cancellationToken) =>
         GetProposalStatus(uetr, "PAYMENT_MIRROR", cancellationToken);
 
-    [HttpGet("/api/v1/vector-zulu/proposals/{transferId}/approval")]
+    [HttpGet("/api/v1/vector-zulu/proposals/{transferId}/approval", Order = -100)]
     public async Task<IActionResult> GetProposalApprovalInstructions(
         string transferId,
         CancellationToken cancellationToken)
@@ -112,7 +112,7 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
         });
     }
 
-    [HttpPost("/api/v1/vector-zulu/proposals/{transferId}/authorize")]
+    [HttpPost("/api/v1/vector-zulu/proposals/{transferId}/authorize", Order = -100)]
     public async Task<IActionResult> AuthorizeProposal(
         string transferId,
         CancellationToken cancellationToken)
