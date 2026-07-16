@@ -35,9 +35,16 @@ metadata:
   namespace: kip-system
 spec:
   secretName: vault-ca-secret
+  # Break-glass (2026-07-16): repointed from ClusterIssuer/vault-issuer to the
+  # Ready self-signed Issuer while vault-issuer is Degraded (VaultError). The
+  # Vault PKI path cannot be repaired without a privileged Vault token, which is
+  # unrecoverable (recovery keys absent; all stored tokens revoked). This cert is
+  # an internal service TLS cert (CN=vault.kip-system.svc.cluster.local) with no
+  # public ACME challenge path, so a self-signed issuer is the correct alternate.
+  # Revert to ClusterIssuer/vault-issuer once Vault PKI auth is restored.
   issuerRef:
-    name: vault-issuer
-    kind: ClusterIssuer
+    name: selfsigned-issuer
+    kind: Issuer
   commonName: "vault.kip-system.svc.cluster.local"
   dnsNames:
   - vault.kip-system.svc.cluster.local
