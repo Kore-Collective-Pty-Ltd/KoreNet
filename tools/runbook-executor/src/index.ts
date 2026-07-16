@@ -2255,6 +2255,11 @@ function createMcpServer(): McpServer {
     // never sees a rejected/aborted call. An internal failure surfaces as a
     // structured error message with isError=true instead of an invalid message.
     const message = err instanceof Error ? err.message : String(err);
+    // Observability: this read-only listing tool has no dependencies on the
+    // gated Phase-0 artifacts, so any failure here is unexpected and MUST be
+    // recorded — otherwise the isError payload is the only trace and diagnosis
+    // is impossible from server logs.
+    log('runbooks_listRegistered', 'HIGH', 'runbooks_listRegistered failed', { message });
     return {
       content: [
         {
@@ -3557,8 +3562,32 @@ async function main(): Promise<void> {
     await server.connect(transport);
   }
 
-  app.listen(PORT, () => {
+  const healthServer = app.listen(PORT, () => {
     log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
+  });
+
+  // Guard the health/HTTP listener against a fatal, un-catchable process crash.
+  // `app.listen` reports bind failures (e.g. EADDRINUSE when a second instance
+  // of this server or another process already holds the port) via an 'error'
+  // EVENT — NOT a thrown/rejected promise — so `main().catch` cannot see it and
+  // the default behaviour is an uncaught exception that kills the process.
+  //
+  // In stdio mode the MCP transport is already connected and serving tools
+  // (runbooks_listRegistered, runbooks_execute, ...); the health HTTP port is
+  // non-critical, so a bind collision must be tolerated (log + continue) rather
+  // than taking the whole MCP server down. In HTTP mode the port IS the service
+  // (the /mcp endpoint), so a bind failure remains fatal.
+  healthServer.on('error', (err: NodeJS.ErrnoException) => {
+    const isPortInUse = err.code === 'EADDRINUSE';
+    if (MCP_HTTP_ENABLED || !isPortInUse) {
+      log('startup', 'CRITICAL', `Health/MCP HTTP listener failed on :${PORT}: ${err.message}`);
+      process.exit(1);
+    }
+    log(
+      'startup',
+      'MEDIUM',
+      `Health port :${PORT} already in use — continuing without the health listener (stdio MCP transport is unaffected): ${err.message}`,
+    );
   });
 
   log('startup', 'LOW', 'runbook-executor started');
