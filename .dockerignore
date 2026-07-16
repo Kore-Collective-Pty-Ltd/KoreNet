@@ -152,3 +152,27 @@ _rbx.tar
 **/*.tar
 _backup_*.yaml
 _dossier_*.xml
+
+# --- runbook-executor REQUIRED evidence runbook definitions (last-match-wins) ---
+# The Tools/runbook-executor/Dockerfile COPYs these exact runbook_plan.json /
+# runbook_registration_request.json files (steps 38-45) and the executor reads
+# them at runtime via KORENET_SOVEREIGN_EVIDENCE_DIR. They are runbook DEFINITIONS
+# (masked account refs + SHA-256 hashes, no cleartext PANs/credentials) and were
+# already baked into the last-good image. The blanket `**/sovereign_evidence/**`
+# and `**/onboarding_backfill_purge_*/**` excludes above (PII protection for
+# purged_rows_export.json / koreid-allocation.*) otherwise re-exclude them and
+# break `az acr build`. Re-include ONLY these files (and their parent dirs so the
+# ignore walker descends); everything else under sovereign_evidence stays excluded.
+!deployments/sovereign_evidence/
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
+!deployments/sovereign_evidence/korenet_go_live_prod_001/
+!deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json
+!deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
