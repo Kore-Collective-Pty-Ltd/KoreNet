@@ -18,11 +18,13 @@ spec:
           {{- end }}
           labels:
             {{- include "stripe-webhook-injector.selectorLabels" . | nindent 12 }}
-            # Activate AKS Workload Identity so DefaultAzureCredential uses the
-            # federated token for the SA's annotated client-id instead of falling
-            # back to IMDS (which fails with "Multiple user assigned identities
-            # exist" when the node has more than one UAMI).
-            azure.workload.identity/use: "true"
+            # NOTE: the azure.workload.identity/use label is intentionally ABSENT.
+            # The korenet-deploy SA is NOT federated for this workload's subject,
+            # and 806affba is an App Registration ("KoreNet Email Service"), not a
+            # UAMI. Adding the WI label makes the mutating webhook inject federated-
+            # token env that overrides the SP EnvironmentCredential below, forcing a
+            # broken WorkloadIdentity path (and IMDS "Multiple user assigned
+            # identities exist" on multi-UAMI nodes). Auth is via SP env instead.
         spec:
           {{- with .Values.imagePullSecrets }}
           imagePullSecrets:
