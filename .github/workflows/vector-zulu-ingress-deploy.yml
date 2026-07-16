@@ -1,0 +1,90 @@
+name: Vector Zulu Dedicated Ingress Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/ingress-vector-zulu.yaml'
+      - '.github/workflows/vector-zulu-ingress-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: korenet
+  RELEASE: korenet-api
+  CHART: Infrastructure/helm/korenet-umbrella/charts/korenet-api
+
+jobs:
+  deploy-route:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.2.3
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name "${AKS_CLUSTER}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Deploy route without changing API image
+        shell: bash
+        run: |
+          set -euo pipefail
+          helm status "${RELEASE}" --namespace "${NAMESPACE}" >/dev/null
+          BEFORE_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${RELEASE}" -o jsonpath='{.spec.template.spec.containers[0].image}')"
+          helm upgrade "${RELEASE}" "${CHART}" \
+            --namespace "${NAMESPACE}" \
+            --reuse-values \
+            --atomic \
+            --wait \
+            --timeout 10m
+          AFTER_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${RELEASE}" -o jsonpath='{.spec.template.spec.containers[0].image}')"
+          test "${BEFORE_IMAGE}" = "${AFTER_IMAGE}"
+          kubectl -n "${NAMESPACE}" get ingress "${RELEASE}-vector-zulu"
+
+      - name: Verify dedicated Vector Zulu route
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            CODE="$(curl -sS -o /tmp/vz-route.json -w '%{http_code}' \
+              -X POST \
+              -H 'Content-Type: application/json' \
+              --data-binary '{}' \
+              https://vector-api.korenet.cloud/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize || true)"
+            if [ "${CODE}" = "401" ]; then
+              python - <<'PY'
+          import json
+          with open('/tmp/vz-route.json', encoding='utf-8') as stream:
+              body = json.load(stream)
+          assert body.get('reason') == 'JWT_OR_TENANT_INVALID', body
+          PY
+              exit 0
+            fi
+            echo "Attempt ${attempt}/10 returned HTTP ${CODE}"
+            sleep 10
+          done
+          cat /tmp/vz-route.json || true
+          exit 1
