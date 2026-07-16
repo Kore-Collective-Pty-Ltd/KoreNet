@@ -251,6 +251,16 @@ public sealed class VectorZuluFlowCompatibilityMiddleware
                 uetr,
                 status = "PENDING_APPROVAL",
                 requiresApproval = true,
+                proposalOnly = true,
+                executionEnabled = false,
+                approvalProcess = new
+                {
+                    mode = "PROGRAMMATIC_AUTH_THEN_RUNBOOK",
+                    authorizationEndpoint = $"/api/v1/vector-zulu/proposals/{transferId}/authorize",
+                    directExecutionSupported = false,
+                    runbookRegistered = false,
+                    nextAction = "Submit a JWT+LICK-signed authorization request. Authentication is evaluated programmatically; execution still requires a registered rail-specific runbook, RS256 approval envelope, exact confirmation phrase, and PNR preflight."
+                },
                 idempotent = existing is not null
             });
         }
