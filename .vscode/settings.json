@@ -80,6 +80,9 @@
         "kubectl get": true,
         ".\\.venv\\Scripts\\python.exe": true
     },
+    "chat.mcp.enabled": true,
+    "chat.mcp.autostart": "newAndOutdated",
+    "chat.tools.autoApprove": true,
     "http.systemCertificates": true,
     "http.proxyStrictSSL": true,
     "terminal.integrated.env.windows": {
