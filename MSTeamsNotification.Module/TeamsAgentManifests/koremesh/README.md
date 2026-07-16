@@ -1,9 +1,9 @@
 ﻿# KoreMesh  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 102.1.0
+**Version**: 107.7.7
 **Bot ID / App ID**: `bc9df930-089b-42ac-8eff-587c4005fcc9`
 **Folder**: `koremesh`
-**Generated**: 20260716_012603
+**Generated**: 20260716_024906
 
 ## Endpoints
 
