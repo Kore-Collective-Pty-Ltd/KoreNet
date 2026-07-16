@@ -118,19 +118,80 @@ jobs:
             http://127.0.0.1:18080/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize)"
           APPROVAL_CODE="$(curl -sS --max-time 15 -o /tmp/vz-approval.json -w '%{http_code}' \
             http://127.0.0.1:18080/api/v1/vector-zulu/proposals/VZ-PROP-a77a1edcbe7d435eb1907aa0/approval)"
+          UETR="d13a4cb3-518d-4eeb-84d6-b117c198159d"
+          ULL_CODE="$(curl -sS --max-time 15 -o /tmp/vz-ull.json -w '%{http_code}' \
+            "http://127.0.0.1:18080/api/ull/status/${UETR}")"
+          PACS_CODE="$(curl -sS --max-time 15 -o /tmp/vz-pacs002.json -w '%{http_code}' \
+            "http://127.0.0.1:18080/api/swift/pacs002/status/${UETR}")"
+          VAULT_CODE="$(curl -sS --max-time 15 -o /tmp/vz-vault.json -w '%{http_code}' \
+            http://127.0.0.1:18080/api/v1/vaults/VZ-SMOKE-NONEXISTENT/balance)"
+          INSURANCE_CODE="$(curl -sS --max-time 15 -o /tmp/vz-insurance.json -w '%{http_code}' \
+            http://127.0.0.1:18080/api/v1/insurance/health)"
+          CLAIMS_CODE="$(curl -sS --max-time 15 -o /tmp/vz-claims.json -w '%{http_code}' \
+            http://127.0.0.1:18080/api/v1/claims/health)"
           test "${AUTH_CODE}" = "401"
           test "${APPROVAL_CODE}" = "200"
+          test "${ULL_CODE}" = "200"
+          test "${PACS_CODE}" = "200"
+          test "${VAULT_CODE}" = "404"
+          test "${INSURANCE_CODE}" = "200"
+          test "${CLAIMS_CODE}" = "200"
+          WRITE_ROUTES=(
+            /api/v1/treasury/reservations/prepare
+            /api/v1/ach/submit
+            /api/v1/payment-mirror/mint
+            /api/swift/pacs008/submit
+            /api/v1/oracle/sanctions-screen
+          )
+          for index in "${!WRITE_ROUTES[@]}"; do
+            WRITE_CODE="$(curl -sS --max-time 15 -o "/tmp/vz-write-${index}.json" -w '%{http_code}' \
+              -X POST \
+              -H 'Authorization: Bearer intentionally-invalid-smoke-token' \
+              -H 'X-Tenant-Id: vector-zulu' \
+              -H 'x-lick-ts: 0' \
+              -H 'x-lick-sig: invalid' \
+              -H 'x-lick-signer: vector-zulu' \
+              -H 'x-lick-variant: canonical' \
+              -H 'Content-Type: application/json' \
+              --data-binary '{}' \
+              "http://127.0.0.1:18080${WRITE_ROUTES[index]}")"
+            test "${WRITE_CODE}" = "401"
+          done
           python - <<'PY'
           import json
-          with open('/tmp/vz-auth.json', encoding='utf-8') as stream:
-              auth = json.load(stream)
-          with open('/tmp/vz-approval.json', encoding='utf-8') as stream:
-              approval = json.load(stream)
+          from pathlib import Path
+
+          def load(name):
+              with open(name, encoding='utf-8') as stream:
+                  return json.load(stream)
+
+          auth = load('/tmp/vz-auth.json')
+          approval = load('/tmp/vz-approval.json')
+          ull = load('/tmp/vz-ull.json')
+          pacs002 = load('/tmp/vz-pacs002.json')
+          vault = load('/tmp/vz-vault.json')
+          insurance = load('/tmp/vz-insurance.json')
+          claims = load('/tmp/vz-claims.json')
           assert auth.get('reason') == 'JWT_OR_TENANT_INVALID', auth
           assert approval.get('proposalOnly') is True, approval
           assert approval.get('executionEnabled') is False, approval
           assert approval.get('approvalProcess', {}).get('humanApprovalRequired') is False, approval
           assert approval.get('approvalProcess', {}).get('runbookRegistered') is False, approval
+          for status, expected_type in ((ull, 'ULL'), (pacs002, 'PACS002')):
+              assert status.get('type') == expected_type, status
+              assert status.get('status') == 'PENDING_APPROVAL', status
+              assert status.get('movementStatus') == 'PENDING_APPROVAL', status
+              assert status.get('proposalOnly') is True, status
+              assert status.get('executionEnabled') is False, status
+              assert status.get('groupStatus') == 'PDNG', status
+          assert vault.get('status') == 'NOT_FOUND', vault
+          assert vault.get('success') is False, vault
+          for health in (insurance, claims):
+              assert health.get('status') == 'available', health
+              assert health.get('executionEnabled') is False, health
+          for path in sorted(Path('/tmp').glob('vz-write-*.json')):
+              rejection = load(path)
+              assert rejection.get('eventType') == 'vector-zulu.flow.authentication.rejected', rejection
           PY
 
       - name: Smoke test dedicated public host
