@@ -268,6 +268,10 @@
 			"type": "http",
 			"url": "https://mcp-korevaults.korenet.cloud/mcp"
 		},
+		"korepay-mcp": {
+			"type": "http",
+			"url": "https://mcp-korepay.korenet.cloud/mcp"
+		},
 		"kubernetes": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",
