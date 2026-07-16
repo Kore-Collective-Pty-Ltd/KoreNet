@@ -8,32 +8,22 @@ metadata:
 
 ---
 apiVersion: cert-manager.io/v1
-kind: ClusterIssuer
-metadata:
-  name: vault-issuer
-spec:
-  vault:
-    server: https://vault.kip-system.svc.cluster.local:8200
-    path: pki_int/sign/korenet-services
-    auth:
-      kubernetes:
-        mountPath: /v1/auth/kubernetes
-        role: lick
-        secretRef:
-          name: cert-manager-vault-token
-          key: token
-
----
-apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: vault-ca-certificate
   namespace: kip-system
 spec:
   secretName: vault-ca-secret
+  # Break-glass (2026-07-16): repointed from ClusterIssuer/vault-issuer to the
+  # Ready self-signed Issuer while vault-issuer is Degraded (VaultError). The
+  # Vault PKI path cannot be repaired without a privileged Vault token, which is
+  # unrecoverable (recovery keys absent; all stored tokens revoked). This cert is
+  # an internal service TLS cert (CN=vault.kip-system.svc.cluster.local) with no
+  # public ACME challenge path, so a self-signed issuer is the correct alternate.
+  # The dead ClusterIssuer/vault-issuer was removed (Vault PKI unrepairable); recreate + repoint if restored.
   issuerRef:
-    name: vault-issuer
-    kind: ClusterIssuer
+    name: selfsigned-issuer
+    kind: Issuer
   commonName: "vault.kip-system.svc.cluster.local"
   dnsNames:
   - vault.kip-system.svc.cluster.local
