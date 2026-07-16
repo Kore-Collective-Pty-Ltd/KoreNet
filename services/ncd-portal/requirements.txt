@@ -8,6 +8,7 @@ python-dateutil==2.8.2
 gunicorn==21.2.0
 reportlab>=4.0
 pypdf>=3.0
+fpdf2>=2.7.6
 azure-servicebus>=7.11.0
 requests>=2.31.0
 msal==1.29.0
