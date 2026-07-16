@@ -272,6 +272,34 @@
 			"type": "http",
 			"url": "https://mcp-korepay.korenet.cloud/mcp"
 		},
+		"kors-mcp": {
+			"type": "http",
+			"url": "https://mcp-kors.korenet.cloud/mcp"
+		},
+		"pnr-mcp": {
+			"type": "http",
+			"url": "https://mcp-pnr.korenet.cloud/mcp"
+		},
+		"gbcc-mcp": {
+			"type": "http",
+			"url": "https://mcp-gbcc.korenet.cloud/mcp"
+		},
+		"koreops-mcp": {
+			"type": "http",
+			"url": "https://mcp-koreops.korenet.cloud/mcp"
+		},
+		"korerouter-mcp": {
+			"type": "http",
+			"url": "https://mcp-korerouter.korenet.cloud/mcp"
+		},
+		"korebridge-mcp": {
+			"type": "http",
+			"url": "https://mcp-korebridge.korenet.cloud/mcp"
+		},
+		"koretradex-mcp": {
+			"type": "http",
+			"url": "https://mcp-koretradex.korenet.cloud/mcp"
+		},
 		"kubernetes": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",
