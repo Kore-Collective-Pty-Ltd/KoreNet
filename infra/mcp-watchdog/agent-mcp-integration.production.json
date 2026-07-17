@@ -132,10 +132,10 @@
         "the-scribe"
       ]
     },
-    "microsoft-sentinel": {
+    "sentinel-mcp": {
       "type": "http",
-      "url": "https://sentinel.microsoft.com/mcp/data-exploration",
-      "healthEndpoint": "https://sentinel.microsoft.com/mcp/data-exploration",
+      "url": "https://mcp-sentinel.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-sentinel.korenet.cloud/mcp",
       "applyToAgents": [
         "sentinel",
         "inspector-gadget",
