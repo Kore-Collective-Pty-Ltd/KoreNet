@@ -1,0 +1,314 @@
+# KoreNet Omega 20 — Observability Coverage Intelligence (OBS)
+#
+#   kubectl apply -f deploy/omega20/obs-coverage-intelligence/k8s.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega20-obs
+  namespace: default
+  labels:
+    app: omega20-obs-coverage-intelligence
+  annotations:
+    azure.workload.identity/client-id: "${OBS_WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega20-obs-config
+  namespace: default
+  labels:
+    app: omega20-obs-coverage-intelligence
+data:
+  OBS_INVENTORY_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "korenet.cloud"
+  KORENET_JWT_AUDIENCE: "api.korenet.cloud"
+  KORENET_JWT_SUBJECT: "omega20-obs-coverage-intelligence"
+  OBS_AUTH_ENFORCE: "true"
+  OBS_AUTH_AUDIENCE: "korenet-fleet"
+  OBS_AUTH_ISSUER: "https://auth.korenet.cloud"
+  OBS_EVENT_TOPIC: "sentinel-events"
+  OBS_ERROR_TOPIC: "korenet-infrastructure-errors"
+  OBS_EVENT_SUBSCRIPTION: "korenet-obs-consumer"
+  OBS_WEIGHT_TRACES: "0.25"
+  OBS_WEIGHT_METRICS: "0.25"
+  OBS_WEIGHT_LOGS: "0.20"
+  OBS_WEIGHT_ALERTING: "0.15"
+  OBS_WEIGHT_DASHBOARD: "0.10"
+  OBS_WEIGHT_PROBE: "0.05"
+  OBS_HEALTHY_FLOOR: "0.85"
+  OBS_DEGRADED_FLOOR: "0.50"
+  OBS_MAX_PROPOSALS_PER_CLASS: "25"
+  OBS_UPSTREAM_TIMEOUT_SECONDS: "15"
+  OBS_PG_MIN_POOL: "1"
+  OBS_PG_MAX_POOL: "5"
+  OBS_TELEMETRY_ENABLED: "true"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega20-obs-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "${OBS_WORKLOAD_IDENTITY_CLIENT_ID}"
+    keyvaultName: "${KEYVAULT_NAME}"
+    tenantId: "${AZURE_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: obs-lick-key
+          objectType: secret
+        - |
+          objectName: korenet-pg-connection-string
+          objectType: secret
+  secretObjects:
+    - secretName: omega20-obs-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: obs-lick-key
+          key: OBS_LICK_KEY
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega20-obs-coverage-intelligence
+  namespace: default
+  labels:
+    app: omega20-obs-coverage-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega20-obs-coverage-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega20-obs-coverage-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega20-obs
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega20-obs-coverage-intelligence
+      containers:
+        - name: obs
+          image: korenetsacr.azurecr.io/omega20-obs-coverage-intelligence:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega20-obs-config
+            - secretRef:
+                name: omega20-obs-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega20-obs-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega20-obs-coverage-intelligence
+  namespace: default
+  labels:
+    app: omega20-obs-coverage-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega20-obs-coverage-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-obs-coverage-intelligence
+  namespace: default
+  labels:
+    app: mcp-obs-coverage-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-obs-coverage-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-obs-coverage-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega20-obs
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-obs-coverage-intelligence-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: OBS_API_BASE_URL
+              value: "http://omega20-obs-coverage-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega20-obs-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-obs-coverage-intelligence
+  namespace: default
+  labels:
+    app: mcp-obs-coverage-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-obs-coverage-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega20-obs-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega20-obs-coverage-intelligence
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omega20-obs-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omega20-obs-coverage-intelligence
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
