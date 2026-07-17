@@ -84,9 +84,13 @@ def _cusip_check(cusip: str) -> bool:
 
 
 def _cins_valid(cins: str) -> bool:
-    if not re.fullmatch(r"[A-Z][0-9A-Z]{8}[0-9]", cins.upper()):
+    # A CINS is 9 chars: a leading domicile letter, 7 body chars, 1 check digit.
+    # The check digit uses the CUSIP mod-10 double-add-double over the FULL 9
+    # characters (the leading letter is included, not stripped).
+    c = cins.upper()
+    if not re.fullmatch(r"[A-Z][0-9A-Z*@#]{7}[0-9]", c):
         return False
-    return _cusip_check(cins[1:])
+    return _cusip_check(c)
 
 
 @dataclass
