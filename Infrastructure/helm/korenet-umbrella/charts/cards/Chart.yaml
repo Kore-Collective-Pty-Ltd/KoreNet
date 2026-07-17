@@ -1,6 +1,0 @@
-apiVersion: v2
-name: cards
-description: KoreNet cards service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

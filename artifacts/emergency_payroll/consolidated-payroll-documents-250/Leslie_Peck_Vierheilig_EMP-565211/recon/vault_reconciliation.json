@@ -1,9 +1,0 @@
-{
-  "pairingChain": [
-    "FNB_ZAR_NOMFC_PRIMARY",
-    "STANDBANK_ZAR_CORRIDOR",
-    "EMPLOYEE_ACCOUNT"
-  ],
-  "executionStatus": "CREDITED",
-  "runbookId": "EPR-RB-20260607211128-BCB3D24B"
-}

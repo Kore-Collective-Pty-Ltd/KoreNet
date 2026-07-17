@@ -1,6 +1,0 @@
-# values-prod-endpoints.yaml — Production endpoint overrides for Umbrella Control Plane
-# Use with: helm upgrade --install umbrella-controlplane ./umbrella-controlplane -f values-prod-endpoints.yaml
-
-config:
-  ledgerEventStreamUrl: "https://ledger.korenet.cloud"
-  auditStoreUrl: "https://audit.korenet.cloud"

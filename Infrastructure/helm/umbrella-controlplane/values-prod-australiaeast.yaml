@@ -1,5 +1,0 @@
-# values-prod-australiaeast.yaml — Australia East cluster overrides for Umbrella Control Plane
-# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-australiaeast.yaml
-
-workloadIdentity:
-  userAssignedIdentityID: "a68d0f27-a044-4921-ade2-f023e3b8e54d"
