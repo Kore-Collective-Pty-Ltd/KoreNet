@@ -1,0 +1,55 @@
+# KoreNet Omega 20 — Data Residency & Sovereignty Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql.
+# Sovereignty scores are serialized as floats (exact Decimal on the REST surface).
+
+type DimensionResultType {
+  dimension: String!
+  score: Float!
+  status: String!
+  rationale: String!
+}
+
+type AssetResidencyType {
+  name: String!
+  namespace: String!
+  classification: String!
+  sovereigntyScore: Float!
+  status: String!
+  regionOfRecord: String!
+  outOfBoundaryRegions: [String!]!
+  crossBorderRegions: [String!]!
+  regionOfRecordViolation: Boolean!
+  requiresResidency: Boolean!
+  policyPresent: Boolean!
+  policyGap: Boolean!
+  regionUnpinned: Boolean!
+  residency: DimensionResultType!
+  boundary: DimensionResultType!
+  crossBorder: DimensionResultType!
+  policy: DimensionResultType!
+  rationale: String!
+}
+
+type RunbookProposalType {
+  runbookId: String!
+  target: String!
+  rationale: String!
+  expectedOutcome: String!
+  confirmationPhrase: String!
+  executionTool: String!
+  correlationId: String!
+}
+
+type ResidencyReportType {
+  correlationId: String!
+  assetCount: Int!
+  allAssetsCompliant: Boolean!
+  violationCount: Int!
+  assets: [AssetResidencyType!]!
+  proposals: [RunbookProposalType!]!
+}
+
+type Query {
+  """Pull the live catalog snapshot and produce a residency report (read-only)."""
+  residencyReport(correlationId: String): ResidencyReportType!
+}

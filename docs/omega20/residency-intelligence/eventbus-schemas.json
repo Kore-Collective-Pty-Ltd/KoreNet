@@ -1,0 +1,84 @@
+{
+  "description": "KoreNet Omega 20 — RES Azure Service Bus (EventBus) message schemas. Event topic: sentinel-events. Error topic: korenet-infrastructure-errors. Every message carries correlationId + severity + source.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-res-consumer",
+      "messages": [
+        {
+          "subject": "res.service.started",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "LOW", "source": "omega20-residency-intelligence" },
+          "body": {
+            "korenet_event": {
+              "eventType": "res.service.started",
+              "correlationId": "uuid",
+              "severity": "LOW",
+              "source": "omega20-residency-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "version": "string",
+                "authEnforced": "boolean",
+                "lickEnabled": "boolean",
+                "persistence": "boolean",
+                "upstreamConfigured": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "subject": "res.report.generated",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "LOW", "source": "omega20-residency-intelligence" },
+          "body": {
+            "korenet_event": {
+              "eventType": "res.report.generated",
+              "correlationId": "uuid",
+              "severity": "LOW|MEDIUM",
+              "source": "omega20-residency-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "assetCount": "integer",
+                "violationCount": "integer",
+                "allAssetsCompliant": "boolean",
+                "proposals": "integer",
+                "source": "upstream"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES).",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "HIGH", "source": "omega20-residency-intelligence", "errorCode": "string" },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega20-residency-intelligence",
+            "component": "omega20-residency-intelligence",
+            "timestamp": "ISO8601",
+            "error": { "code": "string", "message": "string", "category": "infrastructure" },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}
