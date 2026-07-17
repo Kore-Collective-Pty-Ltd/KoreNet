@@ -1,0 +1,79 @@
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+- name: JWT__Issuer
+  value: korenet.cloud
+- name: JWT__Audience
+  value: api.korenet.cloud
+- name: LICK__HmacKey
+  valueFrom:
+    secretKeyRef:
+      key: UNIVERSAL_LICK_HMAC_KEY
+      name: korenet-secrets
+- name: LICK__UniversalMode
+  value: 'true'
+- name: LICK__ValidityHours
+  value: '24'
+- name: OVEX_JWT_TOKEN
+  valueFrom:
+    secretKeyRef:
+      key: OVEX_JWT_TOKEN
+      name: korenet-secrets
+ingress:
+  annotations:
+    deployment.timestamp: '2025-10-18T15:35:00Z'
+    deployment.trigger: universal-lick-production-deployment
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  className: nginx
+  enabled: true
+  tls:
+  - hosts:
+    - api.korenet.cloud
+    - hooks.korenet.cloud
+    - openbanking.korenet.cloud
+    - settlement.korenet.cloud
+    - lick.korenet.cloud
+    - pulse.korenet.cloud
+    - ids.korenet.cloud
+    - id.korenet.cloud
+    - values.korenet.cloud
+    - rrr.korenet.cloud
+    - sahara.korenet.cloud
+    - control.korenet.cloud
+    - onboarding.korenet.cloud
+    - auth.korenet.cloud
+    - chain.korenet.cloud
+    - benjii.korenet.cloud
+    - api.korecollective.co.za
+    - watchdog.korenet.cloud
+    - doctor.korenet.cloud
+    - ledger.korenet.cloud
+    - verify.korenet.cloud
+    - sentinel.korenet.cloud
+    - sentinelapi.korenet.cloud
+    - sentinelmobile.korenet.cloud
+    - explorer.korenet.cloud
+    - audit.korenet.cloud
+    - bond.korenet.cloud
+    - cryptohost.korenet.cloud
+    - one.korenet.cloud
+    - globalmesh.korenet.cloud
+    - governance.korenet.cloud
+    - compliance.korenet.cloud
+    - security.korenet.cloud
+    - quest.korenet.cloud
+    - keymanager.korenet.cloud
+    - unify.korenet.cloud
+    - korehq.korenet.cloud
+    - docs.korenet.cloud
+    - charts.korenet.cloud
+    - isdo.korenet.cloud
+    - flashloan.korenet.cloud
+    - flashmint.korenet.cloud
+    - bank.korenet.cloud
+    - elite.korenet.cloud
+    - portal.korenet.cloud
+    secretName: wildcardcloudcert-fullchain

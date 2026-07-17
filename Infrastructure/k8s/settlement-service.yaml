@@ -1,0 +1,343 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: settlement-service
+  namespace: korenet
+  labels:
+    app: korenet
+    component: settlement
+    version: 2024.1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: korenet
+      component: settlement
+  template:
+    metadata:
+      labels:
+        app: korenet
+        component: settlement
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: settlement-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+      containers:
+        - name: settlement
+          image: korenetsacr.azurecr.io/korenet/settlement-engine:2024.1
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8083
+              protocol: TCP
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+          env:
+            - name: SERVICE_NAME
+              value: "settlement"
+            - name: SERVICE_PORT
+              value: "8083"
+            - name: LOG_LEVEL
+              value: "info"
+            - name: BLOCKCHAIN_NODE_URL
+              value: "https://mainnet.infura.io/v3/${INFURA_PROJECT_ID}"
+            - name: INFURA_PROJECT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: blockchain-secrets
+                  key: infura-project-id
+            - name: QUANTUM_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: quantum-key
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: settlement-db-url
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: REDIS_CONNECTION_STRING
+            - name: PAYMENT_SERVICE_URL
+              value: "http://payment-service:8082"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:8081"
+            - name: COMPLIANCE_SERVICE_URL
+              value: "http://compliance-service:8084"
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: KoreNet__EventHub__Enabled
+              value: "true"
+            - name: KoreNet__EventHub__FullyQualifiedNamespace
+              value: "korenet-eventhub-ns.servicebus.windows.net"
+            - name: KoreNet__EventHub__SwallowPublishFailures
+              value: "true"
+            - name: KORENET_EVENTHUB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-eventhub-secret
+                  key: KORENET_EVENTHUB_CONNECTION_STRING
+                  optional: true
+          resources:
+            limits:
+              cpu: 3000m
+              memory: 8Gi
+            requests:
+              cpu: 2000m
+              memory: 4Gi
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /health/startup
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 12
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: config-volume
+              mountPath: /app/config
+              readOnly: true
+            - name: blockchain-keys
+              mountPath: /app/keys
+              readOnly: true
+            - name: settlement-cache
+              mountPath: /app/cache
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: config-volume
+          configMap:
+            name: settlement-config
+        - name: blockchain-keys
+          secret:
+            secretName: blockchain-keys
+            defaultMode: 0600
+        - name: settlement-cache
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: settlement-service
+  namespace: korenet
+  labels:
+    app: korenet
+    component: settlement
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8083
+      targetPort: http
+      protocol: TCP
+      name: http
+    - port: 9090
+      targetPort: metrics
+      protocol: TCP
+      name: metrics
+  selector:
+    app: korenet
+    component: settlement
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settlement-config
+  namespace: korenet
+  labels:
+    app: korenet
+    component: settlement
+data:
+  config.yaml: |
+    service:
+      name: settlement
+      port: 8083
+      version: 2024.1
+      environment: production
+
+    blockchain:
+      network: "mainnet"
+      confirmations: 6
+      gasLimit: 21000
+      maxFeePerGas: "50"
+      maxPriorityFeePerGas: "2"
+      providers:
+        - type: "infura"
+          priority: 1
+          url: "${BLOCKCHAIN_NODE_URL}"
+        - type: "alchemy"
+          priority: 2
+          url: "https://eth-mainnet.alchemyapi.io/v2/${ALCHEMY_API_KEY}"
+      chains:
+        - name: "ethereum"
+          chainId: 1
+          enabled: true
+        - name: "polygon"
+          chainId: 137
+          enabled: true
+        - name: "bitcoin"
+          network: "mainnet"
+          enabled: true
+        
+    settlement:
+      maxAmount: 100000000
+      currencies:
+        - code: "USD"
+          enabled: true
+        - code: "EUR"
+          enabled: true
+        - code: "ZAR"
+          enabled: true
+        - code: "UGX"
+          enabled: true
+      processingTimeout: "120s"
+      vaultTimeout: "300s"
+      nettingEnabled: true
+      internalSettlementWindow: "60m"
+      externalSettlementWindow: "24h"
+      quantum:
+        enabled: true
+        algorithm: "SPHINCS+"
+        keyRotationDays: 30
+      
+    logging:
+      level: "info"
+      format: "json"
+      includeTraceId: true
+      
+    monitoring:
+      enabled: true
+      metricsPort: 9090
+      healthPort: 8083
+      
+    tracing:
+      enabled: true
+      jaegerEndpoint: "http://jaeger-collector:14268/api/traces"
+      samplingRate: 0.1
+      
+    cache:
+      type: "redis"
+      ttl: "30m"
+      
+    queue:
+      type: "azure-service-bus"
+      settlementQueue: "settlement-events"
+      notificationQueue: "notification-events"
+      auditQueue: "audit-events"
+      maxRetries: 5
+      retryDelay: "10s"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: blockchain-secrets
+  namespace: korenet
+type: Opaque
+stringData:
+  infura-project-id: "a1b2c3d4e5f6g7h8i9j0"
+  alchemy-api-key: "xYz_AbCdEfGhIjKlMnOp"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: blockchain-keys
+  namespace: korenet
+type: Opaque
+stringData:
+  eth_keystore.json: |
+    {
+      "version": 3,
+      "id": "7e59dc02-8d42-409d-affe-8238c614d495",
+      "address": "6a99e8a81aaeecb39207d72e269c234a7a2c07d0",
+      "crypto": {
+        "ciphertext": "fda3b6a8c1cf757b8e60a8aef5c4b9ad2e34ec11a38f607d127d589d653a7132",
+        "cipherparams": {
+          "iv": "18b6b9f01d7c8bc4964e6a0e2d38e06f"
+        },
+        "cipher": "aes-128-ctr",
+        "kdf": "scrypt",
+        "kdfparams": {
+          "dklen": 32,
+          "salt": "074e89d2c9f33175c7627931b5a599d04cdab19b42ae052f076d675bd6cad15b",
+          "n": 8192,
+          "r": 8,
+          "p": 1
+        },
+        "mac": "a1b95367ce40a1c8585f1d7583ad7ec7cbf171cbf234d8015b82b741e5afe2f3"
+      }
+    }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: settlement-hpa
+  namespace: korenet
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: settlement-service
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 50
+        periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 20
+        periodSeconds: 60

@@ -1,0 +1,56 @@
+{
+  "timestamp": "2025-10-02T11:52:27.342000",
+  "total_payments": 3,
+  "total_pdfs_generated": 9,
+  "payments": [
+    {
+      "amount": 99009999.0,
+      "currency": "USD",
+      "name": "99M USD",
+      "tranche": "Tranche 1",
+      "transaction_ref": "TRNREF-99M",
+      "mt199_id": "MT199-NUDGE-99M"
+    },
+    {
+      "amount": 3000009999.0,
+      "currency": "USD",
+      "name": "3B USD",
+      "tranche": "Tranche 2",
+      "transaction_ref": "TRNREF-3B",
+      "mt199_id": "MT199-NUDGE-3B"
+    },
+    {
+      "amount": 16900909999.0,
+      "currency": "USD",
+      "name": "16B USD",
+      "tranche": "Tranche 3",
+      "transaction_ref": "TRNREF-16B",
+      "mt199_id": "MT199-NUDGE-16B"
+    }
+  ],
+  "source": {
+    "name": "KoreNet Nostro Account - Marjorie Investec",
+    "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJ",
+    "country": "ZA"
+  },
+  "destination": {
+    "name": "G'LAVIE ART CAPITAL LIMITED",
+    "account": "747-215838-838",
+    "bank": "HSBC Hong Kong",
+    "swift": "HSBCHKHHKHH",
+    "country": "HK"
+  },
+  "files_generated": [
+    "hsbc_hk_deep_root_traces_20251002_115227/Payment_Trace_99M_USD_20251002_115227.pdf",
+    "hsbc_hk_deep_root_traces_20251002_115227/Settlement_Trace_99M_USD_20251002_115227.pdf",
+    "hsbc_hk_deep_root_traces_20251002_115227/MT199_Message_99M_USD_20251002_115227.pdf",
+    "hsbc_hk_deep_root_traces_20251002_115227/Payment_Trace_3B_USD_20251002_115227.pdf",
+    "hsbc_hk_deep_root_traces_20251002_115227/Settlement_Trace_3B_USD_20251002_115227.pdf",
+    "hsbc_hk_deep_root_traces_20251002_115227/MT199_Message_3B_USD_20251002_115227.pdf",
+    "hsbc_hk_deep_root_traces_20251002_115227/Payment_Trace_16B_USD_20251002_115227.pdf",
+    "hsbc_hk_deep_root_traces_20251002_115227/Settlement_Trace_16B_USD_20251002_115227.pdf",
+    "hsbc_hk_deep_root_traces_20251002_115227/MT199_Message_16B_USD_20251002_115227.pdf"
+  ]
+}

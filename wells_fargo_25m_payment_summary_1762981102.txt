@@ -1,0 +1,68 @@
+
+WELLS FARGO 25M USD PAYMENT - PACS.008 FORMAT
+===============================================
+
+TRANSACTION IDENTIFIERS
+-----------------------
+KoreID:          KORE-WF-25M-1762981102-FEAC9BC8
+Transaction Ref: PAY-20251112-EDF50A9B
+UETR:            60ebd745-44f4-48ea-a996-2ed0f048d71d
+Escrow ID:       ESCROW-WF-25M-1762981102
+Instruction ID:  INSTR-20251112-DA395D35
+End-to-End ID:   60ebd745-44f4-48ea-a996-2ed0f048d71d
+
+PAYMENT DETAILS
+---------------
+Amount:          $25,000,000.00 USD
+Message Format:  PACS.008.001.08
+Settlement Type: T+0 Flash Settlement
+Creation Time:   2025-11-12T20:58:22.011497Z
+Settlement Date: 2025-11-12
+
+SOURCE
+------
+Vault:           JPMC-VAULT-250B-USD
+Institution:     KoreNet Settlement Node
+BIC:             KORENETVXXX
+
+BENEFICIARY
+-----------
+Name:            Wells Fargo Account Holder
+Account:         1301599765
+Routing:         121000248
+SWIFT:           WFBIUS6SXXX
+Address:         18306 DRIFTWOOD DRIVE E, LAKE TAPPS WA 98391
+Bank:            WELLS FARGO, 1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092
+
+WORKFLOW COMPONENTS
+-------------------
+Orchestrator:    KoreOrchestrator
+Router:          KoreRouter
+Escrow:          Enabled (ESCROW-WF-25M-1762981102)
+Signers:         treasury-signer, legal-signer
+Flash Settle:    Enabled
+Anchoring:       Enabled
+
+FILES GENERATED
+---------------
+PACS.008 XML:    wells_fargo_25m_pacs008_1762981102.xml
+Payment Record:  wells_fargo_25m_payment_record_1762981102.json
+
+STATUS
+------
+Payment Status:  PREPARED
+Ready for:       Execution via KoreNet Fabric or API
+Next Steps:      1. Execute payment via fabric.korenet.cloud:443
+                 2. Monitor bank confirmation (120min timeout)
+                 3. Execute post-payment release workflow
+                 4. Execute KIP resync for documentation
+                 5. Generate comprehensive PDF pack
+
+NOTES
+-----
+- Payment uses PACS.008.001.08 (ISO 20022) format
+- T+0 settlement with flash settlement enabled
+- Escrow smart contract enabled for secure settlement
+- KoreOrchestrator coordinates workflow
+- KoreRouter handles optimal routing
+- Post-settlement monitoring included

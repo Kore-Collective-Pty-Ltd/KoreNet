@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package koreoracle;
+option csharp_namespace = "KoreOracle.Module";
+
+service KoreOracleService {
+  rpc GetPriceFeed (GetPriceFeedRequest) returns (PriceFeedResponse);
+  rpc GetMultiplePriceFeeds (GetMultiplePriceFeedsRequest) returns (PriceFeedResponse);
+  rpc GetHistoricalPrice (GetHistoricalPriceRequest) returns (PriceFeedResponse);
+  rpc GetExchangeRate (GetExchangeRateRequest) returns (ExchangeRateResponse);
+  rpc GetCrossRate (GetCrossRateRequest) returns (ExchangeRateResponse);
+  rpc GetMarketData (GetMarketDataRequest) returns (MarketDataResponse);
+  rpc GetMarketSummary (GetMarketSummaryRequest) returns (MarketDataResponse);
+  rpc GetBlockchainData (GetBlockchainDataRequest) returns (BlockchainDataResponse);
+  rpc GetGasPrice (GetGasPriceRequest) returns (BlockchainDataResponse);
+  rpc VerifyDataIntegrity (VerifyDataIntegrityRequest) returns (VerificationResponse);
+  rpc GetDataProvenance (GetDataProvenanceRequest) returns (VerificationResponse);
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+}
+
+message GetPriceFeedRequest {
+  string asset_pair = 1;
+}
+
+message GetMultiplePriceFeedsRequest {
+  repeated string asset_pairs = 1;
+}
+
+message GetHistoricalPriceRequest {
+  string asset_pair = 1;
+  string timestamp = 2;
+}
+
+message GetExchangeRateRequest {
+  string from_currency = 1;
+  string to_currency = 2;
+}
+
+message GetCrossRateRequest {
+  string base_currency = 1;
+  repeated string target_currencies = 2;
+}
+
+message GetMarketDataRequest {
+  string symbol = 1;
+}
+
+message GetMarketSummaryRequest {
+  repeated string symbols = 1;
+}
+
+message GetBlockchainDataRequest {
+  string network = 1;
+  string data_type = 2;
+}
+
+message GetGasPriceRequest {
+  string network = 1;
+}
+
+message VerifyDataIntegrityRequest {
+  string data_id = 1;
+  string expected_hash = 2;
+}
+
+message GetDataProvenanceRequest {
+  string data_id = 1;
+}
+
+message HealthRequest {}
+
+message PriceFeedResponse {
+  bool success = 1;
+  string asset_pair = 2;
+  double price = 3;
+  double volume_24h = 4;
+  double change_24h = 5;
+  double change_percent_24h = 6;
+  string source = 7;
+  string timestamp = 8;
+  map<string, double> additional_prices = 9;
+}
+
+message ExchangeRateResponse {
+  bool success = 1;
+  string from_currency = 2;
+  string to_currency = 3;
+  double rate = 4;
+  double inverse_rate = 5;
+  string source = 6;
+  string timestamp = 7;
+  map<string, double> cross_rates = 8;
+}
+
+message MarketDataResponse {
+  bool success = 1;
+  string symbol = 2;
+  double open = 3;
+  double high = 4;
+  double low = 5;
+  double close = 6;
+  double volume = 7;
+  double market_cap = 8;
+  double circulating_supply = 9;
+  string source = 10;
+  string timestamp = 11;
+}
+
+message BlockchainDataResponse {
+  bool success = 1;
+  string network = 2;
+  string data_type = 3;
+  double value = 4;
+  string unit = 5;
+  int64 block_number = 6;
+  string source = 7;
+  string timestamp = 8;
+  map<string, string> additional_data = 9;
+}
+
+message VerificationResponse {
+  bool success = 1;
+  string data_id = 2;
+  bool is_valid = 3;
+  string actual_hash = 4;
+  string expected_hash = 5;
+  repeated string sources = 6;
+  string verified_at = 7;
+  map<string, string> provenance_data = 8;
+}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+}

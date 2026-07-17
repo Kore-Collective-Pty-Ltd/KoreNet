@@ -1,0 +1,10 @@
+{
+  "source": "resolver",
+  "transfer": null,
+  "transferId": null,
+  "vaultId": null,
+  "lookups": {
+    "byKoreId": false,
+    "localTmp": false
+  }
+}

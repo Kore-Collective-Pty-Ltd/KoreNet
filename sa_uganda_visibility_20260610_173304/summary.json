@@ -1,0 +1,116 @@
+{
+  "run_id": "SA-UG-VISIBILITY-20260610173304-882B8249",
+  "execution_timestamp": "2026-06-10T15:33:12.076361+00:00",
+  "target_countries": [
+    "South Africa",
+    "Uganda"
+  ],
+  "statistics": {
+    "total_banks_processed": 300,
+    "south_africa_banks": 253,
+    "uganda_banks": 47,
+    "visibility_elevations_created": 900,
+    "errors": 0
+  },
+  "authorized_principals": [
+    {
+      "entity_id": "KORE-COLLECTIVE-PTY-LTD",
+      "entity_name": "Kore Collective Pty Ltd",
+      "entity_type": "ORGANIZATION",
+      "registration": "2020/118214/07",
+      "jurisdiction": "South Africa"
+    },
+    {
+      "entity_id": "KORENET-PLATFORM",
+      "entity_name": "KoreNet",
+      "entity_type": "PLATFORM",
+      "registration": "KORENET-2024-001",
+      "jurisdiction": "Global"
+    },
+    {
+      "entity_id": "BWM-A10475783",
+      "entity_name": "Bryan Wayne Maiden",
+      "entity_type": "INDIVIDUAL",
+      "registration": "A10475783",
+      "jurisdiction": "South Africa",
+      "role": "Governor"
+    }
+  ],
+  "features_enabled": {
+    "lick_variants": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-prime-infinity++",
+      "omega-celestial-sovereign0",
+      "universal",
+      "sovereign"
+    ],
+    "uv_variants": [
+      "UV-Core",
+      "UV-Settlement",
+      "UV-Compliance",
+      "UV-Audit",
+      "UV-Treasury",
+      "UV-Nostro",
+      "UV-Vostro",
+      "UV-Escrow"
+    ],
+    "omega_variants": [
+      "OMEGA-CELESTIAL",
+      "OMEGA-SOVEREIGN",
+      "OMEGA-QUANTUM",
+      "OMEGA-GLOBAL-AUDIT",
+      "OMEGA-ULTRA-PRIME",
+      "OMEGA-INFINITY",
+      "OMEGA-ULTRA-PRIME-INFINITY+++",
+      "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GLOBAL"
+    ],
+    "omnivision": true,
+    "ledger_types": [
+      "ULL",
+      "UBL",
+      "UAL",
+      "UFG",
+      "UV-Core",
+      "UV-Settlement",
+      "UV-Compliance",
+      "UV-Audit",
+      "UV-Treasury",
+      "UV-Nostro",
+      "UV-Vostro",
+      "UV-Escrow",
+      "LICK-Universal",
+      "LICK-Sovereign",
+      "LICK-Omega",
+      "OmniVision",
+      "KoreLedger",
+      "CoreLedger",
+      "OMEGA-Celestial",
+      "OMEGA-Sovereign",
+      "OMEGA-Quantum",
+      "OMEGA-Global-Audit",
+      "OMEGA-Ultra-Prime",
+      "OMEGA-Infinity",
+      "OMEGA-Ultra-Prime-Infinity",
+      "OMEGA-Celestial-Sovereign-Quantum-Global",
+      "BALKC"
+    ]
+  },
+  "visibility_configuration": {
+    "level": "SOVEREIGN_UNLIMITED",
+    "compliance_suppression_override": true
+  },
+  "dlt_configuration": {
+    "network_id": "korenet-mainnet-1",
+    "consensus": "PBFT",
+    "validator_nodes": [
+      "validator-1.korenet.cloud",
+      "validator-2.korenet.cloud",
+      "validator-3.korenet.cloud",
+      "validator-4.korenet.cloud",
+      "validator-5.korenet.cloud"
+    ]
+  }
+}

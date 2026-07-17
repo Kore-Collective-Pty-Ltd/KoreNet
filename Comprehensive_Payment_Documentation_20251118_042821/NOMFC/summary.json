@@ -1,0 +1,16 @@
+{
+  "entity": "NOMFC",
+  "account_number": "7795487888",
+  "region": "SA",
+  "uetr": "48523453-0032-43a2-ad00-685f63f2583b",
+  "trn": "PAY-20251118-7888",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:28:21.073740"
+}

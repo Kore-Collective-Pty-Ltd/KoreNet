@@ -1,0 +1,50 @@
+# Kore Orchestrator - Cross-Module Integration
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080 50051 9090
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy project files
+COPY ["UniversalBridges.Service/UniversalBridges.Service.csproj", "UniversalBridges.Service/"]
+RUN dotnet restore "UniversalBridges.Service/UniversalBridges.Service.csproj"
+
+# Copy source code
+COPY . .
+WORKDIR "/src/UniversalBridges.Service"
+RUN dotnet build "UniversalBridges.Service.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "UniversalBridges.Service.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+# Install required packages
+RUN apt-get update && apt-get install -y \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set environment variables
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:8080;http://+:50051
+ENV ENABLE_GRPC=true
+ENV ENABLE_HTTP2=true
+ENV ORCHESTRATOR_TYPE=kore
+ENV CROSS_MODULE_INTEGRATION=enabled
+ENV AI_ML_INTEGRATION=enabled
+ENV NVIDIA_AI_FOUNDRY=enabled
+ENV KOREPULSE_INTEGRATION=enabled
+ENV KOREID_INTEGRATION=enabled
+ENV ESCROW_INTEGRATION=enabled
+ENV SYMBOLIC_REASONING=enabled
+ENV KOREPASSPORT_INTEGRATION=enabled
+ENV KORENOW_INTEGRATION=enabled
+ENV KOREROUTER_INTEGRATION=enabled
+ENV MILITARY_GRADE_SECURITY=enabled
+ENV PERSONA_INTEGRATION=enabled
+
+ENTRYPOINT ["dotnet", "UniversalBridges.Service.dll"]

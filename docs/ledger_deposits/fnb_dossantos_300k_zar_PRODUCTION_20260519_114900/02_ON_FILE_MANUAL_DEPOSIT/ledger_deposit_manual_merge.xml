@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<KoreNetLedgerDeposit xmlns="urn:korenet:ledger:deposit:1.0">
+  <IssuedAt>2026-05-19T11:49:17.825373+00:00</IssuedAt>
+  <DepositStatus>CERTIFIED_ON_FILE_PENDING_MERGE</DepositStatus>
+  <KoreId>KORE-LEDGER-FNB-DOSSANTOS-20260519-946661CB</KoreId>
+  <UETR>1a6a272ed97549798b6881bd7f3b830f73db</UETR>
+  <TransactionReference>FNB-LEDGER-300K-20260519-946661CB</TransactionReference>
+  <MergeReference>MERGE-FNB-2733286779-20260519-946661CB</MergeReference>
+  <LedgerPostReference>LPOST-20260519-946661CB</LedgerPostReference>
+  <InstructedAmount>300000.00</InstructedAmount>
+  <BeneficiaryName>MR ANTOMIO M F DOS SANTOS</BeneficiaryName>
+  <BeneficiaryAccount>2733286779</BeneficiaryAccount>
+  <BranchCode>252942</BranchCode>
+  <BIC>FIRNZAJJ</BIC>
+  <VerificationHash>0af5be36b6115820049837e736a9e7e81a7558bca2aeebb514043123334f48fb</VerificationHash>
+</KoreNetLedgerDeposit>

@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "ukwest"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-ukwest.korenet.cloud"
+    command: "command-ukwest.korenet.cloud"
+    treasury: "treasury-ukwest.korenet.cloud"
+    vault: "vault-ukwest.korenet.cloud"
+    settlement: "settlement-ukwest.korenet.cloud"
+    openbanking: "openbanking-ukwest.korenet.cloud"
+    bond: "bond-ukwest.korenet.cloud"
+    crypto: "crypto-ukwest.korenet.cloud"
+    one: "one-ukwest.korenet.cloud"
+    globalmesh: "globalmesh-ukwest.korenet.cloud"
+    governance: "governance-ukwest.korenet.cloud"
+    compliance: "compliance-ukwest.korenet.cloud"
+    security: "security-ukwest.korenet.cloud"

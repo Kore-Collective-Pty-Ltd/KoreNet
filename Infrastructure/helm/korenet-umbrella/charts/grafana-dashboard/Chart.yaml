@@ -1,0 +1,7 @@
+apiVersion: v2
+name: grafana-dashboard
+description: Grafana Dashboard - Centralized Monitoring & Visualization
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: monitor

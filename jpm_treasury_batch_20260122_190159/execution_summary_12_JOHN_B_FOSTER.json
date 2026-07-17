@@ -1,0 +1,308 @@
+{
+  "executionId": "EXEC-20260122190200-D0A9F0",
+  "executionTimestamp": "2026-01-22T19:02:00.272633Z",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/6F8753EE-0BDC-45BB-B65A",
+    "uetr": "2C0D282D28774A10934098DFC3DD8D77",
+    "trn": "SWIFT-INT-20260122-CDA7",
+    "amount": 99000000.0,
+    "currency": "USD",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "DOMESTIC_WIRE",
+    "riskClassification": "DOMESTIC",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "branchCode": "021000021",
+      "branchName": "New York Main",
+      "country": "United States",
+      "city": "New York"
+    },
+    "beneficiaryAccount": {
+      "accountName": "JOHN B FOSTER",
+      "accountNumber": "H9H050099",
+      "bankName": "CHASE BANK",
+      "swiftCode": "CHASUS33",
+      "routingNumber": "",
+      "iban": "",
+      "sortCode": "0902"
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-WIRE-20260122-D76D9011",
+    "escrowAddress": "0xe4cb296076dc4ab292492dcf011d87255bbbff85",
+    "status": "RELEASED",
+    "releaseCodes": {
+      "certificateHash": "619852463F0865437F999D3D02AB24C2",
+      "settlementTxId": "KESF-20260122-bc3c95c2",
+      "releaseId": "REL-20260122190200-28A300",
+      "complianceCertNo": "CC-20260122-a722c538",
+      "primaryPidCode": "PID-P-5338D6EEF78D",
+      "secondaryPidCode": "PID-S-705B55B192C9",
+      "verificationHash": "0775D7FA4C699E09578D47D10C11635B9729F03B10D3B018"
+    }
+  },
+  "gbccConfig": {
+    "bank": "JPMORGAN",
+    "riskClass": "MEDIUM",
+    "slaPostingMax": "6h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "MONITOR",
+      "t_plus_2h": "OPS_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GBCC_FORCE_PREP"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122190200-B92E99",
+      "monitoringTimestamp": "2026-01-22T19:02:00.272699Z",
+      "koreId": "22012601/6F8753EE-0BDC-45BB-B65A",
+      "uetr": "2C0D282D28774A10934098DFC3DD8D77",
+      "transactionAmount": 99000000.0,
+      "currency": "USD",
+      "beneficiaryName": "JOHN B FOSTER",
+      "beneficiaryAccount": "H9H050099",
+      "currentEscalationLevel": "NONE",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122190200-5F7C25",
+      "monitoringTimestamp": "2026-01-22T19:02:00.272711Z",
+      "sentinelTraceId": "SENT-59FE30BBCBB24FCA",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "transactionState": "SPENDABLE",
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T19:02:00.272717Z"
+      },
+      "traces": {
+        "hummingbirdTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepLedgerTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        },
+        "sniffSniffTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepRootTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260122190200-0D0378",
+      "reconciliationTimestamp": "2026-01-22T19:02:00.272729Z",
+      "status": "RECONCILED",
+      "nostroAccount": "JPM-NOSTRO-MULTI-001",
+      "vaultId": "VAULT-JPM-EB2AA709",
+      "koreId": "22012601/6F8753EE-0BDC-45BB-B65A",
+      "uetr": "2C0D282D28774A10934098DFC3DD8D77",
+      "debitReconciliation": {
+        "expectedDebit": 99000000.0,
+        "actualDebit": 99000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 99000000.0,
+        "actualCredit": 99000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 50000000000.0,
+        "after": 49901000000.0,
+        "movement": -99000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED"
+      }
+    },
+    "debit_advice": {
+      "adviceId": "DEB-20260122190200-7BB6D8",
+      "adviceType": "DEBIT",
+      "generatedAt": "2026-01-22T19:02:00.272746Z",
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "koreId": "22012601/6F8753EE-0BDC-45BB-B65A",
+      "uetr": "2C0D282D28774A10934098DFC3DD8D77",
+      "currency": "USD",
+      "amount": 99000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 50000000000.0,
+      "balanceAfter": 49901000000.0,
+      "narrative": "Wire transfer to JOHN B FOSTER"
+    },
+    "credit_advice": {
+      "adviceId": "CRE-20260122190200-CDBDC1",
+      "adviceType": "CREDIT",
+      "generatedAt": "2026-01-22T19:02:00.272761Z",
+      "accountName": "JOHN B FOSTER",
+      "accountNumber": "H9H050099",
+      "bankName": "CHASE BANK",
+      "koreId": "22012601/6F8753EE-0BDC-45BB-B65A",
+      "uetr": "2C0D282D28774A10934098DFC3DD8D77",
+      "currency": "USD",
+      "amount": 99000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 0.0,
+      "balanceAfter": 99000000.0,
+      "narrative": "Wire transfer from JPMorgan Chase Treasury"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122190200-166C7B",
+      "koreId": "22012601/6F8753EE-0BDC-45BB-B65A",
+      "uetr": "2C0D282D28774A10934098DFC3DD8D77",
+      "approvalTimestamp": "2026-01-22T19:02:00.272776Z",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "MEDIUM",
+      "riskScore": 15,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "fed": "COMPLIANT",
+        "occ": "COMPLIANT",
+        "fincen": "COMPLIANT"
+      },
+      "digitalSignature": "772be5dab1affb69bc3f351091e5710d7616c053a823de52ff32f06c51151429"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122190200-EC1DC4",
+      "releaseTimestamp": "2026-01-22T19:02:00.272789Z",
+      "escrowId": "ESC-WIRE-20260122-B8E772E4",
+      "status": "RELEASED",
+      "releaseCodes": {
+        "certificateHash": "619852463F0865437F999D3D02AB24C2",
+        "settlementTxId": "KESF-20260122-b61f25b8",
+        "complianceCertNo": "CC-20260122-5c55c42a",
+        "primaryPidCode": "PID-P-AFA9B0E4E0CA",
+        "secondaryPidCode": "PID-S-6727A798DBEA"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "ESCROW_LOCK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "COMPLIANCE_CHECK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "SWIFT_DISPATCH",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "SETTLEMENT_EXECUTE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "DEBIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "CREDIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_RELEASE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122190200-5A679A",
+      "broadcastTimestamp": "2026-01-22T19:02:00.272862Z",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "status": "BROADCAST_COMPLETE"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.651079+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.031018+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.651079+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.651079+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.651079+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.651079+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

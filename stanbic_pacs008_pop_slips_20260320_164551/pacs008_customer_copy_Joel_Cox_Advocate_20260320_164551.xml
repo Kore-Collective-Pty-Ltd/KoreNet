@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-JOELCOX-20260319225318-C9A1051D</MsgId>
+      <CreDtTm>2026-03-19T22:53:19Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Prtry>ACH</Prtry>
+        </ClrSys>
+      </SttlmInf>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+          <PstlAdr>
+            <Ctry>UG</Ctry>
+            <AdrLine>Crested Towers, Short Tower, Hannington Road, P.O. Box 7131, Kampala, Uganda</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BARCUGKX</BICFI>
+          <Nm>ABSA Uganda</Nm>
+        </FinInstnId>
+      </InstdAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-BBFD3567A7</InstrId>
+        <EndToEndId>a70a60ae-49f9-483f-b7ae-c92f5323e0db</EndToEndId>
+        <UETR>a70a60ae-49f9-483f-b7ae-c92f5323e0db</UETR>
+        <TxId>KC-ABSA-ACH-20260319-36DD5E</TxId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">30000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2026-03-19T22:53:19Z</DbtDtTm>
+        <CdtDtTm>2026-03-19T22:53:21Z</CdtDtTm>
+      </SttlmTmIndctn>
+      <SttlmTmReq>
+        <CLSTm>23:59:59</CLSTm>
+      </SttlmTmReq>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+          <ClrSysMmbId>
+            <MmbId>051001</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </InstgAgt>
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>CITIUS33XXX</BICFI>
+          <Nm>Citibank N.A.</Nm>
+          <PstlAdr>
+            <Ctry>US</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </IntrmyAgt1>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BARCUGKX</BICFI>
+          <Nm>ABSA Uganda</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Operations 1</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+          <AdrLine>70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa</AdrLine>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>9030051001</Id>
+          </Othr>
+        </Id>
+        <Ccy>ZAR</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+          <PstlAdr>
+            <Ctry>UG</Ctry>
+            <AdrLine>Crested Towers, Short Tower, Hannington Road, P.O. Box 7131, Kampala, Uganda</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BARCUGKX</BICFI>
+          <Nm>ABSA Uganda</Nm>
+          <PstlAdr>
+            <Ctry>UG</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Joel Cox Advocate</Nm>
+        <PstlAdr>
+          <Ctry>UG</Ctry>
+          <AdrLine>ABSA Bank Uganda, Ntinda Branch, Kampala, Uganda</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>6009525287</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <Purp>
+        <Cd>TREA</Cd>
+      </Purp>
+      <RmtInf>
+        <Ustrd>ACH DIRECT DEBIT USD 30,000,000.00 - KORE COLLECTIVE - JOEL COX ADVOCATE - TREASURY TRANSFER</Ustrd>
+        <Ustrd>Source: KORE-OPS-1-STANBIC -&gt; Joel Cox Advocate</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-19032602/5E663D0C-C64A</Ustrd>
+        <Ustrd>UETR: a70a60ae-49f9-483f-b7ae-c92f5323e0db</Ustrd>
+        <Ustrd>/ACK/REQUEST ACKNOWLEDGMENT</Ustrd>
+        <Ustrd>/SETTLEMENT/T+0</Ustrd>
+      </RmtInf>
+      <SplmtryData>
+        <PlcAndNm>TransactionStatus</PlcAndNm>
+        <Envlp>
+          <TxSts>
+            <Sts>ACSC</Sts>
+            <StsRsnInf>Accepted Settlement Completed</StsRsnInf>
+            <SttlmDt>2026-03-19</SttlmDt>
+            <SttlmTp>T+0</SttlmTp>
+            <CdtDtTm>2026-03-19T22:53:21Z</CdtDtTm>
+          </TxSts>
+        </Envlp>
+      </SplmtryData>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -1,0 +1,34 @@
+{
+  "artefact_type": "NCD_CERTIFICATE",
+  "ncd_id": "FTB-NCD-20260424-1AD528C2",
+  "kore_id": "KORE-NCD-A290A3DA-1120",
+  "uetr": "e46958ac-8428-4188-b609-8daef5f65f1a",
+  "isin": "EE0E53ACA6A5",
+  "coreledger_isin": "CLBK20260424466EED",
+  "issuer": {
+    "bank_name": "Fifth Third Bank, N.A.",
+    "swift": "FTBCUS3C",
+    "address": "38 Fountain Square Plaza, Cincinnati, Ohio 45263, United States",
+    "jurisdiction": "United States of America"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+  },
+  "instrument": {
+    "principal": 150000000000,
+    "currency": "USD",
+    "rate": "4.50% per annum",
+    "term": "5 Years",
+    "issue_date": "2026-04-24",
+    "maturity_date": "2031-04-23",
+    "status": "ISSUED | ACTIVE | ANCHORED"
+  },
+  "hashes": {
+    "cert_hash": "29f31842277f7876bca33b92ff36bfb1b66692a73ae0775adc5e433aae9e5670",
+    "anchor": "0292b96bac7d4fbb3e8a6cbf6697f2e933a76b291dc5246c89fc20b3f6f9d3f4",
+    "lick_sig": "b2bd0b165806d5cb5a3edd70875d486ccf322481e6ffd392dd69692e1cff9e19"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

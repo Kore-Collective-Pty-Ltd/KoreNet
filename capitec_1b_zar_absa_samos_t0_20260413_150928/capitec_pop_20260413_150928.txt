@@ -1,0 +1,38 @@
+================================================================================
+CAPITEC BUSINESS BANK - PROOF OF PAYMENT
+================================================================================
+Date: 2026-04-13 15:09:28 UTC
+Reference: TRN-CAPITEC-ABSA-1B-20260413150928
+KoreID: KORE-TXN-13042628/7092-B180
+UETR: 0472919c-f57f-4a51-bce7-30cd1704216a
+
+PAYER DETAILS:
+  Account Holder: KORE COLLECTIVE (PTY) LTD
+  Account Number: 1560706447
+  Bank: Capitec Business Bank
+  SWIFT/BIC: CABLZAJJ
+  Branch: 470010
+  Registration: 2020/118214/07
+
+BENEFICIARY DETAILS:
+  Account Holder: STRATEGIC FIVE ENERGY (PTY) LTD
+  Account Number: 4123642931
+  Bank: Absa Bank Limited
+  SWIFT/BIC: ABSAZAJJ
+  Branch: 632005 - PINETOWN
+  Registration: 2014/169812/07
+
+PAYMENT DETAILS:
+  Amount: ZAR 1,000,000,000.00
+  Amount in Words: ONE BILLION SOUTH AFRICAN RAND ONLY
+  Payment Rail: SAMOS RTGS (Real-Time Gross Settlement)
+  Settlement Type: T+0 (Same-Day)
+  SAMOS Reference: SAMOS202604132968577
+  SARB Reference: SARB20260413968577
+  Value Date: 2026-04-13
+
+STATUS: PAYMENT COMPLETED - FUNDS DEBITED
+================================================================================
+Capitec Bank Limited Reg. 1999/025903/06
+Authorised Financial Services Provider
+================================================================================

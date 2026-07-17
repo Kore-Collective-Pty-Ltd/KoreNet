@@ -1,0 +1,74 @@
+{
+  "schema": "korenet.responsive.cards/v1",
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+  "mode": "shadowMode",
+  "correlationIdRequired": true,
+  "cards": [
+    {
+      "id": "master-control-status",
+      "title": "Master Control Status",
+      "surface": ["teams", "web"],
+      "dataContract": {
+        "correlationId": "string",
+        "overallPosture": "HEALTHY|DEGRADED|FAIL_CLOSED",
+        "controlPlanesHealthy": "int",
+        "controlPlanesTotal": 27,
+        "armed": false,
+        "mode": "shadowMode",
+        "timestamp": "iso8601"
+      }
+    },
+    {
+      "id": "settlement-status",
+      "title": "Settlement Status",
+      "surface": ["teams", "web"],
+      "dataContract": {
+        "correlationId": "string",
+        "pending": "int",
+        "settledToday": "decimal",
+        "exceptions": "int",
+        "uetr": "string",
+        "timestamp": "iso8601"
+      }
+    },
+    {
+      "id": "bank-routing",
+      "title": "Bank Routing",
+      "surface": ["teams", "web"],
+      "dataContract": {
+        "correlationId": "string",
+        "corridor": "string",
+        "selectedRail": "string",
+        "candidateRails": ["string"],
+        "timestamp": "iso8601"
+      }
+    },
+    {
+      "id": "error-card",
+      "title": "Error",
+      "surface": ["teams", "web"],
+      "dataContract": {
+        "correlationId": "string",
+        "causationId": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "topic": "korenet-*-errors",
+        "code": "string",
+        "message": "string",
+        "timestamp": "iso8601"
+      }
+    },
+    {
+      "id": "incident-alert",
+      "title": "Incident Alert",
+      "surface": ["teams", "web"],
+      "dataContract": {
+        "correlationId": "string",
+        "incidentId": "string",
+        "severity": "HIGH|CRITICAL",
+        "plane": "string",
+        "escalateToQuorum": "bool",
+        "timestamp": "iso8601"
+      }
+    }
+  ]
+}

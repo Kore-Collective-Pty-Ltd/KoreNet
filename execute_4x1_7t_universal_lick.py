@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""
+Execute 4 x 1.7 Trillion EUR S2S IBAN Transfers - Universal LICK Authentication
+Implements the exact Universal LICK signature format from LickKeyService.cs line 59:
+signaturePayload = payload|timestamp|nonce|signerId
+"""
+
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import os
+import time
+import uuid
+from datetime import datetime, timezone
+
+import requests
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+API_BASE_URL = "https://api.korenet.cloud"
+TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
+HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
+
+JWT_TOKEN = os.getenv("JWT_BEARER", "")
+
+LICK_HMAC_SECRET = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
+
+MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
+INVESTEC_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"
+TRANSFER_AMOUNT = 1700000000000
+CURRENCY = "EUR"
+
+UBS_BENEFICIARY = {
+    "name": "Oracle Masterclass",
+    "account": "dbe20edc8712ac3e471446db",
+    "iban": "CH93 0076 2011 6238 5295 7",
+    "swiftBic": "UBSWCHZH80A",
+    "bankName": "UBS Switzerland",
+    "address": "Europaallee 23, 8004 Zurich, Switzerland",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "postalCode": "8004",
+}
+
+REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
+
+
+def to_camel_case(snake_str):
+    components = snake_str.split("_")
+    return components[0] + "".join(x.title() for x in components[1:])
+
+
+def dict_to_camel_case(data):
+    if isinstance(data, dict):
+        return {to_camel_case(k): dict_to_camel_case(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [dict_to_camel_case(item) for item in data]
+    else:
+        return data
+
+
+def canonicalize_json(payload_dict):
+    """Canonicalize JSON to match System.Text.Json"""
+    camel_case_dict = dict_to_camel_case(payload_dict)
+    return json.dumps(camel_case_dict, separators=(",", ":"), ensure_ascii=True)
+
+
+def generate_universal_lick_signature(payload_str, timestamp_seconds, nonce, signer_id):
+    """
+    Generate Universal LICK signature per LickKeyService.cs line 59:
+    signaturePayload = payload|timestamp|nonce|signerId
+    Returns base64-encoded HMAC-SHA256
+    """
+    signature_payload = f"{payload_str}|{timestamp_seconds}|{nonce}|{signer_id}"
+
+    key = LICK_HMAC_SECRET.encode("utf-8")
+    message = signature_payload.encode("utf-8")
+
+    hmac_bytes = hmac.new(key, message, hashlib.sha256).digest()
+
+    signature = base64.b64encode(hmac_bytes).decode("utf-8")
+
+    logger.info(f"🔐 Universal LICK Signature Generated:")
+    logger.info(f"   Timestamp: {timestamp_seconds}")
+    logger.info(f"   Nonce: {nonce}")
+    logger.info(f"   Signer: {signer_id}")
+    logger.info(f"   Payload length: {len(payload_str)} bytes")
+    logger.info(f"   Signature payload: {signature_payload[:100]}...")
+    logger.info(f"   Signature (base64): {signature[:30]}...")
+
+    return signature
+
+
+def execute_transfer(payment_number):
+    """Execute a single S2S IBAN transfer with Universal LICK"""
+    logger.info(f"\n{'='*80}")
+    logger.info(f"🚀 EXECUTING PAYMENT {payment_number}/4 - Universal LICK")
+    logger.info(f"{'='*80}")
+
+    uetr = str(uuid.uuid4())
+    kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    nonce = str(uuid.uuid4())
+    signer_id = "bryan-maiden"
+
+    payload = {
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "amount": TRANSFER_AMOUNT,
+        "currency": CURRENCY,
+        "originator_name": "Mahkota Ledger Sovereign Perpetual Vault",
+        "originator_account": INVESTEC_NOSTRO,
+        "beneficiary_name": UBS_BENEFICIARY["name"],
+        "beneficiary_account": UBS_BENEFICIARY["account"],
+        "beneficiary_iban": UBS_BENEFICIARY["iban"],
+        "beneficiary_swift_bic": UBS_BENEFICIARY["swiftBic"],
+        "beneficiary_address": UBS_BENEFICIARY["address"],
+        "reference": f"S2S IBAN Transfer {payment_number}/4 - Mahkota to UBS Switzerland - {kore_id}",
+        "priority": "COMPLIANCE",
+        "require_aml_check": True,
+        "require_sanctions_screening": True,
+        "use_escrow": False,
+        "flash_settlement": True,
+        "signers": REQUIRED_SIGNERS,
+    }
+
+    canonical_json = canonicalize_json(payload)
+
+    try:
+        health_resp = requests.get(HEALTH_ENDPOINT, timeout=5)
+        server_date = health_resp.headers.get("Date")
+        if server_date:
+            from email.utils import parsedate_to_datetime
+
+            server_time = parsedate_to_datetime(server_date)
+            timestamp_seconds = int(server_time.timestamp())
+        else:
+            timestamp_seconds = int(time.time())
+    except:
+        timestamp_seconds = int(time.time())
+
+    lick_sig = generate_universal_lick_signature(
+        canonical_json, timestamp_seconds, nonce, signer_id
+    )
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {JWT_TOKEN}",
+        "x-lick-ts": str(timestamp_seconds),
+        "x-lick-sig": lick_sig,
+        "x-lick-nonce": nonce,  # CRITICAL: Universal LICK requires nonce
+        "x-lick-signer": signer_id,
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "Idempotency-Key": str(uuid.uuid4()),
+    }
+
+    logger.info(f"📡 Sending to: {TRANSFER_ENDPOINT}")
+    logger.info(f"   UETR: {uetr}")
+    logger.info(f"   KoreID: {kore_id}")
+    logger.info(f"   Amount: EUR {TRANSFER_AMOUNT:,}")
+    logger.info(f"   Beneficiary: {UBS_BENEFICIARY['name']}")
+    logger.info(f"   IBAN: {UBS_BENEFICIARY['iban']}")
+    logger.info(f"   Using Universal LICK with nonce")
+
+    try:
+        response = requests.post(
+            TRANSFER_ENDPOINT, data=canonical_json, headers=headers, timeout=180
+        )
+
+        logger.info(f"📥 Response Status: {response.status_code}")
+
+        if response.status_code in [200, 201]:
+            result = response.json()
+            logger.info(f"✅ PAYMENT {payment_number} SUCCESS")
+            logger.info(f"   TRN: {result.get('trn', 'N/A')}")
+            logger.info(f"   UETR: {result.get('uetr', 'N/A')}")
+            logger.info(f"   Status: {result.get('status', 'N/A')}")
+            logger.info(
+                f"   Settlement Status: {result.get('settlementStatus', 'N/A')}"
+            )
+            logger.info(f"   MT103 Reference: {result.get('mt103Reference', 'N/A')}")
+
+            with open(
+                f"/home/ubuntu/repos/KoreNet/payment_{payment_number}_success.json", "w"
+            ) as f:
+                json.dump(result, f, indent=2)
+
+            return {
+                "paymentNumber": payment_number,
+                "status": "SUCCESS",
+                "uetr": uetr,
+                "koreId": kore_id,
+                "trn": result.get("trn"),
+                "response": result,
+            }
+        else:
+            logger.error(f"❌ PAYMENT {payment_number} FAILED")
+            logger.error(f"   Status: {response.status_code}")
+            logger.error(f"   Response: {response.text[:1000]}")
+
+            return {
+                "paymentNumber": payment_number,
+                "status": "FAILED",
+                "error": response.text,
+                "statusCode": response.status_code,
+            }
+
+    except Exception as e:
+        logger.error(f"❌ PAYMENT {payment_number} EXCEPTION: {str(e)}")
+        return {"paymentNumber": payment_number, "status": "EXCEPTION", "error": str(e)}
+
+
+def main():
+    logger.info("=" * 80)
+    logger.info("MAHKOTA VAULT → UBS SWITZERLAND S2S IBAN TRANSFERS")
+    logger.info("4 x 1.7 Trillion EUR Payments - Universal LICK Authentication")
+    logger.info("=" * 80)
+
+    try:
+        health_response = requests.get(HEALTH_ENDPOINT, timeout=10)
+        logger.info(f"✅ API Health Check: {health_response.status_code}")
+    except Exception as e:
+        logger.warning(f"⚠️ API Health Check Failed: {e}")
+
+    results = []
+    for i in range(1, 5):
+        result = execute_transfer(i)
+        results.append(result)
+
+        if i < 4:
+            time.sleep(2)
+
+    logger.info(f"\n{'='*80}")
+    logger.info("EXECUTION SUMMARY")
+    logger.info("=" * 80)
+
+    successful = [r for r in results if r["status"] == "SUCCESS"]
+    failed = [r for r in results if r["status"] != "SUCCESS"]
+
+    logger.info(f"✅ Successful: {len(successful)}/4")
+    logger.info(f"❌ Failed: {len(failed)}/4")
+
+    if successful:
+        logger.info("\n✅ Successful Payments:")
+        for r in successful:
+            logger.info(f"  Payment {r['paymentNumber']}: TRN={r.get('trn', 'N/A')}")
+
+    if failed:
+        logger.info("\n❌ Failed Payments:")
+        for r in failed:
+            logger.info(
+                f"  Payment {r['paymentNumber']}: {r.get('error', 'Unknown')[:200]}"
+            )
+
+    report = {
+        "executionTime": datetime.now(timezone.utc).isoformat(),
+        "totalPayments": 4,
+        "successful": len(successful),
+        "failed": len(failed),
+        "totalAmount": TRANSFER_AMOUNT * 4,
+        "authMethod": "Universal LICK",
+        "results": results,
+    }
+
+    report_path = "/home/ubuntu/repos/KoreNet/4x1_7t_universal_lick_report.json"
+    with open(report_path, "w") as f:
+        json.dump(report, f, indent=2)
+
+    logger.info(f"\n✅ Report saved to: {report_path}")
+
+    return results
+
+
+if __name__ == "__main__":
+    main()

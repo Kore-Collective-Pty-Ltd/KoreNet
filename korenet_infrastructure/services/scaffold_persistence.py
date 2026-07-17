@@ -1,0 +1,560 @@
+"""PostgreSQL-backed persistence for tenant service records (file-backed dev fallback)."""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import uuid
+from collections.abc import MutableMapping
+from dataclasses import asdict, fields, is_dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from threading import RLock
+from typing import Any, Dict, Generic, Iterable, Iterator, List, Optional, Type, TypeVar
+
+logger = logging.getLogger("KoreNet.ScaffoldPersistence")
+
+T = TypeVar("T")
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS scaffold_service_records (
+    service_name TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    payload JSONB NOT NULL,
+    tenant_id TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (service_name, item_id)
+);
+CREATE INDEX IF NOT EXISTS idx_scaffold_service_name ON scaffold_service_records(service_name);
+CREATE TABLE IF NOT EXISTS scaffold_service_audit (
+    audit_id TEXT PRIMARY KEY,
+    service_name TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    payload JSONB,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_scaffold_audit_service ON scaffold_service_audit(service_name);
+"""
+
+_schema_ready = False
+_schema_lock = RLock()
+
+# Database-global advisory-lock key used to serialize scaffold schema
+# initialization (the CREATE TABLE / CREATE INDEX / ALTER TABLE DDL below)
+# across every FastAPI pod and replica. The in-process ``_schema_lock`` only
+# serializes threads within a single process; when multiple pods boot at once
+# they each grab AccessExclusiveLocks on the same objects in overlapping order
+# and PostgreSQL raises a deadlock, wedging startup. Wrapping the DDL in a
+# transaction-scoped advisory lock means exactly one pod runs the DDL at a
+# time; the rest block briefly, then find every object already present (all
+# statements are IF NOT EXISTS, so a no-op). ``pg_advisory_xact_lock`` is used
+# rather than the session variant so the lock is released automatically when
+# ``_connect``'s transaction commits or rolls back — no leak, no explicit
+# unlock, no risk of a crashed pod holding it. The constant is a fixed
+# application-wide bigint chosen to be distinctive and unlikely to collide
+# with any other advisory-lock namespace in the platform.
+_SCHEMA_ADVISORY_LOCK_KEY = 5238410720260715
+
+
+def _is_production() -> bool:
+    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    if env in ("production", "prod"):
+        return True
+    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
+
+
+def _volatile_storage_allowed() -> bool:
+    """File-backed dev storage when PG is unset (never in production)."""
+    if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        return False
+    if _is_production():
+        return False
+    return os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes")
+
+
+def _file_root() -> Path:
+    root = Path(os.environ.get("KORENET_SCAFFOLD_DATA_DIR", "data/scaffold"))
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _file_service_dir(service_name: str) -> Path:
+    path = _file_root() / service_name
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _file_record_path(service_name: str, item_id: str) -> Path:
+    safe_id = item_id.replace("/", "_")
+    return _file_service_dir(service_name) / f"{safe_id}.json"
+
+
+def _file_audit_path(service_name: str) -> Path:
+    return _file_service_dir(service_name) / "audit.jsonl"
+
+
+class ScaffoldPersistenceRequired(RuntimeError):
+    """Raised when scaffold persistence is required but PostgreSQL is unavailable."""
+
+
+def _require_persistent_backend(db) -> None:
+    if db.is_pg:
+        return
+    if _volatile_storage_allowed():
+        return
+    raise ScaffoldPersistenceRequired(
+        "Scaffold persistence requires KORENET_PG_CONNECTION_STRING "
+        "(or KORENET_DEV_VOLATILE=1 in non-production dev only)."
+    )
+
+
+def _record_to_dict(record: Any) -> Dict[str, Any]:
+    if hasattr(record, "to_dict") and callable(record.to_dict):
+        return record.to_dict()
+    if is_dataclass(record):
+        return asdict(record)
+    if isinstance(record, dict):
+        return record
+    raise TypeError(f"Unsupported scaffold record type: {type(record)!r}")
+
+
+def _record_from_dict(record_cls: Type[T], payload: Dict[str, Any]) -> T:
+    from_dict = getattr(record_cls, "from_dict", None)
+    if callable(from_dict):
+        return from_dict(payload)  # type: ignore[misc,no-any-return]
+    if is_dataclass(record_cls):
+        allowed = {f.name for f in fields(record_cls)}
+        return record_cls(**{k: v for k, v in payload.items() if k in allowed})
+    return record_cls(**payload)  # type: ignore[misc]
+
+
+class ScaffoldStore:
+    """Low-level service entity store (PostgreSQL; file-backed in dev-volatile mode)."""
+
+    def _file_upsert(self, item_id: str, payload: Dict[str, Any]) -> None:
+        path = _file_record_path(self.service_name, item_id)
+        path.write_text(json.dumps(payload, default=str), encoding="utf-8")
+
+    def _file_get(self, item_id: str) -> Optional[Dict[str, Any]]:
+        path = _file_record_path(self.service_name, item_id)
+        if not path.is_file():
+            return None
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def _file_list_all(self) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for path in sorted(_file_service_dir(self.service_name).glob("*.json")):
+            if path.name == "audit.jsonl":
+                continue
+            try:
+                out.append(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                continue
+        return out
+
+    def _file_delete(self, item_id: str) -> bool:
+        path = _file_record_path(self.service_name, item_id)
+        if path.is_file():
+            path.unlink()
+            return True
+        return False
+
+    def _file_append_audit(self, entry: Dict[str, Any]) -> None:
+        audit_path = _file_audit_path(self.service_name)
+        with audit_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(entry, default=str) + "\n")
+
+    def _file_list_audit(self) -> List[Dict[str, Any]]:
+        audit_path = _file_audit_path(self.service_name)
+        if not audit_path.is_file():
+            return []
+        rows: List[Dict[str, Any]] = []
+        for line in audit_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+        return rows
+
+    def __init__(self, service_name: str, database: str = "") -> None:
+        self.service_name = service_name
+        self._database = database or os.environ.get("KORENET_DB_CRM", "korenet_crm")
+        self._ensure_schema()
+
+    def _ensure_schema(self) -> None:
+        global _schema_ready
+        with _schema_lock:
+            if _schema_ready:
+                return
+            import time as _time
+
+            last_exc: Optional[Exception] = None
+            for attempt in range(3):
+                try:
+                    from korenet_infrastructure.persistence.pg_database import (
+                        DB_CRM,
+                        KoreNetPGDatabase,
+                    )
+
+                    db = KoreNetPGDatabase(database=DB_CRM)
+                    if db.is_pg:
+                        with db._connect() as conn:
+                            cur = conn.cursor()
+                            # Serialize schema DDL across all pods/replicas via
+                            # a transaction-scoped advisory lock. Only one pod
+                            # runs the CREATE/ALTER DDL at a time; the rest block
+                            # here, then proceed once it commits (all statements
+                            # are IF NOT EXISTS → no-op). This removes the
+                            # concurrent-DDL AccessExclusiveLock deadlock that
+                            # wedged startup. The lock auto-releases when this
+                            # transaction commits/rolls back (see
+                            # KoreNetPGDatabase._connect).
+                            cur.execute(
+                                "SELECT pg_advisory_xact_lock(%s)",
+                                (_SCHEMA_ADVISORY_LOCK_KEY,),
+                            )
+                            cur.execute(_SCHEMA)
+                            # Self-heal: tables created before tenant_id was added
+                            # to _SCHEMA are migrated additively and idempotently.
+                            # This ADD COLUMN IF NOT EXISTS is a no-op when the
+                            # column is already present, and also makes startup
+                            # resilient to the concurrent-DDL race that can briefly
+                            # surface "column ... does not exist" when multiple
+                            # pods run CREATE TABLE simultaneously on first boot.
+                            cur.execute(
+                                "ALTER TABLE scaffold_service_records "
+                                "ADD COLUMN IF NOT EXISTS tenant_id TEXT NOT NULL DEFAULT ''"
+                            )
+                        logger.info("Scaffold persistence schema ready on %s", DB_CRM)
+                    _schema_ready = True
+                    return
+                except Exception as exc:  # noqa: BLE001 - retried below; fail-closed after
+                    last_exc = exc
+                    logger.warning(
+                        "Scaffold schema init attempt %d/3 failed: %s", attempt + 1, exc
+                    )
+                    _time.sleep(0.5 * (attempt + 1))
+
+            # All retries exhausted: a persistent (not transient) failure.
+            # Fail-closed in production — the scaffold store is a durable backend
+            # and silently degrading it would mask real persistence loss. The
+            # CRM/tenant_id schema-drift that historically surfaced here is now
+            # self-healed inside _CRM_SCHEMA (idempotent ADD COLUMN before index
+            # creation), so a remaining failure here is genuinely actionable.
+            if _is_production():
+                raise RuntimeError(
+                    f"Scaffold persistence schema init failed in production "
+                    f"after retries: {last_exc}"
+                ) from last_exc
+            logger.warning("Scaffold schema init deferred (dev volatile): %s", last_exc)
+            _schema_ready = True
+
+    def _db(self):
+        from korenet_infrastructure.persistence.pg_database import DB_CRM, KoreNetPGDatabase
+
+        return KoreNetPGDatabase(database=DB_CRM)
+
+    def _mirror_redis(self):
+        from korenet_infrastructure.services.scaffold_redis_cache import ScaffoldRedisMirror
+
+        return ScaffoldRedisMirror.shared()
+
+    def _mirror_redis_upsert(self, item_id: str, payload: Dict[str, Any]) -> None:
+        try:
+            self._mirror_redis().set_record(self.service_name, item_id, payload)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Scaffold Redis mirror upsert skipped: %s", exc)
+
+    def _mirror_redis_get(self, item_id: str) -> Optional[Dict[str, Any]]:
+        try:
+            return self._mirror_redis().get_record(self.service_name, item_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Scaffold Redis mirror get skipped: %s", exc)
+            return None
+
+    def _mirror_redis_delete(self, item_id: str) -> None:
+        try:
+            self._mirror_redis().delete_record(self.service_name, item_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Scaffold Redis mirror delete skipped: %s", exc)
+
+    def _mirror_redis_list_all(self) -> List[Dict[str, Any]]:
+        try:
+            return self._mirror_redis().list_records(self.service_name)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Scaffold Redis mirror list skipped: %s", exc)
+            return []
+
+    def upsert(self, item_id: str, payload: Dict[str, Any], tenant_id: str = "") -> None:
+        db = self._db()
+        _require_persistent_backend(db)
+        if db.is_pg:
+            with db._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    """
+                    INSERT INTO scaffold_service_records (service_name, item_id, payload, tenant_id)
+                    VALUES (%s, %s, %s::jsonb, %s)
+                    ON CONFLICT (service_name, item_id) DO UPDATE SET
+                        payload = EXCLUDED.payload,
+                        updated_at = NOW(),
+                        tenant_id = EXCLUDED.tenant_id
+                    """,
+                    (self.service_name, item_id, json.dumps(payload), tenant_id),
+                )
+        else:
+            self._file_upsert(item_id, payload)
+        self._mirror_redis_upsert(item_id, payload)
+
+    def get(self, item_id: str) -> Optional[Dict[str, Any]]:
+        mirrored = self._mirror_redis_get(item_id)
+        if mirrored is not None:
+            return mirrored
+
+        db = self._db()
+        _require_persistent_backend(db)
+        if db.is_pg:
+            with db._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    """
+                    SELECT payload FROM scaffold_service_records
+                    WHERE service_name = %s AND item_id = %s
+                    """,
+                    (self.service_name, item_id),
+                )
+                row = cur.fetchone()
+                if not row:
+                    return None
+                payload = row[0]
+                resolved = payload if isinstance(payload, dict) else json.loads(payload)
+        else:
+            resolved = self._file_get(item_id)
+
+        if resolved is not None:
+            self._mirror_redis_upsert(item_id, resolved)
+        return resolved
+
+    def list_all(self) -> List[Dict[str, Any]]:
+        db = self._db()
+        _require_persistent_backend(db)
+        if db.is_pg:
+            with db._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    """
+                    SELECT item_id, payload FROM scaffold_service_records
+                    WHERE service_name = %s ORDER BY created_at DESC
+                    """,
+                    (self.service_name,),
+                )
+                rows = cur.fetchall()
+                out: List[Dict[str, Any]] = []
+                for row in rows:
+                    item_id = row[0]
+                    payload = row[1]
+                    resolved = payload if isinstance(payload, dict) else json.loads(payload)
+                    out.append(resolved)
+                    self._mirror_redis_upsert(str(item_id), resolved)
+        else:
+            out = self._file_list_all()
+            for path in sorted(_file_service_dir(self.service_name).glob("*.json")):
+                if path.name == "audit.jsonl":
+                    continue
+                item_id = path.stem
+                payload = self._file_get(item_id)
+                if payload is not None:
+                    self._mirror_redis_upsert(item_id, payload)
+
+        return out
+
+    def delete(self, item_id: str) -> bool:
+        db = self._db()
+        _require_persistent_backend(db)
+        if db.is_pg:
+            with db._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    """
+                    DELETE FROM scaffold_service_records
+                    WHERE service_name = %s AND item_id = %s
+                    """,
+                    (self.service_name, item_id),
+                )
+                deleted = cur.rowcount > 0
+        else:
+            deleted = self._file_delete(item_id)
+        self._mirror_redis_delete(item_id)
+        return deleted
+
+    def append_audit(self, action: str, item_id: str, payload: Optional[Dict[str, Any]] = None) -> None:
+        entry = {
+            "audit_id": str(uuid.uuid4()),
+            "service_name": self.service_name,
+            "item_id": item_id,
+            "action": action,
+            "payload": payload or {},
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        db = self._db()
+        _require_persistent_backend(db)
+        if db.is_pg:
+            with db._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    """
+                    INSERT INTO scaffold_service_audit (audit_id, service_name, item_id, action, payload)
+                    VALUES (%s, %s, %s, %s, %s::jsonb)
+                    """,
+                    (
+                        entry["audit_id"],
+                        self.service_name,
+                        item_id,
+                        action,
+                        json.dumps(entry["payload"]),
+                    ),
+                )
+            return
+        self._file_append_audit(entry)
+
+    def list_audit(self) -> List[Dict[str, Any]]:
+        db = self._db()
+        _require_persistent_backend(db)
+        if db.is_pg:
+            with db._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    """
+                    SELECT audit_id, service_name, item_id, action, payload, created_at
+                    FROM scaffold_service_audit
+                    WHERE service_name = %s ORDER BY created_at DESC
+                    """,
+                    (self.service_name,),
+                )
+                rows = cur.fetchall()
+                return [
+                    {
+                        "audit_id": r[0],
+                        "service_name": r[1],
+                        "item_id": r[2],
+                        "action": action,
+                        "payload": r[4] if isinstance(r[4], dict) else json.loads(r[4] or "{}"),
+                        "created_at": r[5].isoformat() if hasattr(r[5], "isoformat") else str(r[5]),
+                    }
+                    for r in rows
+                    for action in [r[3]]
+                ]
+        return self._file_list_audit()
+
+
+class ScaffoldPersistedDict(MutableMapping, Generic[T]):
+    """Dict-like store backed by PostgreSQL for scaffold item services."""
+
+    def __init__(
+        self,
+        service_name: str,
+        record_cls: Type[T],
+        id_field: str = "item_id",
+    ) -> None:
+        self._store = ScaffoldStore(service_name)
+        self._record_cls = record_cls
+        self._id_field = id_field
+        self._lock = RLock()
+        self._cache: Dict[str, T] = {}
+        self._hydrate()
+
+    def _hydrate(self) -> None:
+        for payload in self._store.list_all():
+            item_id = payload.get(self._id_field)
+            if not item_id:
+                continue
+            self._cache[item_id] = _record_from_dict(self._record_cls, payload)
+
+    def __getitem__(self, key: str) -> T:
+        with self._lock:
+            if key not in self._cache:
+                raise KeyError(key)
+            return self._cache[key]
+
+    def __setitem__(self, key: str, value: T) -> None:
+        with self._lock:
+            self._cache[key] = value
+            self._store.upsert(key, _record_to_dict(value))
+
+    def __delitem__(self, key: str) -> None:
+        with self._lock:
+            if key not in self._cache:
+                raise KeyError(key)
+            del self._cache[key]
+            self._store.delete(key)
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._cache)
+
+    def __len__(self) -> int:
+        return len(self._cache)
+
+    def values(self) -> Iterable[T]:  # type: ignore[override]
+        return self._cache.values()
+
+    def get(self, key: str, default: Optional[T] = None) -> Optional[T]:
+        with self._lock:
+            return self._cache.get(key, default)
+
+
+class ScaffoldPersistedRecords(Generic[T]):
+    """List-like store backed by PostgreSQL for portal scaffold services."""
+
+    def __init__(
+        self,
+        service_name: str,
+        record_cls: Type[T],
+        id_field: str = "record_id",
+    ) -> None:
+        self._store = ScaffoldStore(service_name)
+        self._record_cls = record_cls
+        self._id_field = id_field
+        self._lock = RLock()
+        self._records: List[T] = []
+        self._hydrate()
+
+    def _hydrate(self) -> None:
+        for payload in self._store.list_all():
+            self._records.append(_record_from_dict(self._record_cls, payload))
+
+    def append(self, record: T) -> None:
+        with self._lock:
+            item_id = str(getattr(record, self._id_field))
+            existing = self.get_by_id(item_id)
+            if existing is None:
+                self._records.append(record)
+            else:
+                self._records[self._records.index(existing)] = record
+            self._store.upsert(item_id, _record_to_dict(record))
+            self._store.append_audit("CREATE" if existing is None else "UPDATE", item_id)
+
+    def remove(self, record: T) -> None:
+        with self._lock:
+            item_id = str(getattr(record, self._id_field))
+            if record in self._records:
+                self._records.remove(record)
+            self._store.delete(item_id)
+            self._store.append_audit("DELETE", item_id)
+
+    def get_by_id(self, record_id: str) -> Optional[T]:
+        return next((r for r in self._records if getattr(r, self._id_field) == record_id), None)
+
+    def list_all(self) -> List[T]:
+        return list(self._records)
+
+    def persist_update(self, record: T) -> None:
+        item_id = str(getattr(record, self._id_field))
+        self._store.upsert(item_id, _record_to_dict(record))
+        self._store.append_audit("UPDATE", item_id)
+
+    def audit_log(self) -> List[Dict[str, Any]]:
+        return self._store.list_audit()

@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Consolidated Bank Of Kenya Ltd
+# Subdomain: consolidated-bank-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: consolidated-bank-kenya
+  name: "Consolidated Bank Of Kenya Ltd"
+  type: "Commercial Bank"
+  subdomain: consolidated-bank-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        CONKKENA
+  branch_code:       "000130"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://consolidated-bank-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "co_eb75e55e7deb335bcba7099be3661064"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://consolidated-bank-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/consolidated-bank-kenya-client.crt
+  client_key:         certificates/consolidated-bank-kenya-client.key
+  client_bundle_pem:  certificates/consolidated-bank-kenya-client.pem
+  client_bundle_pfx:  certificates/consolidated-bank-kenya-client.pfx
+  client_fullchain:   certificates/consolidated-bank-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "F9:BE:4E:4B:0C:61:79:9E:0C:7B:90:B4:FB:85:54:87:87:43:2F:4F:88:06:38:66:29:AE:D1:A9:A1:C4:99:E0"
+  sha1_fingerprint:   "27:28:6D:C3:9F:2A:FC:3A:9F:47:06:17:63:33:66:7E:79:17:DB:DF"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Consolidated Bank Of Kenya Ltd, CN = consolidated-bank-kenya.korenet.cloud, emailAddress = ops@consolidated-bank-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: CONSOLIDATED_BANK_KENYA_JWT_SECRET
+  bearer_token_env: CONSOLIDATED_BANK_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

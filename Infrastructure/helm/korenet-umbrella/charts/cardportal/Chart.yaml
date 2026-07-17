@@ -1,0 +1,17 @@
+apiVersion: v2
+name: cardportal
+description: KoreOne Card Management Portal - World Expert Omniversal Military Global Sovereign
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - koreone
+  - cards
+  - portal
+  - world-expert
+  - omniversal
+  - military-grade
+  - sovereign
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud

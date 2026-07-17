@@ -1,0 +1,56 @@
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/korenet-api
+  pullPolicy: IfNotPresent
+  tag: 20260429-live1
+
+service:
+  type: ClusterIP
+  port: 80
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: sentinel-persona.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - sentinel-persona.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: SOVEREIGN_GLOBAL_KORE_ENABLED
+    value: "true"
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string

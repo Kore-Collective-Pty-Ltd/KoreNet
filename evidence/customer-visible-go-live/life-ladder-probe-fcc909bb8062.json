@@ -1,0 +1,85 @@
+{
+  "canonical_sha256": "fcc909bb8062e6bc8186215d9074a1fc865c6739f6048665f9f9bc5457aad903",
+  "evidence": {
+    "allGreen": false,
+    "armedForCutover": false,
+    "blockingFindings": [
+      "F (Finality): Fleet governance overallStatus DEGRADED",
+      "F (Finality): Fleet governance dry-run success=false"
+    ],
+    "correlationId": "batch-a-cv-d52764f5-53e1-4fc3-9646-e78af9b45f8e",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "RED",
+      "I": "GREEN",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20260617-4827F8AA",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [
+          "Fleet governance overallStatus DEGRADED",
+          "Fleet governance dry-run success=false"
+        ],
+        "healthy": false,
+        "metrics": {
+          "fleet_agents_active": 15,
+          "fleet_agents_total": 15,
+          "governance_detail": "{\"success\":false,\"dryRun\":true,\"correlationId\":\"batch-a-cv-d52764f5-53e1-4fc3-9646-e78af9b45f8e\",\"health\":{\"overallStatus\":\"DEGRADED\",\"routableCount\":0,\"totalCount\":15},\"agentSummary\":[{\"agentId\":\"\",\"name\":\"\",\"status\":\"ACTIVE\",\"routable\":false,\"manifestHealthy\":false},{\"agentId\":\"\",\"name\":\"\",\"status\":\"ACTIVE\",\"routable\":false,\"manifestHealthy\":false},{\"agentId\":\"\",\"name\":\"\",\"status\":\"ACTIVE\",\"routable\":false,\"manifestHealthy\":false},{\"agentId\":\"\",\"name\":\"\",\"status\":\"ACTIVE\",\"routable\":false,\"man",
+          "governance_fail_closed": true,
+          "governance_http_code": 200,
+          "governance_overall_status": "DEGRADED",
+          "governance_success": false,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "RED"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 43,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-06-17T13:13:04Z"
+  },
+  "lick_signature_hex": "49e5669ab886edba078c96c065f26795e7ca242287a310ab18b6d138844c80db"
+}

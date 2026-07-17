@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ull-sync-config
+  namespace: korenet
+  labels:
+    app: korenet
+    component: ull-sync
+data:
+  ull-config.json: |
+    {
+      "ullEndpoint": "https://ull.korenet.cloud/api/v1",
+      "syncInterval": "30s",
+      "retryAttempts": 3,
+      "retryBackoff": "exponential",
+      "systems": [
+        {
+          "name": "KoreNetwork",
+          "endpoint": "https://api.korenet.cloud",
+          "enabled": true
+        },
+        {
+          "name": "KorePulse",
+          "endpoint": "https://pulse.korenet.cloud",
+          "enabled": true
+        },
+        {
+          "name": "KoreGuard",
+          "endpoint": "https://guard.korenet.cloud",
+          "enabled": true
+        },
+        {
+          "name": "KoreRouter",
+          "endpoint": "https://korerouter.korenet.cloud",
+          "enabled": true
+        },
+        {
+          "name": "KoreSettlement",
+          "endpoint": "https://settlement.korenet.cloud",
+          "enabled": true
+        },
+        {
+          "name": "BALKC",
+          "endpoint": "https://balkc.korenet.cloud",
+          "enabled": true
+        }
+      ],
+      "baselRiskWeights": {
+        "CASH": 0.0,
+        "SOVEREIGN": 0.0,
+        "BANK": 0.2,
+        "CORPORATE": 1.0,
+        "RETAIL": 0.75
+      },
+      "decayLambdas": {
+        "OVERNIGHT": 0.9,
+        "SHORT": 0.5,
+        "MEDIUM": 0.3,
+        "LONG": 0.1
+      },
+      "snapshotInterval": "300s",
+      "auditTrail": {
+        "enabled": true,
+        "blockchainAnchoring": true,
+        "hashAlgorithm": "SHA-384"
+      }
+    }
+  
+  sync-rules.yaml: |
+    syncRules:
+      - name: payment_completion
+        trigger: payment.completed
+        actions:
+          - syncToULL
+          - syncToBALKC
+          - syncToMasterVault
+          - generateMT199
+          - generateAuditTrail
+      
+      - name: vault_balance_change
+        trigger: vault.balance_changed
+        actions:
+          - syncToULL
+          - updateRiskWeights
+          - notifyCompliance
+      
+      - name: cross_border_transfer
+        trigger: transfer.cross_border
+        actions:
+          - syncToULL
+          - syncToBALKC
+          - generateSWIFT
+          - generatePACS008
+          - complianceCheck

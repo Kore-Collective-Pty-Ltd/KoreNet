@@ -1,0 +1,18 @@
+{
+  "pid": "06042601_db404ecc-e184-4e13-bbdf-a5b48c0b09e0",
+  "uetr": "F1007E1E-8727-4A5E-A0CD-D4B0CCCFE36E",
+  "trn": "SBZA-FNB-BWMAIDEN-3K-PAYSHAP-GOLIVE-T0",
+  "amount": 3000.0,
+  "currency": "ZAR",
+  "senderBic": "SBZAZAJJ",
+  "receiverBic": "FIRNZAJJ",
+  "orderingCustomer": "Standard Bank Treasury",
+  "beneficiaryName": "BW Maiden",
+  "beneficiaryAccount": "0607430003",
+  "koreId": "06042601/db404ecc-e184-4e13-bbdf-a5b48c0b09e0",
+  "message_format": "iso",
+  "beneficiaryCountry": "ZA",
+  "valueDate": "2026-04-06",
+  "payshapId": "0607430003@FNB",
+  "rail": "PAYSHAP"
+}

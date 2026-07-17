@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20260221-70DAA647E6B0</MsgId>
+      <CreDtTm>2026-02-21T00:27:28.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20260221-9265</InstrId>
+        <EndToEndId>KORE-TXN-21022629/a061-6cc8-6f70-41d2</EndToEndId>
+        <UETR>98A4E3285DA6417D8FDA3B479D881DF298A4</UETR>
+      </PmtId>
+      <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
+      <IntrBkSttlmAmt Ccy="EUR">48324544.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr><Ctry>ZA</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAgt><FinInstnId><BICFI>CHASGB2L</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>CHASGB2LXXX</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>The Bank of London</Nm>
+        <PstlAdr><Ctry>GB</Ctry></PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><IBAN>GB17CHAS60924280038715</IBAN></Id></CdtrAcct>
+      <RmtInf><Ustrd>FFC / 84670521 - 04-30-30 - MARFLEET ESTATE INVESTMENTS LIMITED /KORE/KORE-TXN-21022629/a061-6cc8-6f70-41d2</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

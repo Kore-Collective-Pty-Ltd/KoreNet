@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "0c4385e9fb4c130fadc2c875eb43a485879e62e7ce098fe186f57496f386d491",
+  "evidence": {
+    "bic": "SBZAZAJJ",
+    "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001",
+    "vault_id": "STANDBANK_ZAR_CORRIDOR"
+  },
+  "lick_signature_hex": "7c177facc18a1fb30dc27359e5fee2eb6b811b8a950e1914ba57a5fece421564"
+}

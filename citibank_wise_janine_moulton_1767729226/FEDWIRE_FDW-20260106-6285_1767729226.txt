@@ -1,0 +1,25 @@
+FEDWIRE MESSAGE
+================================================================================
+Message Type: 1000 (Funds Transfer)
+IMAD: 20260106CITIUS334F52CCBE
+OMAD: 20260106CMFGUS33E2E7DCBF
+
+{1500} Sender ABA: 021000089
+{1510} Sender Short Name: CITIBANK NA
+{2000} Amount: 500,000.00
+{3100} Receiver ABA: 026073150
+{3400} Receiver Name: Community Federal Savings Bank
+{3600} Business Function: CTR
+{4000} Beneficiary: Janine Lynn Moulton
+{4100} Account: 8310420347
+{4200} Beneficiary Address: United States
+{5000} Originator: Citibank Treasury Account
+{5100} Originator Address: 388 Greenwich Street, New York, NY 10013
+{6000} Reference: Treasury Transfer - Wise Payment
+{6100} KoreID: KORE-TXN-E30C1F07-26010619
+{6200} UETR: 5FF4E569-3A9E-4EBD-A974-2CA007F66D69
+{6500} Fedwire Confirmation: FW17677292260F9C22
+
+Status: COMPLETED
+Settlement: T+0 IMMEDIATE
+================================================================================

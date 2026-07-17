@@ -1,0 +1,946 @@
+.irr-dashboard {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.irr-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.irr-header h1 {
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #0f4c81 0%, #1a73e8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.irr-header p {
+  color: #6b7280;
+  font-size: 1rem;
+}
+
+.irr-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e5e7eb;
+  overflow-x: auto;
+}
+
+.irr-tab {
+  padding: 0.75rem 1.5rem;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #6b7280;
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+
+.irr-tab:hover {
+  color: #0f4c81;
+}
+
+.irr-tab.active {
+  color: #0f4c81;
+  border-bottom-color: #0f4c81;
+}
+
+.irr-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+}
+
+.irr-status-indicator {
+  padding: 0.5rem 1.5rem;
+  border-radius: 20px;
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.irr-status-info h3 {
+  margin: 0 0 0.25rem 0;
+  color: #1a1a1a;
+}
+
+.irr-status-info p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.85rem;
+  font-family: monospace;
+}
+
+.irr-uip-badge {
+  margin-left: auto;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, #0f4c81, #1a73e8);
+  color: white;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+}
+
+.irr-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.irr-metric-card {
+  background: linear-gradient(135deg, #0f4c81 0%, #1a73e8 100%);
+  padding: 1.5rem;
+  border-radius: 12px;
+  color: white;
+  box-shadow: 0 4px 12px rgba(15, 76, 129, 0.3);
+}
+
+.irr-metric-card h4 {
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 0 0 0.5rem 0;
+  opacity: 0.9;
+}
+
+.irr-metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+}
+
+.irr-metric-label {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.irr-rails-status {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+}
+
+.irr-rails-status h3 {
+  margin: 0 0 1.5rem 0;
+  color: #1a1a1a;
+}
+
+.irr-rails-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.irr-rail-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.3s;
+}
+
+.irr-rail-card:hover {
+  border-color: #0f4c81;
+  box-shadow: 0 2px 8px rgba(15, 76, 129, 0.1);
+}
+
+.irr-rail-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.irr-rail-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f4c81;
+  color: white;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.irr-rail-header h4 {
+  margin: 0;
+  flex: 1;
+  color: #1a1a1a;
+}
+
+.irr-rail-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.irr-rail-status.open {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.irr-rail-details p {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.irr-compliance-summary {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.irr-compliance-summary h3 {
+  margin: 0 0 1rem 0;
+  color: #1a1a1a;
+}
+
+.irr-compliance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.irr-compliance-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.irr-compliance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.irr-compliance-name {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.irr-compliance-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.irr-compliance-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.irr-ports-section {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.irr-ports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.irr-ports-header h3 {
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.irr-ports-summary {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.irr-port-count {
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.irr-port-count.inbound {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.irr-port-count.outbound {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.irr-port-count.total {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.irr-ports-table {
+  overflow-x: auto;
+}
+
+.irr-table-header {
+  display: grid;
+  grid-template-columns: 140px 1fr 90px 90px 60px 70px 70px 110px;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #f1f5f9;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  min-width: 800px;
+}
+
+.irr-table-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 90px 90px 60px 70px 70px 110px;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.85rem;
+  align-items: center;
+  min-width: 800px;
+  transition: background 0.2s;
+}
+
+.irr-table-row:hover {
+  background: #f8fafc;
+}
+
+.irr-port-id {
+  font-family: monospace;
+  font-weight: 600;
+  color: #0f4c81;
+}
+
+.irr-direction {
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.irr-direction.inbound {
+  color: #1e40af;
+}
+
+.irr-direction.outbound {
+  color: #92400e;
+}
+
+.irr-rail-badge {
+  padding: 0.2rem 0.5rem;
+  background: #e0e7ff;
+  color: #3730a3;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.irr-port-number {
+  font-family: monospace;
+  font-weight: 600;
+}
+
+.irr-port-status {
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.irr-port-status.open {
+  color: #065f46;
+}
+
+.irr-port-status.closed {
+  color: #991b1b;
+}
+
+.irr-uip-status {
+  font-weight: 700;
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.irr-uip-status.transmitted {
+  background: #0f4c81;
+  color: white;
+}
+
+.irr-transfers-section {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.irr-transfers-section h3 {
+  margin: 0 0 1.5rem 0;
+  color: #1a1a1a;
+}
+
+.irr-transfers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.irr-transfer-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.irr-transfer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: #f8fafc;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.irr-transfer-ids {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.irr-transfer-id {
+  font-family: monospace;
+  font-weight: 600;
+  color: #0f4c81;
+}
+
+.irr-transfer-rail {
+  padding: 0.2rem 0.5rem;
+  background: #0f4c81;
+  color: white;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.irr-transfer-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.irr-transfer-status.posted {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.irr-transfer-status.settled {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.irr-transfer-status.dispatched {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.irr-transfer-status.failed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.irr-transfer-amount {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.irr-transfer-body {
+  padding: 1.5rem;
+}
+
+.irr-transfer-parties {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.irr-transfer-sender,
+.irr-transfer-beneficiary {
+  flex: 1;
+}
+
+.irr-transfer-arrow {
+  font-size: 1.5rem;
+  color: #0f4c81;
+  font-weight: 700;
+}
+
+.irr-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.irr-value {
+  display: block;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.irr-value-sub {
+  display: block;
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-family: monospace;
+}
+
+.irr-transfer-refs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.irr-ref-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.irr-ref-label {
+  font-size: 0.7rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.irr-ref-value {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: #1a1a1a;
+  word-break: break-all;
+}
+
+.irr-ref-value.compliance-cleared {
+  color: #065f46;
+  font-weight: 700;
+}
+
+.irr-uip-transmitted {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.irr-uip-transmitted.yes {
+  background: #0f4c81;
+  color: white;
+}
+
+.irr-uip-transmitted.no {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.irr-compliance-section {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.irr-compliance-section h3 {
+  margin: 0 0 1.5rem 0;
+  color: #1a1a1a;
+}
+
+.irr-compliance-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.irr-compliance-detail-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+.irr-compliance-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.irr-compliance-detail-header h4 {
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.irr-compliance-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.irr-compliance-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.irr-compliance-stat {
+  display: flex;
+  justify-content: space-between;
+}
+
+.irr-stat-label {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.irr-stat-value {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.irr-compliance-bar {
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.irr-compliance-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #059669);
+  border-radius: 3px;
+  transition: width 0.5s;
+}
+
+.irr-compliance-info {
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.irr-compliance-info h4 {
+  margin: 0 0 0.75rem 0;
+  color: #0f4c81;
+}
+
+.irr-compliance-info p {
+  color: #374151;
+  line-height: 1.6;
+  margin: 0 0 1rem 0;
+}
+
+.irr-uip-policy-badge {
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, #0f4c81, #1a73e8);
+  color: white;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.irr-kma-section,
+.irr-cards-section {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.irr-kma-section h3,
+.irr-cards-section h3 {
+  margin: 0 0 1.5rem 0;
+  color: #1a1a1a;
+}
+
+.irr-kma-grid,
+.irr-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.irr-kma-card,
+.irr-card-integration {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s;
+}
+
+.irr-kma-card:hover,
+.irr-card-integration:hover {
+  border-color: #0f4c81;
+  box-shadow: 0 4px 12px rgba(15, 76, 129, 0.1);
+}
+
+.irr-kma-card h4,
+.irr-card-integration h4 {
+  margin: 0 0 0.5rem 0;
+  color: #0f4c81;
+}
+
+.irr-kma-card p,
+.irr-card-integration p {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0 0 1rem 0;
+}
+
+.irr-kma-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.irr-kma-feature {
+  padding: 0.3rem 0.75rem;
+  background: #e0e7ff;
+  color: #3730a3;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.irr-kma-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.irr-kma-status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.irr-kma-status-badge.active {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.irr-card-rails {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.irr-card-rail {
+  padding: 0.3rem 0.75rem;
+  background: #0f4c81;
+  color: white;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.irr-card-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.irr-card-feature-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.irr-feature-label {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.irr-feature-value {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.irr-feature-value.always {
+  color: #0f4c81;
+}
+
+.irr-feature-value.active {
+  color: #065f46;
+}
+
+.irr-ssi-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.irr-ssi-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: #f0f7ff;
+  border-radius: 8px;
+}
+
+.irr-ssi-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.irr-ssi-badge.required {
+  background: #0f4c81;
+  color: white;
+}
+
+.irr-delivery-config {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.irr-config-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.9rem;
+}
+
+.irr-config-item span:first-child {
+  color: #6b7280;
+}
+
+.irr-config-item span:last-child {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.irr-footer {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding: 1rem 1.5rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.irr-refresh-btn {
+  padding: 0.5rem 1.5rem;
+  background: linear-gradient(135deg, #0f4c81, #1a73e8);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.2s;
+}
+
+.irr-refresh-btn:hover {
+  transform: translateY(-1px);
+}
+
+.irr-last-updated {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.irr-version {
+  margin-left: auto;
+  font-family: monospace;
+  font-weight: 600;
+  color: #0f4c81;
+}
+
+.irr-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.irr-loading-spinner {
+  border: 4px solid #f3f4f6;
+  border-top: 4px solid #0f4c81;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: irr-spin 1s linear infinite;
+}
+
+@keyframes irr-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .irr-dashboard { padding: 1rem; }
+  .irr-metrics-grid { grid-template-columns: 1fr; }
+  .irr-rails-grid { grid-template-columns: 1fr; }
+  .irr-compliance-grid { grid-template-columns: 1fr; }
+  .irr-kma-grid { grid-template-columns: 1fr; }
+  .irr-cards-grid { grid-template-columns: 1fr; }
+  .irr-status-banner { flex-direction: column; text-align: center; }
+  .irr-uip-badge { margin-left: 0; }
+  .irr-transfer-parties { flex-direction: column; }
+  .irr-transfer-refs { grid-template-columns: 1fr; }
+}

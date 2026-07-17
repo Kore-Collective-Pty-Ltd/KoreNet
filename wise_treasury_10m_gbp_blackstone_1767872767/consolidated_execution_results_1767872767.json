@@ -1,0 +1,621 @@
+{
+  "workflow_id": "WISE-BLACKSTONE-1767872767",
+  "execution_timestamp": "2026-01-08T11:46:07.117892+00:00",
+  "transfer": {
+    "transferId": "WISE-20260108-9D97",
+    "koreId": "KORE-TXN-2314CD8F-08012611",
+    "uetr": "D10C8E7F-5F04-4D14-9F6B-65126F549747",
+    "amount": 10000000.0,
+    "currency": "GBP",
+    "formattedAmount": "GBP 10,000,000.00",
+    "source": {
+      "accountName": "Kore Collective Pty Ltd - Wise Treasury",
+      "iban": "BE72 9670 5988 7631",
+      "bic": "TRWIBEB1XXX",
+      "vaultId": "KC-SOVEREIGN-PERPETUAL-VAULT"
+    },
+    "destination": {
+      "accountName": "BLACKSTONE UK INVESTMENTS LIMITED",
+      "iban": "GB13TRWI23080192461400",
+      "accountNumber": "92461400",
+      "sortCode": "230801",
+      "bic": "TRWIGB2LXXX",
+      "bankName": "Wise Payments Limited"
+    },
+    "orchestrator": {
+      "workflowId": "WISE-BLACKSTONE-1767872767",
+      "status": "EXECUTED",
+      "timestamp": "2026-01-08T11:46:07.117892+00:00"
+    },
+    "escrow": {
+      "contractId": "ESC-WISE-20260108-9D97",
+      "status": "RELEASED",
+      "releaseTimestamp": "2026-01-08T11:46:07.117892+00:00"
+    },
+    "router": {
+      "routeId": "ROUTE-WISE-20260108-9D97",
+      "path": "WISE-TREASURY -> WISE-GBP -> BLACKSTONE-UK",
+      "status": "COMPLETED"
+    },
+    "lick": {
+      "timestamp": "1767872767",
+      "signature": "1999a8f39353ef39f16e97758815858e1996973ae3d5a17c224e553348e667cd",
+      "variants": [
+        "universal",
+        "sovereign",
+        "omega-ultra",
+        "celestial-quantum"
+      ]
+    },
+    "settlement": {
+      "type": "T+0",
+      "status": "SETTLED",
+      "flashSettle": true,
+      "timestamp": "2026-01-08T11:46:07.117892+00:00"
+    },
+    "status": "SETTLED"
+  },
+  "messages": {
+    "mt103": "wise_treasury_10m_gbp_blackstone_1767872767/MT103_WISE-20260108-9D97_1767872767.fin",
+    "pacs008": "wise_treasury_10m_gbp_blackstone_1767872767/PACS008_WISE-20260108-9D97_1767872767.json",
+    "mt199": "wise_treasury_10m_gbp_blackstone_1767872767/MT199_WISE-20260108-9D97_1767872767.fin"
+  },
+  "traces": {
+    "deepLedger": {
+      "level3": {
+        "traceId": "DLT-L3-WISE-20260108-9D97",
+        "level": 3,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "koreId": "KORE-TXN-2314CD8F-08012611",
+        "uetr": "D10C8E7F-5F04-4D14-9F6B-65126F549747",
+        "amount": 10000000.0,
+        "currency": "GBP",
+        "sourceAccount": {
+          "name": "Kore Collective Pty Ltd - Wise Treasury",
+          "iban": "BE72 9670 5988 7631",
+          "ledger": "KC-SOVEREIGN-VAULT-LEDGER",
+          "debitAmount": 10000000.0,
+          "debitStatus": "POSTED"
+        },
+        "destinationAccount": {
+          "name": "BLACKSTONE UK INVESTMENTS LIMITED",
+          "iban": "GB13TRWI23080192461400",
+          "accountNumber": "92461400",
+          "creditAmount": 10000000.0,
+          "creditStatus": "POSTED"
+        },
+        "ledgerProgression": [
+          "PENDING",
+          "POSTED",
+          "SETTLED"
+        ],
+        "currentState": "SETTLED",
+        "downstreamNodes": [
+          {
+            "node": "WISE-TREASURY-NODE",
+            "status": "SYNCED"
+          },
+          {
+            "node": "WISE-GBP-NODE",
+            "status": "SYNCED"
+          },
+          {
+            "node": "BLACKSTONE-UK-NODE",
+            "status": "SYNCED"
+          }
+        ],
+        "hash": "bdb131cefabe635a9d0b6ac2a8179b50334b9fa1f1d87ff12f3033bfbe6545fb"
+      },
+      "level4": {
+        "traceId": "DLT-L4-WISE-20260108-9D97",
+        "level": 4,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "koreId": "KORE-TXN-2314CD8F-08012611",
+        "uetr": "D10C8E7F-5F04-4D14-9F6B-65126F549747",
+        "amount": 10000000.0,
+        "currency": "GBP",
+        "sourceAccount": {
+          "name": "Kore Collective Pty Ltd - Wise Treasury",
+          "iban": "BE72 9670 5988 7631",
+          "ledger": "KC-SOVEREIGN-VAULT-LEDGER",
+          "debitAmount": 10000000.0,
+          "debitStatus": "POSTED"
+        },
+        "destinationAccount": {
+          "name": "BLACKSTONE UK INVESTMENTS LIMITED",
+          "iban": "GB13TRWI23080192461400",
+          "accountNumber": "92461400",
+          "creditAmount": 10000000.0,
+          "creditStatus": "POSTED"
+        },
+        "ledgerProgression": [
+          "PENDING",
+          "POSTED",
+          "SETTLED"
+        ],
+        "currentState": "SETTLED",
+        "downstreamNodes": [
+          {
+            "node": "WISE-TREASURY-NODE",
+            "status": "SYNCED"
+          },
+          {
+            "node": "WISE-GBP-NODE",
+            "status": "SYNCED"
+          },
+          {
+            "node": "BLACKSTONE-UK-NODE",
+            "status": "SYNCED"
+          }
+        ],
+        "hash": "49db6a0b12ea80d5eec67fc48aa25c6641066616ced51cb74c7243a2c333ce22"
+      },
+      "level5": {
+        "traceId": "DLT-L5-WISE-20260108-9D97",
+        "level": 5,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "koreId": "KORE-TXN-2314CD8F-08012611",
+        "uetr": "D10C8E7F-5F04-4D14-9F6B-65126F549747",
+        "amount": 10000000.0,
+        "currency": "GBP",
+        "sourceAccount": {
+          "name": "Kore Collective Pty Ltd - Wise Treasury",
+          "iban": "BE72 9670 5988 7631",
+          "ledger": "KC-SOVEREIGN-VAULT-LEDGER",
+          "debitAmount": 10000000.0,
+          "debitStatus": "POSTED"
+        },
+        "destinationAccount": {
+          "name": "BLACKSTONE UK INVESTMENTS LIMITED",
+          "iban": "GB13TRWI23080192461400",
+          "accountNumber": "92461400",
+          "creditAmount": 10000000.0,
+          "creditStatus": "POSTED"
+        },
+        "ledgerProgression": [
+          "PENDING",
+          "POSTED",
+          "SETTLED"
+        ],
+        "currentState": "SETTLED",
+        "downstreamNodes": [
+          {
+            "node": "WISE-TREASURY-NODE",
+            "status": "SYNCED"
+          },
+          {
+            "node": "WISE-GBP-NODE",
+            "status": "SYNCED"
+          },
+          {
+            "node": "BLACKSTONE-UK-NODE",
+            "status": "SYNCED"
+          }
+        ],
+        "hash": "ac9e68639d4f57fb1b0595a053ce404562670cf20bab2166f67c3d0a308ef00b"
+      }
+    },
+    "hummingbird": {
+      "level1": {
+        "traceId": "HB-L1-WISE-20260108-9D97",
+        "level": 1,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "behavioralAnalysis": {
+          "patternMatch": "NORMAL",
+          "riskScore": 0.02,
+          "anomalyDetected": false
+        },
+        "datalogic": {
+          "flowPath": "WISE-TREASURY -> WISE-GBP-RAIL -> BLACKSTONE-UK",
+          "latencyMs": 145,
+          "throughput": "HIGH"
+        },
+        "fundLocation": {
+          "currentLedger": "BLACKSTONE-UK-LEDGER",
+          "currentServer": "wise-gbp-settlement-01",
+          "interface": "Wise Business Portal",
+          "viewableIn": "Wise Dashboard / KoreNet Portal"
+        },
+        "hash": "90ff619e5fc5ff65b2759cc938c5edc856571e3f657d06cecc1a731b89cf0ee1"
+      },
+      "level2": {
+        "traceId": "HB-L2-WISE-20260108-9D97",
+        "level": 2,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "behavioralAnalysis": {
+          "patternMatch": "NORMAL",
+          "riskScore": 0.02,
+          "anomalyDetected": false
+        },
+        "datalogic": {
+          "flowPath": "WISE-TREASURY -> WISE-GBP-RAIL -> BLACKSTONE-UK",
+          "latencyMs": 145,
+          "throughput": "HIGH"
+        },
+        "fundLocation": {
+          "currentLedger": "BLACKSTONE-UK-LEDGER",
+          "currentServer": "wise-gbp-settlement-01",
+          "interface": "Wise Business Portal",
+          "viewableIn": "Wise Dashboard / KoreNet Portal"
+        },
+        "hash": "02a999932b6f5fafb73c02eb5810b9ce71e7144be38ad8e3093ccd680c694280"
+      },
+      "level3": {
+        "traceId": "HB-L3-WISE-20260108-9D97",
+        "level": 3,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "behavioralAnalysis": {
+          "patternMatch": "NORMAL",
+          "riskScore": 0.02,
+          "anomalyDetected": false
+        },
+        "datalogic": {
+          "flowPath": "WISE-TREASURY -> WISE-GBP-RAIL -> BLACKSTONE-UK",
+          "latencyMs": 145,
+          "throughput": "HIGH"
+        },
+        "fundLocation": {
+          "currentLedger": "BLACKSTONE-UK-LEDGER",
+          "currentServer": "wise-gbp-settlement-01",
+          "interface": "Wise Business Portal",
+          "viewableIn": "Wise Dashboard / KoreNet Portal"
+        },
+        "hash": "1d6b7983e18e882e2f70cdb66568949ef1680f439d45fc727388368d8d0a9fc7"
+      },
+      "level4": {
+        "traceId": "HB-L4-WISE-20260108-9D97",
+        "level": 4,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "behavioralAnalysis": {
+          "patternMatch": "NORMAL",
+          "riskScore": 0.02,
+          "anomalyDetected": false
+        },
+        "datalogic": {
+          "flowPath": "WISE-TREASURY -> WISE-GBP-RAIL -> BLACKSTONE-UK",
+          "latencyMs": 145,
+          "throughput": "HIGH"
+        },
+        "fundLocation": {
+          "currentLedger": "BLACKSTONE-UK-LEDGER",
+          "currentServer": "wise-gbp-settlement-01",
+          "interface": "Wise Business Portal",
+          "viewableIn": "Wise Dashboard / KoreNet Portal"
+        },
+        "hash": "45f2f5c2494c901cef227e523d72eb80b172802580b5a62870e801ed13565cf5"
+      },
+      "level5": {
+        "traceId": "HB-L5-WISE-20260108-9D97",
+        "level": 5,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "behavioralAnalysis": {
+          "patternMatch": "NORMAL",
+          "riskScore": 0.02,
+          "anomalyDetected": false
+        },
+        "datalogic": {
+          "flowPath": "WISE-TREASURY -> WISE-GBP-RAIL -> BLACKSTONE-UK",
+          "latencyMs": 145,
+          "throughput": "HIGH"
+        },
+        "fundLocation": {
+          "currentLedger": "BLACKSTONE-UK-LEDGER",
+          "currentServer": "wise-gbp-settlement-01",
+          "interface": "Wise Business Portal",
+          "viewableIn": "Wise Dashboard / KoreNet Portal"
+        },
+        "hash": "80bcef3dcd72957324569ddee03a2e6a54cc0dc4556f0b524e8504fc909969f0"
+      },
+      "level6": {
+        "traceId": "HB-L6-WISE-20260108-9D97",
+        "level": 6,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "behavioralAnalysis": {
+          "patternMatch": "NORMAL",
+          "riskScore": 0.02,
+          "anomalyDetected": false
+        },
+        "datalogic": {
+          "flowPath": "WISE-TREASURY -> WISE-GBP-RAIL -> BLACKSTONE-UK",
+          "latencyMs": 145,
+          "throughput": "HIGH"
+        },
+        "fundLocation": {
+          "currentLedger": "BLACKSTONE-UK-LEDGER",
+          "currentServer": "wise-gbp-settlement-01",
+          "interface": "Wise Business Portal",
+          "viewableIn": "Wise Dashboard / KoreNet Portal"
+        },
+        "hash": "b75c60c791993c3e31754443070183a376256badbb3f65c41d5539ddeb0724bb"
+      }
+    },
+    "sniffsniff": {
+      "level1": {
+        "traceId": "SS-L1-WISE-20260108-9D97",
+        "level": 1,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "downstreamMonitoring": {
+          "nodesScanned": 12,
+          "activeNodes": 12,
+          "failedNodes": 0
+        },
+        "ledgerLevel2Downstream": {
+          "sourceVerified": true,
+          "destinationVerified": true,
+          "intermediaryVerified": true
+        },
+        "fundTracing": {
+          "originConfirmed": true,
+          "destinationConfirmed": true,
+          "pathVerified": true
+        },
+        "hash": "227978eaa0ce120d2269873102e7567752de3fd219c259359b9598ce8b02a0ec"
+      },
+      "level2": {
+        "traceId": "SS-L2-WISE-20260108-9D97",
+        "level": 2,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "downstreamMonitoring": {
+          "nodesScanned": 12,
+          "activeNodes": 12,
+          "failedNodes": 0
+        },
+        "ledgerLevel2Downstream": {
+          "sourceVerified": true,
+          "destinationVerified": true,
+          "intermediaryVerified": true
+        },
+        "fundTracing": {
+          "originConfirmed": true,
+          "destinationConfirmed": true,
+          "pathVerified": true
+        },
+        "hash": "97562df9b96bb1fc58b0080dc3cc4fab40b7c8e6cfa87a6f305907a03e008d9c"
+      },
+      "level3": {
+        "traceId": "SS-L3-WISE-20260108-9D97",
+        "level": 3,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "downstreamMonitoring": {
+          "nodesScanned": 12,
+          "activeNodes": 12,
+          "failedNodes": 0
+        },
+        "ledgerLevel2Downstream": {
+          "sourceVerified": true,
+          "destinationVerified": true,
+          "intermediaryVerified": true
+        },
+        "fundTracing": {
+          "originConfirmed": true,
+          "destinationConfirmed": true,
+          "pathVerified": true
+        },
+        "hash": "1fcf32c8d014feb9ae6f3c6ad7d2dc43b8b636aab32c79e033d25e90740ecb72"
+      },
+      "level4": {
+        "traceId": "SS-L4-WISE-20260108-9D97",
+        "level": 4,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "downstreamMonitoring": {
+          "nodesScanned": 12,
+          "activeNodes": 12,
+          "failedNodes": 0
+        },
+        "ledgerLevel2Downstream": {
+          "sourceVerified": true,
+          "destinationVerified": true,
+          "intermediaryVerified": true
+        },
+        "fundTracing": {
+          "originConfirmed": true,
+          "destinationConfirmed": true,
+          "pathVerified": true
+        },
+        "hash": "0e471b617eeb1d3c753693f1302f4a6d664f8f3a7cb3fcac4e220aa301ea486a"
+      },
+      "level5": {
+        "traceId": "SS-L5-WISE-20260108-9D97",
+        "level": 5,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "downstreamMonitoring": {
+          "nodesScanned": 12,
+          "activeNodes": 12,
+          "failedNodes": 0
+        },
+        "ledgerLevel2Downstream": {
+          "sourceVerified": true,
+          "destinationVerified": true,
+          "intermediaryVerified": true
+        },
+        "fundTracing": {
+          "originConfirmed": true,
+          "destinationConfirmed": true,
+          "pathVerified": true
+        },
+        "hash": "b89b274cde9a37e997aaa8402e62d91e75408b051bd709e842c4c0bdf6ab7237"
+      },
+      "level6": {
+        "traceId": "SS-L6-WISE-20260108-9D97",
+        "level": 6,
+        "timestamp": "2026-01-08T11:46:07.117892+00:00",
+        "transferId": "WISE-20260108-9D97",
+        "downstreamMonitoring": {
+          "nodesScanned": 12,
+          "activeNodes": 12,
+          "failedNodes": 0
+        },
+        "ledgerLevel2Downstream": {
+          "sourceVerified": true,
+          "destinationVerified": true,
+          "intermediaryVerified": true
+        },
+        "fundTracing": {
+          "originConfirmed": true,
+          "destinationConfirmed": true,
+          "pathVerified": true
+        },
+        "hash": "87d18ba4de76699516bca26631a7390d85ecadc0389315a98be58bba56b0fa57"
+      }
+    }
+  },
+  "compliance": {
+    "complianceCertificate": "CC-20260108-e199a62e",
+    "amlScreening": {
+      "status": "PASSED",
+      "screeningId": "AML-WISE-20260108-9D97",
+      "timestamp": "2026-01-08T11:46:07.117892+00:00",
+      "riskLevel": "LOW",
+      "sanctionsCheck": "CLEAR",
+      "pepCheck": "CLEAR",
+      "adverseMediaCheck": "CLEAR"
+    },
+    "kycVerification": {
+      "status": "VERIFIED",
+      "sourceVerified": true,
+      "destinationVerified": true,
+      "beneficiaryType": "Corporate",
+      "jurisdiction": "United Kingdom",
+      "riskAssessment": "INTERNATIONAL"
+    },
+    "regulatoryCompliance": {
+      "pacs008Compliant": true,
+      "swiftCompliant": true,
+      "ukFcaCompliant": true,
+      "euPsd2Compliant": true,
+      "amlDirectiveCompliant": true
+    },
+    "auditTrail": {
+      "initiatedBy": "settlement.executor@korenet.vip",
+      "approvedBy": [
+        "BW Maiden",
+        "General Benjii"
+      ],
+      "timestamp": "2026-01-08T11:46:07.117892+00:00",
+      "ipAddress": "10.0.0.1",
+      "sessionId": "SESSION-1767872767"
+    }
+  },
+  "release_codes": {
+    "releaseId": "REL-20260108114607-859B652B",
+    "settlementId": "KESF-20260108-52a8c7226f16",
+    "pidPrimary": "PID1-95F584199B70",
+    "pidSecondary": "PID2-D316068F3AF9",
+    "complianceCert": "CC-20260108-e199a62e",
+    "certificateHash": "f920f3c8c2d876b49451d20a0c4c3ca465162d4c5536963dec605993e9f0e910",
+    "verificationHash": "574f4361f72e3ed42873fb671bf8b91cc0479a1aa6e2f4f3e674c475734fd47c"
+  },
+  "digital_notarization": {
+    "notarizationId": "NOT-E3C8E7C8",
+    "timestamp": "2026-01-08T11:46:07.117892+00:00",
+    "transferId": "WISE-20260108-9D97",
+    "koreId": "KORE-TXN-2314CD8F-08012611",
+    "uetr": "D10C8E7F-5F04-4D14-9F6B-65126F549747",
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "authority": "Primary",
+        "signatureHash": "5cc3d6ceda206c5571990fc945daace6c5459e2a1a29964f75aeb4b9af4c017a",
+        "signedAt": "2026-01-08T11:46:07.117892+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "authority": "Secondary",
+        "signatureHash": "9e4a689f29a463282f1c866fdd23a0020b9f1ce08c2390de95f07be1df88b9dd",
+        "signedAt": "2026-01-08T11:46:07.117892+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "authority": "Tertiary",
+        "signatureHash": "374241582d1997d762109e809d2b98e281c5db9ef9fe3648af47abd233fe3cf3",
+        "signedAt": "2026-01-08T11:46:07.117892+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Notary",
+        "authority": "Certification",
+        "signatureHash": "ca54ec1184bbcb4be08ed46338712a47694a2fba84f6ad1c38a7548138e3b38c",
+        "signedAt": "2026-01-08T11:46:07.117892+00:00",
+        "status": "SIGNED"
+      }
+    ],
+    "blockchainAnchor": {
+      "chain": "KoreChain",
+      "blockNumber": 1767872767,
+      "transactionHash": "0x35e3b7d8f9e69595b96a547bf63474daa6e27de54e5f438aae41da866257aec0",
+      "anchorTimestamp": "2026-01-08T11:46:07.117892+00:00"
+    },
+    "certificationAuthority": "KoreNet Sovereign Authority",
+    "documentHash": "a539404bbc88b0af846a3a8c5cc5bce56e717130bf03212b00613f0d1ebba890"
+  },
+  "summary": {
+    "transfer_amount": 10000000.0,
+    "currency": "GBP",
+    "source": "Kore Collective Pty Ltd - Wise Treasury",
+    "destination": "BLACKSTONE UK INVESTMENTS LIMITED",
+    "destination_iban": "GB13TRWI23080192461400",
+    "destination_account": "92461400",
+    "status": "COMPLETED",
+    "settlement": "T+0"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:35.093547+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:35.093557+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:35.093561+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:35.093564+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:35.093564+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:35.093564+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:35.093564+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:35.093564+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:35.093564+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:35.093564+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

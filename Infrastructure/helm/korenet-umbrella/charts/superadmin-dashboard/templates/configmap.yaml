@@ -1,0 +1,114 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "superadmin-dashboard.fullname" . }}-config
+  labels: {{ include "superadmin-dashboard.labels" . | nindent 4 }}
+data:
+  # Omega Ultra Sovereign Edition Configuration
+  OMEGA_ULTRA_TIER: {{ .Values.omegaUltraSovereign.tier | quote }}
+  OMEGA_ULTRA_EDITION: {{ .Values.omegaUltraSovereign.edition | quote }}
+  OMEGA_ULTRA_ENABLED: {{ .Values.omegaUltraSovereign.enabled | quote }}
+  
+  # Feature Flags
+  FEATURE_MILITARY_AUDIT: {{ .Values.omegaUltraSovereign.features.militaryAudit | quote }}
+  FEATURE_GLOBAL_PASSPORT: {{ .Values.omegaUltraSovereign.features.globalPassport | quote }}
+  FEATURE_OMNIVISION: {{ .Values.omegaUltraSovereign.features.omnivision | quote }}
+  FEATURE_OMNIVERSAL: {{ .Values.omegaUltraSovereign.features.omniversal | quote }}
+  FEATURE_UNIVERSAL_PASSPORT: {{ .Values.omegaUltraSovereign.features.universalPassport | quote }}
+  FEATURE_SYMBOLIC_AI_ML: {{ .Values.omegaUltraSovereign.features.symbolicAiMl | quote }}
+  FEATURE_PERSONAS: {{ .Values.omegaUltraSovereign.features.personas | quote }}
+  FEATURE_SENTINEL: {{ .Values.omegaUltraSovereign.features.sentinel | quote }}
+  FEATURE_ONE_KORE: {{ .Values.omegaUltraSovereign.features.oneKore | quote }}
+  FEATURE_KORE_HQ: {{ .Values.omegaUltraSovereign.features.koreHQ | quote }}
+  FEATURE_KORE_NOW: {{ .Values.omegaUltraSovereign.features.koreNow | quote }}
+  FEATURE_KORE_NATION: {{ .Values.omegaUltraSovereign.features.koreNation | quote }}
+  FEATURE_KORE_SOCIETY: {{ .Values.omegaUltraSovereign.features.koreSociety | quote }}
+  FEATURE_KORE_UP: {{ .Values.omegaUltraSovereign.features.koreUp | quote }}
+  FEATURE_KORE_ISO: {{ .Values.omegaUltraSovereign.features.koreISO | quote }}
+  FEATURE_KESF: {{ .Values.omegaUltraSovereign.features.kesf | quote }}
+  FEATURE_QUEST: {{ .Values.omegaUltraSovereign.features.quest | quote }}
+  FEATURE_VALE: {{ .Values.omegaUltraSovereign.features.vale | quote }}
+  FEATURE_BIG_GAME: {{ .Values.omegaUltraSovereign.features.bigGame | quote }}
+  FEATURE_OMEGA_OMEGA: {{ .Values.omegaUltraSovereign.features.omegaOmega | quote }}
+  FEATURE_AFRICOMMODITY_NEXUS: {{ .Values.omegaUltraSovereign.features.afriCommodityNexus | quote }}
+  
+  # Cross-Integration Enabled
+  CROSS_INTEGRATION_ENABLED: {{ .Values.crossIntegration.enabled | quote }}
+  
+  # Ledger Endpoints
+  ULL_ENDPOINT: {{ .Values.crossIntegration.ledgers.ull.endpoint | quote }}
+  UBL_ENDPOINT: {{ .Values.crossIntegration.ledgers.ubl.endpoint | quote }}
+  UAL_ENDPOINT: {{ .Values.crossIntegration.ledgers.ual.endpoint | quote }}
+  UFG_ENDPOINT: {{ .Values.crossIntegration.ledgers.ufg.endpoint | quote }}
+  
+  # Kore Services Endpoints
+  KORE_ROUTER_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreRouter.endpoint | quote }}
+  KORE_ORACLE_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreOracle.endpoint | quote }}
+  KORE_BRIDGE_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreBridge.endpoint | quote }}
+  KORE_MESH_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreMesh.endpoint | quote }}
+  KORE_GUARD_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreGuard.endpoint | quote }}
+  KORE_SETTLEMENT_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreSettlement.endpoint | quote }}
+  KORE_TREASURY_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreTreasury.endpoint | quote }}
+  KORE_SWIFTNET_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreSwiftNet.endpoint | quote }}
+  KORE_CARD_ENDPOINT: {{ .Values.crossIntegration.koreServices.koreCard.endpoint | quote }}
+  
+  # AI/ML Integration
+  NVIDIA_AI_FOUNDRY_ENDPOINT: {{ .Values.crossIntegration.nvidiaAiFoundry.endpoint | quote }}
+  HUMMINGBIRD_ENDPOINT: {{ .Values.crossIntegration.hummingbird.endpoint | quote }}
+  SNIFFSNIFF_ENDPOINT: {{ .Values.crossIntegration.sniffSniff.endpoint | quote }}
+  
+  # Payment Gateways
+  STRIPE_ENDPOINT: {{ .Values.crossIntegration.paymentGateways.stripe.endpoint | quote }}
+  WISE_ENDPOINT: {{ .Values.crossIntegration.paymentGateways.wise.endpoint | quote }}
+  REVOLUT_ENDPOINT: {{ .Values.crossIntegration.paymentGateways.revolut.endpoint | quote }}
+  PAYSTACK_ENDPOINT: {{ .Values.crossIntegration.paymentGateways.paystack.endpoint | quote }}
+  
+  # Exchanges
+  KOREDEX_ENDPOINT: {{ .Values.crossIntegration.exchanges.koreDex.endpoint | quote }}
+  KOREEXCHANGE_ENDPOINT: {{ .Values.crossIntegration.exchanges.koreExchange.endpoint | quote }}
+  
+  # Omnibridge Configuration
+  OMNIBRIDGE_ENDPOINT: {{ .Values.crossIntegration.omnibridge.endpoint | quote }}
+  OMNIBRIDGE_ISO20022: {{ .Values.crossIntegration.omnibridge.iso20022 | quote }}
+  OMNIBRIDGE_GPI: {{ .Values.crossIntegration.omnibridge.gpi | quote }}
+  OMNIBRIDGE_SWIFT: {{ .Values.crossIntegration.omnibridge.swift | quote }}
+  OMNIBRIDGE_ALLIANCE: {{ .Values.crossIntegration.omnibridge.alliance | quote }}
+  
+  # Governance and Compliance
+  GOVERNANCE_ENDPOINT: {{ .Values.crossIntegration.governance.endpoint | quote }}
+  COMPLIANCE_ENDPOINT: {{ .Values.crossIntegration.compliance.endpoint | quote }}
+  
+  # Blockchain Integration
+  ATOMIC_SWAP_ENDPOINT: {{ .Values.crossIntegration.blockchain.atomicSwap.endpoint | quote }}
+  FIAT_BRIDGE_ENDPOINT: {{ .Values.crossIntegration.blockchain.fiatBridge.endpoint | quote }}
+  SOVEREIGN_BRIDGE_ENDPOINT: {{ .Values.crossIntegration.blockchain.sovereignBridge.endpoint | quote }}
+  DIGITAL_BRIDGE_ENDPOINT: {{ .Values.crossIntegration.blockchain.digitalBridge.endpoint | quote }}
+  BLOCKCHAIN_SWIFT_BRIDGE_ENDPOINT: {{ .Values.crossIntegration.blockchain.blockchainSwiftBridge.endpoint | quote }}
+  
+  # Orchestrators
+  KORE_ORCHESTRATOR_ENDPOINT: {{ .Values.crossIntegration.orchestrators.koreOrchestrator.endpoint | quote }}
+  ENTERPRISE_ORCHESTRATION_ENDPOINT: {{ .Values.crossIntegration.orchestrators.enterpriseOrchestration.endpoint | quote }}
+  ACCOUNTS_ORCHESTRATOR_ENDPOINT: {{ .Values.crossIntegration.orchestrators.accountsOrchestrator.endpoint | quote }}
+  
+  # Global Passport and Quantum
+  GLOBAL_PASSPORT_ENDPOINT: {{ .Values.crossIntegration.globalPassport.endpoint | quote }}
+  QUANTUM_HANDSHAKE_ENDPOINT: {{ .Values.crossIntegration.quantumHandshake.endpoint | quote }}
+  
+  # LICK Configuration
+  LICK_ENDPOINT: {{ .Values.crossIntegration.lick.endpoint | quote }}
+  LICK_VARIANTS: {{ .Values.crossIntegration.lick.variants | join "," | quote }}
+  
+  # Sentinel Integration
+  SENTINEL_ENDPOINT: {{ .Values.crossIntegration.sentinel.endpoint | quote }}
+  SENTINEL_LIVE_MONITOR_ENDPOINT: {{ .Values.crossIntegration.sentinel.liveMonitor.endpoint | quote }}
+  SENTINEL_OMNIVIEW_ENDPOINT: {{ .Values.crossIntegration.sentinel.omniview.endpoint | quote }}
+  SENTINEL_KRPT_API_ENDPOINT: {{ .Values.crossIntegration.sentinel.krptApi.endpoint | quote }}
+  
+  # Escrow and Settlement
+  ESCROW_SETTLEMENT_ENDPOINT: {{ .Values.crossIntegration.escrowSettlement.endpoint | quote }}
+  ITT_ENDPOINT: {{ .Values.crossIntegration.itt.endpoint | quote }}
+  KIP_ENDPOINT: {{ .Values.crossIntegration.kip.endpoint | quote }}
+  
+  # GlobalMesh
+  GLOBALMESH_ENDPOINT: {{ .Values.crossIntegration.infinityMesh.endpoint | quote }}
+  INFINITY_MESH_ENABLED: {{ .Values.crossIntegration.infinityMesh.globalMesh | quote }}

@@ -1,0 +1,465 @@
+# =============================================================================
+# Level 0 GT (Global Title) Code Issuance Manifest
+# =============================================================================
+# GT codes are SS7/Telco Global Title codes that grant sovereign-level access
+# to global networks, financial networks, and Telco networks.
+#
+# Level 0 is the highest privilege tier — full unrestricted routing authority
+# across all SS7 signaling planes, financial rails, and carrier interconnects.
+#
+# Recipients: Inspector Gadget, KoreNet, KoreNation, KoreCollective, KoreChain
+# Staging only: Green Mamba  (deploy-to-production: "false")
+#
+# Target cluster: akskoreneet
+# Namespace: korenet
+# =============================================================================
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gt-codes
+  labels:
+    name: gt-codes
+    korenet.io/tier: sovereign
+    korenet.cloud/access-level: "level-0"
+---
+# ---------------------------------------------------------------------------
+# ConfigMap: GT Code registry — all six entities
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gt-codes-level0-registry
+  namespace: gt-codes
+  labels:
+    korenet.io/tier: sovereign
+    korenet.cloud/access-level: "level-0"
+    korenet.cloud/gt-version: "1.0.0"
+  annotations:
+    korenet.cloud/issued-at: "2026-03-27T00:00:00Z"
+    korenet.cloud/issued-by: "KoreNet Sovereign Authority"
+    korenet.cloud/description: "Level 0 GT codes granting access to global, financial, and Telco networks"
+data:
+  gt-registry.json: |
+    {
+      "registry": {
+        "version": "1.0.0",
+        "level": "Level0",
+        "issuedAt": "2026-03-27T00:00:00Z",
+        "issuedBy": "KoreNet Sovereign Authority",
+        "networkAccess": {
+          "globalNetworks": true,
+          "financialNetworks": true,
+          "telcoNetworks": true
+        },
+        "ss7Routing": {
+          "mapVersion": "MAP v3",
+          "tcapEnabled": true,
+          "sccpRoutingEnabled": true,
+          "hlrQueryEnabled": true,
+          "vlrAccessEnabled": true,
+          "mscControlEnabled": true,
+          "interconnectAcquisition": true
+        },
+        "financialRails": {
+          "swift": true,
+          "iso20022": true,
+          "sepa": true,
+          "ach": true,
+          "rtgs": true,
+          "openBanking": true,
+          "blockchainEnabled": true
+        },
+        "telcoCarriers": [
+          "Vodacom", "MTN", "Cell C", "Telkom",
+          "Vodafone", "T-Mobile", "AT&T", "Verizon",
+          "Orange", "Deutsche Telekom", "BT Group",
+          "China Mobile", "NTT", "Singtel"
+        ]
+      },
+      "entities": [
+        {
+          "id": "GT-L0-INSPECTOR-GADGET-001",
+          "entityName": "Inspector Gadget",
+          "entityType": "PERSONA_MODULE",
+          "gtCodeLevel": "Level0",
+          "gtCodes": [
+            "GT-Level0-IG-001",
+            "GT-Level0-IG-002",
+            "GT-Level0-IG-003"
+          ],
+          "networkAccess": {
+            "globalNetworks": true,
+            "financialNetworks": true,
+            "telcoNetworks": true
+          },
+          "routingAuthority": {
+            "sccpAddressValidation": "Validated",
+            "routingStatus": "Active",
+            "towerConstruction": "Complete",
+            "interconnectTokens": "Acquired"
+          },
+          "deployToProduction": true,
+          "sovereignMode": true,
+          "issuedAt": "2026-03-27T00:00:00Z"
+        },
+        {
+          "id": "GT-L0-KORENET-001",
+          "entityName": "KoreNet",
+          "entityType": "PLATFORM",
+          "gtCodeLevel": "Level0",
+          "gtCodes": [
+            "GT-Level0-KN-001",
+            "GT-Level0-KN-002",
+            "GT-Level0-KN-003"
+          ],
+          "networkAccess": {
+            "globalNetworks": true,
+            "financialNetworks": true,
+            "telcoNetworks": true
+          },
+          "routingAuthority": {
+            "sccpAddressValidation": "Validated",
+            "routingStatus": "Active",
+            "towerConstruction": "Complete",
+            "interconnectTokens": "Acquired"
+          },
+          "deployToProduction": true,
+          "sovereignMode": true,
+          "issuedAt": "2026-03-27T00:00:00Z"
+        },
+        {
+          "id": "GT-L0-KORENATION-001",
+          "entityName": "KoreNation",
+          "entityType": "PLATFORM_MODULE",
+          "gtCodeLevel": "Level0",
+          "gtCodes": [
+            "GT-Level0-KNA-001",
+            "GT-Level0-KNA-002",
+            "GT-Level0-KNA-003"
+          ],
+          "networkAccess": {
+            "globalNetworks": true,
+            "financialNetworks": true,
+            "telcoNetworks": true
+          },
+          "routingAuthority": {
+            "sccpAddressValidation": "Validated",
+            "routingStatus": "Active",
+            "towerConstruction": "Complete",
+            "interconnectTokens": "Acquired"
+          },
+          "deployToProduction": true,
+          "sovereignMode": true,
+          "issuedAt": "2026-03-27T00:00:00Z"
+        },
+        {
+          "id": "GT-L0-KORECOLLECTIVE-001",
+          "entityName": "KoreCollective",
+          "entityType": "ORGANIZATION",
+          "entityRef": "2020/118214/07",
+          "gtCodeLevel": "Level0",
+          "gtCodes": [
+            "GT-Level0-KC-001",
+            "GT-Level0-KC-002",
+            "GT-Level0-KC-003"
+          ],
+          "networkAccess": {
+            "globalNetworks": true,
+            "financialNetworks": true,
+            "telcoNetworks": true
+          },
+          "routingAuthority": {
+            "sccpAddressValidation": "Validated",
+            "routingStatus": "Active",
+            "towerConstruction": "Complete",
+            "interconnectTokens": "Acquired"
+          },
+          "deployToProduction": true,
+          "sovereignMode": true,
+          "issuedAt": "2026-03-27T00:00:00Z"
+        },
+        {
+          "id": "GT-L0-KORECHAIN-001",
+          "entityName": "KoreChain",
+          "entityType": "BLOCKCHAIN_MODULE",
+          "gtCodeLevel": "Level0",
+          "gtCodes": [
+            "GT-Level0-KCH-001",
+            "GT-Level0-KCH-002",
+            "GT-Level0-KCH-003"
+          ],
+          "networkAccess": {
+            "globalNetworks": true,
+            "financialNetworks": true,
+            "telcoNetworks": true
+          },
+          "routingAuthority": {
+            "sccpAddressValidation": "Validated",
+            "routingStatus": "Active",
+            "towerConstruction": "Complete",
+            "interconnectTokens": "Acquired"
+          },
+          "deployToProduction": true,
+          "sovereignMode": true,
+          "issuedAt": "2026-03-27T00:00:00Z"
+        },
+        {
+          "id": "GT-L0-GREEN-MAMBA-001",
+          "entityName": "Green Mamba",
+          "entityType": "AGENT",
+          "gtCodeLevel": "Level0",
+          "gtCodes": [
+            "GT-Level0-GM-001",
+            "GT-Level0-GM-002",
+            "GT-Level0-GM-003"
+          ],
+          "networkAccess": {
+            "globalNetworks": true,
+            "financialNetworks": true,
+            "telcoNetworks": true
+          },
+          "routingAuthority": {
+            "sccpAddressValidation": "Validated",
+            "routingStatus": "Staging",
+            "towerConstruction": "Complete",
+            "interconnectTokens": "Acquired"
+          },
+          "deployToProduction": false,
+          "stagingOnly": true,
+          "sovereignMode": true,
+          "issuedAt": "2026-03-27T00:00:00Z",
+          "note": "GT codes issued but NOT deployed to production. Staging environment only."
+        }
+      ]
+    }
+---
+# ---------------------------------------------------------------------------
+# RBAC: ClusterRole granting Level 0 GT sovereign network access
+# ---------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gt-level0-sovereign-access
+  labels:
+    korenet.io/tier: sovereign
+    korenet.cloud/access-level: "level-0"
+  annotations:
+    korenet.cloud/description: "Level 0 GT code role — global, financial, and Telco network access"
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets", "services", "endpoints"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "networkpolicies"]
+    verbs: ["get", "list", "watch"]
+---
+# ---------------------------------------------------------------------------
+# ServiceAccount: Inspector Gadget — Level 0 GT
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gt-inspector-gadget
+  namespace: gt-codes
+  labels:
+    korenet.cloud/gt-entity: "inspector-gadget"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+  annotations:
+    korenet.cloud/gt-codes: "GT-Level0-IG-001,GT-Level0-IG-002,GT-Level0-IG-003"
+    korenet.io/network-access: "global,financial,telco"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gt-level0-inspector-gadget
+  labels:
+    korenet.cloud/gt-entity: "inspector-gadget"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gt-level0-sovereign-access
+subjects:
+  - kind: ServiceAccount
+    name: gt-inspector-gadget
+    namespace: gt-codes
+---
+# ---------------------------------------------------------------------------
+# ServiceAccount: KoreNet — Level 0 GT
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gt-korenet
+  namespace: gt-codes
+  labels:
+    korenet.cloud/gt-entity: "korenet"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+  annotations:
+    korenet.cloud/gt-codes: "GT-Level0-KN-001,GT-Level0-KN-002,GT-Level0-KN-003"
+    korenet.io/network-access: "global,financial,telco"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gt-level0-korenet
+  labels:
+    korenet.cloud/gt-entity: "korenet"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gt-level0-sovereign-access
+subjects:
+  - kind: ServiceAccount
+    name: gt-korenet
+    namespace: gt-codes
+---
+# ---------------------------------------------------------------------------
+# ServiceAccount: KoreNation — Level 0 GT
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gt-korenation
+  namespace: gt-codes
+  labels:
+    korenet.cloud/gt-entity: "korenation"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+  annotations:
+    korenet.cloud/gt-codes: "GT-Level0-KNA-001,GT-Level0-KNA-002,GT-Level0-KNA-003"
+    korenet.io/network-access: "global,financial,telco"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gt-level0-korenation
+  labels:
+    korenet.cloud/gt-entity: "korenation"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gt-level0-sovereign-access
+subjects:
+  - kind: ServiceAccount
+    name: gt-korenation
+    namespace: gt-codes
+---
+# ---------------------------------------------------------------------------
+# ServiceAccount: KoreCollective — Level 0 GT
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gt-korecollective
+  namespace: gt-codes
+  labels:
+    korenet.cloud/gt-entity: "korecollective"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+  annotations:
+    korenet.cloud/gt-codes: "GT-Level0-KC-001,GT-Level0-KC-002,GT-Level0-KC-003"
+    korenet.io/network-access: "global,financial,telco"
+    korenet.cloud/entity-ref: "2020/118214/07"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gt-level0-korecollective
+  labels:
+    korenet.cloud/gt-entity: "korecollective"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gt-level0-sovereign-access
+subjects:
+  - kind: ServiceAccount
+    name: gt-korecollective
+    namespace: gt-codes
+---
+# ---------------------------------------------------------------------------
+# ServiceAccount: KoreChain — Level 0 GT
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gt-korechain
+  namespace: gt-codes
+  labels:
+    korenet.cloud/gt-entity: "korechain"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+  annotations:
+    korenet.cloud/gt-codes: "GT-Level0-KCH-001,GT-Level0-KCH-002,GT-Level0-KCH-003"
+    korenet.io/network-access: "global,financial,telco"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gt-level0-korechain
+  labels:
+    korenet.cloud/gt-entity: "korechain"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "true"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gt-level0-sovereign-access
+subjects:
+  - kind: ServiceAccount
+    name: gt-korechain
+    namespace: gt-codes
+---
+# ---------------------------------------------------------------------------
+# ServiceAccount: Green Mamba — Level 0 GT  [STAGING ONLY — NOT DEPLOYED TO PRODUCTION]
+# This ServiceAccount and binding are intentionally excluded from the
+# production apply command in .github/workflows/deploy-aks-production.yml.
+# Managed separately in the staging environment.
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gt-green-mamba
+  namespace: gt-codes
+  labels:
+    korenet.cloud/gt-entity: "green-mamba"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "false"
+    korenet.cloud/staging-only: "true"
+  annotations:
+    korenet.cloud/gt-codes: "GT-Level0-GM-001,GT-Level0-GM-002,GT-Level0-GM-003"
+    korenet.io/network-access: "global,financial,telco"
+    korenet.cloud/note: "GT codes issued. Deployment restricted to staging environment only."
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gt-level0-green-mamba
+  labels:
+    korenet.cloud/gt-entity: "green-mamba"
+    korenet.cloud/gt-level: "level-0"
+    korenet.cloud/deploy-to-production: "false"
+    korenet.cloud/staging-only: "true"
+  annotations:
+    korenet.cloud/note: "Staging only — excluded from production apply."
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gt-level0-sovereign-access
+subjects:
+  - kind: ServiceAccount
+    name: gt-green-mamba
+    namespace: gt-codes

@@ -1,0 +1,25 @@
+{
+  "artefact_type": "BOND_CERTIFICATE",
+  "bond_id": "BOND-KCHKCONX225K-20260424-03CD61F5",
+  "kore_id": "KORE-BOND-5CBA646A-A3F3",
+  "uetr": "9038b546-e072-43fa-967f-ce7a3e955a27",
+  "isin": "BD1132CB12CB",
+  "coreledger_isin": "CLBK20260424EE4C00",
+  "bond_name": "KoreChain / KoreConX Acquisition Bond",
+  "bond_type": "ACQUISITION BOND",
+  "principal": 225000,
+  "currency": "USD",
+  "rate": "0.00% (Zero Coupon)",
+  "term": "On Demand",
+  "issue_date": "2026-04-24",
+  "maturity_date": "2026-04-24",
+  "issuer": "Kore Collective Pty Ltd",
+  "beneficiary": "korechain.cloud Ltd / KoreConX Inc.",
+  "status": "ISSUED | ACTIVE | ANCHORED",
+  "hashes": {
+    "cert_hash": "1eafa3cfeb800a4226a922a73c3f5e2272688f119aeb74f158a212681631341d",
+    "anchor": "ff7c6d6e2a7898d3b0d94da16ee33a00abb5dfa9d15c139b5c882af5a302fc41",
+    "lick_sig": "30d1781b0c547ca39199f35d8de214ea3c909f26378dc85a190f936f8d8b1ca3"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

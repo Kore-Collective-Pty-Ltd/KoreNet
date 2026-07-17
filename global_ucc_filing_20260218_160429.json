@@ -1,0 +1,73 @@
+{
+  "document_type": "GLOBAL_UCC_FILING",
+  "document_id": "GLOBAL-UCC-5E2DB5D00BA8",
+  "title": "GLOBAL UNIFORM COMMERCIAL CODE FINANCING STATEMENT",
+  "filing_type": "UCC-1",
+  "scope": "ALL_JURISDICTIONS",
+  "debtor": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "South Africa"
+  },
+  "secured_parties": [
+    "ABSA Bank Limited",
+    "First National Bank",
+    "Capitec Bank Limited",
+    "Nedbank Limited",
+    "Standard Bank of South Africa",
+    "Investec Bank Limited",
+    "African Banking Corporation",
+    "NCBA Bank Uganda",
+    "JPMorgan Chase Bank, N.A.",
+    "Bank of America, N.A.",
+    "Wells Fargo Bank",
+    "Chase Bank",
+    "Citibank N.A.",
+    "Barclays UK",
+    "Barclays Suisse",
+    "HSBC UK",
+    "HSBC Hong Kong",
+    "Bank of China Hong Kong",
+    "Emirates Islamic Bank",
+    "Emirates NBD Bank",
+    "Dubai Islamic Bank",
+    "First Abu Dhabi Bank",
+    "Wise Payments Limited",
+    "BPER Banca",
+    "Societe Generale",
+    "Royal Bank of Canada",
+    "CIBC"
+  ],
+  "collateral": {
+    "description": "All assets held in sovereign treasury vaults across all participating banks",
+    "jurisdictions": [
+      "KE",
+      "HK",
+      "AE",
+      "CA",
+      "FR",
+      "GB",
+      "US",
+      "UG",
+      "IT",
+      "ZA",
+      "CH"
+    ]
+  },
+  "filing_details": {
+    "filing_date": "2026-02-18T14:04:29.888610+00:00",
+    "filing_jurisdiction": "International",
+    "filing_number": "GLOBAL-UCC-20260218-FE1EC071"
+  },
+  "verification": {
+    "collateral_coverage_ratio": 1.0,
+    "verification_status": "VERIFIED"
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "blockchain_anchor": "216986fcfdc651755cf0dba43e9746d446bf1c8ff51b6316fb19d5110c2ba744"
+}

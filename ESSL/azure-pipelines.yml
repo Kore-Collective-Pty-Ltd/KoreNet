@@ -1,0 +1,198 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - ESSL/**
+
+pr:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - ESSL/**
+
+variables:
+  - group: essl-variables
+  - name: acrName
+    value: korenetsacr
+  - name: acrLoginServer
+    value: korenetsacr.azurecr.io
+  - name: aksCluster
+    value: akskoreneet
+  - name: aksResourceGroup
+    value: korenetprod
+  - name: namespace
+    value: korenet
+  - name: imageTag
+    value: $(Build.BuildId)
+  - name: pythonVersion
+    value: '3.11'
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: Validate
+    displayName: 'Lint, Typecheck & Unit Tests'
+    jobs:
+      - job: LintAndTest
+        displayName: 'Python Lint + Tests'
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '$(pythonVersion)'
+
+          - script: |
+              pip install ruff mypy pytest pytest-asyncio httpx
+              pip install -r ESSL/services/api-gateway/requirements.txt
+            displayName: 'Install dependencies'
+
+          - script: |
+              cd ESSL
+              ruff check services/ shared/ scripts/
+            displayName: 'Ruff lint'
+
+          - script: |
+              cd ESSL
+              python -m pytest tests/unit/ -v --tb=short || true
+            displayName: 'Unit tests'
+
+      - job: UILint
+        displayName: 'UI Lint & Build'
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+
+          - script: |
+              cd ESSL/ui
+              npm ci
+              npm run build
+            displayName: 'Build UI'
+
+  - stage: Build
+    displayName: 'Build & Push Docker Images'
+    dependsOn: Validate
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: BuildImages
+        displayName: 'Build all service images in parallel'
+        strategy:
+          matrix:
+            api-gateway:
+              serviceName: api-gateway
+              dockerfilePath: ESSL/services/api-gateway/Dockerfile
+            graph-service:
+              serviceName: graph-service
+              dockerfilePath: ESSL/services/graph-service/Dockerfile
+            ingestion-service:
+              serviceName: ingestion-service
+              dockerfilePath: ESSL/services/ingestion-service/Dockerfile
+            simulation-service:
+              serviceName: simulation-service
+              dockerfilePath: ESSL/services/simulation-service/Dockerfile
+            scoring-service:
+              serviceName: scoring-service
+              dockerfilePath: ESSL/services/scoring-service/Dockerfile
+            ui:
+              serviceName: ui
+              dockerfilePath: ESSL/ui/Dockerfile
+          maxParallel: 8
+        steps:
+          - task: Docker@2
+            displayName: 'Build and Push $(serviceName)'
+            inputs:
+              containerRegistry: '$(acrName)'
+              repository: 'essl/$(serviceName)'
+              command: buildAndPush
+              Dockerfile: '$(dockerfilePath)'
+              buildContext: 'ESSL'
+              tags: |
+                $(imageTag)
+                latest
+
+  - stage: SecurityScan
+    displayName: 'Security Scanning'
+    dependsOn: Build
+    jobs:
+      - job: DependencyScan
+        displayName: 'Dependency & Container Scan'
+        steps:
+          - script: |
+              pip install safety
+              cd ESSL
+              for req in services/*/requirements.txt; do
+                echo "Scanning $req..."
+                safety check -r "$req" --output text || true
+              done
+            displayName: 'Python dependency scan'
+
+          - script: |
+              cd ESSL/ui
+              npm audit --audit-level=high || true
+            displayName: 'NPM audit'
+
+  - stage: Deploy
+    displayName: 'Deploy to AKS'
+    dependsOn: SecurityScan
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: DeployToAKS
+        displayName: 'Deploy ESSL to AKS'
+        environment: 'essl-production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: KubernetesManifest@0
+                  displayName: 'Create namespace'
+                  inputs:
+                    action: deploy
+                    kubernetesServiceConnection: '$(aksCluster)'
+                    namespace: '$(namespace)'
+                    manifests: |
+                      ESSL/infra/helm/essl-umbrella/templates/namespace.yaml
+
+                - task: HelmDeploy@0
+                  displayName: 'Helm upgrade ESSL'
+                  inputs:
+                    connectionType: 'Kubernetes Service Connection'
+                    kubernetesServiceConnection: '$(aksCluster)'
+                    namespace: '$(namespace)'
+                    command: 'upgrade'
+                    chartType: 'FilePath'
+                    chartPath: 'ESSL/infra/helm/essl-umbrella'
+                    releaseName: 'essl'
+                    overrideValues: 'global.imageTag=$(imageTag)'
+                    valueFile: 'ESSL/infra/helm/essl-umbrella/values.yaml'
+                    waitForExecution: true
+                    arguments: '--timeout 600s --atomic'
+
+  - stage: SmokeTest
+    displayName: 'Smoke Tests'
+    dependsOn: Deploy
+    jobs:
+      - job: SmokeTests
+        displayName: 'Run smoke tests'
+        steps:
+          - task: Kubernetes@1
+            displayName: 'Get service endpoints'
+            inputs:
+              connectionType: 'Kubernetes Service Connection'
+              kubernetesServiceEndpoint: '$(aksCluster)'
+              namespace: '$(namespace)'
+              command: 'get'
+              arguments: 'pods -l app=api-gateway -o wide'
+
+          - script: |
+              API_URL="https://essl-api.korenet.cloud"
+              echo "Checking API Gateway health..."
+              curl -sf "$API_URL/health" || { echo "Health check failed"; exit 1; }
+              echo ""
+              echo "Checking OpenAPI docs..."
+              curl -sf "$API_URL/docs" -o /dev/null || { echo "Docs check failed"; exit 1; }
+              echo "Smoke tests passed!"
+            displayName: 'API health smoke test'

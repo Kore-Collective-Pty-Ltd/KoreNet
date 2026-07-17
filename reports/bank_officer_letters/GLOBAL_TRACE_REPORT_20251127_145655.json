@@ -1,0 +1,73 @@
+{
+  "execution_time": "2025-11-27T14:56:55.004359",
+  "lookback_hours": 72,
+  "total_credits_found": 1,
+  "unique_destination_accounts": 1,
+  "summary": null,
+  "credits_by_classification": {
+    "DATA_FROM_DASHBOARD": 1
+  },
+  "fix_results_summary": {
+    "total_attempted": 1,
+    "successful": 0,
+    "failed": 1,
+    "skipped": 0
+  },
+  "generated_letters": [
+    "reports/bank_officer_letters/BANK_OFFICER_LETTER_UNKNOWN_UNKNOWN_20251127_145655.txt"
+  ],
+  "destination_accounts": [
+    {
+      "bank_name": "",
+      "beneficiary_name": "",
+      "account_number": null,
+      "iban": null,
+      "swift_code": null,
+      "total_amount": 0.0,
+      "currencies": [],
+      "credit_count": 1
+    }
+  ],
+  "credits": [
+    {
+      "id": "dashboard-SWIFT_MT103-1764255414",
+      "type": "SWIFT_MT103",
+      "count": 800,
+      "volume": 80000000.0,
+      "status": "DASHBOARD_AGGREGATE",
+      "classification": "DATA_FROM_DASHBOARD"
+    }
+  ],
+  "trace_results": {
+    "dashboard-SWIFT_MT103-1764255414": {
+      "forced_credit_id": "dashboard-SWIFT_MT103-1764255414",
+      "correlation_id": "",
+      "uetr": null,
+      "classification": "DATA_FROM_DASHBOARD",
+      "trace_steps": [],
+      "swift_messages": [],
+      "bank_api_logs": [],
+      "service_bus_traces": [],
+      "universal_settlement_status": null,
+      "errors": [
+        "Could not retrieve trace data from API"
+      ]
+    }
+  },
+  "fix_results": {
+    "dashboard-SWIFT_MT103-1764255414": {
+      "forced_credit_id": "dashboard-SWIFT_MT103-1764255414",
+      "operation": "AUTO_FIX",
+      "success": false,
+      "previous_classification": "DATA_FROM_DASHBOARD",
+      "new_classification": null,
+      "lick_signature": null,
+      "settlement_reference": null,
+      "bank_reference": null,
+      "api_responses": [],
+      "errors": [
+        "API call failed or returned no data"
+      ]
+    }
+  }
+}

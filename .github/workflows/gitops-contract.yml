@@ -1,0 +1,74 @@
+name: GitOps Contract
+
+on:
+  pull_request:
+    paths:
+      - 'deploy/korenet-prod/gitops/**'
+      - 'Infrastructure/helm/korenet-umbrella/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/koretradex/**'
+      - 'KoreEcoSystem/repos/KoreMessages/deploy/helm/**'
+      - 'infra/bicep/message-trading-workload-identities.bicep'
+      - 'deploy/korenet-prod/scripts/workload_identity_helm_values.py'
+      - 'KoreEcoSystem/repos/KoreMessages/Dockerfile'
+      - 'KoreEcoSystem/repos/KoreMessages/.dockerignore'
+      - 'modules.json'
+      - 'config/fleet/service-inventory.option3.yaml'
+      - '.github/workflows/build-and-push.yml'
+      - '.github/workflows/vector-zulu-ingress-deploy.yml'
+      - '.github/workflows/vector-zulu-dotnet-api-deploy.yml'
+      - '.github/workflows/runbook-executor-bootstrap-rollout.yml'
+      - '.github/workflows/deploy-production-concurrent.yml'
+      - 'Scripts/validate_gitops_contract.py'
+      - 'tests/test_validate_gitops_contract.py'
+      - 'tests/test_validate_phase0_containment.py'
+      - 'tests/test_message_trading_state_identity_contract.py'
+      - 'tests/test_state_identity_helm_values.py'
+      - 'tests/test_message_trading_release_registration.py'
+      - 'tests/test_umbrella_chart_path_casing.py'
+      - 'KoreTradeX.Module/Program.cs'
+      - 'KoreTradeX.Module/Services/KoreTradeXAuditTrail.cs'
+      - 'KoreTradeX.Module.Tests/ProductionModeGuardTests.cs'
+      - 'KoreTradeX.Module.Tests/KoreTradeXAuditTrailTests.cs'
+      - 'KoreTradeX.Module.Tests/KoreTradeX.Module.Tests.csproj'
+      - 'Scripts/validate_phase0_containment.py'
+      - 'deploy/k8s/mcp-runbook-executor/**'
+      - '.github/workflows/gitops-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: azure/setup-helm@v4
+        with:
+          version: 'v4.2.3'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install validator dependencies
+        run: python -m pip install --disable-pip-version-check PyYAML pytest
+      - name: Test GitOps contract controls
+        run: >-
+          python -m pytest -q
+          tests/test_validate_gitops_contract.py
+          tests/test_validate_phase0_containment.py
+          tests/test_message_trading_state_identity_contract.py
+          tests/test_state_identity_helm_values.py
+          tests/test_message_trading_release_registration.py
+          tests/test_umbrella_chart_path_casing.py
+      - name: Test KoreTradeX production-mode exclusion and error routing
+        run: >-
+          dotnet test KoreTradeX.Module.Tests/KoreTradeX.Module.Tests.csproj
+          --configuration Release
+          --filter "FullyQualifiedName~ProductionModeGuardTests|FullyQualifiedName~KoreTradeXAuditTrailTests"
+      - name: Validate production GitOps contract
+        run: python Scripts/validate_gitops_contract.py
+      - name: Validate Phase 0 containment contract
+        run: python Scripts/validate_phase0_containment.py

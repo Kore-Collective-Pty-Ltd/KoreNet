@@ -1,0 +1,30 @@
+{
+  "release_id": "REL-20260107091919-138722",
+  "timestamp": "2026-01-07T09:19:27.769169+00:00",
+  "status": "RELEASED",
+  "release_type": "FORCED_MANUAL",
+  "lick_signatures": {
+    "standard": "475f3fc44d36aeaaf64b496a0a0cad6daeb75a59dae258c0b7ba93dc924cca72",
+    "uv": "3bd8ab3a562b5ad7c2b352cba7d7846569434419e8538067fb681ba29cbef8e7",
+    "omni_view": "13b7830e587d89886cbb2e3b7cdd70af6253c36de6ea506f588b77601696d7f3",
+    "omega_celestial_sovereign": "6e99414176aaf8900a39410aeea385c392512da40a2b214d471a9d9efeddd911",
+    "omega_ultra_prime_infinity": "dbd184a564d26f43f62090f08478ca7677e9cbe546e0bdfb399edd4110e89387",
+    "quantum_global": "053bc32a8c86595f3e1f7ff423f82412e6f6a9f65ff5cc029fd43a60391d0aae",
+    "primeval_grandmaster": "43c4829b95c1cc238cb0feec3aacae911edaefe0445af07035f5bbb0ddaf3b5b",
+    "primeval_grandmaster_totality": "17a26896a618b7459e7d37656796dd55cff2135aefe74524ab8d2d356e4f3c16",
+    "celestial_sovereign_quantum": "bbdd1dfa2e5dbdb4c0c1fc1463fd8b802b6b1bae6abce087385c9c0baf96bb6a",
+    "genesis": "8a939d8ff2b1397426436119e046674803e75d909e1c1c2cfaaca0a27574d27b",
+    "sovereign": "e70b05f6ff7405fe47b8850c782093127e60a2f70ce3c555992d8a76aa06cef0",
+    "universal": "18fcbfbd377971fab5bd2f15ef2afc682dd0e65732232791424661dfb74744a2"
+  },
+  "api_response": {
+    "status_code": 500,
+    "error": "Expecting value: line 1 column 1 (char 0)",
+    "success": false
+  },
+  "authorization": {
+    "authorized_by": "Bryan Wayne Maiden",
+    "authorization_level": "GOVERNOR",
+    "authorization_timestamp": "2026-01-07T09:19:27.769169+00:00"
+  }
+}

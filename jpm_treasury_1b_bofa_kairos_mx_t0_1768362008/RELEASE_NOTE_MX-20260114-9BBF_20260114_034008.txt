@@ -1,0 +1,103 @@
+
+================================================================================
+                    MULTI-SIGNATORY TREASURY RELEASE NOTE
+================================================================================
+
+RELEASE DOCUMENT ID: REL-20260114034008-184966A7
+GENERATED: 2026-01-14 03:40:08 UTC
+
+--------------------------------------------------------------------------------
+TRANSACTION DETAILS
+--------------------------------------------------------------------------------
+Transfer Reference:     MX-20260114-9BBF
+KoreID:                 KORE-TXN-3CCD2CA7-EE06
+UETR:                   2033DFC6-0B94-4AE0-864D-015FC6D26B83
+Amount:                 USD 1,000,000,000.00
+Settlement Type:        T+0 (Same Day)
+Message Format:         ISO 20022 MX (pain.001)
+
+--------------------------------------------------------------------------------
+SOURCE ACCOUNT
+--------------------------------------------------------------------------------
+Bank:                   JP Morgan Chase Bank N.A.
+SWIFT:                  CHASUS33
+Account:                JPM-TREASURY-SOVEREIGN
+Vault ID:               jpmorgan-treasury-sovereign-perpetual
+Entity:                 KORE COLLECTIVE PTY LTD
+Registration:           2020/118214/07
+
+--------------------------------------------------------------------------------
+BENEFICIARY ACCOUNT
+--------------------------------------------------------------------------------
+Name:                   Kairos Solutions, Inc
+Bank:                   Bank of America, N.A.
+SWIFT:                  BOFAUS3N
+Account:                325187123637
+Routing:                026009593
+Address:                29 Strathmore, Ladera Ranch, CA 92694
+
+--------------------------------------------------------------------------------
+RELEASE CODES
+--------------------------------------------------------------------------------
+Certificate Hash:       74bf0a7ba45c800170f3e5025112f1d8
+Settlement TX ID:       KESF-20260114-e9ed2c372deb
+Release ID:             REL-20260114034008-184966A7
+Compliance Cert:        CC-20260114-37cca0d0a324
+Primary PID:            PID-P-B5D2CEE5F114
+Secondary PID:          PID-S-1ED29A0FFA8C
+Verification Hash:      92779a7ecd21171bf3da019b0f7d952a...
+Escrow Address:         0x95ecf34e96c543f68ec138dd3b27c8df
+Blockchain Anchor:      d8d70d4cb61a667b63da5b58b275bbff...
+Fedwire Confirmation:   FW17683620081A824B
+Treasury Auth Code:     GBCC-AUTH-33E9333E
+GPI Tracker ID:         GPI-6CBDD9B5435744DA
+
+--------------------------------------------------------------------------------
+AUTHORIZED SIGNATORIES
+--------------------------------------------------------------------------------
+
+1. BW Maiden
+   Role:      Governor
+   Email:     bryan@korechain.cloud
+   Signature: SIG-BWM-001
+   Status:    APPROVED
+
+2. General Benjii
+   Role:      Military Signatory
+   Email:     benjii@korenet.cloud
+   Signature: SIG-GBJ-002
+   Status:    APPROVED
+
+3. Kore Society Sovereign DAO Cooperative
+   Role:      DAO Authority
+   Email:     dao@koresociety.korenet.cloud
+   Signature: SIG-DAO-003
+   Status:    APPROVED
+
+4. Notary Public
+   Role:      Legal Witness
+   Email:     notary@korenet.cloud
+   Signature: SIG-NTP-004
+   Status:    APPROVED
+
+--------------------------------------------------------------------------------
+DIGITAL NOTARIZATION
+--------------------------------------------------------------------------------
+Notarization ID:        NOT-A881725C83B6
+Notarization Hash:      1c422d2d3439ccf0ea0dce509ebf0a4d
+Notarization Time:      2026-01-14 03:40:08 UTC
+Notarized By:           BW Maiden (Governor), General Benjii (Military Signatory)
+
+--------------------------------------------------------------------------------
+COMPLIANCE CERTIFICATION
+--------------------------------------------------------------------------------
+KYC Status:             APPROVED
+AML Screening:          PASSED
+Sanctions Check:        CLEARED
+Source of Funds:        VERIFIED
+Basel III:              COMPLIANT
+FATF Travel Rule:       COMPLIANT
+
+================================================================================
+                         END OF RELEASE NOTE
+================================================================================

@@ -1,0 +1,52 @@
+================================================================================
+WELLS FARGO BANK, N.A. — PROOF OF PAYMENT (POP)
+ACH DIRECT DEBIT CONFIRMATION (INTRA-BANK)
+================================================================================
+
+Date Issued:           April 06, 2026 19:27:47 UTC
+Transaction ID:        TXN-ACH-50K-MLG-20260406192602
+KoreID:                KORE-ACH-04062602/50E0-105E
+UETR:                  9506a866-c7d6-422a-94e0-8b53dbd9d035
+ACH Trace Number:      121000243562161
+FED Reference:         FED20260406562161
+Payment Rail:          ACH Direct Debit (Intra-Bank WF)
+Settlement:            T+0 (Same Day ACH)
+
+SENDER DETAILS
+--------------------------------------------------------------------------------
+Account Holder:        Bryan Maiden
+Bank:                  Wells Fargo Bank, N.A.
+SWIFT/BIC:             WFBIUS6S
+Routing Number:        121000248
+Country:               US
+
+RECIPIENT DETAILS
+--------------------------------------------------------------------------------
+Account Name:          Media Law Group IOLTA Account
+Account Holder:        Laura Ann Lavi, Esq.
+Office Address:        999 N Northlake Way, Suite 207, Seattle, WA 98103
+Bank:                  Wells Fargo Bank, N.A.
+Branch:                Lake City Branch
+Branch Address:        12739 Lake City Way NE, Seattle, WA 98125
+Account Number:        2861998850
+Routing Number:        121000248
+ACH Routing Number:    125008547
+SWIFT/BIC:             WFBIUS6S
+Account Type:          ATTORNEY TRUST ACCOUNT (IOLTA)
+Country:               US
+
+PAYMENT DETAILS
+--------------------------------------------------------------------------------
+Amount:                $50,000.00 USD
+Reference:             Kore Collective
+Value Date:            2026-04-06
+Settlement Date:       2026-04-06
+Status:                EXECUTED / SETTLED
+
+BANK VERIFICATION
+--------------------------------------------------------------------------------
+Bank Issued:           YES
+Verifiable:            YES
+FDIC Certificate:      3511
+Issued By:             Wells Fargo Bank, N.A.
+================================================================================

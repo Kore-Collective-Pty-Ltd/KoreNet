@@ -1,0 +1,16 @@
+# Default-namespace production override (durable persistence deploy).
+#
+# Pins the standalone default-namespace release to the BlockchainMonitor
+# microservice image that carries the durable PostgreSQL persistence layer
+# (chart default tag is the older 77.7.7 pre-persistence build). Apply with:
+#
+#   helm upgrade blockchainmonitor Infrastructure/helm/korenet-umbrella/charts/blockchainmonitor \
+#     -n default --reuse-values \
+#     -f Infrastructure/helm/korenet-umbrella/charts/blockchainmonitor/values-default-prod.yaml
+#
+# DB (POSTGRES_CONNECTION_STRING), mesh (ConnectionStrings__ServiceBus) and
+# Fabric signing (KORE_LICK_HMAC_KEY) env are supplied by the chart template
+# from the korenet-secrets secret.
+image:
+  repository: korenetsacr.azurecr.io/blockchainmonitor
+  tag: pg-persist-20260621

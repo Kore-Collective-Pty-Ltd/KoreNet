@@ -1,0 +1,24 @@
+{
+  "agentSlug": "morrison",
+  "botId": "00946523-fd8d-4c29-a05c-1159fdc57b9c",
+  "displayName": "Morrison",
+  "correlationId": "5ada99f2-0dac-455f-b6a2-63513549dcc2",
+  "provisionedAt": "2026-06-07T16:30:03.358098+00:00",
+  "lickSignerId": "morrison",
+  "lickHmacKeyRef": "agents/morrison/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-morrison",
+  "mtlsFingerprintSha256": "B1CAC5F44E65A8ADCC969EDC66C9F5D4B59333CC61845C1DA71AE09FF71DC785",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

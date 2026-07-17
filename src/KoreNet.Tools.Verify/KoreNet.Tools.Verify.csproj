@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>KoreNet.Tools.Verify</RootNamespace>
+    <AssemblyName>korenet-verify</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>korenet-verify</ToolCommandName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KoreNet.Genesis\KoreNet.Genesis.csproj" />
+  </ItemGroup>
+
+</Project>

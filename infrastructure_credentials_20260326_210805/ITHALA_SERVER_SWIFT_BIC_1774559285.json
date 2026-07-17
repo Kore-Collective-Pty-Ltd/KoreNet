@@ -1,0 +1,26 @@
+{
+  "bic_code": "ITHAZAPIXXX",
+  "entity_id": "ITHALA_SERVER",
+  "entity_name": "Ithala Development Finance Server",
+  "institution_code": "ITHA",
+  "country_code": "ZA",
+  "location_code": "PI",
+  "branch_code": "XXX",
+  "full_bic_11": "ITHAZAPIXXX",
+  "full_bic_8": "ITHAZAPI",
+  "issuing_authority": "Society for Worldwide Interbank Financial Telecommunication (SWIFT)",
+  "issuance_date": "2026-03-26T21:08:05.005367+00:00",
+  "effective_date": "2026-03-26T21:08:05.005367+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SWIFT-HMAC-F1E1D596225DF2BF407BB909B7EA0D778E1E6F3C83749D4D8084021F08C5ABB0",
+  "swift_reference": "SWIFT/BIC/2026/0B460DA91B50",
+  "swift_services": [
+    "FIN - Financial Messaging",
+    "FileAct - File Transfer",
+    "InterAct - Real-time Messages",
+    "Swift.Net - Network Services",
+    "Sanctions Screening",
+    "KYC Registry",
+    "gpi Tracker - Payment Tracking"
+  ]
+}

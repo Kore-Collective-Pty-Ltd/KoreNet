@@ -1,0 +1,31 @@
+{
+  "eventType": "GBCC_TIER2_OPERATIONS_ESCALATION",
+  "eventId": "6bc40143-7385-482e-9cf1-b89370090122",
+  "timestamp": "2026-01-20T16:17:04.152325+00:00",
+  "correlationId": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+  "escalationId": "GBCC-TIER2-OPS-20260120161500-E99838C2",
+  "previousEscalationId": "GBCC-URGENT-EXEC-20260119112122-E99838C2",
+  "previousExecutionId": "GBCC-EXEC-20260120145634-9CBAE7C1",
+  "payload": {
+    "reference": "OPS-IB-ACT-20260119_061250",
+    "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+    "bank": "Investec Bank Limited",
+    "swiftBic": "IVESZAJJ",
+    "escalationType": "OPERATIONS_ESCALATION",
+    "sentinelTier": 2,
+    "previousTier": 1,
+    "breachedTriggers": 5,
+    "totalAccounts": 35,
+    "requiredAction": "BLOCK_CLASSIFICATION",
+    "blockClassificationOptions": [
+      "CONFIRMED_DELAY",
+      "COMPLIANCE_REVIEW",
+      "UNEXPLAINED_NON_RESPONSE",
+      "TECHNICAL_ISSUE",
+      "PENDING_INTERNAL_APPROVAL",
+      "REGULATORY_HOLD"
+    ],
+    "responseDeadline": "2026-01-23T16:17:04.152333+00:00",
+    "authority": "GBCC_TIER_2_OPERATIONS_ESCALATION"
+  }
+}

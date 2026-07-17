@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: korenet-ledger-recon-alerts
+  labels:
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+  - name: korenet-ledger-recon.rules
+    rules:
+    - alert: ReconFailedCritical
+      expr: korenet_recon_last_run_status{bank_bic=~".+"} == 2
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Reconciliation failed for bank {{ $labels.bank_bic }}"
+        description: "Reconciliation run failed for bank {{ $labels.bank_bic }}. See run_id for details."
+        run_id: "{{ $labels.run_id }}"
+    - alert: OpenCriticalAnomalies
+      expr: korenet_recon_open_anomalies{severity="CRITICAL"} > 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Open critical anomalies for {{ $labels.bank_bic }}"
+        description: "There are open critical anomalies for {{ $labels.bank_bic }}. Immediate investigation required."
+    - alert: VisibilityStuck
+      expr: korenet_visibility_latency_seconds_count{to_state="SPENDABLE"} == 0 and korenet_settlement_queue_depth > 0
+      for: 15m
+      labels:
+        severity: high
+      annotations:
+        summary: "Visibility stuck for {{ $labels.bank_bic }}"
+        description: "No postings have reached SPENDABLE state for 15m while settlement queue is nonzero."

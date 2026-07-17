@@ -1,0 +1,28 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 50051
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy everything from current context
+COPY . .
+
+# Build
+RUN dotnet restore "Escrow.Module.csproj"
+RUN dotnet build "Escrow.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "Escrow.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+# Install gRPC health probe
+RUN apt-get update && apt-get install -y wget && \
+    wget -qO/bin/grpc_health_probe https://github.com/grpc-ecosystem/grpc-health-probe/releases/download/v0.4.19/grpc_health_probe-linux-amd64 && \
+    chmod +x /bin/grpc_health_probe
+
+ENTRYPOINT ["dotnet", "Escrow.Module.dll"]

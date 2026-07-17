@@ -1,0 +1,279 @@
+{
+  "issuance_date": "2025-11-17T12:36:39.306437",
+  "product": "KoreOne Global Black Card (Black Series)",
+  "total_recipients": 10,
+  "successful": 10,
+  "failed": 0,
+  "results": [
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-00BB7850-1321",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Craig Ard",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "7192",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:35.2135289Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "craig.ard@spartanglobal.com",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:34.562019",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Craig Ard"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-043DDE51-1B28",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Robert Terhune",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "6310",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:35.7137151Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "robert.terhune@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:35.078876",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Robert Terhune"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-01994C79-1ED7",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Guy Vandal",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "5557",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:36.2196625Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "guy.vandal@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:35.579112",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Guy Vandal"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-04B8F07F-1D33",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "David A Ford",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "8143",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:36.7180127Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "david.ford@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:36.085100",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "David A Ford"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-04A67765-1B8C",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Zaheer Sheikh",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "7725",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:37.1845205Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "zaheer.sheikh@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:36.558650",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Zaheer Sheikh"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-057A2B29-11B8",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Brett A Riley",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "9103",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:37.6397094Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "brett.riley@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:37.021458",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Brett A Riley"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-04AA6A6D-1169",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "General Benjii Nakamoto",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "4256",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:38.099355Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "benjii@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:37.472990",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "General Benjii Nakamoto"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-028CB9E1-1AE3",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Luke Lee",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "4822",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:38.554692Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "luke.lee@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:37.936450",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Luke Lee"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-00FC3159-1C74",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Lara Lavi",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "2117",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:39.0215377Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "lara.lavi@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:38.386495",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Lara Lavi"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-0290F97D-04B8",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Erwin Mulder",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "5342",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T12:36:39.4677057Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "erwin.mulder@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T12:36:38.859577",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Erwin Mulder"
+    }
+  ]
+}

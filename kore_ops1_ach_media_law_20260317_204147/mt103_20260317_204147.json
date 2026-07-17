@@ -1,0 +1,43 @@
+{
+  "messageType": "MT103",
+  "basicHeader": {
+    "applicationId": "F",
+    "serviceId": "01",
+    "logicalTerminal": "WFBIUS6SAXXX",
+    "sessionNumber": "0001",
+    "sequenceNumber": "000001"
+  },
+  "applicationHeader": {
+    "inputOutputId": "I",
+    "messageType": "103",
+    "receiverAddress": "WFBIUS6SXXXX",
+    "messagePriority": "U"
+  },
+  "userHeader": {
+    "serviceTypeId": "103",
+    "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae"
+  },
+  "textBlock": {
+    "field20": "KOPS1-ACH-20260317-95FCCE",
+    "field23B": "CRED",
+    "field32A": "260317USD100000000.00",
+    "field50K": "Kore Collective Pty Ltd\nKore ops1",
+    "field52A": "WFBIUS6SXXX",
+    "field57A": "WFBIUS6S",
+    "field59": "/2861998850\nMedia Law Group IOLTA Account\nLaura Ann Lavi, Esq.",
+    "field70": "$100M ACH DIRECT DEBIT\nRef: Kore Collective\nKoreID: 17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+    "field71A": "OUR",
+    "field72": "/ACK/REQUEST ACKNOWLEDGMENT"
+  },
+  "trailerBlock": {
+    "mac": "1C588EDC",
+    "chk": "C74B7427C432"
+  },
+  "koreNetMetadata": {
+    "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+    "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+    "trn": "KOPS1-ACH-20260317-95FCCE",
+    "reference": "Kore Collective",
+    "generatedAt": "2026-03-17T20:41:47.895Z"
+  }
+}

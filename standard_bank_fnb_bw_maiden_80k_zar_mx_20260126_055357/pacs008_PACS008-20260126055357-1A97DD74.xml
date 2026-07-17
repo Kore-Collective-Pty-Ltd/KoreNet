@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20260126055357-1A97DD74</MsgId>
+      <CreDtTm>2026-01-26T05:53:57.912087+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>80000.00</CtrlSum>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Prtry>SAMOS</Prtry>
+        </ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-20260126-DAA9</InstrId>
+        <EndToEndId>F33A36D4-4474-4571-B7B3-D2D01B635E02</EndToEndId>
+        <TxId>PAY-MX-20260126-EBE9</TxId>
+        <UETR>F33A36D4-4474-4571-B7B3-D2D01B635E02</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">80000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>SBZAZAJJXXX</BICFI>
+          <Nm>Standard Bank of South Africa Limited</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>FIRNZAJJXXX</BICFI>
+          <Nm>First National Bank</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Standard Bank Treasury</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>STANDARD-BANK-TREASURY-ZAR-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>SBZAZAJJXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>FIRNZAJJXXX</BICFI>
+          <ClrSysMmbId>
+            <MmbId>250655</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Bryan Maiden</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>63143136273</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>SBZA-FNB-MAIDEN-80K-ZAR-MX-T0</Ustrd>
+        <Ustrd>26012601/2E0B6545-718A-474E-997C-84BD</Ustrd>
+      </RmtInf>
+      <Purp>
+        <Cd>TREA</Cd>
+      </Purp>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

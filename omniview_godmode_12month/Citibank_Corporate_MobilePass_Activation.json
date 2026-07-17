@@ -1,0 +1,17 @@
+{
+  "type": "CITI_MOBILEPASS_ACTIVATION",
+  "version": "2.0",
+  "bank": "Citibank N.A.",
+  "portal": "CitiDirect BE",
+  "activation_code": "CITI-MP-20251201-F2ECECE4",
+  "device_code": "DEV-4F2AF031C9C2",
+  "company_id": "KC2025120182D7A86C",
+  "account": "7701733089",
+  "user_id": "KORE00157ABAE",
+  "user_name": "BW Maiden",
+  "role": "Governor",
+  "timestamp": "2025-12-01T20:21:05.670269+00:00",
+  "expires": "2025-12-08T23:59:59Z",
+  "verification": "087ACC6FBBD09EB9",
+  "setup_url": "https://citidirect.citibank.com/mobilepass/activate?code=CITI-MP-20251201-F2ECECE4&device=DEV-4F2AF031C9C2"
+}

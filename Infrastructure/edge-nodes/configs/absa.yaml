@@ -1,0 +1,51 @@
+# ABSA Bank Edge Node Configuration
+bank:
+  code: "ABSA"
+  name: "ABSA Bank"
+  swiftBic: "ABSAZAJJ"
+  sarbLicense: "SARB-BL-ABSA-001"
+  tier: "premium"
+
+replicaCount: 3
+
+edgeNode:
+  centralCluster:
+    endpoint: "https://api.korenet.cloud"
+    grpcEndpoint: "grpc.korenet.cloud:443"
+    tunnelType: "wireguard"
+  compliance:
+    sarbEnabled: true
+    popiaEnabled: true
+    realTimeReporting: true
+  transactionRelay:
+    maxTpsPerBank: 15000
+    iso20022Enabled: true
+    swiftEnabled: true
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: true
+    maxIntermediaryHops: 3
+    defaultSettlementCurrency: "ZAR"
+
+ingress:
+  hosts:
+    - host: absa.edge.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: absa-edge-tls
+      hosts:
+        - absa.edge.korenet.cloud
+
+database:
+  host: "sql-korenet-edge-absa.database.windows.net"
+  name: "db-edge-ledger-absa"
+
+resources:
+  limits:
+    cpu: 4000m
+    memory: 8Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi

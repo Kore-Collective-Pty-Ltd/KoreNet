@@ -1,0 +1,219 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-runbook-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: mcp-runbook-executor
+  template:
+    metadata:
+      labels:
+        app: mcp-runbook-executor
+        app.kubernetes.io/name: mcp-runbook-executor
+        # Required for Workload Identity injection
+        azure.workload.identity/use: "true"
+    spec:
+      restartPolicy: Always
+
+      # Shares eventbus service account — has Service Bus Data Sender role
+      serviceAccountName: mcp-eventbus-sa
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: mcp-runbook-executor
+          # Reconciled to the tag actually rolled out for Phase-0 activation.
+          # instwallet-defer-20260713b runs full governance when
+          # RUNBOOK_EXECUTOR_DEFER_PHASE0 is unset (this manifest) and defers
+          # Phase-0 artifact construction only when that env is "true"
+          # (deployment.deferred.yaml). Includes the institutional-wallet dispatch.
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:instwallet-defer-20260713b"
+          imagePullPolicy: Always
+
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: mcp-common-config
+
+          env:
+            # UNPIN PHASE-0 (opt-in): to run this executor on a current-source
+            # image BEFORE the governed Phase-0 artifacts exist, do NOT edit this
+            # canonical manifest (it relies on the CSI governance mount below to
+            # sync the trusted-authority + teams secrets from Key Vault). Instead
+            # apply deployment.deferred.yaml, which sets RUNBOOK_EXECUTOR_DEFER_PHASE0
+            # =true, marks the Phase-0 refs optional, and omits the CSI mount. The
+            # executor then boots read-only while execution stays fail-closed
+            # (verifyApprovalEnvelope throws -> APPROVAL_REGISTRY_INVALID -> REJECTED).
+            # - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
+            #   value: "true"
+            #
+            # Phase 0 containment: all runbooks are blocked except the explicit
+            # read/repair allow-list enforced by changeFreeze.ts.
+            - name: KORENET_CHANGE_FREEZE
+              value: "true"
+            # Trusted approval authorities are provisioned through the governed
+            # Key Vault sync process. Missing registry data prevents pod startup.
+            - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-trusted-authorities
+                  key: registry-json
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-teams
+                  key: TEAMS_WEBHOOK_URL
+            # Atomic nonce claims prevent approval replay across all HPA replicas.
+            - name: KORENET_APPROVAL_NONCE_TABLE_ENDPOINT
+              value: "https://koreconfigsa.table.core.windows.net"
+            - name: KORENET_APPROVAL_NONCE_TABLE_NAME
+              value: "RunbookApprovalNonces"
+            # Durable KoreID issuance must never fall back to volatile storage.
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-postgres-db
+                  key: POSTGRES_CONNECTION_STRING
+            # Required non-secret, versioned Key Vault key URI. Populate the
+            # ConfigMap from phase0-runbook-executor.bicep output
+            # receiptSigningKeyId. Missing config blocks pod startup.
+            - name: KORENET_APPROVAL_RECEIPT_KEY_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: runbook-executor-crypto-config
+                  key: approval-receipt-key-id
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: JWT_BEARER
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+                  optional: true
+            - name: KORE_LICK_HMAC_KEY
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: kore-lick-hmac
+                  key: KORE_LICK_HMAC_KEY
+            # --- LIFE ladder F (Finality) rung ---
+            # Use the in-cluster governance dry-run URL so the probe bypasses the
+            # nginx edge mTLS requirement (the cause of the "400 No required SSL
+            # certificate was sent" block). Safe, plain value — no cert mounting.
+            - name: LIFE_USE_IN_CLUSTER_GOVERNANCE
+              value: "true"
+            # --- LIFE ladder L (Liquidity) rung ---
+            # Bank-attested Standard Bank ZAR ledger balance for KIP onboarding.
+            # optional=true so the pod still starts before the secret is synced;
+            # until populated the L rung stays RED (fail-closed), never fabricated.
+            # Populated by korenet-life-ladder secret via secretproviderclass.yaml
+            # (apply ONLY after the KV secret STD-BANK-LEDGER-BALANCE-ZAR exists).
+            - name: STD_BANK_LEDGER_BALANCE_ZAR
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-life-ladder
+                  key: STD_BANK_LEDGER_BALANCE_ZAR
+                  optional: true
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: runbook-executor-kv
+              mountPath: /mnt/runbook-executor-kv
+              readOnly: true
+              # This single mount uses the korenet-life-ladder SecretProviderClass,
+              # which triggers the sync for every executor secret — including the
+              # STD_BANK_LEDGER_BALANCE_ZAR L-rung. No separate life-ladder mount is
+              # needed. A CSI mount crashes the pod if any referenced KV object is
+              # missing, so apply ONLY after all KV objects are provisioned.
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: runbook-executor-kv
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              # Lean Phase-0 governance sync: runbook-executor-governance
+              # materialises only the CURRENTLY-PROVISIONED KV objects
+              # (korenet-trusted-authorities + runbook-executor-teams). kore-lick-hmac
+              # already exists as a standalone k8s secret. The L-rung balance
+              # (STD_BANK_LEDGER_BALANCE_ZAR) is intentionally NOT synced here and
+              # its env is optional, so the L rung stays RED (fail-closed) — never a
+              # fabricated balance. Once the bank-attested KV secret
+              # STD-BANK-LEDGER-BALANCE-ZAR exists, switch this to the comprehensive
+              # korenet-life-ladder SPC to activate the full four-secret sync.
+              secretProviderClass: runbook-executor-governance
+
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: mcp-runbook-executor
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: mcp-runbook-executor

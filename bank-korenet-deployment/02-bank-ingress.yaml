@@ -1,0 +1,210 @@
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bank-korenet-ingress
+  namespace: default
+  labels:
+    app: korenet
+    component: bank-portal
+    version: v7.7.7
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - bank.korenet.cloud
+    - "*.bank.korenet.cloud"
+    - nvc.bank.korenet.cloud
+    - jpmorgan.bank.korenet.cloud
+    - jpm.bank.korenet.cloud
+    - fidelity.bank.korenet.cloud
+    - eib.bank.korenet.cloud
+    - prologis.bank.korenet.cloud
+    - dstar.bank.korenet.cloud
+    - bhb.bank.korenet.cloud
+    - barclays.bank.korenet.cloud
+    - boa.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  - hosts:
+    - boa.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: bank.korenet.cloud
+    http:
+      paths:
+      - path: /api(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: nvc.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: jpmorgan.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: fidelity.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: eib.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: bhb.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: jpm.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: barclays.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: prologis.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: boa.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+  
+  - host: dstar.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api-svc
+            port:
+              number: 80
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bank-korenet-grpc-ingress
+  namespace: default
+  labels:
+    app: korenet
+    component: bank-portal-grpc
+    version: v7.7.7
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - grpc.bank.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: grpc.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: fabric-data
+            port:
+              number: 50051

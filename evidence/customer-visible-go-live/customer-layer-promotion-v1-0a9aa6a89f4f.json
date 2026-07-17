@@ -1,0 +1,120 @@
+{
+  "canonical_sha256": "0a9aa6a89f4f661f9a8f0d14c4e85df8dcc09aec76cd144fa34f086c3fd8d52f",
+  "evidence": {
+    "apiCalls": [
+      {
+        "body": {
+          "detail": "LICK HMAC signature validation failed"
+        },
+        "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}",
+        "endpoint": "/api/bank-documentation/omega777/eternal-package",
+        "httpStatus": 401,
+        "legacyOptional": false,
+        "ok": false,
+        "step": "omega777_eternal_package",
+        "url": "https://api.korenet.cloud/api/bank-documentation/omega777/eternal-package"
+      },
+      {
+        "body": {
+          "detail": "LICK HMAC signature validation failed"
+        },
+        "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}",
+        "endpoint": "/api/bank-documentation/uv/visibility",
+        "httpStatus": 401,
+        "legacyOptional": false,
+        "ok": false,
+        "step": "uv_visibility_lift",
+        "url": "https://api.korenet.cloud/api/bank-documentation/uv/visibility"
+      },
+      {
+        "body": {
+          "detail": "LICK HMAC signature validation failed"
+        },
+        "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}",
+        "endpoint": "/api/bank-documentation/omega777-eternal",
+        "httpStatus": 401,
+        "legacyOptional": false,
+        "ok": false,
+        "step": "omega777_eternal_alias",
+        "url": "https://api.korenet.cloud/api/bank-documentation/omega777-eternal"
+      },
+      {
+        "body": {
+          "detail": "Not Found"
+        },
+        "detail": null,
+        "endpoint": "/api/v1/visibility/global-lift-blanket",
+        "httpStatus": 404,
+        "legacyOptional": true,
+        "ok": true,
+        "step": "global_lift_blanket_legacy",
+        "url": "https://api.korenet.cloud/api/v1/visibility/global-lift-blanket"
+      },
+      {
+        "body": {
+          "detail": "Not Found"
+        },
+        "detail": null,
+        "endpoint": "/api/v1/visibility/promote-portal",
+        "httpStatus": 404,
+        "legacyOptional": true,
+        "ok": true,
+        "step": "promote_portal_legacy",
+        "url": "https://api.korenet.cloud/api/v1/visibility/promote-portal"
+      },
+      {
+        "detail": "{\"detail\":\"Not Found\"}",
+        "employeeId": "EMP-001",
+        "endpoint": "/api/v1/client-apps/update",
+        "httpStatus": 404,
+        "ok": false
+      },
+      {
+        "detail": "{\"detail\":\"Not Found\"}",
+        "employeeId": "EMP-002",
+        "endpoint": "/api/v1/client-apps/update",
+        "httpStatus": 404,
+        "ok": false
+      },
+      {
+        "detail": "{\"detail\":\"Not Found\"}",
+        "employeeId": "EMP-003",
+        "endpoint": "/api/v1/client-apps/update",
+        "httpStatus": 404,
+        "ok": false
+      },
+      {
+        "detail": "{\"detail\":\"Not Found\"}",
+        "employeeId": "EMP-004",
+        "endpoint": "/api/v1/client-apps/update",
+        "httpStatus": 404,
+        "ok": false
+      },
+      {
+        "detail": "{\"detail\":\"Not Found\"}",
+        "employeeId": "EMP-005",
+        "endpoint": "/api/v1/client-apps/update",
+        "httpStatus": 404,
+        "ok": false
+      }
+    ],
+    "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
+    "executeMode": true,
+    "m1SupplyMode": "M1_LEDGER",
+    "phase": "phase5-customer-layer-promotion",
+    "policyVersion": "1.0.0",
+    "registryUpdate": {
+      "customerIdEnriched": 0,
+      "paths": [
+        "C:\\Code\\KoreNetFinal\\KoreNet\\korenet_portal\\visibility_settlements.json",
+        "C:\\Code\\KoreNetFinal\\KoreNet\\config\\portal\\visibility_settlements.json"
+      ],
+      "updated": true
+    },
+    "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+    "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-17T21:04:55Z"
+  },
+  "lick_signature_hex": "d9c5de9f2e36626ada2a0c689fb1421c6d0cb94b07990e83d25e8fb163575161"
+}

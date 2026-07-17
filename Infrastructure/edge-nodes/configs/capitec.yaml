@@ -1,0 +1,43 @@
+# Capitec Bank Edge Node Configuration
+bank:
+  code: "CAP"
+  name: "Capitec Bank"
+  swiftBic: "CABORJ1"
+  sarbLicense: "SARB-BL-CAP-004"
+  tier: "standard"
+
+replicaCount: 2
+
+edgeNode:
+  centralCluster:
+    endpoint: "https://api.korenet.cloud"
+    grpcEndpoint: "grpc.korenet.cloud:443"
+    tunnelType: "wireguard"
+  compliance:
+    sarbEnabled: true
+    popiaEnabled: true
+    realTimeReporting: true
+  transactionRelay:
+    maxTpsPerBank: 8000
+    iso20022Enabled: true
+    swiftEnabled: true
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: false
+    maxIntermediaryHops: 2
+    defaultSettlementCurrency: "ZAR"
+
+ingress:
+  hosts:
+    - host: capitec.edge.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: capitec-edge-tls
+      hosts:
+        - capitec.edge.korenet.cloud
+
+database:
+  host: "sql-korenet-edge-capitec.database.windows.net"
+  name: "db-edge-ledger-capitec"

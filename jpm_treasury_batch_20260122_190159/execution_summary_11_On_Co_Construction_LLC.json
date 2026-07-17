@@ -1,0 +1,308 @@
+{
+  "executionId": "EXEC-20260122190200-6B34C6",
+  "executionTimestamp": "2026-01-22T19:02:00.160530Z",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/01CF956D-4924-4A61-919D",
+    "uetr": "2AF1ED444EEF4A86A36BD068B5FE52BE",
+    "trn": "SWIFT-INT-20260122-7CEE",
+    "amount": 200000000.0,
+    "currency": "USD",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "DOMESTIC_WIRE",
+    "riskClassification": "DOMESTIC",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "branchCode": "021000021",
+      "branchName": "New York Main",
+      "country": "United States",
+      "city": "New York"
+    },
+    "beneficiaryAccount": {
+      "accountName": "On Co Construction LLC",
+      "accountNumber": "737535172",
+      "bankName": "CHASE BANK",
+      "swiftCode": "CHASUS33",
+      "routingNumber": "",
+      "iban": "",
+      "sortCode": "0902"
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-WIRE-20260122-E7209DE8",
+    "escrowAddress": "0xf59b9fead117d6d27218f068e805f33677157b7e",
+    "status": "RELEASED",
+    "releaseCodes": {
+      "certificateHash": "48E46B6167EEA92E3B1DC36FC851EBA2",
+      "settlementTxId": "KESF-20260122-8ebf9c24",
+      "releaseId": "REL-20260122190200-8EA46A",
+      "complianceCertNo": "CC-20260122-a05b257c",
+      "primaryPidCode": "PID-P-D7D5C8B6E318",
+      "secondaryPidCode": "PID-S-EE6D2A2EBDF0",
+      "verificationHash": "2CFD82F185E4F75FDD472E0AD61C8A03BB1C11F3E5E2808A"
+    }
+  },
+  "gbccConfig": {
+    "bank": "JPMORGAN",
+    "riskClass": "MEDIUM",
+    "slaPostingMax": "6h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "MONITOR",
+      "t_plus_2h": "OPS_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GBCC_FORCE_PREP"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122190200-5BA640",
+      "monitoringTimestamp": "2026-01-22T19:02:00.160602Z",
+      "koreId": "22012601/01CF956D-4924-4A61-919D",
+      "uetr": "2AF1ED444EEF4A86A36BD068B5FE52BE",
+      "transactionAmount": 200000000.0,
+      "currency": "USD",
+      "beneficiaryName": "On Co Construction LLC",
+      "beneficiaryAccount": "737535172",
+      "currentEscalationLevel": "NONE",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122190200-CFAEB3",
+      "monitoringTimestamp": "2026-01-22T19:02:00.160615Z",
+      "sentinelTraceId": "SENT-15FDBBC36DD6471F",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "transactionState": "SPENDABLE",
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T19:02:00.160622Z"
+      },
+      "traces": {
+        "hummingbirdTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepLedgerTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        },
+        "sniffSniffTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepRootTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260122190200-87C59F",
+      "reconciliationTimestamp": "2026-01-22T19:02:00.160635Z",
+      "status": "RECONCILED",
+      "nostroAccount": "JPM-NOSTRO-MULTI-001",
+      "vaultId": "VAULT-JPM-7163DCFB",
+      "koreId": "22012601/01CF956D-4924-4A61-919D",
+      "uetr": "2AF1ED444EEF4A86A36BD068B5FE52BE",
+      "debitReconciliation": {
+        "expectedDebit": 200000000.0,
+        "actualDebit": 200000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 200000000.0,
+        "actualCredit": 200000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 50000000000.0,
+        "after": 49800000000.0,
+        "movement": -200000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED"
+      }
+    },
+    "debit_advice": {
+      "adviceId": "DEB-20260122190200-DFFC54",
+      "adviceType": "DEBIT",
+      "generatedAt": "2026-01-22T19:02:00.160652Z",
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "koreId": "22012601/01CF956D-4924-4A61-919D",
+      "uetr": "2AF1ED444EEF4A86A36BD068B5FE52BE",
+      "currency": "USD",
+      "amount": 200000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 50000000000.0,
+      "balanceAfter": 49800000000.0,
+      "narrative": "Wire transfer to On Co Construction LLC"
+    },
+    "credit_advice": {
+      "adviceId": "CRE-20260122190200-D020B9",
+      "adviceType": "CREDIT",
+      "generatedAt": "2026-01-22T19:02:00.160668Z",
+      "accountName": "On Co Construction LLC",
+      "accountNumber": "737535172",
+      "bankName": "CHASE BANK",
+      "koreId": "22012601/01CF956D-4924-4A61-919D",
+      "uetr": "2AF1ED444EEF4A86A36BD068B5FE52BE",
+      "currency": "USD",
+      "amount": 200000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 0.0,
+      "balanceAfter": 200000000.0,
+      "narrative": "Wire transfer from JPMorgan Chase Treasury"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122190200-F9EB93",
+      "koreId": "22012601/01CF956D-4924-4A61-919D",
+      "uetr": "2AF1ED444EEF4A86A36BD068B5FE52BE",
+      "approvalTimestamp": "2026-01-22T19:02:00.160683Z",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "MEDIUM",
+      "riskScore": 15,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "fed": "COMPLIANT",
+        "occ": "COMPLIANT",
+        "fincen": "COMPLIANT"
+      },
+      "digitalSignature": "1177c8b4db6004a0ae65a0e422eb325248386e1083b56bff53a80781aba28fdf"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122190200-0E3B5C",
+      "releaseTimestamp": "2026-01-22T19:02:00.160698Z",
+      "escrowId": "ESC-WIRE-20260122-0ADFF361",
+      "status": "RELEASED",
+      "releaseCodes": {
+        "certificateHash": "48E46B6167EEA92E3B1DC36FC851EBA2",
+        "settlementTxId": "KESF-20260122-8ebee8ad",
+        "complianceCertNo": "CC-20260122-e68eb8b4",
+        "primaryPidCode": "PID-P-12E726C9E391",
+        "secondaryPidCode": "PID-S-548B2106C597"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "ESCROW_LOCK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "COMPLIANCE_CHECK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "SWIFT_DISPATCH",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "SETTLEMENT_EXECUTE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "DEBIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "CREDIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_RELEASE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122190200-57DA4C",
+      "broadcastTimestamp": "2026-01-22T19:02:00.160745Z",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "status": "BROADCAST_COMPLETE"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.650726+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.030928+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.650726+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.650726+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.650726+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.650726+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

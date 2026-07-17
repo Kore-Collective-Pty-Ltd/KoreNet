@@ -1,0 +1,19 @@
+apiVersion: v2
+name: korechain-blockscout
+description: |
+  Blockscout explorer for KoreChain EVM (chainId 7777). Connects to the
+  korechain-besu service (JSON-RPC on :8545) and indexes blocks, txs, logs,
+  and verified contract code. Exposed at explorer.korenet.cloud with TLS.
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - blockscout
+  - explorer
+  - korechain
+  - ethereum
+  - evm
+home: https://korenet.cloud
+maintainers:
+  - name: Kore Collective Pty Ltd
+    email: bryan@korecollective.co.za

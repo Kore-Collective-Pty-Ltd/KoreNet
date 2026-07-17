@@ -1,0 +1,2428 @@
+# KoreNet PASSPORT Production Configuration
+# Financial Settlement System - Full Production Deployment
+
+# Global Configuration
+global:
+  imageRegistry: korenetsacr.azurecr.io
+  imagePullSecrets:
+    - name: korenet-registry-secret
+  storageClass: managed-premium
+  
+# Application Configuration
+app:
+  name: korenet-passport
+  version: "2024.1"
+  environment: production
+  
+# API Gateway Configuration
+apiGateway:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenet/api-gateway
+    tag: "2024.1"
+    pullPolicy: Always
+  service:
+    type: LoadBalancer
+    port: 443
+    targetPort: 8080
+    annotations:
+      service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    hosts:
+      - host: api.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - api.korenet.cloud
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+# Microservices Configuration
+microservices:
+  # Authentication Service
+  auth:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/auth-service
+      tag: "2024.1"
+    service:
+      port: 8081
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    env:
+      - name: JWT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: jwt-secret
+      - name: DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: auth-db-url
+
+  # Payment Processing Service
+  payment:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/payment-service
+      tag: "2024.1"
+    service:
+      port: 8082
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 5
+      maxReplicas: 50
+      targetCPUUtilizationPercentage: 60
+    env:
+      - name: ENCRYPTION_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: payment-encryption-key
+      - name: SWIFT_CREDENTIALS
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: swift-credentials
+
+  # Settlement Engine
+  settlement:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/settlement-engine
+      tag: "2024.1"
+    service:
+      port: 8083
+    resources:
+      limits:
+        cpu: 3000m
+        memory: 8Gi
+      requests:
+        cpu: 2000m
+        memory: 4Gi
+    env:
+      - name: BLOCKCHAIN_NODE_URL
+        value: "https://mainnet.infura.io/v3/YOUR_PROJECT_ID"
+      - name: QUANTUM_ENCRYPTION_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: quantum-key
+
+  # Compliance Service
+  compliance:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/compliance-service
+      tag: "2024.1"
+    service:
+      port: 8084
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    env:
+      - name: REGULATORY_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: regulatory-api-key
+
+  # Audit Service
+  audit:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/audit-service
+      tag: "2024.1"
+    service:
+      port: 8085
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # Notification Service
+  notification:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/notification-service
+      tag: "2024.1"
+    service:
+      port: 8086
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+
+  # Risk Management Service
+  risk:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/risk-service
+      tag: "2024.1"
+    service:
+      port: 8087
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+
+  # Reporting Service
+  reporting:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/reporting-service
+      tag: "2024.1"
+    service:
+      port: 8088
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # Configuration Service
+  config:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/config-service
+      tag: "2024.1"
+    service:
+      port: 8089
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+
+  # Health Check Service
+  health:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/health-service
+      tag: "2024.1"
+    service:
+      port: 8090
+    resources:
+      limits:
+        cpu: 250m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 256Mi
+
+  # Escrow Service - Multi-stage escrow pipeline (8-step)
+  escrow:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/escrow-service
+      tag: "2024.1"
+    service:
+      port: 8091
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 65
+    env:
+      - name: ESCROW_SIGNING_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: escrow-signing-key
+      - name: MULTISIG_THRESHOLD
+        value: "3"
+
+  # Vault Service - KoreVault secure asset management
+  vault:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/vault-service
+      tag: "2024.1"
+    service:
+      port: 8092
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 15
+      targetCPUUtilizationPercentage: 70
+    env:
+      - name: VAULT_MASTER_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: vault-master-key
+      - name: HSM_ENDPOINT
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: hsm-endpoint
+
+  # Ledger Service - Universal Liquidity Ledger posting engine
+  ledger:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/ledger-service
+      tag: "2024.1"
+    service:
+      port: 8093
+    resources:
+      limits:
+        cpu: 3000m
+        memory: 8Gi
+      requests:
+        cpu: 2000m
+        memory: 4Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 5
+      maxReplicas: 30
+      targetCPUUtilizationPercentage: 60
+    env:
+      - name: LEDGER_DB_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: ledger-db-url
+      - name: HASH_CHAIN_SEED
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: hash-chain-seed
+
+  # Sentinel Service - Real-time monitoring and enforcement
+  sentinel:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/sentinel-service
+      tag: "2024.1"
+    service:
+      port: 8094
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 65
+    env:
+      - name: SENTINEL_ALERT_WEBHOOK
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: sentinel-webhook
+      - name: ANOMALY_DETECTION_MODEL
+        value: "sentinel-v7-production"
+
+  # ULL Service - Universal Liquidity Ledger broadcast
+  ull:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/ull-service
+      tag: "2024.1"
+    service:
+      port: 8095
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 65
+    env:
+      - name: ULL_BROADCAST_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: ull-broadcast-key
+
+  # Genesis Service - System initialization and rerun orchestration
+  genesis:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/genesis-service
+      tag: "2024.1"
+    service:
+      port: 8096
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: GENESIS_MASTER_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: genesis-master-key
+      - name: GENESIS_MODE
+        value: "production"
+
+  # Reconciliation Service - Nostro/Vostro and payment reconciliation
+  reconciliation:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/reconciliation-service
+      tag: "2024.1"
+    service:
+      port: 8097
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 15
+      targetCPUUtilizationPercentage: 70
+    env:
+      - name: RECON_DB_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: recon-db-url
+
+  # Fabric Data Service - gRPC data layer
+  fabric:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/fabric-data
+      tag: "2024.1"
+    service:
+      port: 50051
+    resources:
+      limits:
+        cpu: 3000m
+        memory: 8Gi
+      requests:
+        cpu: 2000m
+        memory: 4Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 60
+    env:
+      - name: FABRIC_DB_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: fabric-db-url
+      - name: GRPC_MAX_MESSAGE_SIZE
+        value: "104857600"
+
+  # Nostro Service - Correspondent banking and nostro account management
+  nostro:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/nostro-service
+      tag: "2024.1"
+    service:
+      port: 8098
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    env:
+      - name: SWIFT_GPI_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: swift-gpi-key
+
+  # Treasury Service - Treasury operations and fund management
+  treasury:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/treasury-service
+      tag: "2024.1"
+    service:
+      port: 8099
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: TREASURY_SIGNING_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: treasury-signing-key
+
+  # KIP Service - KoreNet Instruction Pack documentation
+  kip:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/kip-service
+      tag: "2024.1"
+    service:
+      port: 8100
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # Orchestrator Service - Central workflow orchestration
+  orchestrator:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/orchestrator-service
+      tag: "2024.1"
+    service:
+      port: 8101
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 65
+    env:
+      - name: ORCHESTRATOR_TIMEOUT
+        value: "300"
+
+  # Crypto Service - Blockchain and cryptocurrency operations
+  crypto:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/crypto-service
+      tag: "2024.1"
+    service:
+      port: 8102
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: BLOCKCHAIN_PROVIDER_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: blockchain-provider-url
+      - name: WALLET_ENCRYPTION_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: wallet-encryption-key
+
+  # LICK Service - Ledger Integrity Cryptographic Key authentication
+  lick:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/lick-service
+      tag: "2024.1"
+    service:
+      port: 8103
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: LICK_MASTER_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: lick-master-key
+      - name: HSM_SIGNING_ENDPOINT
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: hsm-signing-endpoint
+
+  # Cards Service - Card issuance, tokenization, and management
+  cards:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/cards-service
+      tag: "2024.1"
+    service:
+      port: 8104
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    env:
+      - name: CARD_NETWORK_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: card-network-key
+      - name: TOKENIZATION_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: tokenization-key
+
+  # Bonds Service - Bond lifecycle management
+  bonds:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/bonds-service
+      tag: "2024.1"
+    service:
+      port: 8105
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # OmniView Service - Unified monitoring dashboard
+  omniview:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/omniview-service
+      tag: "2024.1"
+    service:
+      port: 8106
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # SWIFT Service - SWIFT messaging and GPI tracking
+  swift:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/swift-service
+      tag: "2024.1"
+    service:
+      port: 8107
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: SWIFT_BIC
+        value: "KOREZA22"
+      - name: SWIFT_ALLIANCE_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: swift-alliance-url
+
+  # Forensics Service - Transaction forensics and audit trails
+  forensics:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/forensics-service
+      tag: "2024.1"
+    service:
+      port: 8108
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # Visibility Service - UV visibility pipeline (5-stage)
+  visibility:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/visibility-service
+      tag: "2024.1"
+    service:
+      port: 8109
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+# Database Configuration
+postgresql:
+  enabled: false  # Azure PostgreSQL only; do not run PostgreSQL in-cluster
+  auth:
+    postgresPassword: "${POSTGRES_PASSWORD}"  # Must be overridden from Azure Key Vault at deploy time
+    database: korenet
+  primary:
+    persistence:
+      enabled: true
+      size: 100Gi
+      storageClass: managed-premium
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+
+# In-cluster Redis DISABLED — use Azure Cache for Redis only (managed service).
+# Endpoint: korenet-redis.redis.cache.windows.net:6380 (SSL). Secret: koreconfigsa/REDIS_CONNECTION_STRING
+redis:
+  enabled: false
+  external:
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
+
+mongodb:
+  enabled: true
+  auth:
+    enabled: true
+    rootPassword: "secure-mongodb-password"
+  persistence:
+    enabled: true
+    size: 100Gi
+    storageClass: managed-premium
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+
+# In-cluster RabbitMQ DISABLED — use Azure Service Bus only (managed service).
+# Namespace: korenet-servicebus.servicebus.windows.net. Secret: koreconfigsa/ServiceBus-ConnectionString
+rabbitmq:
+  enabled: false
+  external:
+    namespace: korenet-servicebus.servicebus.windows.net
+
+# Monitoring Configuration
+monitoring:
+  prometheus:
+    enabled: true
+    server:
+      persistentVolume:
+        enabled: true
+        size: 50Gi
+        storageClass: managed-premium
+      resources:
+        limits:
+          cpu: 2000m
+          memory: 4Gi
+        requests:
+          cpu: 1000m
+          memory: 2Gi
+    alertmanager:
+      enabled: true
+      persistentVolume:
+        enabled: true
+        size: 10Gi
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 250m
+          memory: 512Mi
+
+  grafana:
+    enabled: true
+    admin:
+      password: "secure-grafana-password"
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: managed-premium
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    dashboardProviders:
+      dashboardproviders.yaml:
+        apiVersion: 1
+        providers:
+        - name: 'korenet'
+          orgId: 1
+          folder: 'KoreNet'
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/korenet
+
+# Tracing Configuration
+tracing:
+  jaeger:
+    enabled: true
+    agent:
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 250m
+          memory: 512Mi
+    collector:
+      resources:
+        limits:
+          cpu: 1000m
+          memory: 2Gi
+        requests:
+          cpu: 500m
+          memory: 1Gi
+    query:
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 250m
+          memory: 512Mi
+
+# Security Configuration
+security:
+  certManager:
+    enabled: true
+    installCRDs: true
+    
+  vault:
+    enabled: true
+    server:
+      resources:
+        requests:
+          memory: 1Gi
+          cpu: 500m
+        limits:
+          memory: 2Gi
+          cpu: 1000m
+      dataStorage:
+        enabled: true
+        size: 10Gi
+        storageClass: managed-premium
+      auditStorage:
+        enabled: true
+        size: 10Gi
+
+  networkPolicies:
+    enabled: true
+    
+  podSecurityPolicy:
+    enabled: true
+    
+  rbac:
+    enabled: true
+
+# Ingress Controller
+ingress:
+  nginx:
+    enabled: true
+    controller:
+      replicaCount: 1
+      resources:
+        limits:
+          cpu: 1000m
+          memory: 2Gi
+        requests:
+          cpu: 500m
+          memory: 1Gi
+      service:
+        type: LoadBalancer
+        annotations:
+          service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+
+# Backup Configuration
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  retention: "30d"
+  storageAccount: korenetstorage
+  
+# Disaster Recovery
+disasterRecovery:
+  enabled: true
+  replicationRegions:
+    - westeurope
+    - southafricanorth
+  rpo: "1h"
+  rto: "4h"
+
+# Performance Configuration
+performance:
+  nodeSelector:
+    kubernetes.io/arch: amd64
+    node-type: compute-optimized
+  tolerations:
+    - key: "high-performance"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+
+# Logging Configuration
+logging:
+  fluentd:
+    enabled: true
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+  logAnalytics:
+    workspaceId: "your-workspace-id"
+    workspaceKey: "your-workspace-key"
+
+# Service Mesh (Optional)
+serviceMesh:
+  istio:
+    enabled: true
+    
+# Testing Configuration
+testing:
+  enabled: true
+  loadTesting:
+    enabled: true
+    virtualUsers: 100
+    duration: 300
+  integrationTests:
+    enabled: true
+    timeout: 600
+
+
+# =============================================================================
+# Core Banking Connector Gateway URLs
+# ALL gatewayUrl values are REQUIRED — pods throw InvalidOperationException on
+# startup if any are missing (enforced in both C# and Helm via `required`)
+# =============================================================================
+connectors:
+  flexcube:
+    gatewayUrl: "https://flexcube.internal:8443"
+    branchPrefix: "001"
+  hogan:
+    gatewayUrl: "https://hogan.internal:8443"
+  finacle:
+    gatewayUrl: "https://finacle.internal:8443"
+  temenos:
+    gatewayUrl: "https://temenos.internal:8443"
+  sapBanking:
+    gatewayUrl: "https://sap-banking.internal:8443"
+  mambu:
+    gatewayUrl: "https://mambu.internal:8443"
+  fis:
+    gatewayUrl: "https://fis.internal:8443"
+  fiserv:
+    gatewayUrl: "https://fiserv.internal:8443"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# KoreNet Cloud Ingress Configuration
+# Comprehensive subdomain → service routing for all *.korenet.cloud endpoints
+# ─────────────────────────────────────────────────────────────────────────────
+korenetCloudIngress:
+  enabled: true
+  className: nginx
+  clusterIssuer: letsencrypt-prod
+  tlsSecretName: wildcardcloudcert-fullchain
+  defaultBackend: korenet-api
+  defaultPort: 80
+  services:
+    # ── Core API ──
+    # NOTE: api.korenet.cloud is handled by ingress.yaml (path-based routing with rewrite-target)
+    # NOTE: fabric.korenet.cloud is handled by ingress.yaml (korenet-fabric-grpc)
+    #       with correct gRPC backend-protocol, enable-http2, and 600s timeouts
+    - subdomain: fabric-data
+      serviceName: fabric-data-service
+      port: 50051
+      grpc: true
+    - subdomain: koreid
+      serviceName: koreid-service
+      port: 8080
+    - subdomain: values
+      serviceName: korevalues-service
+      port: 8080
+      grpc: true
+    - subdomain: pulse
+      serviceName: korepulse-service
+      port: 8080
+    - subdomain: v13api
+      serviceName: korenet-v13-api
+      port: 8080
+
+    # ── PMO & Project Management (served by current API runtime) ──
+    - subdomain: pmo
+      serviceName: korenet-api
+      port: 80
+    - subdomain: project
+      serviceName: korenet-api
+      port: 80
+    - subdomain: projects
+      serviceName: korenet-api
+      port: 80
+
+    # ── Portals & Dashboards ──
+    - subdomain: admin
+      serviceName: admin-portal
+      port: 80
+    - subdomain: cards
+      serviceName: cardportal
+      port: 80
+    - subdomain: globalmesh
+      serviceName: globalmesh-dashboard
+      port: 80
+    - subdomain: superadmin
+      serviceName: superadmin-dashboard
+      port: 80
+    - subdomain: treasury
+      serviceName: treasury-dashboard
+      port: 80
+    - subdomain: vip
+      serviceName: vip-portal
+      port: 80
+    - subdomain: portal
+      serviceName: user-portal
+      port: 80
+    - subdomain: verify
+      serviceName: verification-portal
+      port: 80
+    - subdomain: customer
+      serviceName: customer-portal
+      port: 80
+    - subdomain: app
+      serviceName: korenet-app
+      port: 80
+    - subdomain: dashboard
+      serviceName: korenet-dashboard
+      port: 80
+    - subdomain: login
+      serviceName: korenet-login
+      port: 80
+    - subdomain: docs
+      serviceName: korenet-docs
+      port: 80
+    - subdomain: status
+      serviceName: korenet-status
+      port: 80
+    - subdomain: dev
+      serviceName: korenet-dev
+      port: 80
+    - subdomain: benjii
+      serviceName: benjii-frontend
+      port: 80
+
+    # ── KoreHQ / Quest / OneKore / KoreNation ──
+    - subdomain: korehq
+      serviceName: korehq-service
+      port: 8080
+    - subdomain: quest
+      serviceName: quest-service
+      port: 8080
+    - subdomain: one
+      serviceName: onekore-service
+      port: 8080
+    - subdomain: korenation
+      serviceName: korenation-service
+      port: 8080
+    - subdomain: korenow
+      serviceName: korenow-service
+      port: 8080
+    - subdomain: nation
+      serviceName: korenation-service
+      port: 8080
+
+    # ── Ledger / ULL / UBL / UAL ──
+    - subdomain: ledger
+      serviceName: koreledger-service
+      port: 8080
+    - subdomain: ull
+      serviceName: ull-service
+      port: 8080
+    - subdomain: ubl
+      serviceName: ubl-service
+      port: 8080
+    - subdomain: ual
+      serviceName: ual-service
+      port: 8080
+    - subdomain: ufg
+      serviceName: ufg-service
+      port: 8080
+    - subdomain: iso
+      serviceName: koreiso-service
+      port: 8080
+    - subdomain: iso20022
+      serviceName: koreiso20022-service
+      port: 8080
+    - subdomain: ledger-monitor
+      serviceName: ledger-monitor-service
+      port: 8080
+    - subdomain: ledger-watcher
+      serviceName: ledger-watcher-service
+      port: 8080
+
+    # ── Vault / Escrow / Treasury ──
+    - subdomain: vault
+      serviceName: korevault-service
+      port: 8080
+    - subdomain: master-vault
+      serviceName: korevault-master-service
+      port: 8080
+    - subdomain: vault-ledger
+      serviceName: korevault-ledger-service
+      port: 8080
+    - subdomain: escrow
+      serviceName: escrow-service
+      port: 8080
+    - subdomain: koresafe
+      serviceName: koresafe-service
+      port: 8080
+    - subdomain: vaults
+      serviceName: korevault-service
+      port: 8080
+    - subdomain: vaultdao
+      serviceName: vaultdao-service
+      port: 8080
+    - subdomain: koretreasury
+      serviceName: koretreasury-service
+      port: 8080
+
+    # ── Sentinel / Security ──
+    - subdomain: sentinel
+      serviceName: sentinel-service
+      port: 8080
+    - subdomain: omniview
+      serviceName: sentinel-omniview-service
+      port: 8080
+    - subdomain: krpt
+      serviceName: sentinel-krpt-api
+      port: 8080
+    - subdomain: persona
+      serviceName: sentinel-persona-service
+      port: 8080
+    - subdomain: monitor
+      serviceName: sentinel-live-monitor
+      port: 8080
+    - subdomain: sniff
+      serviceName: sniffsniff-service
+      port: 8080
+    - subdomain: sniffsniff
+      serviceName: sniffsniff-service
+      port: 8080
+    - subdomain: koreguard
+      serviceName: koreguard-service
+      port: 8080
+    - subdomain: inspector
+      serviceName: inspectorgadget-service
+      port: 8080
+    - subdomain: guard
+      serviceName: koreguard-service
+      port: 8080
+    - subdomain: sentinel-enforce
+      serviceName: sentinel-enforce-service
+      port: 8080
+    - subdomain: sentinel-krpt
+      serviceName: sentinel-krpt-api
+      port: 8080
+    - subdomain: sentinel-omniview
+      serviceName: sentinel-omniview-service
+      port: 8080
+    - subdomain: sentinel-persona
+      serviceName: sentinel-persona-service
+      port: 8080
+    - subdomain: sentinelapi
+      serviceName: sentinel-api-service
+      port: 8080
+    - subdomain: sentinelmobile
+      serviceName: sentinel-mobile-service
+      port: 8080
+    - subdomain: sentinelweb
+      serviceName: sentinel-web-service
+      port: 80
+    - subdomain: security
+      serviceName: security-service
+      port: 8080
+    - subdomain: siem
+      serviceName: siem-service
+      port: 8080
+    - subdomain: threat
+      serviceName: threat-service
+      port: 8080
+    - subdomain: forensic
+      serviceName: forensic-service
+      port: 8080
+
+    # ── Blockchain / KoreChain ──
+    - subdomain: korechain
+      serviceName: korechain-api-service
+      port: 8080
+    - subdomain: validators
+      serviceName: korechain-validators-service
+      port: 8080
+    - subdomain: listener
+      serviceName: korechain-listener-service
+      port: 8080
+    - subdomain: btc
+      serviceName: bitcoin-service
+      port: 8080
+    - subdomain: stablecoin
+      serviceName: stablecoin-service
+      port: 8080
+    - subdomain: atomicswap
+      serviceName: atomicswap-service
+      port: 8080
+    - subdomain: flashloan
+      serviceName: flashloan-service
+      port: 8080
+    - subdomain: flashmint
+      serviceName: flashmint-service
+      port: 8080
+    - subdomain: tokenization
+      serviceName: tokenization-service
+      port: 8080
+    - subdomain: contracts
+      serviceName: smartcontracts-service
+      port: 8080
+    - subdomain: smartcontracts
+      serviceName: smartcontracts-service
+      port: 8080
+    - subdomain: smartcontract
+      serviceName: smartcontracts-service
+      port: 8080
+    - subdomain: rpc
+      serviceName: korechain-rpc
+      port: 8545
+    - subdomain: testnet-rpc
+      serviceName: korechain-testnet-rpc
+      port: 8545
+    - subdomain: explorer
+      serviceName: korechain-explorer
+      port: 80
+    - subdomain: chain
+      serviceName: korechain-api-service
+      port: 8080
+    - subdomain: bitcoin
+      serviceName: bitcoin-service
+      port: 8080
+    - subdomain: bitcoin-core
+      serviceName: bitcoin-core-service
+      port: 8332
+    - subdomain: bitcoin-mainnet
+      serviceName: bitcoin-mainnet-service
+      port: 8332
+    - subdomain: bitcoin-service
+      serviceName: bitcoin-service
+      port: 8080
+    - subdomain: bitcoin-monitor
+      serviceName: bitcoin-monitor-service
+      port: 8080
+    - subdomain: bitcoin-dashboard
+      serviceName: bitcoin-dashboard
+      port: 80
+    - subdomain: ethereum
+      serviceName: ethereum-service
+      port: 8545
+    - subdomain: polygon
+      serviceName: polygon-service
+      port: 8545
+    - subdomain: solana
+      serviceName: solana-service
+      port: 8899
+    - subdomain: tron
+      serviceName: tron-service
+      port: 8080
+    - subdomain: cardano
+      serviceName: cardano-service
+      port: 8080
+    - subdomain: cosmos
+      serviceName: cosmos-service
+      port: 8080
+    - subdomain: polkadot
+      serviceName: polkadot-service
+      port: 8080
+    - subdomain: avalanche
+      serviceName: avalanche-service
+      port: 8080
+    - subdomain: arbitrum
+      serviceName: arbitrum-service
+      port: 8080
+    - subdomain: optimism
+      serviceName: optimism-service
+      port: 8080
+    - subdomain: bsc
+      serviceName: bsc-service
+      port: 8080
+    - subdomain: blockchain
+      serviceName: blockchain-service
+      port: 8080
+    - subdomain: blockchain-monitor
+      serviceName: blockchain-monitor-service
+      port: 8080
+    - subdomain: crypto
+      serviceName: crypto-service
+      port: 8080
+    - subdomain: cryptohost
+      serviceName: cryptohost-service
+      port: 8080
+    - subdomain: cbdc
+      serviceName: cbdc-service
+      port: 8080
+    - subdomain: ipfs
+      serviceName: ipfs-service
+      port: 5001
+    - subdomain: zkprover
+      serviceName: zkprover-service
+      port: 8080
+
+    # ── Bridges / Routers ──
+    - subdomain: bridge
+      serviceName: korebridge-service
+      port: 8080
+    - subdomain: router
+      serviceName: korerouter-service
+      port: 8080
+    - subdomain: bridges
+      serviceName: universalbridges-service
+      port: 8080
+    - subdomain: omnibridge
+      serviceName: omnibridge-service
+      port: 8080
+    - subdomain: fiatbridge
+      serviceName: fiatbridge-service
+      port: 8080
+    - subdomain: digitalbridge
+      serviceName: digitalbridge-service
+      port: 8080
+    - subdomain: sovereignbridge
+      serviceName: sovereignbridge-service
+      port: 8080
+    - subdomain: swiftbridge
+      serviceName: swiftbridge-service
+      port: 8080
+
+    # ── Payments / Settlement ──
+    - subdomain: pay
+      serviceName: korepay-service
+      port: 8080
+    - subdomain: payx
+      serviceName: korepayx-service
+      port: 8080
+    - subdomain: settlement
+      serviceName: koresettlement-service
+      port: 8080
+    - subdomain: payblockx
+      serviceName: payblockx-service
+      port: 8080
+    - subdomain: paylockx
+      serviceName: paylockx-service
+      port: 8080
+    - subdomain: payments
+      serviceName: payments-service
+      port: 8080
+    - subdomain: wise
+      serviceName: wise-service
+      port: 8080
+    - subdomain: stripe
+      serviceName: stripe-webhook-service
+      port: 8080
+    - subdomain: paystack
+      serviceName: paystack-service
+      port: 8080
+    - subdomain: revolut
+      serviceName: revolut-service
+      port: 8080
+    - subdomain: korepay
+      serviceName: korepay-service
+      port: 8080
+    - subdomain: korepayx
+      serviceName: korepayx-service
+      port: 8080
+    - subdomain: koresettlement
+      serviceName: koresettlement-service
+      port: 8080
+    - subdomain: onofframp
+      serviceName: onofframp-service
+      port: 8080
+    - subdomain: ramp
+      serviceName: onofframp-service
+      port: 8080
+    - subdomain: settlement-bridge
+      serviceName: settlement-bridge-service
+      port: 8080
+    - subdomain: settlements
+      serviceName: koresettlement-service
+      port: 8080
+
+    # ── Cards / Banking ──
+    - subdomain: cardprocessor
+      serviceName: cardprocessor-service
+      port: 8080
+    - subdomain: cardvault
+      serviceName: cardtokenvault-service
+      port: 8080
+    - subdomain: cardgateway
+      serviceName: korecardgateway-service
+      port: 8080
+    - subdomain: cardorch
+      serviceName: korecardorchestrator-service
+      port: 8080
+    - subdomain: liquiditycard
+      serviceName: liquiditycard-service
+      port: 8080
+    - subdomain: virtualcard
+      serviceName: korevirtualcardmanager-service
+      port: 8080
+    - subdomain: cardportal
+      serviceName: cardportal-service
+      port: 80
+    - subdomain: cardtokenvault
+      serviceName: cardtokenvault-service
+      port: 8080
+    - subdomain: cardcorrespondence
+      serviceName: cardcorrespondence-service
+      port: 8080
+    - subdomain: korecard
+      serviceName: korecard-service
+      port: 8080
+    - subdomain: korecardgateway
+      serviceName: korecardgateway-service
+      port: 8080
+    - subdomain: korecardorchestrator
+      serviceName: korecardorchestrator-service
+      port: 8080
+    - subdomain: korevirtualcardmanager
+      serviceName: korevirtualcardmanager-service
+      port: 8080
+
+    # ── AI / ML ──
+    - subdomain: ai
+      serviceName: koreai-integration-service
+      port: 8080
+    - subdomain: azure-ai
+      serviceName: azureaifoundry-service
+      port: 8080
+    - subdomain: nvidia-ai
+      serviceName: nvidiaaifoundry-service
+      port: 8080
+    - subdomain: devin
+      serviceName: devinai-integration-service
+      port: 8080
+    - subdomain: kore-ai
+      serviceName: koreai-integration-service
+      port: 8080
+    - subdomain: ai-foundry
+      serviceName: ai-foundry-service
+      port: 8080
+    - subdomain: aiml
+      serviceName: aiml-service
+      port: 8080
+    - subdomain: dalle
+      serviceName: dalle-service
+      port: 8080
+    - subdomain: ml
+      serviceName: ml-service
+      port: 8080
+
+    # ── Mesh / Orchestration ──
+    - subdomain: mesh
+      serviceName: globalmesh-service
+      port: 8080
+    - subdomain: apimesh
+      serviceName: apimesh-service
+      port: 8080
+    - subdomain: koremesh
+      serviceName: koremesh-service
+      port: 8080
+    - subdomain: orchestrator
+      serviceName: koreorchestrator-service
+      port: 8080
+    - subdomain: enterprise
+      serviceName: enterprise-orchestration-service
+      port: 8080
+    - subdomain: accounts
+      serviceName: accounts-orchestrator-service
+      port: 8080
+    - subdomain: koreorchestrator
+      serviceName: koreorchestrator-service
+      port: 8080
+    - subdomain: orch
+      serviceName: koreorchestrator-service
+      port: 8080
+    - subdomain: orchestration
+      serviceName: koreorchestrator-service
+      port: 8080
+    - subdomain: kore-orch
+      serviceName: koreorchestrator-service
+      port: 8080
+
+    # ── Quantum Security ──
+    - subdomain: quantum
+      serviceName: korequantum-service
+      port: 8080
+    - subdomain: handshake
+      serviceName: quantum-handshake-service
+      port: 8080
+    - subdomain: lick
+      serviceName: lick-service
+      port: 8080
+    - subdomain: sovereign
+      serviceName: licksovereign-service
+      port: 8080
+    - subdomain: korequantum
+      serviceName: korequantum-service
+      port: 8080
+    - subdomain: quantum-handshake
+      serviceName: quantum-handshake-service
+      port: 8080
+    - subdomain: qrng
+      serviceName: qrng-service
+      port: 8080
+
+    # ── Compliance / Governance ──
+    - subdomain: compliance
+      serviceName: compliance-service
+      port: 8080
+    - subdomain: governance
+      serviceName: governance-service
+      port: 8080
+    - subdomain: jurist
+      serviceName: jurist-service
+      port: 8080
+    - subdomain: audit
+      serviceName: koreaudit-service
+      port: 8080
+    - subdomain: validation
+      serviceName: validation-service
+      port: 8080
+    - subdomain: koreaudit
+      serviceName: koreaudit-service
+      port: 8080
+    - subdomain: sanctions
+      serviceName: sanctions-service
+      port: 8080
+    - subdomain: whitelist
+      serviceName: whitelist-service
+      port: 8080
+
+    # ── FX / Trading / Exchange / DEX ──
+    - subdomain: fx
+      serviceName: fx-service
+      port: 8080
+    - subdomain: dex
+      serviceName: koredex-service
+      port: 8080
+    - subdomain: exchange
+      serviceName: koreexchange-service
+      port: 8080
+    - subdomain: oracle
+      serviceName: koreoracle-service
+      port: 8080
+    - subdomain: koredex
+      serviceName: koredex-service
+      port: 8080
+    - subdomain: koreexchange
+      serviceName: koreexchange-service
+      port: 8080
+      cors: true
+    - subdomain: koreoracle
+      serviceName: koreoracle-service
+      port: 8080
+    - subdomain: tradex
+      serviceName: tradex-service
+      port: 8080
+    - subdomain: commodityhub
+      serviceName: commodityhub-service
+      port: 8080
+
+    # ── SWIFT / Banking ──
+    - subdomain: swift
+      serviceName: koreswiftnet-service
+      port: 8080
+    - subdomain: iban
+      serviceName: kores2siban-service
+      port: 8080
+    - subdomain: banking
+      serviceName: banking-service
+      port: 8080
+    - subdomain: openbanking
+      serviceName: openbanking-service
+      port: 8080
+    - subdomain: swiftnet
+      serviceName: koreswiftnet-service
+      port: 8080
+    - subdomain: s2siban
+      serviceName: kores2siban-service
+      port: 8080
+    - subdomain: gpi
+      serviceName: gpi-service
+      port: 8080
+    - subdomain: bank
+      serviceName: bank-service
+      port: 8080
+    - subdomain: bank-api
+      serviceName: bank-api-service
+      port: 8080
+    - subdomain: bank-bridge
+      serviceName: bank-bridge-service
+      port: 8080
+    - subdomain: bankconnector
+      serviceName: bankconnector-service
+      port: 8080
+    - subdomain: banks
+      serviceName: banks-service
+      port: 8080
+    - subdomain: crossborder
+      serviceName: crossborder-service
+      port: 8080
+
+    # ── JPM Integration ──
+    - subdomain: jpm
+      serviceName: jpm-service
+      port: 8080
+    - subdomain: jpm-genesis
+      serviceName: jpm-genesis-service
+      port: 8080
+    - subdomain: jpm-primeval
+      serviceName: jpm-primeval-service
+      port: 8080
+    - subdomain: jpm-oracle
+      serviceName: jpm-oracle-service
+      port: 8080
+    - subdomain: jpm-turbine
+      serviceName: jpm-turbine-service
+      port: 8080
+    - subdomain: jpm-godmode
+      serviceName: jpm-godmode-service
+      port: 8080
+
+    # ── Sahara / RRR / Special ──
+    - subdomain: sahara
+      serviceName: sahara-service
+      port: 8080
+    - subdomain: saharasands
+      serviceName: saharasands-service
+      port: 8080
+    - subdomain: rrr
+      serviceName: rrr-service
+      port: 8080
+    - subdomain: hummingbird
+      serviceName: hummingbird-service
+      port: 8080
+    - subdomain: grandmaster
+      serviceName: grandmaster-service
+      port: 8080
+    - subdomain: passport
+      serviceName: globalpassport-service
+      port: 8080
+
+    # ── Monitoring / Health ──
+    - subdomain: doctor
+      serviceName: koredoctor-service
+      port: 8080
+    - subdomain: watchdog
+      serviceName: watchdog-service
+      port: 8080
+    - subdomain: monitoring
+      serviceName: monitoring-service
+      port: 80
+    - subdomain: health
+      serviceName: health-service
+      port: 8080
+    - subdomain: koredoctor
+      serviceName: koredoctor-service
+      port: 8080
+    - subdomain: grafana
+      serviceName: grafana
+      port: 3000
+    - subdomain: prometheus
+      serviceName: prometheus
+      port: 9090
+    - subdomain: jaeger
+      serviceName: jaeger
+      port: 16686
+    - subdomain: diagnostics
+      serviceName: diagnostics-service
+      port: 8080
+    - subdomain: elk
+      serviceName: elk-service
+      port: 5601
+    - subdomain: loki
+      serviceName: loki-service
+      port: 3100
+
+    # ── Control / Command ──
+    - subdomain: control
+      serviceName: controlcenter-service
+      port: 8080
+    - subdomain: command
+      serviceName: command-service
+      port: 8080
+    - subdomain: controlcenter
+      serviceName: controlcenter-service
+      port: 8080
+    - subdomain: control-center
+      serviceName: controlcenter-service
+      port: 8080
+
+    # ── Auth / Identity ──
+    - subdomain: auth
+      serviceName: auth-service
+      port: 8080
+    - subdomain: id
+      serviceName: koreid-service
+      port: 8080
+    - subdomain: ids
+      serviceName: ids-service
+      port: 8080
+    - subdomain: onboarding
+      serviceName: onboarding-service
+      port: 8080
+
+    # ── KoreNet Services (branded) ──
+    - subdomain: korebridge
+      serviceName: korebridge-service
+      port: 8080
+    - subdomain: korerouter
+      serviceName: korerouter-service
+      port: 8080
+    - subdomain: korevault
+      serviceName: korevault-service
+      port: 8080
+    - subdomain: koreledger
+      serviceName: koreledger-service
+      port: 8080
+    - subdomain: koreglobal
+      serviceName: koreglobal-service
+      port: 8080
+    - subdomain: koreops
+      serviceName: koreops-service
+      port: 8080
+    - subdomain: korepulse
+      serviceName: korepulse-service
+      port: 8080
+    - subdomain: koretunnel
+      serviceName: koretunnel-service
+      port: 8080
+    - subdomain: koreup
+      serviceName: koreup-service
+      port: 8080
+    - subdomain: korevalues
+      serviceName: korevalues-service
+      port: 8080
+    - subdomain: koregateway
+      serviceName: koregateway-service
+      port: 8080
+    - subdomain: korecollective
+      serviceName: korecollective-service
+      port: 8080
+    - subdomain: koreconx
+      serviceName: koreconx-service
+      port: 8080
+    - subdomain: koreconex
+      serviceName: koreconex-service
+      port: 8080
+    - subdomain: korelynx
+      serviceName: korelynx-service
+      port: 8080
+
+    # ── Infrastructure / DevOps ──
+    - subdomain: config
+      serviceName: config-service
+      port: 8080
+    - subdomain: gateway
+      serviceName: korenet-api-gateway
+      port: 80
+    - subdomain: hooks
+      serviceName: webhook-handler
+      port: 8080
+    - subdomain: webhook
+      serviceName: webhook-handler
+      port: 8080
+    - subdomain: webhooks
+      serviceName: webhook-handler
+      port: 8080
+    - subdomain: events
+      serviceName: events-service
+      port: 8080
+    - subdomain: notify
+      serviceName: notification-service
+      port: 8080
+    - subdomain: email
+      serviceName: email-service
+      port: 8080
+    # NOTE: redis 6380 (SSL), postgres 5432 (Azure), service bus 443/5671 — no in-cluster redis/rabbitmq/postgres pods
+    # binary-protocol services and must NOT be exposed via HTTP ingress.
+    - subdomain: gitops
+      serviceName: gitops-service
+      port: 8080
+    - subdomain: certs
+      serviceName: certs-service
+      port: 8080
+    - subdomain: hsm
+      serviceName: hsm-service
+      port: 8080
+    - subdomain: keys
+      serviceName: keymanager-service
+      port: 8080
+    - subdomain: artifacts
+      serviceName: artifacts-service
+      port: 8080
+    - subdomain: charts
+      serviceName: charts-service
+      port: 8080
+    - subdomain: pdf
+      serviceName: pdf-service
+      port: 8080
+    - subdomain: assets
+      serviceName: assets-service
+      port: 80
+
+    # ── Regional Endpoints ──
+    - subdomain: africa
+      serviceName: korenet-api
+      port: 80
+    - subdomain: apac
+      serviceName: korenet-api
+      port: 80
+    - subdomain: eu-east
+      serviceName: korenet-api
+      port: 80
+    - subdomain: eu-west
+      serviceName: korenet-api
+      port: 80
+    - subdomain: us-east
+      serviceName: korenet-api
+      port: 80
+    - subdomain: us-west
+      serviceName: korenet-api
+      port: 80
+    - subdomain: mena
+      serviceName: korenet-api
+      port: 80
+    - subdomain: hongkong
+      serviceName: korenet-api
+      port: 80
+    - subdomain: singapore
+      serviceName: korenet-api
+      port: 80
+    - subdomain: japan
+      serviceName: korenet-api
+      port: 80
+
+    # ── UV / Celestial / Omniversal ──
+    - subdomain: uv
+      serviceName: uv-service
+      port: 8080
+    - subdomain: celestial
+      serviceName: celestial-service
+      port: 8080
+    - subdomain: celestial-uv
+      serviceName: celestial-uv-service
+      port: 8080
+    - subdomain: omniversal
+      serviceName: omniversal-service
+      port: 8080
+    - subdomain: omnivision
+      serviceName: omnivision-service
+      port: 8080
+    - subdomain: novision
+      serviceName: novision-service
+      port: 8080
+    - subdomain: novision-celestial
+      serviceName: novision-celestial-service
+      port: 8080
+    - subdomain: novision-quantum
+      serviceName: novision-quantum-service
+      port: 8080
+    - subdomain: sovereign-uv
+      serviceName: sovereign-uv-service
+      port: 8080
+    - subdomain: quantum-uv
+      serviceName: quantum-uv-service
+      port: 8080
+    - subdomain: omega
+      serviceName: omega-service
+      port: 8080
+    - subdomain: omega-portal
+      serviceName: omega-portal-service
+      port: 80
+    - subdomain: totality
+      serviceName: totality-service
+      port: 8080
+    - subdomain: imax
+      serviceName: imax-service
+      port: 8080
+    - subdomain: genesis-reconcile
+      serviceName: genesis-reconcile-service
+      port: 8080
+    - subdomain: sora
+      serviceName: sora-service
+      port: 8080
+    - subdomain: sora-api
+      serviceName: sora-api-service
+      port: 8080
+
+    # ── ISDO / KIP / Misc ──
+    - subdomain: isdo
+      serviceName: isdo-service
+      port: 8080
+    - subdomain: kip
+      serviceName: kip-service
+      port: 8080
+    - subdomain: connect
+      serviceName: connect-service
+      port: 8080
+    - subdomain: integrations
+      serviceName: integrations-service
+      port: 8080
+    - subdomain: extensions
+      serviceName: extensions-service
+      port: 8080
+    - subdomain: hub
+      serviceName: hub-service
+      port: 8080
+    - subdomain: crm
+      serviceName: crm-service
+      port: 8080
+    - subdomain: deals
+      serviceName: deals-service
+      port: 8080
+    - subdomain: partner
+      serviceName: partner-service
+      port: 8080
+    - subdomain: partners
+      serviceName: partner-service
+      port: 8080
+    - subdomain: edu
+      serviceName: edu-service
+      port: 8080
+    - subdomain: global
+      serviceName: koreglobal-service
+      port: 8080
+    - subdomain: international-receptors
+      serviceName: international-receptors-service
+      port: 8080
+    - subdomain: unified
+      serviceName: unified-service
+      port: 8080
+    - subdomain: universal
+      serviceName: universal-service
+      port: 8080
+
+    # ── Regulatory ──
+    - subdomain: fsca
+      serviceName: fsca-service
+      port: 8080
+    - subdomain: fca
+      serviceName: fca-service
+      port: 8080
+    - subdomain: sarb
+      serviceName: sarb-service
+      port: 8080
+    - subdomain: ecb
+      serviceName: ecb-service
+      port: 8080
+    - subdomain: fed
+      serviceName: fed-service
+      port: 8080
+    - subdomain: bis
+      serviceName: bis-service
+      port: 8080
+    - subdomain: fincen
+      serviceName: fincen-service
+      port: 8080
+    - subdomain: ofac
+      serviceName: ofac-service
+      port: 8080
+    - subdomain: occ
+      serviceName: occ-service
+      port: 8080
+    - subdomain: pra
+      serviceName: pra-service
+      port: 8080
+    - subdomain: nbb
+      serviceName: nbb-service
+      port: 8080
+    - subdomain: bafin
+      serviceName: bafin-service
+      port: 8080
+    - subdomain: fic
+      serviceName: fic-service
+      port: 8080
+
+    # ── Bank-specific Integrations ──
+    - subdomain: absa
+      serviceName: absa-service
+      port: 8080
+    - subdomain: fnb
+      serviceName: fnb-service
+      port: 8080
+    - subdomain: bofa
+      serviceName: bofa-service
+      port: 8080
+    - subdomain: citi
+      serviceName: citi-service
+      port: 8080
+    - subdomain: schwab
+      serviceName: schwab-service
+      port: 8080
+    - subdomain: truist
+      serviceName: truist-service
+      port: 8080
+    - subdomain: barclays-bridge
+      serviceName: barclays-bridge-service
+      port: 8080
+
+    # ── Smart Cities / IOT ──
+    - subdomain: smartcities
+      serviceName: smartcities-service
+      port: 8080
+    - subdomain: iot-rfid
+      serviceName: iot-rfid-service
+      port: 8080
+
+    # ── Misc Services ──
+    - subdomain: reconcile
+      serviceName: reconciliation-service
+      port: 8080
+    - subdomain: trace
+      serviceName: trace-service
+      port: 8080
+    - subdomain: tracker
+      serviceName: tracker-service
+      port: 8080
+    - subdomain: transfer
+      serviceName: transfer-service
+      port: 8080
+    - subdomain: withdrawal
+      serviceName: withdrawal-service
+      port: 8080
+    - subdomain: liquidity
+      serviceName: liquidity-service
+      port: 8080
+    - subdomain: bonds
+      serviceName: bonds-service
+      port: 8080
+    - subdomain: certification
+      serviceName: certification-service
+      port: 8080
+    - subdomain: discovery
+      serviceName: discovery-service
+      port: 8080
+    - subdomain: dna
+      serviceName: dna-service
+      port: 8080
+    - subdomain: elite
+      serviceName: elite-service
+      port: 8080
+    - subdomain: gbcc
+      serviceName: gbcc-service
+      port: 8080
+    - subdomain: gssc
+      serviceName: gssc-service
+      port: 8080
+    - subdomain: hq
+      serviceName: korehq-service
+      port: 8080
+    - subdomain: kesf
+      serviceName: kesf-service
+      port: 8080
+    - subdomain: kio
+      serviceName: kio-service
+      port: 8080
+    - subdomain: kma
+      serviceName: kma-service
+      port: 8080
+    - subdomain: morrison
+      serviceName: morrison-service
+      port: 8080
+    - subdomain: realtime
+      serviceName: realtime-service
+      port: 8080
+      websocket: true
+    - subdomain: rails
+      serviceName: rails-service
+      port: 8080
+    - subdomain: safe
+      serviceName: koresafe-service
+      port: 8080
+    - subdomain: sandbox
+      serviceName: sandbox-service
+      port: 8080
+    - subdomain: tunnel
+      serviceName: koretunnel-service
+      port: 8080
+    - subdomain: uma
+      serviceName: uma-service
+      port: 8080
+    - subdomain: ubi
+      serviceName: ubi-service
+      port: 8080
+    - subdomain: vale
+      serviceName: vale-service
+      port: 8080
+    - subdomain: visibility
+      serviceName: visibility-service
+      port: 8080
+
+    # ── Validator Nodes ──
+    - subdomain: validator
+      serviceName: validator-service
+      port: 8080
+    - subdomain: eth-validator
+      serviceName: eth-validator-service
+      port: 8080
+    - subdomain: btc-validator
+      serviceName: btc-validator-service
+      port: 8080
+    - subdomain: sol-validator
+      serviceName: sol-validator-service
+      port: 8080
+    - subdomain: polygon-validator
+      serviceName: polygon-validator-service
+      port: 8080
+    - subdomain: avalanche-validator
+      serviceName: avalanche-validator-service
+      port: 8080
+    - subdomain: arbitrum-validator
+      serviceName: arbitrum-validator-service
+      port: 8080
+    - subdomain: bsc-validator
+      serviceName: bsc-validator-service
+      port: 8080
+    - subdomain: tron-validator
+      serviceName: tron-validator-service
+      port: 8080
+    - subdomain: lick-validator
+      serviceName: lick-validator-service
+      port: 8080
+
+    # ── Bridge-specific ──
+    - subdomain: bridge-api
+      serviceName: bridge-api-service
+      port: 8080
+    - subdomain: bridge-bsc-polygon
+      serviceName: bridge-bsc-polygon-service
+      port: 8080
+    - subdomain: bridge-eth-btc
+      serviceName: bridge-eth-btc-service
+      port: 8080
+    - subdomain: bridge-tron-eth
+      serviceName: bridge-tron-eth-service
+      port: 8080
+    - subdomain: bsc-polygon-bridge
+      serviceName: bsc-polygon-bridge-service
+      port: 8080
+    - subdomain: eth-btc-bridge
+      serviceName: eth-btc-bridge-service
+      port: 8080
+    - subdomain: tron-eth-bridge
+      serviceName: tron-eth-bridge-service
+      port: 8080
+    - subdomain: crosschain
+      serviceName: crosschain-service
+      port: 8080
+
+    # ── 3DS / Card Fraud / KoreSafe ──
+    - subdomain: 3ds
+      serviceName: 3ds-service
+      port: 8080
+    - subdomain: card-fraud-detection
+      serviceName: card-fraud-detection-service
+      port: 8080
+
+    # ── ULL Hubs ──
+    - subdomain: ull-hub-1
+      serviceName: ull-hub-1-service
+      port: 8080
+    - subdomain: ull-hub-2
+      serviceName: ull-hub-2-service
+      port: 8080
+    - subdomain: ull-hub-3
+      serviceName: ull-hub-3-service
+      port: 8080
+    - subdomain: ull-hub-4
+      serviceName: ull-hub-4-service
+      port: 8080
+    - subdomain: ull-hub-5
+      serviceName: ull-hub-5-service
+      port: 8080
+    - subdomain: ull-hub-6
+      serviceName: ull-hub-6-service
+      port: 8080
+
+    # ── Staging / Dev ──
+    - subdomain: staging
+      serviceName: staging-service
+      port: 80
+    - subdomain: staging-api
+      serviceName: staging-api-service
+      port: 8080
+    - subdomain: sandbox-api
+      serviceName: sandbox-api-service
+      port: 8080
+    - subdomain: dev-api
+      serviceName: dev-api-service
+      port: 8080
+
+    # ── Wise Business / FinTech Partners ──
+    - subdomain: wise-business
+      serviceName: wise-business-service
+      port: 8080
+
+    # ── Prologis / Logistics ──
+    - subdomain: prologis
+      serviceName: prologis-service
+      port: 8080
+
+    # ── Sustainable Gold ──
+    - subdomain: sustainable-gold
+      serviceName: sustainable-gold-service
+      port: 8080
+
+    # ── BoA ──
+    - subdomain: boa
+      serviceName: boa-service
+      port: 8080
+
+    # ── SWIFT Gateway / Oversight ──
+    - subdomain: swift-gateway
+      serviceName: swift-gateway-service
+      port: 8080
+    - subdomain: swift-oversight
+      serviceName: swift-oversight-service
+      port: 8080
+
+    # ── SaSwitch ──
+    - subdomain: saswitch
+      serviceName: saswitch-service
+      port: 8080
+
+    # ── SAMOS ──
+    - subdomain: samos
+      serviceName: samos-service
+      port: 8080
+
+    # ── Bryan / VIP ──
+    - subdomain: bryan
+      serviceName: bryan-service
+      port: 8080
+
+    # ── Golive ──
+    - subdomain: golive
+      serviceName: golive-service
+      port: 80
+    - subdomain: kors-golive
+      serviceName: kors-golive-service
+      port: 80
+
+    # ── ESSL ──
+    - subdomain: essl-api
+      serviceName: essl-api-service
+      port: 8080
+
+    # ── Chaos / DR ──
+    - subdomain: chaos
+      serviceName: chaos-service
+      port: 8080
+    - subdomain: dr
+      serviceName: dr-service
+      port: 8080
+    - subdomain: backup-rrr
+      serviceName: backup-rrr-service
+      port: 8080
+
+    # ── Teams / Notifications ──
+    - subdomain: msteams
+      serviceName: msteams-service
+      port: 8080
+    - subdomain: teams-bot
+      serviceName: teams-bot-service
+      port: 8080
+
+    # ── Misc Remaining ──
+    - subdomain: afronexus
+      serviceName: afronexus-service
+      port: 8080
+    - subdomain: alie
+      serviceName: alie-service
+      port: 8080
+    - subdomain: approvals
+      serviceName: approvals-service
+      port: 8080
+    - subdomain: dynamics
+      serviceName: dynamics-service
+      port: 8080
+    - subdomain: entities
+      serviceName: entities-service
+      port: 8080
+    - subdomain: gadget
+      serviceName: inspectorgadget-service
+      port: 8080
+    - subdomain: hkip
+      serviceName: hkip-service
+      port: 8080
+    - subdomain: kcsa
+      serviceName: kcsa-service
+      port: 8080
+    - subdomain: kore
+      serviceName: korenet-api
+      port: 80
+    - subdomain: model-router
+      serviceName: model-router-service
+      port: 8080
+    - subdomain: new
+      serviceName: korenet-new
+      port: 80
+    - subdomain: ocsp
+      serviceName: ocsp-service
+      port: 8080
+    - subdomain: ops
+      serviceName: koreops-service
+      port: 8080
+    - subdomain: processor
+      serviceName: processor-service
+      port: 8080
+    - subdomain: primeval
+      serviceName: primeval-service
+      port: 8080
+    - subdomain: remember
+      serviceName: remember-service
+      port: 8080
+    - subdomain: symbolic
+      serviceName: symbolic-service
+      port: 8080
+    - subdomain: ucc
+      serviceName: ucc-service
+      port: 8080
+    - subdomain: wcf
+      serviceName: wcf-service
+      port: 8080

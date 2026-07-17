@@ -1,0 +1,407 @@
+syntax = "proto3";
+
+option csharp_namespace = "UMA.Module.Protos";
+
+package uma;
+
+// Universal Money Address (UMA) Service
+// Implements UMA protocol for cross-VASP payments via Lightning Network
+// Integrates with uma.me for address resolution and payment processing
+service UMAService {
+  // Health check
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+  
+  // UMA Address Resolution (LNURL-pay flow step 1)
+  rpc ResolveUMAAddress (ResolveUMAAddressRequest) returns (ResolveUMAAddressResponse);
+  rpc ValidateUMAAddress (ValidateUMAAddressRequest) returns (ValidateUMAAddressResponse);
+  rpc LookupUMAAddress (LookupUMAAddressRequest) returns (LookupUMAAddressResponse);
+  
+  // Payment Request (LNURL-pay flow step 2)
+  rpc CreatePaymentRequest (CreatePaymentRequestRequest) returns (CreatePaymentRequestResponse);
+  rpc GetPaymentRequest (GetPaymentRequestRequest) returns (GetPaymentRequestResponse);
+  
+  // Payment Execution (LNURL-pay flow step 3)
+  rpc ExecutePayment (ExecutePaymentRequest) returns (ExecutePaymentResponse);
+  rpc GetPaymentStatus (GetPaymentStatusRequest) returns (GetPaymentStatusResponse);
+  
+  // Travel Rule Compliance
+  rpc SubmitTravelRuleData (SubmitTravelRuleDataRequest) returns (SubmitTravelRuleDataResponse);
+  rpc GetTravelRuleStatus (GetTravelRuleStatusRequest) returns (GetTravelRuleStatusResponse);
+  
+  // VASP Registration and Management
+  rpc RegisterVASP (RegisterVASPRequest) returns (RegisterVASPResponse);
+  rpc GetVASPInfo (GetVASPInfoRequest) returns (GetVASPInfoResponse);
+  rpc VerifyVASPSignature (VerifyVASPSignatureRequest) returns (VerifyVASPSignatureResponse);
+  
+  // Currency and Exchange Rate
+  rpc GetSupportedCurrencies (GetSupportedCurrenciesRequest) returns (GetSupportedCurrenciesResponse);
+  rpc GetExchangeRate (GetExchangeRateRequest) returns (GetExchangeRateResponse);
+  
+  // Invoice Management
+  rpc CreateInvoice (CreateInvoiceRequest) returns (CreateInvoiceResponse);
+  rpc DecodeInvoice (DecodeInvoiceRequest) returns (DecodeInvoiceResponse);
+  
+  // Post-Transaction Compliance
+  rpc RegisterTransactionWithCompliance (RegisterTransactionRequest) returns (RegisterTransactionResponse);
+  rpc GetComplianceReport (GetComplianceReportRequest) returns (GetComplianceReportResponse);
+}
+
+// Common messages
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+  string uma_protocol_version = 4;
+}
+
+// UMA Address Resolution messages
+message ResolveUMAAddressRequest {
+  string uma_address = 1;  // e.g., $alice@vasp.com
+  string sender_vasp_domain = 2;
+  string nonce = 3;
+  string signature = 4;
+  int64 timestamp = 5;
+}
+
+message ResolveUMAAddressResponse {
+  bool success = 1;
+  string receiver_uma = 2;
+  string receiver_vasp_domain = 3;
+  repeated CurrencyOption currencies = 4;
+  int64 min_sendable_sats = 5;
+  int64 max_sendable_sats = 6;
+  string callback_url = 7;
+  bool kyc_status = 8;
+  string uma_version = 9;
+  string compliance_provider = 10;
+  string error_message = 11;
+}
+
+message CurrencyOption {
+  string code = 1;
+  string name = 2;
+  string symbol = 3;
+  int32 decimals = 4;
+  double exchange_rate_to_sats = 5;
+  int64 min_sendable = 6;
+  int64 max_sendable = 7;
+}
+
+message ValidateUMAAddressRequest {
+  string uma_address = 1;
+}
+
+message ValidateUMAAddressResponse {
+  bool is_valid = 1;
+  string username = 2;
+  string domain = 3;
+  string error_message = 4;
+}
+
+message LookupUMAAddressRequest {
+  string uma_address = 1;
+  bool include_vasp_info = 2;
+}
+
+message LookupUMAAddressResponse {
+  bool success = 1;
+  string uma_address = 2;
+  string vasp_domain = 3;
+  bool is_active = 4;
+  VASPInfo vasp_info = 5;
+  string error_message = 6;
+}
+
+// Payment Request messages
+message CreatePaymentRequestRequest {
+  string receiver_uma = 1;
+  string sender_uma = 2;
+  int64 amount = 3;
+  string currency = 4;
+  string receiving_currency = 5;
+  string payer_identifier = 6;
+  string payer_name = 7;
+  string payer_email = 8;
+  TravelRuleInfo travel_rule_info = 9;
+  string comment = 10;
+  map<string, string> metadata = 11;
+}
+
+message TravelRuleInfo {
+  string originator_name = 1;
+  string originator_account_number = 2;
+  string originator_address = 3;
+  string originator_country = 4;
+  string originator_date_of_birth = 5;
+  string originator_place_of_birth = 6;
+  string beneficiary_name = 7;
+  string beneficiary_account_number = 8;
+  string beneficiary_address = 9;
+  string beneficiary_country = 10;
+  string originating_vasp_name = 11;
+  string originating_vasp_lei = 12;
+  string beneficiary_vasp_name = 13;
+  string beneficiary_vasp_lei = 14;
+}
+
+message CreatePaymentRequestResponse {
+  bool success = 1;
+  string payment_request_id = 2;
+  string bolt11_invoice = 3;
+  int64 amount_sats = 4;
+  string receiving_currency = 5;
+  double exchange_rate = 6;
+  int64 expires_at = 7;
+  string payment_hash = 8;
+  string error_message = 9;
+}
+
+message GetPaymentRequestRequest {
+  string payment_request_id = 1;
+}
+
+message GetPaymentRequestResponse {
+  bool success = 1;
+  string payment_request_id = 2;
+  string receiver_uma = 3;
+  string sender_uma = 4;
+  int64 amount = 5;
+  string currency = 6;
+  string status = 7;
+  string bolt11_invoice = 8;
+  int64 created_at = 9;
+  int64 expires_at = 10;
+  string error_message = 11;
+}
+
+// Payment Execution messages
+message ExecutePaymentRequest {
+  string payment_request_id = 1;
+  string bolt11_invoice = 2;
+  int64 max_fee_sats = 3;
+  int32 timeout_seconds = 4;
+}
+
+message ExecutePaymentResponse {
+  bool success = 1;
+  string payment_id = 2;
+  string payment_hash = 3;
+  string preimage = 4;
+  int64 amount_paid_sats = 5;
+  int64 fee_paid_sats = 6;
+  string status = 7;
+  int64 settled_at = 8;
+  string error_message = 9;
+}
+
+message GetPaymentStatusRequest {
+  string payment_id = 1;
+  string payment_hash = 2;
+}
+
+message GetPaymentStatusResponse {
+  bool success = 1;
+  string payment_id = 2;
+  string payment_hash = 3;
+  string status = 4;
+  int64 amount_sats = 5;
+  int64 fee_sats = 6;
+  int64 created_at = 7;
+  int64 settled_at = 8;
+  string preimage = 9;
+  string failure_reason = 10;
+  string error_message = 11;
+}
+
+// Travel Rule Compliance messages
+message SubmitTravelRuleDataRequest {
+  string payment_id = 1;
+  TravelRuleInfo travel_rule_info = 2;
+  string compliance_provider = 3;
+}
+
+message SubmitTravelRuleDataResponse {
+  bool success = 1;
+  string compliance_id = 2;
+  string status = 3;
+  string error_message = 4;
+}
+
+message GetTravelRuleStatusRequest {
+  string payment_id = 1;
+  string compliance_id = 2;
+}
+
+message GetTravelRuleStatusResponse {
+  bool success = 1;
+  string compliance_id = 2;
+  string status = 3;
+  bool is_compliant = 4;
+  repeated string compliance_flags = 5;
+  string error_message = 6;
+}
+
+// VASP Registration messages
+message RegisterVASPRequest {
+  string domain = 1;
+  string name = 2;
+  string public_key = 3;
+  string signing_key = 4;
+  string encryption_key = 5;
+  string lei = 6;
+  repeated string supported_currencies = 7;
+  string compliance_provider = 8;
+  string callback_url = 9;
+}
+
+message RegisterVASPResponse {
+  bool success = 1;
+  string vasp_id = 2;
+  string domain = 3;
+  string registered_at = 4;
+  string error_message = 5;
+}
+
+message GetVASPInfoRequest {
+  string domain = 1;
+  string vasp_id = 2;
+}
+
+message GetVASPInfoResponse {
+  bool success = 1;
+  VASPInfo vasp_info = 2;
+  string error_message = 3;
+}
+
+message VASPInfo {
+  string vasp_id = 1;
+  string domain = 2;
+  string name = 3;
+  string public_key = 4;
+  string signing_key = 5;
+  string encryption_key = 6;
+  string lei = 7;
+  repeated string supported_currencies = 8;
+  string compliance_provider = 9;
+  string callback_url = 10;
+  bool is_verified = 11;
+  string registered_at = 12;
+}
+
+message VerifyVASPSignatureRequest {
+  string domain = 1;
+  string message = 2;
+  string signature = 3;
+  int64 timestamp = 4;
+}
+
+message VerifyVASPSignatureResponse {
+  bool success = 1;
+  bool is_valid = 2;
+  string vasp_id = 3;
+  string error_message = 4;
+}
+
+// Currency and Exchange Rate messages
+message GetSupportedCurrenciesRequest {
+  string vasp_domain = 1;
+}
+
+message GetSupportedCurrenciesResponse {
+  bool success = 1;
+  repeated CurrencyOption currencies = 2;
+  string error_message = 3;
+}
+
+message GetExchangeRateRequest {
+  string from_currency = 1;
+  string to_currency = 2;
+  int64 amount = 3;
+}
+
+message GetExchangeRateResponse {
+  bool success = 1;
+  string from_currency = 2;
+  string to_currency = 3;
+  double rate = 4;
+  int64 converted_amount = 5;
+  int64 timestamp = 6;
+  int64 expires_at = 7;
+  string error_message = 8;
+}
+
+// Invoice messages
+message CreateInvoiceRequest {
+  int64 amount_sats = 1;
+  string description = 2;
+  string description_hash = 3;
+  int64 expiry_seconds = 4;
+  string fallback_address = 5;
+  map<string, string> metadata = 6;
+}
+
+message CreateInvoiceResponse {
+  bool success = 1;
+  string bolt11_invoice = 2;
+  string payment_hash = 3;
+  int64 expires_at = 4;
+  string error_message = 5;
+}
+
+message DecodeInvoiceRequest {
+  string bolt11_invoice = 1;
+}
+
+message DecodeInvoiceResponse {
+  bool success = 1;
+  string payment_hash = 2;
+  int64 amount_sats = 3;
+  string description = 4;
+  string destination = 5;
+  int64 timestamp = 6;
+  int64 expiry = 7;
+  string error_message = 8;
+}
+
+// Post-Transaction Compliance messages
+message RegisterTransactionRequest {
+  string payment_id = 1;
+  string payment_hash = 2;
+  string sender_uma = 3;
+  string receiver_uma = 4;
+  int64 amount_sats = 5;
+  string currency = 6;
+  TravelRuleInfo travel_rule_info = 7;
+  string compliance_provider = 8;
+}
+
+message RegisterTransactionResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string compliance_status = 3;
+  string error_message = 4;
+}
+
+message GetComplianceReportRequest {
+  string transaction_id = 1;
+  string payment_id = 2;
+}
+
+message GetComplianceReportResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string compliance_status = 3;
+  bool is_compliant = 4;
+  repeated ComplianceCheck checks = 5;
+  string report_url = 6;
+  string error_message = 7;
+}
+
+message ComplianceCheck {
+  string check_type = 1;
+  string status = 2;
+  string result = 3;
+  string timestamp = 4;
+}

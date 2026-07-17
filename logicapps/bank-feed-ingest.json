@@ -1,0 +1,268 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "fabricGrpcEndpoint": {
+      "type": "string",
+      "defaultValue": "https://fabric.korenet.cloud:443"
+    },
+    "blobStorageConnection": {
+      "type": "string"
+    },
+    "sftpConnection": {
+      "type": "string"
+    }
+  },
+  "triggers": {
+    "Recurrence_Poll": {
+      "type": "Recurrence",
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 15
+      }
+    }
+  },
+  "actions": {
+    "Get_Active_Bank_Profiles": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/bank-profiles?active=true"
+      },
+      "runAfter": {}
+    },
+    "For_Each_Bank": {
+      "type": "Foreach",
+      "foreach": "@body('Get_Active_Bank_Profiles')?['profiles']",
+      "actions": {
+        "Get_Feed_Cursor": {
+          "type": "Http",
+          "inputs": {
+            "method": "GET",
+            "uri": "@{parameters('fabricGrpcEndpoint')}/ops/bank-feeds/@{items('For_Each_Bank')?['bankCode']}/cursor"
+          },
+          "runAfter": {}
+        },
+        "Switch_Feed_Type": {
+          "type": "Switch",
+          "expression": "@items('For_Each_Bank')?['feedType']",
+          "cases": {
+            "MT940": {
+              "case": "MT940",
+              "actions": {
+                "Fetch_MT940_SFTP": {
+                  "type": "ApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connection": {
+                        "name": "@parameters('sftpConnection')"
+                      }
+                    },
+                    "method": "get",
+                    "path": "/datasets/default/files/@{encodeURIComponent(items('For_Each_Bank')?['sftpPath'])}/content"
+                  },
+                  "runAfter": {}
+                },
+                "Parse_MT940": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "@{parameters('fabricGrpcEndpoint')}/ops/parse/mt940",
+                    "body": {
+                      "content": "@body('Fetch_MT940_SFTP')",
+                      "bankCode": "@items('For_Each_Bank')?['bankCode']",
+                      "parsingRegex": "@items('For_Each_Bank')?['parsingRegex']"
+                    }
+                  },
+                  "runAfter": {
+                    "Fetch_MT940_SFTP": ["Succeeded"]
+                  }
+                }
+              }
+            },
+            "MT950": {
+              "case": "MT950",
+              "actions": {
+                "Fetch_MT950_SFTP": {
+                  "type": "ApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connection": {
+                        "name": "@parameters('sftpConnection')"
+                      }
+                    },
+                    "method": "get",
+                    "path": "/datasets/default/files/@{encodeURIComponent(items('For_Each_Bank')?['sftpPath'])}/content"
+                  },
+                  "runAfter": {}
+                },
+                "Parse_MT950": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "@{parameters('fabricGrpcEndpoint')}/ops/parse/mt950",
+                    "body": {
+                      "content": "@body('Fetch_MT950_SFTP')",
+                      "bankCode": "@items('For_Each_Bank')?['bankCode']",
+                      "parsingRegex": "@items('For_Each_Bank')?['parsingRegex']"
+                    }
+                  },
+                  "runAfter": {
+                    "Fetch_MT950_SFTP": ["Succeeded"]
+                  }
+                }
+              }
+            },
+            "CAMT052": {
+              "case": "CAMT052",
+              "actions": {
+                "Fetch_CAMT052_API": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "GET",
+                    "uri": "@items('For_Each_Bank')?['apiEndpoint']",
+                    "headers": {
+                      "Authorization": "Bearer @{items('For_Each_Bank')?['apiToken']}"
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "Parse_CAMT052": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "@{parameters('fabricGrpcEndpoint')}/ops/parse/camt052",
+                    "body": {
+                      "content": "@body('Fetch_CAMT052_API')",
+                      "bankCode": "@items('For_Each_Bank')?['bankCode']"
+                    }
+                  },
+                  "runAfter": {
+                    "Fetch_CAMT052_API": ["Succeeded"]
+                  }
+                }
+              }
+            },
+            "CAMT053": {
+              "case": "CAMT053",
+              "actions": {
+                "Fetch_CAMT053_Blob": {
+                  "type": "ApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connection": {
+                        "name": "@parameters('blobStorageConnection')"
+                      }
+                    },
+                    "method": "get",
+                    "path": "/datasets/default/files/@{encodeURIComponent(items('For_Each_Bank')?['blobPath'])}/content"
+                  },
+                  "runAfter": {}
+                },
+                "Parse_CAMT053": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "@{parameters('fabricGrpcEndpoint')}/ops/parse/camt053",
+                    "body": {
+                      "content": "@body('Fetch_CAMT053_Blob')",
+                      "bankCode": "@items('For_Each_Bank')?['bankCode']"
+                    }
+                  },
+                  "runAfter": {
+                    "Fetch_CAMT053_Blob": ["Succeeded"]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Get_Feed_Cursor": ["Succeeded"]
+          }
+        },
+        "Store_Raw_Artifact": {
+          "type": "ApiConnection",
+          "inputs": {
+            "host": {
+              "connection": {
+                "name": "@parameters('blobStorageConnection')"
+              }
+            },
+            "method": "post",
+            "path": "/datasets/default/files",
+            "queries": {
+              "folderPath": "/bank-feeds/@{items('For_Each_Bank')?['bankCode']}/@{formatDateTime(utcNow(), 'yyyy/MM/dd')}",
+              "name": "@{guid()}.raw"
+            }
+          },
+          "runAfter": {
+            "Switch_Feed_Type": ["Succeeded"]
+          }
+        },
+        "Process_Transactions": {
+          "type": "Foreach",
+          "foreach": "@body('Parse_MT940')?['transactions']",
+          "actions": {
+            "Emit_Statement_Ingested_Event": {
+              "type": "ServiceBusTopicMessage",
+              "inputs": {
+                "parameters": {
+                  "topicName": "sentinel-events"
+                },
+                "body": {
+                  "eventId": "@guid()",
+                  "eventType": "StatementIngested",
+                  "eventVersion": "1.0",
+                  "timestampUtc": "@utcNow()",
+                  "source": "bank-feed-ingest",
+                  "severity": "INFO",
+                  "koreId": "@items('Process_Transactions')?['koreId']",
+                  "correlationId": "@items('Process_Transactions')?['reference']",
+                  "payload": {
+                    "bankCode": "@items('For_Each_Bank')?['bankCode']",
+                    "amount": "@items('Process_Transactions')?['amount']",
+                    "currency": "@items('Process_Transactions')?['currency']",
+                    "transactionType": "@items('Process_Transactions')?['type']",
+                    "valueDate": "@items('Process_Transactions')?['valueDate']",
+                    "reference": "@items('Process_Transactions')?['reference']"
+                  }
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Store_Raw_Artifact": ["Succeeded"]
+          }
+        },
+        "Update_Feed_Cursor": {
+          "type": "Http",
+          "inputs": {
+            "method": "PUT",
+            "uri": "@{parameters('fabricGrpcEndpoint')}/ops/bank-feeds/@{items('For_Each_Bank')?['bankCode']}/cursor",
+            "body": {
+              "lastPollAt": "@utcNow()",
+              "lastPollStatus": "SUCCESS",
+              "lastSequenceNumber": "@body('Parse_MT940')?['lastSequence']"
+            }
+          },
+          "runAfter": {
+            "Process_Transactions": ["Succeeded"]
+          }
+        }
+      },
+      "runAfter": {
+        "Get_Active_Bank_Profiles": ["Succeeded"]
+      },
+      "runtimeConfiguration": {
+        "concurrency": {
+          "repetitions": 4
+        }
+      }
+    }
+  },
+  "outputs": {}
+}

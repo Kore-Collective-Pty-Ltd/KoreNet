@@ -1,0 +1,140 @@
+name: Sentinel OmniView Console Build & Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - 'devin/**'
+    paths:
+      - 'services/sentinel-omniview/**'
+      - '.github/workflows/sentinel-omniview-console-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_NAME: sentinel-omniview
+  IMAGE_TAG: "7777.7.7"
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+    env:
+      DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore services/sentinel-omniview/Sentinel.OmniView.Console.sln
+
+      - name: Build solution
+        run: dotnet build services/sentinel-omniview/Sentinel.OmniView.Console.sln --configuration Release --no-restore
+
+      - name: Run tests
+        continue-on-error: true
+        run: dotnet test services/sentinel-omniview/Sentinel.OmniView.Console.sln --configuration Release --no-build --verbosity normal
+
+      - name: Azure Login
+        if: env.DEPLOY_TO_AKS == 'true'
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Login to Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE_FULL="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
+          echo "Building Docker image: $IMAGE_FULL"
+          docker build -f services/sentinel-omniview/Dockerfile -t $IMAGE_FULL services/sentinel-omniview/
+          docker push $IMAGE_FULL
+          echo "Successfully pushed $IMAGE_FULL"
+
+      - name: Setup kubectl
+        if: env.DEPLOY_TO_AKS == 'true'
+        uses: azure/setup-kubectl@v4
+
+      - name: Set up Helm
+        if: env.DEPLOY_TO_AKS == 'true'
+        uses: azure/setup-helm@v4
+        with:
+          version: '3.12.0'
+
+      - name: Install kubelogin
+        if: env.DEPLOY_TO_AKS == 'true'
+        run: |
+          az aks install-cli
+          echo "/usr/local/bin" >> $GITHUB_PATH
+          export PATH="/usr/local/bin:$PATH"
+
+      - name: Get AKS credentials
+        if: env.DEPLOY_TO_AKS == 'true'
+        run: |
+          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Convert kubeconfig for non-interactive auth
+        if: env.DEPLOY_TO_AKS == 'true'
+        run: |
+          kubelogin convert-kubeconfig -l spn
+
+      - name: Deploy to AKS
+        if: env.DEPLOY_TO_AKS == 'true'
+        run: |
+          helm upgrade --install sentinel-omniview \
+            Infrastructure/helm/korenet-umbrella/charts/sentinel-omniview \
+            --namespace default \
+            --set image.repository=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} \
+            --set image.tag=${{ env.IMAGE_TAG }} \
+            --set ingress.enabled=true \
+            --set ingress.hosts[0].host=sentinel-omniview.korenet.cloud \
+            --set ingress.hosts[0].paths[0].path=/ \
+            --set ingress.hosts[0].paths[0].pathType=Prefix \
+            --set ingress.tls[0].secretName=korenetcloud \
+            --set ingress.tls[0].hosts[0]=sentinel-omniview.korenet.cloud \
+            --set env[0].name=OmniView__BaseUrl \
+            --set env[0].value=https://omniview.korenet.cloud \
+            --wait --timeout 5m
+
+      - name: Verify deployment
+        if: env.DEPLOY_TO_AKS == 'true'
+        run: |
+          kubectl get pods -l app.kubernetes.io/name=sentinel-omniview -n default
+          kubectl get svc -l app.kubernetes.io/name=sentinel-omniview -n default
+          kubectl get ingress -l app.kubernetes.io/name=sentinel-omniview -n default
+
+      - name: Notify Teams
+        if: always()
+        continue-on-error: true
+        run: |
+          STATUS="${{ job.status }}"
+          MSG="Sentinel OmniView Console CI: ${STATUS} for version ${{ env.IMAGE_TAG }} on ${GITHUB_REF}"
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg title "Sentinel OmniView Console CI" --arg text "${MSG}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

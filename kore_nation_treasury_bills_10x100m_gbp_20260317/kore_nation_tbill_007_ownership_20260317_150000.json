@@ -1,0 +1,91 @@
+{
+  "ownership_certificate": {
+    "certificate_type": "CERTIFICATE_OF_OWNERSHIP",
+    "certificate_id": "OWN-TBILL-007-D436ACBC",
+    "bill_id": "KORE-TBILL-007-20260317",
+    "bill_number": 7,
+    "total_bills": 10,
+    "isin": "ZAKN1TBILL40",
+    "cusip": "KN1TBILL4",
+    "issue_date": "2026-03-17",
+    "maturity_date": "2031-03-16"
+  },
+  "instrument": {
+    "type": "TREASURY_BILL",
+    "denomination": 100000000,
+    "denomination_formatted": "GBP 100,000,000.00 (One Hundred Million Pounds Sterling)",
+    "currency": "GBP",
+    "coupon": "7.5% per annum",
+    "term": "5 Years",
+    "maturity_value": 137500000.0
+  },
+  "registered_owner": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "lei": "549300KORE2020118214",
+    "ownership_type": "BENEFICIAL_OWNER",
+    "ownership_percentage": 100.0,
+    "ownership_status": "CONFIRMED"
+  },
+  "issuer": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "jurisdiction": "South Africa",
+    "registration_number": "2020/118214/07"
+  },
+  "custody_and_registration": {
+    "clearstream": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    },
+    "euroclear": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    },
+    "binance_custody": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    }
+  },
+  "rights": {
+    "coupon_payment_rights": true,
+    "redemption_rights": true,
+    "transfer_rights": true,
+    "pledge_rights": true,
+    "voting_rights": false,
+    "conversion_rights": false
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    }
+  ],
+  "certificate_hash": "f0b2bb9d66b88b4bd87863578335b9e6579522ecde39f1db60caddaaee5b9790",
+  "issued_at": "2026-03-17T15:00:00.000000+00:00"
+}

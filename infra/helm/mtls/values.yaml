@@ -1,0 +1,224 @@
+global:
+  namespace: "korenet"
+
+certManager:
+  enabled: true
+
+ca:
+  issuerName: "korenet-mtls-ca"
+  rootCertName: "korenet-mtls-root-ca"
+  secretName: "korenet-mtls-root-ca-secret"
+  duration: "87600h"
+  renewBefore: "720h"
+  commonName: "korenet-mtls-root-ca"
+  algorithm: "ECDSA"
+  size: 256
+
+internalIssuer:
+  name: "korenet-mtls-internal"
+
+services:
+  - name: "korenet-api"
+    secretName: "korenet-api-mtls-secret"
+    commonName: "korenet-api"
+    dnsNames:
+      - "korenet-api"
+      - "korenet-api.korenet"
+      - "korenet-api.korenet.svc"
+      - "korenet-api.korenet.svc.cluster.local"
+      - "api.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "fabric-data"
+    secretName: "fabric-data-mtls-secret"
+    commonName: "fabric-data"
+    dnsNames:
+      - "fabric-data"
+      - "fabric-data.korenet"
+      - "fabric-data.korenet.svc"
+      - "fabric-data.korenet.svc.cluster.local"
+      - "fabric.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "treasury"
+    secretName: "treasury-mtls-secret"
+    commonName: "treasury"
+    dnsNames:
+      - "treasury"
+      - "treasury.korenet"
+      - "treasury.korenet.svc"
+      - "treasury.korenet.svc.cluster.local"
+      - "koretreasury.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "sentinel"
+    secretName: "sentinel-mtls-secret"
+    commonName: "sentinel"
+    dnsNames:
+      - "sentinel"
+      - "sentinel.korenet"
+      - "sentinel.korenet.svc"
+      - "sentinel.korenet.svc.cluster.local"
+      - "sentinel.korenet.cloud"
+      - "sentinelapi.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "governance"
+    secretName: "governance-mtls-secret"
+    commonName: "governance"
+    dnsNames:
+      - "governance"
+      - "governance.korenet"
+      - "governance.korenet.svc"
+      - "governance.korenet.svc.cluster.local"
+      - "governance.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "compliance"
+    secretName: "compliance-mtls-secret"
+    commonName: "compliance"
+    dnsNames:
+      - "compliance"
+      - "compliance.korenet"
+      - "compliance.korenet.svc"
+      - "compliance.korenet.svc.cluster.local"
+      - "compliance.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+# Client certificates for mTLS authentication
+clientCertificates:
+  - name: "bryan-korenet-superadmin-mtls"
+    secretName: "bryan-korenet-superadmin-mtls-cert"
+    commonName: "bryan@korenet.cloud"
+    emailAddresses:
+      - "bryan@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "SUPER_ADMIN_ELEVATED"
+
+  - name: "devin-agent-mtls"
+    secretName: "devin-agent-mtls-cert"
+    commonName: "devin-agent@korenet.cloud"
+    emailAddresses:
+      - "devin-agent@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+    role: "service-agent"
+    accessLevel: "SERVICE_AGENT"
+    ipAddresses:
+      - "52.183.72.253"
+
+  - name: "corne-kotze-mtls"
+    secretName: "corne-kotze-mtls-cert"
+    commonName: "corne-kotze@korenet.cloud"
+    emailAddresses:
+      - "corne-kotze@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "DEVELOPER_SUPERADMIN_ELEVATED"
+
+  - name: "thabiso-mokoena-mtls"
+    secretName: "thabiso-mokoena-mtls-cert"
+    commonName: "thabiso-mokoena@korenet.cloud"
+    emailAddresses:
+      - "thabiso-mokoena@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "SUPER_ADMIN_ELEVATED"
+
+  - name: "dan-mtls"
+    secretName: "dan-mtls-cert"
+    commonName: "dan@korenet.cloud"
+    emailAddresses:
+      - "dan@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "SUPER_ADMIN_ELEVATED"
+
+  - name: "aiman-mtls"
+    secretName: "aiman-mtls-cert"
+    commonName: "aiman@korenet.cloud"
+    emailAddresses:
+      - "aiman@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "SUPER_ADMIN_ELEVATED"
+
+  - name: "vector-zulu-mtls"
+    secretName: "vector-zulu-mtls-cert"
+    commonName: "vector.korenet.cloud"
+    emailAddresses:
+      - "ops@vector.korenet.cloud"
+    dnsNames:
+      - "vector.korenet.cloud"
+      - "*.korenet.cloud"
+      - "korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "TENANT_SUPERADMIN"
+    tenantId: "vector-zulu"
+    ipAddresses:
+      - "172.58.51.253"
+      - "63.245.138.38"

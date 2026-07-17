@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sentinel-esc-migrate
+  namespace: korenet
+spec:
+  ttlSecondsAfterFinished: 300
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: psql
+        image: postgres:16-alpine
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+        command: ["/bin/sh","-c"]
+        args:
+        - |
+          set -e
+          CS="$DATABASE_CONNECTION_STRING"
+          export PGHOST=$(printf '%s' "$CS" | grep -oiE '(Host|Server)=[^;]+' | head -1 | cut -d= -f2)
+          P=$(printf '%s' "$CS" | grep -oiE 'Port=[^;]+' | head -1 | cut -d= -f2); export PGPORT=${P:-5432}
+          export PGDATABASE=$(printf '%s' "$CS" | grep -oiE 'Database=[^;]+' | head -1 | cut -d= -f2)
+          export PGUSER=$(printf '%s' "$CS" | grep -oiE '(Username|User Id|Uid)=[^;]+' | head -1 | cut -d= -f2)
+          export PGPASSWORD=$(printf '%s' "$CS" | sed -nE 's/.*[Pp]assword=([^;]+).*/\1/p')
+          export PGSSLMODE=require
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          ALTER TABLE sentinel.escalation_task
+            ADD COLUMN IF NOT EXISTS task_type integer NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS severity integer NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS escalation_tier integer NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS description varchar(2000) NOT NULL DEFAULT '',
+            ADD COLUMN IF NOT EXISTS due_by_utc timestamptz,
+            ADD COLUMN IF NOT EXISTS assigned_to varchar(255),
+            ADD COLUMN IF NOT EXISTS target_entity varchar(255),
+            ADD COLUMN IF NOT EXISTS target_contact_email varchar(255),
+            ADD COLUMN IF NOT EXISTS trigger_evidence_id uuid,
+            ADD COLUMN IF NOT EXISTS trigger_expected_evidence_id uuid,
+            ADD COLUMN IF NOT EXISTS incident_pack_id uuid,
+            ADD COLUMN IF NOT EXISTS started_at timestamptz,
+            ADD COLUMN IF NOT EXISTS completed_at timestamptz,
+            ADD COLUMN IF NOT EXISTS completion_notes varchar(2000),
+            ADD COLUMN IF NOT EXISTS failure_reason varchar(1000),
+            ADD COLUMN IF NOT EXISTS retry_count integer NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS max_retries integer NOT NULL DEFAULT 3,
+            ADD COLUMN IF NOT EXISTS requires_approval boolean NOT NULL DEFAULT false,
+            ADD COLUMN IF NOT EXISTS approved_by varchar(255),
+            ADD COLUMN IF NOT EXISTS approved_at timestamptz,
+            ADD COLUMN IF NOT EXISTS correlation_id uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
+            ADD COLUMN IF NOT EXISTS metadata_json jsonb,
+            ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+          CREATE INDEX IF NOT EXISTS ix_escalation_task_transaction_id ON sentinel.escalation_task(transaction_id);
+          CREATE INDEX IF NOT EXISTS ix_escalation_task_task_type ON sentinel.escalation_task(task_type);
+          CREATE INDEX IF NOT EXISTS ix_escalation_task_status ON sentinel.escalation_task(status);
+          CREATE INDEX IF NOT EXISTS ix_escalation_task_severity ON sentinel.escalation_task(severity);
+          CREATE INDEX IF NOT EXISTS ix_escalation_task_created_at ON sentinel.escalation_task(created_at);
+          CREATE INDEX IF NOT EXISTS ix_escalation_task_due_by_utc ON sentinel.escalation_task(due_by_utc);
+          SQL
+          echo "esc_col_count:"; psql -tA -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='sentinel' AND table_name='escalation_task';"
+          echo "MIGRATION_DONE"

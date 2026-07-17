@@ -1,0 +1,100 @@
+---
+# Source: korenet-umbrella/charts/bitcoin-node/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-bitcoin-node
+  labels:
+    helm.sh/chart: bitcoin-node-1.0.0
+    app.kubernetes.io/name: bitcoin-node
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "27.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bitcoin-node
+      app.kubernetes.io/instance: korenet
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bitcoin-node
+        app.kubernetes.io/instance: korenet
+    spec:
+      serviceAccountName: korenet-bitcoin-node
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+      containers:
+        - name: bitcoin-node
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: false
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "bitcoin/bitcoin:7.7.7"
+          imagePullPolicy: Always
+          command:
+            - bitcoind
+          args:
+            - -server=1
+            - -rpcallowip=0.0.0.0/0
+            - -rpcbind=0.0.0.0:8332
+            - -rpcuser=bitcoin
+            - -rpcpassword=bitcoin123
+            - -wallet=kcsa-vault
+            - -deprecatedrpc=create_bdb
+            - -txindex=1
+            - -daemon=0
+            - -printtoconsole=1
+          ports:
+            - name: rpc
+              containerPort: 8332
+              protocol: TCP
+            - name: p2p
+              containerPort: 8333
+              protocol: TCP
+          livenessProbe:
+            exec:
+              command:
+              - bitcoin-cli
+              - -rpcuser=bitcoin
+              - -rpcpassword=bitcoin123
+              - getblockchaininfo
+            failureThreshold: 3
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+          readinessProbe:
+            exec:
+              command:
+              - bitcoin-cli
+              - -rpcuser=bitcoin
+              - -rpcpassword=bitcoin123
+              - getblockchaininfo
+            failureThreshold: 3
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: 500m
+              memory: 4Gi
+            requests:
+              cpu: 100m
+              memory: 2Gi
+          volumeMounts:
+            - name: bitcoin-data
+              mountPath: /.bitcoin
+      volumes:
+        - name: bitcoin-data
+          persistentVolumeClaim:
+            claimName: korenet-bitcoin-node-data

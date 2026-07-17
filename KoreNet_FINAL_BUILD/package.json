@@ -1,0 +1,24 @@
+{
+  "name": "korenet-mega-pac",
+  "version": "1.0.0",
+  "description": "KoreNet MEGA PAC production runtime — orchestrator, integrity controls, ISO validation, liquidity prediction, atomic settlement, failover, self-healing and proof generation.",
+  "private": true,
+  "type": "commonjs",
+  "main": "launch.js",
+  "scripts": {
+    "start": "node launch.js",
+    "validate": "node validate-pipeline.js",
+    "preflight": "node launch.js --preflight-only"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "korenet",
+    "settlement",
+    "iso20022",
+    "atomic-settlement",
+    "orchestrator"
+  ],
+  "license": "UNLICENSED"
+}

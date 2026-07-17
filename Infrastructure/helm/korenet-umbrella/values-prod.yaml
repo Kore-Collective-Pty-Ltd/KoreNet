@@ -1,0 +1,403 @@
+# values-prod.yaml — KoreNet Umbrella Control Plane (AKS / Key Vault / NGINX Ingress)
+# Purpose: production defaults that are deterministic, approval-gated, and cluster-safe.
+# NOTE: workloadIdentity.clientId + tenantId are intentionally NOT set here; inject them at deploy time.
+
+namespace: korenet-umbrella
+
+images:
+  api: korenetsacr.azurecr.io/umbrella-api:77.7.8
+  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:77.7.7
+  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:77.7.7
+  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:77.7.7
+  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:77.7.7
+
+replicaCounts:
+  api: 2
+  dashboard: 2
+  evidenceWorker: 3
+  pdfRenderer: 1
+
+resources:
+  api:
+    requests: { cpu: "200m", memory: "512Mi" }
+    limits:   { cpu: "2000m", memory: "2Gi" }
+  dashboard:
+    requests: { cpu: "100m", memory: "256Mi" }
+    limits:   { cpu: "1000m", memory: "1Gi" }
+  evidenceWorker:
+    requests: { cpu: "300m", memory: "1Gi" }
+    limits:   { cpu: "4000m", memory: "4Gi" }
+  pdfRenderer:
+    requests: { cpu: "200m", memory: "512Mi" }
+    limits:   { cpu: "2000m", memory: "2Gi" }
+  snapshotter:
+    requests: { cpu: "50m", memory: "128Mi" }
+    limits:   { cpu: "500m", memory: "512Mi" }
+
+config:
+  environment: PRODUCTION
+  executionMode: LIVE
+  simulation: DISABLED
+  dryRun: DISABLED
+  rollback: DISABLED
+
+  # External dispatch mode - AUTO for full visibility
+  externalDispatchMode: AUTO
+
+  # All 195 banks from BIC Directory - umbrella control plane applies to all
+  totalBanks: 195
+  bankConfigSource: "infra/helm/bank-overlays/values-all-banks.yaml"
+  banks: "AI,AAM,ABL,ACS,ATL,ABS,ACP,AIM,ABL1,ASP,ABL2,AAM1,AFS,ASP1,ACM,BOC,BOC1,BOT,BZM,BANK,BANK1,BANK2,BBL,BSS,BCI,RL,SAA,SCC,IIP,SAM,TCU,ANF,AIB,AAI,AAM2,AAM3,AAM4,AAM5,AAM6,AIS,ASI,AUT,AAB,ACM1,AIM1,AIM2,AIM3,AIL,AIL1,AFG,IM,BGI,BWA,CIF,BAS,FS,OAM,SCM,AAG,AUL,ACU,ACS1,AIG,ABA,ABA1,ABA2,ABA3,ABA4,ABA5,ABA6,AFB,AFB1,AMB,AMB1,ASB,ACB,ACB1,ACB2,AGD,ACL,ACU1,AAA,AG,AG1,ACS2,ACS3,ACS4,ASI1,ASA,AAM7,CML,CPL,SPB,SSB,SSB1,SSB2,FCL,CL,AFS1,AFG1,ACB3,ABN,ASI2,ASI3,ASL,ASI4,ACG,ACM2,AAC,ACB4,ACM3,ATC,ACH,AFC,ACM4,ACM5,AFC1,AUI,AUI1,APF,ACL1,AI1,AIB1,ACL2,ADC,ADC1,ADI,ADI1,ADI2,ADI3,ADI4,ADI5,ADI6,ADI7,ADI8,CP,SMB,SVB,STL,AAA1,ADC2,ASP2,ABL3,ACA,ACS5,ACA1,ASC,ASC1,ASI5,ASI6,ACB5,AAC1,AAC2,ASC2,AIB2,ASC3,AC,AHC,AAM8,ASP3,ASP4,ABL4,ABL5,ASL1,ABB,ABB1,AHI,AHI1,AHI2,AHI3,PSB,ABR,ABZ,ABS1,ABC,ACB6,ABM,ABB2,ABK,ABM1,ABN1,ABO,ABT,ABU,ABZ1,BBU,ACF,ADF,AII,ACP1,AIM4,AIM5,ABS2,AC1,AEB"
+  blockerClasses: "CorePostingDelay,AvailabilityHold,SpendabilityHold,VisibilitySuppression,LedgerImpairment,CreditDenialDespiteProof,ReferenceMismatch,SLAExceeded"
+
+  dashboardSnapshotIntervalSeconds: "300"
+  stateStallThresholdSeconds: "1800"
+  slaBreachLookbackHours: "24"
+
+  signingProvider: LICK
+  signingRequired: "true"
+
+  # Global sovereign stack override (mTLS superadmin) — mirrors korenet-api chart env
+  sovereignStackOverrideEnabled: true
+
+  # Internal service DNS defaults; override if your service names differ
+  ledgerEventStreamUrl: "http://korenet-ledger-stream.korenet.svc.cluster.local:8080"
+  auditStoreUrl: "http://korenet-audit-store.korenet.svc.cluster.local:8080"
+
+host:
+  enabled: true
+  domain: umbrella.korenet.cloud
+  ingressClassName: nginx
+
+  # Keep TLS OFF here unless you already have a cert secret ready.
+  # If you have one, enable it in a separate override file.
+  tls:
+    enabled: false
+
+networkPolicy:
+  enabled: false
+  allowNamespaceEgressTo: korenet
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 12
+  cpuUtilization: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+workloadIdentity:
+  enabled: true
+  # clientId + tenantId injected at deploy time
+
+keyVault:
+  enabled: true
+  name: koreconfigsa
+  useCsiDriver: true
+  mountPath: /mnt/secrets-store
+  objects:
+    - objectName: "LICK-SIGNING-KEY-ID"
+      objectType: secret
+      envVar: "LICK_SIGNING_KEY_ID"
+    - objectName: "LICK-SIGNING-ENDPOINT"
+      objectType: secret
+      envVar: "LICK_SIGNING_ENDPOINT"
+    - objectName: "LICK-SIGNING-TOKEN"
+      objectType: secret
+      envVar: "LICK_SIGNING_TOKEN"
+    - objectName: "JWT-BEARER"
+      objectType: secret
+      envVar: "JWT_BEARER"
+    - objectName: "HSM-SIGNING-KEY-NAME"
+      objectType: secret
+      envVar: "HSM_SIGNING_KEY_NAME"
+
+istio:
+  enabled: false
+  strictMtls: true
+  gateway:
+    enabled: false
+    host: umbrella.korenet.cloud
+
+# -----------------------------------------------------------------
+# ingress-nginx moved to regional values files (values-eastus.yaml,
+# values-southafricanorth.yaml) to avoid eastus-specific LB IP and
+# resource group annotation bleeding into other clusters.
+# -----------------------------------------------------------------
+
+global:
+  environment: "production"
+  region: "eastus"
+  imageTag: "20260429-live1"
+  namespace: "korenet-umbrella"
+  # Key Vault CSI binding uses the node-attached UAMI
+  # `azurekeyvaultsecretsprovider-akskoreneet` (clientId 71ab2b92-...).
+  # Previous value ce73af7e-... was the KoreNet-Deploy AAD app registration
+  # (not a UAMI), which the secrets-store CSI driver cannot resolve and
+  # caused all SA pods to fail MountVolume with "Identity not found".
+  workloadIdentity:
+    clientId: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  azure:
+    # clientSecret sourced from Azure Key Vault (koreconfigsa) via the CSI SecretProvider — never hardcode in git.
+    clientSecret: ""
+  database:
+    # Connection strings are sourced from Azure Key Vault (koreconfigsa) at runtime via the
+    # secrets-store CSI provider; keep these EMPTY in git (matches base values.yaml convention).
+    # koreconfigsa: Fabric-ConnectionString / Postgres-ConnectionString / LedgerFinality-ConnectionString
+    connectionString: ""
+    postgresConnectionString: ""
+    ledgerFinalityConnectionString: ""
+  messageBus:
+    # SharedAccessKey sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api.korenet.cloud"
+    bankApi: "bank-api.korenet.cloud"
+    command: "command.korenet.cloud"
+    treasury: "treasury.korenet.cloud"
+    vault: "vault.korenet.cloud"
+    settlement: "settlement.korenet.cloud"
+    openbanking: "openbanking.korenet.cloud"
+    bond: "bond.korenet.cloud"
+    crypto: "crypto.korenet.cloud"
+    one: "one.korenet.cloud"
+    globalmesh: "globalmesh.korenet.cloud"
+    governance: "governance.korenet.cloud"
+    compliance: "compliance.korenet.cloud"
+    security: "security.korenet.cloud"
+
+bitcoin-node:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korebtc-node
+    tag: "27.0-1.0.0"
+  podSecurityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    fsGroup: 1000
+  securityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    runAsGroup: 0
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    capabilities:
+      drop: []
+  persistence:
+    enabled: true
+    size: "16Ti"
+    # Must match the live PVC storage class (managed-csi-premium); it is part of
+    # the immutable volumeClaimTemplates, so a mismatch fails ArgoCD apply.
+    storageClass: "managed-csi-premium"
+    accessMode: ReadWriteOnce
+  resources:
+    requests:
+      cpu: "2"
+      memory: "8Gi"
+    limits:
+      cpu: "4"
+      memory: "16Gi"
+  config:
+    network: "mainnet"
+    rpcuser: "korenet"
+    rpcpassword: "korenet-btc-rpc-prod"
+    maxconnections: 125
+    dbcache: 8192
+  # Clear corrupt blocks on next start (auto-skips if block data is healthy)
+  clearCorruptBlocks: true
+  command: []
+
+globalmeshDashboard:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "77.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: "globalmesh.korenet.cloud"
+        paths:
+          - path: /
+            pathType: Prefix
+
+mesh:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "77.7.7"
+  env:
+    - name: MESH_ENABLED
+      value: "true"
+    - name: GLOBAL_MESH_DASHBOARD
+      value: "true"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: REGION
+      value: "eastus"
+    - name: INVESTEC_HUB_ENABLED
+      value: "true"
+
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: true
+  alertmanager:
+    enabled: true
+
+storageClasses:
+  premium: "managed-premium"
+  standard: "managed"
+
+networking:
+  loadBalancerIP: "172.191.98.135"
+  serviceType: "LoadBalancer"
+
+replication:
+  enabled: false
+
+# ============================================================
+# Disable ServiceMonitor rendering -- monitoring.coreos.com/v1
+# CRDs are NOT installed on this cluster
+# ============================================================
+accounts-orchestrator:
+  metrics:
+    enabled: false
+fabric-data:
+  metrics:
+    enabled: false
+globalmesh:
+  metrics:
+    enabled: false
+governance:
+  metrics:
+    enabled: false
+hummingbird:
+  metrics:
+    enabled: false
+isdo:
+  metrics:
+    enabled: false
+korehq:
+  metrics:
+    enabled: false
+koreid:
+  metrics:
+    enabled: false
+korenation:
+  metrics:
+    enabled: false
+korenet-api:
+  metrics:
+    enabled: false
+korenet-msteams:
+  metrics:
+    enabled: false
+koreoracle:
+  metrics:
+    enabled: false
+korepulse:
+  metrics:
+    enabled: false
+korerouter:
+  metrics:
+    enabled: false
+ledger-core:
+  metrics:
+    enabled: false
+ledger-layers:
+  metrics:
+    enabled: false
+quest:
+  metrics:
+    enabled: false
+sentinel-ledger-finality:
+  metrics:
+    enabled: false
+sentinel-worker:
+  metrics:
+    enabled: false
+
+# Portal image tag overrides — only tag available in ACR is 3.0.0
+card-pairing-portal:
+  image:
+    tag: "3.0.0"
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    fsGroup: 0
+  securityContext:
+    capabilities:
+      drop: []
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
+
+cards-portal:
+  image:
+    tag: "3.0.0"
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    fsGroup: 0
+  securityContext:
+    capabilities:
+      drop: []
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
+sovereign-core:
+  metrics:
+    enabled: false
+treasury:
+  metrics:
+    enabled: false
+
+# kbtcnode disabled: required secrets (kbtcnode-federation, kbtcnode-rpc-credentials, korenetsacr-secret) not yet provisioned
+kbtcnode:
+  enabled: false
+
+
+korechain-besu:
+  keyVault:
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    clientId: ""
+    useVMManagedIdentity: "true"
+  # ── RPC cutover ────────────────────────────────────────────────────────────
+  # The korenet (legacy/empty) besu — genesis 2c1946…, validated only by the
+  # PUBLIC Hardhat key, with NO bridge/treasury — must stop claiming the public
+  # RPC hosts. Removing rpc.korenet.cloud / korechain-rpc.kore / ws.rpc here lets
+  # the korenetprod besu (genesis b55f0d…, which holds the LockMint + kBTC
+  # bridges and treasury) own those hosts. This node stays reachable on an
+  # internal legacy host only.
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+      nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    hosts:
+      - host: korechain-besu-legacy.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+            port: 8545
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - korechain-besu-legacy.korenet.cloud

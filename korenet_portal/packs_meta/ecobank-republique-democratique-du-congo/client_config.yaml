@@ -1,0 +1,62 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Ecobank Republique Democratique Du Congo Sa
+# Subdomain: ecobank-republique-democratique-du-congo.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: ecobank-republique-democratique-du-congo
+  name: "Ecobank Republique Democratique Du Congo Sa"
+  type: "Commercial Bank"
+  subdomain: ecobank-republique-democratique-du-congo.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        ECOCCDKI
+  branch_code:       "000080"
+  jurisdiction:      BCC
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: CDF
+  country:           CD
+  country_name:      "Democratic Republic of the Congo"
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://ecobank-republique-democratique-du-congo.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ec_1b6ba859059dbcc413c1b8b40aecf0ca"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://ecobank-republique-democratique-du-congo.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/ecobank-republique-democratique-du-congo-client.crt
+  client_key:         certificates/ecobank-republique-democratique-du-congo-client.key
+  client_bundle_pem:  certificates/ecobank-republique-democratique-du-congo-client.pem
+  client_bundle_pfx:  certificates/ecobank-republique-democratique-du-congo-client.pfx
+  client_fullchain:   certificates/ecobank-republique-democratique-du-congo-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "F8:7C:EF:BE:77:F9:9D:F7:85:79:EC:4B:31:E6:84:0F:71:6C:9B:5D:2D:73:CB:4B:98:74:F6:85:66:97:F2:1E"
+  sha1_fingerprint:   "34:34:E2:73:B7:8C:51:1A:E2:43:D7:45:8C:37:E1:03:50:E6:1C:09"
+  subject_dn:         "CD, ST = Republic, L = Republic, O = KoreNet Rails, OU = Ecobank Republique Democratique Du Congo Sa, CN = ecobank-republique-democratique-du-congo.korenet.cloud, emailAddress = ops@ecobank-republique-democratique-du-congo.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: ECOBANK_REPUBLIQUE_DEMOCRATIQUE_DU_CONGO_JWT_SECRET
+  bearer_token_env: ECOBANK_REPUBLIQUE_DEMOCRATIQUE_DU_CONGO_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

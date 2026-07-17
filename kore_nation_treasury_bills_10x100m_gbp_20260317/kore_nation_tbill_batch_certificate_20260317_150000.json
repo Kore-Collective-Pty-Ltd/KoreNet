@@ -1,0 +1,91 @@
+{
+  "batch_certificate": {
+    "batch_id": "KORE-TBILL-BATCH-20260317-10x100M",
+    "instrument_type": "TREASURY_BILL",
+    "isin": "ZAKN1TBILL40",
+    "cusip": "KN1TBILL4",
+    "total_bills": 10,
+    "denomination": 100000000,
+    "total_value": 1000000000,
+    "coupon": "7.5%",
+    "currency": "GBP",
+    "issue_date": "2026-03-17",
+    "maturity_date": "2031-03-16",
+    "issuer": {
+      "legal_name": "Kore Collective Pty Ltd",
+      "trading_name": "Kore Nation",
+      "jurisdiction": "South Africa",
+      "registration_number": "2020/118214/07",
+      "address": "Johannesburg, Gauteng, South Africa",
+      "swift_bic": "ABORJJXX",
+      "lei": "549300KORE2020118214",
+      "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+      "regulator": "South African Reserve Bank (SARB) / Financial Sector Conduct Authority (FSCA)",
+      "fsca_reference": "FSP-2020-118214",
+      "treasury_account": "KORE-TREASURY-GBP-TBILL",
+      "vault_id": "KORE-SOVEREIGN-VAULT-ZA-KN1TBI"
+    },
+    "holder": {
+      "name": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "jurisdiction": "South Africa",
+      "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+      "lei": "549300KORE2020118214"
+    },
+    "blockchain_anchor": "73d55bb80db674c2a86c94b485f4dc53186cfc32965daa5c83e2d739c729626c",
+    "batch_uetr": "f9cc1f8c-dac3-5ff9-96f4-8ca1cfd1a4fe",
+    "status": "ISSUED"
+  },
+  "bills": [
+    {
+      "bill_number": 1,
+      "bill_id": "KORE-TBILL-001-20260317",
+      "uetr": "2dbbf7cb-4398-502e-b722-8d75026b31f1"
+    },
+    {
+      "bill_number": 2,
+      "bill_id": "KORE-TBILL-002-20260317",
+      "uetr": "5d3b7526-6cb1-50cc-92c7-db276db11f7c"
+    },
+    {
+      "bill_number": 3,
+      "bill_id": "KORE-TBILL-003-20260317",
+      "uetr": "cfc0dfdb-848b-5205-8bbe-d656285c97ba"
+    },
+    {
+      "bill_number": 4,
+      "bill_id": "KORE-TBILL-004-20260317",
+      "uetr": "c061c60a-4d93-5d49-a01c-286bd184582d"
+    },
+    {
+      "bill_number": 5,
+      "bill_id": "KORE-TBILL-005-20260317",
+      "uetr": "22d1c886-a868-502d-8759-b3461512bbb6"
+    },
+    {
+      "bill_number": 6,
+      "bill_id": "KORE-TBILL-006-20260317",
+      "uetr": "e181c433-ad54-58d2-8d6b-a31e58e509ec"
+    },
+    {
+      "bill_number": 7,
+      "bill_id": "KORE-TBILL-007-20260317",
+      "uetr": "3d15d891-821d-53dc-98cf-97399783ed9d"
+    },
+    {
+      "bill_number": 8,
+      "bill_id": "KORE-TBILL-008-20260317",
+      "uetr": "3cab18b8-b64f-55e9-b0b3-06a1924cc9de"
+    },
+    {
+      "bill_number": 9,
+      "bill_id": "KORE-TBILL-009-20260317",
+      "uetr": "76430e29-203a-5269-b5fb-1973da6f452d"
+    },
+    {
+      "bill_number": 10,
+      "bill_id": "KORE-TBILL-010-20260317",
+      "uetr": "43d26be6-da89-5609-8bb3-ab1faac196ec"
+    }
+  ]
+}

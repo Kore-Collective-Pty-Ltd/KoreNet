@@ -1,0 +1,18 @@
+apiVersion: v2
+name: korehq
+description: KoreNet HQ Module Helm Chart
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+annotations:
+  dotnet.version: "9.0"
+keywords:
+  - korenet
+  - korehq
+  - headquarters
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud

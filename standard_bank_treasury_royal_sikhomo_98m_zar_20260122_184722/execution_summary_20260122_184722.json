@@ -1,0 +1,451 @@
+{
+  "executionId": "EXEC-20260122184722-F59691",
+  "executionTimestamp": "2026-01-22T18:47:22.903709+00:00",
+  "status": "SETTLED_CREDITED_SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
+    "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
+    "trn": "EFT-DOM-20260122-D6A8",
+    "amount": 98756766.0,
+    "currency": "ZAR",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "DOMESTIC_EFT",
+    "riskClassification": "DOMESTIC",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "Standard Bank Treasury",
+      "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "branchName": "Standard Bank Head Office",
+      "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "accountType": "Treasury Account",
+      "vaultId": "VAULT-SBZA-TREASURY-ZAR-001",
+      "country": "South Africa"
+    },
+    "beneficiaryAccount": {
+      "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+      "accountNumber": "10030352507",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "3669",
+      "branchName": "Standard Bank Corporate",
+      "electronicCode": "051001",
+      "bankAddress": "Constantia Branch, Cape Town, South Africa",
+      "accountType": "Business Current Account",
+      "regNo": "2022/655670/70",
+      "country": "South Africa"
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-EFT-20260122-77E2374F",
+    "escrowAddress": "0x2de32c4b5caceb6b12b64269f51328043c54c5ba",
+    "releaseCodes": {
+      "certificateHash": "E240513E8B5697B4FBED3726153AE133",
+      "settlementTxId": "KESF-20260122-c12e84a4",
+      "releaseId": "REL-20260122184722-5A4FB5",
+      "complianceCertNo": "CC-20260122-53DB7D21",
+      "primaryPidCode": "PID-P-0FE38BC1",
+      "secondaryPidCode": "PID-S-B66CE222",
+      "verificationHash": "BE8303548496FB9FBD7C2F0BEDFA8F7A"
+    }
+  },
+  "gbccConfig": {
+    "bank": "STANDARD_BANK",
+    "riskClass": "LOW",
+    "slaPostingMax": "2h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "Ops + Sentinel monitor",
+      "t_plus_2h": "GBCC_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GENERATE_REGULATOR_PACK(SARB)"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122184722-B85817",
+      "monitoringTimestamp": "2026-01-22T18:47:22.903709+00:00",
+      "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
+      "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
+      "transactionAmount": 98756766.0,
+      "currency": "ZAR",
+      "beneficiaryAccount": "10030352507",
+      "beneficiaryName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+      "currentEscalationLevel": "T+0",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "sentinelIntegration": {
+        "sentinelTraceId": "1bf8fcf8-45d3-410a-94ce-1d465a669211",
+        "opsNotified": true,
+        "monitoringActive": true
+      },
+      "diversionEmphasis": "NO_DIVERSION_DETECTED",
+      "defaultAction": "MONITOR_ONLY",
+      "status": "MONITORING_ACTIVE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122184722-E2CF7A",
+      "monitoringTimestamp": "2026-01-22T18:47:22.903709+00:00",
+      "sentinelTraceId": "2a9df4c2-765e-4e05-95c1-4cb49d01bf5b",
+      "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
+      "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
+      "transactionState": "SETTLED",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T18:47:22.903709+00:00"
+      },
+      "traces": {
+        "deepLedgerTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "hops": [
+            {
+              "hop": 1,
+              "entity": "Standard Bank Treasury",
+              "status": "DEBITED",
+              "timestamp": "2026-01-22T18:47:22.903709+00:00"
+            },
+            {
+              "hop": 2,
+              "entity": "Standard Bank Internal Clearing",
+              "status": "PROCESSED",
+              "timestamp": "2026-01-22T18:47:22.903709+00:00"
+            },
+            {
+              "hop": 3,
+              "entity": "Standard Bank Constantia Branch",
+              "status": "RECEIVED",
+              "timestamp": "2026-01-22T18:47:22.903709+00:00"
+            },
+            {
+              "hop": 4,
+              "entity": "Royal Sikhomo Group Account",
+              "status": "CREDITED",
+              "timestamp": "2026-01-22T18:47:22.903709+00:00"
+            },
+            {
+              "hop": 5,
+              "entity": "Royal Sikhomo Group (PTY) Ltd",
+              "status": "SPENDABLE",
+              "timestamp": "2026-01-22T18:47:22.903709+00:00"
+            }
+          ]
+        },
+        "hummingbirdTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "behavioralAnalysis": "NORMAL"
+        },
+        "sniffSniffTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "fraudScore": 0.02,
+          "anomalyDetected": false
+        },
+        "deepRootTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "rootAnalysis": "VERIFIED"
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "NR-20260122184722-78623D",
+      "reconciliationTimestamp": "2026-01-22T18:47:22.903709+00:00",
+      "nostroAccount": "SBZA-ZAR-NOSTRO-001",
+      "vaultId": "VAULT-SBZA-TREASURY-ZAR-001",
+      "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
+      "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
+      "debitReconciliation": {
+        "expectedDebit": 98756766.0,
+        "actualDebit": 98756766.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 98756766.0,
+        "actualCredit": 98756766.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 5000000000.0,
+        "after": 4901243234.0,
+        "movement": -98756766.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED",
+        "syncTimestamp": "2026-01-22T18:47:22.903709+00:00"
+      },
+      "status": "RECONCILED"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122184722-E9D3BC",
+      "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
+      "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
+      "approvalTimestamp": "2026-01-22T18:47:22.903709+00:00",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "LOW",
+      "riskScore": 8,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEAR",
+        "eu": "CLEAR",
+        "un": "CLEAR",
+        "local": "CLEAR"
+      },
+      "regulatoryCompliance": {
+        "sarb": "COMPLIANT",
+        "fic": "COMPLIANT",
+        "fsca": "COMPLIANT"
+      },
+      "digitalSignature": "a1c6d0c3b3bdfdf1f54992beb413150d0034469789b8532b8b511acca0c7ddc4"
+    },
+    "debit_advice": {
+      "adviceId": "DA-20260122184722-4267A3",
+      "adviceType": "DEBIT",
+      "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
+      "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
+      "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+      "accountName": "Standard Bank Treasury",
+      "bankName": "Standard Bank of South Africa Limited",
+      "amount": 98756766.0,
+      "currency": "ZAR",
+      "balanceBefore": 5000000000.0,
+      "balanceAfter": 4901243234.0,
+      "valueDate": "2026-01-22",
+      "narrative": "INTRA-BANK EFT TO Royal Sikhomo Group (PTY) Ltd - EFT-DOM-20260122-D6A8",
+      "generatedAt": "2026-01-22T18:47:22.903709+00:00"
+    },
+    "credit_advice": {
+      "adviceId": "CA-20260122184722-6E36D5",
+      "adviceType": "CREDIT",
+      "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
+      "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
+      "accountNumber": "10030352507",
+      "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+      "bankName": "Standard Bank of South Africa Limited",
+      "amount": 98756766.0,
+      "currency": "ZAR",
+      "balanceBefore": 0.0,
+      "balanceAfter": 98756766.0,
+      "valueDate": "2026-01-22",
+      "narrative": "INTRA-BANK EFT FROM Standard Bank Treasury - EFT-DOM-20260122-D6A8",
+      "generatedAt": "2026-01-22T18:47:22.903709+00:00"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122184722-5A4FB5",
+      "releaseTimestamp": "2026-01-22T18:47:22.903709+00:00",
+      "escrowId": "ESC-EFT-20260122-77E2374F",
+      "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
+      "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
+      "releaseCodes": {
+        "certificateHash": "E240513E8B5697B4FBED3726153AE133",
+        "settlementTxId": "KESF-20260122-c12e84a4",
+        "releaseId": "REL-20260122184722-5A4FB5",
+        "complianceCertNo": "CC-20260122-53DB7D21",
+        "primaryPidCode": "PID-P-0FE38BC1",
+        "secondaryPidCode": "PID-S-B66CE222",
+        "verificationHash": "BE8303548496FB9FBD7C2F0BEDFA8F7A"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "FUND_RELEASE_FROM_VAULT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "DISSOLVE_VAULT_PAIRINGS",
+          "status": "COMPLETED",
+          "preservedAccounts": [
+            "Vault_BOC_Institutional",
+            "Investec Nostro Account 50023258486"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "PAIRING_REINSTATEMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "SETTLEMENT_CONFIRMATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "DOCUMENTATION_GENERATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "FINAL_ULL_SYNC",
+          "status": "COMPLETED"
+        }
+      ],
+      "digitalNotarization": {
+        "notarizedBy": [
+          "BW Maiden Governor",
+          "General Benjii",
+          "Kore Society Sovereign DAO Cooperative",
+          "Notary Public"
+        ],
+        "notarizationTimestamp": "2026-01-22T18:47:22.903709+00:00",
+        "notarizationHash": "ae37b0215a116f3aa25e6621ed5463fe5f233157810d35f5e1ce982d5e5ebee7"
+      },
+      "status": "RELEASED"
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122184722-A49325",
+      "broadcastTimestamp": "2026-01-22T18:47:22.903709+00:00",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "broadcastResults": {
+        "KoreNetwork": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KN-8f05d4b3"
+        },
+        "KorePulse": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KP-9faec633"
+        },
+        "KoreGuard": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KG-0722c813"
+        },
+        "KoreRouter": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KR-64fd591d"
+        },
+        "KoreSettlement": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KS-985681b1"
+        },
+        "MasterVault": {
+          "status": "RECEIVED",
+          "ackId": "ACK-MV-49d1c472"
+        },
+        "BALKC": {
+          "status": "RECEIVED",
+          "ackId": "ACK-BK-a41b1af8"
+        },
+        "KoreChain.Validators": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KCV-97d7737e"
+        },
+        "EscrowRegistry": {
+          "status": "RECEIVED",
+          "ackId": "ACK-ER-5f5c6bc5"
+        },
+        "ComplianceEngine": {
+          "status": "RECEIVED",
+          "ackId": "ACK-CE-0a2695b5"
+        }
+      },
+      "status": "BROADCAST_COMPLETE"
+    }
+  },
+  "balanceSnapshots": {
+    "treasury_before": {
+      "availableBalance": 5000000000.0,
+      "ledgerBalance": 5000000000.0,
+      "currency": "ZAR"
+    },
+    "treasury_after": {
+      "availableBalance": 4901243234.0,
+      "ledgerBalance": 4901243234.0,
+      "currency": "ZAR"
+    },
+    "beneficiary_before": {
+      "availableBalance": 0.0,
+      "ledgerBalance": 0.0,
+      "currency": "ZAR"
+    },
+    "beneficiary_after": {
+      "availableBalance": 98756766.0,
+      "ledgerBalance": 98756766.0,
+      "currency": "ZAR"
+    }
+  },
+  "original_beneficiary": {
+    "accountNumber": "10030352507",
+    "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+    "branchCode": "3669",
+    "branchName": "Standard Bank Corporate",
+    "status": "CLOSED"
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:31.569852+00:00",
+  "pasa_required": true,
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "resync_timestamp": "2026-03-12T09:36:31.585216+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "resync_reason": "Beneficiary account 101-866-707-35 CLOSED. Resynced to 10030352507",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.114538+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.585216+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.585216+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.585216+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.585216+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -1,0 +1,79 @@
+{
+  "entityName": "Kore Collective Pty Ltd",
+  "bank": "Citibank Singapore",
+  "swiftCode": "CITISGSG",
+  "branchCode": "7214",
+  "accounts": {
+    "sovereignTreasury": {
+      "accountNumber": "0108856742",
+      "accountName": "Kore Collective Pty Ltd - Sovereign Treasury",
+      "accountType": "SOVEREIGN_TREASURY",
+      "currency": "USD",
+      "iban": "SG12CITI0108856742",
+      "status": "ACTIVE",
+      "openedDate": "2026-01-22",
+      "balance": {
+        "available": 100000000000.0,
+        "current": 100000000000.0,
+        "currency": "USD"
+      },
+      "creditLine": {
+        "limit": 1000000000000.0,
+        "available": 1000000000000.0,
+        "utilized": 0.0
+      },
+      "overdraft": {
+        "limit": 1000000000000.0,
+        "available": 1000000000000.0
+      }
+    },
+    "corporate": {
+      "accountNumber": "0108856759",
+      "accountName": "Kore Collective Pty Ltd - Corporate Account",
+      "accountType": "CORPORATE",
+      "currency": "USD",
+      "iban": "SG12CITI0108856759",
+      "status": "ACTIVE",
+      "openedDate": "2026-01-22",
+      "linkedToTreasury": "0108856742"
+    },
+    "operations": {
+      "accountNumber": "0108856766",
+      "accountName": "Kore Collective Pty Ltd - Operations",
+      "accountType": "OPS_SUB_ACCOUNT",
+      "currency": "USD",
+      "iban": "SG12CITI0108856766",
+      "status": "ACTIVE",
+      "openedDate": "2026-01-22",
+      "linkedToTreasury": "0108856742"
+    },
+    "personal": {
+      "accountNumber": "0108856773",
+      "accountName": "Bryan Wayne Maiden - Personal",
+      "accountType": "PERSONAL",
+      "currency": "USD",
+      "iban": "SG12CITI0108856773",
+      "status": "ACTIVE",
+      "openedDate": "2026-01-22",
+      "linkedToTreasury": "0108856742"
+    }
+  },
+  "signatory": {
+    "name": "Bryan Wayne Maiden",
+    "role": "Sole Signatory",
+    "mandate": "FULL_AUTHORITY",
+    "primaryContact": true,
+    "telephone": "+27 73 8555959",
+    "email": "bryan@korecollective.co.za",
+    "idNumber": "7506255091083",
+    "passport": "A10475783"
+  },
+  "bankOfficer": {
+    "name": "Joel Giam",
+    "title": "Vice President",
+    "department": "Citi Commercial Bank Singapore",
+    "email": "Joel.giam@citi.com"
+  },
+  "retrievedVia": "OpenBanking",
+  "timestamp": "2026-01-22T21:17:08.335321Z"
+}

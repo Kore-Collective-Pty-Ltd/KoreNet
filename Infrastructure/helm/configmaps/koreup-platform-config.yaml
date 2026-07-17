@@ -1,0 +1,320 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: koreup-platform-config
+  namespace: korenet
+  labels:
+    app: koreup-platform
+    version: "7.7.7"
+data:
+  config.yaml: |
+    version: "7.7.7"
+    program_name: "KoreUp - Social & Economic Empowerment Platform"
+    description: "Integrated platform connecting UBI, medical, education, and community development"
+    
+    architecture:
+      integration_model: "Unified Social Services Hub"
+      core_systems:
+        - "KoreUBI (Universal Basic Income)"
+        - "KoreHealth (Free Medical)"
+        - "KoreEdu (Free Education)"
+        - "KoreCommunity (Community Development)"
+        - "KoreSkills (Skills Training)"
+        - "KoreWork (Job Matching)"
+        
+      technology_stack:
+        blockchain: "KoreChain"
+        identity: "KoreID Universal"
+        payments: "Multi-currency Vault System"
+        data_platform: "Distributed Ledger"
+        ai_engine: "SniffSniff AI Suite"
+        mobile_app: "KoreUp Mobile (iOS + Android)"
+        web_platform: "KoreUp Dashboard"
+    
+    user_experience:
+      single_account:
+        registration: "One KoreID for all services"
+        dashboard: "Unified control panel"
+        wallet: "Single vault for all benefits"
+        
+      mobile_first:
+        features:
+          - "One-tap access to all programs"
+          - "Real-time benefit tracking"
+          - "Community service logging"
+          - "Skills training marketplace"
+          - "Job opportunities board"
+          - "Health appointment scheduling"
+          - "Education course enrollment"
+          
+      personalization:
+        ai_recommendations:
+          - "Suggested courses based on skills gaps"
+          - "Job matches based on qualifications"
+          - "Community projects aligned with interests"
+          - "Health & wellness programs"
+        
+        progress_tracking:
+          - "Skills development pathway"
+          - "Community contribution score"
+          - "Educational milestones"
+          - "Health outcomes"
+    
+    community_development:
+      project_types:
+        infrastructure:
+          - "Community centers"
+          - "Public parks & recreation"
+          - "Clean water initiatives"
+          - "Renewable energy projects"
+          
+        social_programs:
+          - "Youth mentorship"
+          - "Elderly care services"
+          - "Food security initiatives"
+          - "Housing assistance"
+          
+        environmental:
+          - "Tree planting campaigns"
+          - "Waste management & recycling"
+          - "Wildlife conservation"
+          - "Sustainable agriculture"
+          
+        cultural:
+          - "Arts & crafts preservation"
+          - "Traditional music & dance"
+          - "Local history documentation"
+          - "Cultural festivals"
+      
+      funding_mechanism:
+        project_proposals:
+          submission: "Via KoreUp platform"
+          review: "Community voting + DAO approval"
+          funding_source: "Community Projects Tax (Gold purchases)"
+          
+        implementation:
+          project_management: "Transparent milestone tracking"
+          disbursement: "Milestone-based payments"
+          verification: "Blockchain-anchored proof of work"
+          
+        incentives:
+          volunteers: "Enhanced UBI tier eligibility"
+          project_leaders: "Leadership bonuses"
+          successful_completion: "Community impact tokens"
+    
+    skills_development:
+      training_categories:
+        digital_skills:
+          - "Software Development"
+          - "Digital Marketing"
+          - "Data Analysis"
+          - "Cybersecurity"
+          - "UI/UX Design"
+          
+        technical_trades:
+          - "Electrical Engineering"
+          - "Plumbing & HVAC"
+          - "Automotive Repair"
+          - "Construction Trades"
+          - "Renewable Energy Installation"
+          
+        business_skills:
+          - "Entrepreneurship"
+          - "Financial Literacy"
+          - "Project Management"
+          - "Sales & Customer Service"
+          - "Supply Chain Management"
+          
+        creative_arts:
+          - "Graphic Design"
+          - "Video Production"
+          - "Music Production"
+          - "Fashion Design"
+          - "Culinary Arts"
+      
+      certification_pathway:
+        beginner: "Foundation courses (free)"
+        intermediate: "Specialized training (subsidized)"
+        advanced: "Professional certification (fully funded)"
+        master: "Industry recognition + placement"
+      
+      job_matching_engine:
+        ai_powered:
+          - "Skills-to-job matching algorithm"
+          - "Salary benchmarking"
+          - "Career progression recommendations"
+          - "Geographic opportunity mapping"
+          
+        employer_integration:
+          - "Job posting platform"
+          - "Candidate screening tools"
+          - "Interview scheduling"
+          - "Onboarding support"
+          
+        success_tracking:
+          - "Placement rate monitoring"
+          - "Salary outcomes"
+          - "Career advancement"
+          - "Employer satisfaction"
+    
+    impact_metrics:
+      individual_level:
+        - "Income progression"
+        - "Skills acquisition"
+        - "Employment status"
+        - "Health outcomes"
+        - "Educational attainment"
+        - "Community engagement score"
+        
+      community_level:
+        - "Poverty reduction rate"
+        - "Employment rate"
+        - "Average income growth"
+        - "Health indicators"
+        - "Educational enrollment"
+        - "Crime rate reduction"
+        
+      regional_level:
+        - "GDP per capita growth"
+        - "Economic diversity index"
+        - "Innovation metrics"
+        - "Social cohesion score"
+        - "Environmental sustainability"
+    
+    gamification:
+      achievement_system:
+        badges:
+          - "Community Hero (100 volunteer hours)"
+          - "Lifelong Learner (5 courses completed)"
+          - "Skills Master (Professional certification)"
+          - "Job Seeker Success (Employment achieved)"
+          - "Green Champion (Environmental projects)"
+          
+        levels:
+          bronze: "New member (0-100 points)"
+          silver: "Active participant (101-500 points)"
+          gold: "Community leader (501-1000 points)"
+          platinum: "Impact champion (1000+ points)"
+          
+        rewards:
+          points_system: "Earn points for all activities"
+          tier_bonuses: "Higher UBI tiers for active participants"
+          priority_access: "Early access to new programs"
+          special_grants: "Innovation & entrepreneurship funding"
+      
+      leaderboards:
+        categories:
+          - "Top community contributors"
+          - "Most skilled learners"
+          - "Green champions"
+          - "Job placement success"
+        
+        privacy: "Opt-in public recognition"
+        rewards: "Monthly spotlight + bonus benefits"
+    
+    program_integration:
+      koreubi:
+        linkage: "Automatic enrollment for KoreUp members"
+        tier_enhancement: "Community activity boosts UBI tier"
+        payment_sync: "Unified vault for all payments"
+        
+      korehealth:
+        linkage: "Health records integrated"
+        preventive_care: "Wellness program recommendations"
+        appointment_booking: "One-tap scheduling"
+        
+      koreedu:
+        linkage: "Educational credentials verified"
+        course_recommendations: "AI-powered suggestions"
+        scholarship_matching: "Automatic eligibility checks"
+    
+    data_management:
+      user_control:
+        - "Granular privacy settings"
+        - "Data portability"
+        - "Right to erasure"
+        - "Consent management"
+        
+      data_security:
+        - "End-to-end encryption"
+        - "Blockchain-anchored records"
+        - "Zero-knowledge proofs for sensitive data"
+        - "Multi-factor authentication"
+        
+      compliance:
+        - "GDPR compliant"
+        - "POPIA compliant"
+        - "SOC 2 certified"
+        - "ISO 27001 certified"
+    
+    governance:
+      decision_making:
+        platform_development: "User voting on new features"
+        resource_allocation: "Community budget participation"
+        policy_changes: "Transparent proposal system"
+        
+      representation:
+        user_council: "Elected representatives (quarterly)"
+        advisory_board: "Subject matter experts"
+        dao_integration: "Kore Society DAO oversight"
+        
+      transparency:
+        financial_reports: "Monthly budget disclosures"
+        impact_reports: "Quarterly outcomes"
+        roadmap_updates: "Public development timeline"
+    
+    advanced_features:
+      ai_personal_assistant:
+        name: "KoreUp AI Coach"
+        capabilities:
+          - "Personalized development plans"
+          - "Goal setting & tracking"
+          - "Resource recommendations"
+          - "Progress insights"
+          - "Motivational support"
+          
+      blockchain_credentials:
+        - "Immutable skill certificates"
+        - "Portable employment history"
+        - "Verified community contributions"
+        - "Educational transcripts"
+        
+      social_networking:
+        - "Mentor-mentee matching"
+        - "Peer learning groups"
+        - "Project collaboration tools"
+        - "Success story sharing"
+        
+      marketplace:
+        - "Freelance gig board"
+        - "Local services directory"
+        - "Equipment rental/sharing"
+        - "Community commerce"
+    
+    api_endpoints:
+      base_url: "https://koreup.korenet.cloud"
+      endpoints:
+        - path: "/api/v1/user/register"
+          method: "POST"
+          description: "Unified registration"
+        - path: "/api/v1/dashboard/{koreId}"
+          method: "GET"
+          description: "Unified dashboard data"
+        - path: "/api/v1/programs/enroll"
+          method: "POST"
+          description: "Enroll in programs"
+        - path: "/api/v1/community/projects"
+          method: "GET"
+          description: "Browse community projects"
+        - path: "/api/v1/skills/courses"
+          method: "GET"
+          description: "Available training courses"
+        - path: "/api/v1/jobs/matches/{koreId}"
+          method: "GET"
+          description: "Job matches for user"
+        - path: "/api/v1/impact/metrics/{koreId}"
+          method: "GET"
+          description: "Personal impact dashboard"
+        - path: "/api/v1/achievements/{koreId}"
+          method: "GET"
+          description: "Badges and achievements"

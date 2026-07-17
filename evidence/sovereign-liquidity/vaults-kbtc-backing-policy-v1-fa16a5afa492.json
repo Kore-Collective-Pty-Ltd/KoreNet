@@ -1,0 +1,29 @@
+{
+  "canonical_sha256": "fa16a5afa4923e7f38c4736bddcd484d62383ac4dd414b491a82900cf4ba2ed0",
+  "evidence": {
+    "btcReserve": 1000000.0,
+    "correlationId": "sl-prod-closure-20260615",
+    "kbtcSupply": 1000000.0,
+    "policyRatio": 1.0,
+    "policySatisfied": true,
+    "policyVersion": "1.0.0",
+    "sovereignStack": {
+      "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+      "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure",
+      "modules": [
+        "KoreBridge",
+        "KoreVault",
+        "KoreOracle",
+        "KoreChain",
+        "PNR",
+        "Sentinel",
+        "ULL",
+        "KoreSwiftNet"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T01:14:41Z"
+  },
+  "lick_signature_hex": "21c07d3803ff303840bd3b2c40116359f018373f958fa3df13ff789fe40f9003"
+}

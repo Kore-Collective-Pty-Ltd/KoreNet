@@ -1,0 +1,106 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korevault-migration
+  namespace: production
+  labels:
+    app: korevault-migration
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: migrate
+        image: korenetsacr.azurecr.io/korevault:7.7.7-services:7.7.7
+        env:
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: korevault-secrets
+              key: database-connection-string
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        command: ["sh", "-c"]
+        args:
+          - |
+            echo "Starting KoreVault database schema creation..."
+            echo "Connection string: $ConnectionStrings__FabricDb"
+            
+            apt-get update && apt-get install -y curl gnupg2
+            curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
+            curl https://packages.microsoft.com/config/ubuntu/20.04/prod.list > /etc/apt/sources.list.d/mssql-release.list
+            apt-get update
+            ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
+            
+            SERVER=$(echo "$ConnectionStrings__FabricDb" | sed -n 's/.*Server=\([^;]*\).*/\1/p')
+            DATABASE=$(echo "$ConnectionStrings__FabricDb" | sed -n 's/.*Database=\([^;]*\).*/\1/p')
+            USER=$(echo "$ConnectionStrings__FabricDb" | sed -n 's/.*User Id=\([^;]*\).*/\1/p')
+            PASSWORD=$(echo "$ConnectionStrings__FabricDb" | sed -n 's/.*Password=\([^;]*\).*/\1/p')
+            
+            echo "Connecting to: $SERVER, Database: $DATABASE, User: $USER"
+            
+            cat > /tmp/schema.sql << 'EOF'
+            USE KoreNetFabric;
+            
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Vaults')
+            BEGIN
+                CREATE TABLE Vaults (
+                    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+                    Balance FLOAT NOT NULL DEFAULT 0,
+                    EncryptedOwnerId NVARCHAR(MAX) NOT NULL DEFAULT '',
+                    VaultType INT NOT NULL DEFAULT 0,
+                    IsPayLockXVault BIT NOT NULL DEFAULT 0,
+                    MultiSigThreshold INT NOT NULL DEFAULT 1,
+                    AuthorizedSigners NVARCHAR(MAX) NOT NULL DEFAULT '',
+                    WeeklyLimit FLOAT NOT NULL DEFAULT 0,
+                    CallableInsuranceBondId NVARCHAR(MAX) NOT NULL DEFAULT '',
+                    Jurisdiction INT NULL,
+                    RegulatoryComplianceLevel NVARCHAR(MAX) NOT NULL DEFAULT '',
+                    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+                    LastModified DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+                    AuditTrail NVARCHAR(MAX) NOT NULL DEFAULT '',
+                    IsLocked BIT NOT NULL DEFAULT 0,
+                    Currency NVARCHAR(10) NOT NULL DEFAULT 'EUR',
+                    VaultName NVARCHAR(255) NOT NULL DEFAULT '',
+                    PairedWallets NVARCHAR(MAX) NOT NULL DEFAULT '',
+                    IssuedCards NVARCHAR(MAX) NOT NULL DEFAULT ''
+                );
+                PRINT 'Created Vaults table';
+            END
+            
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Identities')
+            BEGIN
+                CREATE TABLE Identities (
+                    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+                    Username NVARCHAR(255) NOT NULL,
+                    Email NVARCHAR(255) NOT NULL,
+                    PasswordHash VARBINARY(MAX),
+                    PasswordSalt VARBINARY(MAX),
+                    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+                    DisplayNumber INT NOT NULL DEFAULT 0
+                );
+                PRINT 'Created Identities table';
+            END
+            
+            -- Insert KoreVault Master System data if not exists
+            IF NOT EXISTS (SELECT * FROM Vaults WHERE Id = '00000000-0000-0000-0000-500000000000')
+            BEGIN
+                INSERT INTO Vaults (Id, Balance, EncryptedOwnerId, VaultType, Currency, VaultName, AuditTrail, CreatedAt)
+                VALUES ('00000000-0000-0000-0000-500000000000', 500000000000.0, 'KV-MASTER-ENCRYPTED', 4, 'EUR', 'KV-MASTER-EUR-500B', 'Created KoreVault Master Vault', GETUTCDATE());
+                PRINT 'Created KoreVault Master Vault';
+            END
+            
+            PRINT 'KoreVault schema migration completed successfully';
+            EOF
+            
+            /opt/mssql-tools18/bin/sqlcmd -S "$SERVER" -U "$USER" -P "$PASSWORD" -C -i /tmp/schema.sql
+            
+            echo "Migration job finished successfully"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"

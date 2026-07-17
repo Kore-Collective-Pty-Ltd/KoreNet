@@ -1,0 +1,100 @@
+---
+# Source: korenet-umbrella/charts/korevault/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-korevault-api
+  labels:
+    helm.sh/chart: korevault-1.0.0
+    app.kubernetes.io/name: korevault
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: api
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korevault
+      app.kubernetes.io/instance: korenet
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: korevault
+        app.kubernetes.io/instance: korenet
+        app.kubernetes.io/component: api
+    spec:
+      serviceAccountName: korenet-korevault
+      securityContext:
+        fsGroup: 2000
+      containers:
+        - name: korevault-api
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "korenetsacr.azurecr.io/korevault:7.7.7-services:7.7.7"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5021
+              protocol: TCP
+          livenessProbe:
+            failureThreshold: 5
+            httpGet:
+              path: /health
+              port: 5021
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /ready
+              port: 5021
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: KV_DB_DSN
+              valueFrom:
+                secretKeyRef:
+                  key: database-connection-string
+                  name: korevault-secrets
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: jwt-secret
+                  name: korevault-secrets
+            - name: HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: hmac-key
+                  name: korevault-secrets
+            - name: ASPNETCORE_URLS
+              value: "http://+:5021"
+            - name: SERVICE_TYPE
+              value: "API"
+            - name: KOREVAULT_CONFIGMAP_PATH
+              value: "/etc/korevault/vaults"
+          volumeMounts:
+            - name: korevault-config
+              mountPath: /etc/korevault
+              readOnly: true
+      volumes:
+        - name: korevault-config
+          configMap:
+            name: korevault-configmap

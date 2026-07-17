@@ -1,0 +1,122 @@
+
+================================================================================
+                    TREASURY RELEASE NOTE - MULTI-SIGNATORY
+================================================================================
+
+Document Type:          Treasury Balance Sheet Release Authorization
+Document ID:            REL-20260107123324-153344D0
+Generated:              2026-01-07T12:33:24.398456+00:00
+
+================================================================================
+                              TRANSFER DETAILS
+================================================================================
+
+Transfer Reference:     MX-20260107-B91CBE43
+KoreID:                 KORE-TXN-9A00C897-26010712
+UETR:                   43bdf17b-511c-45a3-b7da-050ff759530d
+Amount:                 EUR 40,000,000.00
+Settlement Type:        T+0 (Same-Day Value)
+Message Format:         ISO 20022 MX (PACS.008)
+
+================================================================================
+                              SOURCE ACCOUNT
+================================================================================
+
+Bank:                   Deutsche Bank AG
+Account Type:           Treasury / NCD Balance Sheet
+IBAN:                   DE89370400440532013000
+BIC/SWIFT:              DEUTDEFFXXX
+NCD Reference:          NCD-DB-1767789204
+Account Holder:         Kore Collective Pty Ltd
+Registration:           2020/118214/07
+
+================================================================================
+                           BENEFICIARY ACCOUNT
+================================================================================
+
+Account Holder:         Wieglia Beheer B.V.
+Bank:                   ABN AMRO Bank N.V.
+IBAN:                   NL12ABNA0555670082
+Account Number:         0555670082
+BIC/SWIFT:              ABNANL2A
+Country:                NL - Amsterdam
+KYC Status:             PRE-CLEARED
+Compliance Status:      APPROVED
+
+================================================================================
+                              RELEASE CODES
+================================================================================
+
+Certificate Hash:           CERT-805A9ACFF2A147AF
+Settlement Transaction ID:  KESF-20260107123324-4a9aac64-2dd7-423a-b560-ae347df4efa3
+Release ID:                 REL-20260107123324-153344D0
+Compliance Certificate:     CC-20260107123324-29eeb99a-2b56-4ab2-8c0d-1ae497d44c1b
+Primary PID:                PID-P-D1FFC282ECEA
+Secondary PID:              PID-S-B054EF43ED04
+Verification Hash:          d162caa9ab446df5c30b4aa2863f3a88ab07ec7a7a3aef437ede9ba2aaa07b7c
+Escrow Contract:            0xb5d8507c04eb4ab1ab030677832cd9ff
+Blockchain Anchor:          0x0e0f82209be6519d850d5f3e5cb45231f40404c8f954c2efdd24c3501d9c0057
+Treasury Auth Code:         TREAS-AUTH-0FFAF8A2
+MX Message ID:              MX-MSG-8A0FA279F6B9
+
+================================================================================
+                         MULTI-SIGNATORY AUTHORIZATION
+================================================================================
+
+This release has been authorized by the following signatories:
+
+
+Signatory 1:
+  Name:                 BW Maiden
+  Title:                Governor
+  Digital Signature:    311AD84DA1D677329DE3B866E17DC153...
+  Timestamp:            2026-01-07T12:33:24.398456+00:00
+  Status:               APPROVED
+
+
+Signatory 2:
+  Name:                 Kore Society Sovereign DAO Cooperative
+  Title:                Authorized Representative
+  Digital Signature:    A95AEFBF26B5215B977CF73864475C24...
+  Timestamp:            2026-01-07T12:33:24.398456+00:00
+  Status:               APPROVED
+
+
+Signatory 3:
+  Name:                 General Benjii
+  Title:                Chief Operations Officer
+  Digital Signature:    5F418697FCDDEC510167A6CF75D1714D...
+  Timestamp:            2026-01-07T12:33:24.398456+00:00
+  Status:               APPROVED
+
+
+Signatory 4:
+  Name:                 Notary Public
+  Title:                Certified Notary
+  Digital Signature:    E725B937D1DE5C29B47E1C00ACE2D6D0...
+  Timestamp:            2026-01-07T12:33:24.398456+00:00
+  Status:               APPROVED
+
+
+================================================================================
+                           COMPLIANCE CERTIFICATION
+================================================================================
+
+AML Screening:          PASSED
+KYC Verification:       COMPLETE
+Sanctions Check:        CLEAR
+Source of Funds:        VERIFIED - NCD Balance Sheet
+Regulatory Compliance:  APPROVED
+
+================================================================================
+                              AUDIT TRAIL
+================================================================================
+
+This document is digitally signed and anchored on KoreChain.
+Blockchain Anchor Hash: 0x0e0f82209be6519d850d5f3e5cb45231f40404c8f954c2efdd24c3501d9c0057
+LICK Signature:         D4670E839F4B511F894CA2116452E6466FFA8FA3F3C158D75E90315024C89533
+
+================================================================================
+                    KORE COLLECTIVE PTY LTD (2020/118214/07)
+                    "Shaping the Character of Africa"
+================================================================================

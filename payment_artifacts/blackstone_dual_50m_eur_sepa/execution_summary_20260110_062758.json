@@ -1,0 +1,87 @@
+{
+  "execution_timestamp": "2026-01-10T06:27:58.075759+00:00",
+  "total_amount": 100000000.0,
+  "currency": "EUR",
+  "payments": [
+    {
+      "payment_id": "HMK-NOTARIES-50M",
+      "beneficiary": "Holdinga Matthijssen Kraak B.V.",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "status": "DOCUMENTED",
+      "transfer_id": null,
+      "payment_ids": {
+        "transfer_id": "BLACKSTONE-HMK-NOTARIES-50M-20260110062758-65BC1B0D",
+        "kore_id": "01100627/dc86d3da-aaaa-41b2-85be-0544b06a09fa",
+        "uetr": "5b94518a-e291-4534-acf0-cdcdfa8843fb",
+        "trn": "TRN20260110062758910100",
+        "escrow_id": "KESF-20260110-1A87A454F861",
+        "settlement_id": "SETTLE-HMK-NOTARIES-50M-20260110062758-8EFD345B",
+        "gpi_tracker_id": "GPI-3680BC5BBBC240A0",
+        "nostro_recon_id": "NOSTRO-20260110-520E6937"
+      },
+      "artifacts": {
+        "json": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa/HMK-NOTARIES-50M_data_20260110_062758.json",
+        "mt103": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa/HMK-NOTARIES-50M_MT103_20260110_062758.txt",
+        "pacs008": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa/HMK-NOTARIES-50M_PACS008_20260110_062758.xml",
+        "pdf": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa/HMK-NOTARIES-50M_comprehensive_pack_20260110_062758.pdf"
+      }
+    },
+    {
+      "payment_id": "ATREIDES-50M",
+      "beneficiary": "ATREIDES PTE. LTD.",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "status": "DOCUMENTED",
+      "transfer_id": null,
+      "payment_ids": {
+        "transfer_id": "BLACKSTONE-ATREIDES-50M-20260110062758-25163662",
+        "kore_id": "01100627/c10cbe6e-017c-481e-b175-8d3c2fa4fe8d",
+        "uetr": "2d6fb299-c0fd-4b61-94bc-4551fefc6c86",
+        "trn": "TRN20260110062758CA7C25",
+        "escrow_id": "KESF-20260110-1C184F572930",
+        "settlement_id": "SETTLE-ATREIDES-50M-20260110062758-5DD77746",
+        "gpi_tracker_id": "GPI-EBEF1DFFF0F24018",
+        "nostro_recon_id": "NOSTRO-20260110-B744FC45"
+      },
+      "artifacts": {
+        "json": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa/ATREIDES-50M_data_20260110_062758.json",
+        "mt103": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa/ATREIDES-50M_MT103_20260110_062758.txt",
+        "pacs008": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa/ATREIDES-50M_PACS008_20260110_062758.xml",
+        "pdf": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa/ATREIDES-50M_comprehensive_pack_20260110_062758.pdf"
+      }
+    }
+  ],
+  "supporting_documents": [
+    "proof_of_funds",
+    "origination_of_funds",
+    "treasury_reclassification",
+    "acb_authority",
+    "authority_risk_acceptance",
+    "dr_damba_authority",
+    "joint_mandate"
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.685748+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.092776+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE"
+}

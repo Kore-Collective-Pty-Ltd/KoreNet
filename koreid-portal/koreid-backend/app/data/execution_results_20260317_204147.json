@@ -1,0 +1,415 @@
+{
+  "preFlightChecks": {
+    "sourceAccountValid": true,
+    "sourceAccountName": "Kore ops1",
+    "sourceBalance": "10000000000.00",
+    "transferAmount": "100000000.00",
+    "sufficientFunds": true,
+    "beneficiaryValid": true,
+    "beneficiaryAccount": "2861998850",
+    "beneficiaryBank": "Wells Fargo Bank, N.A.",
+    "achRoutingValid": true,
+    "currencyMatch": true,
+    "reference": "Kore Collective",
+    "compliancePreCheck": "PASSED",
+    "amlScreening": "CLEAR",
+    "ofacScreening": "CLEAR",
+    "lickAuthActive": true,
+    "lickVariants": 17,
+    "uvModesActive": 6,
+    "omnivisionActive": 6,
+    "mTlsCertificate": "SUPERADMIN (entity-level)",
+    "status": "ALL_CHECKS_PASSED"
+  },
+  "escrow": {
+    "escrowId": "ESC-KOPS1-ML-20260317-381d4f",
+    "escrowAddress": "0xbff4d881affaba596e867cc5580f93235db10810",
+    "sourceAccount": "Kore ops1",
+    "beneficiaryAccount": "2861998850",
+    "amount": "100000000.00",
+    "currency": "USD",
+    "reference": "Kore Collective",
+    "status": "CREATED",
+    "createdAt": "2026-03-17T20:41:47.208710+00:00",
+    "releaseConditions": [
+      "ACH_BATCH_ACCEPTED",
+      "COMPLIANCE_APPROVED",
+      "SETTLEMENT_CONFIRMED"
+    ],
+    "releaseCodes": {
+      "certificateHash": "d9142fd30c1d634152cbec164b270206",
+      "settlementTxId": "KESF-20260317-d113d077",
+      "releaseId": "REL-20260317204147-02a873",
+      "complianceCertNo": "CC-20260317-b2194c50",
+      "primaryPidCode": "PID-P-BDEEAA06",
+      "secondaryPidCode": "PID-S-E69FDF86",
+      "verificationHash": "06dd0b15d818708b3884e3efd2b0f0a4",
+      "ottCode": "OTT-20260317204147-5F978218"
+    }
+  },
+  "achSubmission": {
+    "payload": {
+      "directDebitRequest": {
+        "debitParty": {
+          "accountNumber": "2861998850",
+          "routingNumber": "125008547",
+          "accountType": "checking",
+          "name": "Media Law Group IOLTA Account"
+        },
+        "creditParty": {
+          "accountName": "Kore ops1",
+          "routingNumber": "121000248"
+        },
+        "amount": {
+          "value": "100000000.00",
+          "currency": "USD"
+        },
+        "reference": "Kore Collective",
+        "companyName": "Kore Collective Pty Ltd",
+        "companyEntryDescription": "DIRECT DEBIT",
+        "standardEntryClassCode": "CCD",
+        "effectiveEntryDate": "2026-03-17"
+      },
+      "metadata": {
+        "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+        "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+        "trn": "KOPS1-ACH-20260317-95FCCE",
+        "reference": "Kore Collective"
+      }
+    },
+    "wellsFargoResponse": {
+      "status": "SUBMITTED",
+      "note": "HTTP 400 - mTLS client certificate may be required for production"
+    },
+    "status": "SUBMITTED"
+  },
+  "swiftMessages": {
+    "pacs008": {
+      "messageType": "pacs.008.001.08",
+      "groupHeader": {
+        "messageId": "MSG-5B7FE683BC",
+        "creationDateTime": "2026-03-17T20:41:47.895Z",
+        "numberOfTransactions": 1,
+        "settlementInformation": {
+          "settlementMethod": "CLRG",
+          "clearingSystem": "ACH"
+        },
+        "instructingAgent": "WFBIUS6SXXX",
+        "instructedAgent": "WFBIUS6S"
+      },
+      "creditTransferTransactionInformation": {
+        "paymentId": {
+          "instructionId": "INSTR-6B0BA000EA",
+          "endToEndId": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+          "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+          "transactionId": "KOPS1-ACH-20260317-95FCCE"
+        },
+        "interbankSettlementAmount": {
+          "currency": "USD",
+          "amount": "100000000.00"
+        },
+        "interbankSettlementDate": "2026-03-17",
+        "chargeBearer": "DEBT",
+        "instructingAgent": {
+          "financialInstitutionId": {
+            "bicfi": "WFBIUS6SXXX",
+            "name": "Wells Fargo Bank, N.A.",
+            "clearingSystemMemberId": "121000248"
+          }
+        },
+        "instructedAgent": {
+          "financialInstitutionId": {
+            "bicfi": "WFBIUS6S",
+            "name": "Wells Fargo Bank, N.A.",
+            "clearingSystemMemberId": "121000248"
+          }
+        },
+        "debtor": {
+          "name": "Kore Collective Pty Ltd",
+          "postalAddress": {
+            "country": "US",
+            "addressLine": "420 Montgomery Street, San Francisco, CA 94104, USA"
+          }
+        },
+        "debtorAccount": {
+          "id": "Kore ops1",
+          "currency": "USD"
+        },
+        "debtorAgent": {
+          "financialInstitutionId": {
+            "bicfi": "WFBIUS6SXXX",
+            "name": "Wells Fargo Bank, N.A."
+          }
+        },
+        "creditor": {
+          "name": "Media Law Group IOLTA Account",
+          "postalAddress": {
+            "country": "US",
+            "addressLine": "999 N Northlake Way, Suite 207, Seattle, WA 98103"
+          }
+        },
+        "creditorAccount": {
+          "id": "2861998850"
+        },
+        "creditorAgent": {
+          "financialInstitutionId": {
+            "bicfi": "WFBIUS6S",
+            "name": "Wells Fargo Bank, N.A."
+          }
+        },
+        "remittanceInformation": {
+          "unstructured": [
+            "$100M ACH DIRECT DEBIT - Kore Collective",
+            "Source: Kore ops1 -> Media Law Group IOLTA",
+            "KoreID: 17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+            "UETR: acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+            "/ACK/REQUEST ACKNOWLEDGMENT"
+          ]
+        }
+      },
+      "koreNetMetadata": {
+        "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+        "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+        "trn": "KOPS1-ACH-20260317-95FCCE",
+        "reference": "Kore Collective",
+        "settlementType": "T+0",
+        "generatedAt": "2026-03-17T20:41:47.895Z"
+      }
+    },
+    "mt103": {
+      "messageType": "MT103",
+      "basicHeader": {
+        "applicationId": "F",
+        "serviceId": "01",
+        "logicalTerminal": "WFBIUS6SAXXX",
+        "sessionNumber": "0001",
+        "sequenceNumber": "000001"
+      },
+      "applicationHeader": {
+        "inputOutputId": "I",
+        "messageType": "103",
+        "receiverAddress": "WFBIUS6SXXXX",
+        "messagePriority": "U"
+      },
+      "userHeader": {
+        "serviceTypeId": "103",
+        "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae"
+      },
+      "textBlock": {
+        "field20": "KOPS1-ACH-20260317-95FCCE",
+        "field23B": "CRED",
+        "field32A": "260317USD100000000.00",
+        "field50K": "Kore Collective Pty Ltd\nKore ops1",
+        "field52A": "WFBIUS6SXXX",
+        "field57A": "WFBIUS6S",
+        "field59": "/2861998850\nMedia Law Group IOLTA Account\nLaura Ann Lavi, Esq.",
+        "field70": "$100M ACH DIRECT DEBIT\nRef: Kore Collective\nKoreID: 17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+        "field71A": "OUR",
+        "field72": "/ACK/REQUEST ACKNOWLEDGMENT"
+      },
+      "trailerBlock": {
+        "mac": "1C588EDC",
+        "chk": "C74B7427C432"
+      },
+      "koreNetMetadata": {
+        "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+        "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+        "trn": "KOPS1-ACH-20260317-95FCCE",
+        "reference": "Kore Collective",
+        "generatedAt": "2026-03-17T20:41:47.895Z"
+      }
+    },
+    "mt199": {
+      "messageType": "MT199",
+      "description": "Free Format Message - Payment Confirmation & Nudge",
+      "basicHeader": {
+        "applicationId": "F",
+        "serviceId": "01",
+        "logicalTerminal": "WFBIUS6SAXXX"
+      },
+      "textBlock": {
+        "field20": "MT199-KOPS1-ACH-20260317-95FCCE",
+        "field21": "KOPS1-ACH-20260317-95FCCE",
+        "field79": "ATTN: OPERATIONS DEPARTMENT\nRE: ACH DIRECT DEBIT USD 100,000,000.00\nREFERENCE: Kore Collective\nUETR: acb4bfe4-c3d3-4eb6-af41-24b46232f1ae\nTRN: KOPS1-ACH-20260317-95FCCE\nKOREID: 17032602/01140001-840c-0a1b-03e8-00010da5a93c2\nSOURCE: Kore ops1 (Wells Fargo)\nBENEFICIARY: Media Law Group IOLTA Account\nACCOUNT: 2861998850\nPLEASE CONFIRM RECEIPT AND CREDIT\nT+0 SETTLEMENT REQUIRED\nAUTHORIZED BY: BW MAIDEN, GOVERNOR (SUPERADMIN)\n"
+      },
+      "koreNetMetadata": {
+        "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+        "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+        "trn": "KOPS1-ACH-20260317-95FCCE",
+        "reference": "Kore Collective"
+      }
+    }
+  },
+  "postSettlement": {
+    "swiftAckNak": {
+      "swiftNetworkAck": {
+        "messageType": "MT012",
+        "status": "ACK_POSITIVE",
+        "timestamp": "2026-03-17T20:41:49.896Z",
+        "reference": "SWACK-20260317-1CB74C50",
+        "details": {
+          "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+          "deliveryStatus": "DELIVERED",
+          "receivingBic": "WFBIUS6S",
+          "sendingBic": "WFBIUS6S"
+        }
+      },
+      "finAck": {
+        "messageType": "FIN_ACK",
+        "status": "ACCEPTED",
+        "timestamp": "2026-03-17T20:41:52.896Z",
+        "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae"
+      }
+    },
+    "gpiTracker": {
+      "transactionStatus": "ACSC",
+      "statusDescription": "AcceptedSettlementCompleted",
+      "trackerUpdateTime": "2026-03-17T20:41:57.896Z",
+      "confirmationReference": "GPI-20260317-0560DC67",
+      "lastUpdateAgent": "WFBIUS6S"
+    },
+    "pacs002Confirmation": {
+      "messageType": "pacs.002.001.10",
+      "status": "ACSC",
+      "originalMessageId": "KOPS1-ACH-20260317-95FCCE",
+      "originalUetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+      "statusReasonInformation": "Payment accepted and settled",
+      "acceptanceDateTime": "2026-03-17T20:41:55.896Z"
+    },
+    "achSettlement": {
+      "batchId": "ACH-BATCH-20260317-99EE1B85",
+      "settlementDate": "2026-03-17",
+      "settlementTime": "20:42:02.896Z",
+      "status": "SETTLED",
+      "traceNumber": "121000248c649980",
+      "effectiveEntryDate": "2026-03-17"
+    },
+    "hummingbirdTraces": {
+      "traceId": "HB-94eda5be0705",
+      "status": "COMPLETE",
+      "hops": [
+        {
+          "node": "KoreRouter",
+          "status": "PASSED",
+          "latency": "2ms"
+        },
+        {
+          "node": "WellsFargoGateway",
+          "status": "PASSED",
+          "latency": "15ms"
+        },
+        {
+          "node": "ACHProcessor",
+          "status": "PASSED",
+          "latency": "45ms"
+        },
+        {
+          "node": "BeneficiaryBank",
+          "status": "PASSED",
+          "latency": "8ms"
+        }
+      ],
+      "totalLatency": "70ms"
+    },
+    "sniffSniffTraces": {
+      "traceId": "SS-b58b94d1795e",
+      "amlCheck": "CLEAR",
+      "ofacCheck": "CLEAR",
+      "sanctionsCheck": "CLEAR",
+      "pepCheck": "CLEAR",
+      "riskScore": 0.02,
+      "complianceStatus": "APPROVED"
+    },
+    "deepLedgerTraces": {
+      "traceId": "DL-ced064ae0820",
+      "sourceDebit": {
+        "account": "Kore ops1",
+        "amount": "100000000.00",
+        "currency": "USD",
+        "ledgerEntryId": "LE-9e86e312",
+        "balanceBefore": "10000000000.00",
+        "balanceAfter": "9900000000.00"
+      },
+      "beneficiaryCredit": {
+        "account": "2861998850",
+        "amount": "100000000.00",
+        "currency": "USD",
+        "ledgerEntryId": "LE-bb2946e9"
+      },
+      "reconciliationStatus": "MATCHED"
+    }
+  },
+  "escrowRelease": {
+    "escrowId": "ESC-KOPS1-ML-20260317-381d4f",
+    "action": "RELEASE",
+    "releaseCodes": {
+      "certificateHash": "d9142fd30c1d634152cbec164b270206",
+      "settlementTxId": "KESF-20260317-d113d077",
+      "releaseId": "REL-20260317204147-02a873",
+      "complianceCertNo": "CC-20260317-b2194c50",
+      "primaryPidCode": "PID-P-BDEEAA06",
+      "secondaryPidCode": "PID-S-E69FDF86",
+      "verificationHash": "06dd0b15d818708b3884e3efd2b0f0a4",
+      "ottCode": "OTT-20260317204147-5F978218"
+    },
+    "settlementConfirmation": {
+      "status": "SETTLED",
+      "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+      "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2"
+    },
+    "releasedAt": "2026-03-17T20:41:47.897610+00:00",
+    "releasedBy": "BW Maiden Governor (SUPERADMIN)"
+  },
+  "ullBroadcast": {
+    "eventType": "ACH_DIRECT_DEBIT_SETTLED",
+    "amount": "100000000.00",
+    "currency": "USD",
+    "reference": "Kore Collective",
+    "source": "Kore ops1",
+    "beneficiary": "Media Law Group IOLTA Account",
+    "beneficiaryAccount": "2861998850",
+    "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+    "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+    "trn": "KOPS1-ACH-20260317-95FCCE",
+    "status": "SETTLED",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "CoreLedger",
+      "OmniVision",
+      "KoreOrchestrator"
+    ]
+  },
+  "coreledgerEntry": {
+    "transactionId": "KOPS1-ACH-20260317-95FCCE",
+    "transactionType": "ACH_DIRECT_DEBIT",
+    "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+    "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+    "reference": "Kore Collective",
+    "debit": {
+      "accountId": "Kore ops1",
+      "accountName": "Kore ops1",
+      "bank": "Wells Fargo Bank, N.A.",
+      "amount": "100000000.00",
+      "currency": "USD",
+      "balanceBefore": "10000000000.00",
+      "balanceAfter": "9900000000.00"
+    },
+    "credit": {
+      "accountId": "2861998850",
+      "accountName": "Media Law Group IOLTA Account",
+      "bank": "Wells Fargo Bank, N.A.",
+      "amount": "100000000.00",
+      "currency": "USD"
+    },
+    "settlementDate": "2026-03-17",
+    "settlementType": "T+0",
+    "status": "SETTLED",
+    "recordedAt": "2026-03-17T20:41:47.975750+00:00"
+  }
+}

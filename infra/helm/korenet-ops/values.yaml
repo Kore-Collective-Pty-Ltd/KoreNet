@@ -1,0 +1,80 @@
+global:
+  namespace: korenet
+  imagePullSecrets:
+    - name: korenetsacr-secret
+  azure:
+    vaultUri: "https://koreconfigsa.vault.azure.net"
+
+image:
+  registry: korenetsaacr.azurecr.io
+  pullPolicy: Always
+  tag: "7.7.7"
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+api:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenet-ops-dashboard
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: ops.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - ops.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+workers:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenet-ops-workers
+    tag: "7.7.7"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+config:
+  orchestrator:
+    enabled: "true"
+    requireStepToken: "true"
+    timeoutSeconds: "10"
+    apiBaseUrl: "https://orchestrator.korenet.cloud"
+    degradedModeAllowedForMonitoring: "true"
+  connectors:
+    defaultMode: "DISABLED"
+  certification:
+    minimumExecutionScore: "85"
+  telemetryScore:
+    rollingWindowMinutes: "240"
+    minRollingSlaScoreToStayExecutionEnabled: "90"
+
+serviceBus:
+  connectionStringSecretName: korenet-servicebus-connection
+  connectionStringSecretKey: connectionString

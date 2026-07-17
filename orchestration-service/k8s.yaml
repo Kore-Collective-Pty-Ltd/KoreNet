@@ -1,0 +1,142 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: orchestration-service-sa
+  namespace: default
+  labels:
+    app.kubernetes.io/name: orchestration-service
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestration-service
+  namespace: default
+  labels:
+    app: orchestration-service
+    app.kubernetes.io/name: orchestration-service
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: orchestration-service
+    korenet.io/layer: layer4
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orchestration-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: orchestration-service
+        app.kubernetes.io/name: orchestration-service
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: orchestration-service-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: orchestration-service
+      containers:
+        - name: orchestration-service
+          image: korenetsacr.azurecr.io/orchestration-service:20260705-orchgov
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+            - name: grpc
+              containerPort: 50070
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: false
+          env:
+            # Orchestration governance (no standalone isolated orchestrator):
+            # this subordinate surface routes through Benjii Prime (authority)
+            # with persistence via PRIME. Enforced fail-closed in orchestrator.py.
+            - name: ORCHESTRATION_AUTHORITY
+              value: "benjii-prime"
+            - name: ORCHESTRATION_AUTHORITY_URL
+              value: "http://benjii-prime.default.svc.cluster.local:8000"
+            - name: ORCHESTRATION_PERSISTENCE
+              value: "via-benjii-prime"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestration-service
+  namespace: default
+  labels:
+    app: orchestration-service
+    app.kubernetes.io/name: orchestration-service
+    app.kubernetes.io/part-of: korenet
+spec:
+  selector:
+    app: orchestration-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+    - name: grpc
+      port: 50070
+      targetPort: 50070
+      protocol: TCP
+  type: ClusterIP

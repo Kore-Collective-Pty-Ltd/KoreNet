@@ -1,0 +1,7 @@
+apiVersion: v2
+name: community-projects-tax
+description: Community Projects Tax - Community Projects Tax Management
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: environmental

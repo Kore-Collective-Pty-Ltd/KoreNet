@@ -1,0 +1,307 @@
+# JPM Module CI/CD Pipeline
+# Version: 77777.7.7
+# Production-grade GitHub Actions workflow for JPMorgan Chase Bank integration module
+
+name: JPM Module CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - 'devin/**'
+    paths:
+      - 'JPM.Module/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/jpm/**'
+      - 'Infrastructure/bicep/jpm-module.bicep'
+      - '.github/workflows/jpm-module-ci-cd.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'JPM.Module/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/jpm/**'
+      - 'Infrastructure/bicep/jpm-module.bicep'
+  workflow_dispatch:
+    inputs:
+      deploy_to_aks:
+        description: 'Deploy to AKS cluster'
+        required: false
+        default: 'false'
+        type: boolean
+      environment:
+        description: 'Target environment'
+        required: false
+        default: 'prod'
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  ACR_NAME: korenetsacr
+  ACR_LOGIN_SERVER: korenetsacr.azurecr.io
+  IMAGE_NAME: korenet/jpm
+  IMAGE_TAG: '77777.7.7'
+  AKS_CLUSTER: akskoreneet
+  AKS_RESOURCE_GROUP: korenetprod
+  HELM_NAMESPACE: korenet
+  KEY_VAULT_NAME: koreconfigsa
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: self-hosted
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore JPM.Module/JPM.Module.csproj
+
+      - name: Build
+        run: dotnet build JPM.Module/JPM.Module.csproj --configuration Release --no-restore
+
+      - name: Run tests
+        run: |
+          if [ -d "JPM.Module.Tests" ]; then
+            dotnet test JPM.Module.Tests/JPM.Module.Tests.csproj --configuration Release --no-build --verbosity normal
+          else
+            echo "No test project found, skipping tests"
+          fi
+
+      - name: Generate build artifacts
+        run: dotnet publish JPM.Module/JPM.Module.csproj --configuration Release --output ./publish
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: jpm-module-build
+          path: ./publish
+          retention-days: 7
+
+  docker:
+    name: Build and Push Docker Image
+    runs-on: self-hosted
+    needs: build
+    if: github.event_name == 'push' || github.event.inputs.deploy_to_aks == 'true'
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Login to ACR
+        run: |
+          az acr login --name ${{ env.ACR_NAME }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=${{ env.IMAGE_TAG }}
+            type=sha,prefix=sha-
+            type=ref,event=branch
+            type=ref,event=pr
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./JPM.Module/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            BUILD_CONFIGURATION=Release
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Scan for vulnerabilities
+        uses: anchore/scan-action@v3
+        with:
+          image: ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          fail-build: false
+          severity-cutoff: high
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.spdx.json
+          retention-days: 30
+
+  deploy-infrastructure:
+    name: Deploy Azure Infrastructure
+    runs-on: self-hosted
+    needs: docker
+    if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
+    environment: ${{ github.event.inputs.environment || 'prod' }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy Bicep template
+        uses: azure/arm-deploy@v2
+        with:
+          subscriptionId: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          resourceGroupName: ${{ env.AKS_RESOURCE_GROUP }}
+          template: ./Infrastructure/bicep/jpm-module.bicep
+          parameters: >
+            environment=${{ github.event.inputs.environment || 'prod' }}
+            version=${{ env.IMAGE_TAG }}
+            aksClusterName=${{ env.AKS_CLUSTER }}
+            keyVaultName=${{ env.KEY_VAULT_NAME }}
+          failOnStdErr: false
+
+  deploy-helm:
+    name: Deploy to AKS
+    runs-on: self-hosted
+    needs: [docker, deploy-infrastructure]
+    if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
+    environment: ${{ github.event.inputs.environment || 'prod' }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Set up kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: 'v0.1.0'
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group ${{ env.AKS_RESOURCE_GROUP }} \
+            --name ${{ env.AKS_CLUSTER }} \
+            --overwrite-existing
+
+      - name: Convert kubeconfig for AAD
+        run: |
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v3.13.0'
+
+      - name: Create namespace if not exists
+        run: |
+          kubectl create namespace ${{ env.HELM_NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Deploy JPM module with Helm
+        run: |
+          helm upgrade --install jpm \
+            ./Infrastructure/helm/korenet-umbrella/charts/jpm \
+            --namespace ${{ env.HELM_NAMESPACE }} \
+            --set image.tag=${{ env.IMAGE_TAG }} \
+            --set global.productionMode=true \
+            --set global.allowMocks=false \
+            --set enabled=true \
+            --wait \
+            --timeout 10m
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/jpm -n ${{ env.HELM_NAMESPACE }} --timeout=5m
+          kubectl get pods -n ${{ env.HELM_NAMESPACE }} -l app.kubernetes.io/name=jpm
+
+      - name: Run smoke tests
+        run: |
+          # Wait for service to be ready
+          sleep 30
+          
+          # Get service endpoint
+          SERVICE_IP=$(kubectl get svc jpm -n ${{ env.HELM_NAMESPACE }} -o jsonpath='{.spec.clusterIP}')
+          
+          # Health check
+          kubectl run curl-test --image=curlimages/curl --rm -i --restart=Never -- \
+            curl -s -o /dev/null -w "%{http_code}" http://${SERVICE_IP}:8080/health || true
+
+  notify:
+    name: Send Notifications
+    runs-on: self-hosted
+    needs: [build, docker, deploy-helm]
+    if: always()
+    
+    steps:
+      - name: Send Teams notification
+        continue-on-error: true
+        run: |
+          STATUS="${{ needs.deploy-helm.result }}"
+          if [ "$STATUS" == "success" ]; then
+            COLOR="good"
+            MESSAGE="JPM Module deployment successful"
+          else
+            COLOR="attention"
+            MESSAGE="JPM Module deployment failed"
+          fi
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg msg "${MESSAGE}" \
+            --arg ver "${{ env.IMAGE_TAG }}" \
+            --arg envName "${{ github.event.inputs.environment || 'prod' }}" \
+            --arg color "${COLOR}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": "JPM Module Deployment", "weight": "Bolder", "size": "Medium"},
+                    {"type": "TextBlock", "text": $msg, "wrap": true, "color": $color},
+                    {"type": "FactSet", "facts": [
+                      {"title": "Version", "value": $ver},
+                      {"title": "Environment", "value": $envName}
+                    ]}
+                  ]
+                }
+              }]
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

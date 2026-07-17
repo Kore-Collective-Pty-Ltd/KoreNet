@@ -1,0 +1,77 @@
+{
+  "payment_execution": {
+    "status": "SUCCESS",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00",
+    "kore_id": "26032601/750560E8-602E-4384-B4E4-24E7",
+    "uetr": "68308f01-836e-4542-badc-2be2701738ce",
+    "trn": "EFT-DOM-20260326-6F3B",
+    "provider_reference": "STD-OPS-1B_ZAR_BOUWER_MALHERBE_CAPITEC-20260326_061848"
+  },
+  "kore_id": "26032601/750560E8-602E-4384-B4E4-24E7",
+  "uetr": "68308f01-836e-4542-badc-2be2701738ce",
+  "trn": "EFT-DOM-20260326-6F3B",
+  "provider_reference": "STD-OPS-1B_ZAR_BOUWER_MALHERBE_CAPITEC-20260326_061848",
+  "bank_reference": "STD-20260326-9600B1167242",
+  "timestamp": "2026-03-26T06:18:48.567780+00:00",
+  "payment_config": {
+    "label": "1B_ZAR_BOUWER_MALHERBE_CAPITEC",
+    "amount": 1000000000.0,
+    "currency": "ZAR",
+    "reference": "Kore Collective",
+    "purpose": "Kore Collective",
+    "beneficiary": {
+      "name": "Bouwer Malherbe Attorneys and Conveyancers",
+      "account_number": "1050711262",
+      "account_type": "ATTORNEYS TRUST",
+      "branch_code": "450141",
+      "branch_name": "Capitec Business",
+      "bank_name": "Capitec Business",
+      "swift_bic": "CABLZAJJ",
+      "bank_address": "5 Neutron Road, Techno Park, Stellenbosch, 7600, South Africa",
+      "currency": "ZAR"
+    }
+  },
+  "debit": {
+    "status": "EXECUTED",
+    "account": "000411071",
+    "amount": 1000000000.0,
+    "currency": "ZAR",
+    "debit_method": "BANK_API_DOMESTIC_EFT",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00",
+    "transaction_ref": "STD-OPS-1B_ZAR_BOUWER_MALHERBE_CAPITEC-20260326_061848"
+  },
+  "settlement": {
+    "status": "SETTLED",
+    "settlement_type": "T+0_RTGS",
+    "rail": "SARB_SAMOS",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00",
+    "settlement_id": "SAMOS-4BBE4C4E7C7647F0"
+  },
+  "credit": {
+    "status": "CREDITED",
+    "account": "1050711262",
+    "beneficiary": "Bouwer Malherbe Attorneys and Conveyancers",
+    "bank": "Capitec Business",
+    "amount": 1000000000.0,
+    "currency": "ZAR",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00"
+  },
+  "blockchain": {
+    "status": "ANCHORED",
+    "blockchain": "KORENET_ENTERPRISE_CHAIN",
+    "block_height": 8548709,
+    "transaction_hash": "0x0e5f863b4929422ebee0c235b4e366ecee09f31b7db2471fb577b7dcbaa07cd0",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00"
+  },
+  "security": {
+    "lick_signature": "385a0fa5537cb8b0e3196affc5c5234089dec59a56655ac592d8cef79b32a78c",
+    "mtls_enabled": true,
+    "quantum_handshake": true
+  },
+  "compliance": {
+    "settlement_type": "T+0",
+    "regulatory_rail": "SARB_SAMOS_RTGS",
+    "anti_fraud_checks": "PASSED",
+    "aml_screening": "PASSED"
+  }
+}

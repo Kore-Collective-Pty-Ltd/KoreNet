@@ -1,0 +1,97 @@
+# Durable renewer for the KoreNet inbound two-way Graph subscription.
+#
+# Teams channel change-notification subscriptions have a hard 60-minute Graph
+# lifetime cap. Without periodic renewal the inbound leg (Teams channel ->
+# /api/graph/notifications -> korenet-graph-events -> mcp-eventbus consumers)
+# silently lapses. This CronJob:
+#   1. Mints a Microsoft Graph token via the SAME workload identity the
+#      mcp-graph server uses (SA mcp-graph-sa, client-id 9af5cceb-...),
+#      exchanging the projected federated token for a Graph access token.
+#   2. Renews every subscription this app owns (PATCH expirationDateTime).
+#   3. Recreates the channel subscription if it has lapsed/disappeared.
+#
+# Runs every 30 minutes (safely under the 60-minute cap).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: graph-subscription-renewer
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: graph-subscription-renewer
+    app.kubernetes.io/part-of: korenet-quantum-sovereign-mesh
+    korenet.io/purpose: inbound-graph-subscription-renewal
+spec:
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: graph-subscription-renewer
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: mcp-graph-sa
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: renewer
+              image: mcr.microsoft.com/azure-cli:2.64.0
+              imagePullPolicy: IfNotPresent
+              command: ["python3", "/scripts/renew.py"]
+              env:
+                - name: TEAMS_TEAM_ID
+                  valueFrom:
+                    configMapKeyRef:
+                      name: mcp-graph-config
+                      key: TEAMS_TEAM_ID
+                - name: TEAMS_CHANNEL_ID
+                  valueFrom:
+                    configMapKeyRef:
+                      name: mcp-graph-config
+                      key: TEAMS_CHANNEL_ID
+                - name: GRAPH_NOTIFICATION_URL
+                  valueFrom:
+                    configMapKeyRef:
+                      name: mcp-graph-config
+                      key: GRAPH_NOTIFICATION_URL
+                - name: GRAPH_CLIENT_STATE_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: mcp-graph-secrets
+                      key: GRAPH_CLIENT_STATE_SECRET
+              volumeMounts:
+                - name: renewer-script
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "250m"
+                  memory: "256Mi"
+          volumes:
+            - name: renewer-script
+              configMap:
+                name: graph-subscription-renewer-script
+                defaultMode: 0555
+            - name: tmp
+              emptyDir: {}

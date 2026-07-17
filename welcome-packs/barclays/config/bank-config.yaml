@@ -1,0 +1,37 @@
+bank:
+  name: "Barclays Bank PLC"
+  swiftCode: "BARCGB22"
+  branchCode: "203301"
+  country: "GB"
+  currency: "GBP"
+  jurisdiction: "FCA"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_GLOBAL"
+  weeklyLimit: 5000000000.00
+  dailyLimit: 1500000000.00
+  singleTransactionLimit: 500000000.00
+  multiSigThreshold: 3
+
+paymentRails:
+  - type: "CHAPS"
+    enabled: true
+  - type: "BACS"
+    enabled: true
+  - type: "FPS"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "FCA"
+  - "PRA"
+
+branding:
+  primaryColorHex: "#00AEEF"
+  secondaryColorHex: "#FFFFFF"

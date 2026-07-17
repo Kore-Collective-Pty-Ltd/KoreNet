@@ -1,0 +1,32 @@
+{{- if .Values.autoscaling.enabled }}
+# NOTE: The Prime authority is SINGLE_AUTHORITY (replicas=1). This HPA is
+# provided for a separate stateless consumer tier only. Enabling it against the
+# authority Deployment would violate the single-authority invariant.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "benjii-prime.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "benjii-prime.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "benjii-prime.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetMemoryUtilizationPercentage }}
+{{- end }}

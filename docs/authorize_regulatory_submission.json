@@ -1,0 +1,7 @@
+{
+  "koreId": "SENTINEL_REGULATORY_AUTHORIZATION",
+  "actor": "bryan@korenet.cloud",
+  "requestedAction": "AUTHORIZE_REGULATORY_SUBMISSION",
+  "justification": "Bryan Maiden authorized regulatory submission - Sentinel Escalation Workflow regulatory pack authorized for submission to regulators",
+  "timestamp": "2026-01-07T11:45:36Z"
+}

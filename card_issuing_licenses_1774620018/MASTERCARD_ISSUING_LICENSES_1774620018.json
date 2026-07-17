@@ -1,0 +1,112 @@
+{
+  "network": "Mastercard",
+  "bin_number": "537856",
+  "ica": "ICA-537856",
+  "licenses": [
+    {
+      "type": "PRINCIPAL_MEMBER",
+      "name": "Mastercard Principal Member License",
+      "authority": "Mastercard International Incorporated",
+      "description": "Authorizes KoreOne as a Principal Member to issue Mastercard-branded payment cards",
+      "membership_level": "Principal Member",
+      "geographic_scope": "Global",
+      "card_types_authorized": [
+        "Credit",
+        "Debit",
+        "Prepaid",
+        "Commercial"
+      ],
+      "services_authorized": [
+        "Card issuance",
+        "Transaction authorization",
+        "Settlement participation",
+        "Dispute management",
+        "Merchant acquiring (optional)",
+        "MDES tokenization",
+        "3D Secure services"
+      ],
+      "regulatory_framework": "Mastercard Rules and Standards, PCI DSS",
+      "compliance_requirements": [
+        "PCI DSS Level 1 certification",
+        "Annual compliance attestation",
+        "Regular security audits",
+        "Brand usage guidelines adherence",
+        "Transaction quality standards"
+      ],
+      "license_id": "LIC-MASTERCARD-PRINCIPAL_MEMBER-2026-EB5531BC",
+      "certificate_number": "CERT-B25352344466",
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "principal_contact": "compliance@koreone.global"
+      },
+      "bin_assignment": {
+        "bin_number": "537856",
+        "ica_number": "ICA-537856",
+        "bin_range": "5378560000-5378569999"
+      },
+      "issuance_date": "2026-03-27T14:00:18.530856+00:00",
+      "effective_date": "2026-01-15T00:00:00Z",
+      "expiry_date": "2031-03-26T14:00:18.531855+00:00",
+      "renewal_terms": "Licensed in perpetuity subject to compliance and annual renewal fee",
+      "fees": {
+        "initial_fee": "USD $250,000",
+        "annual_fee": "USD $50,000",
+        "transaction_fees": "As per network fee schedule"
+      },
+      "status": "ACTIVE",
+      "compliance_status": "COMPLIANT",
+      "last_audit_date": "2026-03-15",
+      "next_audit_date": "2027-03-15"
+    },
+    {
+      "type": "CARD_ISSUER_LICENSE",
+      "name": "Mastercard Card Issuer License",
+      "authority": "Mastercard International Incorporated",
+      "description": "License to manufacture and distribute Mastercard-branded cards",
+      "covers": [
+        "Physical card issuance",
+        "Virtual card provisioning",
+        "Card personalization"
+      ],
+      "manufacturing_requirements": [
+        "EMV chip personalization",
+        "Magnetic stripe encoding",
+        "Contactless antenna integration",
+        "Mastercard brand compliance"
+      ],
+      "license_id": "LIC-MASTERCARD-CARD_ISSUER_LICENSE-2026-A24DA3FA",
+      "certificate_number": "CERT-732DCB629C35",
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "principal_contact": "compliance@koreone.global"
+      },
+      "bin_assignment": {
+        "bin_number": "537856",
+        "ica_number": "ICA-537856",
+        "bin_range": "5378560000-5378569999"
+      },
+      "issuance_date": "2026-03-27T14:00:18.532857+00:00",
+      "effective_date": "2026-01-15T00:00:00Z",
+      "expiry_date": "2031-03-26T14:00:18.532857+00:00",
+      "renewal_terms": "Licensed in perpetuity subject to compliance and annual renewal fee",
+      "fees": {
+        "initial_fee": "USD $250,000",
+        "annual_fee": "USD $50,000",
+        "transaction_fees": "As per network fee schedule"
+      },
+      "status": "ACTIVE",
+      "compliance_status": "COMPLIANT",
+      "last_audit_date": "2026-03-15",
+      "next_audit_date": "2027-03-15"
+    }
+  ],
+  "issuance_timestamp": "2026-03-27T14:00:18.533869+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "MASTERCARD-LICENSE-5669E0ED0957C5CE49CA38E2EA5AA6D2"
+}

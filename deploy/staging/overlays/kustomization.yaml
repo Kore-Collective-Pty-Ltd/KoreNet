@@ -1,0 +1,82 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# ── KoreNet Staging Overlay ──────────────────────────────────────────────────
+# Applies to: akskoreneetstage (korenet-staging RG, eastus, K8s 1.34)
+# Source:     Production exports from akskoreneet (korenetprod)
+#
+# Run from repo root:
+#   kubectl --context akskoreneetstage apply -f deploy/staging/prod-deploy.yaml
+#   kubectl --context akskoreneetstage apply -f deploy/staging/prod-service.yaml
+#   (etc. — direct apply avoids kustomize path restrictions)
+#
+# Or use: .\deploy\staging\Invoke-StagingSetup.ps1
+
+# NOTE: kustomize requires resources to be inside or below the overlay dir.
+# The prod-*.yaml files live in the parent dir, so use direct kubectl apply
+# (see Invoke-StagingSetup.ps1 step 8).  This file documents the intent.
+
+# ── Staging conventions ───────────────────────────────────────────────────────
+# - All replicas: 1  (scale as needed)
+# - CronJobs:     suspended
+# - Ingress:      staging.*.korenet.cloud → LB 20.124.79.166
+# - Secrets:      run bootstrap-secrets.sh with staging credentials
+# - ACR:          korenetsacr.azurecr.io (same as prod, attached via managed identity)
+
+
+# ── KoreNet Staging Overlay ──────────────────────────────────────────────────
+# Applies to: akskoreneetstage
+# Source:     Production exports from akskoreneet (korenetprod)
+#
+# Changes from production:
+#  - All replica counts reduced to 1 (staging: min footprint)
+#  - Ingress hosts prefixed with staging. (*.korenet.cloud → staging.*.korenet.cloud)
+#  - imagePullSecrets → acr-pull-secret
+#  - Staging-specific labels/annotations
+#  - Remove cluster-scoped fields (resourceVersion, uid, creationTimestamp)
+
+namespace: default
+
+resources:
+  - ../prod-deploy.yaml
+  - ../prod-service.yaml
+  - ../prod-statefulset.yaml
+  - ../prod-cronjob.yaml
+  - ../prod-configmap.yaml
+
+# ── Strip cluster-managed metadata ────────────────────────────────────────────
+patches:
+  # Reduce all replicas to 1 in staging
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  # StatefulSet: 1 replica
+  - target:
+      kind: StatefulSet
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  # Suspend all CronJobs by default in staging
+  - target:
+      kind: CronJob
+    patch: |-
+      - op: replace
+        path: /spec/suspend
+        value: true
+
+# ── Common labels ─────────────────────────────────────────────────────────────
+commonLabels:
+  environment: staging
+  cluster: akskoreneetstage
+
+# ── Image pull secrets ────────────────────────────────────────────────────────
+# Applied via the secret created in create-staging-cluster.sh
+
+# ── Staging-specific name suffix (optional — remove to keep same names) ───────
+# nameSuffix: -staging
+
+images: []
