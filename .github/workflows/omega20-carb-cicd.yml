@@ -1,0 +1,140 @@
+# KoreNet Omega 20 — Carbon / Sustainability Intelligence CI/CD (OIDC only).
+name: omega20-carb-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/omega20/carbon-intelligence/**'
+      - 'Tools/mcp-carbon-intelligence-server/**'
+      - 'deploy/omega20/carbon-intelligence/**'
+      - '.github/workflows/omega20-carb-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/omega20/carbon-intelligence/**'
+      - 'Tools/mcp-carbon-intelligence-server/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  CARB_IMAGE: omega20-carbon-intelligence
+  MCP_IMAGE: mcp-carbon-intelligence-server
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  test-python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/omega20/carbon-intelligence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check carb tests
+          isort --check-only --profile black carb tests
+      - name: Unit tests
+        env:
+          CARB_LICK_ALLOW_DEV_KEY: 'true'
+          CARB_AUTH_ENFORCE: 'false'
+          PYTHONPATH: ${{ github.workspace }}/services/omega20/carbon-intelligence
+        run: pytest tests/ -q
+
+  build-mcp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Tools/mcp-carbon-intelligence-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  build-and-push:
+    needs: [test-python, build-mcp]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build CARB image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$CARB_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file services/omega20/carbon-intelligence/Dockerfile \
+            services/omega20/carbon-intelligence
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-carbon-intelligence-server/Dockerfile \
+            Tools/mcp-carbon-intelligence-server
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Roll out new images
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/omega20-carbon-intelligence \
+            carb="$ACR_NAME.azurecr.io/$CARB_IMAGE:$TAG" -n default
+          kubectl set image deployment/mcp-carbon-intelligence \
+            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/omega20-carbon-intelligence -n default --timeout=180s
+          kubectl rollout status deployment/mcp-carbon-intelligence -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/omega20-carbon-intelligence -n default || true
+          kubectl rollout undo deployment/mcp-carbon-intelligence -n default || true
