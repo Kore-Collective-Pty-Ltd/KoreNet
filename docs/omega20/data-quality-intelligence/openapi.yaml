@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Data Quality Intelligence (DQ)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only data-quality intelligence. Ingests a data-quality
+    snapshot (dataset profiles + column profiles) and returns LICK-signed
+    intelligence: freshness (age vs SLA), completeness (observed vs expected
+    rows), column quality (null-ratio + key-duplicate anomalies), schema-drift
+    detection, and PROPOSE-ONLY alert/quarantine runbooks. Ratios are exact
+    Decimal. Quarantines nothing, edits no schema, backfills nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://dataquality.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/dq/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied data-quality snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: LICK-signed data-quality report, content: { application/json: { schema: { $ref: '#/components/schemas/DataQualityReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/dq/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live profile snapshot and produce a data-quality report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed data-quality report, content: { application/json: { schema: { $ref: '#/components/schemas/DataQualityReport' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/dq/freshness:
+    post:
+      operationId: freshnessStatus
+      summary: Dataset freshness (age vs SLA)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: Freshness (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/dq/completeness:
+    post:
+      operationId: completenessStatus
+      summary: Dataset completeness (observed vs expected rows)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: Completeness (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/dq/columns:
+    post:
+      operationId: columnQuality
+      summary: Column quality (null/dup anomalies) + schema drift
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: Column quality + schema drift (LICK-signed), content: { application/json: { schema: { type: object } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    ColumnProfile:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        dtype: { type: string }
+        totalCount: { type: integer }
+        nullCount: { type: integer }
+        distinctCount: { type: integer }
+        expectedDtype: { type: string }
+        isKey: { type: boolean }
+    DatasetProfile:
+      type: object
+      required: [dataset]
+      properties:
+        dataset: { type: string }
+        source: { type: string }
+        rowCount: { type: integer }
+        expectedRowCount: { type: integer }
+        lastUpdated: { type: string, format: date-time }
+        asOf: { type: string, format: date-time }
+        expectedIntervalMinutes: { type: integer }
+        columns: { type: array, items: { $ref: '#/components/schemas/ColumnProfile' } }
+    SnapshotBody:
+      type: object
+      properties:
+        datasets: { type: array, items: { $ref: '#/components/schemas/DatasetProfile' } }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    DataQualityReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        datasetCount: { type: integer }
+        allHealthy: { type: boolean }
+        freshness: { type: array, items: { type: object } }
+        completeness: { type: array, items: { type: object } }
+        columnQuality: { type: array, items: { type: object } }
+        schemaDrift: { type: array, items: { type: object } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string }

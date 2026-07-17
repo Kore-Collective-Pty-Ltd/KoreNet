@@ -1,0 +1,46 @@
+# KoreNet Omega 20 — Data Quality Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql.
+# Ratios are serialized as floats (exact Decimal on the REST surface).
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ColumnQualityState {
+  HEALTHY
+  NULL_ANOMALY
+  DUP_ANOMALY
+}
+
+type Freshness {
+  dataset: String!
+  ageMinutes: Float!
+  stalenessRatio: Float!
+  stale: Boolean!
+  severity: Severity!
+}
+
+type ColumnQuality {
+  dataset: String!
+  column: String!
+  nullRatio: Float!
+  dupRatio: Float!
+  state: ColumnQualityState!
+  severity: Severity!
+}
+
+type DataQualityReport {
+  correlationId: String!
+  datasetCount: Int!
+  allHealthy: Boolean!
+  freshness: [Freshness!]!
+  columnQuality: [ColumnQuality!]!
+}
+
+type Query {
+  """Pull the live profile snapshot and produce a data-quality report (read-only)."""
+  dataQualityReport: DataQualityReport!
+}

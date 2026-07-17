@@ -26,7 +26,7 @@
 | 11 | Platform FinOps Intelligence | `services/omega20/finops-intelligence` (`fin/`) | Cloud cost + efficiency: rightsizing, idle/waste, cost anomalies, budget forecast, commitment gaps | Γ£à (service+MCP+IaC+docs merged; deployed live 2/2 + 1/1) |
 | 12 | SLO / Error-Budget Intelligence | `services/omega20/slo-intelligence` (`slo/`) | SLI ingestion, SLO burn-rate, error-budget forecast, release-freeze proposals | Γ£à (service+MCP+IaC+docs complete) |
 | 13 | Capacity & Scaling Intelligence | `services/omega20/capacity-intelligence` (`cap/`) | Headroom, saturation forecast, HPA/node-pool sizing proposals | Γ£à (service+MCP+IaC+docs complete) |
-| 14 | Data Quality Intelligence | `data-quality-intelligence` (`dq/`) | Freshness, completeness, schema-drift, null/dup anomaly detection | ⬜ |
+| 14 | Data Quality Intelligence | `services/omega20/data-quality-intelligence` (`dq/`) | Freshness, completeness, schema-drift, null/dup anomaly detection | Γ£à (service+MCP+IaC+docs complete) |
 | 15 | Dependency & Supply-Chain Intelligence | `supplychain-intelligence` (`sci/`) | SBOM diff, CVE exposure, license risk, provenance attestation checks | ⬜ |
 | 16 | Access & Entitlement Intelligence | `access-intelligence` (`aei/`) | Over-privilege detection, dormant identity, RBAC drift, least-privilege proposals | ⬜ |
 | 17 | Network Path Intelligence | `network-intelligence` (`net/`) | Reachability, NSG/UDR drift, egress exposure, latency-path analysis | ⬜ |

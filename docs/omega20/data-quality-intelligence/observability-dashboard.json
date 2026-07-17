@@ -1,0 +1,52 @@
+{
+  "displayName": "KoreNet Omega 20 — Data Quality Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Data Quality Intelligence service.",
+  "tiles": [
+    {
+      "title": "DQ reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'dq.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All datasets healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'dq.report' | top 1 by TimeGenerated desc | project tostring(Properties['allHealthy'])"
+    },
+    {
+      "title": "Stale-dataset events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.DataQuality.DatasetStale' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Schema-drift events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.DataQuality.SchemaDrift' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Column anomalies by state",
+      "type": "barchart",
+      "query": "AppEvents | where Name == 'KoreNet.DataQuality.AnomalyDetected' | summarize count() by tostring(Properties['state'])"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-data-quality-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-data-quality-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "DQ error surge", "condition": "count of korenet-infrastructure-errors from omega20-data-quality-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "DQ upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "DQ LICK signing disabled", "condition": "readyz.lickSigning == false", "severity": 1 },
+    { "name": "CRITICAL data anomaly", "condition": "AnomalyDetected severity == CRITICAL", "severity": 2 }
+  ]
+}
