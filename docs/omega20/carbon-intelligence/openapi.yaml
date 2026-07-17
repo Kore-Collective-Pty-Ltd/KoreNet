@@ -1,0 +1,150 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Carbon / Sustainability Intelligence (CARB)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only carbon + sustainability intelligence. Ingests a
+    carbon snapshot (workloads with utilisation + placement, and regions with
+    grid carbon intensity + renewable share) and returns LICK-signed
+    intelligence: per-workload energy (kWh) + kgCO2e footprints, carbon-aware
+    region relocation recommendations, and PROPOSE-ONLY reschedule/rightsize/
+    review runbooks. Emissions are exact Decimal. Migrates, resizes, and
+    reschedules nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://carbon.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/carbon/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied carbon snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: LICK-signed carbon report, content: { application/json: { schema: { $ref: '#/components/schemas/CarbonReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/carbon/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live telemetry snapshot and produce a carbon report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed carbon report, content: { application/json: { schema: { $ref: '#/components/schemas/CarbonReport' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/carbon/footprint:
+    post:
+      operationId: workloadFootprint
+      summary: Per-workload energy + kgCO2e footprint
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: Footprints (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/carbon/recommendations:
+    post:
+      operationId: regionRecommendations
+      summary: Carbon-aware region relocation recommendations
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: Recommendations (LICK-signed), content: { application/json: { schema: { type: object } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    Region:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        gridIntensity: { type: number, description: "gCO2e/kWh" }
+        renewableFraction: { type: number, minimum: 0, maximum: 1 }
+        pue: { type: number }
+    Workload:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        namespace: { type: string }
+        region: { type: string }
+        cpuMillicores: { type: integer }
+        memoryMib: { type: integer }
+        replicas: { type: integer }
+        runtimeHours: { type: number }
+        wattsPerVcpu: { type: number }
+    SnapshotBody:
+      type: object
+      properties:
+        workloads: { type: array, items: { $ref: '#/components/schemas/Workload' } }
+        regions: { type: array, items: { $ref: '#/components/schemas/Region' } }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    CarbonReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        workloadCount: { type: integer }
+        totalKgCo2e: { type: string, description: "Decimal string" }
+        totalEnergyKwh: { type: string, description: "Decimal string" }
+        potentialSavingKgCo2e: { type: string, description: "Decimal string" }
+        footprints: { type: array, items: { type: object } }
+        recommendations: { type: array, items: { type: object } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string }
