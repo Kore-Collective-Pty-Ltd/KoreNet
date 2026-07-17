@@ -133,6 +133,7 @@ _EXTERNAL_FASTAPI_ROUTER_MODULES = [
     "pipeline_endpoints",
     "trade_finance_endpoints",
     "crm_endpoints",
+    "bpm_endpoints",
 ]
 
 
@@ -2566,6 +2567,28 @@ def create_app(
     # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
+
+    # Business Suite BPM workflow engine — mounts /api/v1/bpm/* (workflow
+    # definitions, instances, tasks, approvals). The bridge/orchestrators
+    # (start_orchestration_workflow, bpm_sovereign_orchestrator) were already
+    # wired internally, but this CRUD/observability router was never exposed
+    # (register_business_suite was defined but never called). The companion
+    # /api/bpm/* dashboard router (bpm_endpoints) is mounted via the external
+    # FastAPI module list. Guarded fail-soft so a business-suite import issue can
+    # never take down the core payment/settlement API surface.
+    try:
+        from korenet_infrastructure.api.business_suite.bpm_router import (
+            router as business_suite_bpm_router,
+        )
+
+        app.include_router(
+            business_suite_bpm_router,
+            dependencies=[Depends(auth_mw.require_auth)],
+        )
+        logger.info("Business Suite BPM router mounted at /api/v1/bpm")
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Business Suite BPM router mount failed (non-fatal): %s", exc)
+
 
     # Segregated Treasury Clearing Core — clearing-based, fail-closed treasury
     # operating model (Treasury Core / Clearing / Switch / Settlement / Payroll /
