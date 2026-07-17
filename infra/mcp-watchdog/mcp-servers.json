@@ -556,7 +556,7 @@
       "restartArgs": ["restart", "simulation-mcp"],
       "fallbackRestartCommand": "npx",
       "fallbackRestartArgs": ["@korenet/simulation-mcp@latest", "--port", "9125"],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_SIMULATION"
     },
