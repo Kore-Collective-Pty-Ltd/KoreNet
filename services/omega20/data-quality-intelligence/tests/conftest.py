@@ -9,7 +9,7 @@ import pytest
 os.environ.setdefault("DQ_LICK_ALLOW_DEV_KEY", "true")
 
 from dq.config import Settings  # noqa: E402
-from dq.models import ColumnProfile, DatasetProfile  # noqa: E402
+from dq.models import ColumnStat, Dataset, ExpectedColumn  # noqa: E402
 from dq.security import LickSigner  # noqa: E402
 
 
@@ -26,69 +26,57 @@ def signer(settings: Settings) -> LickSigner:
 @pytest.fixture
 def datasets():
     return [
-        # HEALTHY: fresh, complete, unique, no drift.
-        DatasetProfile(
+        # HEALTHY: fresh, complete, on-volume, no dupes, schema matches.
+        Dataset(
             name="customers",
-            source="warehouse",
-            rowCount=1000,
-            ageHours=2.0,
-            freshnessSlaHours=24.0,
+            namespace="crm",
+            rowCount=10000,
+            expectedRowCount=10000,
+            lastUpdatedMinutesAgo=10,
+            freshnessSlaMinutes=60,
+            duplicateCount=0,
             columns=[
-                ColumnProfile(
-                    name="id",
-                    rowCount=1000,
-                    nullCount=0,
-                    duplicateCount=0,
-                    dtype="int",
-                    expectedDtype="int",
-                    baselineNullFraction=0.0,
-                ),
-                ColumnProfile(
-                    name="email",
-                    rowCount=1000,
-                    nullCount=5,
-                    duplicateCount=2,
-                    dtype="string",
-                    expectedDtype="string",
-                    baselineNullFraction=0.005,
-                ),
+                ColumnStat(name="id", type="int", nullCount=0),
+                ColumnStat(name="email", type="string", nullCount=5),
+            ],
+            expectedColumns=[
+                ExpectedColumn(name="id", type="int", required=True),
+                ExpectedColumn(name="email", type="string", required=True),
             ],
         ),
-        # STALE + INCOMPLETE + DUPLICATE + SCHEMA_DRIFT + NULL_SPIKE.
-        DatasetProfile(
-            name="transactions",
-            source="stream",
-            rowCount=1000,
-            ageHours=48.0,
-            freshnessSlaHours=24.0,
+        # FAILING: stale, missing required column, high nulls, volume low.
+        Dataset(
+            name="orders",
+            namespace="sales",
+            rowCount=4000,
+            expectedRowCount=10000,
+            lastUpdatedMinutesAgo=600,
+            freshnessSlaMinutes=60,
+            duplicateCount=400,
             columns=[
-                ColumnProfile(
-                    name="amount",
-                    rowCount=1000,
-                    nullCount=100,  # completeness 0.90 < floor 0.98 -> INCOMPLETE
-                    duplicateCount=0,
-                    dtype="string",  # != expected "decimal" -> SCHEMA_DRIFT (wins)
-                    expectedDtype="decimal",
-                    baselineNullFraction=0.01,
-                ),
-                ColumnProfile(
-                    name="ref",
-                    rowCount=1000,
-                    nullCount=0,
-                    duplicateCount=50,  # 0.05 >= ceiling 0.01 -> DUPLICATE
-                    dtype="string",
-                    expectedDtype="string",
-                    baselineNullFraction=0.0,
-                ),
-                ColumnProfile(
-                    name="status",
-                    rowCount=1000,
-                    nullCount=150,  # null 0.15 vs baseline 0.0 -> NULL_SPIKE
-                    duplicateCount=0,
-                    dtype="string",
-                    expectedDtype="string",
-                    baselineNullFraction=0.0,
-                ),
+                ColumnStat(name="id", type="int", nullCount=800),
+            ],
+            expectedColumns=[
+                ExpectedColumn(name="id", type="int", required=True),
+                ExpectedColumn(name="amount", type="decimal", required=True),
+            ],
+        ),
+        # DEGRADED: schema type change + minor nulls, otherwise ok.
+        Dataset(
+            name="events",
+            namespace="telemetry",
+            rowCount=50000,
+            expectedRowCount=50000,
+            lastUpdatedMinutesAgo=20,
+            freshnessSlaMinutes=60,
+            duplicateCount=0,
+            columns=[
+                ColumnStat(name="ts", type="string", nullCount=0),
+                ColumnStat(name="kind", type="string", nullCount=100),
+            ],
+            expectedColumns=[
+                ExpectedColumn(name="ts", type="timestamp", required=True),
+                ExpectedColumn(name="kind", type="string", required=True),
             ],
         ),
     ]

@@ -1,7 +1,7 @@
 """Domain models for Data Quality Intelligence.
 
-Scores and fractions use Decimal for exact arithmetic (never float drift).
-Freshness age is in hours; fractions are 0..1.
+Quality scores and ratios use Decimal for exact arithmetic (never float drift).
+Every authoritative report is LICK-signed downstream.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -21,74 +21,87 @@ class _Base(BaseModel):
 # --------------------------------------------------------------------------
 # Inputs
 # --------------------------------------------------------------------------
-class ColumnProfile(_Base):
-    """Observed profile of a single column."""
+class ColumnStat(_Base):
+    """Observed statistics for one column in a dataset."""
 
     name: str
-    row_count: int = Field(default=0, alias="rowCount")
+    type: str = "unknown"
     null_count: int = Field(default=0, alias="nullCount")
     distinct_count: int = Field(default=0, alias="distinctCount")
+
+
+class ExpectedColumn(_Base):
+    """A column the dataset's contract expects."""
+
+    name: str
+    type: str = "unknown"
+    required: bool = True
+
+
+class Dataset(_Base):
+    """A dataset's freshness, volume, completeness, duplication and schema."""
+
+    name: str
+    namespace: str = "default"
+    row_count: int = Field(default=0, alias="rowCount")
+    expected_row_count: int = Field(default=0, alias="expectedRowCount")
+    last_updated_minutes_ago: int = Field(default=0, alias="lastUpdatedMinutesAgo")
+    freshness_sla_minutes: int = Field(default=0, alias="freshnessSlaMinutes")
     duplicate_count: int = Field(default=0, alias="duplicateCount")
-    dtype: str = ""
-    # Optional baselines for drift detection.
-    expected_dtype: Optional[str] = Field(default=None, alias="expectedDtype")
-    baseline_null_fraction: Optional[float] = Field(
-        default=None, alias="baselineNullFraction"
+    columns: List[ColumnStat] = Field(default_factory=list)
+    expected_columns: List[ExpectedColumn] = Field(
+        default_factory=list, alias="expectedColumns"
     )
 
 
-class DatasetProfile(_Base):
-    """A dataset's freshness + per-column profiles."""
-
-    name: str
-    source: str = "unknown"
-    row_count: int = Field(default=0, alias="rowCount")
-    age_hours: float = Field(default=0.0, alias="ageHours")
-    freshness_sla_hours: float = Field(default=24.0, alias="freshnessSlaHours")
-    columns: List[ColumnProfile] = Field(default_factory=list)
-
-
-class DataQualitySnapshot(_Base):
-    datasets: List[DatasetProfile] = Field(default_factory=list)
+class QualitySnapshot(_Base):
+    datasets: List[Dataset] = Field(default_factory=list)
     captured_at: datetime = Field(default_factory=datetime.utcnow, alias="capturedAt")
 
 
 # --------------------------------------------------------------------------
 # Outputs
 # --------------------------------------------------------------------------
-class FreshnessState(str, Enum):
-    FRESH = "FRESH"
-    STALE = "STALE"
+class DimensionStatus(str, Enum):
+    PASS = "PASS"
+    WARN = "WARN"
+    FAIL = "FAIL"
 
 
-class ColumnIssue(str, Enum):
-    OK = "OK"
-    INCOMPLETE = "INCOMPLETE"
-    DUPLICATE = "DUPLICATE"
-    NULL_SPIKE = "NULL_SPIKE"
-    SCHEMA_DRIFT = "SCHEMA_DRIFT"
+class DatasetStatus(str, Enum):
+    HEALTHY = "HEALTHY"
+    DEGRADED = "DEGRADED"
+    FAILING = "FAILING"
 
 
-class ColumnFinding(_Base):
-    column: str
-    issue: ColumnIssue
-    null_fraction: Decimal = Field(alias="nullFraction")
-    duplicate_fraction: Decimal = Field(alias="duplicateFraction")
+class DimensionResult(_Base):
+    dimension: str
+    score: Decimal
+    status: DimensionStatus
     rationale: str
 
 
-class DatasetReport(_Base):
-    dataset: str
-    source: str
-    freshness_state: FreshnessState = Field(alias="freshnessState")
-    age_hours: Decimal = Field(alias="ageHours")
-    sla_hours: Decimal = Field(alias="slaHours")
-    completeness_score: Decimal = Field(alias="completenessScore")
-    uniqueness_score: Decimal = Field(alias="uniquenessScore")
-    validity_score: Decimal = Field(alias="validityScore")
-    overall_score: Decimal = Field(alias="overallScore")
-    healthy: bool
-    findings: List[ColumnFinding] = Field(default_factory=list)
+class SchemaDrift(_Base):
+    added: List[str] = Field(default_factory=list)
+    removed_required: List[str] = Field(default_factory=list, alias="removedRequired")
+    type_changed: List[str] = Field(default_factory=list, alias="typeChanged")
+
+    @property
+    def has_drift(self) -> bool:
+        return bool(self.added or self.removed_required or self.type_changed)
+
+
+class DatasetQuality(_Base):
+    name: str
+    namespace: str
+    quality_score: Decimal = Field(alias="qualityScore")
+    status: DatasetStatus
+    freshness: DimensionResult
+    completeness: DimensionResult
+    volume: DimensionResult
+    dedupe: DimensionResult
+    schema_check: DimensionResult = Field(alias="schema")
+    schema_drift: SchemaDrift = Field(alias="schemaDrift")
 
 
 class RunbookProposal(_Base):
@@ -97,14 +110,18 @@ class RunbookProposal(_Base):
     rationale: str
     expected_outcome: str = Field(alias="expectedOutcome")
     confirmation_phrase: str = Field(alias="confirmationPhrase")
+    execution_tool: str = Field(default="runbooks_execute", alias="executionTool")
     correlation_id: str = Field(alias="correlationId")
 
 
 class DataQualityReport(_Base):
     correlation_id: str = Field(alias="correlationId")
-    generated_at: datetime = Field(alias="generatedAt")
+    generated_at: datetime = Field(default_factory=datetime.utcnow, alias="generatedAt")
     dataset_count: int = Field(alias="datasetCount")
-    all_healthy: bool = Field(alias="allHealthy")
-    datasets: List[DatasetReport] = Field(default_factory=list)
+    all_datasets_healthy: bool = Field(alias="allDatasetsHealthy")
+    failing_count: int = Field(alias="failingCount")
+    datasets: List[DatasetQuality] = Field(default_factory=list)
     proposals: List[RunbookProposal] = Field(default_factory=list)
-    lick_signature: Optional[dict] = Field(default=None, alias="lickSignature")
+    lick_signature: Optional[Dict[str, str]] = Field(
+        default=None, alias="lickSignature"
+    )
