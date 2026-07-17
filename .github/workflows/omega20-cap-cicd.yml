@@ -1,0 +1,140 @@
+# KoreNet Omega 20 — Capacity & Scaling Intelligence CI/CD (OIDC only).
+name: omega20-cap-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/omega20/capacity-intelligence/**'
+      - 'Tools/mcp-capacity-intelligence-server/**'
+      - 'deploy/omega20/capacity-intelligence/**'
+      - '.github/workflows/omega20-cap-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/omega20/capacity-intelligence/**'
+      - 'Tools/mcp-capacity-intelligence-server/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  CAP_IMAGE: omega20-capacity-intelligence
+  MCP_IMAGE: mcp-capacity-intelligence-server
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  test-python:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    defaults:
+      run:
+        working-directory: services/omega20/capacity-intelligence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check cap tests
+          isort --check-only --profile black cap tests
+      - name: Unit tests
+        env:
+          CAP_LICK_ALLOW_DEV_KEY: 'true'
+          CAP_AUTH_ENFORCE: 'false'
+          PYTHONPATH: ${{ github.workspace }}/services/omega20/capacity-intelligence
+        run: pytest tests/ -q
+
+  build-mcp:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    defaults:
+      run:
+        working-directory: Tools/mcp-capacity-intelligence-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  build-and-push:
+    needs: [test-python, build-mcp]
+    if: github.event_name != 'pull_request'
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build CAP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$CAP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file services/omega20/capacity-intelligence/Dockerfile \
+            services/omega20/capacity-intelligence
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-capacity-intelligence-server/Dockerfile \
+            Tools/mcp-capacity-intelligence-server
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Roll out new images
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/omega20-capacity-intelligence \
+            cap="$ACR_NAME.azurecr.io/$CAP_IMAGE:$TAG" -n default
+          kubectl set image deployment/mcp-capacity-intelligence \
+            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/omega20-capacity-intelligence -n default --timeout=180s
+          kubectl rollout status deployment/mcp-capacity-intelligence -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/omega20-capacity-intelligence -n default || true
+          kubectl rollout undo deployment/mcp-capacity-intelligence -n default || true
