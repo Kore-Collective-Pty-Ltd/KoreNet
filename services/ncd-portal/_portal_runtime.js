@@ -76,7 +76,7 @@ async function submitNCD(e) {
         dl.appendChild(li);
       });
       var finalPdf = result.final_pack_pdf || result.files.find(function(f) {
-        return /^Kore_Nation_Final_NCD_Pack_.*_Full_Pack\.pdf$/.test(f);
+        return /^Kore_Nation_Final_[A-Za-z_]+_Pack_.*_Full_Pack\.pdf$/.test(f);
       });
       if (result.instrument_kore_id) {
         var kidInp = document.getElementById('instrumentKoreIdInput');
