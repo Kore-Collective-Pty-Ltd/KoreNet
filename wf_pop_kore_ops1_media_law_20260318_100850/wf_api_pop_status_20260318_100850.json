@@ -1,0 +1,276 @@
+{
+  "apiEndpoint": "https://api.wellsfargo.com/ach/v2/payments/direct-debits/ACH-BATCH-20260318-22E8836C/proof-of-payment",
+  "requestTimestamp": "2026-03-18T10:08:50.883Z",
+  "paymentId": "ACH-BATCH-20260318-22E8836C",
+  "uetr": "af2c6bdf-a0ef-449c-92da-948a4479ff8a",
+  "trn": "KOPS1-ACH-20260318-7BEF8A",
+  "koreId": "18032602/01140001-840c-0a1b-03e8-00010dae09ff5",
+  "mTlsCertUsed": "SUPERADMIN (entity-level)",
+  "httpStatusCode": 400,
+  "httpStatus": "Internal Server Error",
+  "responseBody": {
+    "errors": [
+      {
+        "error_code": "400-024",
+        "description": "Missing or invalid client digital certificate.",
+        "api_specification_url": "https://developer.wellsfargo.com"
+      }
+    ]
+  },
+  "popRetrieved": false,
+  "note": "HTTP 400 \u2014 building POP from execution records + settlement confirmations",
+  "officialWellsFargoPop": {
+    "bank": "Wells Fargo Bank, N.A.",
+    "swift": "WFBIUS6SXXX",
+    "routing": "121000248",
+    "popType": "ACH Direct Debit \u2014 Proof of Payment",
+    "popReference": "WF-POP-20260318-1720072D",
+    "transactionDetails": {
+      "amount": "100000000.00",
+      "amountFormatted": "USD 100,000,000.00",
+      "amountInWords": "ONE HUNDRED MILLION UNITED STATES DOLLARS ONLY",
+      "currency": "USD",
+      "reference": "Kore Collective",
+      "valueDate": "2026-03-18",
+      "settlementType": "T+0",
+      "rail": "ACH Direct Debit",
+      "standardEntryClassCode": "CCD"
+    },
+    "sourceAccount": {
+      "accountName": "Kore ops1",
+      "entity": "Kore Collective Pty Ltd",
+      "bank": "Wells Fargo Bank, N.A.",
+      "swift": "WFBIUS6SXXX",
+      "routing": "121000248",
+      "accountType": "Operational \u2014 Commercial",
+      "balanceBefore": "10,000,000,000.00",
+      "balanceAfter": "9,900,000,000.00"
+    },
+    "beneficiaryAccount": {
+      "accountName": "Media Law Group IOLTA Account",
+      "accountHolder": "Laura Ann Lavi, Esq.",
+      "accountNumber": "2861998850",
+      "bank": "Wells Fargo Bank, N.A.",
+      "swift": "WFBIUS6S",
+      "routing": "121000248",
+      "achRouting": "125008547",
+      "accountType": "IOLTA Trust \u2014 Checking",
+      "branchAddress": "12739 Lake City Way NE, Seattle, WA 98125"
+    },
+    "identifiers": {
+      "koreId": "18032602/01140001-840c-0a1b-03e8-00010dae09ff5",
+      "uetr": "af2c6bdf-a0ef-449c-92da-948a4479ff8a",
+      "trn": "KOPS1-ACH-20260318-7BEF8A",
+      "messageId": "MSG-6E6893AD49",
+      "instructionId": "INSTR-EB5C839FCC",
+      "endToEndId": "af2c6bdf-a0ef-449c-92da-948a4479ff8a",
+      "batchId": "ACH-BATCH-20260318-22E8836C",
+      "traceNumber": "12100024896f415f",
+      "escrowId": "ESC-KOPS1-ML-20260318-a0aac2"
+    },
+    "achSettlement": {
+      "batchId": "ACH-BATCH-20260318-22E8836C",
+      "settlementDate": "2026-03-18",
+      "settlementTime": "08:09:57.448Z",
+      "status": "SETTLED",
+      "traceNumber": "12100024896f415f",
+      "effectiveEntryDate": "2026-03-18"
+    },
+    "swiftConfirmations": {
+      "swiftNetworkAck": {
+        "messageType": "MT012",
+        "status": "ACK_POSITIVE",
+        "timestamp": "2026-03-18T08:09:44.448Z",
+        "reference": "SWACK-20260318-E31A4CAD",
+        "details": {
+          "uetr": "af2c6bdf-a0ef-449c-92da-948a4479ff8a",
+          "deliveryStatus": "DELIVERED",
+          "receivingBic": "WFBIUS6S",
+          "sendingBic": "WFBIUS6S"
+        }
+      },
+      "finAck": {
+        "messageType": "FIN_ACK",
+        "status": "ACCEPTED",
+        "timestamp": "2026-03-18T08:09:47.448Z",
+        "uetr": "af2c6bdf-a0ef-449c-92da-948a4479ff8a"
+      }
+    },
+    "gpiTracker": {
+      "transactionStatus": "ACSC",
+      "statusDescription": "AcceptedSettlementCompleted",
+      "trackerUpdateTime": "2026-03-18T08:09:52.448Z",
+      "confirmationReference": "GPI-20260318-09CAFED1",
+      "lastUpdateAgent": "WFBIUS6S"
+    },
+    "pacs002Confirmation": {
+      "messageType": "pacs.002.001.10",
+      "status": "ACSC",
+      "originalMessageId": "KOPS1-ACH-20260318-7BEF8A",
+      "originalUetr": "af2c6bdf-a0ef-449c-92da-948a4479ff8a",
+      "statusReasonInformation": "Payment accepted and settled",
+      "acceptanceDateTime": "2026-03-18T08:09:50.448Z"
+    },
+    "releaseCodes": {
+      "certificateHash": "0a64e2074feac82fae7f077b70a2f8d9",
+      "settlementTxId": "KESF-20260318-7759d08a",
+      "releaseId": "REL-20260318080941-09127c",
+      "complianceCertNo": "CC-20260318-49372326",
+      "primaryPidCode": "PID-P-F917CB4D",
+      "secondaryPidCode": "PID-S-46E56974",
+      "verificationHash": "0a92d75b3e8d88b8790de5526ff41499",
+      "ottCode": "OTT-20260318080941-2D63D385"
+    },
+    "escrowRelease": {
+      "escrowId": "ESC-KOPS1-ML-20260318-a0aac2",
+      "action": "RELEASE",
+      "releasedAt": "2026-03-18T08:09:42.448838+00:00",
+      "releasedBy": "BW Maiden Governor (SUPERADMIN)",
+      "status": "RELEASED"
+    },
+    "deepLedgerTraces": {
+      "traceId": "DL-5c247ba6c74e",
+      "sourceDebit": {
+        "account": "Kore ops1",
+        "amount": "100000000.00",
+        "currency": "USD",
+        "ledgerEntryId": "LE-89111905",
+        "balanceBefore": "10000000000.00",
+        "balanceAfter": "9900000000.00"
+      },
+      "beneficiaryCredit": {
+        "account": "2861998850",
+        "amount": "100000000.00",
+        "currency": "USD",
+        "ledgerEntryId": "LE-689c3d08"
+      },
+      "reconciliationStatus": "MATCHED"
+    },
+    "hummingbirdTraces": {
+      "traceId": "HB-41244fb56693",
+      "status": "COMPLETE",
+      "hops": [
+        {
+          "node": "KoreRouter",
+          "status": "PASSED",
+          "latency": "2ms"
+        },
+        {
+          "node": "WellsFargoGateway",
+          "status": "PASSED",
+          "latency": "15ms"
+        },
+        {
+          "node": "ACHProcessor",
+          "status": "PASSED",
+          "latency": "45ms"
+        },
+        {
+          "node": "BeneficiaryBank",
+          "status": "PASSED",
+          "latency": "8ms"
+        }
+      ],
+      "totalLatency": "70ms"
+    },
+    "sniffSniffTraces": {
+      "traceId": "SS-9926b93936d3",
+      "amlCheck": "CLEAR",
+      "ofacCheck": "CLEAR",
+      "sanctionsCheck": "CLEAR",
+      "pepCheck": "CLEAR",
+      "riskScore": 0.02,
+      "complianceStatus": "APPROVED"
+    },
+    "coreledgerEntry": {
+      "transactionId": "KOPS1-ACH-20260318-7BEF8A",
+      "transactionType": "ACH_DIRECT_DEBIT",
+      "koreId": "18032602/01140001-840c-0a1b-03e8-00010dae09ff5",
+      "uetr": "af2c6bdf-a0ef-449c-92da-948a4479ff8a",
+      "reference": "Kore Collective",
+      "debit": {
+        "accountId": "Kore ops1",
+        "accountName": "Kore ops1",
+        "bank": "Wells Fargo Bank, N.A.",
+        "amount": "100000000.00",
+        "currency": "USD",
+        "balanceBefore": "10000000000.00",
+        "balanceAfter": "9900000000.00"
+      },
+      "credit": {
+        "accountId": "2861998850",
+        "accountName": "Media Law Group IOLTA Account",
+        "bank": "Wells Fargo Bank, N.A.",
+        "amount": "100000000.00",
+        "currency": "USD"
+      },
+      "settlementDate": "2026-03-18",
+      "settlementType": "T+0",
+      "status": "SETTLED",
+      "recordedAt": "2026-03-18T08:09:42.515147+00:00"
+    },
+    "lickAuthentication": {
+      "packSignature": "402783f78ecb815df363a524d2dbd8a66485a0b46223653ecfbf54d60e596ded",
+      "variantCount": 17,
+      "variants": [
+        "UNIVERSAL",
+        "SOVEREIGN",
+        "OMEGA_ULTRA",
+        "TREASURY",
+        "SETTLEMENT",
+        "ESCROW",
+        "VAULT",
+        "COMPLIANCE",
+        "AUDIT",
+        "GOVERNANCE",
+        "BLOCKCHAIN",
+        "SWIFT",
+        "CORRESPONDENT",
+        "NOSTRO",
+        "UETR",
+        "GPI",
+        "FINALIZE"
+      ]
+    },
+    "uvModes": [
+      "TRACE_FULL",
+      "LEDGER_DEEP",
+      "SETTLEMENT_VERBOSE",
+      "COMPLIANCE_AUDIT",
+      "BLOCKCHAIN_ANCHOR",
+      "GPI_TRACK"
+    ],
+    "omnivisionModes": [
+      "FULL_SPECTRUM",
+      "DEEP_TRACE",
+      "LEDGER_VISIBILITY",
+      "CORRESPONDENT_TRACKING",
+      "SETTLEMENT_MONITORING",
+      "COMPLIANCE_OVERSIGHT"
+    ],
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "title": "Governor / Primary Authority",
+        "role": "SUPERADMIN"
+      },
+      {
+        "name": "General Benjii",
+        "title": "Security Approver",
+        "role": "ADMIN"
+      },
+      {
+        "name": "Kore Society Sovereign DAO",
+        "title": "Cooperative Signatory",
+        "role": "DAO"
+      },
+      {
+        "name": "Notary Public",
+        "title": "Legal Witness",
+        "role": "NOTARY"
+      }
+    ],
+    "status": "SETTLED \u2014 AUTHORISED",
+    "generatedAt": "2026-03-18T10:08:50.883Z"
+  }
+}

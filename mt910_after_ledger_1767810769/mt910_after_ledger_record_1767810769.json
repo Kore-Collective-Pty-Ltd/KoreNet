@@ -1,0 +1,203 @@
+{
+  "session_id": "1767810769",
+  "timestamp": "2026-01-07T18:32:49.722494+00:00",
+  "original_transfer": {
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+    "session_id": "1767808928",
+    "amount": 409500.0,
+    "currency": "USD",
+    "value_date": "2026-01-07",
+    "invoice_number": "RH26.016"
+  },
+  "source": {
+    "name": "JPM Treasury Account",
+    "vault_id": "jpmorgan-treasury-sovereign-perpetual",
+    "bank": "JP Morgan Chase Bank N.A.",
+    "swift": "CHASUS33",
+    "routing": "021000021"
+  },
+  "beneficiary": {
+    "name": "RAINHILL CAPITAL LLC",
+    "account": "832222225",
+    "routing": "322271627",
+    "bank": "Chase Bank",
+    "swift": "CHASUS33",
+    "address": "401 Ryland St. Ste 200-A, Reno, Nevada",
+    "country": "US"
+  },
+  "workflow_sequence": {
+    "step_1": {
+      "operation": "DYNAMICS_POSTING",
+      "status": "COMPLETED"
+    },
+    "step_2": {
+      "operation": "BENEFICIARY_LEDGER_UPDATE",
+      "status": "COMPLETED",
+      "data": {
+        "ledger_update_id": "BEN-LED-UPD-3E5F46519053",
+        "transfer_id": "FDW-20260107-0F9A",
+        "kore_id": "KORE-TXN-2CE9DC73-26010718",
+        "timestamp": "2026-01-07T18:32:49.721712+00:00",
+        "sequence": 1,
+        "operation": "BENEFICIARY_LEDGER_UPDATE",
+        "beneficiary": {
+          "name": "RAINHILL CAPITAL LLC",
+          "account": "832222225",
+          "bank": "Chase Bank",
+          "swift": "CHASUS33",
+          "routing": "322271627",
+          "address": "401 Ryland St. Ste 200-A, Reno, Nevada"
+        },
+        "credit_details": {
+          "amount": 409500.0,
+          "currency": "USD",
+          "value_date": "2026-01-07",
+          "entry_type": "CREDIT",
+          "gl_account": "1100-CUSTOMER-DEPOSITS"
+        },
+        "status": {
+          "posted": true,
+          "posted_timestamp": "2026-01-07T18:32:49.721712+00:00",
+          "available": true,
+          "available_timestamp": "2026-01-07T18:32:49.721712+00:00",
+          "spendable": true,
+          "spendable_timestamp": "2026-01-07T18:32:49.721712+00:00",
+          "hold_status": "NO_HOLD",
+          "visibility": "FULLY_VISIBLE"
+        },
+        "ledger_entry": {
+          "entry_id": "LED-ENT-4571E7E0",
+          "debit_account": "NOSTRO-JPM-TREASURY",
+          "credit_account": "832222225",
+          "amount": 409500.0,
+          "currency": "USD",
+          "narrative": "Invoice RH26.016 - Retainer Fees",
+          "posting_date": "2026-01-07",
+          "value_date": "2026-01-07"
+        },
+        "balance_after": {
+          "available_balance": 409500.0,
+          "ledger_balance": 409500.0,
+          "hold_balance": 0.0,
+          "currency": "USD"
+        },
+        "verification": {
+          "verified": true,
+          "verification_timestamp": "2026-01-07T18:32:49.721712+00:00",
+          "verification_method": "REAL_TIME_BALANCE_CHECK",
+          "verified_by": "SYSTEM"
+        }
+      }
+    },
+    "step_3": {
+      "operation": "MT910_CREDIT_NOTIFICATION",
+      "status": "COMPLETED",
+      "data": {
+        "mt910_id": "MT910-REC-434CF0FBCADA",
+        "transfer_id": "FDW-20260107-0F9A",
+        "kore_id": "KORE-TXN-2CE9DC73-26010718",
+        "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+        "timestamp": "2026-01-07T18:32:49.722203+00:00",
+        "sequence": 2,
+        "operation": "MT910_CREDIT_NOTIFICATION",
+        "generated_after": "BENEFICIARY_LEDGER_UPDATE",
+        "prior_operation_ref": "BEN-LED-UPD-3E5F46519053",
+        "message_type": "MT910",
+        "message_function": "CREDIT_NOTIFICATION",
+        "sender": {
+          "swift": "CHASUS33",
+          "bank": "Chase Bank",
+          "branch": "San Francisco"
+        },
+        "receiver": {
+          "swift": "CHASUS33",
+          "bank": "JP Morgan Chase Bank N.A.",
+          "reference": "TREASURY_OPS"
+        },
+        "credit_details": {
+          "account": "832222225",
+          "account_name": "RAINHILL CAPITAL LLC",
+          "amount": 409500.0,
+          "currency": "USD",
+          "value_date": "2026-01-07",
+          "entry_date": "2026-01-07"
+        },
+        "statement_details": {
+          "opening_balance": 0.0,
+          "closing_balance": 409500.0,
+          "available_balance": 409500.0,
+          "forward_available": 409500.0
+        },
+        "references": {
+          "transaction_reference": "FDW-20260107-0F9A",
+          "related_reference": "KORE-TXN-2CE9DC73-26010718",
+          "ledger_reference": "BEN-LED-UPD-3E5F46519053",
+          "entry_reference": "LED-ENT-4571E7E0",
+          "invoice_reference": "RH26.016"
+        },
+        "status": {
+          "generated": true,
+          "transmitted": true,
+          "acknowledged": true,
+          "ack_timestamp": "2026-01-07T18:32:49.722203+00:00"
+        },
+        "workflow_sequence": {
+          "step_1": "DYNAMICS_POSTING",
+          "step_2": "BENEFICIARY_LEDGER_UPDATE",
+          "step_3": "MT910_CREDIT_NOTIFICATION",
+          "current_step": 3,
+          "completed": true
+        }
+      }
+    }
+  },
+  "mt910_message_path": "/home/ubuntu/repos/KoreNet/mt910_after_ledger_1767810769/MT910_After_Ledger_FDW-20260107-0F9A_1767810769.fin",
+  "signatories": [
+    "BW Maiden",
+    "Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii"
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:33.318028+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:33.318038+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:33.318042+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:33.318045+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:33.318045+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:33.318045+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:33.318045+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:33.318045+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:33.318045+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:33.318045+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

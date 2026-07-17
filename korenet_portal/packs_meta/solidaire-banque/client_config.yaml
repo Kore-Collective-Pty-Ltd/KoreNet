@@ -1,0 +1,62 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Solidaire Banque Sa
+# Subdomain: solidaire-banque.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: solidaire-banque
+  name: "Solidaire Banque Sa"
+  type: "Commercial Bank"
+  subdomain: solidaire-banque.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        SLIBCDKI
+  branch_code:       "000130"
+  jurisdiction:      BCC
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: CDF
+  country:           CD
+  country_name:      "Democratic Republic of the Congo"
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://solidaire-banque.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "so_4254519e48719fd7d63dbd95130b933e"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://solidaire-banque.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/solidaire-banque-client.crt
+  client_key:         certificates/solidaire-banque-client.key
+  client_bundle_pem:  certificates/solidaire-banque-client.pem
+  client_bundle_pfx:  certificates/solidaire-banque-client.pfx
+  client_fullchain:   certificates/solidaire-banque-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "87:47:A5:F7:AD:62:1C:4D:B7:53:D9:06:71:2C:79:ED:5A:85:32:49:F0:D0:01:01:16:60:9C:D5:82:27:6D:0D"
+  sha1_fingerprint:   "18:CE:2D:AF:3D:16:80:C0:D9:5D:A8:89:05:8D:BA:16:C6:6D:22:FC"
+  subject_dn:         "CD, ST = Republic, L = Republic, O = KoreNet Rails, OU = Solidaire Banque Sa, CN = solidaire-banque.korenet.cloud, emailAddress = ops@solidaire-banque.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: SOLIDAIRE_BANQUE_JWT_SECRET
+  bearer_token_env: SOLIDAIRE_BANQUE_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

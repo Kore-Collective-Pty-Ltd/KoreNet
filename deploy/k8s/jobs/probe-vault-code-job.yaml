@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: probe-vault-code-20260612
+  namespace: korenet
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: probe
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install -q web3
+              python - <<'PY'
+              from web3 import Web3
+              from web3.middleware import ExtraDataToPOAMiddleware
+              w3 = Web3(Web3.HTTPProvider("http://korechain-besu.korenet.svc.cluster.local:8545"))
+              w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
+              addrs = {
+                  "vault": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+                  "bridge_kc": "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e",
+                  "kusdv2": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+              }
+              for name, a in addrs.items():
+                  code = w3.eth.get_code(Web3.to_checksum_address(a))
+                  print(name, a, "code_len", len(code))
+              PY

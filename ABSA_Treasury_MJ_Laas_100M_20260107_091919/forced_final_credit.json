@@ -1,0 +1,29 @@
+{
+  "credit_id": "CRD-567C8B183049",
+  "timestamp": "2026-01-07T09:19:28.023758+00:00",
+  "status": "CREDITED",
+  "credit_type": "FORCED_FINAL",
+  "amount": 100000000.0,
+  "currency": "ZAR",
+  "beneficiary": "MJ Laas",
+  "account": "4086335219",
+  "lick_signatures": {
+    "standard": "45fc7395965831a80498ea38f1d0e9831df68d6a59927cbf347ed876ab94d784",
+    "uv": "bf9f8cf33227e1e84122782a7bb7143240e5ced30be63aecc544b25517ca406f",
+    "omni_view": "26e03bf2fd5f3c5fe6ebbbca174de2497bda9dad7e7689d7c485ce325e05c048",
+    "omega_celestial_sovereign": "4a284d69a674fb51fcefad25c8be896b2bc2df30b49ccb0926c3daf8254844e5",
+    "omega_ultra_prime_infinity": "1db828b5ac31d2577d2b77021f52b7d42e2bb150913ba93cdaafa680e7cec1a1",
+    "quantum_global": "e99c91bb2e660dacb1d463c12bbd19052974d0829e9395a5b6955ffa61f63468",
+    "primeval_grandmaster": "fc7a27c764e7d0a0c53ce3f5d69ada9c898466ead2c24471e4331950732e1e8f",
+    "primeval_grandmaster_totality": "b9faad10465ed58576aca4b6b6d37de704f6a88f651eec137afe8f549c1a9042",
+    "celestial_sovereign_quantum": "2bea9ffcd430cc2520893072dbe774d3716372a681be2a0bdc02199e33d9c601",
+    "genesis": "be030a9eeca4cb8dd2a3bd906b8d325f67314062e985af45844e3ba4ea117e35",
+    "sovereign": "1bdd3ac8f1496439886e47cefaa22e86a2c2c97c36dcce1a7a637248f5c61492",
+    "universal": "34e1d495caf49daabd8ae1ea9a0df92385e52fbee397ae7770a7bb5bd50c5e33"
+  },
+  "api_response": {
+    "status_code": 500,
+    "error": "Expecting value: line 1 column 1 (char 0)",
+    "success": false
+  }
+}

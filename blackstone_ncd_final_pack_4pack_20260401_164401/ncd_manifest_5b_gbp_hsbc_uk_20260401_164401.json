@@ -1,0 +1,31 @@
+{
+  "ncd_number": "NCD-BLKS-20260326-1FDC8870",
+  "isin": "GBBLKST151672",
+  "cusip": "BLKST053095717",
+  "principal": 5000000000.0,
+  "principal_formatted": "GBP \u00a35.00 Billion",
+  "currency": "GBP",
+  "issue_date": "26 March 2026",
+  "maturity_date": "25 March 2031",
+  "interest_rate": "4.00% per annum",
+  "issuer": {
+    "name": "HSBC UK Bank plc",
+    "swift": "MIDLGB2LXXX",
+    "jurisdiction": "United Kingdom",
+    "address": "8 Canada Square, Canary Wharf, London E14 5HQ, United Kingdom"
+  },
+  "security_hash": "87c039a19de1d3e4724da998b2c82c7cbe3d640da9fe764e86267c8c3b5945dd8824502556ea6174eede709ff000e328df4a27ef63b8e9e7591e16c60e846e93",
+  "doc_hash": "1906ef318430d15ecedb919093cfdb7735af525ec065947c846b3caae4ca45ad",
+  "euroclear_ref": "ECL-GBBLKST151672-77A057A5",
+  "clearstream_ref": "CST-GBBLKST151672-96A2B9ED",
+  "binance_ref": "BNC-BLKST053095717-145873EA",
+  "custody_ref": "KC-CUST-03EFA44B1253",
+  "holder": {
+    "name": "BLACKSTONE UK INVESTMENTS LIMITED",
+    "registration": "GB-BLKSTONE-001",
+    "jurisdiction": "United Kingdom",
+    "address": "40 Berkeley Square, London W1J 5AL, United Kingdom",
+    "account_gbp": "GBP:GB13TRWI23080192461400",
+    "account_eur": "EUR:GB29NWBK60161331926819"
+  }
+}

@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: BancABC Zimbabwe Limited
+# Subdomain: bankabc-zimbabwe.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: bankabc-zimbabwe
+  name: "BancABC Zimbabwe Limited"
+  type: "Commercial Bank"
+  subdomain: bankabc-zimbabwe.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        BACZZWHA
+  branch_code:       "040001"
+  jurisdiction:      RBZ
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "200000000.00"
+  settlement_currency: USD
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://bankabc-zimbabwe.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ba_4dc436b2c5ec3d8784fc55a84587f90b"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://bankabc-zimbabwe.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/bankabc-zimbabwe-client.crt
+  client_key:         certificates/bankabc-zimbabwe-client.key
+  client_bundle_pem:  certificates/bankabc-zimbabwe-client.pem
+  client_bundle_pfx:  certificates/bankabc-zimbabwe-client.pfx
+  client_fullchain:   certificates/bankabc-zimbabwe-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "49:68:FB:B5:5D:87:12:0C:68:A9:25:13:83:46:B9:5E:68:85:65:AB:56:B6:CD:6A:49:47:E5:9D:F0:8C:FC:3A"
+  sha1_fingerprint:   "80:FB:2F:61:95:EB:41:35:6E:1D:AF:A7:B2:D1:61:4B:A0:07:E2:0E"
+  subject_dn:         "ZW, ST = Harare, L = Harare, O = KoreNet Rails, OU = BancABC Zimbabwe Limited, CN = bankabc-zimbabwe.korenet.cloud, emailAddress = ops@bankabc-zimbabwe.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: BANKABC_ZIMBABWE_JWT_SECRET
+  bearer_token_env: BANKABC_ZIMBABWE_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

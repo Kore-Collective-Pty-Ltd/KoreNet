@@ -1,0 +1,123 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet-api
+  pullPolicy: Always
+  tag: 20260429-live1
+imagePullSecrets:
+- name: acr-secret
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: "koreone-card-issuance"
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+podLabels:
+  app.kubernetes.io/component: koreone-card-issuance
+  korenet.cloud/tier: omega-ultra-sovereign
+  korenet.cloud/military-grade: "true"
+podSecurityContext:
+  fsGroup: 101
+  runAsNonRoot: true
+  runAsUser: 101
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+service:
+  type: ClusterIP
+  httpPort: 80
+  grpcPort: 50051
+  annotations: {}
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: card-issuance.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - card-issuance.korenet.cloud
+autoscaling:
+  enabled: false
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 4Gi
+networkPolicy:
+  enabled: false
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080"
+  PROGRAM_CODE: "KOREONE"
+  SCHEME: "VISA"
+  PRODUCT_TIER: "omega-ultra-sovereign"
+  DAMPENING_WINDOW_HOURS: "24"
+  BLOCKCHAIN_MODE: "anchored"
+serviceBus:
+  namespace: "korenet-servicebus.servicebus.windows.net"
+  topicName: "korenet-events"
+  subscriptionName: "koreone-card-issuance"
+cosmosDb:
+  endpoint: "https://korenet-cosmos.documents.azure.com:443/"
+  databaseName: "korenet"
+  containerName: "card-issuance"
+grpc:
+  enabled: "true"
+  reflection: "true"
+  maxReceiveMessageSize: 4194304
+  maxSendMessageSize: 4194304
+sentinel:
+  enabled: "true"
+  humanGateActor: "sentinel-gate"
+  escalationMode: "auto"
+  dampeningWindowHours: "24"
+processor:
+  enabled: "true"
+  endpoint: "http://korenet-processor:8080"
+  timeout: "30"
+secrets:
+  enabled: false
+  secretProviderClass: "korenet-keyvault"
+monitoring:
+  logging:
+    level: "Information"
+  prometheus:
+    enabled: true
+    port: 8080
+    path: "/metrics"
+  tracing:
+    enabled: false
+    jaegerEndpoint: ""
+walletProvisioning:
+  enabled: false
+  applePay:
+    enabled: false
+  googlePay:
+    enabled: false
+  samsungPay:
+    enabled: false
+livenessProbe: {}
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 5

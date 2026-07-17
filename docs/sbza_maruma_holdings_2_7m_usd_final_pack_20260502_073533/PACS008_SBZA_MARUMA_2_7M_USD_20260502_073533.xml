@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20260502-D07CD4BD</MsgId>
+      <CreDtTm>2026-05-02T07:35:33.567957+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INGA</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-SBZA-MARUMA-20260502</InstrId>
+        <EndToEndId>KORE-TXN-SBZA-MARUMA-20260502-02D2E690</EndToEndId>
+        <UETR>24199ad8bd5b4f389e581208fe770ff44594</UETR>
+        <TxId>SBZA-MARUMA-20260502-02D2E690</TxId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">2700000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr><Ctry>ZA</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>051001</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>SBZAZAJJXXX</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>CBAFUGKAXXX</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>MARUMA HOLDINGS LTD</Nm>
+        <PstlAdr><Ctry>UG</Ctry></PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>227386200023</Id></Othr></Id></CdtrAcct>
+      <Purp><Cd>INTC</Cd></Purp>
+      <RmtInf>
+        <Ustrd>/KORE/KORE-TXN-SBZA-MARUMA-20260502-02D2E690/UETR/24199ad8bd5b4f389e581208fe770ff44594/PID/PID-P-F47337866429/PURPOSE/CROSS-BORDER SWIFT TRANSFER GFO777 T+0</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -1,0 +1,278 @@
+# korenet-infrastructure-fastapi
+#
+# Deploys the FastAPI service that backs every route in
+# korenet_infrastructure/api/app.py (9,029 routes across ~521 top-level
+# prefixes). Served on cluster-internal port 8000.
+#
+# Traffic flow:
+#   Internet
+#     -> nginx ingress (api-korenet-cloud-ingress.yaml, host api.korenet.cloud)
+#     -> Service korenet-api:8080 (.NET gateway)
+#     -> KoreNet.API Program.cs YARP fall-through (fastapi-catchall route)
+#     -> Service korenet-infrastructure-fastapi:8000 (this manifest)
+#     -> FastAPI app (uvicorn, 2 workers, /api/v1/health probe)
+#
+# The YARP cluster destination in KoreNet.API/Program.cs resolves the
+# upstream address in this order:
+#   1. appsettings:ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address
+#   2. env KORENET_FASTAPI_UPSTREAM
+#   3. http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+# so the default-namespace Endpoints bridge resolves pod IPs from korenet.
+# Override via (1) or (2) if needed.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    protocol: TCP
+  selector:
+    app: korenet-infrastructure-fastapi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+# FastAPI upstream RE-ENABLED: KoreNet.API (.NET) fronts public traffic and
+# falls through the YARP catch-all to this FastAPI service for unmatched
+# /api/* routes. Requires gateway UnifiedApi__FastApiUpstreamEnabled=true
+# (Helm values.yaml) — already set. Startup is slow (~7min) due to blocking
+# bank-connector init at import; the startup probe budget (60x15s) covers it.
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: korenet-infrastructure-fastapi
+  template:
+    metadata:
+      labels:
+        app: korenet-infrastructure-fastapi
+        app.kubernetes.io/component: fastapi-gateway
+        app.kubernetes.io/part-of: korenet-api
+    spec:
+      containers:
+      - name: korenet-infrastructure-fastapi
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:5d0e5059d8
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: PYTHONPATH
+          value: /app/api/fastapi:/app/api:/app
+        - name: UVICORN_WORKERS
+          value: "2"
+        - name: KORE_ENVIRONMENT
+          value: "production"
+        - name: KORENET_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: superadmin-credentials
+              key: SUPERADMIN_PASSWORD
+        - name: KORENET_SIGNING_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kore-security-secrets
+              key: ENCRYPTION_KEY
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: JWT__SecretKey
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: JWT__SecretKey
+        - name: JWT__Issuer
+          value: "korenet.cloud"
+        - name: JWT__Audience
+          value: "api.korenet.cloud"
+        # HSM-backed LICK signing key URL - crypto-agility slot ES256.
+        # Read by korenet_infrastructure/sovereign_crypto_core/hsm_backend.py
+        # (key_url_resolver: os.environ["KORENET_HSM_KEY_URL_ES256"]).
+        # GATED: inert until (1) the EC-HSM key is provisioned via
+        # Infrastructure/bicep/hsm-signing/main.bicepparam (#5390) AND (2) the
+        # app bootstrap invokes wire_azure_kv_signing(). Until then nothing reads
+        # this and the signing surface stays fail-closed.
+        # NON-SECRET: a Key Vault key identifier URL is a public resource id -
+        # security is enforced by the HSM (private key never leaves the vault)
+        # + least-privilege "Key Vault Crypto User" RBAC on the workload identity.
+        # Versionless URL is rotation-stable (CryptographyClient resolves latest).
+        - name: KORENET_HSM_KEY_URL_ES256
+          value: "https://kv-korenet-cjyr25pvnbxgm.vault.azure.net/keys/korenet-lick-sign"
+        - name: KORENET_PG_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+              optional: true
+        - name: REDIS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+              optional: true
+        - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
+          value: "true"
+        - name: KORENET_PRODUCTION
+          value: "1"
+        - name: NO_STUBS
+          value: "1"
+        - name: KORENET_SOVEREIGN_OVERRIDE_ALLOWED
+          value: "1"
+        - name: KORE_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
+        - name: LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: LICK_HMAC_KEY
+              optional: true
+        - name: SERVICE_BUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICE_BUS_CONNECTION_STRING
+              optional: true
+        - name: UNIVERSAL_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: SENTINEL_BEARER
+          valueFrom:
+            secretKeyRef:
+              name: pnr-ops-auth
+              key: SENTINEL_BEARER
+              optional: true
+        - name: CITIBANK_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_CLIENT_ID
+              optional: true
+        - name: CITIBANK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_CLIENT_SECRET
+              optional: true
+        - name: CITIBANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_API_KEY
+              optional: true
+        - name: CITIBANK_API_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_API_BASE_URL
+              optional: true
+        - name: CITIBANK_AUTH_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_AUTH_URL
+              optional: true
+        - name: CITIBANK_OPERATOR_APPROVAL_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_OPERATOR_APPROVAL_SECRET
+              optional: true
+        - name: CITIBANK_MTLS_REQUIRED
+          value: "1"
+        - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+          value: /tmp/sovereign-evidence
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          failureThreshold: 60
+          timeoutSeconds: 10
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+---
+# PodDisruptionBudget — failgate: at least 1 replica must remain available
+# during voluntary disruptions (node drains, rolling updates, etc.) so the
+# YARP upstream is never fully down.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-infrastructure-fastapi

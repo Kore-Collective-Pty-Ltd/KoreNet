@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-B92F5651",
+  "bankSide": "sender",
+  "uetr": "854b0d30-2698-481c-8254-0954ff755f86",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-565211",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "0213393650",
+  "beneficiaryAccountNumber": "0213393650",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "97500.00",
+  "currency": "USD",
+  "beneficiaryName": "Leslie Peck Vierheilig",
+  "transactionRef": "EFT-EMP-565211-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:14Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-B92F5651",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c7165764a795c0fceeedf4b4910bb702ec7d9c8d3b1861688c7e93bb97e1af26",
+    "lickVersion": "V6"
+  }
+}

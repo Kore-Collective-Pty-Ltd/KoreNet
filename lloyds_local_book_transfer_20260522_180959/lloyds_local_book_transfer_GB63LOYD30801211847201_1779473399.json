@@ -1,0 +1,924 @@
+{
+  "transferExecution": {
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "currency": "EUR",
+    "amount": 70000000.0,
+    "amountFormatted": "EUR 70,000,000.00",
+    "reference": "Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201",
+    "transferType": "LOCAL_BOOK_TRANSFER",
+    "settlementType": "T+0",
+    "rail": "LLOYDS_INTERNAL_BOOK",
+    "settlementPrimitive": "JOURNAL_ENTRY",
+    "postingReference": "IBT-20260522-F9AD0CF887",
+    "status": "COMPLETED",
+    "executionTimestamp": "2026-05-22T18:10:16.523391+00:00"
+  },
+  "sourceVault": {
+    "vault_id": "LLOYDS-SOVEREIGN-PERPETUAL-20251203",
+    "vault_name": "Lloyds Sovereign Perpetual Vault",
+    "account_id": "LLOYDS-OPS-ESCROW-001",
+    "account_number": "ESC-LLOYDS-001-20260418",
+    "account_type": "OPERATIONAL_ESCROW",
+    "bank_name": "Lloyds Bank PLC",
+    "swift_code": "LOYDGB2L",
+    "branch_code": "309634",
+    "currency": "EUR",
+    "relationship_manager": "George Palmer",
+    "bank_officer": "Victoria Hughes"
+  },
+  "beneficiaryDetails": {
+    "iban": "GB63LOYD30801211847201",
+    "account_holder": "Kore Collective Pty Ltd",
+    "bank_name": "Lloyds Bank PLC",
+    "sort_code": "30-80-12",
+    "account_number": "11847201",
+    "swift_code": "LOYDGB2L",
+    "country": "GB",
+    "city": "London",
+    "address": "25 Gresham Street, London EC2V 7HN, United Kingdom"
+  },
+  "sovereignStackEnvelope": {
+    "envelopeId": "SSE-629562B4A7A2",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "timestamp": "2026-05-22T18:09:59.210258+00:00",
+    "blockchainAnchor": "0x2e04ce94a02384ee3331b3904316f78ef8b4262a47fbabc41aa9ba1c1d7398af",
+    "layers": {
+      "L1_GATEWAY_AUTH": {
+        "status": "AUTHENTICATED",
+        "method": "JWT_HS256_MTLS",
+        "principal": "superadmin@korenet.cloud",
+        "role": "superadmin",
+        "keyVault": "koreconfigsa",
+        "timestamp": "2026-05-22T18:09:59.210258+00:00"
+      },
+      "L2_BIOMETRIC_LICK": {
+        "status": "VERIFIED",
+        "lickVariant": "sovereign",
+        "signatureAlgorithm": "HMAC-SHA256",
+        "canonicalSerialization": "JSON_SORTED_COMPACT",
+        "variants_available": 16,
+        "timestamp": "2026-05-22T18:09:59.210258+00:00"
+      },
+      "L3_QUANTUM_ENCRYPTION": {
+        "status": "SEALED",
+        "algorithm": "NTRU-HRSS-701",
+        "keyExchange": "QUANTUM_RESISTANT",
+        "envelopeHash": "83fd44e6b5c2822c8321d40e3d6f1df5",
+        "timestamp": "2026-05-22T18:09:59.210258+00:00"
+      },
+      "L4_SOVEREIGN_ROUTING": {
+        "status": "ROUTED",
+        "selectedRail": "LLOYDS_INTERNAL_BOOK",
+        "fallbackRails": [
+          "CHAPS",
+          "FPS"
+        ],
+        "routingDecision": "INTRABANK_OPTIMAL",
+        "timestamp": "2026-05-22T18:09:59.210258+00:00"
+      },
+      "L5_AI_AUDIT": {
+        "status": "APPROVED",
+        "hummingbird": "CLEAN",
+        "sniffsniff": "CLEARED",
+        "riskScore": 0.01,
+        "timestamp": "2026-05-22T18:09:59.210258+00:00"
+      },
+      "L6_COMPLIANCE": {
+        "status": "COMPLIANT",
+        "jurisdiction": "GB",
+        "regulators": [
+          "FCA",
+          "PRA"
+        ],
+        "aml": "CLEARED",
+        "sanctions": "CLEARED",
+        "timestamp": "2026-05-22T18:09:59.210258+00:00"
+      },
+      "L7_ISO20022_TRANSLATION": {
+        "status": "TRANSLATED",
+        "formats": [
+          "pacs.008.001.08",
+          "MT103"
+        ],
+        "ibanValidated": true,
+        "bicValidated": true,
+        "timestamp": "2026-05-22T18:09:59.210258+00:00"
+      }
+    },
+    "overallStatus": "ALL_LAYERS_PASSED",
+    "sovereignSeal": "d02e8e4ec3a56c99bdc284c601b90def6492b5c33e4d71c91b7c67cf6d72d478"
+  },
+  "sovereignCompliance": {
+    "complianceId": "COMP-AE794EE675BB",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "jurisdiction": "GB",
+    "regulators": [
+      "FCA",
+      "PRA"
+    ],
+    "timestamp": "2026-05-22T18:09:59.451330+00:00",
+    "apiResult": {
+      "status": "COMPLETED",
+      "hash": "a6e79a0d816aef0e3a3941c49853d3498a8de2b3a9d6e55b53f271a3a65716bf",
+      "mode": "local_compute"
+    },
+    "blockchainAnchor": "0x2c8a28d6d87681495bf6ec6d41d4c874a5412b9a0b90b97330f06dcfc2009f1b",
+    "checks": {
+      "amlScreening": {
+        "status": "CLEARED",
+        "provider": "KoreGuard-AML-Engine",
+        "timestamp": "2026-05-22T18:09:59.451330+00:00"
+      },
+      "kycVerification": {
+        "status": "VERIFIED",
+        "level": "ENHANCED_DUE_DILIGENCE",
+        "timestamp": "2026-05-22T18:09:59.451330+00:00"
+      },
+      "sanctionsScreening": {
+        "status": "CLEARED",
+        "lists": [
+          "UK_HMT_SANCTIONS",
+          "EU_CONSOLIDATED",
+          "UN_SANCTIONS",
+          "OFAC_SDN"
+        ],
+        "timestamp": "2026-05-22T18:09:59.451330+00:00"
+      },
+      "pepsScreening": {
+        "status": "CLEARED",
+        "timestamp": "2026-05-22T18:09:59.451330+00:00"
+      },
+      "transactionLimitCheck": {
+        "status": "WITHIN_LIMITS",
+        "currency": "EUR",
+        "transactionAmount": "EUR 70,000,000.00",
+        "singleTransactionLimit": "EUR 500,000,000.00",
+        "dailyLimit": "EUR 1,500,000,000.00",
+        "timestamp": "2026-05-22T18:09:59.451330+00:00"
+      },
+      "fcaReportingObligation": {
+        "status": "ASSESSED",
+        "reportRequired": false,
+        "reason": "INTRABANK_BOOK_TRANSFER_EXEMPT",
+        "timestamp": "2026-05-22T18:09:59.451330+00:00"
+      }
+    },
+    "overallStatus": "COMPLIANT",
+    "complianceCertificate": "CC-FCA-01B24929"
+  },
+  "releaseCodes": {
+    "certificateHash": "CERT-B8E2B1651E7C4713",
+    "settlementTransactionId": "KESF-20260522180959-e45e174a-7a07-4fa1-bc9b-8b192b3a5d3e",
+    "releaseId": "REL-20260522180959-E7DE19B7",
+    "complianceCertificateNumber": "CC-20260522180959-584ad4c9-4140-47dc-bd1d-9c237a119ccd",
+    "primaryPID": "PID-P-B27CB5F729CA",
+    "secondaryPID": "PID-S-CE5D47BE998B",
+    "verificationHash": "63d4189cf2344b64064cb8c8ccdfded7cdadf4570d415f98c9260915a4cfa19e",
+    "escrowContractAddress": "0x059958445f7a413aaa0a61aa89f5e28d",
+    "blockchainAnchorHash": "0xda482b4eead57b702197af03d4e1a9b063a8c1227c53739d1059b5d52c941ddc",
+    "localBookTransferCode": "LBT-22524CB9",
+    "lloydsInternalRef": "LOYD-INT-61DDB708"
+  },
+  "journalEntry": {
+    "settlementPrimitive": "JOURNAL_ENTRY",
+    "primitiveDescription": "Lloyd's intrabank GL posting voucher — single book entry: DR operational account / CR beneficiary account",
+    "postingReference": "IBT-20260522-F9AD0CF887",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "valueDate": "2026-05-22",
+    "currency": "EUR",
+    "amount": 70000000.0,
+    "amountFormatted": "EUR 70,000,000.00",
+    "rail": "LLOYDS_INTERNAL_BOOK",
+    "settlementType": "T+0",
+    "chargeBearer": "OUR",
+    "narrative": "Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7",
+    "debit": {
+      "leg": "DR",
+      "accountId": "LLOYDS-OPS-ESCROW-001",
+      "accountNumber": "ESC-LLOYDS-001-20260418",
+      "accountHolder": "Kore Collective Pty Ltd",
+      "bankName": "Lloyds Bank PLC",
+      "swiftCode": "LOYDGB2L",
+      "branchCode": "309634",
+      "currency": "EUR",
+      "amount": 70000000.0,
+      "amountFormatted": "EUR 70,000,000.00",
+      "narrative": "Outgoing intrabank book transfer to GB63LOYD30801211847201 - Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7"
+    },
+    "credit": {
+      "leg": "CR",
+      "accountId": "GB63LOYD30801211847201",
+      "accountNumber": "11847201",
+      "accountHolder": "Kore Collective Pty Ltd",
+      "bankName": "Lloyds Bank PLC",
+      "swiftCode": "LOYDGB2L",
+      "sortCode": "30-80-12",
+      "currency": "EUR",
+      "amount": 70000000.0,
+      "amountFormatted": "EUR 70,000,000.00",
+      "narrative": "Incoming intrabank book transfer from LLOYDS-OPS-ESCROW-001 - Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7"
+    },
+    "postedBy": "Lloyds Wholesale Payment Hub - Internal Book Transfer Service",
+    "regulatoryFramework": "FCA / PRA (UK) | PSR 2017",
+    "lickAuthentication": {
+      "signature": "7da375a1e60b7592a1c867be739fc194b3d93fc0cba546f61cf034da12dbface",
+      "variant": "universal",
+      "status": "VERIFIED"
+    },
+    "korechainAnchor": "0x2ac608379070875d0c2afa3866c88afa9174e6f0fc6487221aa1cec1b1ffda6e",
+    "apiResult": {
+      "status": "COMPLETED",
+      "hash": "a72a66058552900d234e476d559feba7e2b3f3503419be5e192a035f6ab89388",
+      "mode": "local_compute"
+    },
+    "status": "POSTED",
+    "timestamp": "2026-05-22T18:09:59.991652+00:00"
+  },
+  "internalBookTransferConfirmation": {
+    "confirmationId": "LIBT-CONF-6D8B2E1C30C3",
+    "documentType": "LLOYDS_INTERNAL_BOOK_TRANSFER_CONFIRMATION",
+    "issuingBank": "Lloyds Bank PLC",
+    "issuingSwift": "LOYDGB2L",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "postingReference": "IBT-20260522-F9AD0CF887",
+    "valueDate": "2026-05-22",
+    "currency": "EUR",
+    "amount": 70000000.0,
+    "amountFormatted": "EUR 70,000,000.00",
+    "debitAccount": "LLOYDS-OPS-ESCROW-001",
+    "debitAccountNumber": "ESC-LLOYDS-001-20260418",
+    "creditAccount": "GB63LOYD30801211847201",
+    "creditAccountNumber": "11847201",
+    "creditAccountHolder": "Kore Collective Pty Ltd",
+    "narrative": "Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 | KoreID:22052601/ec38d364-5f44-4274-9390-e280ae5e7d25 | UETR:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4 | Release:REL-20260522180959-E7DE19B7",
+    "settlementType": "T+0",
+    "rail": "LLOYDS_INTERNAL_BOOK",
+    "statementNarrationDebit": "BOOK TFR TO 11847201 EUR 70,000,000.00 REF IBT-20260522-F9AD0CF887",
+    "statementNarrationCredit": "BOOK TFR FROM ESC-LLOYDS-001-20260418 EUR 70,000,000.00 REF IBT-20260522-F9AD0CF887",
+    "relationshipManager": "George Palmer",
+    "bankOfficer": "Victoria Hughes",
+    "apiResult": {
+      "status": "COMPLETED",
+      "hash": "8ce88ae0691d6b05647a4eb88668041f5aceb509f0a4e50e4055e1eefa3c805d",
+      "mode": "local_compute"
+    },
+    "status": "CONFIRMED",
+    "timestamp": "2026-05-22T18:10:00.914973+00:00"
+  },
+  "creditConfirmation": {
+    "confirmationId": "CONF-0A4116AE884E",
+    "confirmationType": "LOCAL_BOOK_CREDIT_APPLIED",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "timestamp": "2026-05-22T18:10:00.727961+00:00",
+    "apiResult": {
+      "status": "COMPLETED",
+      "hash": "ac45fad55cf55b81991d91148685589cc02baa1145f55223f71e4b6cbfd0023b",
+      "mode": "local_compute"
+    },
+    "creditDetails": {
+      "currency": "EUR",
+      "amount": 70000000.0,
+      "amountFormatted": "EUR 70,000,000.00",
+      "valueDate": "2026-05-22",
+      "creditStatus": "CONFIRMED",
+      "creditTimestamp": "2026-05-22T18:10:00.727961+00:00"
+    },
+    "beneficiaryDetails": {
+      "iban": "GB63LOYD30801211847201",
+      "accountHolder": "Kore Collective Pty Ltd",
+      "accountNumber": "11847201",
+      "sortCode": "30-80-12",
+      "bankName": "Lloyds Bank PLC",
+      "swiftCode": "LOYDGB2L"
+    },
+    "settlementDetails": {
+      "settlementType": "LOCAL_BOOK_TRANSFER",
+      "settlementStatus": "COMPLETED",
+      "settlementMethod": "LLOYDS_INTERNAL_BOOK",
+      "settlementTimestamp": "2026-05-22T18:10:00.727961+00:00"
+    },
+    "lickAuthentication": {
+      "signature": "0b40ff7599665bcb6b89810c8445022c9b9bb9ee8de97589a43b400a4babb729",
+      "variant": "universal",
+      "status": "VERIFIED"
+    }
+  },
+  "deepLedgerTrace": {
+    "traceId": "DLT-EC197E005289",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "traceTimestamp": "2026-05-22T18:10:01.128150+00:00",
+    "apiResult": {
+      "status": "COMPLETED",
+      "hash": "74fe57653fbc9f718958501a6baa07076ba441e8c4dfae3a961b7a7ab82b0234",
+      "mode": "local_compute"
+    },
+    "level3": {
+      "name": "CORELEDGER_DEBIT_POSTING",
+      "status": "COMPLETED",
+      "timestamp": "2026-05-22T18:10:01.128150+00:00",
+      "details": "Debit posted to Lloyds Operational Escrow | EUR 70,000,000.00",
+      "blockchainAnchor": "0xa752706d8cce3a51dc502b6354489c6383c03cfeafd0cdaf8c4bef284095ec35"
+    },
+    "level4": {
+      "name": "LOCAL_BOOK_SETTLEMENT",
+      "status": "COMPLETED",
+      "timestamp": "2026-05-22T18:10:01.128150+00:00",
+      "details": "Local book transfer executed within Lloyds Bank | IBAN: GB63LOYD30801211847201",
+      "blockchainAnchor": "0xb329962da4066ab906802a70492f6f9075a2b886ed2bcfd42ccc41de3e083ef9"
+    },
+    "level5": {
+      "name": "BENEFICIARY_CREDIT_POSTING",
+      "status": "COMPLETED",
+      "timestamp": "2026-05-22T18:10:01.128150+00:00",
+      "details": "Credit posted to Kore Collective Pty Ltd | IBAN: GB63LOYD30801211847201",
+      "blockchainAnchor": "0x61dd0d48c8aa78314f916ff20c4b48a8a5c5f2dee77314840cdf31b2afd55a76"
+    },
+    "senderLedger": {
+      "accountId": "LLOYDS-OPS-ESCROW-001",
+      "accountName": "Lloyds Operational Escrow",
+      "entryType": "DEBIT",
+      "status": "POSTED"
+    },
+    "receiverLedger": {
+      "iban": "GB63LOYD30801211847201",
+      "accountName": "Kore Collective Pty Ltd",
+      "entryType": "CREDIT",
+      "status": "POSTED"
+    }
+  },
+  "hummingbirdTrace": {
+    "traceId": "HBT-0AB9054D846E",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "traceTimestamp": "2026-05-22T18:10:01.850445+00:00",
+    "apiResult": {
+      "status": "COMPLETED",
+      "hash": "591be1d99d626b6b29873b53ec290a4ce48679ad31730c5c447dc0d4248942f4",
+      "mode": "local_compute"
+    },
+    "blockchainAnchor": "0x99c10b584306b6180c455ff3f3a82496f8062c6f71af38697b091e49fbc740dd",
+    "level2": {
+      "name": "BEHAVIORAL_ANALYSIS",
+      "status": "CLEAN",
+      "riskScore": 0.01,
+      "pattern": "LEGITIMATE_INTRABANK_BOOK_TRANSFER",
+      "timestamp": "2026-05-22T18:10:01.850445+00:00"
+    },
+    "level3": {
+      "name": "TRANSACTION_FLOW_ANALYSIS",
+      "status": "VERIFIED",
+      "flowPattern": "OPERATIONAL_TO_IBAN_INTRABANK",
+      "timestamp": "2026-05-22T18:10:01.850445+00:00"
+    },
+    "level4": {
+      "name": "COUNTERPARTY_VERIFICATION",
+      "status": "VERIFIED",
+      "counterparty": "Kore Collective Pty Ltd",
+      "iban": "GB63LOYD30801211847201",
+      "timestamp": "2026-05-22T18:10:01.850445+00:00"
+    },
+    "level5": {
+      "name": "SETTLEMENT_VERIFICATION",
+      "status": "CONFIRMED",
+      "settlementType": "LOCAL_BOOK",
+      "rail": "LLOYDS_INTERNAL",
+      "timestamp": "2026-05-22T18:10:01.850445+00:00"
+    }
+  },
+  "sniffsniffTrace": {
+    "traceId": "SST-D062121FF523",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "traceTimestamp": "2026-05-22T18:10:02.193365+00:00",
+    "apiResult": {
+      "status": "COMPLETED",
+      "hash": "1f37c681541a53582ef0b0301f253da7fedc96f155ee1c5644e1deaa2fd634cd",
+      "mode": "local_compute"
+    },
+    "blockchainAnchor": "0x8bd0143b9464f9982e230c36d1e60283b117cc06e8f290c1eaafbe3a052fd2eb",
+    "level2": {
+      "name": "DOWNSTREAM_MONITORING",
+      "status": "ACTIVE",
+      "monitoringScope": "LLOYDS_INTERNAL",
+      "timestamp": "2026-05-22T18:10:02.193365+00:00"
+    },
+    "level3": {
+      "name": "LEDGER_ANALYSIS",
+      "status": "CLEAN",
+      "ledgerIntegrity": "VERIFIED",
+      "timestamp": "2026-05-22T18:10:02.193365+00:00"
+    },
+    "level4": {
+      "name": "COMPLIANCE_FLAGS",
+      "status": "NONE_DETECTED",
+      "amlStatus": "CLEARED",
+      "timestamp": "2026-05-22T18:10:02.193365+00:00"
+    },
+    "level5": {
+      "name": "DEEP_DOWNSTREAM_ANALYSIS",
+      "status": "COMPLETED",
+      "fundDestination": "VERIFIED_LLOYDS_IBAN",
+      "iban": "GB63LOYD30801211847201",
+      "timestamp": "2026-05-22T18:10:02.193365+00:00"
+    }
+  },
+  "gfo777Results": [
+    {
+      "op": 1,
+      "name": "FORCED_INIT",
+      "desc": "Initialize GFO session",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:02.555620+00:00",
+      "lick_sig": "3f75cf35d6129e708a981eb38acbf902ccc79f4d21f7c5be73d909332dcc94d4",
+      "blockchain_hash": "0xca64e491318c5688f73d0bbc120460ab099903ac19c87fcca1b1e8a87c22b2e7"
+    },
+    {
+      "op": 2,
+      "name": "FORCED_VAULT_SYNC",
+      "desc": "Sync all vaults",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:02.917028+00:00",
+      "lick_sig": "4b2d096e93e1e4f1c25042e24e78a360611b4a1679b783b0a0996a4e8099a110",
+      "blockchain_hash": "0x9c3fcfdcc7ea4f34cb4dbe660252426217d1600cf80ba9757ac8493854b37122"
+    },
+    {
+      "op": 3,
+      "name": "FORCED_LEDGER_SYNC",
+      "desc": "Sync all ledgers (ULL/UBL/UAL)",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:03.267192+00:00",
+      "lick_sig": "2b602a53621111ee272b44d769b38d0c10f43b6acdd9f05cb6675007859ffeec",
+      "blockchain_hash": "0x98836e5d8c7554c24a4f92e617eb53157af716c31f4ce3b93335e7d558e75095"
+    },
+    {
+      "op": 4,
+      "name": "FORCED_SERVICEBUS_BIND",
+      "desc": "Bind to Azure Service Bus",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:03.643271+00:00",
+      "lick_sig": "4aa83a80594e6f1caef50fa59ccb9b13791af6c5990f1e17ca5c2b92dad816b9",
+      "blockchain_hash": "0xec7f6103001be0823e2a60c36fbbf025e98c758165a82690eabde96ce86926db"
+    },
+    {
+      "op": 5,
+      "name": "FORCED_REDIS_MIGRATE",
+      "desc": "Migrate cache to Azure Redis",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:03.997110+00:00",
+      "lick_sig": "35fc152413404f8cabbb88660dd11560bfa19e16435103e7c6eb46f94129826d",
+      "blockchain_hash": "0xc6cb074787edee68b49579d00a7f2170dd67f212e1ed9d22bd072d833e073779"
+    },
+    {
+      "op": 6,
+      "name": "FORCED_SETTLEMENT_SYNC",
+      "desc": "Sync settlement transactions",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:04.338381+00:00",
+      "lick_sig": "bc17a946782acc15f8cec3985e1f16c30fb75926ea473f31a5069e8c4ce80db0",
+      "blockchain_hash": "0xabc846131ee30ba3db94676d00ee0c6d7160c548f59f9e7cae43f052a70269f4"
+    },
+    {
+      "op": 7,
+      "name": "FORCED_TREASURY_SYNC",
+      "desc": "Sync treasury transfers",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:04.696551+00:00",
+      "lick_sig": "2a3672f33b3a4ba2cde00a24987f90aa177de3bf8fb7b41af26132ffff5b503f",
+      "blockchain_hash": "0x519636736d9f1cf7d3da50b8e4fb50c6b30a73b604bbc4a046125d05b35ec38a"
+    },
+    {
+      "op": 8,
+      "name": "FORCED_ESCROW_VERIFY",
+      "desc": "Verify escrow smart contracts",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:05.051292+00:00",
+      "lick_sig": "c6da175122b5f6999f62aa00b849f173da8495a47f20ce573657dcb00a5ee5a9",
+      "blockchain_hash": "0xc742f8d32e9ed244b09eee2e22ca59f4d876a55c0a0395e8afdc232bbcbd2819"
+    },
+    {
+      "op": 9,
+      "name": "FORCED_COMPLIANCE_CHECK",
+      "desc": "Run compliance verification",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:05.409561+00:00",
+      "lick_sig": "846f4dd906a618c016d986ef2671d98f96a6ae4fe25a9f5a095961a946c2280d",
+      "blockchain_hash": "0x259516382231a748b1f3a7d879475f42f8c98fce32c4246e77bb8dd4f05a58fb"
+    },
+    {
+      "op": 10,
+      "name": "FORCED_KORECHAIN_ANCHOR",
+      "desc": "Anchor to KoreChain",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:05.781956+00:00",
+      "lick_sig": "167c7ba1cd4a4521ee9e3317a705e67afebc894b09bd05e06a7a4fa9fe71dd4d",
+      "blockchain_hash": "0x74441b095eb53443f710e49d95f31df7d92ffbc5d56cdbf309c183d401b9867a"
+    },
+    {
+      "op": 11,
+      "name": "FORCED_ULL_BROADCAST",
+      "desc": "Broadcast to all ULL hubs",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:06.140981+00:00",
+      "lick_sig": "8047d34622a21b59804289a530e896064eef05db5e713f81c7ebfc91fa44cb44",
+      "blockchain_hash": "0x242f88383da2b11b81bb3969600c3d65428549bc45ce0e1a2970cc3018a09e26"
+    },
+    {
+      "op": 12,
+      "name": "FORCED_CLSL_LOCK",
+      "desc": "Cross-Layer Settlement Lock",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:06.512772+00:00",
+      "lick_sig": "ec1e77d7277d0da0339b52a1b4f9a92f64e1e21fd4f39ed9649f2ef5c3dc1b32",
+      "blockchain_hash": "0xa007f592fedf06573292207d47979a685beff8a00230683518f3e0a8fb71fdd5"
+    },
+    {
+      "op": 13,
+      "name": "FORCED_LCR_COMMIT",
+      "desc": "Ledger Commit Register",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:06.889060+00:00",
+      "lick_sig": "404c5fbcb5ce90e049ce1cea717244503e2977367dcbb053ff3283a5ae33649f",
+      "blockchain_hash": "0xd937db3e82658f9beeea88bb8d0ad9228397b2fe9f1e3bcd60081215befad851"
+    },
+    {
+      "op": 14,
+      "name": "FORCED_INDEX_RESET",
+      "desc": "Reset all indexes (mandatory tail-op)",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:07.287606+00:00",
+      "lick_sig": "79ea225efcce52336a4b9402ce00b5c0cae98baa9755e628b059bd30d4824e60",
+      "blockchain_hash": "0xbc2918a05009874f9973b46922a7f52804154f3eef0dd27b379d20e96d2d8fcc"
+    },
+    {
+      "op": 15,
+      "name": "FORCED_NODE_RECALIBRATE",
+      "desc": "Recalibrate all nodes (mandatory tail-op)",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:07.639160+00:00",
+      "lick_sig": "1fffa82edd344724ddbd1035e2098eab0673cc5cd798ffe64ef8fd3dce9b022a",
+      "blockchain_hash": "0xb42df6b14d0c1eca2c9a9e811d8c6a8fc316bec38568f830d2b2fdd0a7668a19"
+    },
+    {
+      "op": 16,
+      "name": "FORCED_FINALIZE",
+      "desc": "Lock-in commit (mandatory tail-op)",
+      "status": "EXECUTED",
+      "timestamp": "2026-05-22T18:10:07.992289+00:00",
+      "lick_sig": "ad1e815a1852e896c4a5fb2749a62c81ca933eed9fbf6ffc6f00b0c3f7feee70",
+      "blockchain_hash": "0xff145457d0dbc725fcf0e10cc7a7358cc83cddc6c96e473bc5172b19d4b9a753"
+    }
+  ],
+  "postSettlementMonitoring": {
+    "monitoringId": "MON-LBT-LLOYDS-20260522-732373A8",
+    "transferId": "LBT-LLOYDS-20260522-732373A8",
+    "koreId": "22052601/ec38d364-5f44-4274-9390-e280ae5e7d25",
+    "uetr": "7e0dca1d-8a3a-4626-ace3-2f41a17b31b4",
+    "status": "MONITORING_COMPLETE",
+    "checkpoints": [
+      {
+        "checkpoint": "TRANSFER_INITIATED",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:08.536405+00:00",
+        "apiResult": {
+          "status": "COMPLETED",
+          "hash": "682e3c7439aaf51116fbf49b57f739634671fb72ce543a3ad973c3ecd353b60b",
+          "mode": "local_compute"
+        }
+      },
+      {
+        "checkpoint": "SOVEREIGN_COMPLIANCE_CLEARED",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:08.718876+00:00",
+        "apiResult": {
+          "status": "COMPLETED",
+          "hash": "37da89bc4d5048d6f220f4a0a8cad37363837373a49b427e3e464f1967ad72d9",
+          "mode": "local_compute"
+        }
+      },
+      {
+        "checkpoint": "DEBIT_POSTED",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:08.888475+00:00",
+        "apiResult": {
+          "status": "COMPLETED",
+          "hash": "6371ac4f02850b2819636715fc2c0e4ff22befda8547370e420b7333e489b2b6",
+          "mode": "local_compute"
+        }
+      },
+      {
+        "checkpoint": "LOCAL_BOOK_EXECUTED",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:09.069532+00:00",
+        "apiResult": {
+          "status": "COMPLETED",
+          "hash": "4882c9d62273c127b07918c51d06f19271902bd12dbd47b22e34377c2b31c915",
+          "mode": "local_compute"
+        }
+      },
+      {
+        "checkpoint": "CREDIT_POSTED",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:09.256516+00:00",
+        "apiResult": {
+          "status": "COMPLETED",
+          "hash": "f74b415f1b42a5184a82be6ebcee05542a60af85aad907590798851b55aa54f2",
+          "mode": "local_compute"
+        }
+      },
+      {
+        "checkpoint": "SETTLEMENT_CONFIRMED",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:09.426684+00:00",
+        "apiResult": {
+          "status": "COMPLETED",
+          "hash": "0a812cd9fde920e9876879a0992938b6b0b64125626ef67609ae9c1b5f70c841",
+          "mode": "local_compute"
+        }
+      },
+      {
+        "checkpoint": "BENEFICIARY_NOTIFIED",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:09.599575+00:00",
+        "apiResult": {
+          "status": "COMPLETED",
+          "hash": "df1d6d48913531e4c30141b7eab8acdb1ae6953ddcbf729751593baebe9a8350",
+          "mode": "local_compute"
+        }
+      }
+    ],
+    "finalStatus": "SETTLEMENT_CONFIRMED",
+    "blockchainAnchor": "0x3dbf75a264016eca5fb9a3a10a7e896b6cf28a2e641b987c51f9e5667765c9e6",
+    "completionTimestamp": "2026-05-22T18:10:08.345753+00:00"
+  },
+  "releaseWorkflow": {
+    "release_id": "REL-20260522181009-70D1EB55326A",
+    "steps": [
+      {
+        "step": "fund_release",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:09.971668+00:00",
+        "hash": "d696db32c83a839a36fc78c63dfb54d19f2e9e31deaf00ff2523a5a3db921242",
+        "mode": "local_compute"
+      },
+      {
+        "step": "dissolve_pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:10.142102+00:00",
+        "hash": "c7c807de2e83137054d2d546538280662c6aae2eb1a5280cb56ccd97f71eb268",
+        "mode": "local_compute",
+        "preserved": [
+          "LLOYDS-EUR-NOSTRO-001",
+          "LLOYDS-SPV-20B-GBP-001",
+          "LLOYDS-TREASURY-GBP-MAIN",
+          "LLOYDS-USD-NOSTRO-001"
+        ]
+      },
+      {
+        "step": "master_vault_sync",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:10.313791+00:00",
+        "hash": "b1f772fc17be0b5032380cc12f125f66dce36ea65330191f439369be76a5b255",
+        "mode": "local_compute"
+      },
+      {
+        "step": "ull_broadcast",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:13.222623+00:00",
+        "delivered": 15,
+        "total": 15
+      },
+      {
+        "step": "reinstate_pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:13.405479+00:00",
+        "hash": "9a10e2b01f87cce0beab4d9ac84a8306d048b8065e7e45f4375394432ff89c8c",
+        "mode": "local_compute"
+      },
+      {
+        "step": "settlement_confirmation",
+        "status": "ACCEPTED_SETTLEMENT_COMPLETED",
+        "settlement_id": "679297cddd47e6ed",
+        "settlement_state": "ACCEPTED_SETTLEMENT_COMPLETED",
+        "timestamp": "2026-05-22T18:10:13.579170+00:00",
+        "api_response": {
+          "settlement_state": "ACCEPTED_SETTLEMENT_COMPLETED",
+          "settlement_id": "679297cddd47e6ed",
+          "mode": "local_compute"
+        }
+      },
+      {
+        "step": "final_ull_sync",
+        "status": "COMPLETED",
+        "timestamp": "2026-05-22T18:10:16.523189+00:00",
+        "blockchain_anchor": "0x37eee99038539e9fd2a109ed55fb28ee8cd4878dbd495690902e761b6ba5b3e4"
+      }
+    ],
+    "completed_at": "2026-05-22T18:10:16.523202+00:00",
+    "ull_result": {
+      "status": "COMPLETED",
+      "delivered": 15,
+      "total": 15,
+      "results": {
+        "KoreNetwork": {
+          "status": "DELIVERED",
+          "hash": "e0b7d02ae7b562b59d78a6c60e946bfb552ade5e875e514ec680ff2c08418bc7",
+          "mode": "local_compute"
+        },
+        "KorePulse": {
+          "status": "DELIVERED",
+          "hash": "5f96945067c6561485c3ead89ad40288ae91ed5b0a870016d192f83fe1c8f767",
+          "mode": "local_compute"
+        },
+        "KoreGuard": {
+          "status": "DELIVERED",
+          "hash": "250b1eceab06c8ea33683fde8b59c87dcaab434ace8f584f894161b06d408d81",
+          "mode": "local_compute"
+        },
+        "KoreRouter": {
+          "status": "DELIVERED",
+          "hash": "77a871f5f0a063f4498a624de49ed931c594f4f7d47ae20f874dfbf09c982d86",
+          "mode": "local_compute"
+        },
+        "KoreSettlement": {
+          "status": "DELIVERED",
+          "hash": "2549ccf3d2513c3bb934ae97d8f44b3849a09243274a8bb21392b35532fe8d32",
+          "mode": "local_compute"
+        },
+        "MasterVault": {
+          "status": "DELIVERED",
+          "hash": "50c9050d009e4353a30791f116a04a4f630bb3f515253d492b2f1fec2a74b3fd",
+          "mode": "local_compute"
+        },
+        "BALKC": {
+          "status": "DELIVERED",
+          "hash": "b101a0e06b21a28776a963790113c74a749ecad88eb562bc5119653ee8d990ba",
+          "mode": "local_compute"
+        },
+        "KoreChain.Validators": {
+          "status": "DELIVERED",
+          "hash": "cdfb3fcbbc1bf503bf23572846a814d6aa994137c4817ccca0b6777ca00c7f5f",
+          "mode": "local_compute"
+        },
+        "EscrowRegistry": {
+          "status": "DELIVERED",
+          "hash": "675897bc435040bd95afc30b394777cf7f3e8fa808a8d088bd4316aae7089d64",
+          "mode": "local_compute"
+        },
+        "ComplianceEngine": {
+          "status": "DELIVERED",
+          "hash": "401c654ebfd95461bd403fa4b241445c455499c8c0827e3c21eebf2d2e3abe64",
+          "mode": "local_compute"
+        },
+        "KoreLedger": {
+          "status": "DELIVERED",
+          "hash": "3f1e41e8ea06ec81b22a603ddbbc3b7cea847ff86a5c52fd7b3b8a5e3e978642",
+          "mode": "local_compute"
+        },
+        "KoreOracle": {
+          "status": "DELIVERED",
+          "hash": "9a302b5e0a44b70e43efcc05d2d07586b8f83e65b3c23685b87caa4b28076c2f",
+          "mode": "local_compute"
+        },
+        "KoreOrchestrator": {
+          "status": "DELIVERED",
+          "hash": "28d4f229b90b2d3c854d6260e0de9c67947061fa1ce80dd2cdf0e6b6fde393a6",
+          "mode": "local_compute"
+        },
+        "CoreLedger": {
+          "status": "DELIVERED",
+          "hash": "765698635e585aadf246e7dbaa1272182412fbd1bbb5122ea61c9ca6c7a316ff",
+          "mode": "local_compute"
+        },
+        "BeneficiaryLedger": {
+          "status": "DELIVERED",
+          "hash": "d4f724de8a1e3e469599f111c4a06470669b9269e7c7ad243388d738b7240fee",
+          "mode": "local_compute"
+        }
+      },
+      "blockchain_anchor": "0x4da2a619770094906ad788a5c700ed674d7ace9eaf68af8e9c44eb75eb23c643"
+    },
+    "final_ull": {
+      "status": "COMPLETED",
+      "delivered": 15,
+      "total": 15,
+      "results": {
+        "KoreNetwork": {
+          "status": "DELIVERED",
+          "hash": "cd6c01cacefb8972cb98a63238b027d910415addbeb308ed96906c033aecf4f1",
+          "mode": "local_compute"
+        },
+        "KorePulse": {
+          "status": "DELIVERED",
+          "hash": "df2d09c65bc2aafac6c068b3a30876434bd77d966826b91cd04dd8c85b5ece69",
+          "mode": "local_compute"
+        },
+        "KoreGuard": {
+          "status": "DELIVERED",
+          "hash": "355357b4aee5602cf11ffbde0b1e68305d44457e0ce5e1cf95b7df59329ffeb0",
+          "mode": "local_compute"
+        },
+        "KoreRouter": {
+          "status": "DELIVERED",
+          "hash": "244469d095ee7bbdeba7421fa8a33246e512c4eec8c92ed9f0df1329635f64a2",
+          "mode": "local_compute"
+        },
+        "KoreSettlement": {
+          "status": "DELIVERED",
+          "hash": "3a485e6f4fe27cf2d460838efe0b9f878e466b8dd0ac9cc01d52aca14c18a502",
+          "mode": "local_compute"
+        },
+        "MasterVault": {
+          "status": "DELIVERED",
+          "hash": "a30966b3f3495e236c317079711f2d6e49ea4037b57529cb990d2f3958eb1d96",
+          "mode": "local_compute"
+        },
+        "BALKC": {
+          "status": "DELIVERED",
+          "hash": "d2bb45040b00e17577b7d8389482b1e27ce751026d15f1e7409fe3779070a17c",
+          "mode": "local_compute"
+        },
+        "KoreChain.Validators": {
+          "status": "DELIVERED",
+          "hash": "69da25bd518c5cf9c46ce0230295bf512add0e059fd79d14c1bd6aa33b6c4a18",
+          "mode": "local_compute"
+        },
+        "EscrowRegistry": {
+          "status": "DELIVERED",
+          "hash": "14f9b4ca1ca23a58210af059d4bdc923398a7cefaefab318d070c76970eb43fb",
+          "mode": "local_compute"
+        },
+        "ComplianceEngine": {
+          "status": "DELIVERED",
+          "hash": "77d9b680b57c094e56a36dc2b5cf4b80423a160ee862bb50a583035e95ed9ead",
+          "mode": "local_compute"
+        },
+        "KoreLedger": {
+          "status": "DELIVERED",
+          "hash": "365e7eeb63b05168c5b79b02adc71ec1bb565609726514acd85030edb286462e",
+          "mode": "local_compute"
+        },
+        "KoreOracle": {
+          "status": "DELIVERED",
+          "hash": "856e89bebb1bd962d2b4b9971c1b3e481a2425a72a68fd9ac0e7ab4c7db38375",
+          "mode": "local_compute"
+        },
+        "KoreOrchestrator": {
+          "status": "DELIVERED",
+          "hash": "650899fd74afbe1ab09a4b36eebe9ca429c553cade0d89caee8768d5c6920abb",
+          "mode": "local_compute"
+        },
+        "CoreLedger": {
+          "status": "DELIVERED",
+          "hash": "507ef37a7de442f18a3b2ee963550f1cbc5a052726047c0623a6ddf50dc3d119",
+          "mode": "local_compute"
+        },
+        "BeneficiaryLedger": {
+          "status": "DELIVERED",
+          "hash": "e2afe73a49e432cc696878153de0a5ecdfc0e1ec8ebb8ea11455397db54e32b8",
+          "mode": "local_compute"
+        }
+      },
+      "blockchain_anchor": "0x37eee99038539e9fd2a109ed55fb28ee8cd4878dbd495690902e761b6ba5b3e4"
+    }
+  },
+  "swiftAuditArtifacts": {
+    "emitted": true,
+    "role": "audit-only — SWIFT FIN messages are not dispatched for an intrabank LOYDGB2L → LOYDGB2L book transfer; the GL journal entry is the sole settlement primitive",
+    "mt103Anchor": "0x3b0a9273de36d4f5ce2228173abbe1dab376d2ffca06040586aebfc586832843",
+    "pacs008Anchor": "0x16b6ba573305df59ece8b58a1a203011a27ff89bfdec7eee881627b7773a4f80"
+  },
+  "mt103Message": "{1:F01LOYDGB2LXXXX0000000000}{2:O1030000260522LOYDGB2LXXXX00000000000000N}{3:{108:7e0dca1d-8a3a-4626-ace3-2f41a17b31b4}}{4:\n:20:LBT-LLOYDS-20260522-732373A8\n:23B:CRED\n:32A:260625EUR70000000,00\n:33B:EUR70000000,00\n:50K:/LLOYDS-OPS-ESCROW-001\nKoreNet Sovereign Lloyds Vault\nKore Collective Pty Ltd\nRegistration: 2020/118214/07\n:52A:LOYDGB2L\n:53A:LOYDGB2L\n:57A:LOYDGB2L\n:59:/GB63LOYD30801211847201\nKore Collective Pty Ltd\n25 Gresham Street, London EC2V 7HN, United Kingdom\nSort Code: 30-80-12\n:70:/RFB/Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201\nKoreID: 22052601/ec38d364-5f44-4274-9390-e280ae5e7d25\nLOCAL BOOK TRANSFER - T+0 SETTLEMENT\n:71A:OUR\n:72:/ACC/LLOYDS BANK PLC\n/BNF/Kore Collective Pty Ltd\n/ACK/REQUEST ACKNOWLEDGMENT\n:77B:/ORDERRES/GB//Kore Collective Pty Ltd\n/BENEFRES/GB//London\n:86:/KORE/LBT-LLOYDS-20260522-732373A8/VAL/260625/CHGS/OUR/RMT//RFB/LLOYDS INTERNAL BOOK TRANSFER — OPERATIONAL TO GB63LOYD30801211847201\n-}{5:{MAC:00000000}{CHK:35A024A0}}",
+  "pacs008Message": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PACS008-LBT-20260522-A89C8C70</MsgId>\n      <CreDtTm>2026-05-22T18:10:00.542561+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"EUR\">70000000.00</TtlIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>INSTR-LBT-20260522181000-1FFCC8</InstrId>\n        <EndToEndId>22052601/ec38d364-5f44-4274-9390-e280ae5e7d25</EndToEndId>\n        <UETR>7e0dca1d-8a3a-4626-ace3-2f41a17b31b4</UETR>\n        <TxId>LBT-LLOYDS-20260522-732373A8</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <InstrPrty>HIGH</InstrPrty>\n        <SvcLvl>\n          <Cd>URGP</Cd>\n        </SvcLvl>\n        <LclInstrm>\n          <Cd>BOOK</Cd>\n        </LclInstrm>\n        <CtgyPurp>\n          <Cd>CASH</Cd>\n        </CtgyPurp>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"EUR\">70000000.00</IntrBkSttlmAmt>\n      <InstdAmt Ccy=\"EUR\">70000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>Kore Collective Pty Ltd</Nm>\n        <PstlAdr>\n          <Ctry>GB</Ctry>\n          <AdrLine>70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa</AdrLine>\n        </PstlAdr>\n        <Id>\n          <OrgId>\n            <Othr>\n              <Id>2020/118214/07</Id>\n            </Othr>\n          </OrgId>\n        </Id>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>LLOYDS-OPS-ESCROW-001</Id>\n          </Othr>\n        </Id>\n        <Nm>Kore Collective Pty Ltd - Lloyds Operational Escrow</Nm>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>LOYDGB2L</BICFI>\n          <Nm>Lloyds Bank PLC</Nm>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Kore Collective Pty Ltd</Nm>\n        <PstlAdr>\n          <Ctry>GB</Ctry>\n          <AdrLine>25 Gresham Street, London EC2V 7HN, United Kingdom</AdrLine>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <IBAN>GB63LOYD30801211847201</IBAN>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Lloyds Internal Book Transfer — Operational to GB63LOYD30801211847201 — KoreID: 22052601/ec38d364-5f44-4274-9390-e280ae5e7d25</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "digitalSignatures": {
+    "primarySignatory": {
+      "name": "BW Maiden",
+      "title": "Governor",
+      "timestamp": "2026-05-22T18:10:16.523435+00:00"
+    },
+    "secondarySignatory": {
+      "name": "General Benjii",
+      "title": "KoreChain Ecosystem Authority",
+      "timestamp": "2026-05-22T18:10:16.523442+00:00"
+    },
+    "notaryPublic": {
+      "certification": "DIGITAL_NOTARIZATION_APPLIED",
+      "timestamp": "2026-05-22T18:10:16.523448+00:00"
+    }
+  }
+}

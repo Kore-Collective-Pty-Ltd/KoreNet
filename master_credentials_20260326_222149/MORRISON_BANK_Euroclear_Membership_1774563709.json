@@ -1,0 +1,23 @@
+{
+  "member_code": "EC-C2E95FB637AF",
+  "entity_id": "MORRISON_BANK",
+  "entity_name": "Morrison Bank Universal Banking Institution",
+  "membership_type": "DIRECT_PARTICIPANT",
+  "cash_account": "EC-CASH-49ABD9E9D1D7",
+  "securities_account": "EC-SEC-AD55EE482291",
+  "authorized_activities": [
+    "International securities settlement",
+    "Cross-border collateral management",
+    "Securities lending and borrowing",
+    "Triparty collateral management",
+    "Fund settlement services",
+    "Investment fund processing",
+    "Global reach facilitation",
+    "Corporate actions processing"
+  ],
+  "issuing_authority": "Euroclear Bank SA/NV",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "EUROCLEAR-HMAC-27187CCA79BD47295384C9E22F94E619675B7C972160FF715135550F78C2F002",
+  "participant_id": "EC-083AB35B63"
+}

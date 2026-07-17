@@ -1,0 +1,112 @@
+# OpenSSL CSR Template — Vector Zulu mTLS Client Certificate Renewal
+#
+# Classification: SOVEREIGN · INSTITUTIONAL GRADE
+# Tenant:         vector-zulu
+# Issuing CA:     KoreNet Issuing CA G1 (4096-bit RSA, AES-256)
+# Renewal period: Annually — renew 30 days before expiry
+#
+# Usage:
+#   openssl req -new -newkey rsa:4096 -sha256 \
+#     -config templates/csr-renewal.cnf \
+#     -keyout certificates/vector-zulu-client-new.key \
+#     -out certificates/vector-zulu-client-new.csr
+#
+#   Then submit the CSR to the KoreNet CA for signing:
+#     pwsh -File scripts/issue_vector_zulu_mtls_cert.ps1
+#   (the script handles signing with the KoreNet Issuing CA G1 automatically)
+#
+# Key requirements:
+#   - RSA 4096-bit minimum  (EC P-384 accepted)
+#   - SHA-256 signature algorithm
+#   - clientAuth extended key usage mandatory
+#   - Subject must match CN=vector.korenet.cloud
+
+[ req ]
+default_bits       = 4096
+default_md         = sha256
+encrypt_key        = yes
+prompt             = no
+distinguished_name = req_distinguished_name
+req_extensions     = v3_req_extensions
+string_mask        = utf8only
+
+[ req_distinguished_name ]
+C                  = ZA
+ST                 = Gauteng
+L                  = Johannesburg
+O                  = KoreNet Rails
+OU                 = Vector Zulu
+CN                 = vector.korenet.cloud
+emailAddress       = ops@vector.korenet.cloud
+
+[ v3_req_extensions ]
+subjectAltName     = @alt_names
+keyUsage           = critical, digitalSignature, keyEncipherment, keyAgreement
+extendedKeyUsage   = critical, clientAuth
+basicConstraints   = critical, CA:FALSE
+subjectKeyIdentifier = hash
+
+[ alt_names ]
+DNS.1              = vector.korenet.cloud
+DNS.2              = *.vector.korenet.cloud
+DNS.3              = api.korenet.cloud
+email.1            = ops@vector.korenet.cloud
+email.2            = vector-zulu-admin@korenet.cloud
+
+# ---------------------------------------------------------------------------
+# RENEWAL INSTRUCTIONS
+# ---------------------------------------------------------------------------
+#
+# Step 1 — Generate new private key and CSR:
+#
+#   openssl req -new -newkey rsa:4096 -sha256 \
+#     -config templates/csr-renewal.cnf \
+#     -keyout certificates/vector-zulu-client-new.key \
+#     -out certificates/vector-zulu-client-new.csr
+#
+#   Verify the CSR:
+#   openssl req -text -noout -in certificates/vector-zulu-client-new.csr
+#
+# Step 2 — Submit CSR for signing (full automated path):
+#
+#   pwsh -File scripts/issue_vector_zulu_mtls_cert.ps1
+#
+#   The script will:
+#   - Sign with the KoreNet Issuing CA G1 private key
+#   - Generate PEM, fullchain.pem, PFX (PKCS#12)
+#   - Store new PFX passphrase in:
+#       koreconfigsa/portal-vector-zulu-pfx-passphrase
+#       korenet-kv/vector-zulu-client-pfx-passphrase
+#   - Write all artifacts to certificates/
+#
+# Step 3 — Verify the new certificate:
+#
+#   openssl x509 -in certificates/vector-zulu-client.crt -noout -text
+#   openssl verify -CAfile certificates/korenet-issuing-ca.crt \
+#     certificates/vector-zulu-client.crt
+#
+# Step 4 — Test mTLS authentication:
+#
+#   python tools/vz_mtls_client.py health
+#
+# Step 5 — Update vector.zip:
+#
+#   cd welcome-packs/vector-zulu
+#   pwsh -Command "Compress-Archive -Path . -DestinationPath vector.zip -Force"
+#
+# ---------------------------------------------------------------------------
+# CERTIFICATE POLICY
+# ---------------------------------------------------------------------------
+#
+# Validity      : 365 days (annual renewal required)
+# Key algorithm : RSA 4096-bit (EC P-384 accepted as alternate)
+# Hash          : SHA-256
+# Issuer        : KoreNet Issuing CA G1 (signed by KoreNet Root CA)
+# Purpose       : Client authentication for mTLS against KoreNet Rails APIs
+# Storage       : Private key MUST remain in certificates/ directory
+#                 under strict access control (chmod 600 on Linux/macOS)
+#                 On Windows: restrict ACL to the service account only
+# Revocation    : Report lost/compromised keys immediately to:
+#                 dev-support@korenet.cloud  (P2/P3)
+#                 emergency@korenet.cloud    (P1 — key compromise)
+# ---------------------------------------------------------------------------

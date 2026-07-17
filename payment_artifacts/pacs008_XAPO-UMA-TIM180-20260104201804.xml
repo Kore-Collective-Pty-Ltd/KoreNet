@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20260104-7383</MsgId>
+      <CreDtTm>2026-01-04T20:18:04.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>TRN202601042018043595D5</InstrId>
+        <EndToEndId>9964456C-3630-4F54-AE3F-A27648235900</EndToEndId>
+        <TxId>FIAT-PAY-20260104201804-07858BFC</TxId>
+        <UETR>9964456C-3630-4F54-AE3F-A27648235900</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">100000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>XAPOGIGI</BICFI>
+          <Nm>Xapo Bank</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>UMAMEUSXX</BICFI>
+          <Nm>UMA.me (Lightspark)</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd Treasury</Nm>
+        <PstlAdr>
+          <StrtNm>70 Kruger St President Park AH</StrtNm>
+          <TwnNm>Midrand</TwnNm>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>GI04XAPO000001012345678</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>XAPOGIGI</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>UMAMEUSXX</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Tim (UMA User tim180)</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>UMA180-TIM-USD-001</Id>
+            <SchmeNm>
+              <Prtry>UMA</Prtry>
+            </SchmeNm>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>UMA TREASURY TRANSFER - KORE-TXN-01042604/32BD-E79D</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

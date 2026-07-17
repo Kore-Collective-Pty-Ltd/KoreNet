@@ -1,0 +1,525 @@
+{
+  "document_metadata": {
+    "document_id": "KIP-20260126-CEFFCC6D",
+    "kore_id": "KORE-TXN-26012612-8D2384EE",
+    "uetr": "e93515cc-cc38-4917-962a-c27b03798d55",
+    "trn": "PAY-20260126-AA7A9293",
+    "pid_primary": "PID-5BFBB4B271D3",
+    "pid_secondary": "PID2-89C905581B8A",
+    "generation_timestamp": "2026-01-26T12:15:31.340014+00:00",
+    "document_type": "COMPREHENSIVE_KIP_PACK"
+  },
+  "transfer_details": {
+    "amount": 50000000000.0,
+    "currency": "USD",
+    "formatted_amount": "USD 50,000,000,000.00",
+    "transfer_type": "INTERNAL_BOOK_TRANSFER",
+    "settlement_policy": "T+0",
+    "value_date": "2026-01-26"
+  },
+  "source_account": {
+    "vault_id": "JPM-KORE-COLLECTIVE-TREASURY-VAULT",
+    "bank_name": "JPMorgan Chase Bank, N.A.",
+    "swift_code": "CHASUS33",
+    "account_name": "Kore Collective Treasury Account",
+    "account_type": "INSTITUTIONAL_TREASURY",
+    "routing_number": "021000021",
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07"
+  },
+  "beneficiary_account": {
+    "bank_name": "JPMorgan Chase Bank, N.A.",
+    "bank_address": "345 Park Avenue, New York, NY 10154",
+    "bank_phone": "+1 (800) 935-9935",
+    "swift_code": "CHASUS33",
+    "ach_routing": "26708413",
+    "aba_wire": "021000021",
+    "account_number": "595097828",
+    "account_name": "Nordic Trust Alliance KB",
+    "beneficiary_address": "121 S Orange Ave, Suite 1527, Orlando, FL 32801",
+    "reference": "NTA392635429",
+    "jurisdiction": "USA"
+  },
+  "escrow_contract": {
+    "escrow_address": "0x377c9bfc11e07728236a1d782ed63892aa89236d",
+    "contract_hash": "f7636abc2d88ce646bbd0d76ab82cbe48c3b06e9f3c919baee80083d5c41f50f",
+    "on_chain_anchor_hash": "37c0b687be47e1bf7c6bbae19a5f3b595dfad4ebc66a3a1b60d26c4d006ce80f",
+    "required_signers": 2,
+    "signer_roles": [
+      "Treasury_Signer",
+      "Legal_Signer"
+    ],
+    "release_conditions": [
+      "bank_credit_confirmation_received",
+      "treasury_release_approved",
+      "client_portal_visibility_flag_set"
+    ]
+  },
+  "ssi": {
+    "ssi_id": "SSI-4425A60A",
+    "beneficiary_bank": {
+      "swift_code": "CHASUS33",
+      "name": "JPMorgan Chase Bank, N.A.",
+      "address": "345 Park Avenue, New York, NY 10154",
+      "aba_wire": "021000021",
+      "ach_routing": "26708413"
+    },
+    "beneficiary_account": "595097828",
+    "beneficiary_name": "Nordic Trust Alliance KB",
+    "beneficiary_address": "121 S Orange Ave, Suite 1527, Orlando, FL 32801",
+    "beneficiary_reference": "NTA392635429",
+    "currency": "USD",
+    "payment_method": "FEDWIRE",
+    "correspondent_bank": null,
+    "status": "VALIDATED",
+    "timestamp": "2026-01-26T12:15:31.340014+00:00"
+  },
+  "credit_line": {
+    "credit_line_id": "CL-20260126-28AD4D9D",
+    "beneficiary_account": "595097828",
+    "beneficiary_name": "Nordic Trust Alliance KB",
+    "beneficiary_bank": "JPMorgan Chase Bank, N.A.",
+    "beneficiary_swift": "CHASUS33",
+    "amount": 50000000000.0,
+    "currency": "USD",
+    "status": "ACTIVE",
+    "usable": true,
+    "callable": true,
+    "broadcast_timestamp": "2026-01-26T12:15:31.340014+00:00",
+    "lick_authentication": {
+      "universal_lick": true,
+      "sovereign_lick": true,
+      "all_variants_enabled": true
+    },
+    "visibility": {
+      "universal_visibility": true,
+      "beneficiary_visible": true,
+      "sender_visible": true
+    }
+  },
+  "pre_execution_checks": {
+    "compliance_results": [
+      {
+        "check_type": "KYC_AML_CLEARANCE",
+        "status": "PASSED",
+        "reference_id": "KYC-59216E6E",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00",
+        "details": {
+          "beneficiary_verified": true,
+          "source_verified": true,
+          "risk_score": 0.12,
+          "risk_level": "LOW",
+          "aml_screening": "CLEAR"
+        }
+      },
+      {
+        "check_type": "SANCTIONS_PEP_SCREENING",
+        "status": "PASSED",
+        "reference_id": "SANC-D8C30156",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00",
+        "details": {
+          "ofac_clear": true,
+          "eu_sanctions_clear": true,
+          "un_sanctions_clear": true,
+          "pep_screening": "CLEAR",
+          "adverse_media": "CLEAR"
+        }
+      },
+      {
+        "check_type": "SOURCE_OF_FUNDS_VERIFICATION",
+        "status": "PASSED",
+        "reference_id": "SOF-CEC5D986",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00",
+        "details": {
+          "source_vault": "JPM-KORE-COLLECTIVE-TREASURY-VAULT",
+          "source_entity": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "funds_origin": "INSTITUTIONAL_TREASURY",
+          "documentation_verified": true
+        }
+      },
+      {
+        "check_type": "TREASURY_BALANCE_VERIFICATION",
+        "status": "PASSED",
+        "reference_id": "BAL-4109F985",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00",
+        "details": {
+          "available_balance": 75000000000.0,
+          "required_amount": 50000000000.0,
+          "coverage_ratio": 1.5,
+          "sufficient_funds": true
+        }
+      },
+      {
+        "check_type": "BOARD_TREASURY_APPROVAL",
+        "status": "PASSED",
+        "reference_id": "APPR-49127878",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00",
+        "details": {
+          "treasury_signer": "Treasury_Signer_Approved",
+          "legal_signer": "Legal_Signer_Approved",
+          "board_resolution": "BR-2026-001",
+          "approval_date": "2026-01-26",
+          "auto_approved": true
+        }
+      },
+      {
+        "check_type": "CORRESPONDENT_BANK_VERIFICATION",
+        "status": "PASSED",
+        "reference_id": "CORR-33AB0FBF",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00",
+        "details": {
+          "correspondent_bank": "JPMorgan Chase Bank, N.A.",
+          "swift_code": "CHASUS33",
+          "routing_confirmed": true,
+          "internal_book_transfer": true
+        }
+      }
+    ]
+  },
+  "treasury_hold": {
+    "hold_id": "HOLD-20260126-896C4B31",
+    "source_vault": "JPM-KORE-COLLECTIVE-TREASURY-VAULT",
+    "amount": 50000000000.0,
+    "currency": "USD",
+    "status": "ESCROW_PENDING",
+    "escrow_id": "ESC-20260126-1470ECBB",
+    "kore_id": "KORE-TXN-26012612-8D2384EE",
+    "reservation_timestamp": "2026-01-26T12:15:31.340014+00:00",
+    "ledger_entry": {
+      "debit_account": "JPM-KORE-COLLECTIVE-TREASURY-VAULT",
+      "credit_account": "ESCROW-HOLDING",
+      "entry_type": "TREASURY_HOLD"
+    }
+  },
+  "payment_instruction": {
+    "instruction_ref": "INSTR-20260126-B95BBE35",
+    "uetr": "e93515cc-cc38-4917-962a-c27b03798d55",
+    "trn": "PAY-20260126-AA7A9293",
+    "kore_id": "KORE-TXN-26012612-8D2384EE",
+    "payment_type": "FEDWIRE",
+    "value_date": "2026-01-26",
+    "amount": 50000000000.0,
+    "currency": "USD",
+    "sender": {
+      "name": "Kore Collective Treasury Account",
+      "swift": "CHASUS33",
+      "account": "JPM-KORE-COLLECTIVE-TREASURY-VAULT"
+    },
+    "beneficiary": {
+      "name": "Nordic Trust Alliance KB",
+      "account": "595097828",
+      "swift": "CHASUS33",
+      "reference": "NTA392635429"
+    },
+    "mt103": ":20:PAY-20260126-AA7A9293\n:23B:CRED\n:32A:260625USD50000000000.00\n:33B:USD50000000000.00\n:50K:/JPM-KORE-COLLECTIVE-TREASURY-VAULT\nKore Collective Treasury Account\nKore Collective Pty Ltd\n:52A:CHASUS33\n:53A:CHASUS33\n:57A:CHASUS33\n:59:/595097828\nNordic Trust Alliance KB\n121 S Orange Ave, Suite 1527, Orlando, FL 32801\n:70:/RFB/NTA392635429\nKOREID: KORE-TXN-26012612-8D2384EE\nT+0 LEDGER DEPOSIT - JPM TREASURY\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/UETR/e93515cc-cc38-4917-962a-c27b03798d55\n-\n:86:/KORE/PAY-20260126-AA7A9293/VAL/260625/CHGS/OUR/RMT//RFB/NTA392635429\n",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n    <FIToFICstmrCdtTrf>\n        <GrpHdr>\n            <MsgId>JPM20260126121531002292</MsgId>\n            <CreDtTm>2026-01-26T12:15:31.340014+00:00</CreDtTm>\n            <NbOfTxs>1</NbOfTxs>\n            <SttlmInf>\n                <SttlmMtd>INDA</SttlmMtd>\n            </SttlmInf>\n        </GrpHdr>\n        <CdtTrfTxInf>\n            <PmtId>\n                <InstrId>PAY-20260126-AA7A9293</InstrId>\n                <EndToEndId>KORE-TXN-26012612-8D2384EE</EndToEndId>\n                <UETR>e93515cc-cc38-4917-962a-c27b03798d55</UETR>\n            </PmtId>\n            <PmtTpInf>\n                <SvcLvl>\n                    <Cd>URGP</Cd>\n                </SvcLvl>\n            </PmtTpInf>\n            <IntrBkSttlmAmt Ccy=\"USD\">50000000000.00</IntrBkSttlmAmt>\n            <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n            <ChrgBr>DEBT</ChrgBr>\n            <InstgAgt>\n                <FinInstnId>\n                    <BICFI>CHASUS33</BICFI>\n                    <Nm>JPMorgan Chase Bank, N.A.</Nm>\n                </FinInstnId>\n            </InstgAgt>\n            <InstdAgt>\n                <FinInstnId>\n                    <BICFI>CHASUS33</BICFI>\n                    <Nm>JPMorgan Chase Bank, N.A.</Nm>\n                </FinInstnId>\n            </InstdAgt>\n            <Dbtr>\n                <Nm>Kore Collective Treasury Account</Nm>\n                <PstlAdr>\n                    <Ctry>US</Ctry>\n                </PstlAdr>\n            </Dbtr>\n            <DbtrAcct>\n                <Id>\n                    <Othr>\n                        <Id>JPM-KORE-COLLECTIVE-TREASURY-VAULT</Id>\n                    </Othr>\n                </Id>\n            </DbtrAcct>\n            <DbtrAgt>\n                <FinInstnId>\n                    <BICFI>CHASUS33</BICFI>\n                </FinInstnId>\n            </DbtrAgt>\n            <CdtrAgt>\n                <FinInstnId>\n                    <BICFI>CHASUS33</BICFI>\n                </FinInstnId>\n            </CdtrAgt>\n            <Cdtr>\n                <Nm>Nordic Trust Alliance KB</Nm>\n                <PstlAdr>\n                    <StrtNm>121 S Orange Ave, Suite 1527, Orlando, FL 32801</StrtNm>\n                    <Ctry>US</Ctry>\n                </PstlAdr>\n            </Cdtr>\n            <CdtrAcct>\n                <Id>\n                    <Othr>\n                        <Id>595097828</Id>\n                    </Othr>\n                </Id>\n            </CdtrAcct>\n            <RmtInf>\n                <Ustrd>T+0 Ledger Deposit - JPM Treasury for Kore Collective</Ustrd>\n                <Ustrd>Reference: NTA392635429</Ustrd>\n                <Ustrd>KOREID: KORE-TXN-26012612-8D2384EE</Ustrd>\n            </RmtInf>\n        </CdtTrfTxInf>\n    </FIToFICstmrCdtTrf>\n</Document>",
+    "status": "READY_FOR_DISPATCH"
+  },
+  "treasury_submission": {
+    "queue_ref": "QUEUE-20260126-04C3EB06",
+    "instruction_ref": "INSTR-20260126-B95BBE35",
+    "uetr": "e93515cc-cc38-4917-962a-c27b03798d55",
+    "kore_id": "KORE-TXN-26012612-8D2384EE",
+    "amount": 50000000000.0,
+    "currency": "USD",
+    "signers": {
+      "treasury_signer": {
+        "name": "Treasury_Signer",
+        "status": "APPROVED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      "legal_signer": {
+        "name": "Legal_Signer",
+        "status": "APPROVED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      }
+    },
+    "swift_dispatch": {
+      "status": "DISPATCHED",
+      "dispatch_timestamp": "2026-01-26T12:15:31.340014+00:00",
+      "network": "FEDWIRE"
+    },
+    "status": "DUAL_SIGNOFF_COMPLETE"
+  },
+  "bank_confirmation": {
+    "confirmation_id": "CONF-20260126-72217232",
+    "uetr": "e93515cc-cc38-4917-962a-c27b03798d55",
+    "kore_id": "KORE-TXN-26012612-8D2384EE",
+    "status": "ACSC",
+    "imad": "IMAD20260126CBB8D82638",
+    "omad": "OMAD20260126A9ECC9DBF2",
+    "confirmation_timestamp": "2026-01-26T12:15:31.340014+00:00",
+    "bank_reference": "JPM20260126B3757364",
+    "settlement_method": "FEDWIRE",
+    "value_date": "2026-01-26"
+  },
+  "multisig_release": {
+    "release_id": "REL-20260126-66529013",
+    "escrow_id": "ESC-20260126-1470ECBB",
+    "kore_id": "KORE-TXN-26012612-8D2384EE",
+    "signers": [
+      {
+        "role": "Treasury_Signer",
+        "status": "SIGNED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "role": "Legal_Signer",
+        "status": "SIGNED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      }
+    ],
+    "release_conditions_met": {
+      "bank_credit_confirmation_received": true,
+      "treasury_release_approved": true,
+      "client_portal_visibility_flag_set": true
+    },
+    "status": "RELEASED",
+    "release_timestamp": "2026-01-26T12:15:31.340014+00:00"
+  },
+  "portal_config": {
+    "client_portal_ref": "PORTAL-20260126-BEBF7163",
+    "kore_id": "KORE-TXN-26012612-8D2384EE",
+    "uetr": "e93515cc-cc38-4917-962a-c27b03798d55",
+    "visibility_flags": {
+      "funds_visible": true,
+      "funds_dependable": true,
+      "funds_available": true,
+      "funds_spendable": true
+    },
+    "apo_status": "SPENDABLE",
+    "universal_visibility": true,
+    "timestamp": "2026-01-26T12:15:31.340014+00:00"
+  },
+  "release_workflow": {
+    "release_id": "WORKFLOW-20260126-4D681E4C",
+    "vault_release_status": "RELEASED",
+    "pairing_dissolution_status": "DISSOLVED",
+    "master_vault_sync_status": "SYNCED",
+    "ull_broadcast_status": "BROADCAST_COMPLETE",
+    "pairing_reinstatement_status": "REINSTATED"
+  },
+  "audit_trail": {
+    "audit_log_id": "AUDIT-20260126-97B3A76A",
+    "kore_id": "KORE-TXN-26012612-8D2384EE",
+    "uetr": "e93515cc-cc38-4917-962a-c27b03798d55",
+    "trn": "PAY-20260126-AA7A9293",
+    "pid_primary": "PID-5BFBB4B271D3",
+    "pid_secondary": "PID2-89C905581B8A",
+    "blockchain_anchor": "cc5d3ed9da4f248f0ae08fb2fc065435e0f9f4980d506be987711d3ad7e3cf05",
+    "events": [
+      {
+        "event": "CREDIT_LINE_BROADCAST",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "COMPLIANCE_CHECKS",
+        "status": "PASSED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "ESCROW_CONTRACT_CREATED",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "TREASURY_FUNDS_RESERVED",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "SWIFT_INSTRUCTION_GENERATED",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "TREASURY_QUEUE_SUBMITTED",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "BANK_CONFIRMATION_RECEIVED",
+        "status": "ACSC",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "MULTISIG_RELEASE_EXECUTED",
+        "status": "RELEASED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "PORTAL_VISIBILITY_SET",
+        "status": "SPENDABLE",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      },
+      {
+        "event": "RELEASE_WORKFLOW_COMPLETED",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-26T12:15:31.340014+00:00"
+      }
+    ],
+    "immutable": true,
+    "lick_signature": "4fb9cc2fe7a0969c204a4cddc5eaad6dd8418d2bf0e6bc208bc920876c55a8f4"
+  },
+  "notifications": {
+    "initiation": {
+      "recipients": [
+        "treasury@korenet.cloud",
+        "legal@korenet.cloud",
+        "compliance@korenet.cloud"
+      ],
+      "status": "SENT",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    },
+    "swift_dispatch": {
+      "recipients": [
+        "client:Nordic Trust Alliance KB"
+      ],
+      "uetr": "e93515cc-cc38-4917-962a-c27b03798d55",
+      "status": "SENT",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    },
+    "bank_posting": {
+      "recipients": [
+        "client:Nordic Trust Alliance KB"
+      ],
+      "portal_update": true,
+      "status": "SENT",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    }
+  },
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DLT3-B0CEF140",
+      "source_ledger": "JPM_TREASURY_LEDGER",
+      "destination_ledger": "JPM_CLIENT_LEDGER",
+      "debit_entry": {
+        "account": "JPM-KORE-COLLECTIVE-TREASURY-VAULT",
+        "amount": 50000000000.0,
+        "currency": "USD",
+        "status": "POSTED"
+      },
+      "credit_entry": {
+        "account": "595097828",
+        "account_name": "Nordic Trust Alliance KB",
+        "amount": 50000000000.0,
+        "currency": "USD",
+        "status": "POSTED"
+      }
+    },
+    "level_4": {
+      "trace_id": "DLT4-37FCDDA5",
+      "core_ledger_commit": true,
+      "kore_ledger_anchor": true,
+      "reconciliation_status": "RECONCILED"
+    }
+  },
+  "hummingbird_traces": {
+    "level_1": {
+      "trace_id": "HBT1-FC6990D8",
+      "status": "TRACED",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00",
+      "details": "Hummingbird trace level 1 complete"
+    },
+    "level_2": {
+      "trace_id": "HBT2-AFE5D225",
+      "status": "TRACED",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00",
+      "details": "Hummingbird trace level 2 complete"
+    },
+    "level_3": {
+      "trace_id": "HBT3-DF58F08F",
+      "status": "TRACED",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00",
+      "details": "Hummingbird trace level 3 complete"
+    },
+    "level_4": {
+      "trace_id": "HBT4-D572391E",
+      "status": "TRACED",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00",
+      "details": "Hummingbird trace level 4 complete"
+    },
+    "level_5": {
+      "trace_id": "HBT5-07DFD263",
+      "status": "TRACED",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00",
+      "details": "Hummingbird trace level 5 complete"
+    }
+  },
+  "sniff_sniff_traces": {
+    "level_1": {
+      "trace_id": "SST1-A2559416",
+      "fraud_score": 0.0,
+      "risk_level": "LOW",
+      "status": "CLEAR",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    },
+    "level_2": {
+      "trace_id": "SST2-64EA1585",
+      "fraud_score": 0.0,
+      "risk_level": "LOW",
+      "status": "CLEAR",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    },
+    "level_3": {
+      "trace_id": "SST3-B37A5968",
+      "fraud_score": 0.0,
+      "risk_level": "LOW",
+      "status": "CLEAR",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    },
+    "level_4": {
+      "trace_id": "SST4-4F709C7E",
+      "fraud_score": 0.0,
+      "risk_level": "LOW",
+      "status": "CLEAR",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    },
+    "level_5": {
+      "trace_id": "SST5-F668C129",
+      "fraud_score": 0.0,
+      "risk_level": "LOW",
+      "status": "CLEAR",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    }
+  },
+  "compliance_certificate": {
+    "certificate_number": "CC-20260126-96BF646A",
+    "kyc_status": "VERIFIED",
+    "aml_status": "CLEAR",
+    "sanctions_status": "CLEAR",
+    "pep_status": "CLEAR",
+    "source_of_funds": "VERIFIED",
+    "risk_classification": "international",
+    "issued_date": "2026-01-26",
+    "valid_until": "2027-01-26"
+  },
+  "release_codes": {
+    "certificate_hash": "f12bd8ecfb3d1a1b9e5c30b62644bae6bbc1592c361eb98653112fff4fa68713",
+    "settlement_transaction_id": "KESF-20260126-37B98F16",
+    "release_id": "REL-20260126121531-5ED98D11",
+    "compliance_certificate_number": "CC-20260126-00C6C978",
+    "pid_primary": "PID-5BFBB4B271D3",
+    "pid_secondary": "PID2-89C905581B8A",
+    "verification_hash": "ca015c353f6816d8305ee39523de61fe7a3444f3ddfec0fb803496d4e1e44113"
+  },
+  "digital_signatures": {
+    "signatories": [
+      "BW Maiden",
+      "General Benjii"
+    ],
+    "notarization_status": "DIGITALLY_NOTARIZED",
+    "lick_signature": {
+      "variant": "sovereign",
+      "signature": "d417378afd7bbd3f07618179b34c4c5168e37e1574e8ba8e1e27d47c7d4a21fe",
+      "timestamp": "2026-01-26T12:15:31.340014+00:00"
+    }
+  },
+  "sender_branding": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "bank_name": "JPMorgan Chase Bank, N.A."
+  }
+}

@@ -1,0 +1,3079 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Sentinel.Module</name>
+    </assembly>
+    <members>
+        <member name="T:Sentinel.Module.Controllers.SentinelGoLiveController">
+            <summary>
+            Go-Live support endpoints for Sentinel Engine.
+            Consumed by the KORS Go-Live pipeline (Sections 13, 14, 15) for:
+            - Governance rule activation
+            - Risk monitor activation
+            - Monitoring loop activation
+            - Corridor activation approvals
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Controllers.SentinelGoLiveController.GovernanceRules">
+            <summary>
+            Active governance rules — persisted in-memory during Go-Live activation window.
+            Each rule enforces a specific aspect of corridor execution safety.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelGoLiveController.ActivateGovernance(Sentinel.Module.Controllers.GovernanceActivationRequest)">
+            <summary>
+            POST /api/v1/governance/activate — Activates corridor governance rules.
+            Consumed by AutonomousControlHandoverService (Section 15).
+            Returns the list of activated governance rule names.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelGoLiveController.ActivateRiskMonitoring(Sentinel.Module.Controllers.RiskActivationRequest)">
+            <summary>
+            POST /api/v1/risk/activate — Activates risk monitoring subsystems.
+            Consumed by AutonomousControlHandoverService (Section 15).
+            Returns the list of activated risk monitor names.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelGoLiveController.ActivateMonitoringLoop(Sentinel.Module.Controllers.MonitoringActivationRequest)">
+            <summary>
+            POST /api/v1/monitoring/activate — Activates a permanent monitoring loop.
+            Consumed by PermanentMonitoringService (Section 14).
+            Returns the MonitoringLoopState for the activated loop.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelGoLiveController.GetMonitoringLoopState(System.String)">
+            <summary>
+            GET /api/v1/monitoring/{monitorType}/state — Returns current state of a monitoring loop.
+            Consumed by PermanentMonitoringService for loop state queries.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelGoLiveController.EvaluateCorridorActivation(Sentinel.Module.Controllers.CorridorApprovalRequest)">
+            <summary>
+            POST /api/v1/approvals/corridor-activation — Evaluates corridor activation request.
+            Consumed by CorridorActivationService (Section 13).
+            Approves if drift is PASS and parity is validated.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelGoLiveController.ValidateLickSignature(System.String,System.Int64,System.String)">
+            <summary>
+            Validates the LICK HMAC-SHA256 signature using the shared key.
+            The caller computes the signature via ILickSigner.Sign(body, ts) and sends
+            both lickSignature and lickTimestamp in the request. The receiver reconstructs
+            the signed body from known request fields and verifies via ILickSigner.Verify().
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Controllers.SentinelObservationsController">
+            <summary>
+            REST API controller for evidence ingestion.
+            POST /api/sentinel/observations
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelObservationsController.IngestObservation(Sentinel.Module.Controllers.ObservationIngestionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Ingest external observation (evidence) for a transaction.
+            </summary>
+            <param name="request">Observation ingestion request</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Ingestion result</returns>
+        </member>
+        <member name="T:Sentinel.Module.Controllers.ObservationIngestionRequest">
+            <summary>
+            Request model for observation ingestion API.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionRequest.TransactionId">
+            <summary>Transaction ID to associate evidence with</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionRequest.EvidenceType">
+            <summary>Type of evidence being ingested</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionRequest.Source">
+            <summary>Source of the evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionRequest.ObservedAt">
+            <summary>Timestamp when evidence was observed externally (optional, defaults to now)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionRequest.Payload">
+            <summary>Base64-encoded payload (optional)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionRequest.ContentType">
+            <summary>Content type of the payload</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionRequest.ExternalReference">
+            <summary>External reference from the evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionRequest.Metadata">
+            <summary>Additional metadata</summary>
+        </member>
+        <member name="T:Sentinel.Module.Controllers.ObservationIngestionResponse">
+            <summary>
+            Response model for observation ingestion API.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionResponse.Success">
+            <summary>Whether the ingestion was successful</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionResponse.ObservationId">
+            <summary>ID of the created observation (if successful)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionResponse.IsDuplicate">
+            <summary>Whether this was a duplicate</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionResponse.ExistingObservationId">
+            <summary>ID of the existing observation if duplicate</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionResponse.PayloadHash">
+            <summary>SHA-256 hash of the payload</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionResponse.QualifiesForTransition">
+            <summary>Whether the evidence qualifies for state transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionResponse.TransitionOccurred">
+            <summary>Whether a state transition occurred</summary>
+        </member>
+        <member name="P:Sentinel.Module.Controllers.ObservationIngestionResponse.NewState">
+            <summary>New state if transition occurred</summary>
+        </member>
+        <member name="T:Sentinel.Module.Controllers.SentinelPacksController">
+            <summary>
+            REST API controller for incident pack retrieval.
+            GET /api/sentinel/packs/{id}
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelPacksController.GetPack(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get an incident pack by ID.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelPacksController.GetPackJson(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get incident pack JSON content.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelPacksController.GetPackPdf(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Download incident pack PDF.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelPacksController.GetPacksByTransaction(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get all incident packs for a transaction.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Controllers.SentinelTransactionsController">
+            <summary>
+            REST API controller for transaction operations.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelTransactionsController.CreateTransaction(Sentinel.Module.Controllers.CreateTransactionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Create a new transaction for Sentinel monitoring.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelTransactionsController.GetTransaction(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get a transaction by ID.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelTransactionsController.GetTimeline(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get transaction timeline (state transitions and events).
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelTransactionsController.EvaluateTransaction(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Evaluate a transaction for state transitions.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelTransactionsController.GenerateIncidentPack(System.Guid,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            Generate an incident pack for a transaction.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Controllers.SentinelTransactionsController.SanitizeForLogging(System.String)">
+            <summary>
+            Sanitizes user input for safe logging to prevent log injection attacks.
+            Removes newlines, carriage returns, and other control characters.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Data.SentinelDbContext">
+            <summary>
+            Database context for the Sentinel module.
+            Manages all Sentinel-related entities with proper schema separation.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.DivergenceRecord">
+            <summary>
+            INTERNAL ONLY - Transcendental Readiness
+            Records divergence between intended and observed transaction states.
+            NOT EXPOSED via API or UI.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.TransactionId">
+            <summary>Reference to the transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.KoreId">
+            <summary>KoreId for the transaction (denormalized)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.IntendedState">
+            <summary>The state the transaction should be in based on evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.ObservedState">
+            <summary>The state the transaction is actually in</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.DetectedAt">
+            <summary>When the divergence was detected</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.DurationSeconds">
+            <summary>Duration of the divergence in seconds</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.ResolvedAt">
+            <summary>When the divergence was resolved (if resolved)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.IsActive">
+            <summary>Whether the divergence is still active</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.RailType">
+            <summary>Rail type of the transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.Counterparty">
+            <summary>Counterparty (bank/provider)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.AmountBand">
+            <summary>Amount band (e.g., "0-10K", "10K-100K", "100K-1M", "1M+")</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.Amount">
+            <summary>Transaction amount</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.Currency">
+            <summary>Currency</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.RootCause">
+            <summary>Root cause analysis (if determined)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.UpdatedAt">
+            <summary>Last update timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.DivergenceRecord.Transaction">
+            <summary>Navigation property to transaction</summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.EscalationTask">
+            <summary>
+            Tracks escalation tasks for transactions.
+            Tasks are created when SLA breaches occur or manual escalation is triggered.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.TransactionId">
+            <summary>Reference to the transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.TaskType">
+            <summary>Type of escalation task</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.Status">
+            <summary>Current status of the task</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.Severity">
+            <summary>Severity of the escalation</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.EscalationTier">
+            <summary>Escalation tier (0-5)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.Description">
+            <summary>Task description</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.DueByUtc">
+            <summary>When the task is due</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.AssignedTo">
+            <summary>Assigned owner (ops team, bank, provider)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.TargetEntity">
+            <summary>Target entity for escalation (bank name, provider name)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.TargetContactEmail">
+            <summary>Target contact email</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.TriggerEvidenceId">
+            <summary>Reference to the triggering evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.TriggerExpectedEvidenceId">
+            <summary>Reference to the triggering expected evidence (SLA breach)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.IncidentPackId">
+            <summary>Reference to generated incident pack if applicable</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.StartedAt">
+            <summary>When the task was started</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.CompletedAt">
+            <summary>When the task was completed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.CompletionNotes">
+            <summary>Completion notes</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.FailureReason">
+            <summary>Failure reason if task failed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.RetryCount">
+            <summary>Number of retry attempts</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.MaxRetries">
+            <summary>Maximum retry attempts allowed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.RequiresApproval">
+            <summary>Whether human approval is required</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.ApprovedBy">
+            <summary>Who approved the task (if approval required)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.ApprovedAt">
+            <summary>When the task was approved</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.UpdatedAt">
+            <summary>Last update timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.Transaction">
+            <summary>Navigation property to transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.TriggerEvidence">
+            <summary>Navigation property to trigger evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.TriggerExpectedEvidence">
+            <summary>Navigation property to trigger expected evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.EscalationTask.IncidentPack">
+            <summary>Navigation property to incident pack</summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.ExpectedEvidence">
+            <summary>
+            Tracks expected evidence for a transaction based on rail type and SLA profiles.
+            Used by the SLA engine to detect missing evidence and trigger escalations.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.TransactionId">
+            <summary>Reference to the transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.EvidenceType">
+            <summary>Type of evidence expected</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.Status">
+            <summary>Current status of the expected evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.DueByUtc">
+            <summary>When the evidence is due (SLA deadline)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.SlaMinutes">
+            <summary>SLA duration in minutes from transaction creation</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.RailType">
+            <summary>Rail type this expectation is based on</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.SlaProfile">
+            <summary>SLA profile name used</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.ObservedEvidenceId">
+            <summary>Reference to the observed evidence if received</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.ObservedAt">
+            <summary>When the evidence was observed (if received)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.StatusUpdatedAt">
+            <summary>When the status was last updated</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.TimeoutBreachRecorded">
+            <summary>Whether a timeout breach has been recorded</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.TimeoutBreachEvidenceId">
+            <summary>Reference to timeout breach evidence if created</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.TimeoutBreachAt">
+            <summary>When the timeout breach was recorded</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.UpdatedAt">
+            <summary>Last update timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.Transaction">
+            <summary>Navigation property to transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.ObservedEvidence">
+            <summary>Navigation property to observed evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExpectedEvidence.TimeoutBreachEvidence">
+            <summary>Navigation property to timeout breach evidence</summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.ExternalObservation">
+            <summary>
+            Append-only record of external observations (evidence).
+            Stores raw evidence with hash for integrity verification.
+            Parsing is optional - presence + timestamp + hash is mandatory.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.TransactionId">
+            <summary>Reference to the transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.EvidenceType">
+            <summary>Type of evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.Source">
+            <summary>Source of the evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.ObservedAt">
+            <summary>Timestamp when evidence was observed (immutable)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.ReceivedAt">
+            <summary>Timestamp when evidence was received by Sentinel</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.PayloadHash">
+            <summary>SHA-256 hash of the raw payload (mandatory)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.RawPayload">
+            <summary>Raw payload (encrypted at rest)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.ContentType">
+            <summary>Content type of the payload (e.g., application/json, text/xml)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.PayloadSizeBytes">
+            <summary>Size of the raw payload in bytes</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.ExternalReference">
+            <summary>External reference from the evidence (e.g., message ID, ACK ID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.IsParsed">
+            <summary>Whether the payload has been parsed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.ParsedDataJson">
+            <summary>Parsed data as JSON (optional, non-binding)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.ParseError">
+            <summary>Parse error if parsing failed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.QualifiesForTransition">
+            <summary>Whether this evidence qualifies for state transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.SourceIp">
+            <summary>Source IP address if from webhook/API</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.UserAgent">
+            <summary>User agent if from webhook/API</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.IsSystemGenerated">
+            <summary>Whether this is a system-generated evidence (e.g., timeout)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.ExternalObservation.Transaction">
+            <summary>Navigation property to transaction</summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.IncidentPack">
+            <summary>
+            Stores generated incident packs for RM-proof documentation.
+            Contains both JSON and PDF artifacts for bank escalations.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.TransactionId">
+            <summary>Reference to the transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.PackType">
+            <summary>Type of incident pack</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.EscalationTier">
+            <summary>Escalation tier this pack was generated for</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.GeneratedAt">
+            <summary>When the pack was generated</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.PackHash">
+            <summary>SHA-256 hash of the pack contents</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.JsonContent">
+            <summary>JSON content of the pack (schema-validated)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.PdfContent">
+            <summary>PDF content of the pack (binary)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.PdfSizeBytes">
+            <summary>Size of PDF in bytes</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.PdfBlobPath">
+            <summary>Blob storage path for PDF if stored externally</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.TransactionSummary">
+            <summary>Transaction summary included in pack</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.StateTimelineJson">
+            <summary>State timeline JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.EvidenceTableJson">
+            <summary>Expected vs observed evidence table JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.MissingEvidenceJson">
+            <summary>Missing evidence list JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.FactualAsk">
+            <summary>Factual ask statement (no accusations, no jargon)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.TargetEntity">
+            <summary>Target bank/provider for the pack</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.TargetContactEmail">
+            <summary>Target contact email</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.IsSent">
+            <summary>Whether the pack has been sent</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.SentAt">
+            <summary>When the pack was sent</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.SentBy">
+            <summary>Who sent the pack</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.IncidentPack.Transaction">
+            <summary>Navigation property to transaction</summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.PatternTracker">
+            <summary>
+            INTERNAL ONLY - Transcendental Readiness
+            Tracks patterns of delays and issues by rail type, counterparty, and amount band.
+            NOT EXPOSED via API or UI.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.RailType">
+            <summary>Rail type for this pattern</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.Counterparty">
+            <summary>Counterparty (bank/provider) - can be "ALL" for aggregate</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.AmountBand">
+            <summary>Amount band (e.g., "0-10K", "10K-100K", "100K-1M", "1M+", "ALL")</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.PatternType">
+            <summary>Type of pattern being tracked</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.OccurrenceCount">
+            <summary>Total occurrences of this pattern</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.Occurrences24h">
+            <summary>Occurrences in the last 24 hours</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.Occurrences7d">
+            <summary>Occurrences in the last 7 days</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.Occurrences30d">
+            <summary>Occurrences in the last 30 days</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.AvgDelaySeconds">
+            <summary>Average delay in seconds (for delay patterns)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.MaxDelaySeconds">
+            <summary>Maximum delay in seconds (for delay patterns)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.MinDelaySeconds">
+            <summary>Minimum delay in seconds (for delay patterns)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.StddevDelaySeconds">
+            <summary>Standard deviation of delay (for delay patterns)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.DelayFrequency">
+            <summary>Delay frequency (occurrences per day)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.FirstOccurrenceAt">
+            <summary>First occurrence of this pattern</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.LastOccurrenceAt">
+            <summary>Last occurrence of this pattern</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.IsFlagged">
+            <summary>Whether this pattern is currently flagged for attention</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.FlagReason">
+            <summary>Flag reason if flagged</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.FlaggedAt">
+            <summary>When the pattern was flagged</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.FlagThreshold">
+            <summary>Threshold for flagging (e.g., occurrences per day)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.SampleTransactionIdsJson">
+            <summary>Sample transaction IDs for this pattern (JSON array)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.TrendDirection">
+            <summary>Trend direction (-1 = decreasing, 0 = stable, 1 = increasing)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.TrendPercentage7d">
+            <summary>Trend percentage change over last 7 days</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.StatisticsJson">
+            <summary>Additional statistics as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.PatternTracker.UpdatedAt">
+            <summary>Last update timestamp</summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.PatternTypes">
+            <summary>
+            Common pattern types for tracking.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.SentinelEvent">
+            <summary>
+            Append-only record of Sentinel system events.
+            Provides complete audit trail of all system activities.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.TransactionId">
+            <summary>Reference to the transaction (optional for system-wide events)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.EventType">
+            <summary>Type of event</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.Severity">
+            <summary>Severity of the event</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.OccurredAt">
+            <summary>Timestamp when event occurred</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.Description">
+            <summary>Event description</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.Actor">
+            <summary>Actor that caused the event (system/module/user)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.EvidenceId">
+            <summary>Reference to related evidence if applicable</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.StateTransitionId">
+            <summary>Reference to related state transition if applicable</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.EscalationTaskId">
+            <summary>Reference to related escalation task if applicable</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.KoreId">
+            <summary>KoreId for the transaction (denormalized for querying)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.PreviousState">
+            <summary>Previous state if this is a state change event</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.NewState">
+            <summary>New state if this is a state change event</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.EscalationTier">
+            <summary>Escalation tier if this is an escalation event</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.EventHash">
+            <summary>SHA-256 hash of the event record for integrity</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.EventDataJson">
+            <summary>Additional event data as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.Transaction">
+            <summary>Navigation property to transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.Evidence">
+            <summary>Navigation property to evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelEvent.StateTransition">
+            <summary>Navigation property to state transition</summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.SentinelTransaction">
+            <summary>
+            Core transaction entity for the Sentinel monitoring system.
+            Implements immutable transaction tracking with optimistic concurrency.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.KoreId">
+            <summary>KoreNet transaction identifier (immutable, unique)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.Amount">
+            <summary>Transaction amount</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.Currency">
+            <summary>Currency code (ISO 4217)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.RailType">
+            <summary>Payment rail type</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.Direction">
+            <summary>Transaction direction (IN/OUT)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.ExternalPrimaryReference">
+            <summary>External primary reference (UETR / Bank Ref / Provider Ref)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.Uetr">
+            <summary>SWIFT UETR if applicable</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.BankReference">
+            <summary>Bank reference number</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.ProviderReference">
+            <summary>Provider reference (Wise, Stripe, etc.)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.CurrentState">
+            <summary>Current transaction state</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.StateVersion">
+            <summary>State version for optimistic concurrency</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.SourceVaultId">
+            <summary>Source vault ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.TargetVaultId">
+            <summary>Target vault ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.SenderInstitution">
+            <summary>Sender institution (bank/provider)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.SenderBic">
+            <summary>Sender BIC/SWIFT code</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.ReceiverInstitution">
+            <summary>Receiver institution (bank/provider)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.ReceiverBic">
+            <summary>Receiver BIC/SWIFT code</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.BeneficiaryName">
+            <summary>Beneficiary name</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.BeneficiaryAccount">
+            <summary>Beneficiary account (masked)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.OriginatorName">
+            <summary>Originator name</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.OriginatorAccount">
+            <summary>Originator account (masked)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.Counterparty">
+            <summary>Counterparty identifier (bank/provider)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.ValueDate">
+            <summary>Value date</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.RemittanceInfo">
+            <summary>Remittance information</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.EscalationTier">
+            <summary>Current escalation tier (0-5)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.IsFrozen">
+            <summary>Whether transaction is frozen</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.FreezeReason">
+            <summary>Freeze reason if frozen</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.FrozenAt">
+            <summary>Timestamp when frozen</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.UpdatedAt">
+            <summary>Last update timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.RowVersion">
+            <summary>Row version for optimistic concurrency</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.StateTransitions">
+            <summary>Navigation property to state transitions</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.ExternalObservations">
+            <summary>Navigation property to external observations</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.SentinelEvents">
+            <summary>Navigation property to sentinel events</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.ExpectedEvidences">
+            <summary>Navigation property to expected evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.SentinelTransaction.EscalationTasks">
+            <summary>Navigation property to escalation tasks</summary>
+        </member>
+        <member name="T:Sentinel.Module.Entities.TransactionStateTransition">
+            <summary>
+            Append-only record of transaction state transitions.
+            Every state change creates a new immutable record with evidence reference.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.Id">
+            <summary>Primary key (immutable GUID)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.TransactionId">
+            <summary>Reference to the transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.FromState">
+            <summary>State before the transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.ToState">
+            <summary>State after the transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.StateVersion">
+            <summary>State version after this transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.EvidenceId">
+            <summary>Reference to the evidence that triggered this transition (required unless timeout)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.TimeoutEvidenceId">
+            <summary>Reference to timeout evidence if this was a timeout-triggered transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.Trigger">
+            <summary>Trigger that caused this transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.Actor">
+            <summary>Actor that caused the transition (system/module/user)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.TransitionedAt">
+            <summary>Timestamp of the transition (immutable)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.Reason">
+            <summary>Reason for the transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.RecordHash">
+            <summary>SHA-256 hash of the transition record for integrity</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.PreviousRecordHash">
+            <summary>Hash of the previous transition record (chain integrity)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.MetadataJson">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.CreatedAt">
+            <summary>Record creation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.Transaction">
+            <summary>Navigation property to transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.Evidence">
+            <summary>Navigation property to evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Entities.TransactionStateTransition.TimeoutEvidence">
+            <summary>Navigation property to timeout evidence</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.TransactionState">
+            <summary>
+            Canonical transaction states for the Sentinel system.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.CREATED">
+            <summary>Transaction created but not yet submitted</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.SUBMITTED">
+            <summary>Transaction submitted to provider/bank</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.BANK_ACCEPTED">
+            <summary>Bank/provider acknowledged receipt</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.IN_CLEARING">
+            <summary>Transaction is in clearing process</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.CREDITED">
+            <summary>Beneficiary account credited</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.FINAL">
+            <summary>Transaction fully settled and confirmed on statement</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.REJECTED">
+            <summary>Transaction rejected by bank/provider</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.RETURNED">
+            <summary>Transaction returned after initial acceptance</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.FAILED">
+            <summary>Transaction failed due to error</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.CANCELLED">
+            <summary>Transaction cancelled before completion</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.PENDING_REVIEW">
+            <summary>Transaction pending manual review</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.ESCALATED">
+            <summary>Transaction escalated for investigation</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionState.FROZEN">
+            <summary>Transaction frozen by compliance</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.EvidenceType">
+            <summary>
+            Types of evidence that can be observed for a transaction.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.BANK_ACK">
+            <summary>Bank acknowledgment of receipt</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.PROVIDER_ACK">
+            <summary>Provider acknowledgment (Wise, Stripe, etc.)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.SWIFT_GPI_ACK">
+            <summary>SWIFT GPI acknowledgment</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.MT910">
+            <summary>MT910 credit advice</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.MT950">
+            <summary>MT950 statement</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.CAMT053">
+            <summary>CAMT.053 bank-to-customer statement</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.CAMT054">
+            <summary>CAMT.054 bank-to-customer debit/credit notification</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.PROVIDER_CREDIT_ACK">
+            <summary>Provider credit acknowledgment</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.PROVIDER_SETTLED_ACK">
+            <summary>Provider settlement acknowledgment</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.FEDWIRE_CONFIRM">
+            <summary>Fedwire confirmation</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.SEPA_SCT_CONFIRM">
+            <summary>SEPA credit transfer confirmation</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.RTGS_CONFIRM">
+            <summary>RTGS confirmation</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.MANUAL_CREDIT_CONFIRM">
+            <summary>Manual credit confirmation by ops</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.TIMEOUT_BREACH">
+            <summary>Timeout breach evidence (system-generated)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.REJECTION_NOTICE">
+            <summary>Rejection notice</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.RETURN_NOTICE">
+            <summary>Return notice</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.COMPLIANCE_HOLD">
+            <summary>Compliance hold notice</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.STATEMENT_LINE">
+            <summary>Bank statement line item</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.TRACE_RESPONSE">
+            <summary>Trace response from bank</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.UMA_CONFIRM">
+            <summary>UMA payment confirmation</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.PAYSTACK_CONFIRM">
+            <summary>Paystack confirmation</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceType.STRIPE_CONFIRM">
+            <summary>Stripe confirmation</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.EvidenceSource">
+            <summary>
+            Sources from which evidence can originate.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.SWIFT">
+            <summary>SWIFT network</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.BANK_FEED">
+            <summary>Bank direct feed</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.WISE">
+            <summary>Wise API</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.STRIPE">
+            <summary>Stripe API</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.PAYSTACK">
+            <summary>Paystack API</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.UMA">
+            <summary>UMA protocol</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.FEDWIRE">
+            <summary>Fedwire network</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.SEPA">
+            <summary>SEPA network</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.RTGS">
+            <summary>RTGS network</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.MANUAL">
+            <summary>Manual entry by operator</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.SYSTEM">
+            <summary>System-generated (e.g., timeout)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.WEBHOOK">
+            <summary>Webhook callback</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.EMAIL">
+            <summary>Email parser</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.FILE_UPLOAD">
+            <summary>File upload</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.API_POLL">
+            <summary>API polling</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EvidenceSource.GRPC_STREAM">
+            <summary>gRPC stream</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.SentinelEventType">
+            <summary>
+            Types of events emitted by the Sentinel system.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.TRANSACTION_CREATED">
+            <summary>Transaction created</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.STATE_CHANGED">
+            <summary>Transaction state changed</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.EVIDENCE_RECEIVED">
+            <summary>Evidence received</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.EVIDENCE_MISSING">
+            <summary>Expected evidence missing</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.SLA_BREACH">
+            <summary>SLA breach detected</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.ESCALATION_TRIGGERED">
+            <summary>Escalation triggered</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.ESCALATION_TIER_CHANGED">
+            <summary>Escalation tier changed</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.INCIDENT_PACK_GENERATED">
+            <summary>Incident pack generated</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.TRACE_REQUEST_SENT">
+            <summary>Trace request sent</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.BANK_ESCALATION">
+            <summary>Bank escalation initiated</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.PROVIDER_ESCALATION">
+            <summary>Provider escalation initiated</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.OPS_REVIEW_REQUESTED">
+            <summary>Ops review requested</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.TRANSACTION_FROZEN">
+            <summary>Transaction frozen</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.TRANSACTION_UNFROZEN">
+            <summary>Transaction unfrozen</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.MANUAL_INTERVENTION">
+            <summary>Manual intervention recorded</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.DIVERGENCE_DETECTED">
+            <summary>Divergence detected (Transcendental)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.PATTERN_IDENTIFIED">
+            <summary>Pattern identified (Transcendental)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.TRANSACTION_FINALIZED">
+            <summary>Transaction finalized</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.SentinelEventType.TIMEOUT_EVIDENCE_CREATED">
+            <summary>Timeout evidence created</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.Severity">
+            <summary>
+            Severity levels for Sentinel events and escalations.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.Severity.INFO">
+            <summary>Informational only</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.Severity.LOW">
+            <summary>Low severity - monitor</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.Severity.MEDIUM">
+            <summary>Medium severity - attention needed</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.Severity.HIGH">
+            <summary>High severity - action required</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.Severity.CRITICAL">
+            <summary>Critical severity - immediate action required</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.RailType">
+            <summary>
+            Payment rail types supported by the Sentinel system.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.SWIFT">
+            <summary>SWIFT network</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.FEDWIRE">
+            <summary>Fedwire (US)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.SEPA">
+            <summary>SEPA (EU)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.WISE">
+            <summary>Wise transfer</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.UMA">
+            <summary>UMA protocol</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.STRIPE">
+            <summary>Stripe payment</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.PAYSTACK">
+            <summary>Paystack payment</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.RTGS">
+            <summary>RTGS (Real-Time Gross Settlement)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.ACH">
+            <summary>ACH (US)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.BACS">
+            <summary>BACS (UK)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.CHAPS">
+            <summary>CHAPS (UK)</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.RailType.INTERNAL">
+            <summary>Internal transfer</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.TransactionDirection">
+            <summary>
+            Direction of a transaction.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionDirection.IN">
+            <summary>Incoming payment</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.TransactionDirection.OUT">
+            <summary>Outgoing payment</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.ExpectedEvidenceStatus">
+            <summary>
+            Status of expected evidence.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.ExpectedEvidenceStatus.PENDING">
+            <summary>Evidence expected but not yet due</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.ExpectedEvidenceStatus.OBSERVED">
+            <summary>Evidence received</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.ExpectedEvidenceStatus.MISSED">
+            <summary>Evidence not received by deadline</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.ExpectedEvidenceStatus.CANCELLED">
+            <summary>Evidence no longer expected (e.g., transaction cancelled)</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.EscalationTaskType">
+            <summary>
+            Types of escalation tasks.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.TRACE_REQUEST">
+            <summary>Request trace from bank/provider</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.BANK_ESCALATION">
+            <summary>Escalate to bank</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.PROVIDER_ESCALATION">
+            <summary>Escalate to provider</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.OPS_REVIEW">
+            <summary>Request ops review</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.GENERATE_INCIDENT_PACK">
+            <summary>Generate incident pack</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.SEND_NOTIFICATION">
+            <summary>Send notification</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.COMPLIANCE_REVIEW">
+            <summary>Compliance review</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.EXECUTIVE_ESCALATION">
+            <summary>Executive escalation</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskType.REGULATORY_PREP">
+            <summary>Regulatory notification preparation</summary>
+        </member>
+        <member name="T:Sentinel.Module.Enums.EscalationTaskStatus">
+            <summary>
+            Status of an escalation task.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskStatus.PENDING">
+            <summary>Task created but not started</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskStatus.IN_PROGRESS">
+            <summary>Task in progress</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskStatus.COMPLETED">
+            <summary>Task completed successfully</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskStatus.FAILED">
+            <summary>Task failed</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskStatus.CANCELLED">
+            <summary>Task cancelled</summary>
+        </member>
+        <member name="F:Sentinel.Module.Enums.EscalationTaskStatus.AWAITING_APPROVAL">
+            <summary>Task awaiting human approval</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.SentinelGrpcService">
+            <summary>
+            gRPC service implementation for Sentinel.
+            Provides IngestObservation, EvaluateExpectations, GenerateIncidentPack, GetTransactionStatus.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.SentinelReflection">
+            <summary>Holder for reflection information generated from Protos/sentinel.proto</summary>
+        </member>
+        <member name="P:Sentinel.Module.Grpc.SentinelReflection.Descriptor">
+            <summary>File descriptor for Protos/sentinel.proto</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.EvidenceTypeProto">
+            <summary>
+            Evidence types
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.EvidenceSourceProto">
+            <summary>
+            Evidence sources
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.TransactionStateProto">
+            <summary>
+            Transaction states
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.IngestObservationRequest">
+            <summary>
+            Ingest observation request
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.EvidenceTypeFieldNumber">
+            <summary>Field number for the "evidence_type" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.SourceFieldNumber">
+            <summary>Field number for the "source" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.ObservedAtFieldNumber">
+            <summary>Field number for the "observed_at" field.</summary>
+        </member>
+        <member name="P:Sentinel.Module.Grpc.IngestObservationRequest.ObservedAt">
+            <summary>
+            ISO 8601 timestamp
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.PayloadFieldNumber">
+            <summary>Field number for the "payload" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.ContentTypeFieldNumber">
+            <summary>Field number for the "content_type" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.ExternalReferenceFieldNumber">
+            <summary>Field number for the "external_reference" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.CorrelationIdFieldNumber">
+            <summary>Field number for the "correlation_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationRequest.MetadataFieldNumber">
+            <summary>Field number for the "metadata" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.IngestObservationResponse">
+            <summary>
+            Ingest observation response
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.ObservationIdFieldNumber">
+            <summary>Field number for the "observation_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.IsDuplicateFieldNumber">
+            <summary>Field number for the "is_duplicate" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.ExistingObservationIdFieldNumber">
+            <summary>Field number for the "existing_observation_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.PayloadHashFieldNumber">
+            <summary>Field number for the "payload_hash" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.QualifiesForTransitionFieldNumber">
+            <summary>Field number for the "qualifies_for_transition" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.TransitionOccurredFieldNumber">
+            <summary>Field number for the "transition_occurred" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.NewStateFieldNumber">
+            <summary>Field number for the "new_state" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.IngestObservationResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.EvaluateExpectationsRequest">
+            <summary>
+            Evaluate expectations request
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsRequest.CorrelationIdFieldNumber">
+            <summary>Field number for the "correlation_id" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.EvaluateExpectationsResponse">
+            <summary>
+            Evaluate expectations response
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsResponse.TransitionOccurredFieldNumber">
+            <summary>Field number for the "transition_occurred" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsResponse.PreviousStateFieldNumber">
+            <summary>Field number for the "previous_state" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsResponse.NewStateFieldNumber">
+            <summary>Field number for the "new_state" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsResponse.TransitionIdFieldNumber">
+            <summary>Field number for the "transition_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsResponse.TriggerFieldNumber">
+            <summary>Field number for the "trigger" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.EvaluateExpectationsResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.GenerateIncidentPackRequest">
+            <summary>
+            Generate incident pack request
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackRequest.EscalationTierFieldNumber">
+            <summary>Field number for the "escalation_tier" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackRequest.CorrelationIdFieldNumber">
+            <summary>Field number for the "correlation_id" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.GenerateIncidentPackResponse">
+            <summary>
+            Generate incident pack response
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.PackIdFieldNumber">
+            <summary>Field number for the "pack_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.PackTypeFieldNumber">
+            <summary>Field number for the "pack_type" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.EscalationTierFieldNumber">
+            <summary>Field number for the "escalation_tier" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.GeneratedAtFieldNumber">
+            <summary>Field number for the "generated_at" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.PackHashFieldNumber">
+            <summary>Field number for the "pack_hash" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.HasPdfFieldNumber">
+            <summary>Field number for the "has_pdf" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.PdfSizeBytesFieldNumber">
+            <summary>Field number for the "pdf_size_bytes" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GenerateIncidentPackResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.GetTransactionStatusRequest">
+            <summary>
+            Get transaction status request
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.GetTransactionStatusResponse">
+            <summary>
+            Get transaction status response
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.KoreIdFieldNumber">
+            <summary>Field number for the "kore_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.CurrentStateFieldNumber">
+            <summary>Field number for the "current_state" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.StateVersionFieldNumber">
+            <summary>Field number for the "state_version" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.EscalationTierFieldNumber">
+            <summary>Field number for the "escalation_tier" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.IsFrozenFieldNumber">
+            <summary>Field number for the "is_frozen" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.CreatedAtFieldNumber">
+            <summary>Field number for the "created_at" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.UpdatedAtFieldNumber">
+            <summary>Field number for the "updated_at" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionStatusResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.GetTransactionTimelineRequest">
+            <summary>
+            Get transaction timeline request
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.GetTransactionTimelineResponse">
+            <summary>
+            Get transaction timeline response
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.KoreIdFieldNumber">
+            <summary>Field number for the "kore_id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.CurrentStateFieldNumber">
+            <summary>Field number for the "current_state" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.StateVersionFieldNumber">
+            <summary>Field number for the "state_version" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.StateTransitionsFieldNumber">
+            <summary>Field number for the "state_transitions" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.EventsFieldNumber">
+            <summary>Field number for the "events" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.ObservationsFieldNumber">
+            <summary>Field number for the "observations" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.GetTransactionTimelineResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.StateTransitionProto">
+            <summary>
+            State transition
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.StateTransitionProto.IdFieldNumber">
+            <summary>Field number for the "id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.StateTransitionProto.FromStateFieldNumber">
+            <summary>Field number for the "from_state" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.StateTransitionProto.ToStateFieldNumber">
+            <summary>Field number for the "to_state" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.StateTransitionProto.TriggerFieldNumber">
+            <summary>Field number for the "trigger" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.StateTransitionProto.TransitionedAtFieldNumber">
+            <summary>Field number for the "transitioned_at" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.StateTransitionProto.EvidenceIdFieldNumber">
+            <summary>Field number for the "evidence_id" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.SentinelEventProto">
+            <summary>
+            Sentinel event
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.SentinelEventProto.IdFieldNumber">
+            <summary>Field number for the "id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.SentinelEventProto.EventTypeFieldNumber">
+            <summary>Field number for the "event_type" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.SentinelEventProto.SeverityFieldNumber">
+            <summary>Field number for the "severity" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.SentinelEventProto.DescriptionFieldNumber">
+            <summary>Field number for the "description" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.SentinelEventProto.OccurredAtFieldNumber">
+            <summary>Field number for the "occurred_at" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.ObservationProto">
+            <summary>
+            Observation
+            </summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.ObservationProto.IdFieldNumber">
+            <summary>Field number for the "id" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.ObservationProto.EvidenceTypeFieldNumber">
+            <summary>Field number for the "evidence_type" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.ObservationProto.SourceFieldNumber">
+            <summary>Field number for the "source" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.ObservationProto.ObservedAtFieldNumber">
+            <summary>Field number for the "observed_at" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.ObservationProto.PayloadHashFieldNumber">
+            <summary>Field number for the "payload_hash" field.</summary>
+        </member>
+        <member name="F:Sentinel.Module.Grpc.ObservationProto.QualifiesForTransitionFieldNumber">
+            <summary>Field number for the "qualifies_for_transition" field.</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.SentinelService">
+            <summary>
+            Sentinel gRPC service for evidence ingestion and transaction management
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Grpc.SentinelService.Descriptor">
+            <summary>Service descriptor</summary>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.SentinelService.SentinelServiceBase">
+            <summary>Base class for server-side implementations of SentinelService</summary>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceBase.IngestObservation(Sentinel.Module.Grpc.IngestObservationRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Ingest external observation (evidence) for a transaction
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceBase.EvaluateExpectations(Sentinel.Module.Grpc.EvaluateExpectationsRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Evaluate a transaction for state transitions
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceBase.GenerateIncidentPack(Sentinel.Module.Grpc.GenerateIncidentPackRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Generate an incident pack for a transaction
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceBase.GetTransactionStatus(Sentinel.Module.Grpc.GetTransactionStatusRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Get transaction status
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceBase.GetTransactionTimeline(Sentinel.Module.Grpc.GetTransactionTimelineRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Get transaction timeline
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="T:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient">
+            <summary>Client for SentinelService</summary>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.#ctor(Grpc.Core.ChannelBase)">
+            <summary>Creates a new client for SentinelService</summary>
+            <param name="channel">The channel to use to make remote calls.</param>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.#ctor(Grpc.Core.CallInvoker)">
+            <summary>Creates a new client for SentinelService that uses a custom <c>CallInvoker</c>.</summary>
+            <param name="callInvoker">The callInvoker to use to make remote calls.</param>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.#ctor">
+            <summary>Protected parameterless constructor to allow creation of test doubles.</summary>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.#ctor(Grpc.Core.ClientBase.ClientBaseConfiguration)">
+            <summary>Protected constructor to allow creation of configured clients.</summary>
+            <param name="configuration">The client configuration.</param>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.IngestObservation(Sentinel.Module.Grpc.IngestObservationRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Ingest external observation (evidence) for a transaction
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.IngestObservation(Sentinel.Module.Grpc.IngestObservationRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Ingest external observation (evidence) for a transaction
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.IngestObservationAsync(Sentinel.Module.Grpc.IngestObservationRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Ingest external observation (evidence) for a transaction
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.IngestObservationAsync(Sentinel.Module.Grpc.IngestObservationRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Ingest external observation (evidence) for a transaction
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.EvaluateExpectations(Sentinel.Module.Grpc.EvaluateExpectationsRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Evaluate a transaction for state transitions
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.EvaluateExpectations(Sentinel.Module.Grpc.EvaluateExpectationsRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Evaluate a transaction for state transitions
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.EvaluateExpectationsAsync(Sentinel.Module.Grpc.EvaluateExpectationsRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Evaluate a transaction for state transitions
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.EvaluateExpectationsAsync(Sentinel.Module.Grpc.EvaluateExpectationsRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Evaluate a transaction for state transitions
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GenerateIncidentPack(Sentinel.Module.Grpc.GenerateIncidentPackRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Generate an incident pack for a transaction
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GenerateIncidentPack(Sentinel.Module.Grpc.GenerateIncidentPackRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Generate an incident pack for a transaction
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GenerateIncidentPackAsync(Sentinel.Module.Grpc.GenerateIncidentPackRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Generate an incident pack for a transaction
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GenerateIncidentPackAsync(Sentinel.Module.Grpc.GenerateIncidentPackRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Generate an incident pack for a transaction
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GetTransactionStatus(Sentinel.Module.Grpc.GetTransactionStatusRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Get transaction status
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GetTransactionStatus(Sentinel.Module.Grpc.GetTransactionStatusRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Get transaction status
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GetTransactionStatusAsync(Sentinel.Module.Grpc.GetTransactionStatusRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Get transaction status
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GetTransactionStatusAsync(Sentinel.Module.Grpc.GetTransactionStatusRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Get transaction status
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GetTransactionTimeline(Sentinel.Module.Grpc.GetTransactionTimelineRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Get transaction timeline
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GetTransactionTimeline(Sentinel.Module.Grpc.GetTransactionTimelineRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Get transaction timeline
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The response received from the server.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GetTransactionTimelineAsync(Sentinel.Module.Grpc.GetTransactionTimelineRequest,Grpc.Core.Metadata,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Get transaction timeline
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+            <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+            <param name="cancellationToken">An optional token for canceling the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.GetTransactionTimelineAsync(Sentinel.Module.Grpc.GetTransactionTimelineRequest,Grpc.Core.CallOptions)">
+            <summary>
+            Get transaction timeline
+            </summary>
+            <param name="request">The request to send to the server.</param>
+            <param name="options">The options for the call.</param>
+            <returns>The call object.</returns>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.SentinelServiceClient.NewInstance(Grpc.Core.ClientBase.ClientBaseConfiguration)">
+            <summary>Creates a new instance of client from given <c>ClientBaseConfiguration</c>.</summary>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.BindService(Sentinel.Module.Grpc.SentinelService.SentinelServiceBase)">
+            <summary>Creates service definition that can be registered with a server</summary>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:Sentinel.Module.Grpc.SentinelService.BindService(Grpc.Core.ServiceBinderBase,Sentinel.Module.Grpc.SentinelService.SentinelServiceBase)">
+            <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
+            Note: this method is part of an experimental API that can change or be removed without any prior notice.</summary>
+            <param name="serviceBinder">Service methods will be bound by calling <c>AddMethod</c> on this object.</param>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="T:Sentinel.Module.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Migrations.EFSyncUpdate">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.EFSyncUpdate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.EFSyncUpdate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.EFSyncUpdate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Migrations.ProductionSync_20260217033715">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.ProductionSync_20260217033715.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.ProductionSync_20260217033715.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.ProductionSync_20260217033715.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Migrations.WorldExpertEnhancement">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.WorldExpertEnhancement.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.WorldExpertEnhancement.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.WorldExpertEnhancement.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Migrations.AzurePostgreSQLUpdate">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.AzurePostgreSQLUpdate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.AzurePostgreSQLUpdate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.AzurePostgreSQLUpdate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Migrations.ProductionSync_20260217">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.ProductionSync_20260217.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.ProductionSync_20260217.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Migrations.ProductionSync_20260217.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Models.CreateEscalationTaskRequest">
+            <summary>
+            Request to create an escalation task.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.TransactionId">
+            <summary>Transaction ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.TaskType">
+            <summary>Type of escalation task</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.Severity">
+            <summary>Severity of the escalation</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.EscalationTier">
+            <summary>Escalation tier</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.Description">
+            <summary>Task description</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.DueByUtc">
+            <summary>When the task is due</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.AssignedTo">
+            <summary>Assigned owner</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.TargetEntity">
+            <summary>Target entity (bank/provider name)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.TargetContactEmail">
+            <summary>Target contact email</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.TriggerEvidenceId">
+            <summary>Trigger evidence ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.TriggerExpectedEvidenceId">
+            <summary>Trigger expected evidence ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.RequiresApproval">
+            <summary>Whether human approval is required</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.CreateEscalationTaskRequest.CorrelationId">
+            <summary>Correlation ID</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.EscalationTaskResult">
+            <summary>
+            Result of escalation task processing.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTaskResult.TaskId">
+            <summary>Task ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTaskResult.Success">
+            <summary>Whether processing was successful</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTaskResult.NewStatus">
+            <summary>New task status</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTaskResult.ErrorMessage">
+            <summary>Error message if failed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTaskResult.IncidentPackId">
+            <summary>Generated incident pack ID if applicable</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.EscalationResult">
+            <summary>
+            Result of escalation tier change.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationResult.Success">
+            <summary>Whether escalation was successful</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationResult.PreviousTier">
+            <summary>Previous escalation tier</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationResult.NewTier">
+            <summary>New escalation tier</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationResult.TaskId">
+            <summary>Created escalation task ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationResult.EventId">
+            <summary>Sentinel event ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationResult.ErrorMessage">
+            <summary>Error message if failed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationResult.HumanGateRequired">
+            <summary>Whether human gate is required for next tier</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.EscalationTierConfig">
+            <summary>
+            Configuration for an escalation tier.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.Tier">
+            <summary>Tier number (0-5)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.Name">
+            <summary>Tier name</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.Description">
+            <summary>Tier description</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.SlaHours">
+            <summary>SLA duration in hours</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.AutoTriggered">
+            <summary>Whether this tier is auto-triggered</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.HumanGateRequired">
+            <summary>Whether human gate is required</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.RequiredActor">
+            <summary>Required actor for human gate</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.Actions">
+            <summary>Actions to take at this tier</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfig.Tone">
+            <summary>Tone for communications</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.EscalationTierConfigs">
+            <summary>
+            Static escalation tier configurations.
+            Per KoreNet Sentinel 6-tier escalation system.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Models.EscalationTierConfigs.GetConfig(System.Int32)">
+            <summary>Get tier configuration by tier number.</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfigs.Tier0Observation">
+            <summary>Tier 0: OBSERVATION</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfigs.Tier1TechnicalNudge">
+            <summary>Tier 1: TECHNICAL_NUDGE</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfigs.Tier2OperationsEscalation">
+            <summary>Tier 2: OPERATIONS_ESCALATION</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfigs.Tier3ComplianceNotice">
+            <summary>Tier 3: COMPLIANCE_NOTICE</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfigs.Tier4ExecutiveNotice">
+            <summary>Tier 4: EXECUTIVE_NOTICE</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EscalationTierConfigs.Tier5RegulatoryReadiness">
+            <summary>Tier 5: REGULATORY_READINESS</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.EvidenceIngestionRequest">
+            <summary>
+            Request model for evidence ingestion.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.TransactionId">
+            <summary>Transaction ID to associate evidence with</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.EvidenceType">
+            <summary>Type of evidence being ingested</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.Source">
+            <summary>Source of the evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.ObservedAt">
+            <summary>Timestamp when evidence was observed externally</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.RawPayload">
+            <summary>Raw payload bytes</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.ContentType">
+            <summary>Content type of the payload</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.ExternalReference">
+            <summary>External reference from the evidence</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.CorrelationId">
+            <summary>Correlation ID for tracing</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.SourceIp">
+            <summary>Source IP address if from webhook/API</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.UserAgent">
+            <summary>User agent if from webhook/API</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionRequest.Metadata">
+            <summary>Additional metadata</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.EvidenceIngestionResult">
+            <summary>
+            Result of evidence ingestion operation.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.Success">
+            <summary>Whether the ingestion was successful</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.ObservationId">
+            <summary>ID of the created observation (if successful)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.IsDuplicate">
+            <summary>Whether this was a duplicate (already existed)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.ExistingObservationId">
+            <summary>ID of the existing observation if duplicate</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.PayloadHash">
+            <summary>SHA-256 hash of the payload</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.QualifiesForTransition">
+            <summary>Whether the evidence qualifies for state transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.TransitionResult">
+            <summary>State transition result if transition occurred</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.ErrorMessage">
+            <summary>Error message if failed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.EvidenceIngestionResult.ErrorCode">
+            <summary>Error code if failed</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.StateTransitionResult">
+            <summary>
+            Result of state transition evaluation.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.StateTransitionResult.TransitionOccurred">
+            <summary>Whether a transition occurred</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.StateTransitionResult.PreviousState">
+            <summary>Previous state before transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.StateTransitionResult.NewState">
+            <summary>New state after transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.StateTransitionResult.TransitionId">
+            <summary>ID of the state transition record</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.StateTransitionResult.TriggerEvidenceId">
+            <summary>Evidence ID that triggered the transition</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.StateTransitionResult.Trigger">
+            <summary>Trigger description</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.StateTransitionResult.NewStateVersion">
+            <summary>New state version</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.StateTransitionResult.ErrorMessage">
+            <summary>Error message if evaluation failed</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.ParsedEvidenceData">
+            <summary>
+            Parsed data from evidence (optional, non-binding).
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.ParsedEvidenceData.Parser">
+            <summary>Parser used</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.ParsedEvidenceData.ParsedAt">
+            <summary>Parse timestamp</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.ParsedEvidenceData.Fields">
+            <summary>Extracted fields</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.ParsedEvidenceData.Success">
+            <summary>Whether parsing was successful</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.ParsedEvidenceData.Error">
+            <summary>Parse error if failed</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.SlaProfile">
+            <summary>
+            SLA profile for a rail type.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfile.RailType">
+            <summary>Rail type this profile applies to</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfile.ProfileName">
+            <summary>Profile name</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfile.Expectations">
+            <summary>Expected evidence items with SLA deadlines</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.SlaExpectation">
+            <summary>
+            Individual SLA expectation within a profile.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaExpectation.EvidenceType">
+            <summary>Type of evidence expected</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaExpectation.SlaMinutes">
+            <summary>SLA duration in minutes from transaction creation</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaExpectation.Description">
+            <summary>Description of the expectation</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaExpectation.IsRequired">
+            <summary>Whether this evidence is required for state progression</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.SlaBreachResult">
+            <summary>
+            Result of SLA breach check.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.TransactionId">
+            <summary>Transaction ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.KoreId">
+            <summary>KoreId of the transaction</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.ExpectedEvidenceId">
+            <summary>Expected evidence ID</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.MissedEvidenceType">
+            <summary>Type of evidence that was missed</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.DueByUtc">
+            <summary>When the evidence was due</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.OverdueSeconds">
+            <summary>How long overdue (in seconds)</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.TimeoutBreachEvidenceId">
+            <summary>ID of the timeout breach evidence created</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.SentinelEventId">
+            <summary>ID of the sentinel event created</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.EscalationTriggered">
+            <summary>Whether escalation was triggered</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaBreachResult.NewEscalationTier">
+            <summary>New escalation tier if escalation occurred</summary>
+        </member>
+        <member name="T:Sentinel.Module.Models.SlaProfiles">
+            <summary>
+            Static SLA profiles for different rail types.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Models.SlaProfiles.GetProfile(Sentinel.Module.Enums.RailType)">
+            <summary>
+            Get the default SLA profile for a rail type.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.FedwireProfile">
+            <summary>Fedwire SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.SepaProfile">
+            <summary>SEPA SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.SwiftProfile">
+            <summary>SWIFT SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.WiseProfile">
+            <summary>Wise SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.UmaProfile">
+            <summary>UMA SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.StripeProfile">
+            <summary>Stripe SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.PaystackProfile">
+            <summary>Paystack SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.RtgsProfile">
+            <summary>RTGS SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.AchProfile">
+            <summary>ACH SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.BacsProfile">
+            <summary>BACS SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.ChapsProfile">
+            <summary>CHAPS SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.InternalProfile">
+            <summary>Internal transfer SLA profile</summary>
+        </member>
+        <member name="P:Sentinel.Module.Models.SlaProfiles.DefaultProfile">
+            <summary>Default SLA profile</summary>
+        </member>
+        <member name="T:Sentinel.Module.Services.EscalationEngine">
+            <summary>
+            Production implementation of the escalation engine.
+            Manages escalation tasks, tier progression, and artifact generation.
+            Implements 6-tier escalation system per KoreNet Sentinel specification.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.EscalationEngine.CreateEscalationTaskAsync(Sentinel.Module.Models.CreateEscalationTaskRequest,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EscalationEngine.ProcessPendingTasksAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EscalationEngine.EscalateToNextTierAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EscalationEngine.GetCurrentTierAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EscalationEngine.GetTasksForTransactionAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EscalationEngine.CompleteTaskAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EscalationEngine.ApproveTaskAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EscalationEngine.GetTierConfig(System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Services.EvidenceIngestionService">
+            <summary>
+            Production implementation of evidence ingestion pipeline.
+            Handles validation, deduplication, persistence, and state evaluation.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.EvidenceIngestionService.IngestObservationAsync(Sentinel.Module.Models.EvidenceIngestionRequest,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EvidenceIngestionService.EvidenceExistsAsync(System.Guid,Sentinel.Module.Enums.EvidenceType,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EvidenceIngestionService.GetObservationsAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.EvidenceIngestionService.ComputePayloadHash(System.Byte[])">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Services.IEscalationEngine">
+            <summary>
+            Service interface for the escalation engine.
+            Manages escalation tasks, tier progression, and artifact generation.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEscalationEngine.CreateEscalationTaskAsync(Sentinel.Module.Models.CreateEscalationTaskRequest,System.Threading.CancellationToken)">
+            <summary>
+            Create an escalation task for a transaction.
+            </summary>
+            <param name="request">Escalation task creation request</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Created escalation task</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEscalationEngine.ProcessPendingTasksAsync(System.Threading.CancellationToken)">
+            <summary>
+            Process pending escalation tasks.
+            </summary>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of processed task results</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEscalationEngine.EscalateToNextTierAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Escalate a transaction to the next tier.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="reason">Reason for escalation</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Result of the escalation</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEscalationEngine.GetCurrentTierAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get the current escalation tier for a transaction.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Current escalation tier (0-5)</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEscalationEngine.GetTasksForTransactionAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get all escalation tasks for a transaction.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of escalation tasks</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEscalationEngine.CompleteTaskAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Complete an escalation task.
+            </summary>
+            <param name="taskId">Task ID</param>
+            <param name="completionNotes">Completion notes</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Updated escalation task</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEscalationEngine.ApproveTaskAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Approve an escalation task that requires human approval.
+            </summary>
+            <param name="taskId">Task ID</param>
+            <param name="approvedBy">Approver identity</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Updated escalation task</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEscalationEngine.GetTierConfig(System.Int32)">
+            <summary>
+            Get escalation tier configuration.
+            </summary>
+            <param name="tier">Tier number (0-5)</param>
+            <returns>Tier configuration</returns>
+        </member>
+        <member name="T:Sentinel.Module.Services.IEvidenceIngestionService">
+            <summary>
+            Service interface for evidence ingestion pipeline.
+            Handles validation, deduplication, persistence, and state evaluation.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEvidenceIngestionService.IngestObservationAsync(Sentinel.Module.Models.EvidenceIngestionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Ingest external observation (evidence) for a transaction.
+            </summary>
+            <param name="request">The ingestion request containing evidence data</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Result of the ingestion operation</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEvidenceIngestionService.EvidenceExistsAsync(System.Guid,Sentinel.Module.Enums.EvidenceType,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Check if evidence already exists (deduplication).
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="evidenceType">Type of evidence</param>
+            <param name="payloadHash">SHA-256 hash of payload</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>True if evidence already exists</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEvidenceIngestionService.GetObservationsAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get all observations for a transaction.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of external observations</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IEvidenceIngestionService.ComputePayloadHash(System.Byte[])">
+            <summary>
+            Compute SHA-256 hash of payload.
+            </summary>
+            <param name="payload">Raw payload bytes</param>
+            <returns>Hex-encoded SHA-256 hash</returns>
+        </member>
+        <member name="T:Sentinel.Module.Services.IIncidentPackService">
+            <summary>
+            Service interface for incident pack generation.
+            Generates RM-proof JSON and PDF documentation for bank escalations.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.GenerateIncidentPackAsync(System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Generate an incident pack for a transaction.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="escalationTier">Current escalation tier</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Generated incident pack</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.GeneratePdfAsync(Sentinel.Module.Entities.IncidentPack,System.Threading.CancellationToken)">
+            <summary>
+            Generate PDF content for an incident pack.
+            </summary>
+            <param name="incidentPack">Incident pack entity</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>PDF content as byte array</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.GetPackAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get an incident pack by ID.
+            </summary>
+            <param name="packId">Pack ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Incident pack if found</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.GetPacksForTransactionAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get all incident packs for a transaction.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of incident packs</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.BuildTransactionSummary(Sentinel.Module.Entities.SentinelTransaction)">
+            <summary>
+            Build transaction summary for incident pack.
+            </summary>
+            <param name="transaction">Transaction entity</param>
+            <returns>Transaction summary string</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.BuildStateTimelineJsonAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Build state timeline for incident pack.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>State timeline as JSON</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.BuildEvidenceTableJsonAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Build evidence table for incident pack.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Evidence table as JSON</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.BuildMissingEvidenceJsonAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Build missing evidence list for incident pack.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Missing evidence list as JSON</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IIncidentPackService.GenerateFactualAsk(Sentinel.Module.Entities.SentinelTransaction,System.Collections.Generic.IReadOnlyList{Sentinel.Module.Entities.ExpectedEvidence})">
+            <summary>
+            Generate factual ask statement (no accusations, no jargon).
+            </summary>
+            <param name="transaction">Transaction entity</param>
+            <param name="missingEvidence">List of missing evidence types</param>
+            <returns>Factual ask statement</returns>
+        </member>
+        <member name="T:Sentinel.Module.Services.IncidentPackService">
+            <summary>
+            Production implementation of incident pack generation.
+            Generates RM-proof JSON and PDF documentation for bank escalations.
+            PDF content follows strict guidelines: NO accusations, NO internal jargon.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.GenerateIncidentPackAsync(System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.GeneratePdfAsync(Sentinel.Module.Entities.IncidentPack,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.GetPackAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.GetPacksForTransactionAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.BuildTransactionSummary(Sentinel.Module.Entities.SentinelTransaction)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.BuildStateTimelineJsonAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.BuildEvidenceTableJsonAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.BuildMissingEvidenceJsonAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.IncidentPackService.GenerateFactualAsk(Sentinel.Module.Entities.SentinelTransaction,System.Collections.Generic.IReadOnlyList{Sentinel.Module.Entities.ExpectedEvidence})">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Services.ISentinelUetrSearchService">
+            <summary>
+            UETR Search extension for Sentinel - SearchByUetr is a compulsory function
+            Wired to EventBus, Graph API, and Transaction Store
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISentinelUetrSearchService.SearchByUetrAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Search by UETR across Sentinel service with EventBus + Graph API + Transaction Store integration
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISentinelUetrSearchService.SearchByKoreIdAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Search by KoreID with full cross-service integration
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISentinelUetrSearchService.BatchSearchByUetrAsync(System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Batch UETR search across Sentinel and all integrated services
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISentinelUetrSearchService.GetUetrSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get UETR sync status for Sentinel
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISentinelUetrSearchService.GetUvSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get UV sync status for Sentinel
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISentinelUetrSearchService.GetRailSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get rail sync status for Sentinel
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISentinelUetrSearchService.GetLedgerSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get ledger sync status for Sentinel
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISentinelUetrSearchService.ValidateTopologySyncAsync(System.Threading.CancellationToken)">
+            <summary>
+            Validate topology sync across Sentinel
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Services.ISlaEngine">
+            <summary>
+            Service interface for the SLA engine.
+            Manages expected evidence, SLA profiles, and timeout breach detection.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISlaEngine.CreateExpectedEvidenceAsync(System.Guid,Sentinel.Module.Enums.RailType,System.Threading.CancellationToken)">
+            <summary>
+            Create expected evidence records for a transaction based on its rail type.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="railType">Rail type for SLA profile lookup</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of created expected evidence records</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISlaEngine.MarkEvidenceObservedAsync(System.Guid,Sentinel.Module.Enums.EvidenceType,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Mark expected evidence as observed when evidence is received.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="evidenceType">Type of evidence received</param>
+            <param name="observedEvidenceId">ID of the observed evidence</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Updated expected evidence record</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISlaEngine.CheckForSlaBreachesAsync(System.Threading.CancellationToken)">
+            <summary>
+            Check for SLA breaches and create timeout breach evidence.
+            </summary>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of SLA breach results</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISlaEngine.GetSlaProfile(Sentinel.Module.Enums.RailType)">
+            <summary>
+            Get SLA profile for a rail type.
+            </summary>
+            <param name="railType">Rail type</param>
+            <returns>SLA profile with expected evidence and deadlines</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISlaEngine.GetPendingExpectedEvidenceAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get all pending expected evidence for a transaction.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of pending expected evidence</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ISlaEngine.GetMissedExpectedEvidenceAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get all missed expected evidence for a transaction.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of missed expected evidence</returns>
+        </member>
+        <member name="T:Sentinel.Module.Services.IStateTransitionEngine">
+            <summary>
+            Service interface for the deterministic state transition engine.
+            Evaluates evidence and determines valid state transitions.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.IStateTransitionEngine.EvaluateTransactionAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Evaluate a transaction for possible state transitions based on available evidence.
+            </summary>
+            <param name="transactionId">Transaction ID to evaluate</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Result of the evaluation including any state transition</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IStateTransitionEngine.EvaluateEvidenceAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Evaluate a specific piece of evidence for state transition eligibility.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="evidenceId">Evidence ID to evaluate</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Result of the evaluation</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IStateTransitionEngine.IsValidTransition(Sentinel.Module.Enums.TransactionState,Sentinel.Module.Enums.TransactionState,Sentinel.Module.Enums.EvidenceType)">
+            <summary>
+            Check if a state transition is valid based on current state and evidence.
+            </summary>
+            <param name="currentState">Current transaction state</param>
+            <param name="targetState">Target state</param>
+            <param name="evidenceType">Type of evidence triggering transition</param>
+            <returns>True if transition is valid</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IStateTransitionEngine.GetTargetState(Sentinel.Module.Enums.TransactionState,Sentinel.Module.Enums.EvidenceType)">
+            <summary>
+            Get the target state for a given current state and evidence type.
+            </summary>
+            <param name="currentState">Current transaction state</param>
+            <param name="evidenceType">Type of evidence</param>
+            <returns>Target state if transition is valid, null otherwise</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.IStateTransitionEngine.ApplyTransitionAsync(System.Guid,Sentinel.Module.Enums.TransactionState,System.Nullable{System.Guid},System.String,System.Threading.CancellationToken)">
+            <summary>
+            Apply a state transition to a transaction.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="targetState">Target state</param>
+            <param name="evidenceId">Evidence ID triggering the transition</param>
+            <param name="trigger">Trigger description</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>The created state transition record</returns>
+        </member>
+        <member name="T:Sentinel.Module.Services.ITranscendentalService">
+            <summary>
+            INTERNAL ONLY - Transcendental Readiness Service.
+            Tracks divergence and patterns for internal analysis.
+            NOT EXPOSED via API or UI.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.ITranscendentalService.RecordDivergenceAsync(System.Guid,Sentinel.Module.Enums.TransactionState,Sentinel.Module.Enums.TransactionState,System.Threading.CancellationToken)">
+            <summary>
+            Record a divergence between intended and observed state.
+            INTERNAL ONLY.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="intendedState">Expected state based on evidence</param>
+            <param name="observedState">Actual current state</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Created divergence record</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ITranscendentalService.ResolveDivergenceAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Resolve a divergence record.
+            INTERNAL ONLY.
+            </summary>
+            <param name="divergenceId">Divergence record ID</param>
+            <param name="rootCause">Root cause analysis</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Updated divergence record</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ITranscendentalService.TrackPatternAsync(Sentinel.Module.Enums.RailType,System.String,System.String,System.String,System.Nullable{System.Int64},System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Track a pattern occurrence.
+            INTERNAL ONLY.
+            </summary>
+            <param name="railType">Rail type</param>
+            <param name="counterparty">Counterparty (bank/provider)</param>
+            <param name="amountBand">Amount band</param>
+            <param name="patternType">Type of pattern</param>
+            <param name="delaySeconds">Delay in seconds (for delay patterns)</param>
+            <param name="transactionId">Related transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Updated pattern tracker</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ITranscendentalService.GetActiveDivergencesAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Get active divergences for a transaction.
+            INTERNAL ONLY.
+            </summary>
+            <param name="transactionId">Transaction ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of active divergence records</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ITranscendentalService.GetPatternsAsync(Sentinel.Module.Enums.RailType,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get patterns for a rail type and counterparty.
+            INTERNAL ONLY.
+            </summary>
+            <param name="railType">Rail type</param>
+            <param name="counterparty">Counterparty (optional, null for all)</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of pattern trackers</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ITranscendentalService.GetFlaggedPatternsAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get flagged patterns requiring attention.
+            INTERNAL ONLY.
+            </summary>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of flagged pattern trackers</returns>
+        </member>
+        <member name="M:Sentinel.Module.Services.ITranscendentalService.UpdatePatternStatisticsAsync(System.Threading.CancellationToken)">
+            <summary>
+            Update pattern statistics (called periodically).
+            INTERNAL ONLY.
+            </summary>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:Sentinel.Module.Services.ITranscendentalService.GetAmountBand(System.Decimal)">
+            <summary>
+            Get amount band for a given amount.
+            </summary>
+            <param name="amount">Transaction amount</param>
+            <returns>Amount band string</returns>
+        </member>
+        <member name="T:Sentinel.Module.Services.Parsers.Camt053Parser">
+            <summary>
+            Parser for camt.053 (Bank to Customer Statement) messages.
+            Extracts basic fields only - NON-BINDING, never drives state alone.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Services.Parsers.Camt054Parser">
+            <summary>
+            Parser for camt.054 (Bank to Customer Debit Credit Notification) messages.
+            Extracts basic fields only - NON-BINDING, never drives state alone.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Services.Parsers.IMessageParser">
+            <summary>
+            Interface for message parsers.
+            Parsers extract metadata from evidence payloads.
+            IMPORTANT: Parsed data is NON-BINDING and NEVER drives state alone.
+            Evidence presence drives state, not parsed content.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Module.Services.Parsers.IMessageParser.SupportedTypes">
+            <summary>
+            Evidence types this parser can handle.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.Parsers.IMessageParser.CanParse(Sentinel.Module.Enums.EvidenceType)">
+            <summary>
+            Check if this parser can handle the given evidence type.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.Parsers.IMessageParser.Parse(System.Byte[],System.String)">
+            <summary>
+            Parse the payload and extract metadata.
+            </summary>
+            <param name="payload">Raw payload bytes</param>
+            <param name="contentType">Content type of the payload</param>
+            <returns>Parsed evidence data (NON-BINDING)</returns>
+        </member>
+        <member name="T:Sentinel.Module.Services.Parsers.BaseMessageParser">
+            <summary>
+            Base class for message parsers with common functionality.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Services.Parsers.Mt910Parser">
+            <summary>
+            Parser for MT910 (Confirmation of Credit) messages.
+            Extracts basic fields only - NON-BINDING, never drives state alone.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Services.Parsers.Mt950Parser">
+            <summary>
+            Parser for MT950 (Statement Message) messages.
+            Extracts basic fields only - NON-BINDING, never drives state alone.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Services.SentinelUetrSearchService">
+            <summary>
+            PRODUCTION Sentinel UETR Search Service
+            Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+            No stubs, no simulations, no fallbacks
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Services.SlaEngine">
+            <summary>
+            Production implementation of the SLA engine.
+            Manages expected evidence, SLA profiles, and timeout breach detection.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.SlaEngine.CreateExpectedEvidenceAsync(System.Guid,Sentinel.Module.Enums.RailType,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.SlaEngine.MarkEvidenceObservedAsync(System.Guid,Sentinel.Module.Enums.EvidenceType,System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.SlaEngine.CheckForSlaBreachesAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.SlaEngine.GetSlaProfile(Sentinel.Module.Enums.RailType)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.SlaEngine.GetPendingExpectedEvidenceAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.SlaEngine.GetMissedExpectedEvidenceAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Services.StateTransitionEngine">
+            <summary>
+            Production implementation of the deterministic state transition engine.
+            Evaluates evidence and determines valid state transitions.
+            NO state changes without evidence OR system-generated TIMEOUT_BREACH.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.StateTransitionEngine.EvaluateTransactionAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.StateTransitionEngine.EvaluateEvidenceAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.StateTransitionEngine.IsValidTransition(Sentinel.Module.Enums.TransactionState,Sentinel.Module.Enums.TransactionState,Sentinel.Module.Enums.EvidenceType)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.StateTransitionEngine.GetTargetState(Sentinel.Module.Enums.TransactionState,Sentinel.Module.Enums.EvidenceType)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.StateTransitionEngine.ApplyTransitionAsync(System.Guid,Sentinel.Module.Enums.TransactionState,System.Nullable{System.Guid},System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Services.TranscendentalService">
+            <summary>
+            INTERNAL ONLY - Transcendental Readiness Service.
+            Tracks divergence and patterns for internal analysis.
+            NOT EXPOSED via API or UI.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Module.Services.TranscendentalService.RecordDivergenceAsync(System.Guid,Sentinel.Module.Enums.TransactionState,Sentinel.Module.Enums.TransactionState,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.TranscendentalService.ResolveDivergenceAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.TranscendentalService.TrackPatternAsync(Sentinel.Module.Enums.RailType,System.String,System.String,System.String,System.Nullable{System.Int64},System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.TranscendentalService.GetActiveDivergencesAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.TranscendentalService.GetPatternsAsync(Sentinel.Module.Enums.RailType,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.TranscendentalService.GetFlaggedPatternsAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.TranscendentalService.UpdatePatternStatisticsAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.Module.Services.TranscendentalService.GetAmountBand(System.Decimal)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.Module.Workers.EscalationProcessorWorker">
+            <summary>
+            Background worker that processes pending escalation tasks.
+            Generates incident packs and handles escalation workflows.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Workers.PatternAnalysisWorker">
+            <summary>
+            Background worker that updates pattern statistics periodically.
+            INTERNAL ONLY - Transcendental readiness component.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Module.Workers.SlaEvaluatorWorker">
+            <summary>
+            Background worker that evaluates SLA breaches every 60 seconds.
+            Creates TIMEOUT_BREACH evidence and escalates when evidence is missing.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

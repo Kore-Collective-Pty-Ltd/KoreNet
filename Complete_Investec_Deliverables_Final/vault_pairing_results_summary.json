@@ -1,0 +1,306 @@
+{
+  "timestamp": "2025-11-17T18:04:10.138246",
+  "total_accounts": 33,
+  "total_vaults": 33,
+  "total_pairings": 33,
+  "all_successful": true,
+  "results": [
+    {
+      "entity": "NOMFC",
+      "account_number": "7795487888",
+      "kore_id": "KORE-ENT-0203A88D-0D81",
+      "vault_id": "KORE-VLT-0500F3DD-0D61",
+      "pairing_id": "PAIR-6B8DCD48331B6DB0",
+      "username": "nomfc",
+      "status": "completed"
+    },
+    {
+      "entity": "Kore Collective Pty Ltd",
+      "account_number": "7778979940",
+      "kore_id": "KORE-ENT-058F062B-0E5A",
+      "vault_id": "KORE-VLT-0579F583-064D",
+      "pairing_id": "PAIR-119202380CBD5A28",
+      "username": "kore.collective.pty.ltd",
+      "status": "completed"
+    },
+    {
+      "entity": "Bryan Wayne Maiden",
+      "account_number": "9022788817",
+      "kore_id": "KORE-ENT-05530DDE-1D34",
+      "vault_id": "KORE-VLT-014A80F7-0E87",
+      "pairing_id": "PAIR-9FDEF9EF719A4452",
+      "username": "bryan.wayne.maiden",
+      "status": "completed"
+    },
+    {
+      "entity": "David A Ford",
+      "account_number": "9077700620",
+      "kore_id": "KORE-ENT-0309A318-1337",
+      "vault_id": "KORE-VLT-0210CA95-1079",
+      "pairing_id": "PAIR-BF56711C7F5D8D29",
+      "username": "david.a.ford",
+      "status": "completed"
+    },
+    {
+      "entity": "Francis Hendrika van Heerden",
+      "account_number": "9047683782",
+      "kore_id": "KORE-ENT-02448543-1D53",
+      "vault_id": "KORE-VLT-0139DC2F-07D5",
+      "pairing_id": "PAIR-C8594854444ADBC2",
+      "username": "francis.hendrika.van.heerden",
+      "status": "completed"
+    },
+    {
+      "entity": "Marjorie Bingham",
+      "account_number": "9042479716",
+      "kore_id": "KORE-ENT-0232257B-0827",
+      "vault_id": "KORE-VLT-04D72749-1288",
+      "pairing_id": "PAIR-17696AE8DB943DFB",
+      "username": "marjorie.bingham",
+      "status": "completed"
+    },
+    {
+      "entity": "Attorneys Trust Account",
+      "account_number": "7785850300",
+      "kore_id": "KORE-ENT-0593A574-0D95",
+      "vault_id": "KORE-VLT-042C6193-20F2",
+      "pairing_id": "PAIR-BDF20A185336F2AC",
+      "username": "attorneys.trust.account",
+      "status": "completed"
+    },
+    {
+      "entity": "Strategic Five",
+      "account_number": "7744623385",
+      "kore_id": "KORE-ENT-04A05870-14C0",
+      "vault_id": "KORE-VLT-00FAB163-15E1",
+      "pairing_id": "PAIR-EA9BAE829CCB6D8F",
+      "username": "strategic.five",
+      "status": "completed"
+    },
+    {
+      "entity": "Zelmarie Botha",
+      "account_number": "1057831684",
+      "kore_id": "KORE-ENT-0322FE39-13EC",
+      "vault_id": "KORE-VLT-02D87C85-1037",
+      "pairing_id": "PAIR-2E7735ABD8949D51",
+      "username": "zelmarie.botha",
+      "status": "completed"
+    },
+    {
+      "entity": "Zaheer Sheikh",
+      "account_number": "1092398196",
+      "kore_id": "KORE-ENT-034A4887-1502",
+      "vault_id": "KORE-VLT-05B29A95-1537",
+      "pairing_id": "PAIR-CCF7F36B42D680C6",
+      "username": "zaheer.sheikh",
+      "status": "completed"
+    },
+    {
+      "entity": "Morrison Connect",
+      "account_number": "7734246095",
+      "kore_id": "KORE-ENT-0185C853-0CD8",
+      "vault_id": "KORE-VLT-04EF86BA-141D",
+      "pairing_id": "PAIR-130483A97FF9E1B8",
+      "username": "morrison.connect",
+      "status": "completed"
+    },
+    {
+      "entity": "Cornelius Hlatswayo",
+      "account_number": "1065964873",
+      "kore_id": "KORE-ENT-058BFF96-0C2E",
+      "vault_id": "KORE-VLT-05492725-1824",
+      "pairing_id": "PAIR-4E339DA67FFB1E7B",
+      "username": "cornelius.hlatswayo",
+      "status": "completed"
+    },
+    {
+      "entity": "Philip Sklar Jr",
+      "account_number": "1066897792",
+      "kore_id": "KORE-ENT-01380CF3-0B7E",
+      "vault_id": "KORE-VLT-0598267C-0713",
+      "pairing_id": "PAIR-3B8F09986132C32F",
+      "username": "philip.sklar.jr",
+      "status": "completed"
+    },
+    {
+      "entity": "Ambient",
+      "account_number": "7799839834",
+      "kore_id": "KORE-ENT-02EA66B9-0DD9",
+      "vault_id": "KORE-VLT-04EBF19E-1DCC",
+      "pairing_id": "PAIR-D45FFFED12A8D268",
+      "username": "ambient",
+      "status": "completed"
+    },
+    {
+      "entity": "Erica Swart",
+      "account_number": "1091327456",
+      "kore_id": "KORE-ENT-03C474FC-12B6",
+      "vault_id": "KORE-VLT-01C546AB-1180",
+      "pairing_id": "PAIR-895396371539CE62",
+      "username": "erica.swart",
+      "status": "completed"
+    },
+    {
+      "entity": "Luke Anthony Maiden",
+      "account_number": "1060598878",
+      "kore_id": "KORE-ENT-035B7968-24F3",
+      "vault_id": "KORE-VLT-04C0D827-262F",
+      "pairing_id": "PAIR-173BA510C7A4611F",
+      "username": "luke.anthony.maiden",
+      "status": "completed"
+    },
+    {
+      "entity": "Promise Ncube",
+      "account_number": "1095776160",
+      "kore_id": "KORE-ENT-02DAD691-1489",
+      "vault_id": "KORE-VLT-043A20B1-07BB",
+      "pairing_id": "PAIR-99FE79F5A0475720",
+      "username": "promise.ncube",
+      "status": "completed"
+    },
+    {
+      "entity": "Lwandisa Princess Majali",
+      "account_number": "1015752799",
+      "kore_id": "KORE-ENT-036EE3FC-22DA",
+      "vault_id": "KORE-VLT-0153BCA7-10DD",
+      "pairing_id": "PAIR-84A465EEB6534CC8",
+      "username": "lwandisa.princess.majali",
+      "status": "completed"
+    },
+    {
+      "entity": "Corne van Tonder",
+      "account_number": "1070215963",
+      "kore_id": "KORE-ENT-03EDE831-1E6D",
+      "vault_id": "KORE-VLT-03CE98EE-22F3",
+      "pairing_id": "PAIR-06E58743EDC99CB2",
+      "username": "corne.van.tonder",
+      "status": "completed"
+    },
+    {
+      "entity": "Stephen Senkubuge",
+      "account_number": "1079922737",
+      "kore_id": "KORE-ENT-040CBC9B-1E5E",
+      "vault_id": "KORE-VLT-009BC75A-209F",
+      "pairing_id": "PAIR-78506E4903125BDE",
+      "username": "stephen.senkubuge",
+      "status": "completed"
+    },
+    {
+      "entity": "Thabiso Mokoena",
+      "account_number": "1049722300",
+      "kore_id": "KORE-ENT-02B0458E-1527",
+      "vault_id": "KORE-VLT-03EEB033-1B4F",
+      "pairing_id": "PAIR-6AB860E46BE3CE04",
+      "username": "thabiso.mokoena",
+      "status": "completed"
+    },
+    {
+      "entity": "Kate Lily Maiden",
+      "account_number": "1045938133",
+      "kore_id": "KORE-ENT-00C523F1-11CB",
+      "vault_id": "KORE-VLT-020B7AC5-0BDC",
+      "pairing_id": "PAIR-BD687FC906662948",
+      "username": "kate.lily.maiden",
+      "status": "completed"
+    },
+    {
+      "entity": "Philip Sklar Snr",
+      "account_number": "1093454567",
+      "kore_id": "KORE-ENT-00BC4261-1D73",
+      "vault_id": "KORE-VLT-04D18C46-0578",
+      "pairing_id": "PAIR-362044BF17C68E1E",
+      "username": "philip.sklar.snr",
+      "status": "completed"
+    },
+    {
+      "entity": "Christiaan Sklar",
+      "account_number": "1048564939",
+      "kore_id": "KORE-ENT-015D6E85-1A92",
+      "vault_id": "KORE-VLT-01DB54E4-1B9A",
+      "pairing_id": "PAIR-C28C3C0A4CA6A789",
+      "username": "christiaan.sklar",
+      "status": "completed"
+    },
+    {
+      "entity": "Jonathan Gumbi",
+      "account_number": "1069276220",
+      "kore_id": "KORE-ENT-01E1E776-0E88",
+      "vault_id": "KORE-VLT-02F076F9-09AB",
+      "pairing_id": "PAIR-329F382B509099F9",
+      "username": "jonathan.gumbi",
+      "status": "completed"
+    },
+    {
+      "entity": "Wyatt Milton",
+      "account_number": "1014032004",
+      "kore_id": "KORE-ENT-04724F05-0B6B",
+      "vault_id": "KORE-VLT-05AA7B38-0482",
+      "pairing_id": "PAIR-D5B6D03759CE3DD1",
+      "username": "wyatt.milton",
+      "status": "completed"
+    },
+    {
+      "entity": "Eugene Joubert",
+      "account_number": "1078405400",
+      "kore_id": "KORE-ENT-038E332C-17A7",
+      "vault_id": "KORE-VLT-03A9D087-2042",
+      "pairing_id": "PAIR-4E450C6884EE0D87",
+      "username": "eugene.joubert",
+      "status": "completed"
+    },
+    {
+      "entity": "Corne Kotze",
+      "account_number": "1020053318",
+      "kore_id": "KORE-ENT-00F210BB-0F62",
+      "vault_id": "KORE-VLT-058E1E0E-0F74",
+      "pairing_id": "PAIR-6794FB9853409FD7",
+      "username": "corne.kotze",
+      "status": "completed"
+    },
+    {
+      "entity": "Elise Tshilumba",
+      "account_number": "1084898855",
+      "kore_id": "KORE-ENT-034C0A66-0823",
+      "vault_id": "KORE-VLT-05AD3641-04FE",
+      "pairing_id": "PAIR-73F1213F0B325F41",
+      "username": "elise.tshilumba",
+      "status": "completed"
+    },
+    {
+      "entity": "Dr Neo Coangae",
+      "account_number": "1070309384",
+      "kore_id": "KORE-ENT-02D7C81B-0FE3",
+      "vault_id": "KORE-VLT-050C916A-1E62",
+      "pairing_id": "PAIR-3B2EDC20D67D736E",
+      "username": "dr.neo.coangae",
+      "status": "completed"
+    },
+    {
+      "entity": "Philip Smith",
+      "account_number": "1035957385",
+      "kore_id": "KORE-ENT-01749EBF-141F",
+      "vault_id": "KORE-VLT-03B0768F-1D05",
+      "pairing_id": "PAIR-2E81C221FE51C05A",
+      "username": "philip.smith",
+      "status": "completed"
+    },
+    {
+      "entity": "Jethro Rombwa",
+      "account_number": "1031627156",
+      "kore_id": "KORE-ENT-05EF7AC9-1163",
+      "vault_id": "KORE-VLT-04EF568D-1FEB",
+      "pairing_id": "PAIR-4C6BAF597089574D",
+      "username": "jethro.rombwa",
+      "status": "completed"
+    },
+    {
+      "entity": "Alexander Sklar",
+      "account_number": "1090438485",
+      "kore_id": "KORE-ENT-03F541C3-0843",
+      "vault_id": "KORE-VLT-02C80527-104C",
+      "pairing_id": "PAIR-06BF0FA8643ADEC3",
+      "username": "alexander.sklar",
+      "status": "completed"
+    }
+  ]
+}

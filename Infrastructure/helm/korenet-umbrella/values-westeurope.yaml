@@ -1,0 +1,266 @@
+
+
+global:
+
+  environment: "production"
+
+  region: "westeurope"
+
+  imageTag: "7.7.7"
+
+
+
+ingress:
+
+  enabled: true
+
+  className: nginx
+
+  annotations:
+
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+
+  hosts:
+
+    api: "api-westeurope.korenet.cloud"
+
+    command: "command-westeurope.korenet.cloud"
+
+    treasury: "treasury-westeurope.korenet.cloud"
+
+    vault: "vault-westeurope.korenet.cloud"
+
+    settlement: "settlement-westeurope.korenet.cloud"
+
+    openbanking: "openbanking-westeurope.korenet.cloud"
+
+    bond: "bond-westeurope.korenet.cloud"
+
+    crypto: "crypto-westeurope.korenet.cloud"
+
+    one: "one-westeurope.korenet.cloud"
+
+    globalmesh: "globalmesh-westeurope.korenet.cloud"
+
+    governance: "governance-westeurope.korenet.cloud"
+
+    compliance: "compliance-westeurope.korenet.cloud"
+
+    security: "security-westeurope.korenet.cloud"
+
+
+
+bitcoin-node:
+
+  enabled: true
+
+  image:
+
+    repository: bitcoin/bitcoin
+
+    tag: "25.0"
+
+  persistence:
+
+    enabled: true
+
+    size: "16Ti"
+
+    storageClass: "managed-premium"
+
+    accessMode: ReadWriteOnce
+
+  resources:
+
+    requests:
+
+      cpu: "2"
+
+      memory: "8Gi"
+
+    limits:
+
+      cpu: "4"
+
+      memory: "16Gi"
+
+  config:
+
+    network: "mainnet"
+
+    rpcuser: "korenet"
+
+    rpcpassword: "korenet-btc-rpc-prod"
+
+    maxconnections: 125
+
+    dbcache: 8192
+
+
+
+globalmeshDashboard:
+
+  enabled: true
+
+  image:
+
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+
+    tag: "7.7.7"
+
+    pullPolicy: Always
+
+  ingress:
+
+    enabled: true
+
+    className: nginx
+
+    hosts:
+
+      - host: "globalmesh-westeurope.korenet.cloud"
+
+        paths:
+
+          - path: /
+
+            pathType: Prefix
+
+
+
+mesh:
+
+  enabled: true
+
+  image:
+
+    repository: korenetsacr.azurecr.io/korenet/api
+
+    tag: "7.7.7"
+
+  env:
+
+    - name: MESH_ENABLED
+
+      value: "true"
+
+    - name: GLOBAL_MESH_DASHBOARD
+
+      value: "true"
+
+    - name: BLOCKCHAIN_MODE
+
+      value: "PRODUCTION"
+
+    - name: REGION
+
+      value: "westeurope"
+
+    - name: INVESTEC_HUB_ENABLED
+
+      value: "true"
+
+
+
+monitoring:
+
+  enabled: true
+
+  prometheus:
+
+    enabled: true
+
+  grafana:
+
+    enabled: true
+
+  alertmanager:
+
+    enabled: true
+
+
+
+resources:
+
+  korenet-api:
+
+    requests:
+
+      cpu: "1"
+
+      memory: "2Gi"
+
+    limits:
+
+      cpu: "2"
+
+      memory: "4Gi"
+
+  
+
+  postgresql:
+
+    requests:
+
+      cpu: "500m"
+
+      memory: "1Gi"
+
+    limits:
+
+      cpu: "1"
+
+      memory: "2Gi"
+
+  
+
+  redis:
+
+    requests:
+
+      cpu: "250m"
+
+      memory: "512Mi"
+
+    limits:
+
+      cpu: "500m"
+
+      memory: "1Gi"
+
+
+
+storageClasses:
+
+  premium: "managed-premium"
+
+  standard: "managed"
+
+
+
+networking:
+
+  loadBalancerIP: ""
+
+  serviceType: "LoadBalancer"
+
+  
+
+replication:
+
+  enabled: true
+
+  regions:
+
+    - "eastus"
+
+    - "australiaeast"
+
+    - "australiasoutheast"
+
+    - "southafricanorth"
+
+    - "westus"
+

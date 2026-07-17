@@ -1,0 +1,385 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: universal-digital-bridge
+  namespace: universal-bridges
+  labels:
+    app: universal-digital-bridge
+    component: digital-bridge
+    version: "7.7.7"
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: universal-digital-bridge
+  template:
+    metadata:
+      labels:
+        app: universal-digital-bridge
+        component: digital-bridge
+        version: "7.7.7"
+    spec:
+      serviceAccountName: korenet-deploy
+      containers:
+      - name: digital-bridge
+        image: korenetsacr.azurecr.io/universal-digital-bridge:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        - containerPort: 50051
+          name: grpc
+          protocol: TCP
+        - containerPort: 8443
+          name: https
+          protocol: TCP
+        env:
+        - name: BRIDGE_MODE
+          value: "UNIVERSAL_DIGITAL"
+        - name: STABLECOINS
+          value: "USDT,USDC,DAI,BUSD,TUSD,USDP,GUSD,FRAX"
+        - name: TOKENIZED_ASSETS
+          value: "SECURITIES,COMMODITIES,REAL_ESTATE,BONDS,DERIVATIVES"
+        - name: MULTIVERSAL_ORCHESTRATOR_ENDPOINT
+          value: "http://multiversal-orchestrator.universal-bridges.svc.cluster.local:8080"
+        - name: UNIVERSAL_BLOCKCHAIN_BRIDGE_ENDPOINT
+          value: "http://universal-blockchain-bridge.universal-bridges.svc.cluster.local:8080"
+        - name: UNIVERSAL_SOVEREIGN_BRIDGE_ENDPOINT
+          value: "http://universal-sovereign-bridge.universal-bridges.svc.cluster.local:8080"
+        - name: LIQUIDITY_OPTIMIZATION_ENABLED
+          value: "true"
+        - name: ATOMIC_SWAP_ENABLED
+          value: "true"
+        - name: CROSS_ASSET_ROUTING_ENABLED
+          value: "true"
+        - name: PARALLEL_EXECUTION_ENABLED
+          value: "true"
+        - name: ROLLBACK_ON_FAILURE_ENABLED
+          value: "true"
+        - name: USDT_ENABLED
+          value: "true"
+        - name: USDT_CHAINS
+          value: "ETHEREUM,TRON,BSC,POLYGON,AVALANCHE,ARBITRUM"
+        - name: USDT_ISSUER
+          value: "TETHER"
+        - name: USDC_ENABLED
+          value: "true"
+        - name: USDC_CHAINS
+          value: "ETHEREUM,POLYGON,AVALANCHE,ARBITRUM,BASE"
+        - name: USDC_ISSUER
+          value: "CIRCLE"
+        - name: DAI_ENABLED
+          value: "true"
+        - name: DAI_CHAINS
+          value: "ETHEREUM,POLYGON,BSC,AVALANCHE"
+        - name: DAI_ISSUER
+          value: "MAKERDAO"
+        - name: BUSD_ENABLED
+          value: "true"
+        - name: BUSD_CHAINS
+          value: "BSC,ETHEREUM"
+        - name: BUSD_ISSUER
+          value: "BINANCE"
+        - name: TUSD_ENABLED
+          value: "true"
+        - name: TUSD_CHAINS
+          value: "ETHEREUM,TRON,BSC,AVALANCHE"
+        - name: TUSD_ISSUER
+          value: "TRUEUSD"
+        - name: USDP_ENABLED
+          value: "true"
+        - name: USDP_CHAINS
+          value: "ETHEREUM"
+        - name: USDP_ISSUER
+          value: "PAXOS"
+        - name: GUSD_ENABLED
+          value: "true"
+        - name: GUSD_CHAINS
+          value: "ETHEREUM"
+        - name: GUSD_ISSUER
+          value: "GEMINI"
+        - name: FRAX_ENABLED
+          value: "true"
+        - name: FRAX_CHAINS
+          value: "ETHEREUM,POLYGON,AVALANCHE,ARBITRUM"
+        - name: FRAX_ISSUER
+          value: "FRAX_FINANCE"
+        - name: TOKENIZED_SECURITIES_ENABLED
+          value: "true"
+        - name: TOKENIZED_COMMODITIES_ENABLED
+          value: "true"
+        - name: TOKENIZED_REAL_ESTATE_ENABLED
+          value: "true"
+        - name: TOKENIZED_BONDS_ENABLED
+          value: "true"
+        - name: TOKENIZED_DERIVATIVES_ENABLED
+          value: "true"
+        - name: AZURE_KEYVAULT_URL
+          value: "https://koreconfigsa.vault.azure.net/"
+        - name: KYC_AML_ENABLED
+          value: "true"
+        - name: SANCTIONS_SCREENING_ENABLED
+          value: "true"
+        - name: SECURITIES_COMPLIANCE_ENABLED
+          value: "true"
+        - name: REGULATORY_REPORTING_ENABLED
+          value: "true"
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        resources:
+          requests:
+            cpu: "4000m"
+            memory: "8Gi"
+          limits:
+            cpu: "8000m"
+            memory: "16Gi"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - name: digital-config
+          mountPath: /app/config
+        - name: keys
+          mountPath: /app/keys
+        - name: certificates
+          mountPath: /app/certs
+      volumes:
+      - name: digital-config
+        configMap:
+          name: universal-digital-bridge-config
+      - name: keys
+        emptyDir:
+          medium: Memory
+      - name: certificates
+        secret:
+          secretName: digital-bridge-certificates
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: universal-digital-bridge-config
+  namespace: universal-bridges
+data:
+  digital-config.yaml: |
+    digital:
+      bridge:
+        name: "Universal Digital Bridge"
+        version: "7.7.7"
+        mode: "production"
+        stablecoins:
+          - name: "USDT"
+            issuer: "Tether"
+            type: "fiat_backed"
+            backing: "USD"
+            chains: ["Ethereum", "Tron", "BSC", "Polygon", "Avalanche", "Arbitrum"]
+            market_cap: "83B USD"
+          - name: "USDC"
+            issuer: "Circle"
+            type: "fiat_backed"
+            backing: "USD"
+            chains: ["Ethereum", "Polygon", "Avalanche", "Arbitrum", "Base"]
+            market_cap: "24B USD"
+          - name: "DAI"
+            issuer: "MakerDAO"
+            type: "crypto_collateralized"
+            backing: "ETH"
+            chains: ["Ethereum", "Polygon", "BSC", "Avalanche"]
+            market_cap: "5B USD"
+          - name: "BUSD"
+            issuer: "Binance"
+            type: "fiat_backed"
+            backing: "USD"
+            chains: ["BSC", "Ethereum"]
+            market_cap: "3B USD"
+          - name: "TUSD"
+            issuer: "TrueUSD"
+            type: "fiat_backed"
+            backing: "USD"
+            chains: ["Ethereum", "Tron", "BSC", "Avalanche"]
+            market_cap: "2B USD"
+          - name: "USDP"
+            issuer: "Paxos"
+            type: "fiat_backed"
+            backing: "USD"
+            chains: ["Ethereum"]
+            market_cap: "1B USD"
+          - name: "GUSD"
+            issuer: "Gemini"
+            type: "fiat_backed"
+            backing: "USD"
+            chains: ["Ethereum"]
+            market_cap: "500M USD"
+          - name: "FRAX"
+            issuer: "Frax Finance"
+            type: "algorithmic"
+            backing: "Partial"
+            chains: ["Ethereum", "Polygon", "Avalanche", "Arbitrum"]
+            market_cap: "1B USD"
+        tokenized_assets:
+          - type: "Securities"
+            description: "Tokenized stocks, bonds, ETFs"
+            compliance: ["SEC", "MiFID II", "FINRA"]
+            settlement_time: "T+0"
+          - type: "Commodities"
+            description: "Tokenized gold, silver, oil"
+            compliance: ["CFTC", "FCA"]
+            settlement_time: "T+0"
+          - type: "Real Estate"
+            description: "Tokenized property ownership"
+            compliance: ["SEC", "Local regulations"]
+            settlement_time: "T+0"
+          - type: "Bonds"
+            description: "Tokenized government and corporate bonds"
+            compliance: ["SEC", "FINRA"]
+            settlement_time: "T+0"
+          - type: "Derivatives"
+            description: "Tokenized options, futures, swaps"
+            compliance: ["CFTC", "SEC"]
+            settlement_time: "T+0"
+        routing:
+          optimization_enabled: true
+          cross_chain_enabled: true
+          cross_asset_enabled: true
+          parallel_execution: true
+          atomic_swaps: true
+          rollback_on_failure: true
+          max_hops: 5
+          timeout_seconds: 300
+        compliance:
+          kyc_required: true
+          aml_screening: true
+          sanctions_check: true
+          securities_compliance: true
+          regulatory_reporting: true
+          audit_trail: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: universal-digital-bridge
+  namespace: universal-bridges
+  labels:
+    app: universal-digital-bridge
+spec:
+  selector:
+    app: universal-digital-bridge
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+    protocol: TCP
+  - name: https
+    port: 8443
+    targetPort: 8443
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: universal-digital-bridge-ingress
+  namespace: universal-bridges
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - digital.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: digital.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: universal-digital-bridge
+            port:
+              number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: universal-digital-bridge-grpc-ingress
+  namespace: universal-bridges
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - grpc-digital.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: grpc-digital.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: universal-digital-bridge
+            port:
+              number: 50051
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: universal-digital-bridge-hpa
+  namespace: universal-bridges
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: universal-digital-bridge
+  minReplicas: 5
+  maxReplicas: 25
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

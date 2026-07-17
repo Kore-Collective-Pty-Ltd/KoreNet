@@ -1,0 +1,88 @@
+{
+  "canonical_sha256": "38c5cbc7380bc2b26c47c2c2e1a197c5673786b1abce7d9d70a8a61fd9ffbbd5",
+  "evidence": {
+    "allGreen": false,
+    "armedForCutover": false,
+    "blockingFindings": [
+      "L (Liquidity): No account attestation",
+      "L (Liquidity): No account attestation",
+      "F (Finality): Governance dry-run HTTP 400"
+    ],
+    "correlationId": "LIFE-2026-06-30T163539",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "RED",
+      "I": "GREEN",
+      "L": "RED"
+    },
+    "rungs": [
+      {
+        "findings": [
+          "No account attestation",
+          "No account attestation"
+        ],
+        "healthy": false,
+        "metrics": {
+          "account_attestation_present": false,
+          "halted_reason": "No account attestation",
+          "kip_session_id": "KIP-STD-20260630-E5E5DFDA",
+          "kip_success": false,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "RED"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [
+          "Governance dry-run HTTP 400"
+        ],
+        "healthy": false,
+        "metrics": {
+          "fleet_agents_active": 0,
+          "fleet_agents_total": 0,
+          "governance_detail": "<html>\r\n<head><title>400 No required SSL certificate was sent</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>No required SSL certificate was sent</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "governance_fail_closed": null,
+          "governance_http_code": 400,
+          "governance_overall_status": null,
+          "governance_success": null,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "RED"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 43,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-06-30T16:35:49Z"
+  },
+  "lick_signature_hex": "0430069a0749fe99d11d2c048bce46afcb46753bb47a126800b05787195aafaa"
+}

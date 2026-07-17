@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-bundle-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: korenet-fleet
+    app.kubernetes.io/component: mcp-bundle
+data:
+  MCP_BUNDLE_ENABLED: "true"
+  MCP_BUNDLE_PROFILE: "operational"
+  MCP_KORENET_URL: "http://127.0.0.1:9091/mcp"
+  MCP_EVENTBUS_URL: "http://127.0.0.1:9092/mcp"
+  MCP_GRAPH_URL: "http://127.0.0.1:9093/mcp"
+  MCP_RUNBOOK_URL: "http://127.0.0.1:9094/mcp"
+  MCP_FABRIC_PROXY_URL: "http://127.0.0.1:9101/mcp"
+  MCP_REDIS_URL: "http://127.0.0.1:9110/mcp"
+  MCP_DEVIN_URL: "http://127.0.0.1:9111/mcp"
+  MCP_FOUNDRY_URL: "http://127.0.0.1:9112/mcp"
+  FABRIC_FIRST_WRITES: "true"
+  profiles.json: |
+    {
+      "operational": ["korenet-mcp","eventbus-mcp","graph-mcp","memory","sequential-thinking","fabric-proxy-mcp","redis-mcp"],
+      "engineering": ["all"],
+      "command": ["korenet-mcp","eventbus-mcp","graph-mcp","runbook-mcp","fabric-proxy-mcp","foundry-mcp","devin-mcp"],
+      "compliance": ["korenet-mcp","eventbus-mcp","graph-mcp","filesystem","fabric-proxy-mcp"]
+    }

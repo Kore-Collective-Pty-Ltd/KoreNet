@@ -1,0 +1,68 @@
+{
+  "displayName": "KoreNet Omega 10 — Autonomous Software Factory Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Autonomous Software Factory service.",
+  "tiles": [
+    {
+      "title": "Factory reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'asf.factory.report' | summarize count() by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Overall delivery health (p50/p95)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'asf.factory.report' | summarize percentiles(todouble(Properties['overallDeliveryHealth']), 50, 95) by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "DORA band distribution",
+      "type": "barchart",
+      "query": "AppEvents | where Name == 'asf.factory.report' | summarize count() by tostring(Properties['doraBand'])"
+    },
+    {
+      "title": "Failing pipelines",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ASF.PipelineFailing' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "CRITICAL PR risk events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ASF.CriticalPrRisk' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega10-autonomous-software-factory' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega10-autonomous-software-factory' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "ASF error surge",
+      "condition": "count of korenet-infrastructure-errors from omega10-autonomous-software-factory > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "ASF upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "ASF LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Sustained LOW DORA band",
+      "condition": "doraBand == 'LOW' for > 60m",
+      "severity": 3
+    }
+  ]
+}

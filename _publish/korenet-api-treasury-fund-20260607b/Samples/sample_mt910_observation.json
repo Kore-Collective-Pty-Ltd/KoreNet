@@ -1,0 +1,15 @@
+{
+  "transactionId": "550e8400-e29b-41d4-a716-446655440000",
+  "evidenceType": "MT910",
+  "source": "SWIFT",
+  "observedAt": "2026-01-08T10:30:00Z",
+  "payload": "ezIwOkZEVy0yMDI2MDEwOC0wMDAxfQp7MjE6S09SRS1UWE4tMDEwODI2Uy8wMDAxLTAwMDF9CnsyNTpVUzEyMzQ1Njc4OTAxMjM0fQp7MzJBOjI2MDEwOFVTRDEwMDAwMDAsMDB9Cns1MEE6S09SRSBDT0xMRUNUSVZFIFBUWSBMVER9Cns3MjovUkVGL0tPUkUtVFhOLTAxMDgyNlMvMDAwMS0wMDAxfQ==",
+  "contentType": "application/x-swift-mt910",
+  "externalReference": "FDW-20260108-0001",
+  "metadata": {
+    "senderBic": "CHASUS33XXX",
+    "receiverBic": "KOREZA2XXXX",
+    "messageType": "MT910",
+    "networkDeliveryStatus": "DELIVERED"
+  }
+}

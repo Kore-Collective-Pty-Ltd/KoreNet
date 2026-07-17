@@ -1,0 +1,1715 @@
+---
+# APAC / Canada / MENA correspondent LOCAL_EDGE gateways
+# kubectl apply -f k8s-deploy/local-edge-nodes-apac-correspondents.yaml -n korenet
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-routing-apac
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: apac
+data:
+  bankCount: "13"
+  edgeImage: korenetsacr.azurecr.io/edge-gateway-<bank-slug>:77.7.40
+  upstreamCaSecret: regional-edge-upstream-ca
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-nginx-apac
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: apac
+data:
+  hsbc-hong-kong.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-hsbc-hong-kong-eastasia","region":"apac","bank":"HSBC Hong Kong","bic":"HSBCHKHH","bankSlug":"hsbc-hong-kong","status":"LIVE","currencies":["HKD", "USD"],"vaultIds":["HSBCHKHH_HKD_CORRIDOR", "HSBCHKHH_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-hsbc-hong-kong-eastasia;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC HSBCHKHH;
+          proxy_set_header X-KoreNet-Bank-Slug hsbc-hong-kong;
+        }
+      }
+    }
+  bank-of-china.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-bank-of-china-chinaeast2","region":"apac","bank":"Bank of China","bic":"BKCHCNBJ","bankSlug":"bank-of-china","status":"LIVE","currencies":["CNY", "USD"],"vaultIds":["BKCHCNBJ_CNY_CORRIDOR", "BKCHCNBJ_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-bank-of-china-chinaeast2;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC BKCHCNBJ;
+          proxy_set_header X-KoreNet-Bank-Slug bank-of-china;
+        }
+      }
+    }
+  emirates-nbd.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-emirates-nbd-uaenorth","region":"middle_east","bank":"Emirates NBD","bic":"EBILAEAD","bankSlug":"emirates-nbd","status":"LIVE","currencies":["AED", "USD", "EUR", "GBP"],"vaultIds":["EBILAEAD_AED_CORRIDOR", "EBILAEAD_USD_CORRIDOR", "EBILAEAD_EUR_CORRIDOR", "EBILAEAD_GBP_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-emirates-nbd-uaenorth;
+          proxy_set_header X-KoreNet-Edge-Region middle_east;
+          proxy_set_header X-KoreNet-Corridor-BIC EBILAEAD;
+          proxy_set_header X-KoreNet-Bank-Slug emirates-nbd;
+        }
+      }
+    }
+  bdo.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-bdo-southeastasia","region":"apac","bank":"BDO Unibank","bic":"BNORPHMM","bankSlug":"bdo","status":"LIVE","currencies":["PHP", "USD"],"vaultIds":["BNORPHMM_PHP_CORRIDOR", "BNORPHMM_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-bdo-southeastasia;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC BNORPHMM;
+          proxy_set_header X-KoreNet-Bank-Slug bdo;
+        }
+      }
+    }
+  metrobank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-metrobank-southeastasia","region":"apac","bank":"Metrobank","bic":"MBTCPHMM","bankSlug":"metrobank","status":"LIVE","currencies":["PHP", "USD"],"vaultIds":["MBTCPHMM_PHP_CORRIDOR", "MBTCPHMM_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-metrobank-southeastasia;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC MBTCPHMM;
+          proxy_set_header X-KoreNet-Bank-Slug metrobank;
+        }
+      }
+    }
+  rbc.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-rbc-canadacentral","region":"canada","bank":"Royal Bank of Canada","bic":"ROYCCAT2","bankSlug":"rbc","status":"LIVE","currencies":["CAD", "USD"],"vaultIds":["ROYCCAT2_CAD_CORRIDOR", "ROYCCAT2_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-rbc-canadacentral;
+          proxy_set_header X-KoreNet-Edge-Region canada;
+          proxy_set_header X-KoreNet-Corridor-BIC ROYCCAT2;
+          proxy_set_header X-KoreNet-Bank-Slug rbc;
+        }
+      }
+    }
+  td-bank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-td-bank-canadacentral","region":"canada","bank":"TD Bank","bic":"TDOMCATT","bankSlug":"td-bank","status":"LIVE","currencies":["CAD", "USD"],"vaultIds":["TDOMCATT_CAD_CORRIDOR", "TDOMCATT_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-td-bank-canadacentral;
+          proxy_set_header X-KoreNet-Edge-Region canada;
+          proxy_set_header X-KoreNet-Corridor-BIC TDOMCATT;
+          proxy_set_header X-KoreNet-Bank-Slug td-bank;
+        }
+      }
+    }
+  commonwealth-bank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-commonwealth-bank-australiaeast","region":"apac","bank":"Commonwealth Bank of Australia","bic":"CTBAAU2S","bankSlug":"commonwealth-bank","status":"LIVE","currencies":["AUD", "USD"],"vaultIds":["CTBAAU2S_AUD_CORRIDOR", "CTBAAU2S_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-commonwealth-bank-australiaeast;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC CTBAAU2S;
+          proxy_set_header X-KoreNet-Bank-Slug commonwealth-bank;
+        }
+      }
+    }
+  westpac.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-westpac-australiaeast","region":"apac","bank":"Westpac Banking Corporation","bic":"WPACAU2S","bankSlug":"westpac","status":"LIVE","currencies":["AUD", "USD"],"vaultIds":["WPACAU2S_AUD_CORRIDOR", "WPACAU2S_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-westpac-australiaeast;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC WPACAU2S;
+          proxy_set_header X-KoreNet-Bank-Slug westpac;
+        }
+      }
+    }
+  anz.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-anz-australiaeast","region":"apac","bank":"Australia and New Zealand Banking Group","bic":"ANZBAU3M","bankSlug":"anz","status":"LIVE","currencies":["AUD", "USD"],"vaultIds":["ANZBAU3M_AUD_CORRIDOR", "ANZBAU3M_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-anz-australiaeast;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC ANZBAU3M;
+          proxy_set_header X-KoreNet-Bank-Slug anz;
+        }
+      }
+    }
+  mizuho.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-mizuho-japaneast","region":"apac","bank":"Mizuho Bank","bic":"MHCBJPJT","bankSlug":"mizuho","status":"LIVE","currencies":["JPY", "USD"],"vaultIds":["MHCBJPJT_JPY_CORRIDOR", "MHCBJPJT_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-mizuho-japaneast;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC MHCBJPJT;
+          proxy_set_header X-KoreNet-Bank-Slug mizuho;
+        }
+      }
+    }
+  mufg.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-mufg-japaneast","region":"apac","bank":"MUFG Bank","bic":"BOTKJPJT","bankSlug":"mufg","status":"LIVE","currencies":["JPY", "USD"],"vaultIds":["BOTKJPJT_JPY_CORRIDOR", "BOTKJPJT_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-mufg-japaneast;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC BOTKJPJT;
+          proxy_set_header X-KoreNet-Bank-Slug mufg;
+        }
+      }
+    }
+  smbc.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-smbc-japaneast","region":"apac","bank":"Sumitomo Mitsui Banking Corporation","bic":"SMBCJPJT","bankSlug":"smbc","status":"LIVE","currencies":["JPY", "USD"],"vaultIds":["SMBCJPJT_JPY_CORRIDOR", "SMBCJPJT_USD_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-smbc-japaneast;
+          proxy_set_header X-KoreNet-Edge-Region apac;
+          proxy_set_header X-KoreNet-Corridor-BIC SMBCJPJT;
+          proxy_set_header X-KoreNet-Bank-Slug smbc;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-hsbc-hong-kong-eastasia
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: hsbc-hong-kong
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: hsbc-hong-kong
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: hsbc-hong-kong
+        edge-id: edge-hsbc-hong-kong-eastasia
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-hsbc-hk:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-hsbc-hong-kong-eastasia
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: hsbc-hong-kong
+            - name: KORENET_BANK_KEY
+              value: HSBC_HK
+            - name: KORENET_BANK_BIC
+              value: HSBCHKHH
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: hsbc-hong-kong.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-hsbc-hong-kong-eastasia
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: hsbc-hong-kong
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: hsbc-hong-kong
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-bank-of-china-chinaeast2
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: bank-of-china
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: bank-of-china
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: bank-of-china
+        edge-id: edge-bank-of-china-chinaeast2
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-boc:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-bank-of-china-chinaeast2
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: bank-of-china
+            - name: KORENET_BANK_KEY
+              value: BANK_OF_CHINA
+            - name: KORENET_BANK_BIC
+              value: BKCHCNBJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: bank-of-china.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-bank-of-china-chinaeast2
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: bank-of-china
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: bank-of-china
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-emirates-nbd-uaenorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: middle_east
+    bank: emirates-nbd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: middle_east
+      bank: emirates-nbd
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: middle_east
+        bank: emirates-nbd
+        edge-id: edge-emirates-nbd-uaenorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-emirates-nbd:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-emirates-nbd-uaenorth
+            - name: KORENET_EDGE_REGION
+              value: middle_east
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-uaenorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: emirates-nbd
+            - name: KORENET_BANK_KEY
+              value: EMIRATES_NBD
+            - name: KORENET_BANK_BIC
+              value: EBILAEAD
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: emirates-nbd.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-emirates-nbd-uaenorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: middle_east
+    bank: emirates-nbd
+spec:
+  selector:
+    app: regional-edge
+    region: middle_east
+    bank: emirates-nbd
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-bdo-southeastasia
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: bdo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: bdo
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: bdo
+        edge-id: edge-bdo-southeastasia
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-bdo:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-bdo-southeastasia
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: bdo
+            - name: KORENET_BANK_KEY
+              value: BDO
+            - name: KORENET_BANK_BIC
+              value: BNORPHMM
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: bdo.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-bdo-southeastasia
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: bdo
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: bdo
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-metrobank-southeastasia
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: metrobank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: metrobank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: metrobank
+        edge-id: edge-metrobank-southeastasia
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-metrobank:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-metrobank-southeastasia
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: metrobank
+            - name: KORENET_BANK_KEY
+              value: METROBANK
+            - name: KORENET_BANK_BIC
+              value: MBTCPHMM
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: metrobank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-metrobank-southeastasia
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: metrobank
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: metrobank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-rbc-canadacentral
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: canada
+    bank: rbc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: canada
+      bank: rbc
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: canada
+        bank: rbc
+        edge-id: edge-rbc-canadacentral
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-rbc:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-rbc-canadacentral
+            - name: KORENET_EDGE_REGION
+              value: canada
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-canadacentral.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: rbc
+            - name: KORENET_BANK_KEY
+              value: RBC
+            - name: KORENET_BANK_BIC
+              value: ROYCCAT2
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: rbc.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-rbc-canadacentral
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: canada
+    bank: rbc
+spec:
+  selector:
+    app: regional-edge
+    region: canada
+    bank: rbc
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-td-bank-canadacentral
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: canada
+    bank: td-bank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: canada
+      bank: td-bank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: canada
+        bank: td-bank
+        edge-id: edge-td-bank-canadacentral
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-td:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-td-bank-canadacentral
+            - name: KORENET_EDGE_REGION
+              value: canada
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-canadacentral.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: td-bank
+            - name: KORENET_BANK_KEY
+              value: TD_BANK
+            - name: KORENET_BANK_BIC
+              value: TDOMCATT
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: td-bank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-td-bank-canadacentral
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: canada
+    bank: td-bank
+spec:
+  selector:
+    app: regional-edge
+    region: canada
+    bank: td-bank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-commonwealth-bank-australiaeast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: commonwealth-bank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: commonwealth-bank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: commonwealth-bank
+        edge-id: edge-commonwealth-bank-australiaeast
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-cba:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-commonwealth-bank-australiaeast
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: commonwealth-bank
+            - name: KORENET_BANK_KEY
+              value: COMMONWEALTH_BANK
+            - name: KORENET_BANK_BIC
+              value: CTBAAU2S
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: commonwealth-bank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-commonwealth-bank-australiaeast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: commonwealth-bank
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: commonwealth-bank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-westpac-australiaeast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: westpac
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: westpac
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: westpac
+        edge-id: edge-westpac-australiaeast
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-westpac:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-westpac-australiaeast
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: westpac
+            - name: KORENET_BANK_KEY
+              value: WESTPAC
+            - name: KORENET_BANK_BIC
+              value: WPACAU2S
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: westpac.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-westpac-australiaeast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: westpac
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: westpac
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-anz-australiaeast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: anz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: anz
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: anz
+        edge-id: edge-anz-australiaeast
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-anz:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-anz-australiaeast
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: anz
+            - name: KORENET_BANK_KEY
+              value: ANZ
+            - name: KORENET_BANK_BIC
+              value: ANZBAU3M
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: anz.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-anz-australiaeast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: anz
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: anz
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-mizuho-japaneast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: mizuho
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: mizuho
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: mizuho
+        edge-id: edge-mizuho-japaneast
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-mizuho:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-mizuho-japaneast
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: mizuho
+            - name: KORENET_BANK_KEY
+              value: MIZUHO
+            - name: KORENET_BANK_BIC
+              value: MHCBJPJT
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: mizuho.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-mizuho-japaneast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: mizuho
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: mizuho
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-mufg-japaneast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: mufg
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: mufg
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: mufg
+        edge-id: edge-mufg-japaneast
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-mufg:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-mufg-japaneast
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: mufg
+            - name: KORENET_BANK_KEY
+              value: MUFG
+            - name: KORENET_BANK_BIC
+              value: BOTKJPJT
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: mufg.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-mufg-japaneast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: mufg
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: mufg
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-smbc-japaneast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: smbc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: smbc
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: apac
+        bank: smbc
+        edge-id: edge-smbc-japaneast
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-smbc:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-smbc-japaneast
+            - name: KORENET_EDGE_REGION
+              value: apac
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: smbc
+            - name: KORENET_BANK_KEY
+              value: SMBC
+            - name: KORENET_BANK_BIC
+              value: SMBCJPJT
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-apac
+            items:
+              - key: smbc.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-smbc-japaneast
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: apac
+    bank: smbc
+spec:
+  selector:
+    app: regional-edge
+    region: apac
+    bank: smbc
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http

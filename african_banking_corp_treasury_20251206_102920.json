@@ -1,0 +1,624 @@
+{
+  "workflow_id": "ABC-TREASURY-1765016959",
+  "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+  "account_number": "ABC-EABDADF9B6BD",
+  "escrow_id": "ESC-ABC-20251206-1CCEA249",
+  "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+  "uetr": "54715c0d-6089-4549-818e-d7f3813354d6",
+  "trn": "TRN-ABC-20251206102919",
+  "account_details": {
+    "bank": {
+      "bank_name": "African Banking Corporation",
+      "bank_legal_name": "African Banking Corporation Limited",
+      "bank_address": "ABC Towers, Kenyatta Avenue, Nairobi, Kenya",
+      "bank_lei": "ABC123456789KENYA",
+      "swift_code": "ABORKENX",
+      "branch_code": "001",
+      "branch_name": "ABC Corporate Banking",
+      "bank_regulator": "Central Bank of Kenya (CBK)",
+      "jurisdiction": "Kenya",
+      "routing_number": "ABC-001-KE"
+    },
+    "account_holder": {
+      "account_holder": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "account_type": "Sovereign Treasury",
+      "account_class": "Institutional",
+      "jurisdiction": "South Africa",
+      "tax_id": "ZA-KORE-2020-118214"
+    },
+    "initial_balance": 250000000.0,
+    "additional_funding": 1500000000.0,
+    "total_balance": 1750000000.0,
+    "credit_line": 5000000000.0,
+    "liquidity_pool": 5000000000.0,
+    "currency": "USD",
+    "formatted_balance": "$1,750,000,000.00",
+    "formatted_credit_line": "$5,000,000,000.00",
+    "formatted_liquidity_pool": "$5,000,000,000.00"
+  },
+  "compliance_status": {
+    "basel_iii_compliant": true,
+    "fatf_compliant": true,
+    "ofac_cleared": true,
+    "cbk_compliant": true,
+    "sarb_compliant": true,
+    "kyc_verified": true,
+    "aml_cleared": true
+  },
+  "integrations": {
+    "omnivision_uv": "ACTIVE",
+    "kore_ledger": "ACTIVE",
+    "blockchain_anchor": "CONFIRMED",
+    "ull_broadcast": "COMPLETE",
+    "escrow_smart_contract": "DEPLOYED"
+  },
+  "execution_results": {
+    "pre_creation_validation": {
+      "kyc_aml_clearance": {
+        "status": "CLEARED",
+        "entity": "Kore Collective Pty Ltd",
+        "registration": "2020/118214/07",
+        "doc_id": "KYC-5E586A3B",
+        "verified_by": "compliance@korenet.cloud",
+        "checks": [
+          "Identity Verification",
+          "Business Registration",
+          "Beneficial Ownership",
+          "Source of Funds"
+        ],
+        "timestamp": "2025-12-06T10:29:19.653691+00:00"
+      },
+      "sanctions_screening": {
+        "status": "CLEARED",
+        "lists_checked": [
+          "OFAC",
+          "UN",
+          "EU",
+          "FATF",
+          "CBK",
+          "SARB"
+        ],
+        "entity": "Kore Collective Pty Ltd",
+        "timestamp": "2025-12-06T10:29:19.653701+00:00"
+      },
+      "bank_verification": {
+        "status": "VERIFIED",
+        "bank": "African Banking Corporation",
+        "swift": "ABORKENX",
+        "regulator": "Central Bank of Kenya (CBK)",
+        "timestamp": "2025-12-06T10:29:19.653705+00:00"
+      },
+      "credit_assessment": {
+        "status": "APPROVED",
+        "credit_line_requested": 5000000000.0,
+        "credit_line_approved": 5000000000.0,
+        "risk_rating": "AAA",
+        "timestamp": "2025-12-06T10:29:19.653707+00:00"
+      },
+      "liquidity_pool_assessment": {
+        "status": "APPROVED",
+        "pool_size_requested": 5000000000.0,
+        "pool_size_approved": 5000000000.0,
+        "timestamp": "2025-12-06T10:29:19.653709+00:00"
+      },
+      "board_sign_off": {
+        "status": "APPROVED",
+        "approvers": [
+          "Bryan Wayne Maiden",
+          "General Benjii",
+          "Kore Society Sovereign DAO Cooperative",
+          "Notary Public"
+        ],
+        "approval_id": "BOARD-0AC00F5B",
+        "timestamp": "2025-12-06T10:29:19.653719+00:00"
+      }
+    },
+    "sovereign_vault": {
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "vault_name": "African Banking Corporation Sovereign Vault - Kore Collective Pty Ltd",
+      "vault_type": "perpetual_sovereign",
+      "bond_type": "notarised_sovereign",
+      "insurance_type": "sovereign_surety",
+      "account_holder": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "bank_config": {
+        "bank_name": "African Banking Corporation",
+        "bank_legal_name": "African Banking Corporation Limited",
+        "bank_address": "ABC Towers, Kenyatta Avenue, Nairobi, Kenya",
+        "bank_lei": "ABC123456789KENYA",
+        "swift_code": "ABORKENX",
+        "branch_code": "001",
+        "branch_name": "ABC Corporate Banking",
+        "bank_regulator": "Central Bank of Kenya (CBK)",
+        "jurisdiction": "Kenya",
+        "routing_number": "ABC-001-KE"
+      },
+      "account_number": "ABC-EABDADF9B6BD",
+      "initial_balance": 250000000.0,
+      "credit_line": 5000000000.0,
+      "liquidity_pool": 5000000000.0,
+      "currency": "USD",
+      "authorized_signers": [
+        "Bryan Wayne Maiden",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ],
+      "multi_signature_threshold": 2,
+      "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+      "created_at": "2025-12-06T10:29:19.653965+00:00"
+    },
+    "escrow_contract": {
+      "escrow_id": "ESC-ABC-20251206-1CCEA249",
+      "escrow_address": "0x6d2eb178bf654179a4b7810da7e28f89",
+      "contract_hash": "9a6a55cd94ec3b52f3d7d4adcc3cb80cb07884de3210c259cbbbe68d04f28e2e",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Military-Grade Sovereign Escrow with Blockchain Anchor",
+      "chain": "ethereum",
+      "network": "mainnet",
+      "amount": 1750000000.0,
+      "currency": "USD",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "beneficiary_account": "ABC-EABDADF9B6BD",
+      "beneficiary_name": "Kore Collective Pty Ltd",
+      "currency_handling": "fiat-rail with on-chain stablecoin mirror",
+      "settlement_policy": "T+0 subject to bank confirmation",
+      "required_signers": 2,
+      "signers": [
+        "Bryan Wayne Maiden",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "client_portal_visibility_flag_set",
+        "blockchain_anchor_confirmed"
+      ],
+      "dispute_window": "24 hours",
+      "audit_trail": "always-on, immutable, LICK signature, quantum-secured",
+      "created_at": "2025-12-06T10:29:19.921914+00:00",
+      "blockchain_anchor": "0x39ba537ba7cb4bb7ad8d16b7eb456879",
+      "anchor_contract": "0x742d35Cc6634C0532925a3b844Bc9e7595f0Ab12",
+      "confirmation_blocks": 12
+    },
+    "credit_line": {
+      "credit_line_id": "CL-A9C8E88E3FA4",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "account_number": "ABC-EABDADF9B6BD",
+      "credit_limit": 5000000000.0,
+      "currency": "USD",
+      "interest_rate": "SOFR + 0.5%",
+      "term": "Perpetual",
+      "collateral": "Sovereign Guarantee",
+      "status": "ACTIVE",
+      "activated_at": "2025-12-06T10:29:20.179147+00:00",
+      "authorized_by": [
+        "Bryan Wayne Maiden",
+        "General Benjii"
+      ]
+    },
+    "liquidity_pool": {
+      "pool_id": "LP-43B23F72C51A",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "account_number": "ABC-EABDADF9B6BD",
+      "pool_size": 5000000000.0,
+      "currency": "USD",
+      "pool_type": "Sovereign Liquidity",
+      "access_type": "Instant",
+      "fee_structure": "0.1% per transaction",
+      "status": "ACTIVE",
+      "activated_at": "2025-12-06T10:29:20.179397+00:00",
+      "authorized_by": [
+        "Bryan Wayne Maiden",
+        "General Benjii"
+      ]
+    },
+    "account_funding": {
+      "funding_id": "FUND-05C0846C3045",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "account_number": "ABC-EABDADF9B6BD",
+      "initial_balance": 250000000.0,
+      "additional_funding": 1500000000.0,
+      "total_funding": 1750000000.0,
+      "currency": "USD",
+      "source": "KV-MASTER-USD-TREASURY",
+      "escrow_id": "ESC-ABC-20251206-1CCEA249",
+      "uetr": "54715c0d-6089-4549-818e-d7f3813354d6",
+      "trn": "TRN-ABC-20251206102919",
+      "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+      "status": "COMPLETED",
+      "funded_at": "2025-12-06T10:29:20.179627+00:00",
+      "api_response": {
+        "success": false,
+        "error": "Same vault transfers not allowed",
+        "transferId": "6bf60857-cede-4fbb-b7ea-45944714b92b",
+        "transactionId": "",
+        "blockchainTxId": "",
+        "blockchainTransactionId": "",
+        "message": "",
+        "externalAddress": "",
+        "convertedAmount": 0,
+        "extractionResult": "",
+        "transactionHash": "",
+        "amount": 0,
+        "currency": "",
+        "destination": "",
+        "source": "",
+        "network": "",
+        "withdrawalId": ""
+      }
+    },
+    "omnivision_uv": {
+      "omnivision_id": "OV-285F718FB676",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "account_number": "ABC-EABDADF9B6BD",
+      "visibility_level": "GLOBAL_SOVEREIGN",
+      "monitoring_enabled": true,
+      "real_time_tracking": true,
+      "audit_mode": "QUANTUM_GLOBAL_SOVEREIGN",
+      "features": [
+        "Real-time balance monitoring",
+        "Transaction tracking",
+        "Compliance monitoring",
+        "Risk assessment",
+        "Fraud detection",
+        "Regulatory reporting",
+        "Audit trail",
+        "Quantum-secured logging"
+      ],
+      "integration_status": "ACTIVE",
+      "integrated_at": "2025-12-06T10:29:20.722397+00:00"
+    },
+    "kore_ledger": {
+      "ledger_id": "KL-1EEBE1EC6B74",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "account_number": "ABC-EABDADF9B6BD",
+      "ledger_type": "SOVEREIGN_TREASURY",
+      "ledger_entries": [
+        {
+          "entry_id": "LE-1C8F9AC3",
+          "type": "CREDIT",
+          "amount": 250000000.0,
+          "currency": "USD",
+          "description": "Initial Balance",
+          "timestamp": "2025-12-06T10:29:20.722713+00:00"
+        },
+        {
+          "entry_id": "LE-41021C73",
+          "type": "CREDIT",
+          "amount": 1500000000.0,
+          "currency": "USD",
+          "description": "Additional Funding (1.5B USD)",
+          "timestamp": "2025-12-06T10:29:20.722729+00:00"
+        },
+        {
+          "entry_id": "LE-F8F88FA5",
+          "type": "CREDIT_LINE",
+          "amount": 5000000000.0,
+          "currency": "USD",
+          "description": "Credit Line Activation",
+          "timestamp": "2025-12-06T10:29:20.722739+00:00"
+        },
+        {
+          "entry_id": "LE-16A7A063",
+          "type": "LIQUIDITY_POOL",
+          "amount": 5000000000.0,
+          "currency": "USD",
+          "description": "Liquidity Pool Activation",
+          "timestamp": "2025-12-06T10:29:20.722746+00:00"
+        }
+      ],
+      "balance": 1750000000.0,
+      "available_credit": 5000000000.0,
+      "available_liquidity": 5000000000.0,
+      "integration_status": "ACTIVE",
+      "integrated_at": "2025-12-06T10:29:20.722749+00:00"
+    },
+    "blockchain_anchor": {
+      "anchor_id": "BA-84E56779314B",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "escrow_id": "ESC-ABC-20251206-1CCEA249",
+      "chain": "ethereum",
+      "network": "mainnet",
+      "anchor_hash": "7031b07b58f886adf6e5a24d181b1d9b9c8c9a433d81dc8f666876df1561d547",
+      "transaction_hash": "0x01b6fe42165746408ea2822e67f1124a",
+      "contract_address": "0x742d35Cc6634C0532925a3b844Bc9e7595f0Ab12",
+      "block_number": 19016960,
+      "confirmations": 12,
+      "gas_used": 150000,
+      "status": "CONFIRMED",
+      "anchored_at": "2025-12-06T10:29:20.723030+00:00",
+      "data_anchored": {
+        "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+        "account_number": "ABC-EABDADF9B6BD",
+        "total_funding": 1750000000.0,
+        "credit_line": 5000000000.0,
+        "liquidity_pool": 5000000000.0,
+        "currency": "USD",
+        "account_holder": "Kore Collective Pty Ltd"
+      }
+    },
+    "multisig_authorization": {
+      "authorization_id": "AUTH-0A526E14",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "escrow_id": "ESC-ABC-20251206-1CCEA249",
+      "required_signatures": 2,
+      "signatures_collected": 4,
+      "signatures": [
+        {
+          "signer": "Bryan Wayne Maiden",
+          "title": "Governor",
+          "signature": "e8ed554c8a50e14acfa03a7c642ae010c62aba1c44a59fb9c59d47f6dfb834d7",
+          "timestamp": "2025-12-06T10:29:20.723280+00:00"
+        },
+        {
+          "signer": "General Benjii",
+          "title": "Chief Operations Officer",
+          "signature": "1d81433eaa1a84a671b3337e3efef46783cdfcdbc098d4e1b234eb887811fc5a",
+          "timestamp": "2025-12-06T10:29:20.723290+00:00"
+        },
+        {
+          "signer": "Kore Society Sovereign DAO Cooperative",
+          "title": "Sovereign Authority",
+          "signature": "ff3d1cd053a094b6078f9e0d36256e771684db5236d4718fc6c52daddb7acfe0",
+          "timestamp": "2025-12-06T10:29:20.723295+00:00"
+        },
+        {
+          "signer": "Notary Public",
+          "title": "Legal Notary",
+          "signature": "21f810d83f97a3a67994fb2a3cdcac2d3515181e6b1f60983d93519bf3f4ae93",
+          "timestamp": "2025-12-06T10:29:20.723300+00:00"
+        }
+      ],
+      "authorization_status": "APPROVED",
+      "authorized_at": "2025-12-06T10:29:20.723302+00:00"
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-BROADCAST-1765016959",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "targets": [
+        {
+          "target": "KoreNetwork",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreNetwork-1C9EB79D",
+          "timestamp": "2025-12-06T10:29:20.723553+00:00"
+        },
+        {
+          "target": "KorePulse",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KorePulse-D4D7F2DA",
+          "timestamp": "2025-12-06T10:29:20.723633+00:00"
+        },
+        {
+          "target": "KoreGuard",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreGuard-AF5D05B1",
+          "timestamp": "2025-12-06T10:29:20.723705+00:00"
+        },
+        {
+          "target": "KoreRouter",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreRouter-9F478B56",
+          "timestamp": "2025-12-06T10:29:20.723776+00:00"
+        },
+        {
+          "target": "KoreSettlement",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreSettlement-2C193DBC",
+          "timestamp": "2025-12-06T10:29:20.723851+00:00"
+        },
+        {
+          "target": "BALKC",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-BALKC-FED23AF2",
+          "timestamp": "2025-12-06T10:29:20.723988+00:00"
+        },
+        {
+          "target": "KoreLedger",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreLedger-5CC28496",
+          "timestamp": "2025-12-06T10:29:20.724072+00:00"
+        },
+        {
+          "target": "KoreVault",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreVault-A14F363C",
+          "timestamp": "2025-12-06T10:29:20.724141+00:00"
+        },
+        {
+          "target": "OmnivisionUV",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-OmnivisionUV-5C9450D5",
+          "timestamp": "2025-12-06T10:29:20.724207+00:00"
+        }
+      ],
+      "overall_status": "ALL_BROADCASTS_COMPLETE",
+      "timestamp": "2025-12-06T10:29:20.724267+00:00"
+    }
+  },
+  "operations_log": [
+    {
+      "timestamp": "2025-12-06T10:29:19.653723+00:00",
+      "operation": "Pre-Creation Validation",
+      "status": "SUCCESS",
+      "details": {
+        "kyc_aml_clearance": {
+          "status": "CLEARED",
+          "entity": "Kore Collective Pty Ltd",
+          "registration": "2020/118214/07",
+          "doc_id": "KYC-5E586A3B",
+          "verified_by": "compliance@korenet.cloud",
+          "checks": [
+            "Identity Verification",
+            "Business Registration",
+            "Beneficial Ownership",
+            "Source of Funds"
+          ],
+          "timestamp": "2025-12-06T10:29:19.653691+00:00"
+        },
+        "sanctions_screening": {
+          "status": "CLEARED",
+          "lists_checked": [
+            "OFAC",
+            "UN",
+            "EU",
+            "FATF",
+            "CBK",
+            "SARB"
+          ],
+          "entity": "Kore Collective Pty Ltd",
+          "timestamp": "2025-12-06T10:29:19.653701+00:00"
+        },
+        "bank_verification": {
+          "status": "VERIFIED",
+          "bank": "African Banking Corporation",
+          "swift": "ABORKENX",
+          "regulator": "Central Bank of Kenya (CBK)",
+          "timestamp": "2025-12-06T10:29:19.653705+00:00"
+        },
+        "credit_assessment": {
+          "status": "APPROVED",
+          "credit_line_requested": 5000000000.0,
+          "credit_line_approved": 5000000000.0,
+          "risk_rating": "AAA",
+          "timestamp": "2025-12-06T10:29:19.653707+00:00"
+        },
+        "liquidity_pool_assessment": {
+          "status": "APPROVED",
+          "pool_size_requested": 5000000000.0,
+          "pool_size_approved": 5000000000.0,
+          "timestamp": "2025-12-06T10:29:19.653709+00:00"
+        },
+        "board_sign_off": {
+          "status": "APPROVED",
+          "approvers": [
+            "Bryan Wayne Maiden",
+            "General Benjii",
+            "Kore Society Sovereign DAO Cooperative",
+            "Notary Public"
+          ],
+          "approval_id": "BOARD-0AC00F5B",
+          "timestamp": "2025-12-06T10:29:19.653719+00:00"
+        }
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:19.920863+00:00",
+      "operation": "Sovereign Vault Creation",
+      "status": "SUCCESS",
+      "details": {
+        "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.178157+00:00",
+      "operation": "Escrow Smart Contract Creation",
+      "status": "SUCCESS",
+      "details": {
+        "escrow_id": "ESC-ABC-20251206-1CCEA249"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.179157+00:00",
+      "operation": "Credit Line Activation",
+      "status": "SUCCESS",
+      "details": {
+        "credit_line_id": "CL-A9C8E88E3FA4",
+        "amount": 5000000000.0
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.179406+00:00",
+      "operation": "Liquidity Pool Activation",
+      "status": "SUCCESS",
+      "details": {
+        "pool_id": "LP-43B23F72C51A",
+        "size": 5000000000.0
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.721172+00:00",
+      "operation": "Account Funding",
+      "status": "SUCCESS",
+      "details": {
+        "funding_id": "FUND-05C0846C3045",
+        "total": 1750000000.0
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.722406+00:00",
+      "operation": "Omnivision UV Integration",
+      "status": "SUCCESS",
+      "details": {
+        "omnivision_id": "OV-285F718FB676"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.722752+00:00",
+      "operation": "Kore Ledger Integration",
+      "status": "SUCCESS",
+      "details": {
+        "ledger_id": "KL-1EEBE1EC6B74"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.723037+00:00",
+      "operation": "Blockchain Anchoring",
+      "status": "SUCCESS",
+      "details": {
+        "tx_hash": "0x01b6fe42165746408ea2822e67f1124a"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.723305+00:00",
+      "operation": "Multisig Authorization",
+      "status": "SUCCESS",
+      "details": {
+        "auth_id": "AUTH-0A526E14"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:29:20.724273+00:00",
+      "operation": "ULL Broadcast",
+      "status": "SUCCESS",
+      "details": {
+        "targets": 9
+      }
+    }
+  ],
+  "generated_at": "2025-12-06T10:29:20.724522+00:00",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.725999+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.926111+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

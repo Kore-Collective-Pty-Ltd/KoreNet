@@ -1,0 +1,133 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: koreops
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: koreops-config
+  namespace: koreops
+data:
+  KOREOPS_VERSION: "2.4.0"
+  CONTROLCENTER_API: "https://controlcenter-backend.azurewebsites.net"
+  SENTINEL_API: "https://sentinelapi.korenet.cloud"
+  PAYLOCKX_API: "https://paylockx.korenet.cloud"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreops
+  namespace: koreops
+  labels:
+    app: koreops
+    version: v2.4.0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: koreops
+  template:
+    metadata:
+      labels:
+        app: koreops
+        version: v2.4.0
+    spec:
+      containers:
+      - name: koreops
+        image: korenetsacr.azurecr.io/koreops:2.4.0
+        imagePullPolicy: Always
+        command: ["python3", "-m", "uvicorn", "core.koreops_api:app", "--host", "0.0.0.0", "--port", "8080"]
+        ports:
+        - containerPort: 8080
+          name: http
+        envFrom:
+        - configMapRef:
+            name: koreops-config
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          exec:
+            command:
+            - python3
+            - /app/core/validation_monitor.py
+          initialDelaySeconds: 30
+          periodSeconds: 60
+          timeoutSeconds: 10
+        readinessProbe:
+          exec:
+            command:
+            - python3
+            - /app/core/validation_monitor.py
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 10
+        volumeMounts:
+        - name: koreops-logs
+          mountPath: /app/logs
+        - name: koreops-metrics
+          mountPath: /app/metrics
+        - name: koreops-state
+          mountPath: /app/state
+      volumes:
+      - name: koreops-logs
+        emptyDir: {}
+      - name: koreops-metrics
+        emptyDir: {}
+      - name: koreops-state
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreops
+  namespace: koreops
+  labels:
+    app: koreops
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  selector:
+    app: koreops
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: koreops
+  namespace: koreops
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - koreops.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: koreops.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: koreops
+            port:
+              number: 8080

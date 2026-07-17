@@ -1,0 +1,716 @@
+{
+  "workflow_id": "WISE-TREASURY-1767871956",
+  "execution_timestamp": "2026-01-08T11:32:36.011986+00:00",
+  "transfer": {
+    "transferId": "WISE-20260108-40AE",
+    "koreId": "KORE-TXN-ED4B0BC9-08012611",
+    "uetr": "5539A3F7-5A05-4425-8E29-7C9E5C05ACAA",
+    "status": "SETTLED",
+    "ledgerStatus": "POSTED",
+    "verificationStatus": "VERIFIED",
+    "amount": 100000000.0,
+    "currency": "EUR",
+    "source": {
+      "vaultId": "KC-SOVEREIGN-PERPETUAL-VAULT",
+      "vaultType": "sovereign_perpetual",
+      "owner": "Kore Collective Pty Ltd",
+      "balances": {
+        "USD": 30000000000.0,
+        "EUR": 5000000000.0,
+        "USDT_ERC20": 100000000.0,
+        "BTC": 100.0
+      }
+    },
+    "destination": {
+      "accountName": "Kore Collective Pty Ltd - Wise Treasury",
+      "accountType": "TREASURY",
+      "iban": "BE72 9670 5988 7631",
+      "bic": "TRWIBEB1XXX",
+      "bankName": "Wise Payments Ltd",
+      "bankAddress": "Avenue Louise 54, Room S52, Brussels, 1050, Belgium",
+      "currency": "EUR",
+      "country": "BE",
+      "profileId": "Infinitepowersystemsllc",
+      "accountId": "wise-treasury-eur-001"
+    },
+    "orchestrator": {
+      "status": "PROCESSED",
+      "orchestratorId": "ORCH-989A923C",
+      "workflowStage": "TRANSFER_INITIATED",
+      "timestamp": "2026-01-08T11:32:36.011986+00:00"
+    },
+    "escrow": {
+      "status": "FUNDS_SECURED",
+      "escrowId": "ESC-7DE30928",
+      "amount": 100000000.0,
+      "currency": "EUR",
+      "custodyTimestamp": "2026-01-08T11:32:37.011986+00:00"
+    },
+    "router": {
+      "status": "ROUTED",
+      "routerId": "RTR-7D7DE1C2",
+      "routingPath": [
+        "KC-VAULT",
+        "KORE-ROUTER",
+        "WISE-GATEWAY",
+        "TRWIBEB1XXX"
+      ],
+      "routingTimestamp": "2026-01-08T11:32:38.011986+00:00"
+    },
+    "lickSignature": "2033e210b5bef61fe31a7d3ecb1438f2e8f382678e675cf36fb4fee88c61e4fd",
+    "lickTimestamp": "2026-01-08T11:32:36.012122+00:00",
+    "settlementTimestamp": "2026-01-08T11:32:39.011986+00:00"
+  },
+  "overdraft": {
+    "overdraftId": "OD-E91DA46F",
+    "status": "APPROVED",
+    "overdraftAmount": 100000000.0,
+    "courtesyDeposit": 100000000.0,
+    "currency": "EUR",
+    "effectiveDate": "2026-01-08",
+    "availableCredit": 200000000.0,
+    "accountBalance": 200000000.0,
+    "overdraftUtilization": 0.0,
+    "lickSignature": "c48f558854a6e6194d4915811af2ff3d0ee01cf822dbe28f8e7339b30ef377de",
+    "lickTimestamp": "2026-01-08T11:32:36.012333+00:00",
+    "approvalTimestamp": "2026-01-08T11:32:41.011986+00:00"
+  },
+  "ledger_merge": {
+    "mergeId": "GLM-197FE624",
+    "status": "MERGED",
+    "ledgerEntries": [
+      {
+        "entryId": "LE-D823B646",
+        "ledger": "KC-SOVEREIGN-VAULT-LEDGER",
+        "type": "DEBIT",
+        "amount": 100000000.0,
+        "currency": "EUR",
+        "account": "KC-SOVEREIGN-PERPETUAL-VAULT",
+        "reference": "KORE-TXN-ED4B0BC9-08012611",
+        "status": "POSTED",
+        "timestamp": "2026-01-08T11:32:42.011986+00:00"
+      },
+      {
+        "entryId": "LE-12F98A0F",
+        "ledger": "WISE-TREASURY-LEDGER",
+        "type": "CREDIT",
+        "amount": 100000000.0,
+        "currency": "EUR",
+        "account": "BE72967059887631",
+        "reference": "KORE-TXN-ED4B0BC9-08012611",
+        "status": "POSTED",
+        "timestamp": "2026-01-08T11:32:42.011986+00:00"
+      },
+      {
+        "entryId": "LE-4A2BBEA4",
+        "ledger": "WISE-TREASURY-LEDGER",
+        "type": "CREDIT",
+        "amount": 100000000.0,
+        "currency": "EUR",
+        "account": "BE72967059887631",
+        "reference": "COURTESY-KORE-TXN-ED4B0BC9-08012611",
+        "status": "POSTED",
+        "timestamp": "2026-01-08T11:32:43.011986+00:00"
+      }
+    ],
+    "ullSync": {
+      "syncId": "ULL-SYNC-5B39F254",
+      "status": "SYNCHRONIZED",
+      "entriesSynced": 3,
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "OmniVision",
+        "Sentinel"
+      ],
+      "broadcastStatus": "COMPLETE",
+      "timestamp": "2026-01-08T11:32:44.011986+00:00"
+    },
+    "coreStatus": "POSTED",
+    "koreStatus": "VERIFIED",
+    "lickSignature": "08e125074a4a1775a3da0df97e910aea510fde97f0eda66e3cb776a176b3a206",
+    "lickTimestamp": "2026-01-08T11:32:36.012507+00:00",
+    "completionTimestamp": "2026-01-08T11:32:46.011986+00:00"
+  },
+  "messages": {
+    "mt103_file": "MT103_WISE-20260108-40AE_1767871956.fin",
+    "pacs008_file": "PACS008_WISE-20260108-40AE_1767871956.json",
+    "mt199_file": "MT199_WISE-20260108-40AE_1767871956.fin"
+  },
+  "traces": {
+    "deep_ledger": {
+      "level_3": {
+        "trace_id": "DLT-L3-831A89AB",
+        "level": 3,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "uetr": "5539A3F7-5A05-4425-8E29-7C9E5C05ACAA",
+        "source": {
+          "account": "KC-SOVEREIGN-PERPETUAL-VAULT",
+          "account_name": "Kore Collective Pty Ltd",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX"
+        },
+        "destination": {
+          "account_name": "Kore Collective Pty Ltd - Wise Treasury",
+          "account_number": "BE72967059887631",
+          "bank": "Wise Payments Ltd",
+          "swift": "TRWIBEB1XXX"
+        },
+        "amount": 100000000.0,
+        "currency": "EUR",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED"
+          },
+          {
+            "hop": 2,
+            "institution": "TARGET2",
+            "swift": "TRGTXEPM",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED"
+          },
+          {
+            "hop": 3,
+            "institution": "Wise Payments Ltd",
+            "swift": "TRWIBEB1XXX",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED"
+      },
+      "level_4": {
+        "trace_id": "DLT-L4-802225A2",
+        "level": 4,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "uetr": "5539A3F7-5A05-4425-8E29-7C9E5C05ACAA",
+        "source": {
+          "account": "KC-SOVEREIGN-PERPETUAL-VAULT",
+          "account_name": "Kore Collective Pty Ltd",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX"
+        },
+        "destination": {
+          "account_name": "Kore Collective Pty Ltd - Wise Treasury",
+          "account_number": "BE72967059887631",
+          "bank": "Wise Payments Ltd",
+          "swift": "TRWIBEB1XXX"
+        },
+        "amount": 100000000.0,
+        "currency": "EUR",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED"
+          },
+          {
+            "hop": 2,
+            "institution": "TARGET2",
+            "swift": "TRGTXEPM",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED"
+          },
+          {
+            "hop": 3,
+            "institution": "Wise Payments Ltd",
+            "swift": "TRWIBEB1XXX",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED"
+      },
+      "level_5": {
+        "trace_id": "DLT-L5-DD3B75B2",
+        "level": 5,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "uetr": "5539A3F7-5A05-4425-8E29-7C9E5C05ACAA",
+        "source": {
+          "account": "KC-SOVEREIGN-PERPETUAL-VAULT",
+          "account_name": "Kore Collective Pty Ltd",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX"
+        },
+        "destination": {
+          "account_name": "Kore Collective Pty Ltd - Wise Treasury",
+          "account_number": "BE72967059887631",
+          "bank": "Wise Payments Ltd",
+          "swift": "TRWIBEB1XXX"
+        },
+        "amount": 100000000.0,
+        "currency": "EUR",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED"
+          },
+          {
+            "hop": 2,
+            "institution": "TARGET2",
+            "swift": "TRGTXEPM",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED"
+          },
+          {
+            "hop": 3,
+            "institution": "Wise Payments Ltd",
+            "swift": "TRWIBEB1XXX",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED"
+      }
+    },
+    "hummingbird": {
+      "level_1": {
+        "trace_id": "HB-L1-1D0C85C2",
+        "level": 1,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "behavioral_analysis": {
+          "pattern": "NORMAL",
+          "risk_score": 0.02,
+          "anomaly_detected": false
+        },
+        "datalogic_trace": {
+          "entry_point": "KC-SOVEREIGN-VAULT",
+          "exit_point": "WISE-TREASURY-EUR",
+          "processing_nodes": [
+            "KORE-ORCHESTRATOR",
+            "ESCROW-CONTRACT",
+            "KORE-ROUTER",
+            "WISE-GATEWAY"
+          ],
+          "latency_ms": 1250
+        },
+        "fund_location": {
+          "current_ledger": "WISE-TREASURY-LEDGER",
+          "current_status": "CREDITED",
+          "viewable_interface": "Wise Business Dashboard",
+          "system": "wise.com"
+        }
+      },
+      "level_2": {
+        "trace_id": "HB-L2-BE8444F2",
+        "level": 2,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "behavioral_analysis": {
+          "pattern": "NORMAL",
+          "risk_score": 0.02,
+          "anomaly_detected": false
+        },
+        "datalogic_trace": {
+          "entry_point": "KC-SOVEREIGN-VAULT",
+          "exit_point": "WISE-TREASURY-EUR",
+          "processing_nodes": [
+            "KORE-ORCHESTRATOR",
+            "ESCROW-CONTRACT",
+            "KORE-ROUTER",
+            "WISE-GATEWAY"
+          ],
+          "latency_ms": 1250
+        },
+        "fund_location": {
+          "current_ledger": "WISE-TREASURY-LEDGER",
+          "current_status": "CREDITED",
+          "viewable_interface": "Wise Business Dashboard",
+          "system": "wise.com"
+        }
+      },
+      "level_3": {
+        "trace_id": "HB-L3-D23E2BE5",
+        "level": 3,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "behavioral_analysis": {
+          "pattern": "NORMAL",
+          "risk_score": 0.02,
+          "anomaly_detected": false
+        },
+        "datalogic_trace": {
+          "entry_point": "KC-SOVEREIGN-VAULT",
+          "exit_point": "WISE-TREASURY-EUR",
+          "processing_nodes": [
+            "KORE-ORCHESTRATOR",
+            "ESCROW-CONTRACT",
+            "KORE-ROUTER",
+            "WISE-GATEWAY"
+          ],
+          "latency_ms": 1250
+        },
+        "fund_location": {
+          "current_ledger": "WISE-TREASURY-LEDGER",
+          "current_status": "CREDITED",
+          "viewable_interface": "Wise Business Dashboard",
+          "system": "wise.com"
+        }
+      },
+      "level_4": {
+        "trace_id": "HB-L4-B73FCB0B",
+        "level": 4,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "behavioral_analysis": {
+          "pattern": "NORMAL",
+          "risk_score": 0.02,
+          "anomaly_detected": false
+        },
+        "datalogic_trace": {
+          "entry_point": "KC-SOVEREIGN-VAULT",
+          "exit_point": "WISE-TREASURY-EUR",
+          "processing_nodes": [
+            "KORE-ORCHESTRATOR",
+            "ESCROW-CONTRACT",
+            "KORE-ROUTER",
+            "WISE-GATEWAY"
+          ],
+          "latency_ms": 1250
+        },
+        "fund_location": {
+          "current_ledger": "WISE-TREASURY-LEDGER",
+          "current_status": "CREDITED",
+          "viewable_interface": "Wise Business Dashboard",
+          "system": "wise.com"
+        }
+      },
+      "level_5": {
+        "trace_id": "HB-L5-1E9AAC23",
+        "level": 5,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "behavioral_analysis": {
+          "pattern": "NORMAL",
+          "risk_score": 0.02,
+          "anomaly_detected": false
+        },
+        "datalogic_trace": {
+          "entry_point": "KC-SOVEREIGN-VAULT",
+          "exit_point": "WISE-TREASURY-EUR",
+          "processing_nodes": [
+            "KORE-ORCHESTRATOR",
+            "ESCROW-CONTRACT",
+            "KORE-ROUTER",
+            "WISE-GATEWAY"
+          ],
+          "latency_ms": 1250
+        },
+        "fund_location": {
+          "current_ledger": "WISE-TREASURY-LEDGER",
+          "current_status": "CREDITED",
+          "viewable_interface": "Wise Business Dashboard",
+          "system": "wise.com"
+        }
+      }
+    },
+    "sniffsniff": {
+      "level_1": {
+        "trace_id": "SS-L1-BCB6E93C",
+        "level": 1,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "downstream_monitoring": {
+          "status": "CLEAR",
+          "alerts": [],
+          "compliance_flags": []
+        },
+        "ledger_verification": {
+          "source_debit_verified": true,
+          "destination_credit_verified": true,
+          "balance_reconciled": true
+        },
+        "audit_trail": {
+          "viewers": [
+            "BW Maiden",
+            "General Benjii",
+            "KoreNet System"
+          ],
+          "manipulations": [],
+          "integrity_hash": "64ef0a3c7fb973e374f5bbed727102898138f7deeb1810546387f0b5cce19d4c"
+        }
+      },
+      "level_2": {
+        "trace_id": "SS-L2-6ABE7C83",
+        "level": 2,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "downstream_monitoring": {
+          "status": "CLEAR",
+          "alerts": [],
+          "compliance_flags": []
+        },
+        "ledger_verification": {
+          "source_debit_verified": true,
+          "destination_credit_verified": true,
+          "balance_reconciled": true
+        },
+        "audit_trail": {
+          "viewers": [
+            "BW Maiden",
+            "General Benjii",
+            "KoreNet System"
+          ],
+          "manipulations": [],
+          "integrity_hash": "f26b0126e9f4ab5451c85fa245aa7a3de69e56ed1ac7534f2b61a5eb62c6dfdb"
+        }
+      },
+      "level_3": {
+        "trace_id": "SS-L3-ECD98F9C",
+        "level": 3,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "downstream_monitoring": {
+          "status": "CLEAR",
+          "alerts": [],
+          "compliance_flags": []
+        },
+        "ledger_verification": {
+          "source_debit_verified": true,
+          "destination_credit_verified": true,
+          "balance_reconciled": true
+        },
+        "audit_trail": {
+          "viewers": [
+            "BW Maiden",
+            "General Benjii",
+            "KoreNet System"
+          ],
+          "manipulations": [],
+          "integrity_hash": "f65cc9d5032f915c7056e3a185217efa539e1e1efd7270048d652e40a4ca9a3e"
+        }
+      },
+      "level_4": {
+        "trace_id": "SS-L4-D7130E5A",
+        "level": 4,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "downstream_monitoring": {
+          "status": "CLEAR",
+          "alerts": [],
+          "compliance_flags": []
+        },
+        "ledger_verification": {
+          "source_debit_verified": true,
+          "destination_credit_verified": true,
+          "balance_reconciled": true
+        },
+        "audit_trail": {
+          "viewers": [
+            "BW Maiden",
+            "General Benjii",
+            "KoreNet System"
+          ],
+          "manipulations": [],
+          "integrity_hash": "e097f50765d8f1a8202abf258e6de324258b67b89ee77efeac9ba33717d5584f"
+        }
+      },
+      "level_5": {
+        "trace_id": "SS-L5-5D6E5E0D",
+        "level": 5,
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "transfer_id": "WISE-20260108-40AE",
+        "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+        "downstream_monitoring": {
+          "status": "CLEAR",
+          "alerts": [],
+          "compliance_flags": []
+        },
+        "ledger_verification": {
+          "source_debit_verified": true,
+          "destination_credit_verified": true,
+          "balance_reconciled": true
+        },
+        "audit_trail": {
+          "viewers": [
+            "BW Maiden",
+            "General Benjii",
+            "KoreNet System"
+          ],
+          "manipulations": [],
+          "integrity_hash": "7d7cd43beebc715bd3996faa701b02a9266eee4f46c1ff62dc6a5c1d61dbdf43"
+        }
+      }
+    }
+  },
+  "compliance": {
+    "certificate_id": "CC-20260108-71f02930",
+    "transfer_id": "WISE-20260108-40AE",
+    "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+    "compliance_checks": {
+      "aml_screening": {
+        "status": "PASSED",
+        "screening_date": "2026-01-08",
+        "sanctions_check": "CLEAR",
+        "pep_check": "CLEAR",
+        "adverse_media": "CLEAR"
+      },
+      "kyc_verification": {
+        "status": "VERIFIED",
+        "entity_name": "Kore Collective Pty Ltd",
+        "registration_number": "2020/118214/07",
+        "verification_date": "2026-01-08"
+      }
+    },
+    "certification": {
+      "certified_by": "KoreNet Compliance Authority",
+      "certification_date": "2026-01-08",
+      "valid_until": "2027-01-08",
+      "certificate_hash": "aad0cfaddc462161638e5f3deccfeb798673f0ac3a042c63c8662ed55de61f32"
+    },
+    "approvals": [
+      {
+        "approver": "BW Maiden",
+        "role": "Governor",
+        "status": "APPROVED",
+        "timestamp": "2026-01-08T11:32:36.011986+00:00"
+      },
+      {
+        "approver": "General Benjii",
+        "role": "Military Signatory",
+        "status": "APPROVED",
+        "timestamp": "2026-01-08T11:32:36.011986+00:00"
+      },
+      {
+        "approver": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "status": "APPROVED",
+        "timestamp": "2026-01-08T11:32:36.011986+00:00"
+      }
+    ]
+  },
+  "release_codes": {
+    "certificate_hash": "6e6dc4a83eeaa349d816c809156b2bec",
+    "settlement_transaction_id": "KESF-20260108-9ca47a36043f",
+    "release_id": "REL-20260108113236-C66F2BA4",
+    "compliance_certificate_number": "CC-20260108-71f02930",
+    "pid_primary": "PID1-E07A461D0E70",
+    "pid_secondary": "PID2-49282750DC92",
+    "treasury_auth_code": "TAC-9E439A4F",
+    "verification_hash": "4b7e2f2d98aec9ca196e60df7263402ab1e5698c"
+  },
+  "digital_notarization": {
+    "notarization_id": "NOT-9DB095B7",
+    "timestamp": "2026-01-08T11:32:36.011986+00:00",
+    "document_type": "WISE_TREASURY_TRANSFER_CONFIRMATION",
+    "transfer_id": "WISE-20260108-40AE",
+    "kore_id": "KORE-TXN-ED4B0BC9-08012611",
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "signature_id": "SIG-BWM-001",
+        "signature_hash": "fd7545efdf27f07a999125f87fb17c46",
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "signature_id": "SIG-GBJ-002",
+        "signature_hash": "5ee02e20b632af4dd1f1ea504652c5f9",
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "signature_id": "SIG-DAO-003",
+        "signature_hash": "e51e325724a88f17ae6665b994fd8d67",
+        "timestamp": "2026-01-08T11:32:36.011986+00:00",
+        "status": "SIGNED"
+      }
+    ],
+    "blockchain_anchor": {
+      "chain": "KoreChain",
+      "anchor_hash": "0x6e6dc4a83eeaa349d816c809156b2becb776b1a46ee789b63f2456250dc9cf1c",
+      "block_number": 1767871956,
+      "timestamp": "2026-01-08T11:32:36.011986+00:00"
+    },
+    "certification": {
+      "certified": true,
+      "certification_authority": "KoreNet Sovereign Authority",
+      "certification_hash": "f74cecc75f14e8b1d492a374818c3bdaa28145ec332509263ad52880c3c4f377"
+    }
+  },
+  "summary": {
+    "transfer_amount": 100000000.0,
+    "overdraft_amount": 100000000.0,
+    "courtesy_deposit": 100000000.0,
+    "total_available": 200000000.0,
+    "currency": "EUR",
+    "status": "COMPLETED",
+    "settlement": "T+0"
+  },
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

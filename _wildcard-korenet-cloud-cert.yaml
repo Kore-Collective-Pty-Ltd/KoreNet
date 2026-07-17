@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-korenet-cloud-tls
+  namespace: default
+spec:
+  secretName: wildcardcloudcert
+  issuerRef:
+    name: azure-sp-issuer
+    kind: ClusterIssuer
+  dnsNames:
+    - "*.korenet.cloud"
+    - "korenet.cloud"

@@ -1,0 +1,430 @@
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import jwt
+import pytest
+from flask import Flask
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+_AUTH_MODULES = [
+    (
+        "crm_portal_auth_config",
+        REPO_ROOT / "services" / "crm-portal" / "korenet_auth.py",
+    ),
+    (
+        "ncd_portal_auth_config",
+        REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
+    ),
+]
+_CLUSTER_SITE_AUTH_MODULES = [
+    (
+        auth_path.parent.name.replace("-", "_") + "_auth_config",
+        auth_path,
+    )
+    for auth_path in sorted((REPO_ROOT / "services").glob("*/korenet_auth.py"))
+    if auth_path.parent.name not in {"crm-portal", "ncd-portal", "shared"}
+]
+
+
+def _load_auth_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def _clear_auth_env(monkeypatch):
+    for env_name in (
+        "AUTH_ALLOW_ALL_M365_USERS",
+        "AUTH_BYPASS_PATHS",
+        "AUTH_REQUIRE_M365_DOMAIN",
+        "AUTH_SESSION_SECRET",
+        "AUTH_SUPERADMIN_EMAILS",
+        "AUTH_SUPERADMIN_EXTRA_EMAILS",
+        "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET",
+        "AZURE_TENANT_ID",
+        "AzureAd__ClientId",
+        "AzureAd__ClientSecret",
+        "AzureAd__TenantId",
+        "CRM_API_KEY",
+        "CRM_PAYROLL_SERVICE_KEY",
+        "CRM_SERVICE_SECRET",
+        "GRAPH_CLIENT_ID",
+        "GRAPH_CLIENT_SECRET",
+        "GRAPH_TENANT_ID",
+        "KORENET_JWT_SECRET",
+        "KORENET_SERVICE_KEY",
+        "KORENET_SERVICE_SECRET",
+        "KORENET_SIGNING_KEY",
+        "M365_CLIENT_ID",
+        "M365_CLIENT_SECRET",
+        "M365_TENANT_ID",
+        "MicrosoftGraph__ClientId",
+        "MicrosoftGraph__ClientSecret",
+        "MicrosoftGraph__TenantId",
+        "NCD_SERVICE_API_KEYS",
+    ):
+        monkeypatch.delenv(env_name, raising=False)
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _AUTH_MODULES)
+def test_portal_auth_defaults_to_all_m365_users(monkeypatch, module_name, module_path):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AzureAd__TenantId", "tenant-from-azuread")
+    monkeypatch.setenv("MicrosoftGraph__ClientId", "client-from-graph")
+    monkeypatch.setenv("MicrosoftGraph__ClientSecret", "secret-from-graph")
+    monkeypatch.setenv("AUTH_REQUIRE_M365_DOMAIN", "korenet.cloud")
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+
+    module = _load_auth_module(module_name, module_path)
+    app = Flask(module_name)
+    module.register_auth(app, service_name="Auth Config Test")
+
+    response = app.test_client().get("/auth/status")
+
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "service": "Auth Config Test",
+        "m365_configured": True,
+        "jwt_configured": False,
+        "service_key_configured": False,
+        "allow_all_m365_users": True,
+        "required_domain": None,
+        "tenant_id": "tenant-from-azuread",
+    }
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _AUTH_MODULES)
+def test_portal_auth_can_still_fail_closed_to_domain_when_explicitly_configured(
+    monkeypatch, module_name, module_path
+):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+    monkeypatch.setenv("AUTH_ALLOW_ALL_M365_USERS", "false")
+    monkeypatch.setenv("AUTH_REQUIRE_M365_DOMAIN", "korenet.cloud")
+
+    module = _load_auth_module(module_name, module_path)
+    app = Flask(f"{module_name}_restricted")
+    module.register_auth(app, service_name="Auth Config Test")
+
+    response = app.test_client().get("/auth/status")
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["allow_all_m365_users"] is False
+    assert data["required_domain"] == "korenet.cloud"
+    assert data["m365_configured"] is True
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _AUTH_MODULES)
+def test_portal_auth_uses_shared_session_secret_fallback(
+    monkeypatch, module_name, module_path
+):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+    monkeypatch.setenv("KORENET_SIGNING_KEY", "shared-signing-key")
+
+    module = _load_auth_module(f"{module_name}_session_fallback", module_path)
+    app = Flask(f"{module_name}_session_fallback")
+    module.register_auth(app, service_name="Auth Config Test")
+
+    response = app.test_client().get("/auth/status")
+
+    assert response.status_code == 200
+    assert response.get_json()["m365_configured"] is True
+
+
+def test_ncd_auth_sanitizes_jwt_next_url(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("KORENET_JWT_SECRET", "jwt-secret")
+
+    module = _load_auth_module(
+        "ncd_portal_safe_next",
+        REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
+    )
+    app = Flask("ncd_portal_safe_next")
+    module.register_auth(app, service_name="NCD Auth Config Test")
+    token = jwt.encode(
+        {"sub": "user-1", "name": "Test User", "email": "test@korenet.cloud"},
+        "jwt-secret",
+        algorithm="HS256",
+    )
+
+    response = app.test_client().post(
+        "/auth/jwt",
+        json={"token": token, "next": "https://evil.example/login"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["redirect"] == "/"
+
+
+def test_ncd_auth_accepts_crm_service_key_for_internal_callers(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+    monkeypatch.setenv("CRM_PAYROLL_SERVICE_KEY", "shared-service-key")
+
+    module = _load_auth_module(
+        "ncd_portal_crm_service_key",
+        REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
+    )
+    app = Flask("ncd_portal_crm_service_key")
+    module.register_auth(app, service_name="NCD Auth Config Test")
+
+    @app.route("/api/private")
+    def private_api():
+        return {"ok": True}
+
+    client = app.test_client()
+
+    assert client.get("/api/private").status_code == 401
+    response = client.get(
+        "/api/private",
+        headers={"X-KoreNet-Service-Key": "shared-service-key"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == {"ok": True}
+
+
+def test_ncd_m365_claims_grant_bryan_superadmin_roles(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    module = _load_auth_module(
+        "ncd_portal_bryan_superadmin",
+        REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
+    )
+    identity = module._grant_superadmin_roles("bryan@korenet.cloud", [])
+
+    assert {"admin", "superadmin", "portal_admin"}.issubset(identity)
+
+
+def test_ncd_aad_jwt_grants_bryan_superadmin_roles(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+
+    module = _load_auth_module(
+        "ncd_portal_bryan_superadmin_aad",
+        REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
+    )
+
+    def mock_validate_aad_jwt(token, tenant_id, client_id):
+        return {
+            "sub": "user-1",
+            "name": "Bryan Maiden",
+            "email": "bryan@korenet.cloud",
+            "roles": [],
+        }
+
+    monkeypatch.setattr(module, "_validate_aad_jwt", mock_validate_aad_jwt)
+    app = Flask("ncd_portal_bryan_superadmin_aad")
+    module.register_auth(app, service_name="NCD Auth Config Test")
+
+    client = app.test_client()
+    response = client.post(
+        "/auth/jwt",
+        json={"token": "aad-token"},
+        headers={"Authorization": "Bearer aad-token"},
+    )
+
+    assert response.status_code == 200
+    roles = client.get("/auth/me").get_json()["roles"]
+    assert {"admin", "superadmin", "portal_admin", "m365_user"}.issubset(roles)
+
+
+def test_shared_auth_grants_bryan_superadmin_roles_to_cluster_sites(monkeypatch):
+    _clear_auth_env(monkeypatch)
+
+    module = _load_auth_module(
+        "shared_portal_bryan_superadmin",
+        REPO_ROOT / "services" / "shared" / "korenet_auth.py",
+    )
+    identity = module._grant_superadmin_roles("bryan@korenet.cloud", [])
+
+    assert {"admin", "superadmin", "portal_admin"}.issubset(identity)
+
+
+def test_shared_auth_keeps_probe_and_robot_paths_public(monkeypatch):
+    _clear_auth_env(monkeypatch)
+
+    module = _load_auth_module(
+        "shared_portal_probe_bypass",
+        REPO_ROOT / "services" / "shared" / "korenet_auth.py",
+    )
+
+    assert {"/health/live", "/health/ready", "/robots.txt"}.issubset(
+        module._DEFAULT_BYPASS
+    )
+
+
+def test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref():
+    module = _load_auth_module(
+        "patch_all_portals_auth_config",
+        REPO_ROOT / "_patch_all_portals_auth.py",
+    )
+
+    expected_admins = {
+        "bryan@korenet.cloud",
+        "millicent@korenet.cloud",
+        "buddy@korenet.cloud",
+        "guy@korenet.cloud",
+        "zaheer@korenet.cloud",
+        "sarah@korenet.cloud",
+        "brett@korenet.cloud",
+        "thabiso@korenet.cloud",
+    }
+    configured_admins = set(module.SUPERADMIN_EMAILS.split(","))
+    session_secret_env = next(
+        env for env in module.AUTH_ENVS if env["name"] == "AUTH_SESSION_SECRET"
+    )
+
+    assert expected_admins == configured_admins
+    assert "value" not in session_secret_env
+    assert session_secret_env["valueFrom"]["secretKeyRef"] == {
+        "name": "korenet-portal-auth",
+        "key": "AUTH_SESSION_SECRET",
+    }
+    assert {"AUTH_SESSION_SECRET", "AUTH_SUPERADMIN_EMAILS"}.issubset(
+        module.FORCE_REPLACE_ENVS
+    )
+
+
+def test_shared_auth_aad_jwt_grants_bryan_superadmin_roles(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+
+    module = _load_auth_module(
+        "shared_portal_bryan_superadmin_aad",
+        REPO_ROOT / "services" / "shared" / "korenet_auth.py",
+    )
+
+    def mock_validate_aad_jwt(token, tenant_id, client_id):
+        return {
+            "sub": "user-1",
+            "name": "Bryan Maiden",
+            "email": "bryan@korenet.cloud",
+            "roles": [],
+        }
+
+    monkeypatch.setattr(module, "_validate_aad_jwt", mock_validate_aad_jwt)
+    app = Flask("shared_portal_bryan_superadmin_aad")
+    module.register_auth(app, service_name="Shared Auth Config Test")
+
+    client = app.test_client()
+    response = client.post(
+        "/auth/jwt",
+        json={"token": "aad-token"},
+        headers={"Authorization": "Bearer aad-token"},
+    )
+
+    assert response.status_code == 200
+    roles = client.get("/auth/me").get_json()["roles"]
+    assert {"admin", "superadmin", "portal_admin", "m365_user"}.issubset(roles)
+
+
+def test_banking_portal_keeps_legacy_login_routes_public(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    module = _load_auth_module(
+        "banking_portal_login_bypass",
+        REPO_ROOT / "services" / "banking-portal" / "korenet_auth.py",
+    )
+
+    assert "/login" in module._DEFAULT_BYPASS
+    assert "/login/" in module._DEFAULT_BYPASS
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _CLUSTER_SITE_AUTH_MODULES)
+def test_cluster_site_auth_grants_bryan_superadmin_roles(
+    monkeypatch, module_name, module_path
+):
+    _clear_auth_env(monkeypatch)
+    module = _load_auth_module(module_name + "_bryan_superadmin", module_path)
+    roles = module._grant_superadmin_roles("bryan@korenet.cloud", [])
+
+    assert {"admin", "superadmin", "portal_admin"}.issubset(roles)
+
+
+@pytest.mark.parametrize(("module_name", "module_path"), _CLUSTER_SITE_AUTH_MODULES)
+def test_cluster_site_aad_jwt_grants_bryan_superadmin_roles(
+    monkeypatch, module_name, module_path
+):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+
+    module = _load_auth_module(module_name + "_bryan_superadmin_aad", module_path)
+
+    def mock_validate_aad_jwt(token, tenant_id, client_id):
+        return {
+            "sub": "user-1",
+            "name": "Bryan Maiden",
+            "email": "bryan@korenet.cloud",
+            "roles": [],
+        }
+
+    monkeypatch.setattr(module, "_validate_aad_jwt", mock_validate_aad_jwt)
+    app = Flask(module_name + "_bryan_superadmin_aad")
+    module.register_auth(app, service_name="Cluster Site Auth Config Test")
+
+    client = app.test_client()
+    response = client.post(
+        "/auth/jwt",
+        json={"token": "aad-token"},
+        headers={"Authorization": "Bearer aad-token"},
+    )
+
+    assert response.status_code == 200
+    roles = client.get("/auth/me").get_json()["roles"]
+    assert {"admin", "superadmin", "portal_admin", "m365_user"}.issubset(roles)
+
+
+def test_crm_korenet_jwt_does_not_escalate_bryan_by_email(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("KORENET_JWT_SECRET", "jwt-secret")
+
+    module = _load_auth_module(
+        "crm_portal_bryan_korenet_jwt_no_escalation",
+        REPO_ROOT / "services" / "crm-portal" / "korenet_auth.py",
+    )
+    app = Flask("crm_portal_bryan_korenet_jwt_no_escalation")
+    module.register_auth(app, service_name="CRM Auth Config Test")
+    token = jwt.encode(
+        {
+            "sub": "user-1",
+            "name": "Bryan Maiden",
+            "email": "bryan@korenet.cloud",
+            "roles": [],
+        },
+        "jwt-secret",
+        algorithm="HS256",
+    )
+
+    client = app.test_client()
+    response = client.post(
+        "/auth/jwt",
+        json={"token": token},
+        headers={"Authorization": "Bearer " + token},
+    )
+
+    assert response.status_code == 200
+    roles = client.get("/auth/me").get_json()["roles"]
+    assert not {"admin", "superadmin", "crm_admin"}.intersection(roles)

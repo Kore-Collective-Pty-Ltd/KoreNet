@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-02-02T01:11:59.314122+00:00",
+  "workflow": "POST_COMPLETION",
+  "transfer": {
+    "transfer_id": "cf48eedf-0234-4fd0-b4f1-a7da4e62d7ca",
+    "kore_id": "KORE-TXN-20260201-8C0353CB",
+    "uetr": "84B832C0A5A44EDA83DCD1FFA4C7AD8B",
+    "trn": "TRN260201-8C0353CB",
+    "amount": 24000000000,
+    "currency": "USD",
+    "source": "T0-SETTLEMENT-24B-USD",
+    "destination": "KORE-COLLECTIVE-OPERATING-USD",
+    "beneficiary": "Michael Ma",
+    "swift_bic": "CSCHUS6S",
+    "bank": "Charles Schwab & Co., Inc."
+  },
+  "files": [
+    "MT103",
+    "MT910",
+    "PACS008",
+    "TRACES",
+    "FINAL_PACK_PDF"
+  ]
+}

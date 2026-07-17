@@ -1,0 +1,8 @@
+[Unit]
+Description=Fast Sync Booster (rsync chainstate from trusted full node)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/fast_sync_booster.sh --remote user@FULLNODE_HOST --remote-data-dir /var/lib/bitcoin --local-data-dir /var/lib/bitcoin --ssh-key /root/.ssh/id_rsa
+User=root

@@ -1,0 +1,97 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: provision-sovereign-topics
+  namespace: default
+  labels:
+    app.kubernetes.io/component: topic-provisioner
+    korenet.io/tier: sovereign
+    version: "7.7.7"
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: provision-sovereign-topics
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: topic-provisioner
+        image: mcr.microsoft.com/azure-cli:2.65.0
+        command: ["/bin/bash", "-c"]
+        args:
+          - |
+            set -euo pipefail
+            NS="korenet-servicebus"
+            RG="korenetprod"
+            TOPICS=(
+              "korenet-bridge-events"
+              "korenet-oracle-events"
+              "korenet-validator-events"
+              "korenet-chain-events"
+              "korenet-sovereign-events"
+              "korenet-universal-events"
+              "korenet-payment-events"
+              "korenet-settlement-events"
+              "korenet-compliance-events"
+              "korenet-payment-errors"
+              "korenet-settlement-errors"
+              "korenet-compliance-errors"
+              "korenet-infrastructure-errors"
+              "korenet-vault-errors"
+              "korenet-teams-events"
+              "korenet-fleet-events"
+              "korenet-audit-events"
+              "korenet-agent-events"
+              "korenet-lick-events"
+              "korenet-sentinel-events"
+            )
+            echo "Logging in via workload identity..."
+            az login --federated-token "$(cat /var/run/secrets/azure/tokens/azure-identity-token)" \
+              --service-principal \
+              -u "$AZURE_CLIENT_ID" \
+              --tenant "$AZURE_TENANT_ID" 2>&1 || \
+            az login --identity --client-id "$AZURE_CLIENT_ID" 2>&1 || true
+            
+            for TOPIC in "${TOPICS[@]}"; do
+              echo "Creating topic: $TOPIC"
+              EXISTING=$(az servicebus topic show --namespace-name "$NS" --resource-group "$RG" --name "$TOPIC" --query name -o tsv 2>/dev/null || true)
+              if [ -n "$EXISTING" ]; then
+                echo "  EXISTS: $TOPIC"
+              else
+                az servicebus topic create \
+                  --namespace-name "$NS" \
+                  --resource-group "$RG" \
+                  --name "$TOPIC" \
+                  --max-size-in-megabytes 5120 \
+                  --default-message-time-to-live P14D \
+                  --enable-partitioning true \
+                  --enable-duplicate-detection true \
+                  --duplicate-detection-history-time-window PT10M 2>&1 && echo "  CREATED: $TOPIC" || echo "  FAILED: $TOPIC (may need MFA)"
+              fi
+            done
+            echo "Topic provisioning complete."
+        env:
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: AZURE_CLIENT_ID
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: AZURE_TENANT_ID
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          readOnlyRootFilesystem: false
+          allowPrivilegeEscalation: false

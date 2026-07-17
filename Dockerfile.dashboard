@@ -1,0 +1,39 @@
+# Production Docker image for KoreNet Production Dashboard
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apk add --no-cache \
+    python3 \
+    make \
+    g++
+
+# Copy package files
+COPY frontend/package*.json ./
+RUN npm ci --only=production
+
+# Copy frontend source code
+COPY frontend/src ./src
+COPY frontend/public ./public
+COPY frontend/tsconfig.json ./
+COPY frontend/vite.config.ts ./
+
+# Build the production dashboard
+RUN npm run build
+
+# Set environment variables for production
+ENV NODE_ENV=production
+ENV DASHBOARD_MODE=live-production
+ENV NO_MOCKS_OR_STUBS=true
+ENV VITE_PRODUCTION_ENDPOINT=production.korenet.cloud
+
+# Expose port
+EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:3000/health || exit 1
+
+# Start the production dashboard
+CMD ["npm", "run", "serve"]

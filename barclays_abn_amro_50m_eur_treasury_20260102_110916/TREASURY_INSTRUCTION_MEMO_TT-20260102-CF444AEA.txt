@@ -1,0 +1,41 @@
+================================================================================
+                    TREASURY INSTRUCTION MEMO
+================================================================================
+DATE: 2026-01-02 11:09:16 UTC
+REF: TIM-TT-20260102-CF444AEA
+
+INSTRUCTION TYPE: TREASURY-TO-TREASURY NOSTRO LEDGER MOVEMENT
+
+ORDERING ENTITY: Kore Collective Pty Ltd (2020/118214/07)
+ORDERING BANK: Barclays Bank PLC (BARCGB22)
+TREASURY ACCOUNT: BARC-TREASURY-KORE-COLLECTIVE
+ROUTE TO: Barclays Treasury Settlements / Nostro Control
+
+TRANSFER DETAILS:
+  Amount: EUR 50,000,000.00
+  Value Date: 20260102 (T+0 SAME DAY)
+  Message Type: MT202 COV (Bank-to-Bank Cover) - NOT MT103
+
+BENEFICIARY BANK: ABN AMRO Bank N.V. (ABNANL2A)
+BENEFICIARY: Wieglia Beheer B.V.
+ACCOUNT/IBAN: NL12ABNA0555670082
+STATUS: PRE-CLEARED | KYC: COMPLETE
+
+CORRESPONDENT: Deutsche Bank AG (DEUTDEFF)
+
+REFERENCE:
+  TRN: TT-20260102-CF444AEA
+  KoreID: KORE-TXN-7AB7CD36-76F2
+  UETR: 68dc09c9-1f72-4010-a70a-fb30a925fc73
+
+PRIOR TRANSACTION (FOLLOW-ON):
+  KoreID: KORE-TXN-012BEC93-1709
+  UETR: 3c226aa6-f09c-4fad-b407-dc6cedf79561
+  Amount: EUR 250,000,000.00
+
+ROUTING INSTRUCTIONS:
+  1. Route to Barclays Treasury Settlements / Nostro Control
+  2. BYPASS retail payments queues
+  3. ENFORCE same-day value (T+0)
+  4. Use existing cleared beneficiary profile - no new onboarding
+================================================================================

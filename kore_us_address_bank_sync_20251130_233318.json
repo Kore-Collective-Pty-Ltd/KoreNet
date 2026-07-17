@@ -1,0 +1,728 @@
+{
+  "report_id": "ADDR-SYNC-20251130_233318",
+  "generated_at": "2025-11-30T23:33:18.998520+00:00",
+  "kore_us_address": {
+    "company_name": "Kore Collective",
+    "office_type": "US Office",
+    "street_address": "999 N North Lake Way",
+    "suite": "Suite 207",
+    "city": "Seattle",
+    "state": "WA",
+    "postal_code": "98103",
+    "country": "USA",
+    "country_code": "US",
+    "full_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+    "formatted_lines": [
+      "Kore Collective",
+      "US Office",
+      "999 N North Lake Way",
+      "Suite 207",
+      "Seattle, WA 98103",
+      "USA"
+    ],
+    "is_primary": true,
+    "bank_regions": [
+      "US",
+      "EU",
+      "EMEA"
+    ],
+    "effective_date": "2025-11-30T23:33:18.997265+00:00",
+    "locked": true
+  },
+  "corporate_account_updates": [
+    {
+      "status": "SUCCESS",
+      "account_key": "citibank_ny",
+      "bank_name": "CITIBANK N.A.",
+      "address_updated": true,
+      "new_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Corporate LICK (Level 3)",
+      "update_payload": {
+        "account_key": "citibank_ny",
+        "bank_name": "CITIBANK N.A.",
+        "swift_bic": "CITIUS33XXX",
+        "account_number": "7727148624",
+        "account_name": "KORE COLLECTIVE PTY LTD",
+        "registration": "2020/118214/07",
+        "address_update": {
+          "previous_address": "550 HUNTS POINT AVE., BRONX, NY 10474, USA",
+          "new_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "effective_date": "2025-11-30T23:33:18.997265+00:00"
+        },
+        "update_timestamp": "2025-11-30T23:33:18.997403+00:00",
+        "update_id": "d6c9a5fc-e445-4f62-b787-4f759af28b26",
+        "lick_authentication": {
+          "signature": "LICK-COR-91fd7d8579966557eaec833c6cda7429a98cc5028b2506d7...",
+          "full_signature": "91fd7d8579966557eaec833c6cda7429a98cc5028b2506d7cfa2301f047a71ed",
+          "timestamp": "2025-11-30T23:33:18.997427+00:00",
+          "level": 3,
+          "level_name": "Corporate LICK",
+          "domain": "corporate",
+          "expires_at": "2025-11-30T00:33:18.997427+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "status": "SUCCESS",
+      "account_key": "truist",
+      "bank_name": "TRUIST BANK",
+      "address_updated": true,
+      "new_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Corporate LICK (Level 3)",
+      "update_payload": {
+        "account_key": "truist",
+        "bank_name": "TRUIST BANK",
+        "swift_bic": "SASFZAJJXXX",
+        "account_number": "TRUA24D0CDE57",
+        "account_name": "KORE COLLECTIVE PTY LTD",
+        "registration": "2020/118214/07",
+        "address_update": {
+          "previous_address": "550 HUNTS POINT AVE., BRONX, NY 10474, USA",
+          "new_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "effective_date": "2025-11-30T23:33:18.997265+00:00"
+        },
+        "update_timestamp": "2025-11-30T23:33:18.997534+00:00",
+        "update_id": "66b79fde-3878-4921-9c1e-8b86dcb1fc4a",
+        "lick_authentication": {
+          "signature": "LICK-COR-a80644c180c83c443870584f9e8ffabf2603dfeba2321bb8...",
+          "full_signature": "a80644c180c83c443870584f9e8ffabf2603dfeba2321bb8ac63ba989f0ce165",
+          "timestamp": "2025-11-30T23:33:18.997551+00:00",
+          "level": 3,
+          "level_name": "Corporate LICK",
+          "domain": "corporate",
+          "expires_at": "2025-11-30T00:33:18.997551+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "status": "SUCCESS",
+      "account_key": "jpmorgan",
+      "bank_name": "JPMORGAN CHASE BANK N.A.",
+      "address_updated": true,
+      "new_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Corporate LICK (Level 3)",
+      "update_payload": {
+        "account_key": "jpmorgan",
+        "bank_name": "JPMORGAN CHASE BANK N.A.",
+        "swift_bic": "CHASUS33XXX",
+        "account_number": "701988997",
+        "account_name": "KORE COLLECTIVE PTY LTD",
+        "registration": "2020/118214/07",
+        "address_update": {
+          "previous_address": "550 HUNTS POINT AVE., BRONX, NY 10474, USA",
+          "new_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "effective_date": "2025-11-30T23:33:18.997265+00:00"
+        },
+        "update_timestamp": "2025-11-30T23:33:18.997638+00:00",
+        "update_id": "c2c5adda-c804-4c4e-ae07-dc0dd0c0e710",
+        "lick_authentication": {
+          "signature": "LICK-COR-6f1a5f7ec95e9dc22d6726a9cf3395a980a3cbc328b119bc...",
+          "full_signature": "6f1a5f7ec95e9dc22d6726a9cf3395a980a3cbc328b119bc4888c78483b621b5",
+          "timestamp": "2025-11-30T23:33:18.997654+00:00",
+          "level": 3,
+          "level_name": "Corporate LICK",
+          "domain": "corporate",
+          "expires_at": "2025-11-30T00:33:18.997654+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "status": "SUCCESS",
+      "account_key": "jpmorgan_private",
+      "bank_name": "J.P. MORGAN PRIVATE BANK",
+      "address_updated": true,
+      "new_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Corporate LICK (Level 3)",
+      "update_payload": {
+        "account_key": "jpmorgan_private",
+        "bank_name": "J.P. MORGAN PRIVATE BANK",
+        "swift_bic": "CABLZAJJXXX",
+        "account_number": "828221611",
+        "account_name": "KORE COLLECTIVE PTY LTD",
+        "registration": "2020/118214/07",
+        "address_update": {
+          "previous_address": "550 HUNTS POINT AVE., BRONX, NY 10474, USA",
+          "new_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "effective_date": "2025-11-30T23:33:18.997265+00:00"
+        },
+        "update_timestamp": "2025-11-30T23:33:18.997698+00:00",
+        "update_id": "f68ccaff-1bde-4f36-b827-a0d84962dbe1",
+        "lick_authentication": {
+          "signature": "LICK-COR-925df685059f277a99a33126f2008e24128bdbda17d2196c...",
+          "full_signature": "925df685059f277a99a33126f2008e24128bdbda17d2196ca9cc0787321400ab",
+          "timestamp": "2025-11-30T23:33:18.997709+00:00",
+          "level": 3,
+          "level_name": "Corporate LICK",
+          "domain": "corporate",
+          "expires_at": "2025-11-30T00:33:18.997709+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    }
+  ],
+  "kyc_update": {
+    "status": "SUCCESS",
+    "entity_name": "KORE COLLECTIVE PTY LTD",
+    "kyc_updated": true,
+    "address_locked": true,
+    "primary_for_regions": [
+      "US",
+      "EU"
+    ],
+    "lick_signed": true,
+    "lick_level": "KYC LICK (Level 4)",
+    "kyc_payload": {
+      "entity_name": "KORE COLLECTIVE PTY LTD",
+      "registration_number": "2020/118214/07",
+      "entity_type": "Private Company",
+      "jurisdiction": "South Africa",
+      "us_office_address": {
+        "company_name": "Kore Collective",
+        "office_type": "US Office",
+        "street_address": "999 N North Lake Way",
+        "suite": "Suite 207",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98103",
+        "country": "USA",
+        "country_code": "US",
+        "full_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+        "formatted_lines": [
+          "Kore Collective",
+          "US Office",
+          "999 N North Lake Way",
+          "Suite 207",
+          "Seattle, WA 98103",
+          "USA"
+        ],
+        "is_primary": true,
+        "bank_regions": [
+          "US",
+          "EU",
+          "EMEA"
+        ],
+        "effective_date": "2025-11-30T23:33:18.997265+00:00",
+        "locked": true
+      },
+      "kyc_update": {
+        "address_type": "PRIMARY_US_OFFICE",
+        "address_lines": [
+          "Kore Collective",
+          "US Office",
+          "999 N North Lake Way",
+          "Suite 207",
+          "Seattle, WA 98103",
+          "USA"
+        ],
+        "full_address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98103",
+        "country": "USA",
+        "country_code": "US",
+        "is_primary_for_us_banks": true,
+        "is_primary_for_eu_banks": true,
+        "locked": true
+      },
+      "compliance_status": "VERIFIED",
+      "aml_status": "CLEARED",
+      "sanctions_status": "NO_MATCH",
+      "update_timestamp": "2025-11-30T23:33:18.997759+00:00",
+      "update_id": "40bc7a77-385e-43b4-ac8e-50dc75f577c5",
+      "lick_authentication": {
+        "signature": "LICK-KYC-4574d77bc55357dcee4643c977c51290ad434c7ff3662e14...",
+        "full_signature": "4574d77bc55357dcee4643c977c51290ad434c7ff3662e1473433c5c1228ef3f",
+        "timestamp": "2025-11-30T23:33:18.997770+00:00",
+        "level": 4,
+        "level_name": "KYC LICK",
+        "domain": "compliance",
+        "expires_at": "2025-11-30T00:33:18.997770+00:00",
+        "status": "VALID",
+        "verified": true
+      }
+    }
+  },
+  "us_bank_sync": [
+    {
+      "bank_name": "CITIBANK N.A.",
+      "swift_bic": "CITIUS33XXX",
+      "region": "US",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "CITIBANK N.A.",
+        "swift_bic": "CITIUS33XXX",
+        "region": "US",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.997850+00:00",
+        "sync_id": "7f5c1744-ed88-45ab-acfc-b006acd4c810",
+        "lick_authentication": {
+          "signature": "LICK-BAN-cf7ca8c47c48c2a9f14344c14a1c1ce45c617fc1b885f168...",
+          "full_signature": "cf7ca8c47c48c2a9f14344c14a1c1ce45c617fc1b885f168b1a92a97046037cc",
+          "timestamp": "2025-11-30T23:33:18.997917+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.997917+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "bank_name": "TRUIST BANK",
+      "swift_bic": "SASFZAJJXXX",
+      "region": "US",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "TRUIST BANK",
+        "swift_bic": "SASFZAJJXXX",
+        "region": "US",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.997969+00:00",
+        "sync_id": "8f9b96dc-93ea-4760-a257-281420a3ba5b",
+        "lick_authentication": {
+          "signature": "LICK-BAN-679f518255c6df39b6111ff51ae0c24801ad8dae4aba975a...",
+          "full_signature": "679f518255c6df39b6111ff51ae0c24801ad8dae4aba975a5fc0d07a17cbd277",
+          "timestamp": "2025-11-30T23:33:18.997981+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.997981+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "bank_name": "JPMORGAN CHASE BANK N.A.",
+      "swift_bic": "CHASUS33XXX",
+      "region": "US",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "JPMORGAN CHASE BANK N.A.",
+        "swift_bic": "CHASUS33XXX",
+        "region": "US",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.998013+00:00",
+        "sync_id": "a8e1daa1-c739-4b9a-a238-42438f7f109d",
+        "lick_authentication": {
+          "signature": "LICK-BAN-0cb2746d0d4c67e14b1beecf65bfe7b6a2d2459851d4f606...",
+          "full_signature": "0cb2746d0d4c67e14b1beecf65bfe7b6a2d2459851d4f606d01e1b1eca6363e3",
+          "timestamp": "2025-11-30T23:33:18.998022+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.998022+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "bank_name": "J.P. MORGAN PRIVATE BANK",
+      "swift_bic": "CABLZAJJXXX",
+      "region": "US",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "J.P. MORGAN PRIVATE BANK",
+        "swift_bic": "CABLZAJJXXX",
+        "region": "US",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.998050+00:00",
+        "sync_id": "acd58451-655c-4475-9de1-3afc5c5a7734",
+        "lick_authentication": {
+          "signature": "LICK-BAN-c3cd13baf61648a194abd517736082bad794669b76b4d131...",
+          "full_signature": "c3cd13baf61648a194abd517736082bad794669b76b4d1313b76be03142e8254",
+          "timestamp": "2025-11-30T23:33:18.998059+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.998059+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    }
+  ],
+  "eu_bank_sync": [
+    {
+      "bank_name": "HSBC UK",
+      "swift_bic": "MIDLGB22XXX",
+      "region": "EU",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "HSBC UK",
+        "swift_bic": "MIDLGB22XXX",
+        "region": "EU",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.998147+00:00",
+        "sync_id": "90c9781b-468b-41c7-86d2-82fba0338d2e",
+        "lick_authentication": {
+          "signature": "LICK-BAN-cb0544e0f694e33c4ea9c8ff4568e1ced2b4d3a40b3f2f51...",
+          "full_signature": "cb0544e0f694e33c4ea9c8ff4568e1ced2b4d3a40b3f2f51b51eadc80b0d11af",
+          "timestamp": "2025-11-30T23:33:18.998161+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.998161+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "bank_name": "BARCLAYS BANK PLC",
+      "swift_bic": "BARCGB22XXX",
+      "region": "EU",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "BARCLAYS BANK PLC",
+        "swift_bic": "BARCGB22XXX",
+        "region": "EU",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.998195+00:00",
+        "sync_id": "b456ea24-98ae-4ed1-a65c-a67d360b16b5",
+        "lick_authentication": {
+          "signature": "LICK-BAN-a54fb147aff1306a59d4b2e17cd8d8f3bdf22c928f06a0b7...",
+          "full_signature": "a54fb147aff1306a59d4b2e17cd8d8f3bdf22c928f06a0b7169705673f65e43c",
+          "timestamp": "2025-11-30T23:33:18.998204+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.998204+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "bank_name": "DEUTSCHE BANK AG",
+      "swift_bic": "DEUTDEFFXXX",
+      "region": "EU",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "DEUTSCHE BANK AG",
+        "swift_bic": "DEUTDEFFXXX",
+        "region": "EU",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.998230+00:00",
+        "sync_id": "6f78fd55-286d-4bd9-b73d-74185773118a",
+        "lick_authentication": {
+          "signature": "LICK-BAN-25eb9c98f32d9f4dd808f02187a3f2883dafd9bdcddd1674...",
+          "full_signature": "25eb9c98f32d9f4dd808f02187a3f2883dafd9bdcddd16741fb03fef221bcdc2",
+          "timestamp": "2025-11-30T23:33:18.998243+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.998243+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "bank_name": "BNP PARIBAS",
+      "swift_bic": "BNPAFRPPXXX",
+      "region": "EU",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "BNP PARIBAS",
+        "swift_bic": "BNPAFRPPXXX",
+        "region": "EU",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.998274+00:00",
+        "sync_id": "bd2da84d-8b54-49eb-b3e2-2dffe952f928",
+        "lick_authentication": {
+          "signature": "LICK-BAN-655339ff7c7e0db02b3025667fe743b88b456b518b72fb77...",
+          "full_signature": "655339ff7c7e0db02b3025667fe743b88b456b518b72fb77ee3bf03fa92c4b08",
+          "timestamp": "2025-11-30T23:33:18.998283+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.998283+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "bank_name": "CREDIT SUISSE",
+      "swift_bic": "CRESCHZZ",
+      "region": "EU",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "CREDIT SUISSE",
+        "swift_bic": "CRESCHZZ",
+        "region": "EU",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.998315+00:00",
+        "sync_id": "a8d1f6e6-751a-4fb1-8618-8d1a0b0c342b",
+        "lick_authentication": {
+          "signature": "LICK-BAN-c59b72334b781c409ab62b4028ad7817b68860a21a9844a0...",
+          "full_signature": "c59b72334b781c409ab62b4028ad7817b68860a21a9844a0d16fffdb2bb47a93",
+          "timestamp": "2025-11-30T23:33:18.998323+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.998323+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    },
+    {
+      "bank_name": "UBS AG",
+      "swift_bic": "UBSWCHZHXXX",
+      "region": "EU",
+      "sync_status": "SUCCESS",
+      "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+      "lick_signed": true,
+      "lick_level": "Bank Sync LICK (Level 5)",
+      "sync_payload": {
+        "bank_name": "UBS AG",
+        "swift_bic": "UBSWCHZHXXX",
+        "region": "EU",
+        "address_sync": {
+          "entity_name": "KORE COLLECTIVE PTY LTD",
+          "registration": "2020/118214/07",
+          "address": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
+          "address_lines": [
+            "Kore Collective",
+            "US Office",
+            "999 N North Lake Way",
+            "Suite 207",
+            "Seattle, WA 98103",
+            "USA"
+          ],
+          "is_primary": true,
+          "locked": true
+        },
+        "sync_timestamp": "2025-11-30T23:33:18.998421+00:00",
+        "sync_id": "a92be19b-afb8-42d7-8e7d-d45a9a08369b",
+        "lick_authentication": {
+          "signature": "LICK-BAN-4dc18a0b65f3ad8097688403c514357f2807494657ef3444...",
+          "full_signature": "4dc18a0b65f3ad8097688403c514357f2807494657ef3444d94592a681f1b264",
+          "timestamp": "2025-11-30T23:33:18.998435+00:00",
+          "level": 5,
+          "level_name": "Bank Sync LICK",
+          "domain": "banking",
+          "expires_at": "2025-11-30T00:33:18.998435+00:00",
+          "status": "VALID",
+          "verified": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total_corporate_accounts_updated": 4,
+    "kyc_updated": true,
+    "us_banks_synced": 4,
+    "eu_banks_synced": 6,
+    "address_locked": true,
+    "lick_levels_used": [
+      "Corporate LICK (Level 3)",
+      "KYC LICK (Level 4)",
+      "Bank Sync LICK (Level 5)"
+    ]
+  }
+}

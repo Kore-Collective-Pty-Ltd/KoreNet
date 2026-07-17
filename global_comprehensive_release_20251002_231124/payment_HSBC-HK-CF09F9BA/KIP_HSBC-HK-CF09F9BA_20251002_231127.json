@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_HSBC-HK-CF09F9BA_20251002_231127",
+    "timestamp": "2025-10-02T23:11:27.416004Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "HSBC-HK-CF09F9BA",
+    "uetr": "05798c4c-9469-482a-8ee3-e2ca53aab056",
+    "trn": "PAY-20251002-0002",
+    "amount": "USD 10,000,000.00",
+    "beneficiary": "International Transfer Beneficiary",
+    "beneficiary_account": "9876543210",
+    "risk_classification": "international"
+  },
+  "messaging": {
+    "mt103": ":20:PAY-20251002-0002\n:23B:CRED\n:32A:260625USD10000000.00\n:50K:KoreNet Global Release System\n:52A:HSBCHKHH\n:57A:KORENETVXXX\n:59:/9876543210\nInternational Transfer Beneficiary\n:70:/KORE/KORE-TXN-F502D0A1-BC48\n/UETR/05798c4c-9469-482a-8ee3-e2ca53aab056\n/PID/HSBC-HK-CF09F9BA\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:05798c4c-9469-482a-8ee3-e2ca53aab056\n:86:/KORE/PAY-20251002-0002/VAL/260625/CHGS/OUR/RMT//KORE/KORE-TXN-F502D0A1-BC48\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20251002-7DC64A",
+    "settlement_tx_id": "KESF-20251002-D2E66FCA"
+  },
+  "compliance": {
+    "certificate": "CC-20251002-7DC64A",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "05798c4c-9469-482a-8ee3-e2ca53aab056",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "usd"
+    ],
+    "generated_at": "2025-10-02T23:11:27.415275Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-TXN-F502D0A1-BC48"
+  },
+  "assurance": {
+    "release_id": "REL-20251002231127",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

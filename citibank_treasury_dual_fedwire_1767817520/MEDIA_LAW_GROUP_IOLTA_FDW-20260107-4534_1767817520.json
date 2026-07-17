@@ -1,0 +1,632 @@
+{
+  "transfer_id": "FDW-20260107-4534",
+  "kore_id": "KORE-TXN-A7E249D4-26010720",
+  "uetr": "F527DA7B-444F-4BA6-82FC-F9F98BF20747",
+  "session_id": "1767817520",
+  "timestamp": "2026-01-07T20:25:20.738302+00:00",
+  "amount": 11000000.0,
+  "currency": "USD",
+  "settlement_type": "T+0 Flash Settlement",
+  "routing_method": "FEDWIRE",
+  "reference": "MEDIA LAW GROUP IOLTA SETTLEMENT",
+  "purpose": "Legal Trust Account Settlement",
+  "status": "COMPLETED",
+  "ledger_status": "SETTLED",
+  "verification_status": "VERIFIED",
+  "source_account": {
+    "name": "Citibank Treasury Account - Kore Collective",
+    "vault_id": "CITI-TREASURY-VAULT-001",
+    "vault_type": "Treasury Sovereign Perpetual Vault",
+    "bank": "Citibank N.A.",
+    "bank_full_name": "Citibank N.A. New York - Treasury Services Division",
+    "swift": "CITIUS33XXX",
+    "routing": "021000089",
+    "fed_wire_routing": "021000089",
+    "chips_uid": "0008",
+    "address": "388 Greenwich Street, New York, NY 10013, United States",
+    "branch_address": "1748 Broadway, New York, NY 10019, United States",
+    "country": "US",
+    "account_type": "Treasury Services Account - Corporate",
+    "custodians": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ]
+  },
+  "beneficiary": {
+    "name": "MEDIA LAW GROUP IOLTA",
+    "account": "138135116634",
+    "account_display": "138135116634",
+    "routing": "026009593",
+    "bank": "Bank of America N.A.",
+    "swift": "BOFAUS3N",
+    "bank_address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+    "beneficiary_address": "1875 Century Park East, Los Angeles, CA 90067, United States",
+    "account_type": "IOLTA",
+    "country": "US"
+  },
+  "release_codes": {
+    "certificateHash": "8E75F91AE56A23F72E86A62C79069673",
+    "settlementTransactionId": "KESF-20260107-a0e206d687ec",
+    "releaseId": "REL-20260107202520-1BAEE9C3",
+    "complianceCertificateNumber": "CC-20260107-603eeeb796dd",
+    "primaryPID": "PID-P-ACA297865B61",
+    "secondaryPID": "PID-S-B8C3AB00E150",
+    "verificationHash": "cd6c5b95f535d5764822f04026c65b6a10088a83e747a4851233064b4db6b703",
+    "escrowContractAddress": "0x7a29b19212b24761823259488f483ba0",
+    "blockchainAnchorHash": "0x165e9b299c33054779883095af54a19fc220ccac2881df859ead14e84e10075a",
+    "fedwireConfirmationNumber": "FW1767817520B5A936",
+    "treasuryAuthCode": "GBCC-AUTH-9478ED70"
+  },
+  "messages": {
+    "fedwire": "FEDWIRE MESSAGE\n================================================================================\nMessage Type: 1000 (Funds Transfer)\nIMAD: 20260107CITIUS338FAE7249\nOMAD: 20260107BOFAUS3N4BBCFD13\n\n{1500} Sender ABA: 021000089\n{1510} Sender Short Name: CITIBANK NA\n{2000} Amount: 11,000,000.00\n{3100} Receiver ABA: 026009593\n{3400} Receiver Name: Bank of America N.A.\n{3600} Business Function: CTR\n{4000} Beneficiary: MEDIA LAW GROUP IOLTA\n{4100} Account: 138135116634\n{4200} Beneficiary Address: 1875 Century Park East, Los Angeles, CA 90067, United States\n{5000} Originator: Citibank Treasury Account - Kore Collective\n{5100} Originator Address: 388 Greenwich Street, New York, NY 10013, United States\n{6000} Reference: MEDIA LAW GROUP IOLTA SETTLEMENT\n{6100} KoreID: KORE-TXN-A7E249D4-26010720\n{6200} UETR: F527DA7B-444F-4BA6-82FC-F9F98BF20747\n{6500} Fedwire Confirmation: FW1767817520B5A936\n\nStatus: COMPLETED\nSettlement: T+0 IMMEDIATE\n================================================================================",
+    "mt103": "{1:F01CITIUS33XXXX0000000000}{2:I103BOFAUS3NXXXXN}{3:{108:F527DA7B-444F-4BA6-82FC-F9F98BF20747}}{4:\n:20:FDW-20260107-4534\n:23B:CRED\n:32A:260625USD11000000.00\n:33B:USD11000000.00\n:50K:/CITI-TREASURY-VAULT-001\nCitibank Treasury Account - Kore Collective\nTreasury Sovereign Perpetual Vault\n388 Greenwich Street, New York, NY 10013, United States\n:52A:CITIUS33XXX\n:53A:CITIUS33XXX\n:57A:BOFAUS3N\n:59:/138135116634\nMEDIA LAW GROUP IOLTA\n1875 Century Park East, Los Angeles, CA 90067, United States\n:70:MEDIA LAW GROUP IOLTA SETTLEMENT\nKORE-TXN-A7E249D4-26010720\n:71A:OUR\n:72:/ACC/IOLTA ACCOUNT\n/REC/MEDIA LAW GROUP IOLTA\n/ACK/REQUEST ACKNOWLEDGMENT\n/FDW/FEDWIRE SETTLEMENT\n:86:/KORE/FDW-20260107-4534/VAL/260625/CHGS/OUR/RMT/MEDIA LAW GROUP IOLTA SETTLEMENT\n-}{5:{MAC:00000000}{CHK:B2BE6B40}}",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>FDW-20260107-4534</MsgId>\n      <CreDtTm>2026-01-07T20:25:20.000Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>CLRG</SttlmMtd>\n        <ClrSys>\n          <Cd>FDW</Cd>\n        </ClrSys>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>FDW-20260107-4534</InstrId>\n        <EndToEndId>KORE-TXN-A7E249D4-26010720</EndToEndId>\n        <UETR>F527DA7B-444F-4BA6-82FC-F9F98BF20747</UETR>\n        <TxId>FDW-20260107-4534</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl>\n          <Cd>URGP</Cd>\n        </SvcLvl>\n        <LclInstrm>\n          <Cd>FDWI</Cd>\n        </LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"USD\">11000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmTmIndctn>\n        <DbtDtTm>2026-01-07T20:25:20.000Z</DbtDtTm>\n      </SttlmTmIndctn>\n      <SttlmTmReq>\n        <CLSTm>17:00:00</CLSTm>\n      </SttlmTmReq>\n      <InstdAmt Ccy=\"USD\">11000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>CITIUS33XXX</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId>\n              <Cd>USABA</Cd>\n            </ClrSysId>\n            <MmbId>021000089</MmbId>\n          </ClrSysMmbId>\n          <Nm>Citibank N.A.</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>BOFAUS3N</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId>\n              <Cd>USABA</Cd>\n            </ClrSysId>\n            <MmbId>026009593</MmbId>\n          </ClrSysMmbId>\n          <Nm>Bank of America N.A.</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>Citibank Treasury Account - Kore Collective</Nm>\n        <PstlAdr>\n          <AdrLine>388 Greenwich Street, New York, NY 10013, United States</AdrLine>\n          <Ctry>US</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>CITI-TREASURY-VAULT-001</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>CITIUS33XXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>BOFAUS3N</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>MEDIA LAW GROUP IOLTA</Nm>\n        <PstlAdr>\n          <AdrLine>1875 Century Park East, Los Angeles, CA 90067, United States</AdrLine>\n          <Ctry>US</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>138135116634</Id>\n          </Othr>\n        </Id>\n        <Tp>\n          <Cd>IOLTA</Cd>\n        </Tp>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>MEDIA LAW GROUP IOLTA SETTLEMENT</Ustrd>\n        <Ustrd>KoreID: KORE-TXN-A7E249D4-26010720</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+    "mt199_ack": "{1:F01CITIUS33XXXX0000000000}{2:I199BOFAUS3NXXXXN}{3:{108:F527DA7B-444F-4BA6-82FC-F9F98BF20747}}{4:\n:20:FDW-20260107-4534\n:21:KORE-TXN-A7E249D4-26010720\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: F527DA7B-444F-4BA6-82FC-F9F98BF20747\nFEDWIRE TRANSFER CONFIRMATION REQUESTED\nAMOUNT: USD 11,000,000.00\nBENEFICIARY: MEDIA LAW GROUP IOLTA\nACCOUNT: 138135116634\nPLEASE CONFIRM RECEIPT AND CREDIT\n-}{5:{MAC:00000000}{CHK:B2BE6B40}}"
+  },
+  "traces": {
+    "deep_ledger": {
+      "level_3": {
+        "trace_id": "DLT-L3-AA6DD47E",
+        "level": 3,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "uetr": "F527DA7B-444F-4BA6-82FC-F9F98BF20747",
+        "source": {
+          "account": "CITI-TREASURY-VAULT-001",
+          "account_name": "Citibank Treasury Account - Kore Collective",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX",
+          "routing": "021000089"
+        },
+        "destination": {
+          "account_name": "MEDIA LAW GROUP IOLTA",
+          "account_number": "138135116634",
+          "bank": "Bank of America N.A.",
+          "swift": "BOFAUS3N",
+          "routing": "026009593"
+        },
+        "amount": 11000000.0,
+        "currency": "USD",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank of New York",
+            "swift": "FRNYUS33",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "Bank of America N.A.",
+            "swift": "BOFAUS3N",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED",
+        "blockchain_anchor": "0x165e9b299c33054779883095af54a19fc220ccac2881df859ead14e84e10075a"
+      },
+      "level_4": {
+        "trace_id": "DLT-L4-F0933A1A",
+        "level": 4,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "uetr": "F527DA7B-444F-4BA6-82FC-F9F98BF20747",
+        "source": {
+          "account": "CITI-TREASURY-VAULT-001",
+          "account_name": "Citibank Treasury Account - Kore Collective",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX",
+          "routing": "021000089"
+        },
+        "destination": {
+          "account_name": "MEDIA LAW GROUP IOLTA",
+          "account_number": "138135116634",
+          "bank": "Bank of America N.A.",
+          "swift": "BOFAUS3N",
+          "routing": "026009593"
+        },
+        "amount": 11000000.0,
+        "currency": "USD",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank of New York",
+            "swift": "FRNYUS33",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "Bank of America N.A.",
+            "swift": "BOFAUS3N",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED",
+        "blockchain_anchor": "0x165e9b299c33054779883095af54a19fc220ccac2881df859ead14e84e10075a"
+      },
+      "level_5": {
+        "trace_id": "DLT-L5-7DF8BCF3",
+        "level": 5,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "uetr": "F527DA7B-444F-4BA6-82FC-F9F98BF20747",
+        "source": {
+          "account": "CITI-TREASURY-VAULT-001",
+          "account_name": "Citibank Treasury Account - Kore Collective",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX",
+          "routing": "021000089"
+        },
+        "destination": {
+          "account_name": "MEDIA LAW GROUP IOLTA",
+          "account_number": "138135116634",
+          "bank": "Bank of America N.A.",
+          "swift": "BOFAUS3N",
+          "routing": "026009593"
+        },
+        "amount": 11000000.0,
+        "currency": "USD",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank of New York",
+            "swift": "FRNYUS33",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "Bank of America N.A.",
+            "swift": "BOFAUS3N",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED",
+        "blockchain_anchor": "0x165e9b299c33054779883095af54a19fc220ccac2881df859ead14e84e10075a"
+      }
+    },
+    "hummingbird": {
+      "level_2": {
+        "trace_id": "HBT-L2-FF7CC8F1",
+        "level": 2,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.08,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED",
+          "amount_threshold": "WITHIN_LIMITS",
+          "geographic_risk": "LOW",
+          "counterparty_risk": "LOW"
+        },
+        "transaction_fingerprint": "4d951d3072ed7bfde5a8f54f4caf2619",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE",
+        "datalogic_analysis": {
+          "source_pattern": "TREASURY_OUTBOUND",
+          "destination_pattern": "US_DOMESTIC_BUSINESS",
+          "flow_type": "FEDWIRE_SETTLEMENT",
+          "compliance_flags": []
+        }
+      },
+      "level_3": {
+        "trace_id": "HBT-L3-99F31DCA",
+        "level": 3,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.08,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED",
+          "amount_threshold": "WITHIN_LIMITS",
+          "geographic_risk": "LOW",
+          "counterparty_risk": "LOW"
+        },
+        "transaction_fingerprint": "6e2a314e677521fc8f20b20884d665d1",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE",
+        "datalogic_analysis": {
+          "source_pattern": "TREASURY_OUTBOUND",
+          "destination_pattern": "US_DOMESTIC_BUSINESS",
+          "flow_type": "FEDWIRE_SETTLEMENT",
+          "compliance_flags": []
+        }
+      },
+      "level_4": {
+        "trace_id": "HBT-L4-972BF69D",
+        "level": 4,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.08,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED",
+          "amount_threshold": "WITHIN_LIMITS",
+          "geographic_risk": "LOW",
+          "counterparty_risk": "LOW"
+        },
+        "transaction_fingerprint": "c72a22b00d7f8444b61aa10b221f37c5",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE",
+        "datalogic_analysis": {
+          "source_pattern": "TREASURY_OUTBOUND",
+          "destination_pattern": "US_DOMESTIC_BUSINESS",
+          "flow_type": "FEDWIRE_SETTLEMENT",
+          "compliance_flags": []
+        }
+      },
+      "level_5": {
+        "trace_id": "HBT-L5-79F28322",
+        "level": 5,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.08,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED",
+          "amount_threshold": "WITHIN_LIMITS",
+          "geographic_risk": "LOW",
+          "counterparty_risk": "LOW"
+        },
+        "transaction_fingerprint": "d13929597d8a3c064b6ed435da6a79f3",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE",
+        "datalogic_analysis": {
+          "source_pattern": "TREASURY_OUTBOUND",
+          "destination_pattern": "US_DOMESTIC_BUSINESS",
+          "flow_type": "FEDWIRE_SETTLEMENT",
+          "compliance_flags": []
+        }
+      }
+    },
+    "sniffsniff": {
+      "level_2": {
+        "trace_id": "SST-L2-6EE37811",
+        "level": 2,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "ledger_analysis": {
+          "source_ledger": "CITIBANK_TREASURY_LEDGER",
+          "destination_ledger": "BOFAUS3N_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true,
+          "posting_status": "POSTED_FINAL"
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED",
+          "visibility_status": "VISIBLE_SPENDABLE"
+        },
+        "audit_hash": "f8fcfccb6265608bda12893bfac72f938dc554bc515af3f92eb69100d78206ec"
+      },
+      "level_3": {
+        "trace_id": "SST-L3-BE5EA4F0",
+        "level": 3,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "ledger_analysis": {
+          "source_ledger": "CITIBANK_TREASURY_LEDGER",
+          "destination_ledger": "BOFAUS3N_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true,
+          "posting_status": "POSTED_FINAL"
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED",
+          "visibility_status": "VISIBLE_SPENDABLE"
+        },
+        "audit_hash": "65233f03f077b2cd4a05896ab63e09e1091628de204b06d6717eca97eaceeb0f"
+      },
+      "level_4": {
+        "trace_id": "SST-L4-DEE236DE",
+        "level": 4,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "ledger_analysis": {
+          "source_ledger": "CITIBANK_TREASURY_LEDGER",
+          "destination_ledger": "BOFAUS3N_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true,
+          "posting_status": "POSTED_FINAL"
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED",
+          "visibility_status": "VISIBLE_SPENDABLE"
+        },
+        "audit_hash": "8d4aad7676899513a554cb4441b8eb020e2c16a5f46619086b3d6cd8efc78abb"
+      },
+      "level_5": {
+        "trace_id": "SST-L5-9F2CE891",
+        "level": 5,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "ledger_analysis": {
+          "source_ledger": "CITIBANK_TREASURY_LEDGER",
+          "destination_ledger": "BOFAUS3N_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true,
+          "posting_status": "POSTED_FINAL"
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED",
+          "visibility_status": "VISIBLE_SPENDABLE"
+        },
+        "audit_hash": "ec3fee1f405a134aab74cfd910984d5908b41758adcbeaf81eca22b8154634f2"
+      }
+    }
+  },
+  "ledgers": {
+    "sender": {
+      "ledger_id": "SL-CA61DDF2",
+      "ledger_type": "SENDER_DEBIT",
+      "timestamp": "2026-01-07T20:25:20.738302+00:00",
+      "account": {
+        "name": "Citibank Treasury Account - Kore Collective",
+        "vault_id": "CITI-TREASURY-VAULT-001",
+        "bank": "Citibank N.A.",
+        "swift": "CITIUS33XXX"
+      },
+      "entry": {
+        "type": "DEBIT",
+        "amount": 11000000.0,
+        "currency": "USD",
+        "value_date": "2026-01-07",
+        "posting_date": "2026-01-07",
+        "reference": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "narrative": "FEDWIRE TRANSFER TO MEDIA LAW GROUP IOLTA"
+      },
+      "verification": {
+        "status": "VERIFIED",
+        "debit_confirmed": true,
+        "balance_updated": true,
+        "audit_trail": "cd6c5b95f535d5764822f04026c65b6a10088a83e747a4851233064b4db6b703"
+      }
+    },
+    "receiver": {
+      "ledger_id": "RL-78BA0FD0",
+      "ledger_type": "RECEIVER_CREDIT",
+      "timestamp": "2026-01-07T20:25:20.738302+00:00",
+      "account": {
+        "name": "MEDIA LAW GROUP IOLTA",
+        "account_number": "138135116634",
+        "bank": "Bank of America N.A.",
+        "swift": "BOFAUS3N"
+      },
+      "entry": {
+        "type": "CREDIT",
+        "amount": 11000000.0,
+        "currency": "USD",
+        "value_date": "2026-01-07",
+        "posting_date": "2026-01-07",
+        "reference": "FDW-20260107-4534",
+        "kore_id": "KORE-TXN-A7E249D4-26010720",
+        "narrative": "FEDWIRE CREDIT FROM Citibank Treasury Account - Kore Collective"
+      },
+      "verification": {
+        "status": "VERIFIED",
+        "credit_confirmed": true,
+        "balance_updated": true,
+        "available_immediately": true,
+        "audit_trail": "cd6c5b95f535d5764822f04026c65b6a10088a83e747a4851233064b4db6b703"
+      }
+    }
+  },
+  "compliance": {
+    "certificate_id": "CC-20260107-603eeeb796dd",
+    "timestamp": "2026-01-07T20:25:20.738302+00:00",
+    "transfer_id": "FDW-20260107-4534",
+    "kore_id": "KORE-TXN-A7E249D4-26010720",
+    "compliance_checks": {
+      "aml_screening": {
+        "status": "PASSED",
+        "screening_date": "2026-01-07",
+        "sanctions_check": "CLEAR",
+        "pep_check": "CLEAR",
+        "adverse_media": "CLEAR"
+      },
+      "kyc_verification": {
+        "status": "VERIFIED",
+        "originator_kyc": "COMPLETE",
+        "beneficiary_kyc": "COMPLETE"
+      },
+      "transaction_monitoring": {
+        "status": "APPROVED",
+        "risk_rating": "LOW",
+        "unusual_activity": "NONE"
+      },
+      "regulatory_reporting": {
+        "ctr_required": true,
+        "ctr_filed": true,
+        "sar_required": false
+      }
+    },
+    "approvals": [
+      {
+        "approver": "BW Maiden",
+        "role": "Governor",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "APPROVED"
+      },
+      {
+        "approver": "General Benjii",
+        "role": "Military Signatory",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "APPROVED"
+      }
+    ],
+    "certification": {
+      "certified_by": "KoreNet Compliance Authority",
+      "certification_date": "2026-01-07",
+      "valid_until": "2027-01-07",
+      "certificate_hash": "8E75F91AE56A23F72E86A62C79069673"
+    }
+  },
+  "payment_slip": {
+    "slip_id": "PS-7D987EE1",
+    "timestamp": "2026-01-07T20:25:20.738302+00:00",
+    "transfer_details": {
+      "transfer_id": "FDW-20260107-4534",
+      "kore_id": "KORE-TXN-A7E249D4-26010720",
+      "uetr": "F527DA7B-444F-4BA6-82FC-F9F98BF20747",
+      "amount": 11000000.0,
+      "currency": "USD",
+      "value_date": "2026-01-07"
+    },
+    "originator": {
+      "name": "Citibank Treasury Account - Kore Collective",
+      "bank": "Citibank N.A.",
+      "swift": "CITIUS33XXX",
+      "routing": "021000089"
+    },
+    "beneficiary": {
+      "name": "MEDIA LAW GROUP IOLTA",
+      "account": "138135116634",
+      "bank": "Bank of America N.A.",
+      "swift": "BOFAUS3N",
+      "routing": "026009593"
+    },
+    "reference": "MEDIA LAW GROUP IOLTA SETTLEMENT",
+    "status": "COMPLETED",
+    "settlement": "T+0 IMMEDIATE",
+    "fedwire_confirmation": "FW1767817520B5A936"
+  },
+  "ott": {
+    "ott_id": "OTT-11DA185997EC",
+    "timestamp": "2026-01-07T20:25:20.738302+00:00",
+    "transfer_id": "FDW-20260107-4534",
+    "kore_id": "KORE-TXN-A7E249D4-26010720",
+    "token_details": {
+      "token_type": "FEDWIRE_SETTLEMENT",
+      "token_value": "D8903D7416E6E940C040610CDC9F2F24",
+      "valid_from": "2026-01-07T20:25:20.738302+00:00",
+      "valid_until": "2026-01-07T23:59:59.738302+00:00",
+      "single_use": true,
+      "consumed": true
+    },
+    "authorization": {
+      "authorized_by": "GBCC Operational Authority",
+      "authorization_code": "GBCC-AUTH-9478ED70",
+      "authorization_level": "TREASURY_SOVEREIGN"
+    }
+  },
+  "digital_notarization": {
+    "notarization_id": "NOT-C17EF714",
+    "timestamp": "2026-01-07T20:25:20.738302+00:00",
+    "document_type": "FEDWIRE_TRANSFER_CONFIRMATION",
+    "transfer_id": "FDW-20260107-4534",
+    "kore_id": "KORE-TXN-A7E249D4-26010720",
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "signature_id": "SIG-BWM-001",
+        "signature_hash": "516806babb6879ffd4462368fad92ad1",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "signature_id": "SIG-GBJ-002",
+        "signature_hash": "dfac46ef79d649a13f62c1dac0ea3a31",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "signature_id": "SIG-DAO-003",
+        "signature_hash": "73d7e708853db692882e9ab5673b88f2",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Legal Witness",
+        "signature_id": "SIG-NTP-004",
+        "signature_hash": "88cf3d63097998589c87f773944faf78",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "SIGNED"
+      }
+    ],
+    "blockchain_anchor": {
+      "chain": "KoreChain",
+      "anchor_hash": "0x165e9b299c33054779883095af54a19fc220ccac2881df859ead14e84e10075a",
+      "block_number": 1767817520,
+      "timestamp": "2026-01-07T20:25:20.738302+00:00"
+    },
+    "certification": {
+      "certified": true,
+      "certification_authority": "KoreNet Sovereign Authority",
+      "certification_hash": "e1ecfcee67c704bfd58d91aebe95b9dade39bb356964c06b1e0b1ed5395db563"
+    }
+  }
+}

@@ -1,0 +1,174 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sentinel-krpt-api-sa
+  namespace: default
+  labels:
+    app: sentinel-krpt-api
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel-krpt-api
+  namespace: default
+  labels:
+    app: sentinel-krpt-api
+    version: "7.7.7"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sentinel-krpt-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: sentinel-krpt-api
+        version: "7.7.7"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: sentinel-krpt-api-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: sentinel-krpt-api
+        image: korenetsacr.azurecr.io/sentinel-krpt-api:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: ASPNETCORE_HTTP_PORTS
+          value: "8080"
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: SENTINEL_CONFIG_PATH
+          value: "/app/config/sentinel"
+        - name: SENTINEL_ARTIFACTS_PATH
+          value: "/tmp/artifacts"
+        - name: KORENET_API_URL
+          value: "http://korenet-api.default.svc.cluster.local:8080"
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+            optional: true
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 18
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        volumeMounts:
+        - name: tmp-volume
+          mountPath: /tmp
+        - name: config-volume
+          mountPath: /app/config/sentinel
+          readOnly: true
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}
+      - name: config-volume
+        emptyDir: {}
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: sentinel-krpt-api
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-krpt-api
+  namespace: default
+  labels:
+    app: sentinel-krpt-api
+spec:
+  type: ClusterIP
+  selector:
+    app: sentinel-krpt-api
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sentinel-krpt-api
+  namespace: default
+  labels:
+    app: sentinel-krpt-api
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    korenet.io/tls-source: godaddy-wildcard-fullchain
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+      add_header X-Frame-Options "DENY" always;
+      add_header X-Content-Type-Options "nosniff" always;
+      add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - sentinel-krpt.korenet.cloud
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
+  rules:
+  - host: sentinel-krpt.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: sentinel-krpt-api
+            port:
+              number: 8080

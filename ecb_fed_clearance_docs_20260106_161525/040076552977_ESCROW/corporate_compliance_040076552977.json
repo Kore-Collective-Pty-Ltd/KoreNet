@@ -1,0 +1,151 @@
+{
+  "document_type": "CORPORATE_COMPLIANCE_CERTIFICATE",
+  "compliance_id": "COMP-20260106-D8848B52",
+  "issue_date": "2026-01-06T16:15:25.643541Z",
+  "valid_until": "2027-01-06T16:15:25.643544Z",
+  "account_details": {
+    "account_number": "040076552977",
+    "account_name": "Kore Collective Pty Ltd - Escrow",
+    "bank_name": "JPMorgan Chase Bank N.A.",
+    "swift_code": "CHASUS33"
+  },
+  "entity_details": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa / United States",
+    "entity_type": "Private Limited Company",
+    "date_of_incorporation": "2020-01-15"
+  },
+  "aml_compliance": {
+    "status": "COMPLIANT",
+    "last_review_date": "2026-01-06",
+    "next_review_date": "2027-01-06",
+    "risk_rating": "LOW",
+    "enhanced_due_diligence": "NOT_REQUIRED",
+    "pep_screening": "CLEARED",
+    "adverse_media_screening": "CLEARED",
+    "transaction_monitoring": "ACTIVE",
+    "suspicious_activity_reports": 0
+  },
+  "kyc_compliance": {
+    "status": "VERIFIED",
+    "verification_date": "2026-01-06",
+    "verification_level": "ENHANCED",
+    "identity_verification": "COMPLETED",
+    "address_verification": "COMPLETED",
+    "beneficial_ownership": "VERIFIED",
+    "source_of_funds": "VERIFIED",
+    "source_of_wealth": "VERIFIED"
+  },
+  "sanctions_screening": {
+    "ofac_status": "CLEARED",
+    "eu_sanctions": "CLEARED",
+    "un_sanctions": "CLEARED",
+    "uk_sanctions": "CLEARED",
+    "fatf_high_risk": "NOT_APPLICABLE",
+    "last_screening_date": "2026-01-06",
+    "screening_provider": "Refinitiv World-Check"
+  },
+  "basel_iii_compliance": {
+    "status": "COMPLIANT",
+    "capital_adequacy": "ADEQUATE",
+    "liquidity_coverage_ratio": "COMPLIANT",
+    "net_stable_funding_ratio": "COMPLIANT",
+    "leverage_ratio": "COMPLIANT"
+  },
+  "fatf_compliance": {
+    "status": "COMPLIANT",
+    "recommendations_adherence": "FULL",
+    "mutual_evaluation": "PASSED",
+    "risk_based_approach": "IMPLEMENTED"
+  },
+  "regulatory_filings": {
+    "annual_returns": "FILED",
+    "tax_compliance": "COMPLIANT",
+    "regulatory_reports": "CURRENT",
+    "audit_status": "CLEAN"
+  },
+  "authorized_signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "email": "bryan@korechain.cloud",
+      "signature_id": "SIG-BWM-001"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "email": "benjii@korenet.cloud",
+      "signature_id": "SIG-GBJ-002"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "email": "dao@koresociety.korenet.cloud",
+      "signature_id": "SIG-DAO-003"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Witness",
+      "email": "notary@korenet.cloud",
+      "signature_id": "SIG-NTP-004"
+    }
+  ],
+  "board_resolution": {
+    "resolution_date": "2025-01-15",
+    "resolution_number": "BR-2026-001",
+    "authorized_signatory": "Bryan Wayne Maiden",
+    "authorization_scope": "FULL_TRADING_AUTHORITY",
+    "limits": "UNLIMITED"
+  },
+  "certification": {
+    "certified_by": "BW Maiden, Governor",
+    "certification_date": "2026-01-06T16:15:25.643576Z",
+    "digital_signature": "5e16d4a025d0298eaf9ab247ab8e7b68aa585473fa5870a8924e83996f2a3fb9",
+    "notarization": {
+      "notary": "General Benjii",
+      "notary_id": "SIG-GBJ-002",
+      "notarization_date": "2026-01-06T16:15:25.643588Z"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.694841+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.694850+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.694853+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.694856+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.694856+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.694856+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.694856+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.694856+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.694856+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.694856+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

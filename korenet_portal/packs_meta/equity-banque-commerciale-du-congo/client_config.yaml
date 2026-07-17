@@ -1,0 +1,62 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Equity Banque Commerciale Du Congo
+# Subdomain: equity-banque-commerciale-du-congo.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: equity-banque-commerciale-du-congo
+  name: "Equity Banque Commerciale Du Congo"
+  type: "Commercial Bank"
+  subdomain: equity-banque-commerciale-du-congo.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        BCDCCDKI
+  branch_code:       "000090"
+  jurisdiction:      BCC
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: CDF
+  country:           CD
+  country_name:      "Democratic Republic of the Congo"
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://equity-banque-commerciale-du-congo.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "eq_911be4e1d06465919c8c4a773f65bb29"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://equity-banque-commerciale-du-congo.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/equity-banque-commerciale-du-congo-client.crt
+  client_key:         certificates/equity-banque-commerciale-du-congo-client.key
+  client_bundle_pem:  certificates/equity-banque-commerciale-du-congo-client.pem
+  client_bundle_pfx:  certificates/equity-banque-commerciale-du-congo-client.pfx
+  client_fullchain:   certificates/equity-banque-commerciale-du-congo-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "1C:09:14:25:A4:D9:9E:B7:D2:48:9A:AC:B5:44:0E:71:46:FD:C8:8E:3D:4D:14:2E:22:98:D9:B6:16:F0:09:EB"
+  sha1_fingerprint:   "F4:93:B1:CD:91:0A:84:C1:35:1D:B7:CE:F4:E5:5D:10:0F:4A:00:46"
+  subject_dn:         "CD, ST = Kinshasa, L = Kinshasa, O = KoreNet Rails, OU = Equity Banque Commerciale Du Congo, CN = equity-banque-commerciale-du-congo.korenet.cloud, emailAddress = ops@equity-banque-commerciale-du-congo.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: EQUITY_BANQUE_COMMERCIALE_DU_CONGO_JWT_SECRET
+  bearer_token_env: EQUITY_BANQUE_COMMERCIALE_DU_CONGO_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

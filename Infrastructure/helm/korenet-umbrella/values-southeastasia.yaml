@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "southeastasia"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api-southeastasia.korenet.cloud"
+    command: "command-southeastasia.korenet.cloud"
+    treasury: "treasury-southeastasia.korenet.cloud"
+    vault: "vault-southeastasia.korenet.cloud"
+    settlement: "settlement-southeastasia.korenet.cloud"
+    openbanking: "openbanking-southeastasia.korenet.cloud"
+    bond: "bond-southeastasia.korenet.cloud"
+    crypto: "crypto-southeastasia.korenet.cloud"
+    one: "one-southeastasia.korenet.cloud"
+    globalmesh: "globalmesh-southeastasia.korenet.cloud"
+    governance: "governance-southeastasia.korenet.cloud"
+    compliance: "compliance-southeastasia.korenet.cloud"
+    security: "security-southeastasia.korenet.cloud"

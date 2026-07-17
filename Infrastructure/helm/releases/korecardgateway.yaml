@@ -1,0 +1,37 @@
+enabled: true
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korecardgateway
+  tag: 7.7.7
+  pullPolicy: Always
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+  hosts:
+  - host: cardgateway.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - cardgateway.korenet.cloud
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 15
+  targetCPUUtilizationPercentage: 70
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-korecardgateway

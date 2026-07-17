@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>TRN-ING-EUR-20251219122534</MsgId>
+      <CreDtTm>2025-12-19T12:25:34.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INST-02F97AF0</InstrId>
+        <EndToEndId>8be48781-e683-4911-9be8-e536004f79a5</EndToEndId>
+        <TxId>TRN-ING-EUR-20251219122534</TxId>
+        <UETR>8be48781-e683-4911-9be8-e536004f79a5</UETR>
+      </PmtId>
+      <PmtTpInf>
+        <InstrPrty>HIGH</InstrPrty>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Prtry>TREASURY_TRANSFER</Prtry>
+        </LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="EUR">200000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2025-12-19T12:25:34.000Z</DbtDtTm>
+      </SttlmTmIndctn>
+      <SttlmTmReq>
+        <CLSTm>17:00:00</CLSTm>
+      </SttlmTmReq>
+      <InstdAmt Ccy="EUR">200000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>Kore Collective - ING Bank Treasury Account (EUR)</Nm>
+        <PstlAdr>
+          <Ctry>NL</Ctry>
+          <AdrLine>70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa</AdrLine>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>NL91INGB0001234567</IBAN>
+        </Id>
+        <Ccy>EUR</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>INGBNL2A</BICFI>
+          <Nm>ING Bank N.V.</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>ABNANL2A</BICFI>
+          <Nm>ABN AMRO Bank N.V.</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Wieglia Beheer B.V.</Nm>
+        <PstlAdr>
+          <Ctry>NL</Ctry>
+          <AdrLine>De Lairessestraat 90-III-M, 1071 PJ, Amsterdam, Netherlands</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>NL12ABNA0555670082</IBAN>
+        </Id>
+        <Ccy>EUR</Ccy>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Kore Collective | Treasury Transfer | Wieglia Beheer B.V.</Ustrd>
+        <Ustrd>KoreID: 19122501/C75D4723--023-4-41-A8-A</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

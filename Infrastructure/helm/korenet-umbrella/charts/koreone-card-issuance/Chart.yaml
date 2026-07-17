@@ -1,0 +1,15 @@
+apiVersion: v2
+name: koreone-card-issuance
+description: KoreOne Global Black Mastercard World Elite Card Issuance Service
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - card-issuance
+  - mastercard
+  - world-elite
+  - koreone
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

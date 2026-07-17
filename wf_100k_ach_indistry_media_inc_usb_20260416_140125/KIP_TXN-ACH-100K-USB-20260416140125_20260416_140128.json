@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_TXN-ACH-100K-USB-20260416140125_20260416_140128",
+    "timestamp": "2026-04-16T14:01:28.818756+00:00Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "TXN-ACH-100K-USB-20260416140125",
+    "uetr": "9b6c4420-c5c3-4657-951a-6da6df1e5e79",
+    "trn": "TRN20260416140128",
+    "amount": "USD 100,000.00",
+    "beneficiary": "Indistry Media, Inc.",
+    "beneficiary_account": "199379771132",
+    "risk_classification": "international"
+  },
+  "messaging": {
+    "mt103": ":20:TRN20260416140128\n:23B:CRED\n:32A:260625USD100000.00\n:50K:Bryan Maiden\n:52A:WFBIUS6S\n:57A:USBKUS44IMT\n:59:/199379771132\nIndistry Media, Inc.\n:70:/KORE/KORE-ACH-04162625/B14E-3B4F\n/UETR/9b6c4420-c5c3-4657-951a-6da6df1e5e79\n/PID/TXN-ACH-100K-USB-20260416140125\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:9b6c4420-c5c3-4657-951a-6da6df1e5e79\n:86:/KORE/TRN20260416140128/VAL/260625/CHGS/OUR/RMT//KORE/KORE-ACH-04162625/B14E-3B4F\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20260416-BDBA26",
+    "settlement_tx_id": "KESF-20260416-ED5DAEA6"
+  },
+  "compliance": {
+    "certificate": "CC-20260416-BDBA26",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "9b6c4420-c5c3-4657-951a-6da6df1e5e79",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "usd"
+    ],
+    "generated_at": "2026-04-16T14:01:28.818691+00:00Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-ACH-04162625/B14E-3B4F"
+  },
+  "assurance": {
+    "release_id": "REL-20260416140128",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

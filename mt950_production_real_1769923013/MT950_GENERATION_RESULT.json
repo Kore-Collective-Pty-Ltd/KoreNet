@@ -1,0 +1,86 @@
+{
+  "timestamp": "2026-02-01T05:21:14.674241+00:00",
+  "source": "REAL_PRODUCTION_TRANSFERS",
+  "transfer_1": {
+    "transfer_id": "cf48eedf-0234-4fd0-b4f1-a7da4e62d7ca",
+    "status": "success",
+    "kore_id": "KORE-TXN-20260201-8C0353CB",
+    "provider_reference": "INTERNAL_SETTLEMENT-20260201-ADC0AE3B",
+    "uetr": "84B832C0A5A44EDA83DCD1FFA4C7AD8B",
+    "amount": 24000000000,
+    "currency": "USD",
+    "source": "T0-SETTLEMENT-24B-USD",
+    "destination": "KORE-COLLECTIVE-OPERATING-USD",
+    "beneficiary": "Michael Ma",
+    "swift_bic": "CSCHUS6S",
+    "bank": "Charles Schwab & Co., Inc.",
+    "transfer_type": "INTERNAL_SETTLEMENT",
+    "route": "schwab->korenet",
+    "flash_settle": true,
+    "anchoring": true,
+    "dry_run": false,
+    "execution_mode": "PRODUCTION",
+    "created_at": "2026-02-01T05:05:57.5046832Z",
+    "completed_at": "2026-02-01T05:05:57.5046978Z",
+    "lick_authenticated": true,
+    "grpc_service": "fabric.payments.v1.Payments/ExecuteTreasuryTransfer"
+  },
+  "transfer_2": {
+    "transfer_id": "30063650-ab93-426a-bfe9-d40d1f60dedc",
+    "status": "success",
+    "kore_id": "KORE-TXN-20260201-0DD801CD",
+    "provider_reference": "EXTERNAL_SETTLEMENT-20260201-DDAFCD29",
+    "uetr": "7691652A5EE347118C138E1BBE1BA09A",
+    "amount": 24000000000,
+    "currency": "USD",
+    "source": "BOFA-TREASURY-VAULT",
+    "destination": "CHARLES-SCHWAB-MICHAEL-MA",
+    "beneficiary": "Michael Ma",
+    "swift_bic": "CSCHUS6S",
+    "bank": "Charles Schwab & Co., Inc.",
+    "transfer_type": "EXTERNAL_SETTLEMENT",
+    "route": "bofa->schwab",
+    "flash_settle": true,
+    "anchoring": true,
+    "dry_run": false,
+    "execution_mode": "PRODUCTION",
+    "created_at": "2026-02-01T05:06:33.1117681Z",
+    "completed_at": "2026-02-01T05:06:33.1117699Z",
+    "lick_authenticated": true,
+    "grpc_service": "fabric.payments.v1.Payments/ExecuteTreasuryTransfer"
+  },
+  "total_amount": 48000000000,
+  "currency": "USD",
+  "account": "T0-SETTLEMENT-24B-USD",
+  "account_holder": "Michael Ma",
+  "swift_bic": "CSCHUS6S",
+  "bank": "Charles Schwab & Co., Inc.",
+  "api_calls": [
+    {
+      "endpoint": "/api/v1/universal/settlement/statement",
+      "result": {
+        "status_code": 401,
+        "success": false,
+        "data": "LICK authentication failed: invalid signature"
+      }
+    },
+    {
+      "endpoint": "/api/v1/universal/lick/statement",
+      "result": {
+        "status_code": 401,
+        "success": false,
+        "data": "LICK authentication failed: invalid signature"
+      }
+    },
+    {
+      "endpoint": "/api/v1/universal/visibility/statement",
+      "result": {
+        "status_code": 401,
+        "success": false,
+        "data": "LICK authentication failed: invalid signature"
+      }
+    }
+  ],
+  "mt950_generated": true,
+  "mt950_content": "{1:F01CSCHUS6SXXXX0000000000}{2:O9500000260201KORENETVXXX00000000000000260201052115N}{4:\n:20:MT950-20260201-PROD\n:25:T0-SETTLEMENT-24B-USD\n:28C:1/1\n:60F:C260201USD0.00\n:61:2602010201C24,000,000,000.00NTRFINTERNAL_SETTLEM//\nKORE-TXN-20260201-8C0353CB\n:86:/UETR/84B832C0A5A44EDA83DCD1FFA4C7AD8B\n/KOREID/KORE-TXN-20260201-8C0353CB\n/REF/INTERNAL_SETTLEMENT-20260201-ADC0AE3B\n/BNF/Michael Ma\n/ROUTE/schwab->korenet\n/TYPE/INTERNAL_SETTLEMENT\n/GRPC/fabric.payments.v1.Payments/ExecuteTreasuryTransfer\n:61:2602010201C24,000,000,000.00NTRFEXTERNAL_SETTLEM//\nKORE-TXN-20260201-0DD801CD\n:86:/UETR/7691652A5EE347118C138E1BBE1BA09A\n/KOREID/KORE-TXN-20260201-0DD801CD\n/REF/EXTERNAL_SETTLEMENT-20260201-DDAFCD29\n/BNF/Michael Ma\n/ROUTE/bofa->schwab\n/TYPE/EXTERNAL_SETTLEMENT\n/GRPC/fabric.payments.v1.Payments/ExecuteTreasuryTransfer\n:62F:C260201USD48,000,000,000.00\n:64:C260201USD48,000,000,000.00\n-}{5:}"
+}

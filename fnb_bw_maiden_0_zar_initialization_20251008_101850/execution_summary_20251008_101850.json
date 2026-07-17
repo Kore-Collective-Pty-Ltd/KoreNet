@@ -1,0 +1,117 @@
+{
+  "timestamp": "2025-10-08T10:18:50.647525Z",
+  "transfer_id": "INIT-BE7D1CF3",
+  "kore_id": "KORE-TXN-10082550/519C-4D85",
+  "uetr": "f3fd5730-f369-4f33-bc1a-42a81f102d96",
+  "amount": 0.0,
+  "currency": "ZAR",
+  "source_account": "1560706447",
+  "beneficiary": {
+    "name": "BW MAIDEN",
+    "account": "63143136273",
+    "branch_code": "250655",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "account_type": "CHEQUE_ACCOUNT"
+  },
+  "steps_completed": [
+    "account_initialization",
+    "account_merge",
+    "account_sync",
+    "initialization_complete"
+  ],
+  "customer_layer_posting": {
+    "phase": "customer_layer_posting",
+    "status": "COMPLETED",
+    "posting_id": "CBS-POST-65B45808",
+    "account": "63143136273",
+    "amount": 0.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759918730",
+      "bryan_signature": "e1bb6ddc8d2a2faf6bbc55e2b93d583af23ad27e82b15f284eadfae0bc6357cc",
+      "benjii_signature": "e1bb6ddc8d2a2faf6bbc55e2b93d583af23ad27e82b15f284eadfae0bc6357cc",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "timestamp": "2025-10-08T10:18:50.650448Z"
+  },
+  "general_ledger_posting": {
+    "phase": "general_ledger_posting",
+    "status": "COMPLETED",
+    "reconciliation_id": "GL-RECON-AD172C7B",
+    "debit_account": "1560706447",
+    "credit_account": "63143136273",
+    "amount": 0.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759918730",
+      "bryan_signature": "9d7e859b96463fd517743618aff7164aeec6632d123811842bf71000ea04d92b",
+      "benjii_signature": "9d7e859b96463fd517743618aff7164aeec6632d123811842bf71000ea04d92b",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "timestamp": "2025-10-08T10:18:50.651142Z"
+  },
+  "lick_authentication": {
+    "timestamp": "1759918730",
+    "signature": "4f75d8ebc4842731c1df5fc8cffff3d184ebf6f309a7183236f43eb2e22d238f",
+    "body_hash": "92785b766ab3900edf03a74be35a55bfd6a0bae337707a51f3859886d4a9c746",
+    "status": "VERIFIED",
+    "manual_verification": "AUTHORIZED"
+  },
+  "generated_documents": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ],
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.212565+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.584871+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.974969+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.584871+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.584871+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.584871+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.584871+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

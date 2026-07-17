@@ -1,0 +1,1007 @@
+{
+  "executionTimestamp": "2025-12-08T06:57:40.309090+00:00",
+  "totalTransactions": 10,
+  "totalAmount": 3350000.0,
+  "beneficiary": {
+    "accountName": "Bryan Wayne Maiden",
+    "accountNumber": "63143136273",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655"
+  },
+  "approvers": [
+    {
+      "id": "compliance@korechain.cloud",
+      "name": "Compliance Officer",
+      "role": "Compliance"
+    },
+    {
+      "id": "ops-lead@korechain.cloud",
+      "name": "Operations Lead",
+      "role": "Operations"
+    },
+    {
+      "id": "legal@korechain.cloud",
+      "name": "Legal Counsel",
+      "role": "Legal"
+    }
+  ],
+  "signatories": [
+    {
+      "signatory": "BW Maiden Governor",
+      "role": "Primary Authority"
+    },
+    {
+      "signatory": "General Benjii",
+      "role": "Secondary Authority"
+    },
+    {
+      "signatory": "Kore Society Sovereign DAO Cooperative",
+      "role": "Cooperative"
+    },
+    {
+      "signatory": "Notary Public",
+      "role": "Notarization"
+    }
+  ],
+  "results": [
+    {
+      "txId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
+      "uetr": "02e74901-9648-45e9-8756-da3b027e4ddf",
+      "trn": "ABSA-OB-20251207-F8CE",
+      "originalTimestamp": "2025-12-07T17:09:44.524370+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.275089+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:82e05ef7184f5406a2c7483828e51fedea7e306d4a25d756eed8a1e00f87e79a",
+      "evidence": {
+        "txId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
+        "uetr": "02e74901-9648-45e9-8756-da3b027e4ddf",
+        "trn": "ABSA-OB-20251207-F8CE",
+        "amount": 50000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.275089+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.275089+00:00",
+            "signature": "6ce3c3bd0bd47a4a670988a18641df8fc7c873ec56d3e6be9c1cc6727d055474"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.275089+00:00",
+            "signature": "318d8f19f567be0a6847e8d48e8b2d722f5d6d17214a4e6a86ad61d658199ebb"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.275089+00:00",
+            "signature": "61780e2319682b6ffb63809cbbd6b620d4540bb55ad52c3e8dcfc97ab839df04"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.275089+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 810446,
+        "txHash": "a0dd07b954fcb7b36e28b80651501b945e5e82e42800bc1526b0bc135cdd21f1",
+        "anchoredAt": "2025-12-08T06:57:40.275089+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275089+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275089+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275089+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275089+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/498932EC-0786-4014-9156-76AC",
+      "uetr": "9d95d889-bd09-4b63-bbf4-718d1fa97f9b",
+      "trn": "ABSA-OB-20251207-7335",
+      "originalTimestamp": "2025-12-07T16:57:22.266530+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.275346+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:169eb639e7aef0b702e1e9304001548d2ec2b3fa872faea19f615be5c193a129",
+      "evidence": {
+        "txId": "07122501/498932EC-0786-4014-9156-76AC",
+        "uetr": "9d95d889-bd09-4b63-bbf4-718d1fa97f9b",
+        "trn": "ABSA-OB-20251207-7335",
+        "amount": 50000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.275346+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.275346+00:00",
+            "signature": "f135c1746c29797605e467074c3df93bf06c7cfeb33f5fba4c29ec8d4c288b0f"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.275346+00:00",
+            "signature": "b1d79b87e8e8142c0754b78ba3f73cc766b296e69ab057770bbf34dd9d513914"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.275346+00:00",
+            "signature": "31c9d71921d6e0110de367538b97d39830bd4f9ab2610cb7216061285cc18529"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.275346+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 672752,
+        "txHash": "ae0f817b1302f9a1a5331d79c617b40787728cba9aafae2edef7f87954531d0b",
+        "anchoredAt": "2025-12-08T06:57:40.275346+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275346+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275346+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275346+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275346+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/236E2F5F-38D7-4FCD-9B4B-C141",
+      "uetr": "4dfee647-2057-48a7-bf41-571b404f7b81",
+      "trn": "ABSA-OB-20251207-2884",
+      "originalTimestamp": "2025-12-07T16:56:36.699376+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.275491+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:1f65ccd6bead59b7c6355a1e49188415e701866e0dc6dc234192120b8b593f55",
+      "evidence": {
+        "txId": "07122501/236E2F5F-38D7-4FCD-9B4B-C141",
+        "uetr": "4dfee647-2057-48a7-bf41-571b404f7b81",
+        "trn": "ABSA-OB-20251207-2884",
+        "amount": 50000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.275491+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.275491+00:00",
+            "signature": "66fd00923aaf32d1eb72d3af5b2496c530be77117f2a2530a0c61f720111d04a"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.275491+00:00",
+            "signature": "acfd70f9e4f704907eedf64b8844d5d21785c1ead5d4b08b86d848c7e4e31f7c"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.275491+00:00",
+            "signature": "7d5b59553577e8e7695a671ee5e7afe4aedd205358ee30379f6bd46a3f4b6274"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.275491+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 670101,
+        "txHash": "40da0d7c609a83024f0c1c61b2ec4bb620d20aeea06cd0ab1d19f4a91c5f7add",
+        "anchoredAt": "2025-12-08T06:57:40.275491+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275491+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275491+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275491+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275491+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/79FEC51F-086E-4C9F-9172-C117",
+      "uetr": "3917d2a2-eb45-438b-a5ed-4bd5572c4b63",
+      "trn": "ABSA-OB-20251207-0828",
+      "originalTimestamp": "2025-12-07T16:56:04.562630+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.275608+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:a794829cd726d7fb71861897b2f72ad4e929e5fb06b7af0ce80010b7d585122e",
+      "evidence": {
+        "txId": "07122501/79FEC51F-086E-4C9F-9172-C117",
+        "uetr": "3917d2a2-eb45-438b-a5ed-4bd5572c4b63",
+        "trn": "ABSA-OB-20251207-0828",
+        "amount": 50000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.275608+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.275608+00:00",
+            "signature": "3ed743b76adab4a1d42b33d0e9a064bb14855889b3c68bfa0d9087bca1bceca4"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.275608+00:00",
+            "signature": "23ea913cb6480fb7879edd67cb210c2b31c8003cc93c140642cb449481a49e6a"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.275608+00:00",
+            "signature": "b8e823a176ed85c666ffcdc4a2a774059af2719b11a08fc9ee4139dc4867ad4b"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.275608+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 438463,
+        "txHash": "6410c70fe2aa0a817cce135c7a571d8337515c36be443a5fa2fe553e5c7a11ec",
+        "anchoredAt": "2025-12-08T06:57:40.275608+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275608+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275608+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275608+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275608+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/FAC0B4B9-B1B3-4219-9760-1FB5",
+      "uetr": "40efdd6f-e476-43be-8e91-57177eb656ff",
+      "trn": "ABSA-OB-20251207-18AD",
+      "originalTimestamp": "2025-12-07T16:30:49.705523+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.275732+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:2507452030339989f726df9a4aa9eec4593780634fbf9a4a5327042a78c47acf",
+      "evidence": {
+        "txId": "07122501/FAC0B4B9-B1B3-4219-9760-1FB5",
+        "uetr": "40efdd6f-e476-43be-8e91-57177eb656ff",
+        "trn": "ABSA-OB-20251207-18AD",
+        "amount": 50000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.275732+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.275732+00:00",
+            "signature": "a4acca6e5c868634f1457105141f9ad8148daad4ea337d4fc8cdae12c2ba8090"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.275732+00:00",
+            "signature": "192b95b9d1bdb145490041ab5c85bc1b19ba5ce9b0a007ae9886611cb6994a32"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.275732+00:00",
+            "signature": "4d156febdeb6ad15749c7dcefab9683906a572d82c329ad29b2a91ef8be7982e"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.275732+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 411985,
+        "txHash": "40f3a267af42907bb755a1be4cbb23eb4ab0d6808d5402954a1d7366669916fc",
+        "anchoredAt": "2025-12-08T06:57:40.275732+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275732+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275732+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275732+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275732+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/5AE9C333-D382-48B5-AD64-196D",
+      "uetr": "bd686186-9971-4c9f-8980-28b9a03bf2b0",
+      "trn": "ABSA-OB-20251207-5E50",
+      "originalTimestamp": "2025-12-07T16:17:41.079843+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.275879+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:763718063532ae22b6ce9303b252eba17f229a7b0131ab71fcb97032141dd85b",
+      "evidence": {
+        "txId": "07122501/5AE9C333-D382-48B5-AD64-196D",
+        "uetr": "bd686186-9971-4c9f-8980-28b9a03bf2b0",
+        "trn": "ABSA-OB-20251207-5E50",
+        "amount": 50000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.275879+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.275879+00:00",
+            "signature": "cff83d8623dd6c367e28b30a24dcf95c3d0bbbdb459312c799862d41fa4c7cef"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.275879+00:00",
+            "signature": "6e32c26d7a4442eeeb7c727bc6af138e24b5f61fcf4d1e26fb3b3ec58916bb0e"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.275879+00:00",
+            "signature": "8ece5232dec7751f21357d9e4046dd4f12558a696804db10692d85c651c8c20d"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.275879+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 462636,
+        "txHash": "bf42e8ca75cb10348603e1cbf1f250f175420fcd6f4ceb19aa8e994138d40375",
+        "anchoredAt": "2025-12-08T06:57:40.275879+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275879+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275879+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275879+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.275879+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/ABBC09A0-AB3E-43FF-95F5-78CD",
+      "uetr": "199a72cd-5b7b-4a28-b702-273ad53ba4bc",
+      "trn": "ABSA-OB-20251207-1D99",
+      "originalTimestamp": "2025-12-07T16:14:12.890546+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.276033+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:687e63b8501563de0c4143929a7a81b7be69077bc5d02d1a05e7efad7ef93c25",
+      "evidence": {
+        "txId": "07122501/ABBC09A0-AB3E-43FF-95F5-78CD",
+        "uetr": "199a72cd-5b7b-4a28-b702-273ad53ba4bc",
+        "trn": "ABSA-OB-20251207-1D99",
+        "amount": 50000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.276033+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.276033+00:00",
+            "signature": "e18c2cc0f383449421016814dadf6ab2f4f9915f1e91be90cff7a1b5feeab683"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.276033+00:00",
+            "signature": "ab2a51cd88ea6a24365194f86ba9fa9ce58ba7355c3442ba7300a5d7846a14ea"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.276033+00:00",
+            "signature": "5007ab1be0afba93c7d0a1daef367c6dd5482e92993a0a97ee8ce492f0156ce9"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.276033+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 786029,
+        "txHash": "736138c66fffc9626cb75b779a134836d03f42f4df2b6b959ec9549adabb698d",
+        "anchoredAt": "2025-12-08T06:57:40.276033+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276033+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276033+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276033+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276033+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/51C5888E-0CD6-4988-BC1C-746E",
+      "uetr": "23d29492-54b3-4cea-9a52-4b8f0a2ea7b3",
+      "trn": "ABSA-OB-20251207-E913",
+      "originalTimestamp": "2025-12-07T13:55:21.883563+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.276220+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:84f97518b56bf31bfad1fef3a358179f95d620418e2754f52d4fa1ff6bc99bf1",
+      "evidence": {
+        "txId": "07122501/51C5888E-0CD6-4988-BC1C-746E",
+        "uetr": "23d29492-54b3-4cea-9a52-4b8f0a2ea7b3",
+        "trn": "ABSA-OB-20251207-E913",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.276220+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.276220+00:00",
+            "signature": "ea0df36852070e02fad7e0e2de2e98df7b7668b0ee55a39c66999eee4ab867d2"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.276220+00:00",
+            "signature": "6aea244e24e4b53ba59668fa42146816ba33e15780258b3cbb4e58a7668b0cea"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.276220+00:00",
+            "signature": "9f3b63721628884950abe8e13a6f76197de56d9dc19c3b42d23266898f6fc27f"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.276220+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 676934,
+        "txHash": "4a9a9e96dd0154a2b9d0c546f354110609298d028673cebe1e9f9a0c68f53450",
+        "anchoredAt": "2025-12-08T06:57:40.276220+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276220+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276220+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276220+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276220+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/0568FB4E-093B-4292-8C2C-CCC1",
+      "uetr": "5f7388c9-b9d5-49d5-9fae-65d94ee5981c",
+      "trn": "ABSA-OB-20251207-0A9C",
+      "originalTimestamp": "2025-12-07T13:33:29.251808+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.276384+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:f9d73daa30564e48f9189970f3d3f81da905b8dce8673ec488983fbed298160b",
+      "evidence": {
+        "txId": "07122501/0568FB4E-093B-4292-8C2C-CCC1",
+        "uetr": "5f7388c9-b9d5-49d5-9fae-65d94ee5981c",
+        "trn": "ABSA-OB-20251207-0A9C",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.276384+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.276384+00:00",
+            "signature": "d0757f9c13255988517fc39189fc4ed9889bee4dc837c3e87b460f655de0152f"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.276384+00:00",
+            "signature": "c4c0561b235968b2ce5f30ad8d138acf5a4a7878b0aab5ed131ba3112b6ac1e5"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.276384+00:00",
+            "signature": "30473d19108592a58bbe666c1952ae39bd7e87d199d17b9e01c79ac78b0cd2d5"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.276384+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 386526,
+        "txHash": "1ae1b402721372e04482606aeb94c102ad5434906f9788535a22d71781c2fa6b",
+        "anchoredAt": "2025-12-08T06:57:40.276384+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276384+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276384+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276384+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276384+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    },
+    {
+      "txId": "07122501/318A0F5D-C8C4-4174-9798-3828",
+      "uetr": "332d6089-a128-410c-9cec-950010e1738b",
+      "trn": "ABSA-OB-20251207-C3E8",
+      "originalTimestamp": "2025-12-07T13:27:58.700400+00:00",
+      "forceAckTimestamp": "2025-12-08T06:57:40.276545+00:00",
+      "beneficiaryAck": true,
+      "ackVisible": true,
+      "ackMethod": "OPERATOR_OVERRIDE",
+      "ackSignedBy": "bryan@korenet.cloud",
+      "evidenceHash": "sha256:ed8e3a741130594d04a94788700eecaa25d9cc901733e920fc445be8ddff4ae2",
+      "evidence": {
+        "txId": "07122501/318A0F5D-C8C4-4174-9798-3828",
+        "uetr": "332d6089-a128-410c-9cec-950010e1738b",
+        "trn": "ABSA-OB-20251207-C3E8",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "beneficiary": {
+          "accountName": "Bryan Wayne Maiden",
+          "accountNumber": "63143136273",
+          "bankName": "First National Bank",
+          "swiftCode": "FIRNZAJJ",
+          "branchCode": "250655"
+        },
+        "forceAckReason": "Beneficiary confirmation timeout - operator override authorized",
+        "forceAckTimestamp": "2025-12-08T06:57:40.276545+00:00",
+        "operatorId": "bryan@korenet.cloud",
+        "approvals": [
+          {
+            "approverId": "compliance@korechain.cloud",
+            "approverName": "Compliance Officer",
+            "approverRole": "Compliance",
+            "approvalTimestamp": "2025-12-08T06:57:40.276545+00:00",
+            "signature": "112fac2037c1fee337f481ecfd9f94d2bd7239b9dd3efddd85b36356b265599b"
+          },
+          {
+            "approverId": "ops-lead@korechain.cloud",
+            "approverName": "Operations Lead",
+            "approverRole": "Operations",
+            "approvalTimestamp": "2025-12-08T06:57:40.276545+00:00",
+            "signature": "be22ee892b569f01832df837e506dce18b96db1378f2f34bad503fdce2d7601b"
+          },
+          {
+            "approverId": "legal@korechain.cloud",
+            "approverName": "Legal Counsel",
+            "approverRole": "Legal",
+            "approvalTimestamp": "2025-12-08T06:57:40.276545+00:00",
+            "signature": "2a671913ff6c6d1bf47e0318d336fbf309af2aa41f081da7aefb5c4d3e5be865"
+          }
+        ]
+      },
+      "policyValidation": {
+        "requiredApprovals": 2,
+        "receivedApprovals": 3,
+        "thresholdMet": true,
+        "validatedAt": "2025-12-08T06:57:40.276545+00:00"
+      },
+      "chainAnchor": {
+        "blockNumber": 978072,
+        "txHash": "8491e2cf0fd44d8c065906a47b38e4353a4a276a5f000e127200ded394d2489a",
+        "anchoredAt": "2025-12-08T06:57:40.276545+00:00"
+      },
+      "digitalSignatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "role": "Primary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276545+00:00"
+        },
+        {
+          "signatory": "General Benjii",
+          "role": "Secondary Authority",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276545+00:00"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "role": "Cooperative",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276545+00:00"
+        },
+        {
+          "signatory": "Notary Public",
+          "role": "Notarization",
+          "status": "SIGNED",
+          "timestamp": "2025-12-08T06:57:40.276545+00:00"
+        }
+      ],
+      "status": "FORCE_ACK_COMPLETED",
+      "settlementStatus": "SETTLED",
+      "fundsStatus": "RELEASED_TO_CUSTOMER"
+    }
+  ],
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

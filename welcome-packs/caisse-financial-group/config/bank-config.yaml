@@ -1,0 +1,40 @@
+bank:
+  name: "Caisse Financial Group"
+  swiftCode: "FCPMCA41"
+  branchCode: "083900839"
+  country: "CA"
+  currency: "CAD"
+  jurisdiction: "OSFI"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 12
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_REGIONAL"
+  weeklyLimit: 2000000000.00
+  dailyLimit: 600000000.00
+  singleTransactionLimit: 200000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "LYNX"
+    enabled: true
+  - type: "LVTS"
+    enabled: true
+  - type: "ACSS"
+    enabled: true
+  - type: "INTERAC"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "OSFI"
+  - "BOC"
+  - "FINTRAC"
+
+branding:
+  primaryColorHex: "#00754A"
+  secondaryColorHex: "#FFD200"

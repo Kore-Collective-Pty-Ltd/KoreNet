@@ -1,0 +1,38 @@
+root = true
+
+# All files
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# C# files
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# Suppress CS0436 (type conflicts) for generated code
+[**/obj/**/*.cs]
+dotnet_diagnostic.CS0436.severity = none
+
+[**/Protos/**/*.cs]
+dotnet_diagnostic.CS0436.severity = none
+
+[**/*_generated.cs]
+dotnet_diagnostic.CS0436.severity = none
+
+[**/*.g.cs]
+dotnet_diagnostic.CS0436.severity = none
+
+# Elevate nullability warnings to errors for new code
+dotnet_diagnostic.CS8600.severity = warning
+dotnet_diagnostic.CS8601.severity = warning
+dotnet_diagnostic.CS8602.severity = warning
+dotnet_diagnostic.CS8603.severity = warning
+dotnet_diagnostic.CS8604.severity = warning
+dotnet_diagnostic.CS8618.severity = warning
+dotnet_diagnostic.CS8625.severity = warning
+
+# Project files
+[*.csproj]
+indent_size = 2

@@ -1,0 +1,5 @@
+{
+  "endpoint": "4.236.240.87:80",
+  "method": "fabric.reconcile.v1.Ledgers.ReconcileAndBroadcast",
+  "error": "[Errno 2] No such file or directory: 'grpcurl'"
+}

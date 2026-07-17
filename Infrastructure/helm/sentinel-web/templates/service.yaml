@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "sentinel-web.fullname" . }}
+  labels:
+    {{- include "sentinel-web.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+      protocol: TCP
+      name: http
+    {{- if .Values.service.grpcPort }}
+    - port: {{ .Values.service.grpcPort }}
+      targetPort: {{ .Values.service.grpcTargetPort }}
+      protocol: TCP
+      name: grpc
+    {{- end }}
+  selector:
+    {{- include "sentinel-web.selectorLabels" . | nindent 4 }}

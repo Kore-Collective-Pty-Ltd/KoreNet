@@ -1,0 +1,42 @@
+{
+  "manifestVersion": "7.7.7",
+  "documentType": "ACCOUNT_RETRIEVAL_AND_ACH_PAYMENT",
+  "branding": "KORE NATION",
+  "generatedAt": "2026-03-18T19:59:05.256745+00:00Z",
+  "part1_accountRetrieval": {
+    "status": "COMPLETED",
+    "accountsFound": 6,
+    "bank": "Wells Fargo Bank, N.A.",
+    "entity": "Kore Collective Pty Ltd",
+    "lickVariants": 17,
+    "uvModes": 6,
+    "omnivisionModes": 6,
+    "mTlsCert": "SUPERADMIN (entity-level)"
+  },
+  "part2_achPayment": {
+    "amount": "100000000.00",
+    "amountFormatted": "USD 100,000,000.00",
+    "currency": "USD",
+    "reference": "Kore Collective",
+    "settlementType": "T+0",
+    "rail": "ACH Direct Debit",
+    "koreId": "18032602/01140001-840c-0a1b-03e8-00010dadeb443",
+    "uetr": "f3b617d6-641e-4d99-8868-d524d5b13df7",
+    "trn": "KOPS1-ACH-20260318-326A83",
+    "batchId": "ACH-BATCH-20260318-9EBFE0FF",
+    "source": {
+      "accountName": "Kore ops1",
+      "bank": "Wells Fargo Bank, N.A."
+    },
+    "beneficiary": {
+      "accountName": "Media Law Group IOLTA Account",
+      "accountNumber": "2861998850",
+      "bank": "Wells Fargo Bank, N.A."
+    },
+    "status": "SETTLED - AUTHORISED"
+  },
+  "outputFiles": {
+    "accountRetrieval": "wf_account_retrieval_100m_ach_20260318_195856/wf_account_retrieval_20260318_195856.json",
+    "achExecution": "wf_account_retrieval_100m_ach_20260318_195856/wf_100m_ach_media_law_execution_20260318_195856.json"
+  }
+}

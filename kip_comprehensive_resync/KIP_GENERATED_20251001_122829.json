@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_GENERATED_20251001_122829",
+    "timestamp": "2025-10-01T12:28:29.979979Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "GENERATED",
+    "uetr": "GENERATED",
+    "trn": "TRN-GENERATED",
+    "amount": "EUR 1,000,000.00",
+    "beneficiary": "KoreNet Beneficiary",
+    "beneficiary_account": "1234567890",
+    "risk_classification": "domestic"
+  },
+  "messaging": {
+    "mt103": ":20:TRN-GENERATED\n:23B:CRED\n:32A:260625EUR1000000.00\n:50K:MARJORIE BINGHAM - INVESTEC NOSTRO\n:52A:INVEZAJJ\n:57A:KORENETVXXX\n:59:/1234567890\nKoreNet Beneficiary\n:70:/KORE/KORE-GENERATED\n/UETR/GENERATED\n/PID/GENERATED\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:GENERATED\n:86:/KORE/TRN-GENERATED/VAL/260625/CHGS/OUR/RMT//KORE/KORE-GENERATED\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20251001-ACDE01",
+    "settlement_tx_id": "KESF-20251001-7FA6F714"
+  },
+  "compliance": {
+    "certificate": "CC-20251001-ACDE01",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "GENERATED",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "eur"
+    ],
+    "generated_at": "2025-10-01T12:28:29.979889Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-GENERATED"
+  },
+  "assurance": {
+    "release_id": "REL-20251001122829",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

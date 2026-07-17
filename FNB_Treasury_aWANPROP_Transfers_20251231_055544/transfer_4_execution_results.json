@@ -1,0 +1,335 @@
+{
+  "transfer_number": 4,
+  "kore_id": "KORE-TXN-31122505/5A8B5184",
+  "uetr": "BB35FDCB-F5CE-4F53-AA4C-54D8CC713ADF",
+  "trn": "TRN202512310555441C5DB5",
+  "escrow_id": "KESF-20251231-67C5BED9",
+  "release_id": "REL-20251231055544-621B4D",
+  "compliance_cert": "CC-20251231-3D2C587E",
+  "settlement_id": "SET-68B86479",
+  "treasury_hold_id": "TH-747DF389",
+  "execution_time": "2025-12-31T05:55:44.866060+00:00",
+  "settlement_time": "2025-12-31T05:55:44.866352+00:00",
+  "amount": 2000.0,
+  "currency": "ZAR",
+  "source": {
+    "account_number": "62792142095",
+    "account_name": "Kore Collective Pty Ltd - FNB Treasury",
+    "bank_name": "First National Bank",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655",
+    "vault_id": "FNB-ZAR-VAULT-TREASURY",
+    "core_ledger_id": "KC-CORELEDGER-FNB-TREASURY"
+  },
+  "destination": {
+    "account_number": "63099748536",
+    "account_name": "aWANPROP",
+    "bank_name": "First National Bank",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655"
+  },
+  "reference": "Treasury Transfer",
+  "phases": {
+    "phase1_validation": {
+      "kyc_aml_clearance": "CLEARED",
+      "sanctions_screening": "PASSED",
+      "source_of_funds": "VERIFIED - FNB Treasury Account",
+      "treasury_balance_check": "SUFFICIENT",
+      "authorization_level": "SUPERADMIN APPROVED",
+      "beneficiary_verification": "VERIFIED",
+      "internal_transfer_eligible": true,
+      "same_bank_transfer": true,
+      "timestamp": "2025-12-31T05:55:44.866060+00:00"
+    },
+    "phase2_escrow": {
+      "escrow_id": "KESF-20251231-67C5BED9",
+      "contract_type": "Internal Book Transfer Escrow",
+      "platform": "KoreNet Escrow Framework",
+      "amount": "2000.0",
+      "currency": "ZAR",
+      "source_account": "62792142095",
+      "destination_account": "63099748536",
+      "settlement_policy": "T+0 Immediate",
+      "required_signers": 2,
+      "signers": [
+        "Treasury",
+        "Legal"
+      ],
+      "contract_hash": "4fef31314186794eee422b4e49eb876fde670eabd6111f6b386cf8ac5ba0d205",
+      "status": "ACTIVE"
+    },
+    "phase3_reservation": {
+      "treasury_hold_id": "TH-747DF389",
+      "amount": 2000.0,
+      "status": "RESERVED"
+    },
+    "phase4_instruction": {
+      "uetr": "BB35FDCB-F5CE-4F53-AA4C-54D8CC713ADF",
+      "trn": "TRN202512310555441C5DB5",
+      "kore_id": "KORE-TXN-31122505/5A8B5184"
+    },
+    "phase5_execution": {
+      "lick_signature": "2345e32a1cff6628e758f25cfca38320d091ee7f2949cd6530eb87caa9359b97",
+      "status": "EXECUTED"
+    },
+    "phase6_settlement": {
+      "settlement_id": "SET-68B86479",
+      "status": "SETTLED",
+      "type": "T+0_INTERNAL_BOOK"
+    },
+    "phase7_ull_broadcast": {
+      "broadcast_results": {
+        "KoreNetwork": "ACK",
+        "KorePulse": "ACK",
+        "KoreGuard": "ACK",
+        "KoreRouter": "ACK",
+        "KoreSettlement": "ACK",
+        "MasterVault": "ACK",
+        "BALKC": "ACK",
+        "KoreChain.Validators": "ACK",
+        "EscrowRegistry": "ACK",
+        "ComplianceEngine": "ACK"
+      },
+      "status": "COMPLETED"
+    },
+    "phase8_documentation": {
+      "mt103": {
+        "message_type": "MT103",
+        "field_20": "FNB-BOOK-20251231-113D726E",
+        "field_23B": "CRED",
+        "field_32A": "251231ZAR2000.00",
+        "field_50K": "/62792142095\nKore Collective Pty Ltd - FNB Treasury\nJOHANNESBURG ZA",
+        "field_52A": "FIRNZAJJ",
+        "field_57A": "FIRNZAJJ",
+        "field_59": "/63099748536\naWANPROP\nFirst National Bank",
+        "field_70": "TREASURY TRANSFER\nKORE-TXN-31122505/5A8B5184\nT+0 INTERNAL BOOK TRANSFER",
+        "field_71A": "OUR",
+        "field_72": "/INS/FIRNZAJJ\n/ACC/63099748536\n/ACK/REQUEST ACKNOWLEDGMENT"
+      },
+      "pacs008": {
+        "Document": {
+          "FIToFICstmrCdtTrf": {
+            "GrpHdr": {
+              "MsgId": "KORE-TXN-31122505/5A8B5184",
+              "CreDtTm": "2025-12-31T05:55:44.866060+00:00",
+              "NbOfTxs": "1",
+              "SttlmInf": {
+                "SttlmMtd": "CLRG",
+                "ClrSys": {
+                  "Cd": "RTG"
+                }
+              }
+            },
+            "CdtTrfTxInf": {
+              "PmtId": {
+                "InstrId": "KORE-TXN-31122505/5A8B5184",
+                "EndToEndId": "BB35FDCB-F5CE-4F53-AA4C-54D8CC713ADF",
+                "TxId": "TRN202512310555441C5DB5",
+                "UETR": "BB35FDCB-F5CE-4F53-AA4C-54D8CC713ADF"
+              },
+              "IntrBkSttlmAmt": {
+                "Ccy": "ZAR",
+                "Value": "2000.0"
+              },
+              "Dbtr": {
+                "Nm": "Kore Collective Pty Ltd - FNB Treasury"
+              },
+              "DbtrAcct": {
+                "Id": {
+                  "Othr": {
+                    "Id": "62792142095"
+                  }
+                }
+              },
+              "DbtrAgt": {
+                "FinInstnId": {
+                  "BICFI": "FIRNZAJJ"
+                }
+              },
+              "CdtrAgt": {
+                "FinInstnId": {
+                  "BICFI": "FIRNZAJJ"
+                }
+              },
+              "Cdtr": {
+                "Nm": "aWANPROP"
+              },
+              "CdtrAcct": {
+                "Id": {
+                  "Othr": {
+                    "Id": "63099748536"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "compliance": {
+        "certificate_number": "CC-20251231-3D2C587E",
+        "transfer_id": "KORE-TXN-31122505/5A8B5184",
+        "uetr": "BB35FDCB-F5CE-4F53-AA4C-54D8CC713ADF",
+        "compliance_status": "APPROVED",
+        "checks": {
+          "aml_check": "PASSED",
+          "sanctions_check": "PASSED",
+          "kyc_status": "VERIFIED",
+          "fraud_check": "PASSED",
+          "limit_check": "PASSED",
+          "source_of_funds": "VERIFIED"
+        },
+        "authorized_by": "KoreNet Compliance System",
+        "compliance_officer": "Bryan Maiden",
+        "regulatory_framework": "SARB-FIC-2024",
+        "risk_classification": "LOW",
+        "transfer_type": "DOMESTIC",
+        "timestamp": "2025-12-31T05:55:44.866060+00:00"
+      },
+      "traces": {
+        "hummingbird_trace": {
+          "trace_id": "HB-B1A4832F",
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "kore_id": "KORE-TXN-31122505/5A8B5184",
+          "uetr": "BB35FDCB-F5CE-4F53-AA4C-54D8CC713ADF",
+          "hops": [
+            {
+              "level": 1,
+              "node": "FNB Treasury",
+              "account": "62792142095",
+              "status": "DEBIT_POSTED"
+            },
+            {
+              "level": 2,
+              "node": "FNB Internal Clearing",
+              "status": "PROCESSED"
+            },
+            {
+              "level": 3,
+              "node": "FNB Book Transfer Engine",
+              "status": "EXECUTED"
+            },
+            {
+              "level": 4,
+              "node": "FNB Beneficiary Processing",
+              "status": "CREDIT_APPLIED"
+            },
+            {
+              "level": 5,
+              "node": "aWANPROP Account",
+              "account": "63099748536",
+              "status": "CREDIT_POSTED"
+            }
+          ]
+        },
+        "sniff_sniff_trace": {
+          "trace_id": "SS-1DA34E25",
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "kore_id": "KORE-TXN-31122505/5A8B5184",
+          "fund_location": "DESTINATION_ACCOUNT",
+          "fund_status": "AVAILABLE_SPENDABLE",
+          "ledger_status": "SYNCHRONIZED"
+        },
+        "deep_ledger_trace": {
+          "trace_id": "DL-2A617DD5",
+          "levels": [
+            3,
+            4
+          ],
+          "kore_id": "KORE-TXN-31122505/5A8B5184",
+          "source_ledger": "KC-CORELEDGER-FNB-TREASURY",
+          "entries": [
+            {
+              "type": "DEBIT",
+              "account": "62792142095",
+              "amount": "-2000.00",
+              "status": "POSTED"
+            },
+            {
+              "type": "CREDIT",
+              "account": "63099748536",
+              "amount": "+2000.00",
+              "status": "POSTED"
+            }
+          ]
+        }
+      },
+      "ledgers": {
+        "debit": {
+          "account": "62792142095",
+          "account_name": "Kore Collective Pty Ltd - FNB Treasury",
+          "amount": "-2000.00",
+          "currency": "ZAR",
+          "status": "POSTED",
+          "timestamp": "2025-12-31T05:55:44.866060+00:00"
+        },
+        "credit": {
+          "account": "63099748536",
+          "account_name": "aWANPROP",
+          "amount": "+2000.00",
+          "currency": "ZAR",
+          "status": "POSTED",
+          "timestamp": "2025-12-31T05:55:44.866352+00:00"
+        }
+      }
+    }
+  },
+  "escrow_contract_hash": "4fef31314186794eee422b4e49eb876fde670eabd6111f6b386cf8ac5ba0d205",
+  "lick_signature": "2345e32a1cff6628e758f25cfca38320d091ee7f2949cd6530eb87caa9359b97",
+  "settlement_status": "SETTLED",
+  "funds_visible": true,
+  "funds_spendable": true,
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.086194+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.086194+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.086221+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.086225+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.086228+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.086228+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.086228+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.086228+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.086228+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.086228+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.086228+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

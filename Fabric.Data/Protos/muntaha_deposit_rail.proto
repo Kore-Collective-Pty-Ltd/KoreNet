@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+option csharp_namespace = "Fabric.Data.Protos.MuntahaDepositRail";
+
+package fabric.muntaha.v1;
+
+// Muntaha System M1 Deposit Rail gRPC Service
+// Supports the full ledger lifecycle: Pending -> Verified -> Posted -> Completed
+service MuntahaDepositRail {
+  // Execute the full deposit lifecycle (Record -> Verify -> Post -> Complete)
+  rpc ExecuteFullDeposit(MuntahaFullDepositRequest) returns (MuntahaFullDepositResponse);
+
+  // Individual stage operations
+  rpc RecordReceipt(MuntahaRecordReceiptRequest) returns (MuntahaRecordReceiptResponse);
+  rpc VerifyReceipt(MuntahaVerifyRequest) returns (MuntahaStageResponse);
+  rpc PostReceipt(MuntahaPostRequest) returns (MuntahaStageResponse);
+  rpc CompleteReceipt(MuntahaCompleteRequest) returns (MuntahaStageResponse);
+
+  // Balance verification
+  rpc CheckBalance(MuntahaBalanceRequest) returns (MuntahaBalanceResponse);
+
+  // Status queries
+  rpc GetEntryStatus(MuntahaStatusRequest) returns (MuntahaStatusResponse);
+}
+
+// Full deposit lifecycle request
+message MuntahaFullDepositRequest {
+  string uetr = 1;
+  string amount = 2;
+  string currency = 3;
+  string to_account_number = 4;
+  string source_bridge = 5;
+  string payout_route = 6;
+  repeated string signers = 7;
+  bool approved_execution = 8;
+  bool dry_run = 9;
+}
+
+// Full deposit lifecycle response
+message MuntahaFullDepositResponse {
+  bool success = 1;
+  string lifecycle_id = 2;
+  string uetr = 3;
+  string tx_id = 4;
+  string final_state = 5;
+  string kore_id = 6;
+  string error = 7;
+  string timestamp = 8;
+  MuntahaStageResult record_result = 9;
+  MuntahaStageResult verify_result = 10;
+  MuntahaStageResult post_result = 11;
+  MuntahaStageResult complete_result = 12;
+}
+
+// Record receipt request
+message MuntahaRecordReceiptRequest {
+  string uetr = 1;
+  string amount = 2;
+  string currency = 3;
+  string to_account_number = 4;
+}
+
+// Record receipt response
+message MuntahaRecordReceiptResponse {
+  bool success = 1;
+  string status = 2;
+  string tx_id = 3;
+  string created_at = 4;
+  string uetr = 5;
+  string ledger_state = 6;
+  string error = 7;
+}
+
+// Verify receipt request
+message MuntahaVerifyRequest {
+  string uetr = 1;
+}
+
+// Post receipt request
+message MuntahaPostRequest {
+  string uetr = 1;
+}
+
+// Complete receipt request
+message MuntahaCompleteRequest {
+  string uetr = 1;
+}
+
+// Generic stage response (for verify, post, complete)
+message MuntahaStageResponse {
+  bool success = 1;
+  string operation = 2;
+  string uetr = 3;
+  string ledger_state = 4;
+  string error = 5;
+  string timestamp = 6;
+}
+
+// Stage result embedded in full lifecycle response
+message MuntahaStageResult {
+  bool success = 1;
+  string operation = 2;
+  string ledger_state = 3;
+  string error = 4;
+  string timestamp = 5;
+}
+
+// Balance request
+message MuntahaBalanceRequest {
+  string account_reference = 1;
+}
+
+// Balance response
+message MuntahaBalanceResponse {
+  bool success = 1;
+  string balance = 2;
+  string currency = 3;
+  string account_reference = 4;
+  string timestamp = 5;
+  string error = 6;
+}
+
+// Status request
+message MuntahaStatusRequest {
+  string uetr = 1;
+}
+
+// Status response
+message MuntahaStatusResponse {
+  bool success = 1;
+  string uetr = 2;
+  string tx_id = 3;
+  string amount = 4;
+  string currency = 5;
+  string to_account_number = 6;
+  string state = 7;
+  string created_at = 8;
+  string verified_at = 9;
+  string posted_at = 10;
+  string completed_at = 11;
+  string error = 12;
+}

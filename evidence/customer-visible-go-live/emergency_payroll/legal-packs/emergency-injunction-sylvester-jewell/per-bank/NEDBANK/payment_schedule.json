@@ -1,0 +1,20 @@
+[
+  {
+    "path": "evidence\\customer-visible-go-live\\emergency_payroll\\EPR-RB-20260619210550-FE9A2917\\payments\\N.M_Kamoto_EMP-387890\\payment_record.json",
+    "beneficiaryId": "EMP-387890",
+    "beneficiaryName": "N.M Kamoto",
+    "amount": 803350.0,
+    "currency": "ZAR",
+    "status": "SETTLED",
+    "rail": "SAMOS_RTGS",
+    "bankAck": "CNF-10D39A8240",
+    "eftReference": "PAYROLL-RTGS-EMP-387890",
+    "runbookId": "EPR-RB-20260619210550-FE9A2917",
+    "destinationBank": "NEDBANK",
+    "destinationBankRaw": "Nedbank",
+    "destinationAccount": "1325210501",
+    "sourceBank": "FNB",
+    "sourceBic": "FIRNZAJJ",
+    "sourceAccount": "62792142095"
+  }
+]

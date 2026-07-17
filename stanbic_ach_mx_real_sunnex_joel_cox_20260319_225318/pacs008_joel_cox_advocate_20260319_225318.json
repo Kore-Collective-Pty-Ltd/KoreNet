@@ -1,0 +1,109 @@
+{
+  "messageType": "pacs.008.001.08",
+  "groupHeader": {
+    "messageId": "PACS008-JOELCOX-20260319225318-C9A1051D",
+    "creationDateTime": "2026-03-19T22:53:19.158Z",
+    "numberOfTransactions": 1,
+    "settlementInformation": {
+      "settlementMethod": "CLRG",
+      "clearingSystem": "ACH",
+      "settlementDate": "2026-03-19"
+    },
+    "instructingAgent": "SBICUGKX",
+    "instructedAgent": "BARCUGKX"
+  },
+  "creditTransferTransactionInformation": {
+    "paymentId": {
+      "instructionId": "INSTR-BBFD3567A7",
+      "endToEndId": "a70a60ae-49f9-483f-b7ae-c92f5323e0db",
+      "uetr": "a70a60ae-49f9-483f-b7ae-c92f5323e0db",
+      "transactionId": "KC-ABSA-ACH-20260319-36DD5E"
+    },
+    "interbankSettlementAmount": {
+      "currency": "USD",
+      "amount": "30000000.00"
+    },
+    "interbankSettlementDate": "2026-03-19",
+    "chargeBearer": "DEBT",
+    "instructingAgent": {
+      "financialInstitutionId": {
+        "bicfi": "SBICUGKX",
+        "name": "Stanbic Bank Uganda Limited",
+        "clearingSystemMemberId": "051001"
+      }
+    },
+    "intermediaryAgent1": {
+      "financialInstitutionId": {
+        "bicfi": "CITIUS33XXX",
+        "name": "Citibank N.A."
+      }
+    },
+    "instructedAgent": {
+      "financialInstitutionId": {
+        "bicfi": "BARCUGKX",
+        "name": "ABSA Uganda"
+      }
+    },
+    "debtor": {
+      "name": "Kore Operations 1",
+      "postalAddress": {
+        "country": "ZA",
+        "addressLine": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+      },
+      "id": {
+        "organisationId": {
+          "othr": {
+            "id": "2020/118214/07"
+          }
+        }
+      }
+    },
+    "debtorAccount": {
+      "id": "9030051001",
+      "currency": "ZAR"
+    },
+    "debtorAgent": {
+      "financialInstitutionId": {
+        "bicfi": "SBICUGKX",
+        "name": "Stanbic Bank Uganda Limited"
+      }
+    },
+    "creditor": {
+      "name": "Joel Cox Advocate",
+      "postalAddress": {
+        "country": "UG",
+        "addressLine": "ABSA Bank Uganda, Ntinda Branch, Kampala, Uganda"
+      }
+    },
+    "creditorAccount": {
+      "id": "6009525287"
+    },
+    "creditorAgent": {
+      "financialInstitutionId": {
+        "bicfi": "BARCUGKX",
+        "name": "ABSA Uganda"
+      }
+    },
+    "remittanceInformation": {
+      "unstructured": [
+        "ACH DIRECT DEBIT USD 30,000,000.00 - KORE COLLECTIVE - JOEL COX ADVOCATE - TREASURY TRANSFER",
+        "Source: KORE-OPS-1-STANBIC -> Joel Cox Advocate",
+        "KoreID: KORE-TXN-19032602/5E663D0C-C64A",
+        "UETR: a70a60ae-49f9-483f-b7ae-c92f5323e0db",
+        "/ACK/REQUEST ACKNOWLEDGMENT",
+        "/SETTLEMENT/T+0"
+      ]
+    }
+  },
+  "koreNetMetadata": {
+    "koreId": "KORE-TXN-19032602/5E663D0C-C64A",
+    "uetr": "a70a60ae-49f9-483f-b7ae-c92f5323e0db",
+    "trn": "KC-ABSA-ACH-20260319-36DD5E",
+    "reference": "KORE COLLECTIVE - JOEL COX ADVOCATE - TREASURY TRANSFER",
+    "settlementType": "T+0",
+    "generatedAt": "2026-03-19T22:53:19.158Z",
+    "gfoSession": "GFO-20260319225318-8E26D4F4",
+    "quantumSession": "QHS-20260319225318-744E677F",
+    "bankOfficer": "Matovu Fiona Zelda"
+  }
+}

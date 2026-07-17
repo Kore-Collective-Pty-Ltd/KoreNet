@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+
+namespace KoreNet.API.Models
+{
+    public class EscrowSettlementRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string Purpose { get; set; } = string.Empty;
+        public DateTime ValueDate { get; set; }
+
+        public BeneficiaryDetails Beneficiary { get; set; } = new();
+        public EscrowContractSpec EscrowContract { get; set; } = new();
+        public PreExecutionChecks PreExecutionChecks { get; set; } = new();
+        public List<string> RequiredAttachments { get; set; } = new();
+
+        public string RequestorEmail { get; set; } = string.Empty;
+        public string Environment { get; set; } = "production";
+        public string Priority { get; set; } = "Critical";
+
+        /// <summary>
+        /// Enable auto-approval for internal KoreNet operations.
+        /// When true, bypasses manual validation requirements and auto-generates compliance documentation IDs.
+        /// </summary>
+        public bool AutoApproval { get; set; } = true;
+    }
+
+
+    public class BeneficiaryContact
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+    }
+
+    public class EscrowContractSpec
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public string Platform { get; set; } = "KoreNet Escrow Framework";
+        public string Environment { get; set; } = "production";
+        public string ContractType { get; set; } = "Multisig Escrow (on-chain anchor + off-chain bank settlement)";
+        public string CurrencyHandling { get; set; } = "fiat-rail (USD) with on-chain USD stablecoin mirror / proof-of-funds";
+        public SettlementPolicy SettlementPolicy { get; set; } = new();
+        public MultisigConfig Multisig { get; set; } = new();
+        public List<string> ReleaseConditions { get; set; } = new();
+        public int DisputeWindowHours { get; set; } = 24;
+        public bool AuditTrailEnabled { get; set; } = true;
+    }
+
+    public class SettlementPolicy
+    {
+        public string RequestedSettlement { get; set; } = "T+0";
+        public string Finality { get; set; } = "subject to beneficiary bank credit and treasury confirmation";
+    }
+
+    public class MultisigConfig
+    {
+        public int RequiredSigners { get; set; } = 2;
+        public List<string> SignerRoles { get; set; } = new() { "Treasury_Signer", "Legal_Signer" };
+    }
+
+    public class PreExecutionChecks
+    {
+        public string KycDocId { get; set; } = string.Empty;
+        public string SanctionsScreeningResult { get; set; } = string.Empty;
+        public string SourceOfFundsDocId { get; set; } = string.Empty;
+        public string TreasuryBalanceProofId { get; set; } = string.Empty;
+        public string BoardApprovalDocId { get; set; } = string.Empty;
+        public bool CorrespondentBankConfirmed { get; set; }
+        public bool SwiftUetrEnabled { get; set; } = true;
+
+        /// <summary>
+        /// Indicates that auto-approval has been applied to this request.
+        /// When true, compliance documentation IDs are auto-generated.
+        /// </summary>
+        public bool AutoApproved { get; set; }
+    }
+
+    public class EscrowSettlementResult
+    {
+        public bool Success { get; set; }
+        public string EscrowAddress { get; set; } = string.Empty;
+        public string EscrowContractHash { get; set; } = string.Empty;
+        public string TreasuryHoldId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string BankInstructionReference { get; set; } = string.Empty;
+        public string ClientPortalRef { get; set; } = string.Empty;
+        public string AuditLogId { get; set; } = string.Empty;
+        public string FinalStatus { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+
+        public DateTime InitiatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+
+        public List<ExecutionStep> ExecutionSteps { get; set; } = new();
+        public List<string> NotificationsSent { get; set; } = new();
+        public string ComprehensivePdfPath { get; set; } = string.Empty;
+    }
+
+    public class ExecutionStep
+    {
+        public int StepNumber { get; set; }
+        public string StepName { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+        public string Details { get; set; } = string.Empty;
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+
+    public class BankPaymentInstruction
+    {
+        public string PaymentType { get; set; } = "High-value RTGS / Wire";
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public BeneficiaryDetails Beneficiary { get; set; } = new();
+        public string ValueDate { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public List<string> RequiredApprovals { get; set; } = new();
+    }
+
+    public class TreasuryApprovalRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public BankPaymentInstruction PaymentInstruction { get; set; } = new();
+        public List<string> ApproverEmails { get; set; } = new();
+        public string RequestedBy { get; set; } = string.Empty;
+        public DateTime RequestedAt { get; set; }
+    }
+
+    public class BankCreditConfirmation
+    {
+        public string Uetr { get; set; } = string.Empty;
+        public string BankReference { get; set; } = string.Empty;
+        public bool CreditConfirmed { get; set; }
+        public DateTime ConfirmedAt { get; set; }
+        public string BankName { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+    }
+
+    public class MultisigReleaseRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public List<SignerApproval> Approvals { get; set; } = new();
+        public BankCreditConfirmation BankConfirmation { get; set; } = new();
+    }
+
+    public class SignerApproval
+    {
+        public string SignerRole { get; set; } = string.Empty;
+        public string SignerName { get; set; } = string.Empty;
+        public string SignerEmail { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public DateTime SignedAt { get; set; }
+        public string LickSignature { get; set; } = string.Empty;
+    }
+
+    public class ClientPortalUpdate
+    {
+        public string ClientPortalRef { get; set; } = string.Empty;
+        public string EscrowId { get; set; } = string.Empty;
+        public bool FundsVisible { get; set; }
+        public bool Spendable { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    public class EscrowRollbackRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+        public string InitiatedBy { get; set; } = string.Empty;
+        public DateTime InitiatedAt { get; set; }
+    }
+
+    public class EscrowRollbackResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string TreasuryHoldId { get; set; } = string.Empty;
+        public bool FundsUnreserved { get; set; }
+        public string IncidentRecordId { get; set; } = string.Empty;
+        public List<string> NotificationsSent { get; set; } = new();
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class SignOffRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public string SignerName { get; set; } = string.Empty;
+        public string SignerRole { get; set; } = string.Empty;
+        public string SignerEmail { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public bool AutoApprove { get; set; } = false;
+    }
+
+    public class SignOffResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string SignerName { get; set; } = string.Empty;
+        public string SignerRole { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public DateTime SignedAt { get; set; }
+        public bool AutoApproved { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+}

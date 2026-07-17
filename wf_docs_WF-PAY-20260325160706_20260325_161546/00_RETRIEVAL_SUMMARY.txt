@@ -1,0 +1,85 @@
+WELLS FARGO DOCUMENT RETRIEVAL SUMMARY
+================================================================================
+
+Payment ID: WF-PAY-20260325160706
+Retrieval Date: 2026-03-25 16:15:50 UTC
+API Base URL: https://api.wellsfargo.com
+Total Documents Attempted: 9
+Successfully Retrieved: 0
+Failed: 9
+
+================================================================================
+AUTHENTICATION CONFIGURATION
+================================================================================
+
+mTLS Certificate: C:\Users\bryan/.korenet/certs/superadmin.pem
+mTLS Key: C:\Users\bryan/.korenet/certs/superadmin.key
+API Key Configured: No
+
+================================================================================
+SUCCESSFUL RETRIEVALS (0)
+================================================================================
+
+
+================================================================================
+FAILED RETRIEVALS (9)
+================================================================================
+
+
+✗ payment_confirmation
+  Endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits/WF-PAY-20260325160706/confirmation
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: 51a81e55-d6bd-4fce-a8d6-6e6dad76f8ba
+
+✗ proof_of_payment
+  Endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits/WF-PAY-20260325160706/proof-of-payment
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: cd8b62fd-8f0c-4172-8089-61992d80135c
+
+✗ transfer_slip
+  Endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits/WF-PAY-20260325160706/transfer-slip
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: 683b8009-48d3-4240-9ea4-6780daf5c961
+
+✗ settlement_advice
+  Endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits/WF-PAY-20260325160706/settlement-advice
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: 1eb70789-53f2-4e93-a4b4-57e70c17afd0
+
+✗ debit_notification
+  Endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits/WF-PAY-20260325160706/debit-notification
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: b6f35847-863a-47b2-ac22-c2a4c394a9aa
+
+✗ ach_file
+  Endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits/WF-PAY-20260325160706/ach-file
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: 74a59ab3-b452-41a4-a332-5fb04f05857c
+
+✗ payment_status
+  Endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits/WF-PAY-20260325160706
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: d1f96f7c-31a0-405d-be88-4d3568a74068
+
+✗ transaction_trace
+  Endpoint: https://api.wellsfargo.com/banking/v1/payments/WF-PAY-20260325160706/trace
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: 61b86bea-010b-4cd7-a203-880a7a2b4f8d
+
+✗ audit_log
+  Endpoint: https://api.wellsfargo.com/banking/v1/payments/WF-PAY-20260325160706/audit-log
+  Status: HTTP 400
+  Error: {'errors': [{'error_code': '400-024', 'description': 'Missing or invalid client digital certificate.', 'api_specification_url': 'https://developer.wellsfargo.com'}]}
+  Request ID: 6b37525a-512f-40e6-89a9-ad5bf1c50d20
+
+================================================================================
+END OF REPORT
+================================================================================

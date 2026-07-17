@@ -1,0 +1,24 @@
+# Strategic-merge patch: give korenet-api a durable, shared GO-LIVE state path.
+# Apply AFTER the PVC exists and AFTER rolling an image built from the
+# persistence-enabled KoreOps.PNR.Module (reload-on-change).
+#
+#   kubectl -n default patch deploy korenet-korenet-api \
+#     --patch-file Infrastructure/k8s/pnr-golive-state/patch-korenet-api-pnr-golive-state.yaml
+#
+# The env var is what activates persistence; without it the store stays
+# in-memory (fail-closed). The volume is RWX so both replicas share one file.
+spec:
+  template:
+    spec:
+      volumes:
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: pnr-golive-state
+      containers:
+        - name: korenet-korenet-api
+          env:
+            - name: PNR_GOLIVE_STATE_PATH
+              value: /app/state/pnr/golive-state.json
+          volumeMounts:
+            - name: pnr-golive-state
+              mountPath: /app/state/pnr

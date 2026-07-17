@@ -1,0 +1,697 @@
+<?xml version="1.0" ?>
+<hsbc_hong_kong_ledger>
+  <item>
+    <hsbc_ledger_metadata>
+      <ledger_id>HSBC-HK-EIB-LEDGER-20251007-21804468</ledger_id>
+      <original_ledger_id>EIB-LEDGER-20251007-21804468</original_ledger_id>
+      <creation_date>2025-10-07T12:33:32.253671+00:00</creation_date>
+      <total_value_usd>20000000000.00</total_value_usd>
+      <total_value_hkd>156000000000.000</total_value_hkd>
+      <base_currency>USD</base_currency>
+      <reporting_currency>HKD</reporting_currency>
+      <bank_identifier>HSBCHKHHHKH</bank_identifier>
+      <regulatory_authority>Hong Kong Monetary Authority (HKMA)</regulatory_authority>
+      <ledger_version>1.0.0-HSBC-HK</ledger_version>
+      <format_standard>HKMA Banking Return / SWIFT MT940 Compatible</format_standard>
+      <conversion_timestamp>2025-10-07T12:33:33.501947+00:00</conversion_timestamp>
+    </hsbc_ledger_metadata>
+    <hkma_regulatory_compliance>
+      <banking_ordinance_compliance>Cap. 155 Banking Ordinance (Hong Kong)</banking_ordinance_compliance>
+      <capital_adequacy_framework>Basel III as implemented by HKMA</capital_adequacy_framework>
+      <liquidity_coverage_ratio>HKMA LCR Requirements</liquidity_coverage_ratio>
+      <large_exposures_framework>HKMA Large Exposures Rules</large_exposures_framework>
+      <anti_money_laundering>Anti-Money Laundering and Counter-Terrorist Financing Ordinance</anti_money_laundering>
+      <regulatory_reporting>HKMA Return Forms MA(BS)1, MA(BS)2, MA(BS)3</regulatory_reporting>
+      <compliance_certificates>
+        <hkma_authorization>HKMA-AUTH-2025-HSBC-001</hkma_authorization>
+        <basel_iii_hk>BASEL3-HK-2025-HSBC-002</basel_iii_hk>
+        <aml_cft_compliance>AML-CFT-2025-HSBC-003</aml_cft_compliance>
+        <fatca_crs_hk>FATCA-CRS-HK-2025-HSBC-004</fatca_crs_hk>
+      </compliance_certificates>
+    </hkma_regulatory_compliance>
+    <hsbc_portfolio_allocation>
+      <tier_1_assets_hkd>93600000000.00000</tier_1_assets_hkd>
+      <tier_2_assets_hkd>46800000000.00000</tier_2_assets_hkd>
+      <other_assets_hkd>15600000000.00000</other_assets_hkd>
+      <geographical_allocation>
+        <hong_kong_domestic>35%</hong_kong_domestic>
+        <mainland_china>25%</mainland_china>
+        <asia_pacific>20%</asia_pacific>
+        <europe_americas>15%</europe_americas>
+        <middle_east_africa>5%</middle_east_africa>
+      </geographical_allocation>
+    </hsbc_portfolio_allocation>
+    <converted_holdings_0>
+      <hsbc_entry_id>HSBC-HK-EIB-LIQUID_FUNDS-A2D4B282</hsbc_entry_id>
+      <original_entry_id>EIB-LIQUID_FUNDS-A2D4B282</original_entry_id>
+      <hkma_classification>Category 1 - Cash and Bank Balances</hkma_classification>
+      <description>[HSBC HK] Cash and Cash Equivalents - UAE Central Bank Deposits</description>
+      <amount_usd>6000000000.00</amount_usd>
+      <amount_hkd>46800000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>UAE Central Bank</counterpart>
+      <location>Abu Dhabi, UAE [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.0</risk_weighting_hkma>
+      <basel_iii_treatment>Level 1 High-Quality Liquid Assets</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-CASH-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-CASH-001</original_instrument_id>
+        <instrument_type>Central Bank Deposit</instrument_type>
+        <description_hk>[HSBC HK Portfolio] USD Nostro Account - Federal Reserve Bank of New York</description_hk>
+        <face_value_usd>3200000000.00</face_value_usd>
+        <face_value_hkd>24960000000.000</face_value_hkd>
+        <market_value_usd>3200000000.00</market_value_usd>
+        <market_value_hkd>24960000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>AAA</risk_rating>
+        <hkma_classification>HKMA Category A - Central Bank Deposits</hkma_classification>
+        <issuer>Federal Reserve Bank of New York</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-CASH-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-CASH-002</original_instrument_id>
+        <instrument_type>Central Bank Deposit</instrument_type>
+        <description_hk>[HSBC HK Portfolio] AED Operational Account - UAE Central Bank</description_hk>
+        <face_value_usd>2800000000.00</face_value_usd>
+        <face_value_hkd>21840000000.000</face_value_hkd>
+        <market_value_usd>761904761.92</market_value_usd>
+        <market_value_hkd>5942857142.976</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>AAA</risk_rating>
+        <hkma_classification>HKMA Category A - Central Bank Deposits</hkma_classification>
+        <issuer>UAE Central Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_1>
+    </converted_holdings_0>
+    <converted_holdings_1>
+      <hsbc_entry_id>HSBC-HK-EIB-LIQUID_FUNDS-B88E922D</hsbc_entry_id>
+      <original_entry_id>EIB-LIQUID_FUNDS-B88E922D</original_entry_id>
+      <hkma_classification>Category 1 - Cash and Bank Balances</hkma_classification>
+      <description>[HSBC HK] Short-Term Islamic Deposits and Money Market</description>
+      <amount_usd>6000000000.00</amount_usd>
+      <amount_hkd>46800000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>Various Islamic Banks</counterpart>
+      <location>Dubai International Financial Centre, UAE [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.3</risk_weighting_hkma>
+      <basel_iii_treatment>Level 1 High-Quality Liquid Assets</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-MM-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-MM-001</original_instrument_id>
+        <instrument_type>Islamic Money Market Deposit</instrument_type>
+        <description_hk>[HSBC HK Portfolio] 90-Day Murabaha Deposit - Dubai Islamic Bank</description_hk>
+        <face_value_usd>2000000000.00</face_value_usd>
+        <face_value_hkd>15600000000.000</face_value_hkd>
+        <market_value_usd>2000000000.00</market_value_usd>
+        <market_value_hkd>15600000000.000</market_value_hkd>
+        <maturity_date>2025-12-31</maturity_date>
+        <risk_rating>AA</risk_rating>
+        <hkma_classification>HKMA Category B - Interbank Deposits</hkma_classification>
+        <issuer>Dubai Islamic Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>AE000DIB2025</isin_code>
+        <bloomberg_ticker>DIB90D Curncy</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-MM-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-MM-002</original_instrument_id>
+        <instrument_type>Islamic Money Market Deposit</instrument_type>
+        <description_hk>[HSBC HK Portfolio] 180-Day Wakala Deposit - Abu Dhabi Islamic Bank</description_hk>
+        <face_value_usd>2400000000.00</face_value_usd>
+        <face_value_hkd>18720000000.000</face_value_hkd>
+        <market_value_usd>2400000000.00</market_value_usd>
+        <market_value_hkd>18720000000.000</market_value_hkd>
+        <maturity_date>2026-03-31</maturity_date>
+        <risk_rating>AA+</risk_rating>
+        <hkma_classification>HKMA Category B - Interbank Deposits</hkma_classification>
+        <issuer>Abu Dhabi Islamic Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>AE000ADIB180</isin_code>
+        <bloomberg_ticker>ADIB180 Curncy</bloomberg_ticker>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <hsbc_instrument_id>HSBC-HK-EIB-MM-003</hsbc_instrument_id>
+        <original_instrument_id>EIB-MM-003</original_instrument_id>
+        <instrument_type>Islamic Commercial Paper</instrument_type>
+        <description_hk>[HSBC HK Portfolio] 30-Day Tawarruq Commercial Paper - Sharjah Islamic Bank</description_hk>
+        <face_value_usd>1600000000.00</face_value_usd>
+        <face_value_hkd>12480000000.000</face_value_hkd>
+        <market_value_usd>1600000000.00</market_value_usd>
+        <market_value_hkd>12480000000.000</market_value_hkd>
+        <maturity_date>2025-11-07</maturity_date>
+        <risk_rating>A+</risk_rating>
+        <hkma_classification>HKMA Category C - Money Market Instruments</hkma_classification>
+        <issuer>Sharjah Islamic Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>AE000SIB2025</isin_code>
+        <bloomberg_ticker>SIB30D Curncy</bloomberg_ticker>
+      </converted_instruments_2>
+    </converted_holdings_1>
+    <converted_holdings_2>
+      <hsbc_entry_id>HSBC-HK-EIB-ISLAMIC_SUKUK-65006662</hsbc_entry_id>
+      <original_entry_id>EIB-ISLAMIC_SUKUK-65006662</original_entry_id>
+      <hkma_classification>Category 2 - Debt Securities (Sukuk)</hkma_classification>
+      <description>[HSBC HK] Sovereign and Corporate Sukuk Portfolio</description>
+      <amount_usd>10000000000.00</amount_usd>
+      <amount_hkd>78000000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>Multiple Sovereign and Corporate Issuers</counterpart>
+      <location>Dubai International Financial Centre, UAE [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.33999999999999997</risk_weighting_hkma>
+      <basel_iii_treatment>Level 2A Liquid Assets</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-SUKUK-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-SUKUK-001</original_instrument_id>
+        <instrument_type>Sovereign Sukuk</instrument_type>
+        <description_hk>[HSBC HK Portfolio] UAE Federal Government Sukuk 2030 - 3.875%</description_hk>
+        <face_value_usd>1600000000.00</face_value_usd>
+        <face_value_hkd>12480000000.000</face_value_hkd>
+        <market_value_usd>1570000000.00</market_value_usd>
+        <market_value_hkd>12246000000.000</market_value_hkd>
+        <maturity_date>2030-04-16</maturity_date>
+        <risk_rating>AA</risk_rating>
+        <hkma_classification>HKMA Category D - Government Securities</hkma_classification>
+        <issuer>UAE Federal Government</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>XS1405131893</isin_code>
+        <bloomberg_ticker>UAEGOV 3.875 04/16/30</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-SUKUK-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-SUKUK-002</original_instrument_id>
+        <instrument_type>Sovereign Sukuk</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Saudi Arabia Government Sukuk 2029 - 4.5%</description_hk>
+        <face_value_usd>1200000000.00</face_value_usd>
+        <face_value_hkd>9360000000.000</face_value_hkd>
+        <market_value_usd>1184000000.00</market_value_usd>
+        <market_value_hkd>9235200000.000</market_value_hkd>
+        <maturity_date>2029-10-04</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category D - Government Securities</hkma_classification>
+        <issuer>Kingdom of Saudi Arabia</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>XS1669991440</isin_code>
+        <bloomberg_ticker>SAUDIGOV 4.5 10/04/29</bloomberg_ticker>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <hsbc_instrument_id>HSBC-HK-EIB-SUKUK-003</hsbc_instrument_id>
+        <original_instrument_id>EIB-SUKUK-003</original_instrument_id>
+        <instrument_type>Corporate Sukuk</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Emirates NBD Sukuk 2028 - 4.25%</description_hk>
+        <face_value_usd>1000000000.00</face_value_usd>
+        <face_value_hkd>7800000000.000</face_value_hkd>
+        <market_value_usd>970000000.00</market_value_usd>
+        <market_value_hkd>7566000000.000</market_value_hkd>
+        <maturity_date>2028-02-18</maturity_date>
+        <risk_rating>A+</risk_rating>
+        <hkma_classification>HKMA Category E - Corporate Bonds</hkma_classification>
+        <issuer>Emirates NBD Bank PJSC</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>XS1779013906</isin_code>
+        <bloomberg_ticker>ENBD 4.25 02/18/28</bloomberg_ticker>
+      </converted_instruments_2>
+      <converted_instruments_3>
+        <hsbc_instrument_id>HSBC-HK-EIB-SUKUK-004</hsbc_instrument_id>
+        <original_instrument_id>EIB-SUKUK-004</original_instrument_id>
+        <instrument_type>Corporate Sukuk</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Dubai Islamic Bank Sukuk 2027 - 3.625%</description_hk>
+        <face_value_usd>800000000.00</face_value_usd>
+        <face_value_hkd>6240000000.000</face_value_hkd>
+        <market_value_usd>776000000.00</market_value_usd>
+        <market_value_hkd>6052800000.000</market_value_hkd>
+        <maturity_date>2027-07-23</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category E - Corporate Bonds</hkma_classification>
+        <issuer>Dubai Islamic Bank PJSC</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>XS1651032595</isin_code>
+        <bloomberg_ticker>DIB 3.625 07/23/27</bloomberg_ticker>
+      </converted_instruments_3>
+      <converted_instruments_4>
+        <hsbc_instrument_id>HSBC-HK-EIB-SUKUK-005</hsbc_instrument_id>
+        <original_instrument_id>EIB-SUKUK-005</original_instrument_id>
+        <instrument_type>Multilateral Sukuk</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Islamic Development Bank Sukuk 2031 - 2.5%</description_hk>
+        <face_value_usd>400000000.00</face_value_usd>
+        <face_value_hkd>3120000000.000</face_value_hkd>
+        <market_value_usd>390000000.00</market_value_usd>
+        <market_value_hkd>3042000000.000</market_value_hkd>
+        <maturity_date>2031-11-18</maturity_date>
+        <risk_rating>AAA</risk_rating>
+        <hkma_classification>HKMA Category F - Multilateral Institution Securities</hkma_classification>
+        <issuer>Islamic Development Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>XS2401234567</isin_code>
+        <bloomberg_ticker>IDB 2.5 11/18/31</bloomberg_ticker>
+      </converted_instruments_4>
+    </converted_holdings_2>
+    <converted_holdings_3>
+      <hsbc_entry_id>HSBC-HK-EIB-INVESTMENT_SECURITIES-A22CB534</hsbc_entry_id>
+      <original_entry_id>EIB-INVESTMENT_SECURITIES-A22CB534</original_entry_id>
+      <hkma_classification>Category 3 - Equity Securities and Funds</hkma_classification>
+      <description>[HSBC HK] Sharia-Compliant Equity and REIT Portfolio</description>
+      <amount_usd>3000000000.00</amount_usd>
+      <amount_hkd>23400000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>Various Listed Companies and REITs</counterpart>
+      <location>Multiple Stock Exchanges [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.625</risk_weighting_hkma>
+      <basel_iii_treatment>Level 2B Liquid Assets</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-EQUITY-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-EQUITY-001</original_instrument_id>
+        <instrument_type>Sharia-Compliant Equity</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Emirates Islamic Bank Shares - 50M shares</description_hk>
+        <face_value_usd>367500000.00</face_value_usd>
+        <face_value_hkd>2866500000.000</face_value_hkd>
+        <market_value_usd>100000000.00</market_value_usd>
+        <market_value_hkd>780000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category G - Listed Equities</hkma_classification>
+        <issuer>Emirates Islamic Bank PJSC</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>AE000A0MM2K3</isin_code>
+        <bloomberg_ticker>EIB UH Equity</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-EQUITY-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-EQUITY-002</original_instrument_id>
+        <instrument_type>Sharia-Compliant Equity</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Dubai Islamic Bank Shares - 40M shares</description_hk>
+        <face_value_usd>440000000.00</face_value_usd>
+        <face_value_hkd>3432000000.000</face_value_hkd>
+        <market_value_usd>119727891.16</market_value_usd>
+        <market_value_hkd>933877551.048</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category G - Listed Equities</hkma_classification>
+        <issuer>Dubai Islamic Bank PJSC</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>AE000A1GCC40</isin_code>
+        <bloomberg_ticker>DIB UH Equity</bloomberg_ticker>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <hsbc_instrument_id>HSBC-HK-EIB-REIT-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-REIT-001</original_instrument_id>
+        <instrument_type>Islamic REIT</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Emirates REIT (CEIC) Ltd - Sharia-Compliant Property Fund</description_hk>
+        <face_value_usd>1600000000.00</face_value_usd>
+        <face_value_hkd>12480000000.000</face_value_hkd>
+        <market_value_usd>1570000000.00</market_value_usd>
+        <market_value_hkd>12246000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>BBB+</risk_rating>
+        <hkma_classification>HKMA Category H - Real Estate Investment Trusts</hkma_classification>
+        <issuer>Emirates REIT (CEIC) Ltd</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>AE000A2DC9D4</isin_code>
+        <bloomberg_ticker>REIT DU Equity</bloomberg_ticker>
+      </converted_instruments_2>
+      <converted_instruments_3>
+        <hsbc_instrument_id>HSBC-HK-EIB-EQUITY-003</hsbc_instrument_id>
+        <original_instrument_id>EIB-EQUITY-003</original_instrument_id>
+        <instrument_type>International Islamic Equity Fund</instrument_type>
+        <description_hk>[HSBC HK Portfolio] HSBC Amanah Global Equity Index Fund</description_hk>
+        <face_value_usd>1210272108.84</face_value_usd>
+        <face_value_hkd>9440122448.952</face_value_hkd>
+        <market_value_usd>1210272108.84</market_value_usd>
+        <market_value_hkd>9440122448.952</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category I - Collective Investment Schemes</hkma_classification>
+        <issuer>HSBC Global Asset Management</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>IE00B5VX7566</isin_code>
+        <bloomberg_ticker>HSGEQIIC LX Equity</bloomberg_ticker>
+      </converted_instruments_3>
+    </converted_holdings_3>
+    <converted_holdings_4>
+      <hsbc_entry_id>HSBC-HK-EIB-MURABAHA_FACILITY-7FF609D9</hsbc_entry_id>
+      <original_entry_id>EIB-MURABAHA_FACILITY-7FF609D9</original_entry_id>
+      <hkma_classification>Category 4 - Loans and Advances (Islamic)</hkma_classification>
+      <description>[HSBC HK] Islamic Trade Finance and Murabaha Facilities</description>
+      <amount_usd>2000000000.00</amount_usd>
+      <amount_hkd>15600000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>Various Corporate Clients</counterpart>
+      <location>UAE and Regional Markets [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.39999999999999997</risk_weighting_hkma>
+      <basel_iii_treatment>Credit Risk Weighted Assets</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-MUR-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-MUR-001</original_instrument_id>
+        <instrument_type>Murabaha Facility</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Trade Finance Murabaha - Abu Dhabi National Energy Company</description_hk>
+        <face_value_usd>600000000.00</face_value_usd>
+        <face_value_hkd>4680000000.000</face_value_hkd>
+        <market_value_usd>597000000.00</market_value_usd>
+        <market_value_hkd>4656600000.000</market_value_hkd>
+        <maturity_date>2026-08-15</maturity_date>
+        <risk_rating>A+</risk_rating>
+        <hkma_classification>HKMA Category J - Trade Finance</hkma_classification>
+        <issuer>Abu Dhabi National Energy Company PJSC</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-MUR-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-MUR-002</original_instrument_id>
+        <instrument_type>Murabaha Facility</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Working Capital Murabaha - Dubai Electricity and Water Authority</description_hk>
+        <face_value_usd>500000000.00</face_value_usd>
+        <face_value_hkd>3900000000.000</face_value_hkd>
+        <market_value_usd>498000000.00</market_value_usd>
+        <market_value_hkd>3884400000.000</market_value_hkd>
+        <maturity_date>2027-02-28</maturity_date>
+        <risk_rating>AA-</risk_rating>
+        <hkma_classification>HKMA Category J - Trade Finance</hkma_classification>
+        <issuer>Dubai Electricity and Water Authority</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <hsbc_instrument_id>HSBC-HK-EIB-MUR-003</hsbc_instrument_id>
+        <original_instrument_id>EIB-MUR-003</original_instrument_id>
+        <instrument_type>Commodity Murabaha</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Oil Trading Murabaha - Emirates National Oil Company</description_hk>
+        <face_value_usd>900000000.00</face_value_usd>
+        <face_value_hkd>7020000000.000</face_value_hkd>
+        <market_value_usd>897000000.00</market_value_usd>
+        <market_value_hkd>6996600000.000</market_value_hkd>
+        <maturity_date>2026-12-31</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category Z - Other Instruments</hkma_classification>
+        <issuer>Emirates National Oil Company</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_2>
+    </converted_holdings_4>
+    <converted_holdings_5>
+      <hsbc_entry_id>HSBC-HK-EIB-IJARA_LEASE-394DC5C6</hsbc_entry_id>
+      <original_entry_id>EIB-IJARA_LEASE-394DC5C6</original_entry_id>
+      <hkma_classification>Category 5 - Finance Lease Receivables</hkma_classification>
+      <description>[HSBC HK] Islamic Leasing (Ijara) Portfolio</description>
+      <amount_usd>1200000000.00</amount_usd>
+      <amount_hkd>9360000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>Various Lessees</counterpart>
+      <location>UAE and GCC Region [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.6666666666666666</risk_weighting_hkma>
+      <basel_iii_treatment>Credit Risk Weighted Assets - Secured</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-IJARA-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-IJARA-001</original_instrument_id>
+        <instrument_type>Aircraft Ijara</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Boeing 777-300ER Aircraft Lease - Emirates Airlines</description_hk>
+        <face_value_usd>400000000.00</face_value_usd>
+        <face_value_hkd>3120000000.000</face_value_hkd>
+        <market_value_usd>390000000.00</market_value_usd>
+        <market_value_hkd>3042000000.000</market_value_hkd>
+        <maturity_date>2030-06-30</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category K - Asset Finance</hkma_classification>
+        <issuer>Emirates Airlines</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-IJARA-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-IJARA-002</original_instrument_id>
+        <instrument_type>Real Estate Ijara</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Commercial Property Lease - Dubai Mall</description_hk>
+        <face_value_usd>500000000.00</face_value_usd>
+        <face_value_hkd>3900000000.000</face_value_hkd>
+        <market_value_usd>496000000.00</market_value_usd>
+        <market_value_hkd>3868800000.000</market_value_hkd>
+        <maturity_date>2035-12-31</maturity_date>
+        <risk_rating>A+</risk_rating>
+        <hkma_classification>HKMA Category L - Property Finance</hkma_classification>
+        <issuer>Emaar Properties PJSC</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <hsbc_instrument_id>HSBC-HK-EIB-IJARA-003</hsbc_instrument_id>
+        <original_instrument_id>EIB-IJARA-003</original_instrument_id>
+        <instrument_type>Equipment Ijara</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Medical Equipment Lease - Various UAE Hospitals</description_hk>
+        <face_value_usd>300000000.00</face_value_usd>
+        <face_value_hkd>2340000000.000</face_value_hkd>
+        <market_value_usd>294000000.00</market_value_usd>
+        <market_value_hkd>2293200000.000</market_value_hkd>
+        <maturity_date>2028-09-30</maturity_date>
+        <risk_rating>BBB+</risk_rating>
+        <hkma_classification>HKMA Category M - Equipment Finance</hkma_classification>
+        <issuer>UAE Ministry of Health</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_2>
+    </converted_holdings_5>
+    <converted_holdings_6>
+      <hsbc_entry_id>HSBC-HK-EIB-MUSHARAKA_PARTNERSHIP-5479AD7F</hsbc_entry_id>
+      <original_entry_id>EIB-MUSHARAKA_PARTNERSHIP-5479AD7F</original_entry_id>
+      <hkma_classification>Category 6 - Investment Properties and Partnerships</hkma_classification>
+      <description>[HSBC HK] Islamic Partnership (Musharaka) Investments</description>
+      <amount_usd>800000000.00</amount_usd>
+      <amount_hkd>6240000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>Joint Venture Partners</counterpart>
+      <location>UAE and Regional Markets [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.6666666666666666</risk_weighting_hkma>
+      <basel_iii_treatment>Equity Exposures</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-MUSH-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-MUSH-001</original_instrument_id>
+        <instrument_type>Real Estate Musharaka</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Dubai Creek Harbour Development Partnership</description_hk>
+        <face_value_usd>400000000.00</face_value_usd>
+        <face_value_hkd>3120000000.000</face_value_hkd>
+        <market_value_usd>430000000.00</market_value_usd>
+        <market_value_hkd>3354000000.000</market_value_hkd>
+        <maturity_date>2028-12-31</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category N - Joint Ventures</hkma_classification>
+        <issuer>Emaar Properties PJSC</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-MUSH-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-MUSH-002</original_instrument_id>
+        <instrument_type>Infrastructure Musharaka</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Abu Dhabi Solar Energy Partnership</description_hk>
+        <face_value_usd>300000000.00</face_value_usd>
+        <face_value_hkd>2340000000.000</face_value_hkd>
+        <market_value_usd>316000000.00</market_value_usd>
+        <market_value_hkd>2464800000.000</market_value_hkd>
+        <maturity_date>2030-03-31</maturity_date>
+        <risk_rating>A+</risk_rating>
+        <hkma_classification>HKMA Category O - Infrastructure Investment</hkma_classification>
+        <issuer>Masdar Clean Energy</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <hsbc_instrument_id>HSBC-HK-EIB-MUSH-003</hsbc_instrument_id>
+        <original_instrument_id>EIB-MUSH-003</original_instrument_id>
+        <instrument_type>Technology Musharaka</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Dubai Smart City Initiative Partnership</description_hk>
+        <face_value_usd>100000000.00</face_value_usd>
+        <face_value_hkd>780000000.000</face_value_hkd>
+        <market_value_usd>124000000.00</market_value_usd>
+        <market_value_hkd>967200000.000</market_value_hkd>
+        <maturity_date>2027-06-30</maturity_date>
+        <risk_rating>BBB</risk_rating>
+        <hkma_classification>HKMA Category P - Technology Investment</hkma_classification>
+        <issuer>Dubai Smart City Office</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_2>
+    </converted_holdings_6>
+    <converted_holdings_7>
+      <hsbc_entry_id>HSBC-HK-EIB-REGULATORY_CAPITAL-B14E8847</hsbc_entry_id>
+      <original_entry_id>EIB-REGULATORY_CAPITAL-B14E8847</original_entry_id>
+      <hkma_classification>Category 7 - Regulatory Reserves</hkma_classification>
+      <description>[HSBC HK] Tier 1 Capital and Regulatory Reserves</description>
+      <amount_usd>1400000000.00</amount_usd>
+      <amount_hkd>10920000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>UAE Central Bank</counterpart>
+      <location>Abu Dhabi, UAE [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.0</risk_weighting_hkma>
+      <basel_iii_treatment>Common Equity Tier 1</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-REG-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-REG-001</original_instrument_id>
+        <instrument_type>Required Reserve Deposit</instrument_type>
+        <description_hk>[HSBC HK Portfolio] UAE Central Bank Required Reserve - USD</description_hk>
+        <face_value_usd>800000000.00</face_value_usd>
+        <face_value_hkd>6240000000.000</face_value_hkd>
+        <market_value_usd>800000000.00</market_value_usd>
+        <market_value_hkd>6240000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>AAA</risk_rating>
+        <hkma_classification>HKMA Category Q - Regulatory Deposits</hkma_classification>
+        <issuer>UAE Central Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-REG-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-REG-002</original_instrument_id>
+        <instrument_type>Capital Conservation Buffer</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Basel III Capital Conservation Buffer</description_hk>
+        <face_value_usd>400000000.00</face_value_usd>
+        <face_value_hkd>3120000000.000</face_value_hkd>
+        <market_value_usd>400000000.00</market_value_usd>
+        <market_value_hkd>3120000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>AAA</risk_rating>
+        <hkma_classification>HKMA Category R - Capital Buffers</hkma_classification>
+        <issuer>Emirates Islamic Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <hsbc_instrument_id>HSBC-HK-EIB-REG-003</hsbc_instrument_id>
+        <original_instrument_id>EIB-REG-003</original_instrument_id>
+        <instrument_type>Liquidity Coverage Ratio</instrument_type>
+        <description_hk>[HSBC HK Portfolio] LCR High-Quality Liquid Assets</description_hk>
+        <face_value_usd>200000000.00</face_value_usd>
+        <face_value_hkd>1560000000.000</face_value_hkd>
+        <market_value_usd>200000000.00</market_value_usd>
+        <market_value_hkd>1560000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>AAA</risk_rating>
+        <hkma_classification>HKMA Category S - LCR Assets</hkma_classification>
+        <issuer>Various High-Grade Issuers</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_2>
+    </converted_holdings_7>
+    <converted_holdings_8>
+      <hsbc_entry_id>HSBC-HK-EIB-RESERVE_FUNDS-1C9E0C54</hsbc_entry_id>
+      <original_entry_id>EIB-RESERVE_FUNDS-1C9E0C54</original_entry_id>
+      <hkma_classification>Category 8 - General Reserves</hkma_classification>
+      <description>[HSBC HK] Strategic Reserves and Contingency Funds</description>
+      <amount_usd>600000000.00</amount_usd>
+      <amount_hkd>4680000000.000</amount_hkd>
+      <original_currency>USD</original_currency>
+      <hk_custodian>HSBC Institutional Trust Services (Asia) Limited</hk_custodian>
+      <counterpart>Multiple Reserve Vehicles</counterpart>
+      <location>Dubai International Financial Centre, UAE [Via HSBC Hong Kong]</location>
+      <risk_weighting_hkma>0.16666666666666666</risk_weighting_hkma>
+      <basel_iii_treatment>Additional Tier 1 Capital</basel_iii_treatment>
+      <converted_instruments_0>
+        <hsbc_instrument_id>HSBC-HK-EIB-RES-001</hsbc_instrument_id>
+        <original_instrument_id>EIB-RES-001</original_instrument_id>
+        <instrument_type>Strategic Reserve</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Crisis Management Reserve Fund</description_hk>
+        <face_value_usd>300000000.00</face_value_usd>
+        <face_value_hkd>2340000000.000</face_value_hkd>
+        <market_value_usd>300000000.00</market_value_usd>
+        <market_value_hkd>2340000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>AAA</risk_rating>
+        <hkma_classification>HKMA Category T - General Reserves</hkma_classification>
+        <issuer>Emirates Islamic Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <hsbc_instrument_id>HSBC-HK-EIB-RES-002</hsbc_instrument_id>
+        <original_instrument_id>EIB-RES-002</original_instrument_id>
+        <instrument_type>Insurance Reserve</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Takaful (Islamic Insurance) Reserve Fund</description_hk>
+        <face_value_usd>200000000.00</face_value_usd>
+        <face_value_hkd>1560000000.000</face_value_hkd>
+        <market_value_usd>200000000.00</market_value_usd>
+        <market_value_hkd>1560000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>AAA</risk_rating>
+        <hkma_classification>HKMA Category U - Insurance Provisions</hkma_classification>
+        <issuer>Emirates Islamic Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <hsbc_instrument_id>HSBC-HK-EIB-RES-003</hsbc_instrument_id>
+        <original_instrument_id>EIB-RES-003</original_instrument_id>
+        <instrument_type>Innovation Fund</instrument_type>
+        <description_hk>[HSBC HK Portfolio] Digital Banking and Fintech Innovation Reserve</description_hk>
+        <face_value_usd>100000000.00</face_value_usd>
+        <face_value_hkd>780000000.000</face_value_hkd>
+        <market_value_usd>100000000.00</market_value_usd>
+        <market_value_hkd>780000000.000</market_value_hkd>
+        <maturity_date>None</maturity_date>
+        <risk_rating>A</risk_rating>
+        <hkma_classification>HKMA Category V - Development Funds</hkma_classification>
+        <issuer>Emirates Islamic Bank</issuer>
+        <hsbc_custodian>HSBC Institutional Trust Services (Asia) Limited</hsbc_custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </converted_instruments_2>
+    </converted_holdings_8>
+    <hsbc_risk_management>
+      <credit_risk_framework>HSBC Global Credit Risk Standards</credit_risk_framework>
+      <market_risk_var>Value at Risk calculated using HSBC models</market_risk_var>
+      <operational_risk>Advanced Measurement Approach (AMA)</operational_risk>
+      <liquidity_risk>HKMA Liquidity Coverage Ratio compliance</liquidity_risk>
+      <concentration_risk>Single name concentration limits per HKMA guidelines</concentration_risk>
+    </hsbc_risk_management>
+    <hong_kong_custody_structure>
+      <primary_custodian>HSBC Institutional Trust Services (Asia) Limited</primary_custodian>
+      <sub_custodians>
+        <hong_kong>HSBC Bank (Hong Kong) Limited</hong_kong>
+        <mainland_china>HSBC Bank (China) Company Limited</mainland_china>
+        <singapore>HSBC Bank (Singapore) Limited</singapore>
+        <japan>HSBC Bank PLC Tokyo Branch</japan>
+        <australia>HSBC Bank Australia Limited</australia>
+      </sub_custodians>
+      <central_securities_depositories>
+        <hong_kong>Central Moneymarkets Unit (CMU) - HKMA</hong_kong>
+        <mainland_china>China Central Depository &amp; Clearing Co., Ltd.</mainland_china>
+        <singapore>The Central Depository (Pte) Limited</singapore>
+      </central_securities_depositories>
+    </hong_kong_custody_structure>
+    <hsbc_contact_information>
+      <bank_name>The Hongkong and Shanghai Banking Corporation Limited</bank_name>
+      <hong_kong_entity>HSBC Bank (Hong Kong) Limited</hong_kong_entity>
+      <swift_code>HSBCHKHHHKH</swift_code>
+      <address>HSBC Main Building, 1 Queen's Road Central, Hong Kong</address>
+      <relationship_manager>Managing Director - Institutional Banking</relationship_manager>
+      <compliance_officer>Chief Risk Officer - Hong Kong</compliance_officer>
+      <phone>+852-2822-1111</phone>
+      <email>institutional.banking.hk@hsbc.com.hk</email>
+      <regulatory_contact>+852-2822-4088</regulatory_contact>
+    </hsbc_contact_information>
+  </item>
+</hsbc_hong_kong_ledger>

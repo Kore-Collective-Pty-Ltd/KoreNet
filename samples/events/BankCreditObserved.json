@@ -1,0 +1,23 @@
+{
+  "eventId": "evt-sample-bank-credit-001",
+  "eventType": "BankCreditObserved",
+  "eventVersion": "1.0",
+  "timestampUtc": "2026-01-05T11:30:00.000Z",
+  "source": "bank-feed-ingest",
+  "severity": "INFO",
+  "koreId": "050126TX/12345678-1234-1234-1234-123456789012",
+  "correlationId": "corr-sample-001",
+  "stateHint": "BANK_CREDIT_OBSERVED",
+  "payload": {
+    "bankCode": "FNB",
+    "accountNumber": "62012345678",
+    "amount": "150000.00",
+    "currency": "ZAR",
+    "valueDate": "2026-01-05",
+    "bookingDate": "2026-01-05",
+    "reference": "REF-2026-001234",
+    "transactionType": "CREDIT",
+    "statementSequence": "20260105001234",
+    "rawFeedType": "MT940"
+  }
+}

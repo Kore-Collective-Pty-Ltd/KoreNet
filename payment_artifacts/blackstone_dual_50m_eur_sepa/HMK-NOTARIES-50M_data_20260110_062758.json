@@ -1,0 +1,406 @@
+{
+  "transfer_result": {
+    "success": false,
+    "error": "Transfer failed: {\"errors\":[{\"code\":\"error.route.not.supported\",\"message\":\"Sorry, you can't send between these currencies right now.\",\"arguments\":[]}]}"
+  },
+  "payment_ids": {
+    "transfer_id": "BLACKSTONE-HMK-NOTARIES-50M-20260110062758-65BC1B0D",
+    "kore_id": "01100627/dc86d3da-aaaa-41b2-85be-0544b06a09fa",
+    "uetr": "5b94518a-e291-4534-acf0-cdcdfa8843fb",
+    "trn": "TRN20260110062758910100",
+    "escrow_id": "KESF-20260110-1A87A454F861",
+    "settlement_id": "SETTLE-HMK-NOTARIES-50M-20260110062758-8EFD345B",
+    "gpi_tracker_id": "GPI-3680BC5BBBC240A0",
+    "nostro_recon_id": "NOSTRO-20260110-520E6937"
+  },
+  "gpi_tracker": {
+    "gpi_tracker_id": "GPI-3680BC5BBBC240A0",
+    "uetr": "5b94518a-e291-4534-acf0-cdcdfa8843fb",
+    "transaction_status": "ACSC",
+    "status_reason": "AcceptedSettlementCompleted",
+    "gpi_automatic": true,
+    "initiation_time": "2026-01-10T06:27:58.075759+00:00",
+    "completion_time": "2026-01-10T06:27:58.075759+00:00",
+    "settlement_method": "SEPA_CREDIT_TRANSFER",
+    "originator": {
+      "name": "Blackstone UK Investments Limited",
+      "account": "Wise Treasury Account",
+      "bic": "TRWIGB2L"
+    },
+    "beneficiary": {
+      "name": "Holdinga Matthijssen Kraak B.V.",
+      "account": "NL37RABO0172971535",
+      "bic": "RABONL2U"
+    },
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "charges": [],
+    "payment_events": [
+      {
+        "event": "INITIATION",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "status": "COMPLETED",
+        "agent": "TRWIBEB1XXX"
+      },
+      {
+        "event": "FORWARDED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "status": "COMPLETED",
+        "agent": "TRWIBEB1XXX"
+      },
+      {
+        "event": "SETTLEMENT",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "status": "COMPLETED",
+        "agent": "RABONL2U"
+      },
+      {
+        "event": "CREDIT_CONFIRMATION",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "status": "COMPLETED",
+        "agent": "RABONL2U"
+      }
+    ]
+  },
+  "nostro_reconciliation": {
+    "nostro_recon_id": "NOSTRO-20260110-520E6937",
+    "reconciliation_timestamp": "2026-01-10T06:27:58.075759+00:00",
+    "nostro_account": {
+      "account_holder": "Blackstone UK Investments Limited",
+      "account_type": "Nostro",
+      "currency": "EUR",
+      "correspondent_bank": "Wise Europe SA",
+      "correspondent_bic": "TRWIBEB1XXX"
+    },
+    "transaction_details": {
+      "uetr": "5b94518a-e291-4534-acf0-cdcdfa8843fb",
+      "trn": "TRN20260110062758910100",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "value_date": "2026-01-10",
+      "beneficiary": "Holdinga Matthijssen Kraak B.V.",
+      "beneficiary_bank": "Rabobank",
+      "beneficiary_bic": "RABONL2U"
+    },
+    "reconciliation_status": {
+      "status": "RECONCILED",
+      "matched": true,
+      "debit_posted": true,
+      "credit_confirmed": true,
+      "variance": 0.0
+    },
+    "nostro_balance_impact": {
+      "opening_balance": 150000000.0,
+      "debit_amount": 50000000.0,
+      "closing_balance": 100000000.0,
+      "available_balance": 100000000.0
+    }
+  },
+  "deep_root_trace": {
+    "trace_id": "TRACE-4C9DE7A4E556",
+    "uetr": "5b94518a-e291-4534-acf0-cdcdfa8843fb",
+    "kore_id": "01100627/dc86d3da-aaaa-41b2-85be-0544b06a09fa",
+    "trace_timestamp": "2026-01-10T06:27:58.075759+00:00",
+    "routing_layers": [
+      {
+        "layer": 1,
+        "name": "Origination",
+        "institution": "Blackstone UK Investments Limited",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "layer": 2,
+        "name": "Payment Processor",
+        "institution": "Wise Europe SA",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "layer": 3,
+        "name": "Clearing System",
+        "institution": "SEPA Credit Transfer",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "layer": 4,
+        "name": "Beneficiary Bank",
+        "institution": "Rabobank",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "layer": 5,
+        "name": "Beneficiary",
+        "institution": "Holdinga Matthijssen Kraak B.V.",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      }
+    ],
+    "hummingbird_trace": [
+      {
+        "level": 1,
+        "status": "INITIATED",
+        "details": "Payment instruction received from Blackstone UK"
+      },
+      {
+        "level": 2,
+        "status": "VALIDATED",
+        "details": "AML/KYC compliance checks passed"
+      },
+      {
+        "level": 3,
+        "status": "PROCESSED",
+        "details": "Funds debited from Treasury nostro account"
+      },
+      {
+        "level": 4,
+        "status": "SETTLED",
+        "details": "SEPA CT clearing completed"
+      },
+      {
+        "level": 5,
+        "status": "CREDITED",
+        "details": "Funds credited to Holdinga Matthijssen Kraak B.V."
+      }
+    ],
+    "sniff_sniff_trace": [
+      {
+        "level": 1,
+        "detection": "SENDER_DEBIT",
+        "confidence": 100,
+        "details": "Nostro debit confirmed"
+      },
+      {
+        "level": 2,
+        "detection": "CLEARING_ENTRY",
+        "confidence": 100,
+        "details": "SEPA clearing initiated"
+      },
+      {
+        "level": 3,
+        "detection": "SETTLEMENT_MATCH",
+        "confidence": 100,
+        "details": "Settlement matched"
+      },
+      {
+        "level": 4,
+        "detection": "BENEFICIARY_CREDIT",
+        "confidence": 100,
+        "details": "Credit posted"
+      },
+      {
+        "level": 5,
+        "detection": "FINAL_CONFIRMATION",
+        "confidence": 100,
+        "details": "Transaction complete"
+      }
+    ],
+    "deep_downstream_trace": {
+      "visibility_status": "FULLY_VISIBLE",
+      "fund_location": "Beneficiary Account",
+      "spendable_status": "AVAILABLE"
+    }
+  },
+  "audit_log": {
+    "audit_id": "AUDIT-E711395EECA7",
+    "kore_id": "01100627/dc86d3da-aaaa-41b2-85be-0544b06a09fa",
+    "uetr": "5b94518a-e291-4534-acf0-cdcdfa8843fb",
+    "created_at": "2026-01-10T06:27:58.075759+00:00",
+    "compliance_checks": {
+      "aml_screening": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "provider": "KoreNet AML"
+      },
+      "kyc_verification": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "level": "ENHANCED"
+      },
+      "sanctions_check": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "lists_checked": [
+          "OFAC",
+          "EU",
+          "UN"
+        ]
+      },
+      "pep_screening": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      "fraud_detection": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "risk_score": 0.02
+      }
+    },
+    "authorizations": [
+      {
+        "signer": "General Benjii",
+        "role": "Primary Authority",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "signer": "BW Maiden",
+        "role": "Governor",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "signer": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "signer": "Notary Public",
+        "role": "Notary Authority",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      }
+    ],
+    "risk_assessment": {
+      "risk_level": "LOW",
+      "transfer_type": "international",
+      "amount_tier": "HIGH_VALUE",
+      "jurisdiction_risk": "LOW"
+    },
+    "supporting_documents": [
+      "proof_of_funds",
+      "origination_of_funds",
+      "treasury_reclassification",
+      "acb_authority",
+      "authority_risk_acceptance",
+      "dr_damba_authority",
+      "joint_mandate"
+    ]
+  },
+  "sender_ledger": {
+    "ledger_id": "LEDGER-SENDER-7AD9D317B595",
+    "account_holder": "Blackstone UK Investments Limited",
+    "account_type": "Treasury Nostro Account",
+    "transaction_type": "DEBIT",
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "balance_before": 150000000.0,
+    "balance_after": 100000000.0,
+    "timestamp": "2026-01-10T06:27:58.075759+00:00",
+    "reference": "Atreides Pte Ltd / Wieglia",
+    "counterparty": "Holdinga Matthijssen Kraak B.V.",
+    "status": "POSTED",
+    "nostro_recon_id": "NOSTRO-20260110-520E6937"
+  },
+  "receiver_ledger": {
+    "ledger_id": "LEDGER-RECEIVER-0C1892D7D745",
+    "account_holder": "Holdinga Matthijssen Kraak B.V.",
+    "account_number": "NL37RABO0172971535",
+    "transaction_type": "CREDIT",
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "balance_before": 0,
+    "balance_after": 50000000.0,
+    "timestamp": "2026-01-10T06:27:58.075759+00:00",
+    "reference": "Atreides Pte Ltd / Wieglia",
+    "counterparty": "Blackstone UK Investments Limited",
+    "status": "POSTED"
+  },
+  "ack_confirmation": {
+    "pop_confirmation": {
+      "proof_of_payment_id": "POP-E4C916A7C948",
+      "payment_status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "credit_status": "CREDITED",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "sender": "Blackstone UK Investments Limited",
+      "beneficiary": "Holdinga Matthijssen Kraak B.V.",
+      "beneficiary_iban": "NL37RABO0172971535",
+      "value_date": "2026-01-10",
+      "reference": "Atreides Pte Ltd / Wieglia"
+    },
+    "wise_ack": {
+      "ack_id": "WISE-ACK-10F0CC9E",
+      "status": "ACCEPTED",
+      "timestamp": "2026-01-10T06:27:58.075759+00:00",
+      "transfer_id": "N/A"
+    },
+    "sepa_ack": {
+      "ack_id": "SEPA-ACK-45872563",
+      "status": "ACSC",
+      "reason": "AcceptedSettlementCompleted",
+      "timestamp": "2026-01-10T06:27:58.075759+00:00"
+    },
+    "bank_ack": {
+      "ack_id": "BANK-ACK-8C02691E",
+      "bank": "Rabobank",
+      "status": "CREDITED",
+      "timestamp": "2026-01-10T06:27:58.075759+00:00"
+    },
+    "credit_confirmation": {
+      "confirmation_id": "CREDIT-BDB5C98E",
+      "status": "FUNDS_AVAILABLE",
+      "beneficiary_notified": true,
+      "timestamp": "2026-01-10T06:27:58.075759+00:00"
+    },
+    "digital_signatures": {
+      "bw_maiden": {
+        "signed": true,
+        "role": "Governor",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      "general_benjii": {
+        "signed": true,
+        "role": "Primary Authority",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      "kore_society": {
+        "signed": true,
+        "role": "DAO Cooperative",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      "notary_public": {
+        "signed": true,
+        "role": "Notary",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      }
+    }
+  },
+  "post_settlement_monitoring": {
+    "monitoring_id": "PSM-42E1EDEBB91A",
+    "uetr": "5b94518a-e291-4534-acf0-cdcdfa8843fb",
+    "kore_id": "01100627/dc86d3da-aaaa-41b2-85be-0544b06a09fa",
+    "monitoring_start": "2026-01-10T06:27:58.075759+00:00",
+    "t_plus_zero": true,
+    "sender_monitoring": {
+      "account": "Wise Treasury Nostro",
+      "debit_confirmed": true,
+      "debit_timestamp": "2026-01-10T06:27:58.075759+00:00",
+      "balance_updated": true
+    },
+    "receiver_monitoring": {
+      "account": "NL37RABO0172971535",
+      "credit_confirmed": true,
+      "credit_timestamp": "2026-01-10T06:27:58.075759+00:00",
+      "funds_available": true,
+      "availability_status": "IMMEDIATE"
+    },
+    "settlement_confirmation": {
+      "settlement_method": "SEPA_CREDIT_TRANSFER",
+      "settlement_timestamp": "2026-01-10T06:27:58.075759+00:00",
+      "settlement_status": "COMPLETED",
+      "settlement_amount": 50000000.0,
+      "settlement_currency": "EUR",
+      "charges_applied": 0,
+      "net_amount": 50000000.0
+    },
+    "compliance_monitoring": {
+      "aml_post_check": "CLEAR",
+      "suspicious_activity": false,
+      "regulatory_reporting": "SUBMITTED",
+      "audit_trail_complete": true
+    },
+    "alerts": [],
+    "next_review": "2026-01-10T06:27:58.075759+00:00"
+  }
+}

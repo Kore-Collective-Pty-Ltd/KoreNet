@@ -1,0 +1,330 @@
+name: Configure Ingress TLS (Wildcard wildcardcloudcert)
+
+on:
+  workflow_dispatch:
+    inputs:
+      aksResourceGroup:
+        description: "AKS resource group"
+        required: true
+        default: "korenetprod"
+      aksClusterName:
+        description: "AKS cluster name"
+        required: true
+        default: "akskoreneet"
+      keyVaultName:
+        description: "Azure Key Vault name"
+        required: true
+        default: "korenet-kv"
+      certificateSecretName:
+        description: "Key Vault certificate (secret or certificate) name"
+        required: true
+        default: "wildcardcloudcert4f0cf0a3-e0bb-478b-9662-f57498140f54"
+      k8sTlsSecretName:
+        description: "K8s TLS secret name to create/update in each namespace"
+        required: true
+        default: "wildcardcloudcert-fullchain"
+      ingressClassName:
+        description: "Optional ingressClassName filter (e.g., nginx). Blank = all."
+        required: false
+        default: ""
+      namespaceFilter:
+        description: "Optional space-separated list of namespaces to target (blank = all with Ingress)"
+        required: false
+        default: ""
+      dryRun:
+        description: "If true, only print actions without applying"
+        type: boolean
+        default: false
+      patchConcurrency:
+        description: "Parallel workers for Ingress patching"
+        required: false
+        default: "6"
+  schedule:
+    - cron: "17 2 * * *"  # 02:17 UTC daily
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: configure-tls-${{ github.ref }}
+  cancel-in-progress: true
+
+# NOTE: workflow_dispatch inputs are EMPTY on the scheduled (cron) trigger, so every
+# reference falls back to the same default declared under on.workflow_dispatch.inputs.
+# Without these fallbacks the daily 02:17 UTC run failed at aks-set-context with
+# "Input required and not supplied: resource-group" (GoDaddy KV->cluster sync broken).
+env:
+  KEYVAULT_NAME: ${{ inputs.keyVaultName || 'korenet-kv' }}
+  CERT_SECRET_NAME: ${{ inputs.certificateSecretName || 'wildcardcloudcert4f0cf0a3-e0bb-478b-9662-f57498140f54' }}
+  K8S_TLS_SECRET_NAME: ${{ inputs.k8sTlsSecretName || 'wildcardcloudcert-fullchain' }}
+  PATCH_CONCURRENCY: ${{ inputs.patchConcurrency || '6' }}
+
+jobs:
+  configure-tls:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Verify Azure Login
+        run: |
+          echo "Verifying Azure authentication..."
+          az account show
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ inputs.aksResourceGroup || 'korenetprod' }}
+          cluster-name: ${{ inputs.aksClusterName || 'akskoreneet' }}
+
+      - name: Install CLI tools
+        run: |
+          set -euo pipefail
+          kubectl version --client
+          command -v jq >/dev/null || (sudo apt-get update && sudo apt-get install -y jq)
+          openssl version
+          az version
+
+      - name: Fetch certificate from Key Vault (certificate or secret)
+        id: pullcert
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Resolving cert from Key Vault: ${KEYVAULT_NAME}/${CERT_SECRET_NAME}"
+          rm -f cert.pfx
+
+          if az keyvault certificate show --vault-name "$KEYVAULT_NAME" -n "$CERT_SECRET_NAME" >/dev/null 2>&1; then
+            echo "Found Key Vault certificate object. Downloading as PFX…"
+            az keyvault certificate download \
+              --vault-name "$KEYVAULT_NAME" \
+              --name "$CERT_SECRET_NAME" \
+              --encoding PFX \
+              --file cert.pfx
+          else
+            echo "No certificate object; falling back to secret value…"
+            val="$(az keyvault secret show --vault-name "$KEYVAULT_NAME" -n "$CERT_SECRET_NAME" --query value -o tsv)"
+            if [ -z "${val:-}" ]; then
+              echo "ERROR: Secret value is empty. Check vault and secret name." >&2
+              exit 1
+            fi
+            set +e
+            printf '%s' "$val" | base64 -d > cert.pfx 2>/dev/null
+            dec_rc=$?
+            set -e
+            if [ $dec_rc -ne 0 ]; then
+              echo "Secret did not decode as base64; writing raw bytes."
+              printf '%s' "$val" > cert.pfx
+            fi
+          fi
+
+          test -s cert.pfx || { echo "Downloaded cert.pfx is empty"; exit 1; }
+
+      - name: Convert PFX -> tls.crt / tls.key and verify SANs
+        id: convert
+        shell: bash
+        env:
+          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}  # optional for protected PFX
+        run: |
+          set -euo pipefail
+          echo "Validating PKCS#12 container…"
+          if ! openssl pkcs12 -in cert.pfx -info -nokeys -passin pass:"${CERT_PFX_PASSWORD:-}" >/dev/null 2>&1; then
+            echo "ERROR: cert.pfx is not a valid PKCS#12 or the password is wrong." >&2
+            exit 1
+          fi
+
+          if [ -n "${CERT_PFX_PASSWORD:-}" ]; then
+            openssl pkcs12 -in cert.pfx -clcerts -nokeys -out leaf.crt -passin pass:"$CERT_PFX_PASSWORD"
+            openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:"$CERT_PFX_PASSWORD"
+          else
+            openssl pkcs12 -in cert.pfx -clcerts -nokeys -out leaf.crt -passin pass:
+            openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:
+          fi
+
+          if [ -f complete_chain.crt ]; then
+            cp complete_chain.crt tls.crt
+          else
+            cp leaf.crt tls.crt
+          fi
+
+          test -s tls.crt && test -s tls.key
+
+          echo "Leaf issuer:"
+          openssl x509 -in leaf.crt -noout -issuer -subject
+
+          openssl x509 -in leaf.crt -noout -issuer | grep -Eqi 'Go Daddy' || {
+            echo "ERROR: certificate is not GoDaddy — will cause ERR_CERT_AUTHORITY_INVALID" >&2
+            exit 1
+          }
+          openssl x509 -in leaf.crt -noout -issuer | grep -Eqi 'Kore Collective' && {
+            echo "ERROR: private Kore Collective CA — not browser-trusted" >&2
+            exit 1
+          }
+
+          leaf_mod="$(openssl x509 -in leaf.crt -noout -modulus | openssl md5 | awk '{print $2}')"
+          key_mod="$(openssl rsa -in tls.key -noout -modulus | openssl md5 | awk '{print $2}')"
+          [ "$leaf_mod" = "$key_mod" ] || { echo "ERROR: PFX key does not match GoDaddy leaf" >&2; exit 1; }
+
+          echo "Checking CN/SANs contain korenet.cloud wildcard or root…"
+          SUBJ="$(openssl x509 -in leaf.crt -noout -subject -nameopt RFC2253 || true)"
+          SANS="$(openssl x509 -in leaf.crt -noout -ext subjectAltName | tr -d ' ' || true)"
+          echo "Subject: $SUBJ"
+          echo "SANs: $SANS"
+
+          echo "$SUBJ$SANS" | grep -E -qi '(DNS:\*\.korenet\.cloud|DNS:korenet\.cloud)' || {
+            echo "WARNING: Certificate does not appear to include korenet.cloud coverage. Proceeding anyway."
+          }
+
+      - name: Determine target namespaces
+        id: ns
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.namespaceFilter }}" ]; then
+            echo "${{ inputs.namespaceFilter }}" | tr ' ' '\n' | sed '/^$/d' | sort -u > ns.txt
+          else
+            if [ -n "${{ inputs.ingressClassName }}" ]; then
+              kubectl get ingress --all-namespaces -o json \
+                | jq -r '.items[] | select(.spec.ingressClassName=="${{ inputs.ingressClassName }}") | .metadata.namespace' \
+                | sort -u > ns.txt
+            else
+              kubectl get ingress --all-namespaces -o json \
+                | jq -r '.items[].metadata.namespace' \
+                | sort -u > ns.txt
+            fi
+          fi
+          echo "Namespaces to process:"
+          cat ns.txt || true
+
+      - name: Create/Update TLS secret in each namespace (soft-fail per namespace)
+        if: ${{ inputs.dryRun == false }}
+        continue-on-error: true
+        shell: bash
+        env:
+          K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
+        run: |
+          set -euo pipefail
+          failures=0
+          while read -r NS; do
+            [ -z "$NS" ] && continue
+            echo "Applying TLS secret '${K8S_TLS_SECRET_NAME}' in namespace: $NS"
+            if ! kubectl create secret tls "${K8S_TLS_SECRET_NAME}" \
+                 --cert=tls.crt --key=tls.key -n "$NS" \
+                 --dry-run=client -o yaml | kubectl apply -f -; then
+              echo "⚠️  Failed to apply secret in namespace $NS — continuing" >&2
+              failures=$((failures+1))
+            fi
+          done < ns.txt
+          echo "Secret apply completed with $failures failure(s)."
+
+      - name: Mirror GoDaddy chain into legacy TLS secret names (CRM/NCD fix)
+        if: ${{ inputs.dryRun == false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEGACY="wildcard-korenet-cloud-tls wildcardcloudcert korenetcloud crm-portal-tls ncd-portal-tls korenet-api-tls"
+          while read -r NS; do
+            [ -z "$NS" ] && continue
+            for leg in $LEGACY; do
+              kubectl -n "$NS" create secret tls "$leg" --cert=tls.crt --key=tls.key \
+                --dry-run=client -o yaml | kubectl apply -f - || true
+            done
+          done < ns.txt
+
+      - name: DRY RUN — Show secret apply commands
+        if: ${{ inputs.dryRun == true }}
+        shell: bash
+        env:
+          K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
+        run: |
+          set -euo pipefail
+          while read -r NS; do
+            [ -z "$NS" ] && continue
+            echo "kubectl create secret tls ${K8S_TLS_SECRET_NAME} --cert=tls.crt --key=tls.key -n ${NS} --dry-run=client -o yaml | kubectl apply -f -"
+          done < ns.txt
+
+      - name: Enumerate ingress objects
+        id: list
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > pairs.txt
+          while read -r NS; do
+            [ -z "$NS" ] && continue
+            if [ -n "${{ inputs.ingressClassName }}" ]; then
+              kubectl get ingress -n "$NS" -o json \
+                | jq -r '.items[] | select(.spec.ingressClassName=="${{ inputs.ingressClassName }}") | .metadata.name' \
+                | awk -v ns="$NS" '{print ns, $0}' >> pairs.txt
+            else
+              kubectl get ingress -n "$NS" -o json \
+                | jq -r '.items[].metadata.name' \
+                | awk -v ns="$NS" '{print ns, $0}' >> pairs.txt
+            fi
+          done < ns.txt
+
+          if [ ! -s pairs.txt ]; then
+            echo "No Ingress objects found to patch."
+          else
+            echo "Ingress objects to process:"
+            cat pairs.txt
+          fi
+
+      - name: Replace legacy ingress TLS secrets (GoDaddy full chain)
+        if: ${{ inputs.dryRun == false }}
+        shell: bash
+        env:
+          K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
+        run: |
+          set -euo pipefail
+          bash Infrastructure/scripts/patch-all-ingresses-tls.sh || true
+          bash Infrastructure/scripts/strip-certmanager-wildcard-annotations.sh || true
+          kubectl apply -f ops/ingress/crm.korenet.cloud.yaml || true
+          kubectl apply -f ops/ingress/ncd.korenet.cloud.yaml || true
+          kubectl apply -f ops/ingress/api.korenet.cloud.yaml || true
+          kubectl -n ingress-nginx rollout restart deployment/ingress-nginx-controller 2>/dev/null || true
+
+      - name: Verify CRM/NCD/API serve GoDaddy (browser-trusted)
+        if: ${{ inputs.dryRun == false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sleep 25
+          for h in crm ncd api; do
+            issuer=$(echo | openssl s_client -connect "${h}.korenet.cloud:443" -servername "${h}.korenet.cloud" 2>/dev/null \
+              | openssl x509 -noout -issuer 2>/dev/null || true)
+            echo "${h}.korenet.cloud: $issuer"
+            echo "$issuer" | grep -Eqi 'Go Daddy' || { echo "FAIL: ${h} still not GoDaddy"; exit 1; }
+          done
+
+      - name: DRY RUN — Show JSONPatch commands
+        if: ${{ inputs.dryRun == true }}
+        shell: bash
+        env:
+          K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
+        run: |
+          set -euo pipefail
+          while read -r NS ING; do
+            [ -z "$NS" ] && continue
+            [ -z "$ING" ] && continue
+            if kubectl get ingress "$ING" -n "$NS" -o json \
+                | jq -e --arg s "$K8S_TLS_SECRET_NAME" '.spec.tls[]? | select(.secretName==$s)' >/dev/null; then
+              echo "✓ ${NS}/${ING}: (would skip; already present)"
+            else
+              if kubectl get ingress "$ING" -n "$NS" -o json | jq -e ".spec.tls" >/dev/null; then
+                echo "kubectl patch ingress ${ING} -n ${NS} --type json -p '[{\"op\":\"add\",\"path\":\"/spec/tls/-\",\"value\":{\"secretName\":\"${K8S_TLS_SECRET_NAME}\"}}]'"
+              else
+                echo "kubectl patch ingress ${ING} -n ${NS} --type json -p '[{\"op\":\"add\",\"path\":\"/spec/tls\",\"value\":[{\"secretName\":\"${K8S_TLS_SECRET_NAME}\"}]}]'"
+              fi
+            fi
+          done < pairs.txt

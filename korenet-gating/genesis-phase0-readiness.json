@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "correlationId": "GENESIS-20260510-PHASE0-READINESS",
+    "generatedAt": "2026-05-10T00:00:00Z",
+    "authority": "Bryan Maiden",
+    "classification": "STRICTLY CONFIDENTIAL / SOVEREIGN DISTRIBUTION ONLY",
+    "doctrine": {
+      "failClosed": true,
+      "evidenceFirst": true,
+      "noStubs": true
+    }
+  },
+  "phase": "PHASE_0_PRE_GENESIS_READINESS",
+  "overallStatus": "IN_PROGRESS",
+  "blockingGates": [
+    "CONTROL_PLANE_ENDPOINTS_UNVERIFIED",
+    "KORS_GOLIVE_GATE_NOT_WIRED"
+  ],
+  "resolvedInfrastructure": {
+    "subscriptionId": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+    "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "resourceGroup": "korenetprod",
+    "region": "eastus",
+    "aksClusterName": "akskoreneet",
+    "aksNamespace": "korenet",
+    "keyVaultSecrets": "koreconfigsa",
+    "keyVaultCertificates": "korenet-kv",
+    "serviceBusNamespace": "korenet-servicebus",
+    "acr": "korenetsacr.azurecr.io",
+    "logAnalyticsWorkspace": "workspace-korenetprodzNC4",
+    "containerAppsEnv": "production"
+  },
+  "controlPlaneChecks": [
+    {
+      "name": "GraphPlane",
+      "description": "Microsoft Graph / Teams Ops channel",
+      "status": "UNKNOWN",
+      "evidence": "GoLiveGraphApiIntegrationService.cs exists in KORS.GoLive.Module. Runtime endpoint not verified.",
+      "action": "Validate Graph token + post test message to Ops channel before proceeding."
+    },
+    {
+      "name": "EventBus",
+      "description": "Azure Service Bus topic plane",
+      "status": "CONFIRMED",
+      "evidence": "All 8 topics + 13 subscriptions Active on korenet-servicebus. Verified via servicebus_topic_details returning 200 for all topics. sentinel-events provisioned with 4 subscriptions (approval-orchestrator, freeze-control, reconciliation-router, control-plane). quest-decision-log (2 subs), quest-campaign-events (1), korenet-payment-errors (1), korenet-settlement-errors (1), korenet-compliance-errors (1), korenet-infrastructure-errors (2), korenet-vault-errors (1).",
+      "resolvedAt": "2026-05-10T00:00:00Z",
+      "action": "None — RESOLVED. Control plane managed identities Bicep in deployment."
+    },
+    {
+      "name": "Orchestrator",
+      "description": "KoreNet Orchestrator / KORS.GoLive API",
+      "status": "PARTIAL",
+      "evidence": "KORS.GoLive.Module present with 25 services and GoLiveOrchestrator. Not verified running in cluster.",
+      "action": "Confirm pod is Running in akskoreneet/korenet namespace. Verify /health endpoint returns 200."
+    },
+    {
+      "name": "AgentRuntime",
+      "description": "Fleet agent heartbeat and status",
+      "status": "UNKNOWN",
+      "evidence": "Sentinel.Module present with gRPC + REST. Running state not verified.",
+      "action": "Verify Sentinel pod heartbeat endpoint returns lastHeartbeat + load. Verify fail-closed routing blocks on missing status."
+    },
+    {
+      "name": "AKSCluster",
+      "description": "AKS akskoreneet (eastus)",
+      "status": "CONFIRMED",
+      "evidence": "akskoreneet provisioningState=Succeeded, powerState=Running, nodeCount=15 (via ARM API 2026-05-10).",
+      "clusterFqdn": "akskorenee-korenetprod-5ebb02-bhssd8lw.hcp.eastus.azmk8s.io"
+    },
+    {
+      "name": "KeyVault",
+      "description": "Secrets management via Workload Identity",
+      "status": "CONFIRMED",
+      "evidence": "koreconfigsa (southafricanorth/eastus2) for secrets, korenet-kv (southafricanorth) for certificates — both confirmed in korenetprod RG.",
+      "action": "Ensure all workloads use DefaultAzureCredential + CSI driver. No hardcoded secrets."
+    }
+  ],
+  "privilegedAccessGovernance": {
+    "status": "UNVERIFIED",
+    "requirement": "PIM enforced for all privileged roles. Violations trigger block + remediation.",
+    "action": "Audit Azure RBAC assignments on korenetprod RG. Confirm no permanent Owner/Contributor assignments outside approved service principals."
+  },
+  "opsChannelTriage": {
+    "status": "UNVERIFIED",
+    "requirement": "Teams Ops channel must be reachable via Graph API before any Go-Live gate execution.",
+    "evidence": "Teams team confirmed via evidence link. GoLiveGraphApiIntegrationService.cs present.",
+    "action": "Run Graph token validation. Post test alert to ops-triage channel. Record messageId as proof artifact."
+  },
+  "requiredActionsBeforePhase1": [
+    {
+      "priority": 1,
+      "action": "COMPLETE — All 8 Service Bus topics + 13 subscriptions Active on korenet-servicebus",
+      "status": "RESOLVED",
+      "resolvedAt": "2026-05-10T00:00:00Z",
+      "runbook": "RB-SB-TOPICS-PROVISION-001"
+    },
+    {
+      "priority": 2,
+      "action": "COMPLETE — Control plane managed identities deployed: kors-golive-mi (71c4bcf4), sentinel-mi (d887a2c2), orchestrator-mi (a71064f6). Federated credentials + RBAC applied.",
+      "status": "RESOLVED",
+      "resolvedAt": "2026-05-10T00:00:00Z",
+      "deploymentName": "korenet-control-plane-identities",
+      "outputs": {
+        "korsGoLiveClientId": "71c4bcf4-51e2-4e26-8880-f6b46372644a",
+        "sentinelClientId": "d887a2c2-7276-41ea-a925-b099512ae2f1",
+        "orchestratorClientId": "a71064f6-2198-4e05-9f28-9b58c29a4834"
+      }
+    },
+    {
+      "priority": 3,
+      "action": "Validate Graph API token and post test message to Teams Ops channel",
+      "status": "PENDING",
+      "runbook": "RB-GRAPH-VALIDATE-001",
+      "confirmationRequired": "CONFIRM RUNBOOK EXECUTION: RB-GRAPH-VALIDATE-001"
+    },
+    {
+      "priority": 4,
+      "action": "Build + push container images for kors-golive, sentinel, agent-heartbeat to korenetsacr",
+      "status": "PENDING",
+      "runbook": "RB-IMAGE-BUILD-001",
+      "confirmationRequired": "CONFIRM RUNBOOK EXECUTION: RB-IMAGE-BUILD-001"
+    },
+    {
+      "priority": 5,
+      "action": "Apply K8s control plane manifests (manifests/control-plane/) to akskoreneet/korenet namespace",
+      "status": "PENDING",
+      "runbook": "RB-POD-HEALTH-CHECK-001",
+      "confirmationRequired": "CONFIRM RUNBOOK EXECUTION: RB-POD-HEALTH-CHECK-001"
+    },
+    {
+      "priority": 6,
+      "action": "Deploy Logic App workflows for quest-decision-log, error routing, and KORS.GoLive gate",
+      "status": "PENDING",
+      "runbook": "RB-LOGICAPPS-DEPLOY-001",
+      "confirmationRequired": "CONFIRM RUNBOOK EXECUTION: RB-LOGICAPPS-DEPLOY-001"
+    }
+  ],
+  "goLiveBlocker": "PHASE_0_IN_PROGRESS — Actions 3-6 must complete before GENESIS can proceed. KORS.GoLive gate WILL REJECT without Phase 0 attestation."
+}

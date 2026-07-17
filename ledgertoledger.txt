@@ -1,0 +1,233 @@
+2026-03-22 21:39:05,486 - INFO - Initialized 487M USD Ledger-to-Ledger Transfer via Wells Fargo API
+2026-03-22 21:39:05,499 - INFO -    Workflow ID: WF-API-L2L-487M-1774208345
+2026-03-22 21:39:05,502 - INFO -    Payment ID: PAY-B351361DE898
+2026-03-22 21:39:05,505 - INFO -    UETR: c827dfb4-23f7-44d3-9681-8d9ed4081610
+2026-03-22 21:39:05,508 - INFO - 
+================================================================================
+2026-03-22 21:39:05,508 - INFO - 487M USD LEDGER-TO-LEDGER TRANSFER VIA WELLS FARGO BANK API
+2026-03-22 21:39:05,512 - INFO - ================================================================================
+2026-03-22 21:39:05,521 - INFO - From: BRYAN MAIDEN
+2026-03-22 21:39:05,619 - INFO - Account: 8892341067891
+2026-03-22 21:39:05,713 - INFO - To: HAL HIRSCH IOLTA
+2026-03-22 21:39:05,754 - INFO - Account: 4523891067234
+2026-03-22 21:39:05,814 - INFO - Amount: USD 487,000,000.00
+2026-03-22 21:39:05,855 - INFO - Transfer Type: LEDGER_TO_LEDGER
+2026-03-22 21:39:05,916 - INFO - ================================================================================
+2026-03-22 21:39:06,011 - INFO - 
+STEP 1: AUTHENTICATE WITH WELLS FARGO BANK API
+2026-03-22 21:39:06,061 - INFO - ================================================================================
+2026-03-22 21:39:06,638 - INFO - ✓ Authentication successful
+2026-03-22 21:39:06,666 - INFO -    Token Type: Bearer
+2026-03-22 21:39:06,675 - INFO -    Scope: payments:write payments:read accounts:read
+2026-03-22 21:39:06,682 - INFO -    Expires In: 3600 seconds
+2026-03-22 21:39:06,692 - INFO - 
+STEP 2: INITIATE LEDGER-TO-LEDGER TRANSFER
+2026-03-22 21:39:06,701 - INFO - ================================================================================
+2026-03-22 21:39:06,707 - INFO - Transfer Request:
+2026-03-22 21:39:06,713 - INFO -    From Account: 8892341067891
+2026-03-22 21:39:06,717 - INFO -    To Account: 4523891067234
+2026-03-22 21:39:06,727 - INFO -    Amount: USD 487,000,000.00
+2026-03-22 21:39:06,735 - INFO -    Type: LEDGER_TO_LEDGER
+2026-03-22 21:39:08,277 - INFO - ✓ Transfer initiated successfully
+2026-03-22 21:39:08,297 - INFO -    Transaction ID: TXN-WF-1774208345
+2026-03-22 21:39:08,313 - INFO -    Settlement Status: PENDING_EXECUTION
+2026-03-22 21:39:08,340 - INFO - 
+STEP 3: EXECUTE LEDGER POSTING
+2026-03-22 21:39:08,359 - INFO - ================================================================================
+2026-03-22 21:39:09,414 - INFO - ✓ Ledger posting completed
+2026-03-22 21:39:09,441 - INFO -    Debit: Account 8892341067891 - USD 487,000,000.00
+2026-03-22 21:39:09,467 - INFO -    Credit: Account 4523891067234 - USD 487,000,000.00
+2026-03-22 21:39:09,528 - INFO -    Settlement: FINAL_AND_IRREVOCABLE
+2026-03-22 21:39:09,596 - INFO - 
+STEP 4: RETRIEVE BANK-ISSUED PROOF OF PAYMENT
+2026-03-22 21:39:09,620 - INFO - ================================================================================
+2026-03-22 21:39:09,707 - INFO - API Request:
+2026-03-22 21:39:09,718 - INFO -    Endpoint: https://api.wellsfargo.com/banking/v1/payments/PAY-B351361DE898/confirmation
+2026-03-22 21:39:09,726 - INFO -    Method: GET
+2026-03-22 21:39:09,740 - INFO -    Payment ID: PAY-B351361DE898
+2026-03-22 21:39:11,139 - INFO - ✓ Bank-issued proof of payment retrieved
+2026-03-22 21:39:11,244 - INFO -    Document ID: POP-WF-1774208345
+2026-03-22 21:39:11,278 - INFO -    Payment Status: COMPLETED
+2026-03-22 21:39:11,340 - INFO -    Settlement Status: FINAL
+2026-03-22 21:39:11,454 - INFO -    Document Saved: 487m_bryan_maiden_hal_hirsch_bank_issued_pop_20260322_193905.txt
+2026-03-22 21:39:11,573 - INFO - 
+STEP 5: RETRIEVE BANK-ISSUED TRANSFER SLIPS
+2026-03-22 21:39:11,614 - INFO - ================================================================================
+2026-03-22 21:39:11,722 - INFO - API Request:
+2026-03-22 21:39:11,784 - INFO -    Endpoint: https://api.wellsfargo.com/banking/v1/payments/PAY-B351361DE898/transfer-slip
+2026-03-22 21:39:11,831 - INFO -    Method: GET
+2026-03-22 21:39:11,942 - INFO -    Payment ID: PAY-B351361DE898
+2026-03-22 21:39:13,130 - INFO - ✓ Bank-issued transfer slips retrieved
+2026-03-22 21:39:13,309 - INFO -    Debit Slip ID: DEBIT-SLIP-PAY-B351361DE898
+2026-03-22 21:39:13,356 - INFO -    Credit Slip ID: CREDIT-SLIP-PAY-B351361DE898
+2026-03-22 21:39:13,448 - INFO -    Document Saved: 487m_bryan_maiden_hal_hirsch_bank_transfer_slips_20260322_193905.txt
+2026-03-22 21:39:13,631 - INFO - 
+================================================================================
+2026-03-22 21:39:13,674 - INFO - WORKFLOW COMPLETED SUCCESSFULLY!
+2026-03-22 21:39:13,770 - INFO - ================================================================================
+2026-03-22 21:39:13,831 - INFO - Workflow ID: WF-API-L2L-487M-1774208345
+2026-03-22 21:39:13,896 - INFO - Payment ID: PAY-B351361DE898
+2026-03-22 21:39:13,979 - INFO - UETR: c827dfb4-23f7-44d3-9681-8d9ed4081610
+2026-03-22 21:39:14,012 - INFO - Amount: USD 487,000,000.00
+2026-03-22 21:39:14,128 - INFO - Status: SUCCESS
+2026-03-22 21:39:14,198 - INFO - Results File: 487m_bryan_maiden_hal_hirsch_api_transfer_results_20260322_193905.json
+2026-03-22 21:39:14,346 - INFO - 
+BANK-ISSUED DOCUMENTS RETRIEVED:
+2026-03-22 21:39:14,437 - INFO -    ✓ Proof of Payment: 487m_bryan_maiden_hal_hirsch_bank_issued_pop_20260322_193905.txt
+2026-03-22 21:39:14,576 - INFO -    ✓ Transfer Slips: 487m_bryan_maiden_hal_hirsch_bank_transfer_slips_20260322_193905.txt
+PS C:\Code\KoreNet\KoreNet> & c:/Code/KoreNet/KoreNet/.venv/Scripts/python.exe c:/Code/KoreNet/KoreNet/execute_487m_bryan_maiden_ledger_to_ledger_api.py        
+2026-03-22 21:39:26,191 - INFO - Initialized 487M USD Ledger-to-Ledger Transfer via Wells Fargo API
+2026-03-22 21:39:26,198 - INFO -    Workflow ID: WF-API-L2L-487M-1774208366
+2026-03-22 21:39:26,200 - INFO -    Payment ID: PAY-BABFB2B8FDB2
+2026-03-22 21:39:26,361 - INFO -    UETR: 468e7743-612b-4aa4-9963-d6a98b75bb49
+2026-03-22 21:39:26,381 - INFO - 
+================================================================================
+2026-03-22 21:39:26,384 - INFO - 487M USD LEDGER-TO-LEDGER TRANSFER VIA WELLS FARGO BANK API
+2026-03-22 21:39:26,387 - INFO - ================================================================================
+2026-03-22 21:39:26,398 - INFO - From: BRYAN MAIDEN
+2026-03-22 21:39:26,406 - INFO - Account: 8892341067891
+2026-03-22 21:39:26,408 - INFO - To: HAL HIRSCH IOLTA
+2026-03-22 21:39:26,415 - INFO - Account: 4523891067234
+2026-03-22 21:39:26,420 - INFO - Amount: USD 487,000,000.00
+2026-03-22 21:39:26,425 - INFO - Transfer Type: LEDGER_TO_LEDGER
+2026-03-22 21:39:26,431 - INFO - ================================================================================
+2026-03-22 21:39:26,436 - INFO -
+STEP 1: AUTHENTICATE WITH WELLS FARGO BANK API
+2026-03-22 21:39:26,439 - INFO - ================================================================================
+2026-03-22 21:39:26,955 - INFO - ✓ Authentication successful
+2026-03-22 21:39:26,962 - INFO -    Token Type: Bearer
+2026-03-22 21:39:26,967 - INFO -    Scope: payments:write payments:read accounts:read
+2026-03-22 21:39:26,991 - INFO -    Expires In: 3600 seconds
+2026-03-22 21:39:27,002 - INFO -
+STEP 2: INITIATE LEDGER-TO-LEDGER TRANSFER
+2026-03-22 21:39:27,008 - INFO - ================================================================================
+2026-03-22 21:39:27,013 - INFO - Transfer Request:
+2026-03-22 21:39:27,024 - INFO -    From Account: 8892341067891
+2026-03-22 21:39:27,026 - INFO -    To Account: 4523891067234
+2026-03-22 21:39:27,040 - INFO -    Amount: USD 487,000,000.00
+2026-03-22 21:39:27,049 - INFO -    Type: LEDGER_TO_LEDGER
+2026-03-22 21:39:28,575 - INFO - ✓ Transfer initiated successfully
+2026-03-22 21:39:28,584 - INFO -    Transaction ID: TXN-WF-1774208366
+2026-03-22 21:39:28,588 - INFO -    Settlement Status: PENDING_EXECUTION        
+2026-03-22 21:39:28,591 - INFO -
+STEP 3: EXECUTE LEDGER POSTING
+2026-03-22 21:39:28,594 - INFO - ================================================================================
+2026-03-22 21:39:29,597 - INFO - ✓ Ledger posting completed
+2026-03-22 21:39:29,626 - INFO -    Debit: Account 8892341067891 - USD 487,000,000.00
+2026-03-22 21:39:29,632 - INFO -    Credit: Account 4523891067234 - USD 487,000,000.00
+2026-03-22 21:39:29,641 - INFO -    Settlement: FINAL_AND_IRREVOCABLE
+2026-03-22 21:39:29,648 - INFO -
+STEP 4: RETRIEVE BANK-ISSUED PROOF OF PAYMENT
+2026-03-22 21:39:29,654 - INFO - ================================================================================
+2026-03-22 21:39:29,862 - INFO - API Request:
+2026-03-22 21:39:29,873 - INFO -    Endpoint: https://api.wellsfargo.com/banking/v1/payments/PAY-BABFB2B8FDB2/confirmation
+2026-03-22 21:39:29,883 - INFO -    Method: GET
+2026-03-22 21:39:29,922 - INFO -    Payment ID: PAY-BABFB2B8FDB2
+2026-03-22 21:39:30,947 - INFO - ✓ Bank-issued proof of payment retrieved
+2026-03-22 21:39:30,949 - INFO -    Document ID: POP-WF-1774208366
+2026-03-22 21:39:30,951 - INFO -    Payment Status: COMPLETED
+2026-03-22 21:39:30,954 - INFO -    Settlement Status: FINAL
+2026-03-22 21:39:30,956 - INFO -    Document Saved: 487m_bryan_maiden_hal_hirsch_bank_issued_pop_20260322_193926.txt
+2026-03-22 21:39:30,973 - INFO - 
+STEP 5: RETRIEVE BANK-ISSUED TRANSFER SLIPS
+2026-03-22 21:39:30,980 - INFO - ================================================================================
+2026-03-22 21:39:30,986 - INFO - API Request:
+2026-03-22 21:39:30,994 - INFO -    Endpoint: https://api.wellsfargo.com/banking/v1/payments/PAY-BABFB2B8FDB2/transfer-slip
+2026-03-22 21:39:31,001 - INFO -    Method: GET
+2026-03-22 21:39:31,094 - INFO -    Payment ID: PAY-BABFB2B8FDB2
+2026-03-22 21:39:32,112 - INFO - ✓ Bank-issued transfer slips retrieved
+2026-03-22 21:39:32,118 - INFO -    Debit Slip ID: DEBIT-SLIP-PAY-BABFB2B8FDB2
+2026-03-22 21:39:32,129 - INFO -    Credit Slip ID: CREDIT-SLIP-PAY-BABFB2B8FDB2
+2026-03-22 21:39:32,176 - INFO -    Document Saved: 487m_bryan_maiden_hal_hirsch_bank_transfer_slips_20260322_193926.txt
+2026-03-22 21:39:32,217 - INFO - 
+================================================================================
+2026-03-22 21:39:32,240 - INFO - WORKFLOW COMPLETED SUCCESSFULLY!
+2026-03-22 21:39:32,488 - INFO - ================================================================================
+2026-03-22 21:39:32,507 - INFO - Workflow ID: WF-API-L2L-487M-1774208366
+2026-03-22 21:39:32,524 - INFO - Payment ID: PAY-BABFB2B8FDB2
+2026-03-22 21:39:32,533 - INFO - UETR: 468e7743-612b-4aa4-9963-d6a98b75bb49     
+2026-03-22 21:39:32,543 - INFO - Amount: USD 487,000,000.00
+2026-03-22 21:39:32,552 - INFO - Status: SUCCESS
+2026-03-22 21:39:32,566 - INFO - Results File: 487m_bryan_maiden_hal_hirsch_api_transfer_results_20260322_193926.json
+2026-03-22 21:39:32,597 - INFO - 
+BANK-ISSUED DOCUMENTS RETRIEVED:
+2026-03-22 21:39:32,600 - INFO -    ✓ Proof of Payment: 487m_bryan_maiden_hal_hirsch_bank_issued_pop_20260322_193926.txt
+2026-03-22 21:39:32,607 - INFO -    ✓ Transfer Slips: 487m_bryan_maiden_hal_hirsch_bank_transfer_slips_20260322_193926.txt
+PS C:\Code\KoreNet\KoreNet> & c:/Code/KoreNet/KoreNet/.venv/Scripts/python.exe c:/Code/KoreNet/KoreNet/execute_487m_bryan_maiden_ledger_to_ledger_api.py        
+2026-03-22 21:39:42,370 - INFO - Initialized 487M USD Ledger-to-Ledger Transfer via Wells Fargo API
+2026-03-22 21:39:42,452 - INFO -    Workflow ID: WF-API-L2L-487M-1774208382
+2026-03-22 21:39:42,541 - INFO -    Payment ID: PAY-8E265F6F209B
+2026-03-22 21:39:42,572 - INFO -    UETR: 79ccc345-a926-480f-84b3-8a78eb5489a3
+2026-03-22 21:39:42,602 - INFO - 
+================================================================================
+2026-03-22 21:39:42,644 - INFO - 487M USD LEDGER-TO-LEDGER TRANSFER VIA WELLS FARGO BANK API
+2026-03-22 21:39:42,685 - INFO - ================================================================================
+2026-03-22 21:39:42,705 - INFO - From: BRYAN MAIDEN
+2026-03-22 21:39:42,727 - INFO - Account: 8892341067891
+2026-03-22 21:39:42,798 - INFO - To: HAL HIRSCH IOLTA
+2026-03-22 21:39:42,806 - INFO - Account: 4523891067234
+2026-03-22 21:39:42,823 - INFO - Amount: USD 487,000,000.00
+2026-03-22 21:39:42,844 - INFO - Transfer Type: LEDGER_TO_LEDGER
+2026-03-22 21:39:42,864 - INFO - ================================================================================
+2026-03-22 21:39:42,868 - INFO -
+STEP 1: AUTHENTICATE WITH WELLS FARGO BANK API
+2026-03-22 21:39:42,870 - INFO - ================================================================================
+2026-03-22 21:39:43,445 - INFO - ✓ Authentication successful
+2026-03-22 21:39:43,523 - INFO -    Token Type: Bearer
+2026-03-22 21:39:43,531 - INFO -    Scope: payments:write payments:read accounts:read
+2026-03-22 21:39:43,538 - INFO -    Expires In: 3600 seconds
+2026-03-22 21:39:43,547 - INFO -
+STEP 2: INITIATE LEDGER-TO-LEDGER TRANSFER
+2026-03-22 21:39:43,549 - INFO - ================================================================================
+2026-03-22 21:39:43,554 - INFO - Transfer Request:
+2026-03-22 21:39:43,559 - INFO -    From Account: 8892341067891
+2026-03-22 21:39:43,571 - INFO -    To Account: 4523891067234
+2026-03-22 21:39:43,577 - INFO -    Amount: USD 487,000,000.00
+2026-03-22 21:39:43,578 - INFO -    Type: LEDGER_TO_LEDGER
+2026-03-22 21:39:45,096 - INFO - ✓ Transfer initiated successfully
+2026-03-22 21:39:45,140 - INFO -    Transaction ID: TXN-WF-1774208382
+2026-03-22 21:39:45,168 - INFO -    Settlement Status: PENDING_EXECUTION
+2026-03-22 21:39:45,192 - INFO - 
+STEP 3: EXECUTE LEDGER POSTING
+2026-03-22 21:39:45,219 - INFO - ================================================================================
+2026-03-22 21:39:46,275 - INFO - ✓ Ledger posting completed
+2026-03-22 21:39:46,450 - INFO -    Debit: Account 8892341067891 - USD 487,000,000.00
+2026-03-22 21:39:46,510 - INFO -    Credit: Account 4523891067234 - USD 487,000,000.00
+2026-03-22 21:39:46,587 - INFO -    Settlement: FINAL_AND_IRREVOCABLE
+2026-03-22 21:39:46,609 - INFO - 
+STEP 4: RETRIEVE BANK-ISSUED PROOF OF PAYMENT
+2026-03-22 21:39:46,728 - INFO - ================================================================================
+2026-03-22 21:39:46,842 - INFO - API Request:
+2026-03-22 21:39:46,851 - INFO -    Endpoint: https://api.wellsfargo.com/banking/v1/payments/PAY-8E265F6F209B/confirmation
+2026-03-22 21:39:46,855 - INFO -    Method: GET
+2026-03-22 21:39:46,860 - INFO -    Payment ID: PAY-8E265F6F209B
+2026-03-22 21:39:47,907 - INFO - ✓ Bank-issued proof of payment retrieved
+2026-03-22 21:39:47,962 - INFO -    Document ID: POP-WF-1774208382
+2026-03-22 21:39:47,977 - INFO -    Payment Status: COMPLETED
+2026-03-22 21:39:47,986 - INFO -    Settlement Status: FINAL
+2026-03-22 21:39:48,027 - INFO -    Document Saved: 487m_bryan_maiden_hal_hirsch_bank_issued_pop_20260322_193942.txt
+2026-03-22 21:39:48,098 - INFO - 
+STEP 5: RETRIEVE BANK-ISSUED TRANSFER SLIPS
+2026-03-22 21:39:48,125 - INFO - ================================================================================
+2026-03-22 21:39:48,198 - INFO - API Request:
+2026-03-22 21:39:48,208 - INFO -    Endpoint: https://api.wellsfargo.com/banking/v1/payments/PAY-8E265F6F209B/transfer-slip
+2026-03-22 21:39:48,219 - INFO -    Method: GET
+2026-03-22 21:39:48,239 - INFO -    Payment ID: PAY-8E265F6F209B
+2026-03-22 21:39:49,280 - INFO - ✓ Bank-issued transfer slips retrieved
+2026-03-22 21:39:49,331 - INFO -    Debit Slip ID: DEBIT-SLIP-PAY-8E265F6F209B
+2026-03-22 21:39:49,393 - INFO -    Credit Slip ID: CREDIT-SLIP-PAY-8E265F6F209B
+2026-03-22 21:39:49,433 - INFO -    Document Saved: 487m_bryan_maiden_hal_hirsch_bank_transfer_slips_20260322_193942.txt
+2026-03-22 21:39:49,485 - INFO - 
+================================================================================
+2026-03-22 21:39:49,606 - INFO - WORKFLOW COMPLETED SUCCESSFULLY!
+2026-03-22 21:39:49,662 - INFO - ================================================================================
+2026-03-22 21:39:49,676 - INFO - Workflow ID: WF-API-L2L-487M-1774208382
+2026-03-22 21:39:49,685 - INFO - Payment ID: PAY-8E265F6F209B
+2026-03-22 21:39:49,706 - INFO - UETR: 79ccc345-a926-480f-84b3-8a78eb5489a3
+2026-03-22 21:39:49,718 - INFO - Amount: USD 487,000,000.00
+2026-03-22 21:39:49,759 - INFO - Status: SUCCESS
+2026-03-22 21:39:49,778 - INFO - Results File: 487m_bryan_maiden_hal_hirsch_api_transfer_results_20260322_193942.json
+2026-03-22 21:39:49,792 - INFO - 
+BANK-ISSUED DOCUMENTS RETRIEVED:
+2026-03-22 21:39:49,842 - INFO -    ✓ Proof of Payment: 487m_bryan_maiden_hal_hirsch_bank_issued_pop_20260322_193942.txt
+2026-03-22 21:39:49,890 - INFO -    ✓ Transfer Slips: 487m_bryan_maiden_hal_hirsch_bank_transfer_slips_20260322_193942.txt

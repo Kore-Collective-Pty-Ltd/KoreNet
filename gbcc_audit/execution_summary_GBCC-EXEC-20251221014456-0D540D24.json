@@ -1,0 +1,244 @@
+{
+  "total_banks_processed": 25,
+  "notices_sent": 4,
+  "notices_queued": 0,
+  "notices_failed": 0,
+  "notices_skipped": 21,
+  "failures": [],
+  "bank_domains_embedded": [
+    {
+      "bank_name": "South African Reserve Bank",
+      "bank_code": "SARB",
+      "whitelisted_domains": [
+        "resbank.co.za"
+      ]
+    },
+    {
+      "bank_name": "ABSA Bank",
+      "bank_code": "ABSA",
+      "whitelisted_domains": [
+        "absa.co.za",
+        "absa.africa"
+      ]
+    },
+    {
+      "bank_name": "First National Bank",
+      "bank_code": "FNB",
+      "whitelisted_domains": [
+        "fnb.co.za",
+        "firstrand.co.za"
+      ]
+    },
+    {
+      "bank_name": "Standard Bank",
+      "bank_code": "SBSA",
+      "whitelisted_domains": [
+        "standardbank.co.za",
+        "standardbank.com"
+      ]
+    },
+    {
+      "bank_name": "Nedbank",
+      "bank_code": "NEDBANK",
+      "whitelisted_domains": [
+        "nedbank.co.za"
+      ]
+    },
+    {
+      "bank_name": "Investec Bank",
+      "bank_code": "INVESTEC",
+      "whitelisted_domains": [
+        "investec.co.za",
+        "investec.com"
+      ]
+    },
+    {
+      "bank_name": "Capitec Bank",
+      "bank_code": "CAPITEC",
+      "whitelisted_domains": [
+        "capitecbank.co.za"
+      ]
+    },
+    {
+      "bank_name": "JPMorgan Chase",
+      "bank_code": "JPMCUS",
+      "whitelisted_domains": [
+        "jpmorgan.com",
+        "chase.com",
+        "jpmorganchase.com"
+      ]
+    },
+    {
+      "bank_name": "Bank of America",
+      "bank_code": "BOFA",
+      "whitelisted_domains": [
+        "bankofamerica.com",
+        "bofa.com"
+      ]
+    },
+    {
+      "bank_name": "Citibank",
+      "bank_code": "CITI",
+      "whitelisted_domains": [
+        "citi.com",
+        "citibank.com",
+        "citigroup.com"
+      ]
+    },
+    {
+      "bank_name": "Wells Fargo",
+      "bank_code": "WF",
+      "whitelisted_domains": [
+        "wellsfargo.com"
+      ]
+    },
+    {
+      "bank_name": "HSBC",
+      "bank_code": "HSBC",
+      "whitelisted_domains": [
+        "hsbc.com",
+        "hsbc.co.uk",
+        "hsbcnet.com"
+      ]
+    },
+    {
+      "bank_name": "HSBC Hong Kong",
+      "bank_code": "HSBCHK",
+      "whitelisted_domains": [
+        "hsbc.com.hk"
+      ]
+    },
+    {
+      "bank_name": "Barclays",
+      "bank_code": "BARCLAYS",
+      "whitelisted_domains": [
+        "barclays.com",
+        "barclays.co.uk"
+      ]
+    },
+    {
+      "bank_name": "Deutsche Bank",
+      "bank_code": "DEUTSCHE",
+      "whitelisted_domains": [
+        "db.com",
+        "deutsche-bank.de"
+      ]
+    },
+    {
+      "bank_name": "UBS",
+      "bank_code": "UBS",
+      "whitelisted_domains": [
+        "ubs.com"
+      ]
+    },
+    {
+      "bank_name": "Emirates NBD",
+      "bank_code": "ENBD",
+      "whitelisted_domains": [
+        "emiratesnbd.com"
+      ]
+    },
+    {
+      "bank_name": "Stanbic Bank Uganda",
+      "bank_code": "SBICUG",
+      "whitelisted_domains": [
+        "stanbic.co.ug"
+      ]
+    },
+    {
+      "bank_name": "Equity Bank Uganda",
+      "bank_code": "EQBLUG",
+      "whitelisted_domains": [
+        "equitybank.co.ug"
+      ]
+    },
+    {
+      "bank_name": "Bank of China",
+      "bank_code": "BOC",
+      "whitelisted_domains": [
+        "boc.cn",
+        "bankofchina.com"
+      ]
+    },
+    {
+      "bank_name": "Wise",
+      "bank_code": "WISE",
+      "whitelisted_domains": [
+        "wise.com",
+        "transferwise.com"
+      ]
+    },
+    {
+      "bank_name": "Goldman Sachs",
+      "bank_code": "GS",
+      "whitelisted_domains": [
+        "goldmansachs.com",
+        "gs.com"
+      ]
+    },
+    {
+      "bank_name": "Morgan Stanley",
+      "bank_code": "MS",
+      "whitelisted_domains": [
+        "morganstanley.com"
+      ]
+    },
+    {
+      "bank_name": "Truist Bank",
+      "bank_code": "TRUIST",
+      "whitelisted_domains": [
+        "truist.com"
+      ]
+    },
+    {
+      "bank_name": "TD Bank",
+      "bank_code": "TD",
+      "whitelisted_domains": [
+        "td.com",
+        "tdbank.com"
+      ]
+    }
+  ],
+  "execution_timestamp": "2025-12-21T01:44:56.822961Z",
+  "execution_id": "GBCC-EXEC-20251221014456-0D540D24",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.867695+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.867714+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.867719+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.867722+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.867722+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.867722+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.867722+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.867722+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.867722+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.867722+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

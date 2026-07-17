@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-portal
+  namespace: korenet
+  labels:
+    app: korenet-portal
+    korenet.io/component: tenant-portal
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: korenet-portal
+  template:
+    metadata:
+      labels:
+        app: korenet-portal
+        korenet.io/component: tenant-portal
+    spec:
+      imagePullSecrets:
+        - name: acr-pull-secret
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: korenet-portal
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: portal
+          image: korenetsacr.azurecr.io/korenet-portal:08cff35917
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: KORENET_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-session
+                  key: KORENET_SESSION_SECRET
+            - name: KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-operators
+                  key: PHILIP_PASSWORD
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: false

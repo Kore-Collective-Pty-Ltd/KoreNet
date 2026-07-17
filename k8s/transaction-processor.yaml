@@ -1,0 +1,316 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: transaction-processor-config
+  namespace: korenet
+data:
+  # Transaction processor specific configuration
+  TRANSACTION_PROCESSOR_ENABLED: "true"
+  TRANSACTION_PROCESSOR_MAX_BATCH_SIZE: "100"
+  TRANSACTION_PROCESSOR_DEFAULT_DELAY: "1.0"
+  TRANSACTION_PROCESSOR_MAX_ATTEMPTS: "3"
+  
+  # Database configuration
+  TRANSACTION_DB_PROVIDER: "SqlServer"
+  TRANSACTION_DB_TIMEOUT: "30"
+  
+  # RabbitMQ topics for transaction events
+  RABBITMQ_VAULT_EXCHANGE: "korenet.vault.events"
+  RABBITMQ_BANK_EXCHANGE: "korenet.bank.events"
+  RABBITMQ_COMPLIANCE_EXCHANGE: "korenet.compliance.events"
+  RABBITMQ_SETTLEMENT_EXCHANGE: "korenet.settlement.events"
+  
+  # Processing configuration
+  ENABLE_REAL_BANK_SUBMISSION: "true"
+  ENABLE_COMPLIANCE_VALIDATION: "true"
+  ENABLE_AUDIT_LOGGING: "true"
+  
+  # Feature flags
+  FEATURE_BATCH_PROCESSING: "true"
+  FEATURE_DOCUMENT_EXTRACTION: "true"
+  FEATURE_WEBHOOK_ENDPOINTS: "true"
+  FEATURE_RABBITMQ_LISTENER: "true"
+  
+  # Bank API Endpoints
+  CITIBANK_API_ENDPOINT: "https://api.citibank.com/v1/transfers"
+  DEUTSCHEBANK_API_ENDPOINT: "https://api.deutsche-bank.com/v2/payments"
+  STANDARDBANK_API_ENDPOINT: "https://api.standardbank.co.za/v1/payments"
+  ABSA_API_ENDPOINT: "https://api.absa.co.za/v1/payments"
+  FNB_API_ENDPOINT: "https://api.fnb.co.za/v1/transfers"
+  CAPITEC_API_ENDPOINT: "https://api.capitecbank.co.za/v1/payments"
+  NEDBANK_API_ENDPOINT: "https://api.nedbank.co.za/v1/payments"
+  HSBC_API_ENDPOINT: "https://api.hsbc.com/v1/payments"
+  BARCLAYS_API_ENDPOINT: "https://api.barclays.com/v1/transfers"
+  INVESTEC_API_ENDPOINT: "https://api.investec.com/v1/payments"
+  
+  # Bank Confirmation Settings
+  BANK_CONFIRMATION_TIMEOUT_MINUTES: "30"
+  BANK_CONFIRMATION_RETRY_ATTEMPTS: "10"
+  BANK_CONFIRMATION_RETRY_DELAY_SECONDS: "30"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: transaction-processor-secrets
+  namespace: korenet
+type: Opaque
+data:
+  # Base64 encoded secrets
+  TRANSACTION_DB_CONNECTION: # Set in production via secret management script
+  LICK_HMAC_KEY: # Set in production via secret management script
+  JWT_SECRET_KEY: # Set in production via secret management script
+  DB_ENCRYPTION_KEY: # Set in production via secret management script
+  
+  # Bank API Keys (Base64 encoded)
+  CITIBANK_API_KEY: # Set in production
+  DEUTSCHEBANK_API_KEY: # Set in production
+  STANDARDBANK_API_KEY: # Set in production
+  ABSA_API_KEY: # Set in production
+  FNB_API_KEY: # Set in production
+  CAPITEC_API_KEY: # Set in production
+  NEDBANK_API_KEY: # Set in production
+  HSBC_API_KEY: # Set in production
+  BARCLAYS_API_KEY: # Set in production
+  INVESTEC_API_KEY: # Set in production
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-transaction-processor
+  namespace: korenet
+  labels:
+    app: korenet-transaction-processor
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korenet-transaction-processor
+  template:
+    metadata:
+      labels:
+        app: korenet-transaction-processor
+        version: v1
+    spec:
+      containers:
+      - name: transaction-processor
+        image: korenet/api:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+          name: http
+        - containerPort: 443
+          name: https
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:80"
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: TRANSACTION_DB_CONNECTION
+        - name: ConnectionStrings__RabbitMQ
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-config
+              key: RABBITMQ_CONNECTION_STRING
+        - name: ConnectionStrings__Redis
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-config
+              key: REDIS_CONNECTION_STRING
+        - name: KORE_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: LICK_HMAC_KEY
+        - name: JWT_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: JWT_SECRET_KEY
+        - name: DB_ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: DB_ENCRYPTION_KEY
+        # Bank API Keys
+        - name: CITIBANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: CITIBANK_API_KEY
+        - name: DEUTSCHEBANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: DEUTSCHEBANK_API_KEY
+        - name: STANDARDBANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: STANDARDBANK_API_KEY
+        - name: ABSA_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: ABSA_API_KEY
+        - name: FNB_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: FNB_API_KEY
+        - name: CAPITEC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: CAPITEC_API_KEY
+        - name: NEDBANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: NEDBANK_API_KEY
+        - name: HSBC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: HSBC_API_KEY
+        - name: BARCLAYS_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: BARCLAYS_API_KEY
+        - name: INVESTEC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transaction-processor-secrets
+              key: INVESTEC_API_KEY
+        envFrom:
+        - configMapRef:
+            name: transaction-processor-config
+        - configMapRef:
+            name: korenet-config
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 80
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: transaction-logs
+          mountPath: /app/logs
+      volumes:
+      - name: transaction-logs
+        emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-transaction-processor-service
+  namespace: korenet
+  labels:
+    app: korenet-transaction-processor
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: http
+  - port: 443
+    targetPort: 443
+    protocol: TCP
+    name: https
+  selector:
+    app: korenet-transaction-processor
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-transaction-processor-ingress
+  namespace: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - processor.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: processor.korenet.cloud
+    http:
+      paths:
+      - path: /api/transactionprocessor
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-transaction-processor-service
+            port:
+              number: 80
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: korenet-transaction-processor-hpa
+  namespace: korenet
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: korenet-transaction-processor
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-transaction-processor-pdb
+  namespace: korenet
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-transaction-processor

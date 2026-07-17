@@ -1,0 +1,214 @@
+{
+  "execution_id": "PAYPACK-BATCH-20260307_164046",
+  "timestamp": "2026-03-07T16:40:46.253920+00:00",
+  "total_transfers": 3,
+  "total_amount": "EUR 3,000,000.00",
+  "source_bank": "Deutsche Bank AG",
+  "source_iban": "DE89370400440532013000",
+  "transfers": [
+    {
+      "index": 1,
+      "transfer_id": "DB-KOMPENZA-1-TATRAB-EUR1M-1772901646",
+      "kore_id": "KORE-TXN-070326/42943242-6012",
+      "uetr": "B15FCB245D0242929C4CAE78B99E77E058FF",
+      "trn": "PAY-20260307-6DBD",
+      "message_id": "PACS008-20260307164046-AB09E372",
+      "amount": 1000000.0,
+      "currency": "EUR",
+      "formatted_amount": "EUR 1,000,000.00",
+      "settlement": "T+0 SEPA Credit Transfer",
+      "network": "SEPA Credit Transfer (SCT)",
+      "source": {
+        "account_holder": "Kore Collective Pty Ltd",
+        "bank": "Deutsche Bank AG",
+        "swift": "DEUTDEFFXXX",
+        "iban": "DE89370400440532013000",
+        "country": "Germany"
+      },
+      "beneficiary": {
+        "name": "KOMPENZA A.S.",
+        "iban": "SK5711000000002941076532",
+        "bank": "Tatra Banka, a.s.",
+        "bic": "TATRSKBX",
+        "address": "Hod\u017eovo n\u00e1mestie 3, 811 06 Bratislava, Slovakia",
+        "country": "Slovakia"
+      },
+      "status": "EXECUTED - DELIVERED - SETTLED",
+      "settlement_status": "ACSC",
+      "apo_fund_status": "SPENDABLE",
+      "escrow": {
+        "escrow_id": "KESF-20260307-11E29B6BA8DA",
+        "status": "RELEASED - CONCLUDED",
+        "blockchain_anchor": "2ffcc2d3d5d6e5fbf2bad9fba64eebda07c9a9428e9d290e5f405132db1e6f83"
+      },
+      "gfo": {
+        "session": "GFO-20260307164046-A2701C85",
+        "operations_completed": 16,
+        "clsl_status": "FINALIZED"
+      },
+      "release_codes": {
+        "release_id": "REL-20260307164046-40CBC3",
+        "settlement_tx_id": "SET-62ACE999",
+        "compliance_cert": "CC-20260307-8621086a8c28",
+        "primary_pid": "PID-P-35687C159236",
+        "secondary_pid": "PID-S-D1270103872C"
+      },
+      "pay_pack_pdf": "deutsche_kompenza_paypack_v777_20260307_164046/PAY_PACK_V777_EUR1M_KOMPENZA_TATRAB_20260307_164046.pdf"
+    },
+    {
+      "index": 2,
+      "transfer_id": "DB-KOMPENZA-2-SLSP-EUR1M-1772901646",
+      "kore_id": "KORE-TXN-070326/FC5E6C1A-0D91",
+      "uetr": "00D3CEFED7AB4FE480911314A990F2AB06E8",
+      "trn": "PAY-20260307-4115",
+      "message_id": "PACS008-20260307164046-80C05A85",
+      "amount": 1000000.0,
+      "currency": "EUR",
+      "formatted_amount": "EUR 1,000,000.00",
+      "settlement": "T+0 SEPA Credit Transfer",
+      "network": "SEPA Credit Transfer (SCT)",
+      "source": {
+        "account_holder": "Kore Collective Pty Ltd",
+        "bank": "Deutsche Bank AG",
+        "swift": "DEUTDEFFXXX",
+        "iban": "DE89370400440532013000",
+        "country": "Germany"
+      },
+      "beneficiary": {
+        "name": "KOMPENZA A.S.",
+        "iban": "SK5109000000005209097256",
+        "bank": "Slovensk\u00e1 Sporite\u013e\u0148a, a.s. (SLSP, a.s. - ERSTE group)",
+        "bic": "GIBASKBX",
+        "address": "Tom\u00e1\u0161ikova 48, 832 37 Bratislava, Slovakia",
+        "country": "Slovakia"
+      },
+      "status": "EXECUTED - DELIVERED - SETTLED",
+      "settlement_status": "ACSC",
+      "apo_fund_status": "SPENDABLE",
+      "escrow": {
+        "escrow_id": "KESF-20260307-5F7EE9389B75",
+        "status": "RELEASED - CONCLUDED",
+        "blockchain_anchor": "900c591a2f15d33a22570c5b5a896cb819ace0dac4a328378fd886387969e291"
+      },
+      "gfo": {
+        "session": "GFO-20260307164046-DB02AA33",
+        "operations_completed": 16,
+        "clsl_status": "FINALIZED"
+      },
+      "release_codes": {
+        "release_id": "REL-20260307164046-942037",
+        "settlement_tx_id": "SET-10770B67",
+        "compliance_cert": "CC-20260307-f8043effbb7b",
+        "primary_pid": "PID-P-D57D7CAC1716",
+        "secondary_pid": "PID-S-7D6558CBB161"
+      },
+      "pay_pack_pdf": "deutsche_kompenza_paypack_v777_20260307_164046/PAY_PACK_V777_EUR1M_KOMPENZA_SLSP_20260307_164046.pdf"
+    },
+    {
+      "index": 3,
+      "transfer_id": "DB-KOMPENZA-3-\u010cSOB-EUR1M-1772901646",
+      "kore_id": "KORE-TXN-070326/02D601FF-DAA7",
+      "uetr": "5D960B8CA0354273890E553F782A44C176CF",
+      "trn": "PAY-20260307-86BB",
+      "message_id": "PACS008-20260307164046-533DE82C",
+      "amount": 1000000.0,
+      "currency": "EUR",
+      "formatted_amount": "EUR 1,000,000.00",
+      "settlement": "T+0 SEPA Credit Transfer",
+      "network": "SEPA Credit Transfer (SCT)",
+      "source": {
+        "account_holder": "Kore Collective Pty Ltd",
+        "bank": "Deutsche Bank AG",
+        "swift": "DEUTDEFFXXX",
+        "iban": "DE89370400440532013000",
+        "country": "Germany"
+      },
+      "beneficiary": {
+        "name": "KOMPENZA A.S.",
+        "iban": "SK9475000000004028443565",
+        "bank": "\u010cSOB (\u010ceskoslovensk\u00e1 Obchodn\u00e1 Banka), a.s.",
+        "bic": "CEKOSKBX",
+        "address": "\u017di\u017ekova 11, 811 02 Bratislava, Slovakia",
+        "country": "Slovakia"
+      },
+      "status": "EXECUTED - DELIVERED - SETTLED",
+      "settlement_status": "ACSC",
+      "apo_fund_status": "SPENDABLE",
+      "escrow": {
+        "escrow_id": "KESF-20260307-43D5B9314FBD",
+        "status": "RELEASED - CONCLUDED",
+        "blockchain_anchor": "af01bef235ff341301e994fec9e4e602cdf3551b08854b54eb7407025625a112"
+      },
+      "gfo": {
+        "session": "GFO-20260307164046-50E1EF1C",
+        "operations_completed": 16,
+        "clsl_status": "FINALIZED"
+      },
+      "release_codes": {
+        "release_id": "REL-20260307164046-E5CDD9",
+        "settlement_tx_id": "SET-45A80893",
+        "compliance_cert": "CC-20260307-dd467fd69715",
+        "primary_pid": "PID-P-EB926F193588",
+        "secondary_pid": "PID-S-C9E1F39D715F"
+      },
+      "pay_pack_pdf": "deutsche_kompenza_paypack_v777_20260307_164046/PAY_PACK_V777_EUR1M_KOMPENZA_\u010cSOB_20260307_164046.pdf"
+    }
+  ],
+  "digital_notarization": {
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "title": "Governor"
+      },
+      {
+        "name": "General Benjii",
+        "title": "Chief Operating Officer"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority"
+      },
+      {
+        "name": "Notary Public",
+        "title": "Digital Notary"
+      }
+    ],
+    "timestamp": "2026-03-07T16:40:46.253920+00:00"
+  },
+  "documentation": {
+    "template": "Pay Pack v7.7.7 LOCKED - SENDER BRANDED (Deutsche Bank AG)",
+    "pages_per_pdf": 21,
+    "total_pdfs": 3
+  },
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.727393+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.946477+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

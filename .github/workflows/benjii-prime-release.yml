@@ -1,0 +1,350 @@
+name: Benjii Prime ╬ô├ç├╢ Release (manual-approval canary + rollback)
+
+# Production-ready release pipeline for the Benjii Prime control plane on AKS
+# "akskoreneet". Security-first, audit-first, rollback-ready.
+#
+# GATES (no unattended production apply):
+#   * build + test + package + staging deploy run automatically.
+#   * "prepare-prod-release" produces a readiness report + release/rollback plans.
+#   * "canary" and "promote" run ONLY via workflow_dispatch AND require manual
+#     approval through the protected GitHub Environments
+#     `benjii-prime-production-canary` and `benjii-prime-production` (configure
+#     required reviewers on those environments).
+#   * "rollback" is a dedicated, dispatch-only, approval-gated job.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/shared/benjii_*.py"
+      - "services/benjii-prime/**"
+      - "tests/test_benjii_prime_runtime.py"
+      - "Infrastructure/helm/benjii-prime/**"
+      - ".github/workflows/benjii-prime-release.yml"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Pipeline action"
+        required: true
+        default: "prepare-prod-release"
+        type: choice
+        options:
+          - build-test-only
+          - deploy-staging
+          - prepare-prod-release
+          - canary
+          - promote
+          - rollback
+      image_tag:
+        description: "Image tag to release (defaults to the commit SHA)"
+        required: false
+        default: ""
+      canary_weight:
+        description: "Canary traffic weight percent"
+        required: false
+        default: "10"
+      rollback_revision:
+        description: "Helm revision to roll back to (for the rollback action)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+  id-token: write
+  security-events: read
+
+concurrency:
+  group: benjii-prime-release
+  cancel-in-progress: false
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE: benjii-prime
+  CHART_DIR: Infrastructure/helm/benjii-prime
+  NAMESPACE: default
+  RELEASE_NAME: benjii-prime
+  CLUSTER: akskoreneet
+
+jobs:
+  # ---------------------------------------------------------------- test
+  test:
+    name: Unit tests (offline, fail-closed runtime)
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test deps
+        run: pip install pytest fastapi "pydantic>=2" httpx "pyjwt[crypto]"
+      - name: Run Benjii Prime runtime tests
+        # --noconftest bypasses the repo-root tests/conftest.py (heavy global
+        # HTTP-mock + korenet_infrastructure fixtures). The Benjii Prime runtime
+        # tests are fully self-contained: the test module inserts services/shared
+        # on sys.path itself and imports only the pure-stdlib benjii_* modules.
+        env:
+          PYTHONPATH: ${{ github.workspace }}/services/shared
+          RUNTIME_ENV: staging
+          SAFE_MODE: "false"
+        run: pytest tests/test_benjii_prime_runtime.py -q --noconftest -p no:cacheprovider
+      - name: Lint (black + isort, non-blocking to match repo CI)
+        continue-on-error: true
+        run: |
+          pip install black isort
+          black --check services/shared/benjii_*.py tests/test_benjii_prime_runtime.py
+          isort --check-only --profile black services/shared/benjii_*.py
+
+  # ---------------------------------------------------------------- package
+  package:
+    name: Helm lint + template (dev/staging/production)
+    runs-on: [self-hosted, linux]
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: "v3.16.2"
+      - name: Helm lint
+        run: helm lint ${{ env.CHART_DIR }}
+      - name: Render all environment overlays
+        run: |
+          for e in dev staging production; do
+            echo "== render $e =="
+            helm template ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
+              -f ${{ env.CHART_DIR }}/values-$e.yaml > /tmp/benjii-$e.yaml
+            test -s /tmp/benjii-$e.yaml
+          done
+      - name: Upload rendered manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: benjii-prime-rendered-manifests
+          path: /tmp/benjii-*.yaml
+
+  # ---------------------------------------------------------------- build
+  build:
+    name: Build & push image
+    runs-on: [self-hosted, linux]
+    needs: [test, package]
+    if: github.event.inputs.action != 'rollback'
+    outputs:
+      image_tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve image tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          [ -z "$TAG" ] && TAG="${GITHUB_SHA::12}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build & push to ACR (build context = services/)
+        run: |
+          az acr build \
+            --registry "${{ vars.ACR_NAME || 'korenetsacr' }}" \
+            --image "${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}" \
+            --file services/benjii-prime/Dockerfile \
+            services
+      - name: Logout
+        if: always()
+        run: az logout || true
+
+  # ---------------------------------------------------------------- staging
+  deploy-staging:
+    name: Deploy to staging (auto)
+    runs-on: [self-hosted, linux]
+    needs: build
+    if: github.event.inputs.action == 'deploy-staging' || github.event_name == 'push'
+    environment: benjii-prime-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
+          # already-authenticated az CLI (OIDC) token.
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
+      - name: Helm upgrade (staging overlay)
+        run: |
+          helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
+            -n ${{ env.NAMESPACE }} \
+            -f ${{ env.CHART_DIR }}/values-staging.yaml \
+            --set image.tag=${{ needs.build.outputs.image_tag }} \
+            --take-ownership \
+            --force-conflicts \
+            --wait --timeout 12m
+      - name: Staging smoke ╬ô├ç├╢ runtime health + simulation suite
+        run: |
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
+          POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
+          kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
+            python -c "import urllib.request,json; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
+      - name: Logout
+        if: always()
+        run: az logout || true
+
+  # ---------------------------------------------------- prepare prod release
+  prepare-prod-release:
+    name: Prepare production release package
+    runs-on: [self-hosted, linux]
+    needs: build
+    if: github.event.inputs.action == 'prepare-prod-release'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install fastapi "pydantic>=2"
+      - name: Generate readiness report + release/rollback plans
+        env:
+          PYTHONPATH: ${{ github.workspace }}/services/shared
+          RUNTIME_ENV: production
+          AKS_CLUSTER_NAME: akskoreneet
+        run: |
+          python - <<'PY'
+          import json
+          from benjii_prime_runtime import build_runtime
+          rt = build_runtime(force_in_memory=True)
+          tag = "${{ needs.build.outputs.image_tag }}"
+          readiness = rt.handle_command({"command":"VALIDATE_DEPLOYMENT_READINESS","correlationId":"ci-readiness","params":{}})
+          prep = rt.handle_command({"command":"PREPARE_PROD_RELEASE","correlationId":"ci-release","params":{"imageTag":tag}})
+          out = {"readiness": readiness, "release": prep}
+          with open("benjii-prime-release-package.json","w") as f: json.dump(out,f,indent=2)
+          assert readiness["execution"]["output"]["ready"], "deployment readiness FAILED ╬ô├ç├╢ blocking release prep"
+          print("READINESS OK; release + rollback plans generated")
+          PY
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: benjii-prime-release-package
+          path: benjii-prime-release-package.json
+
+  # ---------------------------------------------------- canary (manual gate)
+  canary:
+    name: Production canary (MANUAL APPROVAL)
+    runs-on: [self-hosted, linux]
+    needs: build
+    if: github.event.inputs.action == 'canary'
+    environment: benjii-prime-production-canary # <- protected: required reviewers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
+          # already-authenticated az CLI (OIDC) token.
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
+      - name: Deploy canary (production overlay, canary enabled)
+        run: |
+          helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
+            -n ${{ env.NAMESPACE }} \
+            -f ${{ env.CHART_DIR }}/values-production.yaml \
+            --set image.tag=${{ needs.build.outputs.image_tag }} \
+            --set canary.enabled=true \
+            --set canary.weight=${{ github.event.inputs.canary_weight }} \
+            --take-ownership \
+            --force-conflicts \
+            --wait --timeout 12m
+      - name: Validate canary health
+        run: |
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
+          POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
+          kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
+            python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
+      - name: Logout
+        if: always()
+        run: az logout || true
+
+  # ---------------------------------------------------- promote (manual gate)
+  promote:
+    name: Promote to 100% (MANUAL APPROVAL)
+    runs-on: [self-hosted, linux]
+    needs: build
+    if: github.event.inputs.action == 'promote'
+    environment: benjii-prime-production # <- protected: required reviewers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
+          # already-authenticated az CLI (OIDC) token.
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
+      - name: Promote to full production
+        run: |
+          helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
+            -n ${{ env.NAMESPACE }} \
+            -f ${{ env.CHART_DIR }}/values-production.yaml \
+            --set image.tag=${{ needs.build.outputs.image_tag }} \
+            --set canary.enabled=false \
+            --take-ownership \
+            --force-conflicts \
+            --wait --timeout 12m
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
+      - name: Logout
+        if: always()
+        run: az logout || true
+
+  # ---------------------------------------------------- rollback (manual gate)
+  rollback:
+    name: Rollback (MANUAL APPROVAL)
+    runs-on: [self-hosted, linux]
+    if: github.event.inputs.action == 'rollback'
+    environment: benjii-prime-production # <- protected: required reviewers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RESOURCE_GROUP || 'korenetprod' }}" -n "${{ env.CLUSTER }}" --overwrite-existing
+          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
+          # already-authenticated az CLI (OIDC) token.
+          az aks install-cli --only-show-errors
+          kubelogin convert-kubeconfig -l azurecli
+      - name: Helm rollback
+        run: |
+          REV="${{ github.event.inputs.rollback_revision }}"
+          if [ "$REV" = "0" ] || [ -z "$REV" ]; then
+            helm rollback ${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }} --wait --timeout 12m
+          else
+            helm rollback ${{ env.RELEASE_NAME }} "$REV" -n ${{ env.NAMESPACE }} --wait --timeout 12m
+          fi
+          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
+      - name: Logout
+        if: always()
+        run: az logout || true

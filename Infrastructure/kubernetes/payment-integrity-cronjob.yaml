@@ -1,0 +1,149 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-integrity-script
+  namespace: korenet
+data:
+  payment_integrity_check.sh: |
+    #!/bin/sh
+    set -eu
+    
+    API_BASE_URL="http://korenet-api.korenet.svc.cluster.local:8080"
+    
+    EXPECTED="/api/v1/payment/execute /api/v1/payment/refund /api/v1/payment/status /api/v1/payment/settlement /api/v1/payment/reconciliation"
+    
+    log_info() {
+        echo "[$(date '+%Y-%m-%d %H:%M:%S')] INFO: $*"
+    }
+    
+    log_error() {
+        echo "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: $*"
+    }
+    
+    check_endpoint() {
+        local endpoint=$1
+        local url="${API_BASE_URL}${endpoint}"
+        
+        response=$(curl -s -o /dev/null -w "%{http_code}" "$url" 2>/dev/null || echo "000")
+        
+        case $response in
+            200|401|405)
+                return 0
+                ;;
+            *)
+                return 1
+                ;;
+        esac
+    }
+    
+    log_info "Payment Integrity Check started"
+    
+    all_healthy=true
+    missing_endpoints=""
+    total_endpoints=0
+    healthy_endpoints=0
+    
+    for endpoint in $EXPECTED; do
+        total_endpoints=$((total_endpoints + 1))
+        if ! check_endpoint "$endpoint"; then
+            all_healthy=false
+            missing_endpoints="$missing_endpoints $endpoint"
+            log_error "Endpoint not responding: $endpoint"
+        else
+            healthy_endpoints=$((healthy_endpoints + 1))
+        fi
+    done
+    
+    if [ "$all_healthy" = true ]; then
+        log_info "✓ All payment endpoints healthy ($healthy_endpoints/$total_endpoints)"
+    else
+        log_error "✗ Missing payment endpoints:$missing_endpoints"
+        exit 1
+    fi
+    
+    if curl -s "${API_BASE_URL}/api/v1/payment/health" | grep -q "PaymentExecution"; then
+        log_info "✓ Payment Execution Service health check passed"
+    else
+        log_error "✗ Payment Execution Service health check failed"
+        exit 1
+    fi
+    
+    log_info "Payment integrity check completed successfully"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: payment-integrity-monitor
+  namespace: korenet
+  labels:
+    app: payment-integrity
+    component: security
+spec:
+  schedule: "*/10 * * * *"  # Every 10 minutes
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: payment-integrity
+            component: security
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: integrity-checker
+            image: curlimages/curl:7.7.7
+            command:
+            - /bin/sh
+            - -c
+            - /scripts/payment_integrity_check.sh
+            volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 100m
+                memory: 128Mi
+          volumes:
+          - name: scripts
+            configMap:
+              name: payment-integrity-script
+              defaultMode: 0755
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payment-integrity-sa
+  namespace: korenet
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: payment-integrity-role
+  namespace: korenet
+rules:
+- apiGroups: [""]
+  resources: ["services", "endpoints"]
+  verbs: ["get", "list"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: payment-integrity-binding
+  namespace: korenet
+subjects:
+- kind: ServiceAccount
+  name: payment-integrity-sa
+  namespace: korenet
+roleRef:
+  kind: Role
+  name: payment-integrity-role
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,FNB-50K-ZAR-BW-MAIDEN
+transaction_core,uetr,dea2ede2-57d5-447d-ba3e-8c06017697b0
+transaction_core,trn,TRN20250925155217
+transaction_core,amount,"ZAR 50,000.00"
+transaction_core,beneficiary,BW Maiden
+transaction_core,beneficiary_account,63143136273
+transaction_core,risk_classification,domestic
+vault_evidence,certificate_hash,CC-20250925-EF3BCD
+vault_evidence,settlement_tx_id,KESF-20250925-4C2A4829
+compliance,certificate,CC-20250925-EF3BCD
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-FNB-50K-ZAR-BW-MAIDEN
+assurance,release_id,REL-20250925135217
+assurance,verification_hash,8376d64d581fdca879b51a7a3bde006e7b08dde7ec0c78c0c7e0966cce8632c5

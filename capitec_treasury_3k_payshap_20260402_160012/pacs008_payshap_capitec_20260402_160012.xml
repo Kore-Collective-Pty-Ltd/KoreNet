@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+<FIToFICstmrCdtTrf>
+  <GrpHdr>
+    <MsgId>PACS008-CAP-20260402-726FBC96</MsgId>
+    <CreDtTm>2026-04-02T16:00:12.723796+00:00</CreDtTm>
+    <NbOfTxs>1</NbOfTxs>
+    <TtlIntrBkSttlmAmt Ccy="ZAR">3000.00</TtlIntrBkSttlmAmt>
+    <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+    <SttlmInf>
+      <SttlmMtd>INDA</SttlmMtd>
+    </SttlmInf>
+  </GrpHdr>
+  <CdtTrfTxInf>
+    <PmtId>
+      <InstrId>INSTR-CAP-20260402160012-86CF68</InstrId>
+      <EndToEndId>5864a396-1b1b-4c8f-bcc0-c656371e032f</EndToEndId>
+      <UETR>5864a396-1b1b-4c8f-bcc0-c656371e032f</UETR>
+      <TxId>KORE-TXN-02042612/A35A-FE7D</TxId>
+    </PmtId>
+    <PmtTpInf>
+      <InstrPrty>HIGH</InstrPrty>
+      <SvcLvl><Cd>URGP</Cd></SvcLvl>
+      <LclInstrm><Prtry>PAYSHAP</Prtry></LclInstrm>
+      <CtgyPurp><Cd>TREA</Cd></CtgyPurp>
+    </PmtTpInf>
+    <IntrBkSttlmAmt Ccy="ZAR">3000.00</IntrBkSttlmAmt>
+    <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+    <ChrgBr>DEBT</ChrgBr>
+    <Dbtr>
+      <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      <PstlAdr><Ctry>ZA</Ctry><AdrLine>15 Alice Lane, Sandton, 2196, South Africa</AdrLine></PstlAdr>
+      <Id><OrgId><Othr><Id>2020/118214/07</Id></Othr></OrgId></Id>
+    </Dbtr>
+    <DbtrAcct>
+      <Id><Othr><Id>4700101203143202</Id></Othr></Id>
+      <Nm>Kore Collective Pty Ltd - Capitec Business Operational Treasury</Nm>
+    </DbtrAcct>
+    <DbtrAgt>
+      <FinInstnId>
+        <BICFI>CABLZAJJ</BICFI>
+        <Nm>Capitec Bank Limited</Nm>
+      </FinInstnId>
+    </DbtrAgt>
+    <CdtrAgt>
+      <FinInstnId>
+        <BICFI>FIRNZAJJ</BICFI>
+        <Nm>First National Bank</Nm>
+        <PstlAdr><Ctry>ZA</Ctry></PstlAdr>
+      </FinInstnId>
+    </CdtrAgt>
+    <Cdtr>
+      <Nm>BW MAIDEN</Nm>
+      <PstlAdr><Ctry>ZA</Ctry></PstlAdr>
+      <Id>
+        <PrvtId>
+          <Othr>
+            <Id>0607430003@FNB</Id>
+            <SchmeNm><Prtry>PAYSHAP_PROXY</Prtry></SchmeNm>
+          </Othr>
+        </PrvtId>
+      </Id>
+    </Cdtr>
+    <CdtrAcct>
+      <Id><Othr>
+        <Id>0607430003@FNB</Id>
+        <SchmeNm><Prtry>PAYSHAP</Prtry></SchmeNm>
+      </Othr></Id>
+    </CdtrAcct>
+    <RmtInf>
+      <Ustrd>PAYSHAP-PS202604025612726 KoreID:KORE-TXN-02042612/A35A-FE7D</Ustrd>
+    </RmtInf>
+  </CdtTrfTxInf>
+</FIToFICstmrCdtTrf>
+</Document>

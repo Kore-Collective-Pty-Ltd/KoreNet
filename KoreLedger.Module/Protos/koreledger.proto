@@ -1,0 +1,304 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreLedger.Module.Protos";
+
+package koreledger;
+
+// Comprehensive KoreLedger Service for distributed ledger operations
+// Provides immutable audit trails, transaction logging, and ledger synchronization
+service KoreLedgerService {
+  // Health check
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+  
+  // Ledger entry operations
+  rpc CreateLedgerEntry (CreateLedgerEntryRequest) returns (CreateLedgerEntryResponse);
+  rpc GetLedgerEntry (GetLedgerEntryRequest) returns (GetLedgerEntryResponse);
+  rpc QueryLedgerEntries (QueryLedgerEntriesRequest) returns (QueryLedgerEntriesResponse);
+  
+  // Transaction logging
+  rpc LogTransaction (LogTransactionRequest) returns (LogTransactionResponse);
+  rpc GetTransactionLog (GetTransactionLogRequest) returns (GetTransactionLogResponse);
+  
+  // Ledger synchronization
+  rpc SyncLedger (SyncLedgerRequest) returns (SyncLedgerResponse);
+  rpc GetLedgerState (GetLedgerStateRequest) returns (GetLedgerStateResponse);
+  
+  // Audit trail operations
+  rpc CreateAuditEntry (CreateAuditEntryRequest) returns (CreateAuditEntryResponse);
+  rpc QueryAuditTrail (QueryAuditTrailRequest) returns (QueryAuditTrailResponse);
+  
+  // Blockchain anchoring
+  rpc AnchorToBlockchain (AnchorToBlockchainRequest) returns (AnchorToBlockchainResponse);
+  rpc VerifyAnchor (VerifyAnchorRequest) returns (VerifyAnchorResponse);
+  
+  // Reconciliation
+  rpc ReconcileLedger (ReconcileLedgerRequest) returns (ReconcileLedgerResponse);
+  rpc GetReconciliationStatus (GetReconciliationStatusRequest) returns (GetReconciliationStatusResponse);
+}
+
+// Common messages
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+}
+
+// Ledger entry messages
+message CreateLedgerEntryRequest {
+  string entry_type = 1;
+  string account_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string debit_account = 5;
+  string credit_account = 6;
+  string reference = 7;
+  string description = 8;
+  map<string, string> metadata = 9;
+}
+
+message CreateLedgerEntryResponse {
+  bool success = 1;
+  string entry_id = 2;
+  string ledger_hash = 3;
+  string created_at = 4;
+  string error_message = 5;
+}
+
+message GetLedgerEntryRequest {
+  string entry_id = 1;
+}
+
+message GetLedgerEntryResponse {
+  bool success = 1;
+  string entry_id = 2;
+  string entry_type = 3;
+  string account_id = 4;
+  double amount = 5;
+  string currency = 6;
+  string debit_account = 7;
+  string credit_account = 8;
+  string reference = 9;
+  string description = 10;
+  string ledger_hash = 11;
+  string created_at = 12;
+  string error_message = 13;
+}
+
+message QueryLedgerEntriesRequest {
+  string account_id = 1;
+  string start_date = 2;
+  string end_date = 3;
+  string entry_type = 4;
+  int32 page_size = 5;
+  string page_token = 6;
+}
+
+message QueryLedgerEntriesResponse {
+  bool success = 1;
+  repeated LedgerEntry entries = 2;
+  string next_page_token = 3;
+  int32 total_count = 4;
+  string error_message = 5;
+}
+
+message LedgerEntry {
+  string entry_id = 1;
+  string entry_type = 2;
+  string account_id = 3;
+  double amount = 4;
+  string currency = 5;
+  string debit_account = 6;
+  string credit_account = 7;
+  string reference = 8;
+  string description = 9;
+  string ledger_hash = 10;
+  string created_at = 11;
+}
+
+// Transaction logging messages
+message LogTransactionRequest {
+  string transaction_id = 1;
+  string transaction_type = 2;
+  string source_account = 3;
+  string destination_account = 4;
+  double amount = 5;
+  string currency = 6;
+  string status = 7;
+  map<string, string> metadata = 8;
+}
+
+message LogTransactionResponse {
+  bool success = 1;
+  string log_id = 2;
+  string transaction_hash = 3;
+  string logged_at = 4;
+  string error_message = 5;
+}
+
+message GetTransactionLogRequest {
+  string transaction_id = 1;
+}
+
+message GetTransactionLogResponse {
+  bool success = 1;
+  repeated TransactionLogEntry logs = 2;
+  string error_message = 3;
+}
+
+message TransactionLogEntry {
+  string log_id = 1;
+  string transaction_id = 2;
+  string transaction_type = 3;
+  string status = 4;
+  string transaction_hash = 5;
+  string logged_at = 6;
+}
+
+// Ledger synchronization messages
+message SyncLedgerRequest {
+  string target_system = 1;
+  string last_sync_hash = 2;
+  int32 batch_size = 3;
+}
+
+message SyncLedgerResponse {
+  bool success = 1;
+  int32 entries_synced = 2;
+  string new_sync_hash = 3;
+  string synced_at = 4;
+  bool has_more = 5;
+  string error_message = 6;
+}
+
+message GetLedgerStateRequest {
+  string ledger_id = 1;
+}
+
+message GetLedgerStateResponse {
+  bool success = 1;
+  string ledger_id = 2;
+  string current_hash = 3;
+  int64 entry_count = 4;
+  string last_entry_at = 5;
+  string state = 6;
+  string error_message = 7;
+}
+
+// Audit trail messages
+message CreateAuditEntryRequest {
+  string action = 1;
+  string actor_id = 2;
+  string resource_type = 3;
+  string resource_id = 4;
+  string old_value = 5;
+  string new_value = 6;
+  string ip_address = 7;
+  map<string, string> context = 8;
+}
+
+message CreateAuditEntryResponse {
+  bool success = 1;
+  string audit_id = 2;
+  string audit_hash = 3;
+  string created_at = 4;
+  string error_message = 5;
+}
+
+message QueryAuditTrailRequest {
+  string resource_type = 1;
+  string resource_id = 2;
+  string actor_id = 3;
+  string start_date = 4;
+  string end_date = 5;
+  int32 page_size = 6;
+  string page_token = 7;
+}
+
+message QueryAuditTrailResponse {
+  bool success = 1;
+  repeated AuditEntry entries = 2;
+  string next_page_token = 3;
+  int32 total_count = 4;
+  string error_message = 5;
+}
+
+message AuditEntry {
+  string audit_id = 1;
+  string action = 2;
+  string actor_id = 3;
+  string resource_type = 4;
+  string resource_id = 5;
+  string old_value = 6;
+  string new_value = 7;
+  string ip_address = 8;
+  string audit_hash = 9;
+  string created_at = 10;
+}
+
+// Blockchain anchoring messages
+message AnchorToBlockchainRequest {
+  string data_hash = 1;
+  string chain = 2;
+  string anchor_type = 3;
+  map<string, string> metadata = 4;
+}
+
+message AnchorToBlockchainResponse {
+  bool success = 1;
+  string anchor_id = 2;
+  string transaction_hash = 3;
+  string block_number = 4;
+  string anchored_at = 5;
+  string error_message = 6;
+}
+
+message VerifyAnchorRequest {
+  string anchor_id = 1;
+  string data_hash = 2;
+}
+
+message VerifyAnchorResponse {
+  bool success = 1;
+  bool is_valid = 2;
+  string anchor_id = 3;
+  string transaction_hash = 4;
+  string block_number = 5;
+  string verified_at = 6;
+  string error_message = 7;
+}
+
+// Reconciliation messages
+message ReconcileLedgerRequest {
+  string source_ledger = 1;
+  string target_ledger = 2;
+  string start_date = 3;
+  string end_date = 4;
+}
+
+message ReconcileLedgerResponse {
+  bool success = 1;
+  string reconciliation_id = 2;
+  int32 matched_entries = 3;
+  int32 unmatched_entries = 4;
+  repeated string discrepancies = 5;
+  string reconciled_at = 6;
+  string error_message = 7;
+}
+
+message GetReconciliationStatusRequest {
+  string reconciliation_id = 1;
+}
+
+message GetReconciliationStatusResponse {
+  bool success = 1;
+  string reconciliation_id = 2;
+  string status = 3;
+  int32 progress_percent = 4;
+  int32 matched_entries = 5;
+  int32 unmatched_entries = 6;
+  string started_at = 7;
+  string completed_at = 8;
+  string error_message = 9;
+}

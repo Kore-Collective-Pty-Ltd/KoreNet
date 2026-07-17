@@ -1,0 +1,82 @@
+{
+  "schema": "korenet.teams.cards/v1",
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+  "mode": "shadowMode",
+  "armed": false,
+  "cards": [
+    {
+      "id": "master-control-status",
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "body": [
+        { "type": "TextBlock", "text": "Master Control Status", "weight": "Bolder", "size": "Large" },
+        { "type": "TextBlock", "text": "Mode: shadowMode  ·  Armed: false", "isSubtle": true },
+        { "type": "FactSet", "facts": [
+          { "title": "correlationId", "value": "${correlationId}" },
+          { "title": "Posture", "value": "${overallPosture}" },
+          { "title": "Healthy planes", "value": "${controlPlanesHealthy}/27" },
+          { "title": "Timestamp", "value": "${timestamp}" }
+        ]}
+      ]
+    },
+    {
+      "id": "settlement-status",
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "body": [
+        { "type": "TextBlock", "text": "Settlement Status", "weight": "Bolder", "size": "Large" },
+        { "type": "FactSet", "facts": [
+          { "title": "correlationId", "value": "${correlationId}" },
+          { "title": "Pending", "value": "${pending}" },
+          { "title": "Settled today", "value": "${settledToday}" },
+          { "title": "Exceptions", "value": "${exceptions}" },
+          { "title": "UETR", "value": "${uetr}" }
+        ]}
+      ]
+    },
+    {
+      "id": "bank-routing",
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "body": [
+        { "type": "TextBlock", "text": "Bank Routing", "weight": "Bolder", "size": "Large" },
+        { "type": "FactSet", "facts": [
+          { "title": "correlationId", "value": "${correlationId}" },
+          { "title": "Corridor", "value": "${corridor}" },
+          { "title": "Selected rail", "value": "${selectedRail}" }
+        ]}
+      ]
+    },
+    {
+      "id": "error-card",
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "body": [
+        { "type": "TextBlock", "text": "Error", "weight": "Bolder", "size": "Large", "color": "Attention" },
+        { "type": "FactSet", "facts": [
+          { "title": "correlationId", "value": "${correlationId}" },
+          { "title": "causationId", "value": "${causationId}" },
+          { "title": "Severity", "value": "${severity}" },
+          { "title": "Topic", "value": "${topic}" },
+          { "title": "Code", "value": "${code}" },
+          { "title": "Message", "value": "${message}" }
+        ]}
+      ]
+    },
+    {
+      "id": "incident-alert",
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "body": [
+        { "type": "TextBlock", "text": "Incident Alert", "weight": "Bolder", "size": "Large", "color": "Warning" },
+        { "type": "FactSet", "facts": [
+          { "title": "correlationId", "value": "${correlationId}" },
+          { "title": "Incident", "value": "${incidentId}" },
+          { "title": "Severity", "value": "${severity}" },
+          { "title": "Plane", "value": "${plane}" },
+          { "title": "Escalate to quorum", "value": "${escalateToQuorum}" }
+        ]}
+      ]
+    }
+  ]
+}

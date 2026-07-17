@@ -1,0 +1,31 @@
+===============================================================================
+ FNB LEDGER DEPOSIT INSTRUCTIONS - Kore Collective Pty Ltd
+===============================================================================
+
+DATE:                    19 May 2026
+CERTIFICATE:             KORE-LEDGER-FNB-300K-20260519_113428
+ACCOUNT:                 62792142095 @ First National Bank
+SWIFT:                   FIRNZAJJ
+TARGET AMOUNT:           R 300,000.00
+
+OPTION 1 - DOMESTIC EFT / RTGS (ZA)
+  Beneficiary: Kore Collective Pty Ltd
+  Bank: First National Bank
+  Branch: 250655
+  Account: 62792142095
+  Reference: LEDGER-DEPOSIT-FNB-300K
+  Amount: R 300,000.00
+
+OPTION 2 - INTERNAL FNB BOOK
+  Account: 62792142095
+  Reference: LEDGER-DEPOSIT-FNB-INTERNAL-300K
+  Amount: R 300,000.00
+
+OPTION 3 - INTERNATIONAL SWIFT (ZAR)
+  SWIFT: FIRNZAJJ
+  Account: 62792142095
+  Reference: LEDGER-DEPOSIT-FNB-INTL-300K
+
+POST-DEPOSIT: Match reference to certificate KORE-LEDGER-FNB-300K-20260519_113428 and verify hash in JSON/XML pack.
+
+===============================================================================

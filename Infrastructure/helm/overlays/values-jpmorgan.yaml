@@ -1,0 +1,150 @@
+# Helm Values Overlay - JPMorgan Chase
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-jpmorgan.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/jpmorgan.yaml"
+    bankCode: "JPM"
+    bankName: "JPMorgan Chase Bank, N.A."
+    swiftCode: "CHASUS33"
+
+  jurisdiction:
+    country: "US"
+    regulator: "OCC"
+    region: "AMERICAS"
+    timezone: "America/New_York"
+
+  ledger:
+    baseCurrency: "USD"
+    reconciliationMode: "REAL_TIME"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+      - "BeneficiaryLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 5000000000
+      dailyAggregate: 25000000000
+      weeklyAggregate: 125000000000
+      monthlyAggregate: 500000000000
+    alerts:
+      tier1: 10000000
+      tier2: 100000000
+      tier3: 500000000
+      tier4: 1000000000
+    velocity:
+      maxTransactionsPerHour: 300
+      maxTransactionsPerDay: 1500
+      maxUniqueRecipients: 150
+
+  posting:
+    domesticSLA: "PT2H"
+    internationalSLA: "P1D"
+    cutoffTime: "18:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "OFAC_SSI"
+      - "OFAC_CAPTA"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "UK_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+      - "BY"
+      - "RU"
+      - "MM"
+      - "NI"
+
+korenet-api:
+  env:
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: BANK_SWIFT_CODE
+      value: "CHASUS33"
+    - name: BASE_CURRENCY
+      value: "USD"
+    - name: JURISDICTION
+      value: "OCC"
+
+fabric-data:
+  env:
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
+
+sentinel:
+  env:
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: TIER4_THRESHOLD
+      value: "1000000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "300"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "CTR_THRESHOLD"
+    - "SAR_TRIGGER"
+    - "CORRESPONDENT_UNUSUAL_PATTERN"
+
+treasury:
+  env:
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "1000000000"
+
+compliance:
+  env:
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,BSA_AML,OFAC,DODD_FRANK,SOX,FCPA,VOLCKER_RULE"
+
+koresettlement:
+  env:
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: SETTLEMENT_WINDOWS
+      value: "FEDWIRE,CHIPS,ACH,SWIFT_GPI,JPM_COIN"
+    - name: DOMESTIC_CUTOFF
+      value: "18:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "16:00"
+
+paymentRails:
+  ach:
+    enabled: true
+    maxAmount: 250000000
+    fee: 0.25
+  wire:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 25
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 30

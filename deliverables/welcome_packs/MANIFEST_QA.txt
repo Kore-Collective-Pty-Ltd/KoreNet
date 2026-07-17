@@ -1,0 +1,9 @@
+PFX: absa-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=absa.local
+PFX: capitec-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=capitec.local
+PFX: elite-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=elite.local
+PFX: elite-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=elite
+PFX: fidelity-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=fidelity.local
+PFX: fnb-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=fnb.local
+PFX: gustavo-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=gustavo.local
+PFX: jpmorgan-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=jpmorgan.local
+PFX: morrisonbank-client-cert-K0re.pfx -> HasPrivateKey: True, Subject: CN=morrisonbank

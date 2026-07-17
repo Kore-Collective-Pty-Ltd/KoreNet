@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.OmegaEngine</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.OmegaEngine.Extensions.OmegaEngineServiceCollectionExtensions">
+            <summary>
+            DI registration for all 3 mandatory omega layers, monitoring, and intervention services.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Layers.ReflexiveOmegaLayer">
+            <summary>
+            Omega Layer 1: Reflexive — Detects internal consistency violations including
+            ledger coherence, state coherence, duplicate/double movement, correlation loop
+            anomalies, contradictory state, re-entrant execution risks, and inconsistent release status.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Layers.SovereignFoundationalOmegaLayer">
+            <summary>
+            Omega Layer 3: SovereignFoundational — Enforces non-negotiable sovereign and constitutional
+            rules including reserve backing integrity, survivability thresholds, vault collateral integrity,
+            and protected corridor restrictions. Can hard reject or escalate to KillSwitch.
+            </summary>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Layers.SovereignFoundationalOmegaLayer.SurvivabilityThreshold">
+            <summary>Minimum survivability ratio — below this the system cannot guarantee operational continuity.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Layers.TeleologicalOmegaLayer">
+            <summary>
+            Omega Layer 2: Teleological — Evaluates strategic alignment including
+            liquidity band positioning, objective alignment, strategic capital use,
+            corridor suitability, treasury optimization fit, and policy-directed priorities.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Services.AzureServiceBusSystemIntervention">
+            <summary>
+            ISystemIntervention implementation backed by Azure Service Bus.
+            Emits intervention commands to appropriate topics for operator/Sentinel consumption.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Services.OmegaMonitoringService">
+            <summary>
+            Background service that continuously runs omega layer evaluations and triggers
+            system interventions when sovereign invariants are violated.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Services.SentinelEscalationHandler">
+            <summary>
+            Handles Sentinel escalation for Escalate or KillSwitch verdicts.
+            Emits real events/commands to Sentinel via Azure Service Bus.
+            Integrates with existing Sentinel/KRPT flow.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.SentinelEscalationHandler.HandleEscalationAsync(KoreNet.Governance.Models.GovernanceVerdict,KoreNet.Governance.Models.TransactionContext,System.Threading.CancellationToken)">
+            <summary>
+            Escalates a governance verdict to Sentinel when decision is Escalate or KillSwitch.
+            </summary>
+        </member>
+    </members>
+</doc>

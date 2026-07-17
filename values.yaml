@@ -1,0 +1,185 @@
+# KoreNet Universal Payment Gateway v7.7.7 Configuration
+
+# Global settings
+global:
+  version: "7.7.7"
+  moduleTag: "7.7.7"
+  chartVersion: "7.7.7"
+  namespace: "korenet"
+  imageRegistry: "korenet.azurecr.io"
+  imagePullSecrets: []
+  
+# Escrow Smart Contract Configuration
+escrow:
+  enabled: true
+  mode: "hybrid"  # hybrid, escrow-only, legacy-only
+  allowLegacyCompletion: true
+  contracts:
+    masterController: "MasterEscrowController"
+    accountValidation: "AccountValidationEscrow"
+    settlement: "SARBSettlementEscrow"
+    crossBorder: "CrossBorderEscrow"
+    ledgerPosting: "LedgerPostingEscrow"
+    reconciliation: "ReconciliationEscrow"
+    paymentExecution: "PaymentExecutionEscrow"
+    productSync: "ProductSyncEscrow"
+
+# Payment Processor Configuration
+paymentProcessor:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenet/payment-processor
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  
+  config:
+    processingMode: "hybrid"
+    maxAttempts: 3
+    enableEscrow: true
+    legacySupport: true
+    
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+
+# Escrow Contracts Configuration
+escrowContracts:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenet/escrow-orchestrator
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+    
+  config:
+    blockchainNetwork: "ethereum"
+    gasLimit: 3000000
+    gasPrice: "20000000000"
+    
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+# API Gateway Configuration
+apiGateway:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenet/api-gateway
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+    
+  service:
+    type: LoadBalancer
+    port: 443
+    targetPort: 8080
+    
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    hosts:
+      - host: api.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - api.korenet.cloud
+
+# Database Configuration
+database:
+  enabled: true
+  type: "postgresql"
+  image:
+    repository: postgres
+    tag: "15-alpine"
+    
+  primary:
+    persistence:
+      enabled: true
+      size: 100Gi
+      storageClass: "premium-ssd"
+      
+  config:
+    maxConnections: 1000
+    sharedBuffers: "256MB"
+    effectiveCacheSize: "1GB"
+    
+  backup:
+    enabled: true
+    schedule: "0 2 * * *"
+    retention: "30d"
+
+# Monitoring Configuration  
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+    retention: "30d"
+    storageSize: "50Gi"
+    
+  grafana:
+    enabled: true
+    adminPassword: "change-me"
+    persistence:
+      enabled: true
+      size: "10Gi"
+      
+  alertmanager:
+    enabled: true
+    retention: "120h"
+
+# Security Configuration
+security:
+  enabled: true
+  rbac:
+    create: true
+    
+  networkPolicies:
+    enabled: true
+    
+  podSecurityPolicy:
+    enabled: true
+    
+  secrets:
+    encryptionKey: "korenet-encryption-key"
+    jwtSecret: "korenet-jwt-secret"
+    
+# Feature Flags for v7.7.7
+featureFlags:
+  escrowSmartContracts: true
+  legacyTransactionSupport: true
+  hybridProcessingMode: true
+  sixLayerArchitecture: true
+  universalPaymentGateway: true
+  comprehensiveReconciliation: true
+  kipWorkflowIntegration: true
+  multiCurrencySupport: true
+  crossBorderPayments: true
+  sarbSamosIntegration: true
+
+# Environment Configuration
+environment: "production"
+debug: false
+logLevel: "INFO"
+
+# Auto-scaling Configuration
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilization: 70
+  targetMemoryUtilization: 80

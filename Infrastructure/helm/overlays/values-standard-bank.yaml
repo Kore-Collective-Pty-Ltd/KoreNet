@@ -1,0 +1,149 @@
+# Helm Values Overlay - Standard Bank
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-standard-bank.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/standard-bank.yaml"
+    bankCode: "STANDARD_BANK"
+    bankName: "Standard Bank of South Africa Limited"
+    swiftCode: "SBZAZAJJ"
+
+  jurisdiction:
+    country: "ZA"
+    regulator: "SARB"
+    region: "AFRICA"
+    timezone: "Africa/Johannesburg"
+
+  ledger:
+    baseCurrency: "ZAR"
+    reconciliationMode: "REAL_TIME"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+      - "BeneficiaryLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 1000000000
+      dailyAggregate: 5000000000
+      weeklyAggregate: 25000000000
+      monthlyAggregate: 100000000000
+    alerts:
+      tier1: 2000000
+      tier2: 20000000
+      tier3: 100000000
+      tier4: 250000000
+    velocity:
+      maxTransactionsPerHour: 150
+      maxTransactionsPerDay: 750
+      maxUniqueRecipients: 75
+
+  posting:
+    domesticSLA: "PT2H"
+    internationalSLA: "P1D"
+    cutoffTime: "16:30"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "SARB_SANCTIONS"
+      - "UK_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+      - "BY"
+      - "RU"
+
+korenet-api:
+  env:
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: BANK_SWIFT_CODE
+      value: "SBZAZAJJ"
+    - name: BASE_CURRENCY
+      value: "ZAR"
+    - name: JURISDICTION
+      value: "SARB"
+
+fabric-data:
+  env:
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
+
+sentinel:
+  env:
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: TIER4_THRESHOLD
+      value: "250000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "150"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "CORRESPONDENT_UNUSUAL_PATTERN"
+    - "ICBC_CHANNEL_HIGH_VALUE"
+
+treasury:
+  env:
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "150000000"
+
+compliance:
+  env:
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,FICA,POPIA,NCA"
+
+koresettlement:
+  env:
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: SETTLEMENT_WINDOWS
+      value: "SARB_SAMOS,REAL_TIME_CLEARING,AFRICA_CORRESPONDENT,ICBC_CHANNEL"
+    - name: DOMESTIC_CUTOFF
+      value: "16:30"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:30"
+
+paymentRails:
+  realTime:
+    enabled: true
+    maxAmount: 5000000
+  eft:
+    enabled: true
+    maxAmount: 100000000
+    fee: 25
+  rtgs:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 600
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 450

@@ -1,0 +1,139 @@
+{
+  "message": "Successfully created all predefined VIP callable vaults",
+  "vaults": [
+    {
+      "vault": {
+        "isCallable": true,
+        "callableAmount": 160000000000,
+        "callableDate": "2025-07-07T06:30:04.1221724Z",
+        "bondId": "BOND-638873802041217422",
+        "insuranceBond": {
+          "bondId": "BOND-638873802041229511",
+          "vaultId": "f8c17cf0-3ecb-47f5-acf1-618ad3ec4264",
+          "bondAmount": 160000000000,
+          "custodian": "thabiso@korenet.vip",
+          "guarantor": "KoreNet Sovereign Guarantee Authority",
+          "issuedDate": "2025-07-06T06:30:04.1273948Z",
+          "maturityDate": "2035-07-06T06:30:04.1274128Z",
+          "isWrapped": true,
+          "isNotarised": true,
+          "notarySignature": "9l/kKjW3uojJNFOtaMFUysNCj6jm2V6gmKZlmf1ioWI=",
+          "insuranceProvider": "KoreNet Sovereign Insurance",
+          "status": 1
+        },
+        "authorizedCallers": [
+          "bryan@korenet.vip",
+          "general.benjii@korenet.vip",
+          "lara@korenet.vip",
+          "luke@korenet.vip"
+        ],
+        "owner": "thabiso@korenet.vip",
+        "currency": "USD",
+        "status": "active",
+        "securityLevel": "maximum",
+        "multiSignatureRequired": true,
+        "externalOwnership": true,
+        "walletAddress": "thabiso.korenet.vip",
+        "id": "f8c17cf0-3ecb-47f5-acf1-618ad3ec4264",
+        "name": "Thabiso VIP Callable Vault",
+        "type": "",
+        "address": "",
+        "balance": 160000000000,
+        "whitelistedRoutes": [],
+        "isRingfenced": false,
+        "createdAt": "2025-07-06T06:30:04.1222337Z"
+      },
+      "managementUrl": "https://vault.korenet.cloud/vault/f8c17cf0-3ecb-47f5-acf1-618ad3ec4264?owner=thabiso%40korenet.vip"
+    },
+    {
+      "vault": {
+        "isCallable": true,
+        "callableAmount": 5000000000,
+        "callableDate": "2025-07-07T06:30:04.1410778Z",
+        "bondId": "BOND-638873802041410747",
+        "insuranceBond": {
+          "bondId": "BOND-638873802041410854",
+          "vaultId": "19ed9d77-7e06-40a2-a0ea-6d5ebbbc0352",
+          "bondAmount": 5000000000,
+          "custodian": "eddy@korenet.vip",
+          "guarantor": "KoreNet Sovereign Guarantee Authority",
+          "issuedDate": "2025-07-06T06:30:04.141121Z",
+          "maturityDate": "2035-07-06T06:30:04.1411211Z",
+          "isWrapped": true,
+          "isNotarised": true,
+          "notarySignature": "9EeWma48yBiPdLJC2jtblrZFMwCXNeG/gDwVWb3OmHI=",
+          "insuranceProvider": "KoreNet Sovereign Insurance",
+          "status": 1
+        },
+        "authorizedCallers": [
+          "bryan@korenet.vip",
+          "general.benjii@korenet.vip",
+          "lara@korenet.vip",
+          "luke@korenet.vip"
+        ],
+        "owner": "eddy@korenet.vip",
+        "currency": "USD",
+        "status": "active",
+        "securityLevel": "maximum",
+        "multiSignatureRequired": true,
+        "externalOwnership": true,
+        "walletAddress": "eddy.korenet.vip",
+        "id": "19ed9d77-7e06-40a2-a0ea-6d5ebbbc0352",
+        "name": "Eddy VIP Callable Vault",
+        "type": "",
+        "address": "",
+        "balance": 5000000000,
+        "whitelistedRoutes": [],
+        "isRingfenced": false,
+        "createdAt": "2025-07-06T06:30:04.1410782Z"
+      },
+      "managementUrl": "https://vault.korenet.cloud/vault/19ed9d77-7e06-40a2-a0ea-6d5ebbbc0352?owner=eddy%40korenet.vip"
+    },
+    {
+      "vault": {
+        "isCallable": true,
+        "callableAmount": 5000000000,
+        "callableDate": "2025-07-07T06:30:04.1413292Z",
+        "bondId": "BOND-638873802041413263",
+        "insuranceBond": {
+          "bondId": "BOND-638873802041413317",
+          "vaultId": "065cb8aa-d9d8-4a22-b5a8-7d4142eaeb29",
+          "bondAmount": 5000000000,
+          "custodian": "jesse@korenet.vip",
+          "guarantor": "KoreNet Sovereign Guarantee Authority",
+          "issuedDate": "2025-07-06T06:30:04.1413455Z",
+          "maturityDate": "2035-07-06T06:30:04.1413456Z",
+          "isWrapped": true,
+          "isNotarised": true,
+          "notarySignature": "XuswS7S5W41GxWrG3LLYyiXk4sNqc9ZbwfMAj8mzmCQ=",
+          "insuranceProvider": "KoreNet Sovereign Insurance",
+          "status": 1
+        },
+        "authorizedCallers": [
+          "bryan@korenet.vip",
+          "general.benjii@korenet.vip",
+          "lara@korenet.vip",
+          "luke@korenet.vip"
+        ],
+        "owner": "jesse@korenet.vip",
+        "currency": "USD",
+        "status": "active",
+        "securityLevel": "maximum",
+        "multiSignatureRequired": true,
+        "externalOwnership": true,
+        "walletAddress": "jesse.korenet.vip",
+        "id": "065cb8aa-d9d8-4a22-b5a8-7d4142eaeb29",
+        "name": "Jesse VIP Callable Vault",
+        "type": "",
+        "address": "",
+        "balance": 5000000000,
+        "whitelistedRoutes": [],
+        "isRingfenced": false,
+        "createdAt": "2025-07-06T06:30:04.1413296Z"
+      },
+      "managementUrl": "https://vault.korenet.cloud/vault/065cb8aa-d9d8-4a22-b5a8-7d4142eaeb29?owner=jesse%40korenet.vip"
+    }
+  ],
+  "totalVaults": 3,
+  "totalAmount": 170000000000
+}

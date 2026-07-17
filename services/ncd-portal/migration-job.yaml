@@ -1,0 +1,43 @@
+---
+# One-shot Job: trigger migration orchestration on the NCD leader before scale-up.
+# Apply: kubectl apply -f services/ncd-portal/migration-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ncd-portal-migration-orchestration
+  namespace: default
+  labels:
+    app.kubernetes.io/name: ncd-portal
+    app.kubernetes.io/component: migration
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ncd-portal
+        app.kubernetes.io/component: migration
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migration-trigger
+          image: curlimages/curl:8.11.1
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              LEADER="http://ncd-portal-0.ncd-portal-headless.default.svc.cluster.local:8080"
+              echo "POST $LEADER/api/internal/migration/run"
+              curl -fsS -X POST "$LEADER/api/internal/migration/run" \
+                -H "Accept: application/json" \
+                ${PORTAL_MIGRATION_INTERNAL_TOKEN:+-H "X-Portal-Migration-Token: $PORTAL_MIGRATION_INTERNAL_TOKEN"}
+              echo ""
+              curl -fsS "$LEADER/api/internal/migration/status" -H "Accept: application/json"
+          env:
+            - name: PORTAL_MIGRATION_INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PORTAL_MIGRATION_INTERNAL_TOKEN
+                  optional: true

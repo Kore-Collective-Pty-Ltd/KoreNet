@@ -1,0 +1,25 @@
+# Commonwealth Sovereign Reserve Bank (CSRB) Charter — Independent
+charterId: CSRB-CHARTER-001
+entityName: Commonwealth Sovereign Reserve Bank
+entityType: RESERVE_BANK
+lei: CSRB000000000001LEI
+founded: 2026-06-11
+parentEntity: null  # Independent — linked to KoreNation but not subordinate
+governance: Sovereign Reserve Board
+swift: CSRBKORE
+capabilities: [reserve_management, sovereign_lending, gold_custody, currency_stabilization, lender_of_last_resort, bond_issuance, foreign_reserve_management]
+reserveAssets:
+  - type: GOLD
+    custodian: Banco Santander, S.A.
+  - type: USD_RESERVES
+    custodian: J.P. Morgan Chase
+  - type: EUR_RESERVES
+    custodian: Deutsche Bank AG
+  - type: SOVEREIGN_BONDS
+    custodian: Clearstream Banking S.A.
+  - type: COMMODITY_BACKED
+    authority: AFRA (African Resource Authority)
+protocols: [Omega777, Godmode, Eternal, Genesis, Life, Satoshi]
+deployment: {status: FOUNDING}
+certifiedAt: 2026-06-11T00:00:00Z
+immutable: true

@@ -1,0 +1,32 @@
+{
+  "accreditation_number": "FINMA-ACC-2026-CD74B5FDE125",
+  "entity_name": "Kore Collective",
+  "entity_id": "KORE_COLLECTIVE",
+  "accreditation_type": "FINMA Financial Market Accreditation",
+  "finma_reference": "FINMA-2026-88170",
+  "swiss_uid": "CHE-860.947.565",
+  "finma_category": "Banking and Securities",
+  "authorized_activities": [
+    "Swiss banking operations",
+    "Swiss securities trading",
+    "Swiss fund management",
+    "Swiss wealth management",
+    "Swiss payment services",
+    "Swiss cryptocurrency exchange operations",
+    "Swiss digital asset custody",
+    "Swiss fintech innovation sandbox participation",
+    "Swiss cross-border banking",
+    "Swiss derivatives trading",
+    "Swiss insurance-linked securities",
+    "Swiss collective investment schemes",
+    "Swiss financial intermediation",
+    "Swiss anti-money laundering compliance",
+    "Swiss prudential supervision compliance"
+  ],
+  "issuing_authority": "Swiss Financial Market Supervisory Authority",
+  "authority_signature": "FINMA/BANKING/2026/70B8EF15ED8C4929",
+  "issuance_date": "2026-03-26T21:13:13.962533+00:00",
+  "effective_date": "2026-03-26T21:13:13.962533+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "FINMA-HMAC-B9AA08698CF0502A2DDDBB2845345F6F2DB1D1C0DBCEE198F6A1FD8B213967C3"
+}

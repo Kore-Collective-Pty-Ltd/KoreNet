@@ -1,0 +1,164 @@
+# KoreNet Multi-Cluster Topology — Baseline Values
+# ALL sub-charts disabled by default.
+# Topology-specific values files enable them:
+#   values.tier1.yaml     → akskoreneet (main cluster)
+#   values.tier2.yaml     → akskoreneet-SouithAfricaNorth
+#   values.universal.yaml → ALL 41 clusters
+#   values.production.yaml → :7.7.7 image tag override
+# ACR: korenetsaacr.azurecr.io (NOTE: double-a, not korenetsacr)
+# Image tag: 7.7.7 everywhere, no exceptions
+
+global:
+  registry: korenetsaacr.azurecr.io
+  imageTag: "7.7.7"
+  namespace: korenet
+  imagePullPolicy: IfNotPresent
+
+  cluster:
+    # Overridden per-cluster by deploy script
+    # role: primary | primary-africa | worker | regional
+    role: "worker"
+    name: ""
+
+  controlplane:
+    enabled: true
+    image: korenet/control-plane
+    namespace: korenet
+    port: 9090
+
+  annotations:
+    uv: "enabled"
+    hydration: "true"
+
+  env:
+    BUS__FULLYQUALIFIEDNAMESPACE: "korenet-servicebus.servicebus.windows.net"
+    BUS__TOPICEVENTS: "korenet-events"
+    KEYVAULT__VAULTURI: "https://korenet-kv.vault.azure.net/"
+    EXECUTION__ENABLED: "true"
+
+  secrets:
+    vault: korenet-kv
+    postgresSecretName: korenet-secrets
+    postgresSecretKey: postgresConnectionString
+    redisSecretName: azure-redis-secret
+    redisSecretKey: connectionString
+
+  ingress:
+    host: api.korenet.cloud
+    tlsSecretName: korenet-tls
+    ip: "4.157.37.241"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+  controlplaneSidecar:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Sub-chart defaults — ALL disabled; tier/universal values files toggle on
+# ─────────────────────────────────────────────────────────────────────────────
+
+korenet-core:
+  enabled: false
+  replicaCount: 2
+  port: 8080
+
+korenet-payments:
+  enabled: false
+  replicaCount: 2
+  port: 8082
+
+korenet-korenation:
+  enabled: false
+  replicaCount: 2
+  port: 8083
+
+korenet-dashboards:
+  enabled: false
+  replicaCount: 2
+  port: 8084
+
+korenet-recon:
+  enabled: false
+  replicaCount: 2
+  port: 8085
+
+korenet-omniview:
+  enabled: false
+  replicaCount: 2
+  port: 8086
+
+korenet-ai:
+  enabled: false
+  replicaCount: 2
+  port: 8087
+
+korenet-integrations:
+  enabled: false
+  replicaCount: 2
+  port: 8088
+
+korenet-blockchain:
+  enabled: false
+  replicaCount: 2
+  port: 8090
+
+korenet-crypto:
+  enabled: false
+  replicaCount: 2
+  port: 8091
+
+korenet-bonds:
+  enabled: false
+  replicaCount: 2
+  port: 8092
+
+korenet-africa:
+  enabled: false
+  replicaCount: 2
+  port: 8093
+
+korenet-controlplane:
+  enabled: false
+  replicaCount: 3
+  port: 9090
+
+korenet-validators:
+  enabled: false
+  port: 8100
+
+korenet-bridges:
+  enabled: false
+  replicaCount: 2
+  port: 8101
+
+korenet-correspondent:
+  enabled: false
+  replicaCount: 2
+  port: 8110
+
+korenet-settlement:
+  enabled: false
+  replicaCount: 2
+  port: 8111
+
+korenet-sentinel:
+  enabled: false
+  replicaCount: 2
+  port: 8112
+
+korenet-essl:
+  enabled: false
+  replicaCount: 2
+  port: 8113

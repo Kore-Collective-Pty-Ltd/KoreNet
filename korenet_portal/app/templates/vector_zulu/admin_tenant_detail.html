@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ submission.legal_name }} — Vector Zulu · {{ super() }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="tag">Vector Zulu · Bank-Side Console</div>
+  <h1>{{ submission.legal_name }}</h1>
+  <p>
+    Slug <code>{{ submission.slug }}</code> · Environment <span class="pill">{{ submission.environment }}</span> ·
+    Effective <code>{{ submission.effective_date }}</code> ·
+    {% if submission.submitted_at %}<span class="pill ok">Finalised {{ submission.submitted_at }}</span>{% else %}<span class="pill">In-progress</span>{% endif %}
+  </p>
+  <div style="margin-top: 18px;">
+    <a class="button" href="/vector-zulu/admin">Back to console</a>
+    {% if can_letter %}
+    <form method="post" action="/vector-zulu/admin/tenant/{{ submission.slug }}/letter" style="display:inline; margin-left:10px;">
+      <button type="submit" class="button alt">Generate Word → PDF letter pack</button>
+    </form>
+    {% endif %}
+    <a class="button" style="margin-left:10px;" href="/vector-zulu/admin/tenant/{{ submission.slug }}/audit.jsonl">Download audit.jsonl</a>
+  </div>
+</section>
+
+<div class="card">
+  <h2>Tenant metadata</h2>
+  <dl class="kv">
+    <dt>Legal name</dt><dd>{{ submission.legal_name }}</dd>
+    <dt>Contact email</dt><dd>{{ submission.contact_email }}</dd>
+    <dt>Environment</dt><dd>{{ submission.environment }}</dd>
+    <dt>Effective date</dt><dd>{{ submission.effective_date }}</dd>
+    <dt>Created at</dt><dd>{{ submission.created_at }} by {{ submission.created_by }}</dd>
+    {% if submission.submitted_at %}
+    <dt>Finalised at</dt><dd>{{ submission.submitted_at }} by {{ submission.submitted_by }}</dd>
+    {% endif %}
+  </dl>
+</div>
+
+{% for key, label in sections %}
+{% set files = submission.files.get(key, []) %}
+<div class="card">
+  <h2>{{ label }} <span class="pill">{{ key }}</span></h2>
+  {% if files %}
+  <table>
+    <thead><tr><th>Filename</th><th>Submission type</th><th>SHA-256</th><th>Size</th><th>Uploaded</th><th>By</th><th></th></tr></thead>
+    <tbody>
+      {% for f in files %}
+      <tr>
+        <td><code>{{ f.filename }}</code></td>
+        <td>{{ f.submission_type }}</td>
+        <td><code>{{ f.sha256[:32] }}…</code></td>
+        <td>{{ f.size|humansize }}</td>
+        <td>{{ f.uploaded_at }}</td>
+        <td><code>{{ f.uploaded_by }}</code></td>
+        <td><a class="button" href="/vector-zulu/admin/tenant/{{ submission.slug }}/file/{{ key }}/{{ f.filename }}">Download</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="font-size: 13px; opacity: 0.7;">No files in this section.</p>
+  {% endif %}
+</div>
+{% endfor %}
+
+<div class="card" style="border-left: 4px solid var(--gold);">
+  <h2>Encrypted credentials ({{ credentials|length }})</h2>
+  <p style="font-size: 12px; opacity: 0.75;">
+    Key origin <code>{{ credential_key_origin }}</code> · Fernet (AES-128-CBC + HMAC-SHA256)
+    {% if can_reveal %}· you have the <strong>owner</strong> role and may reveal/revoke{% endif %}
+  </p>
+  {% if credentials %}
+  <table>
+    <thead><tr><th>ID</th><th>Section</th><th>Name</th><th>Type</th><th>Kind</th><th>Size</th><th>Ciphertext SHA-256</th><th>Deposited</th><th>By</th><th></th></tr></thead>
+    <tbody>
+      {% for c in credentials %}
+      <tr>
+        <td><code>{{ c.cid }}</code></td>
+        <td><span class="pill">{{ c.section }}</span></td>
+        <td><code>{{ c.name }}</code></td>
+        <td>{{ c.credential_type }}</td>
+        <td>{{ c.kind }}</td>
+        <td>{{ c.payload_size|humansize }}</td>
+        <td><code>{{ c.ciphertext_sha256[:24] }}…</code></td>
+        <td>{{ c.deposited_at }}</td>
+        <td><code>{{ c.deposited_by }}</code></td>
+        <td>
+          {% if can_reveal %}
+          <form method="post" action="/vector-zulu/admin/tenant/{{ submission.slug }}/credential/{{ c.cid }}/reveal" style="display:inline">
+            <input type="hidden" name="reason" value="bank operator reveal">
+            <button type="submit" class="button danger">Reveal</button>
+          </form>
+          <form method="post" action="/vector-zulu/admin/tenant/{{ submission.slug }}/credential/{{ c.cid }}/revoke" style="display:inline; margin-left:6px;">
+            <input type="hidden" name="reason" value="bank operator revoke">
+            <button type="submit" class="button">Revoke</button>
+          </form>
+          {% else %}
+          <span style="font-size: 11px; opacity: 0.6;">owner only</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="font-size: 13px; opacity: 0.7;">No credentials deposited.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Letters generated ({{ letters|length }})</h2>
+  {% if letters %}
+  <table>
+    <thead><tr><th>Generated</th><th>PDF filename</th><th>SHA-256</th><th>Size</th><th></th></tr></thead>
+    <tbody>
+      {% for ev in letters %}
+      <tr>
+        <td>{{ ev.ts }}</td>
+        <td><code>{{ ev.pdf_filename }}</code></td>
+        <td><code>{{ ev.pdf_sha256[:32] }}…</code></td>
+        <td>{{ ev.pdf_size|humansize }}</td>
+        <td><a class="button" href="/vector-zulu/admin/tenant/{{ submission.slug }}/letter/{{ ev.pdf_filename }}">Open PDF</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="font-size: 13px; opacity: 0.7;">No letters generated yet. Click "Generate Word → PDF letter pack" above.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Audit log ({{ audit|length }} events)</h2>
+  {% if audit %}
+  <table>
+    <thead><tr><th>Timestamp</th><th>Action</th><th>Actor</th><th>Detail</th><th>LICK</th></tr></thead>
+    <tbody>
+      {% for e in audit %}
+      <tr>
+        <td>{{ e.ts }}</td>
+        <td><span class="pill">{{ e.action }}</span></td>
+        <td><code>{{ e.actor }}</code></td>
+        <td style="font-size: 12px;">
+          {% if e.filename %}{{ e.filename }}{% endif %}
+          {% if e.section %} · {{ e.section }}{% endif %}
+          {% if e.cid %} · {{ e.cid }}{% endif %}
+          {% if e.credential_type %} · {{ e.credential_type }}{% endif %}
+          {% if e.notes %} · {{ e.notes|truncate(80) }}{% endif %}
+          {% if e.reason %} · reason: {{ e.reason|truncate(80) }}{% endif %}
+        </td>
+        <td><code style="font-size: 11px;">{{ e.lick[:16] }}…</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="font-size: 13px; opacity: 0.7;">No audit events recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

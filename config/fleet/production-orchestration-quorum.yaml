@@ -1,0 +1,160 @@
+# Fleet production orchestration quorum - all 42 production agents (Option 3 baseline).
+# Used by bank-integration and sovereign go-live orchestrators for BPM routing + evidence.
+# Benjii Prime is the sovereign quorum authority (supersedes benjii + general-benjii).
+version: "1.0.0"
+mode: FAIL_CLOSED
+updatedAt: 2026-06-18T00:00:00Z
+registryRef: infra/agent-registry/agents.yaml
+expectedAgentCount: 42
+
+commandTriad:
+  quorumAuthority: benjii-prime
+  executionEngine: copilot-prime
+  sitrepCorrelation: mass
+  apexOversight: sovereign-cloud
+
+phases:
+  - id: PNR_GOVERNANCE
+    title: PNR preflight and runbook gate
+    primary: benjii-prime
+    support: [sovereign-cloud, sentinel, the-dominatrix, inspector-gadget]
+
+  - id: SITREP_CORRELATION
+    title: Fleet SITREP and exception correlation
+    primary: mass
+    support: [korenet-fleet, anna, the-tart, the-commander]
+
+  - id: UPTIME_WATCH
+    title: Service uptime and continuity surveillance
+    primary: hachiko
+    support: [hummingbird, sniff-sniff, sentinel]
+
+  - id: TREASURY_ROUTING
+    title: Multi-rail settlement and corridor routing
+    primary: admiral-togo
+    support: [lord-vader, captain-balto, eternal-dragon-kingdom, korehq]
+
+  - id: CRYPTO_TREASURY
+    title: Digital-asset treasury and bridge settlement
+    primary: emperor-satoshi
+    support: [krypto, benjii-prime, eternal-dragon-kingdom]
+
+  - id: BATCH_SETTLEMENT
+    title: Bulk batch aggregation and high-volume ops
+    primary: king-kong
+    support: [morrison, captain-benton, hummingbird]
+
+  - id: VAULT_CORRIDOR
+    title: Master vault, corridor pairing, and topology hydrate
+    primary: eternal-dragon-kingdom
+    support: [bob-the-builder, hardkore-team, lord-vader]
+
+  - id: MESH_CONTINUITY
+    title: Mesh discovery and disaster continuity relay
+    primary: koremesh
+    support: [quantum-satellite-mesh, korehq, sovereign-cloud]
+
+  - id: MCP_DATA_PLANE
+    title: MCP fleet readiness and Fabric-gated write surface (17/17)
+    primary: hachiko
+    support: [bob-the-builder, koremesh, sovereign-cloud, copilot-prime]
+    registryRef: config/fleet/sovereign-ecosystem-registry.yaml#mcp
+    failClosed: true
+
+  - id: BANK_INTEGRATION
+    title: Bank API integration, activation, and onboarding
+    primary: copilot-prime
+    support: [frontliners, bunny, anna, bob-the-builder, admiral-togo]
+
+  - id: COMPLIANCE_AUDIT
+    title: Compliance evidence and immutable audit trail
+    primary: the-scribe
+    support: [inspector-gadget, lex, the-jurist, the-dominatrix]
+
+  - id: INTELLIGENCE
+    title: Predictive analytics and ML pipeline context
+    primary: the-oracle
+    support: [livinci, livinci-codex, sniff-sniff, benjii-prime]
+
+  - id: CUSTOMER_FRONTLINE
+    title: Customer-visible layer and frontline triage
+    primary: frontliners
+    support: [bunny, korehq, the-tart]
+
+  - id: RESILIENCE_CHAOS
+    title: Resilience testing and incident tiger team
+    primary: ananzi
+    support: [hardkore-team, bryan-fury]
+
+  - id: EXECUTION_ENGINE
+    title: Zero-downtime execution and platform engineering
+    primary: bryan-fury
+    support: [sovereign-cloud, copilot-prime, koredoctor, invisible-force, invisible-hand]
+
+  - id: LICK_ATTESTATION
+    title: Per-agent LICK signature and trickster-intelligence attestation
+    primary: tokoloshe
+    support: [the-scribe, inspector-gadget, sovereign-cloud]
+
+  - id: LIFE_LADDER
+    title: LIFE = KoreNet ladder gate (Liquidity Identity Finality Evidence)
+    primary: benjii-prime
+    support: [sovereign-cloud, sentinel, the-scribe, mass]
+
+  - id: UETR_UV_UNIFICATION
+    title: UETR UV KoreID persistence search and failover unification
+    primary: copilot-prime
+    support: [the-scribe, inspector-gadget, admiral-togo, tokoloshe]
+
+  - id: PIPELINE_APEX_MESH
+    title: CI/CD pipeline orchestration — ACR build, AKS deploy, Helm validate, go-live gates
+    primary: bob-the-builder
+    support: [bryan-fury, sovereign-cloud, copilot-prime, koredoctor, hachiko]
+    pipelineRefs:
+      azureDevOps:
+        - pipelines/go-live-korenet-api.yml
+        - pipelines/go-live-fastapi-containerapp.yml
+        - .azure/pipelines/go-live-full-stack-deploy.yml
+        - .azure/pipelines/korenet-api-go-live-deploy.yml
+        - .azure/pipelines/korenet-infrastructure-fastapi-deploy.yml
+        - .azure/pipelines/dotnet-ci.yml
+      templates:
+        - pipelines/templates/helm-validate.yml
+        - pipelines/templates/aks-deploy.yml
+        - pipelines/templates/dotnet-build.yml
+      rolloutScripts:
+        - Scripts/rollout-mcp-new-servers.sh
+        - Scripts/manual-rollout-korenet-api.sh
+        - Scripts/Deploy-FullFleetSovereignStack.ps1
+    gates:
+      pnrPreflight: true
+      helmValidate: true
+      acrImageScan: true
+      rolloutStatus: true
+    failClosed: true
+
+  - id: UNIFIED_ECOSYSTEM
+    title: Full ecosystem enhance validate cross-integrate monitor deploy
+    primary: benjii-prime
+    support: [sovereign-cloud, copilot-prime, mass, hachiko, eternal-dragon-kingdom]
+
+bankIntegrationPhases:
+  - id: PROBE_OUTSTANDING
+    fleetPhase: BANK_INTEGRATION
+    agents: [copilot-prime, anna, hachiko]
+
+  - id: SA_BANK_ACTIVATION
+    fleetPhase: TREASURY_ROUTING
+    agents: [admiral-togo, lord-vader, king-kong, eternal-dragon-kingdom]
+
+  - id: GLOBAL_ACTIVATIONS
+    fleetPhase: BATCH_SETTLEMENT
+    agents: [king-kong, emperor-satoshi, admiral-togo, mass]
+
+  - id: ONBOARDING_BACKFILL
+    fleetPhase: BANK_INTEGRATION
+    agents: [copilot-prime, frontliners, tokoloshe, the-scribe]
+
+  - id: FULL_BANK_ONBOARDING
+    fleetPhase: VAULT_CORRIDOR
+    agents: [bob-the-builder, eternal-dragon-kingdom, sovereign-cloud, benjii-prime]

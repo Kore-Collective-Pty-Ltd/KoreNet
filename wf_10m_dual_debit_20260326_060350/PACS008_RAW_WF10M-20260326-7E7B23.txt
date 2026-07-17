@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MSG-20260326060348-070932F0</MsgId>
+      <CreDtTm>2026-03-26T06:03:48.973Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Cd>FEDWIRE</Cd>
+        </ClrSys>
+      </SttlmInf>
+      <InstgAgt>
+        <FinInstnId><BICFI>WFBIUS6SXXX</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>BOFAUS3N</BICFI></FinInstnId>
+      </InstdAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-44E2CC88AA</InstrId>
+        <EndToEndId>3E9BD491480946CF8FC0E0E627CF46FA</EndToEndId>
+        <UETR>3E9BD491480946CF8FC0E0E627CF46FA</UETR>
+        <TxId>WF10M-20260326-7E7B23</TxId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>WFBIUS6SXXX</BICFI>
+          <Nm>Wells Fargo Bank, N.A.</Nm>
+          <ClrSysMmbId><MmbId>121000248</MmbId></ClrSysMmbId>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <Nm>Bank of America, N.A.</Nm>
+          <ClrSysMmbId><MmbId>026009593</MmbId></ClrSysMmbId>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <Ctry>US</Ctry>
+          <AdrLine>420 Montgomery Street, San Francisco, CA 94104, USA</AdrLine>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>1301599765</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>WFBIUS6SXXX</BICFI>
+          <Nm>Wells Fargo Bank, N.A.</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <Nm>Bank of America, N.A.</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Media Law Group IOLTA Account</Nm>
+        <PstlAdr>
+          <Ctry>US</Ctry>
+          <AdrLine>1875 Century Park East, Los Angeles, CA 90067, United States</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>138135116634</Id></Othr></Id></CdtrAcct>
+      <RmtInf>
+        <Ustrd>$10M ACH DIRECT DEBIT - Media Law Group IOLTA Account; Reference: Kore Collective; KoreID: 26032602/01140001-840c-0a1b-03e8-00010daa14736; UETR: 3E9BD491480946CF8FC0E0E627CF46FA; /ACK/REQUEST ACKNOWLEDGMENT</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

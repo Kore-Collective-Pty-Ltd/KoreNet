@@ -1,0 +1,169 @@
+# Genesis Sentinel Workflow ConfigMap - EXECUTE MODE
+# Run ID: GENESIS-EXECUTE-20251229-001
+# Mode: EXECUTE (dryRun: false, execute: true)
+# Approved By: bryan@korenet.cloud
+# Generated: 2025-12-29T16:02:00Z
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: genesis-sentinel-workflow
+  namespace: default
+  labels:
+    app: genesis-execute
+    component: sentinel-workflow
+    mode: execute
+  annotations:
+    korenet.cloud/run-id: "GENESIS-EXECUTE-20251229-001"
+    korenet.cloud/approved-by: "bryan@korenet.cloud"
+data:
+  workflow.yaml: |
+    # Sentinel Genesis Execute Workflow
+    # Mode: EXECUTE (dryRun: false, execute: true)
+    
+    workflow:
+      id: GENESIS-WORKFLOW-EXECUTE-001
+      name: Genesis Execute Workflow
+      version: "7.7.7"
+      runId: "GENESIS-EXECUTE-20251229-001"
+      
+      execution:
+        mode: EXECUTE
+        dryRun: false
+        execute: true
+        tierPromotionAllowed: true
+        
+      humanAck:
+        mode: SINGLE_STEP
+        actor: bryan@korenet.cloud
+        acknowledged: true
+        acknowledgedAt: "2025-12-29T15:49:00Z"
+        phrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+        
+      stages:
+        - name: PREP
+          order: 1
+          status: COMPLETED
+          description: "Pre-execution validation and configuration loading"
+          
+        - name: DRY_RUN_REPORT
+          order: 2
+          status: COMPLETED
+          description: "Dry-run analysis and report generation"
+          
+        - name: HUMAN_ACK_GATE
+          order: 3
+          status: COMPLETED
+          description: "Human acknowledgment gate"
+          completedAt: "2025-12-29T15:49:00Z"
+          
+        - name: ENQUEUE_JOBS
+          order: 4
+          status: PENDING
+          description: "Enqueue trigger jobs for execution"
+          
+        - name: POST_RUN
+          order: 5
+          status: PENDING
+          description: "Post-execution cleanup and reporting"
+          
+      triggers:
+        - id: KRPT-GENESIS-RECONCILE-001
+          phase: RECONCILE
+          status: READY
+          
+        - id: KRPT-GENESIS-REPAIR-001
+          phase: REPAIR
+          status: READY
+          
+        - id: KRPT-GENESIS-RESEND-001
+          phase: RESEND
+          status: READY
+          
+        - id: KRPT-GENESIS-REBROADCAST-001
+          phase: REBROADCAST
+          status: READY
+          
+        - id: KRPT-GENESIS-CONFIRM-001
+          phase: CONFIRM_ACKS
+          status: READY
+          
+      tierPromotion:
+        enabled: true
+        currentTier: C
+        targetTier: A
+        promotionPath:
+          - from: C
+            to: B
+            requiredChecks:
+              - reconciliationComplete
+              - noBlockingErrors
+          - from: B
+            to: A
+            requiredChecks:
+              - repairComplete
+              - resendComplete
+              - ullBroadcastVerified
+              
+      gfoProtocol:
+        enabled: true
+        requiredOperations: 16
+        currentOperation: 0
+        tailOperations:
+          - operation: 14
+            type: FINAL_RECONCILE
+          - operation: 15
+            type: AUDIT_SEAL
+          - operation: 16
+            type: COMPLETION_CERTIFICATE
+            
+      downstreamSystems:
+        - name: KoreNetwork
+          status: READY
+        - name: KorePulse
+          status: READY
+        - name: KoreGuard
+          status: READY
+        - name: KoreRouter
+          status: READY
+        - name: KoreSettlement
+          status: READY
+        - name: MasterVault
+          status: READY
+        - name: BALKC
+          status: READY
+        - name: KoreChain.Validators
+          status: READY
+        - name: EscrowRegistry
+          status: READY
+        - name: ComplianceEngine
+          status: READY
+          
+      recovery:
+        strategy: ATOMIC_BATCH_ROLLBACK
+        checkpoints:
+          - id: CP_RECONCILE_START
+            description: "Before reconciliation begins"
+          - id: CP_REPAIR_START
+            description: "Before repair phase begins"
+          - id: CP_RESEND_START
+            description: "Before resend phase begins"
+          - id: CP_REBROADCAST_START
+            description: "Before ULL rebroadcast begins"
+          - id: CP_CONFIRM_START
+            description: "Before confirmation phase begins"
+          - id: CP_COMPLETE
+            description: "After successful completion"
+        maxRollbackWindow: "24h"
+        rollbackPhrase: "GENESIS_ROLLBACK_CONFIRMED_BRYAN"
+        
+      audit:
+        enabled: true
+        storagePath: "gbcc_audit/genesis_runs/GENESIS-EXECUTE-20251229-001"
+        retentionDays: 2555
+        blockchainAnchor: true
+        
+      killSwitch:
+        enabled: true
+        endpoint: "https://sentinel.korenet.cloud/api/killswitch/genesis"
+        phrase: "GENESIS_ABORT_CONFIRMED_BRYAN"

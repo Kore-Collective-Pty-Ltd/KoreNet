@@ -1,0 +1,110 @@
+================================================================================
+                    RAND WATER - NEGOTIABLE CERTIFICATE OF DEPOSIT
+                              TERM SHEET
+================================================================================
+
+ISSUER:                 Rand Water
+                        522 Impala Road, Glenvista
+                        Johannesburg, 2091
+                        South Africa
+
+INSTRUMENT TYPE:        Senior, Unsecured, Unsubordinated Negotiable
+                        Certificate of Deposit (NCD)
+
+ISIN:                   ZA8E4F2C1B09
+CORELEDGER REF:         CLBK20251230A7B3C2
+NCD NUMBER:             RANDWATER-NCD-20251230-5BZAR
+
+--------------------------------------------------------------------------------
+                              FINANCIAL TERMS
+--------------------------------------------------------------------------------
+
+ISSUE SIZE:             ZAR 5,000,000,000.00
+                        (Five Billion South African Rand)
+
+CURRENCY:               South African Rand (ZAR)
+
+DENOMINATION:           ZAR 1,000,000 minimum
+
+ISSUE DATE:             30 December 2025
+
+MATURITY DATE:          30 December 2026
+
+TERM:                   365 Days (1 Year)
+
+INTEREST RATE:          0% (Zero Coupon)
+
+INTEREST CALCULATION:   ACT/365
+
+--------------------------------------------------------------------------------
+                              CALL PROVISIONS
+--------------------------------------------------------------------------------
+
+CALL TYPE:              Immediately Callable
+
+CALL RIGHT:             The Holder may, at any time and at its sole discretion,
+                        demand immediate repayment of this Certificate.
+
+CALL NOTICE:            Effective upon delivery to Issuer
+
+CALL PREMIUM:           None
+
+--------------------------------------------------------------------------------
+                              SETTLEMENT & CUSTODY
+--------------------------------------------------------------------------------
+
+CLEARSTREAM REF:        CLR-5B-ZAR-RANDWATER-20251230
+
+DEPOSITORY:             Clearstream Banking S.A. (CEDELULLXXX)
+
+SETTLEMENT:             T+0 (Same Day)
+
+FORM:                   Bearer / Negotiable
+
+TRANSFERABILITY:        Freely transferable by endorsement and delivery
+
+--------------------------------------------------------------------------------
+                              LEGAL & COMPLIANCE
+--------------------------------------------------------------------------------
+
+STATUS:                 Senior, unsecured obligation of the Issuer
+
+GOVERNING LAW:          England and Wales
+
+TAXATION:               All payments free and clear of withholding taxes
+
+LISTING:                Clearstream Banking S.A.
+
+--------------------------------------------------------------------------------
+                              ISSUER DETAILS
+--------------------------------------------------------------------------------
+
+ISSUER:                 Rand Water
+REGISTRATION:           1903/000002/06
+SWIFT BIC:              RWATZA2X
+LEI:                    529900RANDWATER001
+
+--------------------------------------------------------------------------------
+                              HOLDER DETAILS
+--------------------------------------------------------------------------------
+
+HOLDER:                 Kore Collective Pty Ltd
+REGISTRATION:           2023/123456/07
+ADDRESS:                Johannesburg, South Africa
+
+================================================================================
+                              AUTHORIZED SIGNATURES
+================================================================================
+
+For and on behalf of RAND WATER:
+
+
+_________________________                    _________________________
+Name: Sipho Mosai                           Name: Thandi Nkosi
+Title: Chief Financial Officer              Title: Treasury Director
+Date: 30 December 2025                       Date: 30 December 2025
+
+
+================================================================================
+                    BLOCKCHAIN ANCHOR: a7b3c2d4e5f6789012345678901234567890abcdef...
+================================================================================

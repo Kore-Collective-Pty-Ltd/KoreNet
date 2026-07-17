@@ -1,0 +1,266 @@
+global:
+  registry: korenetsacr.azurecr.io
+  version: 7.7.7
+  namespace: korenet
+  tlsSecret: korenetcloud
+  serviceNamespaces:
+    fabricData: default
+    korenetApi: default
+    rabbitmq: default
+    redis: default
+    postgres: default
+    korechain: default
+    monitoring: default
+  serviceFqdns:
+    fabricData: fabric-data.default.svc.cluster.local
+    korenetApi: korenet-api.default.svc.cluster.local
+    rabbitmq: rabbitmq.default.svc.cluster.local
+    redisMaster: redis-master.default.svc.cluster.local
+    postgres: postgres.default.svc.cluster.local
+    korechainApi: korechain-api.default.svc.cluster.local
+    korechainListener: korechain-listener.default.svc.cluster.local
+common-fabric:
+  enabled: true
+kcsa:
+  enabled: true
+cardprocessor:
+  enabled: true
+koremesh:
+  enabled: true
+fx:
+  enabled: true
+escrow:
+  enabled: true
+korechain-validators:
+  enabled: true
+korebridge:
+  enabled: true
+cardtokenvault:
+  enabled: true
+fabric-data:
+  enabled: true
+korenet-data:
+  enabled: true
+koreid:
+  enabled: true
+koredoctor:
+  enabled: true
+koreoracle:
+  enabled: true
+korerouter:
+  enabled: true
+koreguard:
+  enabled: true
+korepulse:
+  enabled: true
+koretunnel:
+  enabled: true
+korevault-master:
+  enabled: true
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+    grpc:
+      port: 50051
+    signalr:
+      port: 8080
+  serviceAccount:
+    create: true
+    automount: true
+    name: ''
+korenet:
+  enabled: true
+liquiditycard:
+  enabled: true
+koresettlement:
+  enabled: true
+korevalues:
+  enabled: true
+korevaultdao:
+  enabled: true
+sentinelcli:
+  enabled: true
+morrison:
+  enabled: true
+lick:
+  enabled: true
+stablecoin:
+  enabled: true
+tokenization:
+  enabled: true
+lickcli:
+  enabled: true
+onofframp:
+  enabled: true
+ucc:
+  enabled: true
+ull:
+  enabled: true
+ufg:
+  enabled: true
+cryptohostservice-module:
+  enabled: true
+quantumhandshake:
+  enabled: true
+hummingbird:
+  enabled: true
+korenation:
+  enabled: true
+watchdog:
+  enabled: true
+apikoremesh:
+  enabled: true
+globalmesh:
+  enabled: true
+one.korenet:
+  enabled: true
+atomicswap:
+  enabled: true
+bitcoin-node:
+  enabled: true
+bitcoin-service:
+  enabled: true
+compliance:
+  enabled: true
+controlcenter:
+  enabled: true
+flashloan:
+  enabled: true
+flashmint:
+  enabled: true
+governance:
+  enabled: true
+isdo:
+  enabled: true
+keymanager:
+  enabled: true
+koreledger:
+  enabled: true
+korenow:
+  enabled: true
+quest:
+  enabled: true
+security:
+  enabled: true
+smartcontract:
+  enabled: true
+treasury:
+  enabled: true
+sentinel:
+  enabled: true
+monitoring:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/monitoring
+    tag: 7.7.7
+benjii:
+  enabled: true
+vip:
+  enabled: true
+admin:
+  enabled: true
+card:
+  enabled: true
+saharasands:
+  enabled: true
+rrr:
+  enabled: true
+paylockx:
+  enabled: true
+payblockx:
+  enabled: true
+korepay:
+  enabled: true
+koreexplorer:
+  enabled: true
+koreorchestrator:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/koreorchestrator
+    tag: 7.7.7
+extensions:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/extensions
+    tag: 7.7.7
+integrations:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/integrations
+    tag: 7.7.7
+validation:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/validation
+    tag: 7.7.7
+smartcontracts:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/smartcontracts
+    tag: 7.7.7
+azureaifoundry:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/azureaifoundry
+    tag: 7.7.7
+enterprise-orchestration:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
+    tag: 7.7.7
+korecardgateway:
+  enabled: true
+korevirtualcardmanager:
+  enabled: true
+cardcorrespondence:
+  enabled: true
+
+  # Database configuration
+  database:
+    host: postgres.korenet.svc.cluster.local
+    port: 5432
+    name: FabricDb
+    username: korenet
+
+  # Security configuration
+  security:
+    jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
+    encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
+
+  # PayLockX configuration
+  paylockx:
+    apiKey: your-paylockx-api-key
+
+  # Azure configuration
+  azure:
+    vaultUri: https://koreconfigsa.vault.azure.net
+    managedHSMUri: https://korenet-managed-hsm.azure.net
+    managedIdentityClientId: ""
+
+  # KoreVault configuration
+  korevault:
+    jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
+    hmacKey: KoreVault-HMAC-Key-2024-Production
+
+  # Blockchain configuration
+  blockchain:
+    ovexJwtToken: default-ovex-token
+
+# PostgreSQL configuration
+postgresql:
+  auth:
+    password: korenet-postgres-password-2024
+
+# RabbitMQ configuration
+rabbitmq:
+  auth:
+    password: korenet-rabbitmq-password-2024

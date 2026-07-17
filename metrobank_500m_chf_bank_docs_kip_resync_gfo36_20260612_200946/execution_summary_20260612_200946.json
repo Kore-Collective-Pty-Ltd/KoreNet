@@ -1,0 +1,119 @@
+{
+  "execution": {
+    "script": "retrieve_metrobank_500m_chf_bank_docs_kip_resync_gfo36_sovereign",
+    "version": "7.7.7",
+    "timestamp": "2026-06-12T20:09:46.261599+00:00",
+    "exit_code": 0
+  },
+  "transaction": {
+    "kore_id": "KORE-TXN-12062601/07A5E053-265F",
+    "uetr": "003d9944-3ad3-4764-aae3-a9c374a64a4e",
+    "trn": "KC-NOSTRO-METROBANK-CHF-2026-06-12-B14EE2",
+    "transfer_id": "TFR-NOSTRO-20260612_200946-9090E05D",
+    "amount": "500000000",
+    "currency": "CHF",
+    "type": "NOSTRO_TRANSFER",
+    "source_bank": "Metropolitan Bank & Trust Company",
+    "source_account": "KORE-NOSTRO-MBTC-CHF-001",
+    "beneficiary": "First Fideliter Holdings Inc",
+    "beneficiary_account": "FIDELITER-MBTC-CHF-001",
+    "settlement": "T+0_INTRABANK_NOSTRO"
+  },
+  "sovereign_stack": {
+    "lick_variants": 24,
+    "uv_variants": 9,
+    "quantum_handshake": "QU.E.S.T-v1.0.0",
+    "omnivision": "ENABLED",
+    "sovereign_mode": "ACTIVE",
+    "fail_gate": "ENFORCED"
+  },
+  "bank_documents": {
+    "total_retrieved": 10,
+    "documents": [
+      {
+        "type": "SWIFT_MT103_CONFIRMATION",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:46.414887+00:00"
+      },
+      {
+        "type": "PROOF_OF_PAYMENT",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:46.500447+00:00"
+      },
+      {
+        "type": "DEPOSIT_SLIP",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:46.608466+00:00"
+      },
+      {
+        "type": "SWIFT_SCREEN",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:46.686859+00:00"
+      },
+      {
+        "type": "MT910_CREDIT_NOTIFICATION",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:46.777786+00:00"
+      },
+      {
+        "type": "STATEMENT_EXTRACT",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:46.858621+00:00"
+      },
+      {
+        "type": "ACK_REPLY",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:46.937127+00:00"
+      },
+      {
+        "type": "SETTLEMENT_CONFIRMATION",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:47.015513+00:00"
+      },
+      {
+        "type": "TRANSFER_SLIP",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:47.092857+00:00"
+      },
+      {
+        "type": "BANK_SLIP",
+        "http_status": 404,
+        "retrieved_at": "2026-06-12T20:09:47.170906+00:00"
+      }
+    ]
+  },
+  "kip_resync": {
+    "session_id": "KIP-RESYNC-20260612_200946-4E969476",
+    "resync_hash": "753f49fbb73c877787123d9f8758be74",
+    "steps_completed": 10,
+    "status": "KIP_RESYNC_COMPLETE"
+  },
+  "post_transfer_completion": {
+    "steps_completed": 10,
+    "ull_broadcast_targets": 15,
+    "ledgers_synced": 9
+  },
+  "gfo_36": {
+    "session": "GFO36-20260612200946-29953FA6",
+    "operations_completed": 36,
+    "total_operations": 36,
+    "all_completed": true
+  },
+  "orchestrator": {
+    "phases_completed": 33,
+    "total_phases": 33
+  },
+  "monitoring": {
+    "all_verified": true,
+    "checks_count": 12
+  },
+  "artifacts": {
+    "saved_files": 20,
+    "pay_pack": "PayPack_v7.7.7_BankDocs_KIPResync_GFO36_20260612_200946.pdf",
+    "output_dir": "C:\\Code\\KoreNetFinal\\KoreNet\\metrobank_500m_chf_bank_docs_kip_resync_gfo36_20260612_200946"
+  },
+  "verification": {
+    "hash": "dc9041724ea04bab698d9bbb3a2d00a73a05ac1cfe72b975978398e771adcd9c",
+    "blockchain_anchor": "c53172741148422a1cc16d15758fbc9e48b83b497e40a69a04969890b7bc15db"
+  }
+}

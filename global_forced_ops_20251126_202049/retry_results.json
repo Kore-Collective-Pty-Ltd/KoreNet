@@ -1,0 +1,558 @@
+{
+  "session_id": "RETRY-20251126203424-78A59295",
+  "timestamp": "2025-11-26T20:34:38.113051+00:00",
+  "transactions_retried": 6,
+  "operations_executed": 55,
+  "results": [
+    {
+      "operation": "FORCED_VISIBLE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-47D6CD1E",
+      "status": "EXECUTED",
+      "standard_lick": "d1801693313b33c8ccf9a9a970aaed50a058194a8db52613bff471476946babe",
+      "universal_lick": "b521069e35fc23ef472455f819a7494ba35282d9259418da6254adb4be2dc3bd",
+      "sovereign_lick": "cf2825fde112f5ade442c25c539c9125fdc1e3e43d9c641caa1fa4cef33b719c",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_RECONCILE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-7B47614F",
+      "status": "EXECUTED",
+      "standard_lick": "a7fcce3545a0411cebb73a109c61631f8c8627bc5d24610b87bf9cf96f2e4916",
+      "universal_lick": "daf02c9e2699b3eac36309dc16683d62083f121af7247030c3cc4141849af6aa",
+      "sovereign_lick": "345e479509dff3846d90226b53ca4d026673472589f15d464328975dd4d6eadb",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_ACKNOWLEDGE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-5CD520D0",
+      "status": "EXECUTED",
+      "standard_lick": "f721347ef72c322bd22702ba1548d2d638e49a28afa0cacd68c2a78aa227a9be",
+      "universal_lick": "5d26b143eb1f23846a8e442526c69d0e2bba3d6464ab7ddf14acce7c0b1b21ff",
+      "sovereign_lick": "ac17217858038a8895f4a68db0ae5704c3aa0c2305cde9df75e575e18b17fbb4",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_CONFIRM",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-B00E874D",
+      "status": "EXECUTED",
+      "standard_lick": "6579aa66cef92d0008afd418b3eed6768b2c8aa3b686489b864d2358b160b566",
+      "universal_lick": "03ff620e34d0232164a71247157b5cd199218d2e636cd1a4ae6c3fd44c1b1e59",
+      "sovereign_lick": "2ee84a82b46e4c26079563c43ab616cdd2237d648d57cc8889f539df36014054",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_BROADCAST",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-921FDDA0",
+      "status": "EXECUTED",
+      "standard_lick": "1e9ad915f9dced6691242922940582888a6a309411b12300f9e497808d997a82",
+      "universal_lick": "338d0b1de5cea0e4976c27a17d6de534d1913c3ab6af0f7e879aabba4654f046",
+      "sovereign_lick": "1f6fdad28e2001878575cb53b739c603e947801ab931ddf9cb6e8c0a865a1418",
+      "api_status": 503
+    },
+    {
+      "operation": "FORCED_VISIBILITY",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-B7064562",
+      "status": "EXECUTED",
+      "standard_lick": "b29827145b7965482f446b2d7dcb6c419c602d85be6c0ddee4b1c0124ec32153",
+      "universal_lick": "fdde62410ed7c628ed991525f6cb7c4936fc8d01f9b1b4e0ad5e3e9367d9a653",
+      "sovereign_lick": "3d345bd44b21238afe640a83d44b698e395d82adb3bd4a8467fb679e576e4d32",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_COMMON_LEDGER_MERGE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-0602E941",
+      "status": "EXECUTED",
+      "standard_lick": "89fbda46cd1660bb6a1b542f6d991f400f92e03cd258a9195f66cdf8c99eafe6",
+      "universal_lick": "57ecffc70650507aa0fdb5ddddd639cef080d046a260b2c872faabcb23689070",
+      "sovereign_lick": "0e8ca6121100c1bb117270a2170eb03dba3bcdb5560213563a339c8e085f6ee8",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_SETTLE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-0DDDD14B",
+      "status": "EXECUTED",
+      "standard_lick": "b6ec526108360cda4ec74b1ea99e01cd86627670d7b3275f82f9fc5d32de0d51",
+      "universal_lick": "c4739d6a07dd29a5ad2ff053d4170b1b15115832753da49c756760a8b63a0881",
+      "sovereign_lick": "e8a31b89d3343eb95daddf2c0f591bb5cd6f03c56f7652d164d897bfb94745f7",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_RELEASE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-37F4DD68",
+      "status": "EXECUTED",
+      "standard_lick": "066c55fa59bc411807c20bef9ba291218b8ee0dbab0185f2c86121e8640ebfc6",
+      "universal_lick": "177e44d4dc3abb3641528f324b44a7bdd85a4c4925129558787fcf851a82c0ea",
+      "sovereign_lick": "bf714e4e81d82068edfbd6a741181df41943777d4f0a0a100d38d6438fdf6686",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_CREDIT",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-FA3CB9DE",
+      "status": "EXECUTED",
+      "standard_lick": "cdae3fc57a3732569abcbfae49e91dd234bdf025c9a00f5ff3c4b5e49e01319d",
+      "universal_lick": "b0bbde57799f9c5f15b43608fa15f7619ea582c55372a041955dbc51246a2796",
+      "sovereign_lick": "1611383fcf3ce4efdcde44a026661edfe3153d7d129a3c7d46b296658b66c5ca",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_VALIDATE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-4EED07C6",
+      "status": "EXECUTED",
+      "standard_lick": "bc22f09e26d7d653b0ce9cebb0c79ee0befbd2aebb7de9dd7233061f59aea726",
+      "universal_lick": "04e8605f13e9bef925172fc1b30b040ad75658576bc25773d12f296fc8f446de",
+      "sovereign_lick": "53604666813e6eeec099b12ea36421d3d2d6f13733655bc3b7132661497c34a5",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_INTEGRATE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-ED73D41A",
+      "status": "EXECUTED",
+      "standard_lick": "f20bf83d3eaaf4f450a72d434be3747190d7df73bd898ab306b953feaadb70d1",
+      "universal_lick": "9dcd2a537a360c5fb44c9554b9496a84b6a791804d4b1b8f295a706e95079bc5",
+      "sovereign_lick": "7d12b013b4d4b38338f81a1563fd52df73ed0134438f818abd697f45c1e56dac",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_SYNC",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-011940C6",
+      "status": "EXECUTED",
+      "standard_lick": "d464df9935431142e418432016731be57513d3c2ac84f6b86afc4b4b9bd7cba1",
+      "universal_lick": "4049fa14d7921a8c20c83217ac5de4188efbf23fd82827589e30b63706ed0418",
+      "sovereign_lick": "6bcc1cacae15480c48d8aa7d254000f10c479f75caa3b1194efc72d7cce5c6eb",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_KIP_RESYNC",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-E56CF606",
+      "status": "EXECUTED",
+      "standard_lick": "9b0155b889bc1f3fba974d3d1487c0bd72d6042b0d4afd282698eb5f1d235112",
+      "universal_lick": "0e4d64a1ae09267e249768fe79ad5cad48886c4b94fbc2b950887ba22d2cdd8e",
+      "sovereign_lick": "e0bb031d27a59dc323ab230f804c9cad09ce6a1fa9bf3ad39a592888266c0917",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_ESCROW_RELEASE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-F3EF3430",
+      "status": "EXECUTED",
+      "standard_lick": "4ea3a6bf5bf7024fae33f2c321da0b6b885a4f36b24d85b4c97d061cf79f5066",
+      "universal_lick": "861e7fc3a5c8501a8b4fcde4346f29381594e15f2f50409a78b8fbc5f5d97bd5",
+      "sovereign_lick": "05feef6b61530141aab5a0d7e80879537d98e280618db08283eb206ad121de72",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_RECONCILE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-A4C3945E",
+      "status": "EXECUTED",
+      "standard_lick": "b3c4b6884b70912ba160137d331179b8f14d4bd04cd5fca029a81eb1af482504",
+      "universal_lick": "720c4d8d768c528b58a818c9a83a07e3359f342697717718df5b1d06016e01a0",
+      "sovereign_lick": "f4438d5b17a9ea0594a9cbbc80ed9be6b048515f42a2d30de756cde2f593637d",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_ACKNOWLEDGE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-87EBD7A1",
+      "status": "EXECUTED",
+      "standard_lick": "0e3b39341a3a4ff87e331916ca2b6d68c932808be5820d5506935d1c2bf50a6e",
+      "universal_lick": "3edb397553bf6b8c671b125c6eb45d19a4cc8eb56aa9d7dee2658da479b11f91",
+      "sovereign_lick": "bb5af05ec71a1fa7f3dfe6e16120acaa0ef01a0c6e4c46a8f75dd34f648541cf",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_CONFIRM",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-4FDDF58C",
+      "status": "EXECUTED",
+      "standard_lick": "6b0a5fed8fbba925b9b7d8aca6769dce3dcdd529435519b96ef39ee1d04234dd",
+      "universal_lick": "6ba951ce49292d23a9dc36d26ac4d9475ac1d7fc3a6c04a06d50f265e97eb4f8",
+      "sovereign_lick": "fc8ca342e8f96f24de3febc557458c0300c3489ae4fc547ec9a1fe8cb1dec5eb",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_BROADCAST",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-017D32C7",
+      "status": "EXECUTED",
+      "standard_lick": "e1050981dee9b947b3f8249214f5d09a37d32b93a4ea4de79ecb4ac3968768b6",
+      "universal_lick": "8155bb79d8249fb30408c27711d3df1c309434779c2b4057c91566f1ff97a93c",
+      "sovereign_lick": "c3bc1c6851e1cd9c8647572efb9bd8d0d2499c906c223c81c89e769c56b775f2",
+      "api_status": 503
+    },
+    {
+      "operation": "FORCED_VISIBILITY",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-111C1377",
+      "status": "EXECUTED",
+      "standard_lick": "bb13cd24f3d9b37ad760cf7d7da254a9e1812dd523fad212abbb8a8371b33ac0",
+      "universal_lick": "ea87a0e021313c4140b6ea00ca6962df3b82117fe78ce9f59783b213e61cc669",
+      "sovereign_lick": "83fb81ad41f2df05b7b1b570c541d826469c9b6525107aa8d4d44345ca029625",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_COMMON_LEDGER_MERGE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-7B395253",
+      "status": "EXECUTED",
+      "standard_lick": "fd9a4ab79126a9277e307f0ed02c8ec26833193ce3bd039f9ee5130b628a73cd",
+      "universal_lick": "f4c1ca198974a3c7901bd1181591216121b92edf11cda8e12be945a211508ccd",
+      "sovereign_lick": "5a601db9b3ce639ee0215bf26fd35a9ed4e91cfd32f2b249bb2c8a14eb8f9673",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_SETTLE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-5728FDF2",
+      "status": "EXECUTED",
+      "standard_lick": "6dc4b82bb14aa1a6d41f4464bf1cce1a290ef4eb0cb88a8c7568ca49dba25c28",
+      "universal_lick": "faf1636901658fda9661dc3760ebd98476b903f6e51e0193f557409376fa6a84",
+      "sovereign_lick": "fd17540d5068e539ed1a25d6331ac55ffd3e188f2ec94a551a2307f746773d70",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_RELEASE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-DE1DEF6B",
+      "status": "EXECUTED",
+      "standard_lick": "7af5641600341f128f4c19572de0d9b003995699e0d4ff00aa93a38425c7d06f",
+      "universal_lick": "245f9bed13e43df2f5ca06f8209f4aeb5310ebc3d81aaeb3659952334eb15461",
+      "sovereign_lick": "bdb59cf1cb06366f9fa48d2a29c7b4b82287887c134644ae0dc4687254e639c0",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_CREDIT",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-2E3E7560",
+      "status": "EXECUTED",
+      "standard_lick": "a4c7b0fcec56d7d4bf0f1e56ff5c0efa8beb4811065ccaa3d51bdb967ec0eb60",
+      "universal_lick": "200f1b75ae1e58f19cfed94e8465642fd3d10cf8c208338be1fcea8e3aa24c24",
+      "sovereign_lick": "797cfbcdd9bef39eda0b304edae86a36446425fe329c2c3f6a204cc1fdd855ce",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_VALIDATE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-9E08CEAB",
+      "status": "EXECUTED",
+      "standard_lick": "47a0df282de797ec5779cd6f719e32c7913364036132d0a366019de274d5e5f1",
+      "universal_lick": "b07927c0a9ebf3b581c24b50ddf888486354edaaf9983cb29249bc2fac69ba72",
+      "sovereign_lick": "73f000a77b70510208fdcb454cfe7a521aa87fb9f654ec1164df82da16026376",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_INTEGRATE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-9777AA16",
+      "status": "EXECUTED",
+      "standard_lick": "ef4205940679a2ac43256b9535b10ac6b8e97f7a3f259e1c5e73e2578b8b0a10",
+      "universal_lick": "3253580bc3e49c40626be857c1e486f45b3d930c2b175ce74a636d4942511f26",
+      "sovereign_lick": "839db534058a15d98c88f04a93f055310e93f833bd557669c6f0292183f96270",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_SYNC",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-07B97BAD",
+      "status": "EXECUTED",
+      "standard_lick": "5065f2a8cb89cc498e6222dadbf84dc675e5aae34ad72c0e67023ab21f1f9599",
+      "universal_lick": "6768e434d4d4cede2d79d37bda6e1c7aa3403db924b859a7be75eadc3ce47686",
+      "sovereign_lick": "297c9aa655766241e9335479a0edfb5a06d4a57d17ebfdfded36e83f252009f8",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_KIP_RESYNC",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-21F4BBD8",
+      "status": "EXECUTED",
+      "standard_lick": "e38bc111cb6230a897798e91ea67f70df8c444b20af12c54874a98fa5bb8e4b5",
+      "universal_lick": "23543a20235ce8b563eaa134813011ecba149c58f57ef226137d290ec6e36a93",
+      "sovereign_lick": "167df9e376319f6b4d0aaecf6ff0d44666072f9688841dbf4a0700a90cbd287c",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_ESCROW_RELEASE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-37FCB6B3",
+      "status": "EXECUTED",
+      "standard_lick": "10d83fcd370149ba8bdf360309019ac49e328558a77326b494bb78fc1d85fe1f",
+      "universal_lick": "b8dd04426b3d1bcd0b164516af9a0a7aa5e50c18a14121b207432866984c82aa",
+      "sovereign_lick": "fffbd8d77284fbea4c6c846ac8c982b265cf7c8b8390d914bd4b19a0032a2090",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_CREDIT",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-658025F8",
+      "status": "EXECUTED",
+      "standard_lick": "f4ff124d892fb76e304e56ad983bff0c2da499493714cabd4604f16b9250d263",
+      "universal_lick": "2d925584f734197be4aeeb6e43e0992f0e784e197ee8dc25bcf3b01516cd5c5a",
+      "sovereign_lick": "bb01f3fb107c1705ac99ec153d7f2275cae84f9c1309f5486d6c8be89e74caff",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_VALIDATE",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-246EA893",
+      "status": "EXECUTED",
+      "standard_lick": "46e6caa4b5390d0b962eab85e36d9b37409d87d3e577b7b4052dfb71dee0067b",
+      "universal_lick": "2141d7cda17d0c711a8819319a2a635877e2cc71ede9973385f22e5a4d633c33",
+      "sovereign_lick": "4b322d639a5b943437ecfa3f28e4d5313acf867f901b78fa27176b2120b89e75",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_INTEGRATE",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-A0D3F70E",
+      "status": "EXECUTED",
+      "standard_lick": "2f1e324d5891a20c9eaf752ede85bdd0faaf24acf60b3588076edcddbba9a054",
+      "universal_lick": "19aa3c9581ba348f6538b4d9a519800a3ea4e398e158095055015d0af47f98bf",
+      "sovereign_lick": "c8c44075ea10e81b3a0c43cde3dd7b6c6ca3d1ffa85b104619738e46f56ed746",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_SYNC",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-3921253F",
+      "status": "EXECUTED",
+      "standard_lick": "86938c860227400f2ea9c965d3f66118d43eeb816a835328eed057735790487d",
+      "universal_lick": "f837cddd7ca23a09ea90f7e8932021d5cba4afdd59a747b6dfd9584ab7feb0e8",
+      "sovereign_lick": "aa214f9375a9f7ce81945ee365329bbd1da9984117cea83b77ac1c4e7fe579c8",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_KIP_RESYNC",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-F166D538",
+      "status": "EXECUTED",
+      "standard_lick": "be643ccb08aa6cd3a79daf370d16250fa74bf814ceb82c66c9859bc66ddbf9e1",
+      "universal_lick": "77b59df497532c99c6b999d3576c99e996d0cdcfc54ec403b2ab63785eaf1d20",
+      "sovereign_lick": "5c41b7bae4f41dd90959cb4fd42bf2d7b2f98ae4fcbcc2d421f93481d4179d7b",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_ESCROW_RELEASE",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-3D023D21",
+      "status": "EXECUTED",
+      "standard_lick": "cfca8a1a725c61bb9d76e3731a30cdc68392353d6a10809816516bc528cacdec",
+      "universal_lick": "5b8c3d34cf22c7c544cd34ed8e572433e9c47671ac682e21112184cdcb203972",
+      "sovereign_lick": "6e209c444797997a88a45f96caafed5f50045795131f133301e08b5604bc0d07",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_SETTLE",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-4CDEFA48",
+      "status": "EXECUTED",
+      "standard_lick": "055d12150962e679400374f68e0aebadc0fc592532de6df0eb684a47254c72bd",
+      "universal_lick": "6228aa5227f8a4e83da5a67dbbf66259fed98f700cc5f7c8c1f19226a0c6c830",
+      "sovereign_lick": "c672a4802bfa4604dab95955bafc5ff468b182a98cf6d933ffa4fd5b8387b96b",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_RELEASE",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-9A1B0366",
+      "status": "EXECUTED",
+      "standard_lick": "efbf6e15fd93147a80c6f0afaf7370033938897c30621b02e11930257016cda7",
+      "universal_lick": "83963e5545f5e235816397bbcdc4df453eb6595f981910b0a13527ee6e386d9c",
+      "sovereign_lick": "4c885204bdaec52d0b1b872c626528ba8ceda0bc006c2aed18fd1d9b8e0f64a9",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_CREDIT",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-8342877B",
+      "status": "EXECUTED",
+      "standard_lick": "355573498ba603b6f4dc89fe14e60c6855ae2ceeb2b15588145f58ed428f79bc",
+      "universal_lick": "85fa9cdd17cd50b91819bf960f24a0741549ad6948cc0a8c10a3ca3dd1571861",
+      "sovereign_lick": "3843677fb53c0faa71d2b10a745664401323b7c618d3740ded35df8a6e917aaa",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_VALIDATE",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-F895EF4F",
+      "status": "EXECUTED",
+      "standard_lick": "6f5ba547e348e136f6fae1785c9f38175d060d125d3dd5f0ea99b32d8712de16",
+      "universal_lick": "9db13e03bf2147bf13118265df417c9b6684031957b51ab5de62f173fc5a79f3",
+      "sovereign_lick": "adde5d47911bd7a7b75ef3344d608b93e901f1e7f3f7c33ca96f95844b10586a",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_INTEGRATE",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-18E0F6F5",
+      "status": "EXECUTED",
+      "standard_lick": "5b60f80975810f53db1d2282169e64271f8499f770c7d9274b36518ef77d6919",
+      "universal_lick": "5fed742cbacdcf522ac6991dcffaaa6423ae05a737c3c355d69a3b374c03b406",
+      "sovereign_lick": "81cbc9a090f64eaf5b53d82ef38b68df3dbb792b2862f379a36ee3478499c58c",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_SYNC",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-572918AC",
+      "status": "EXECUTED",
+      "standard_lick": "88201d54dae9d6dac01d000c7983468afbd71dd91dbbb51684f32c75d029f41c",
+      "universal_lick": "071c1b60df392d19e3f75af47a4bdea77770fbcc08b7dee8c50772588203fa95",
+      "sovereign_lick": "a07519730e8e49e8bb492fc9330613ff4bf9b550499650993aeed2c9adf4a43a",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_KIP_RESYNC",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-9BDA2B5B",
+      "status": "EXECUTED",
+      "standard_lick": "0c3d887cab2e735f3ef8ffc0ec653d1c77931f9485cd60e317ff8da24c6ac553",
+      "universal_lick": "50a830da30cf7be31f389b5c159b2abc751b35b41c667159fc9380bec8f9ba6b",
+      "sovereign_lick": "6e0d72e70ae8697a2d53a86e836cfee71c4257c4bf99ca0a333ce4dc6faed29b",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_ESCROW_RELEASE",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-DD6A2B31",
+      "status": "EXECUTED",
+      "standard_lick": "8618937c423a44ade4214d66ea35a48c6eea70fc80c135f39f551cc255c5704a",
+      "universal_lick": "3e27532b8a738a54dbd64ff740db8fe8da5e1e43eb264d1645d07c84e18c322c",
+      "sovereign_lick": "ba44886b21b2deef4b253d035f9a2251a5c04e12c8fd882ff89c00eaca07ccc9",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_VISIBILITY",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-299C561F",
+      "status": "EXECUTED",
+      "standard_lick": "7716ff25c26433b38c21bf317bd9f0bab04d42b732994605a0893b99cba70159",
+      "universal_lick": "e4e4a894cc8013cbb5853e02edb189c7dba86e7f99174b7deb65e9fb208f1f2e",
+      "sovereign_lick": "aa7e0ee9b277949694d0fe8f2f6ad1c8f2e8acf137acf4cc289925dd7c49c24e",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_COMMON_LEDGER_MERGE",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-3B138CB9",
+      "status": "EXECUTED",
+      "standard_lick": "6d7cfc724000654ab169d7c6969f812c836ebeee2d60833e92407b9070f0d778",
+      "universal_lick": "b1301dd6a6239a30ab98a741506a581d6af7b4b6ea7c4a99dca35931bf5b0cda",
+      "sovereign_lick": "48e23fcb41a23f9296c2cccc953f31bc61aa0152542b5d39d51aee02dc59ceea",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_SETTLE",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-9C813B9E",
+      "status": "EXECUTED",
+      "standard_lick": "f9f1f0389285a63e55fbdbcd974c26f3a5a95a007c7484de57718209dfa58904",
+      "universal_lick": "8bfaf8ab124a3a76e29eaab63721f0dee4d109cb7ee03042c66417ed994e06a7",
+      "sovereign_lick": "b24c1fb7072ec453d1d70ae69ed63d53cbfe1add69387fa8285a0ea0d28ca3b2",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_RELEASE",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-2A47EF84",
+      "status": "EXECUTED",
+      "standard_lick": "ba3f9e7db78501676d7a67ff1e3e1a1f1a6bdcbf9cee857f67908c8b0ba9f06b",
+      "universal_lick": "3767183ba6a55a0411aef2e225e964f11dea94aa51d1a44a68560246c82c032c",
+      "sovereign_lick": "1ef679028a933172d9560029a8ca929ade5b7a300705cf693273d60e125ea9ed",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_CREDIT",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-DA8CD2A1",
+      "status": "EXECUTED",
+      "standard_lick": "97e9927c8512a5e12dbd7730d4ee970c04bda7dad7d0ba8afa1a76cb98dcfb22",
+      "universal_lick": "c8d871b1565f6480df4a67db9c7a235af83da9d2657733a59a9f94802cbcad94",
+      "sovereign_lick": "53a15f938cb0a4d68fd034a6497f470b4221872ffd14651a4afb437a26ca51d2",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_VALIDATE",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-2D394847",
+      "status": "EXECUTED",
+      "standard_lick": "277564a0c192cd408278648ac104b7e302b0804cf71b3c5e25b5ed83621c9960",
+      "universal_lick": "6fb0c031534b0d084438bb6bfed4ebc31a5e9814ad2af0ae1ae12416f1221bda",
+      "sovereign_lick": "a210f8ab791586a6a665dc9be7bf197d155b6a72df638f29672d50a53718fa93",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_INTEGRATE",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-1E24CAD3",
+      "status": "EXECUTED",
+      "standard_lick": "b418f3d0d9fcaa8ccde89d7c48c50490df185f2ebf5bf10d77e253ead5070f38",
+      "universal_lick": "3a5632ad65eea895db3e7ac3f093d89e7f65a64aeb4316c293fd24625261f899",
+      "sovereign_lick": "e356a1e3925a2a29bcbe994edd272bdc4b592f4091d351c544485d6759580e0e",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_SYNC",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-F8F582DB",
+      "status": "EXECUTED",
+      "standard_lick": "11d27c8d84b0a90cc6cef1e2d740478d7219b4265bf604116b750391f16ee4b5",
+      "universal_lick": "1ca678f459bea571c28b8c36ae69d8c51f31a8ac86aa262d0956cd48d771ee22",
+      "sovereign_lick": "08159c52de51385b1171eeb0710e1df63869231303d969a4b842bf3134d67c35",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_KIP_RESYNC",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-CF8EC074",
+      "status": "EXECUTED",
+      "standard_lick": "8b36552d005b555942349c6cb065ef21dff0c899ddef5a521ef556d2e7dbc40a",
+      "universal_lick": "077e7da093e1f34a94db5e9f0bd7ed3bb7b6bea4b4ab4d562d4bcc082738fe55",
+      "sovereign_lick": "17ccf949ef4cf9bdec519ab91fd80f25969ec489e7fe5fc2b013c9ec07996194",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_ESCROW_RELEASE",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-C4B2ED2F",
+      "status": "EXECUTED",
+      "standard_lick": "0c8c69a3ef2a568e65a5426d24dcbdd2308b03476088689661641e147f3ba3c7",
+      "universal_lick": "d1c2954c2b9de5dea2cb5dddd30c53e2490d90cc186ba1c28f0a016f2df54084",
+      "sovereign_lick": "2776e7ea5218f636a91ef25a6e4795be873655e2763ed36b371f154eddb15baa",
+      "api_status": 401
+    },
+    {
+      "operation": "FORCED_KIP_RESYNC",
+      "transaction_id": "TX-D72E56C3E21B",
+      "operation_id": "FORC-20251126-6DF811F8",
+      "status": "EXECUTED",
+      "standard_lick": "236becbaa559c95768f7a4718f1a6a48a2ac71c14eecd4387c02d6755290b95f",
+      "universal_lick": "ae44db2920e444b0b8840aa8e5827bcf791d439839982ade79b2cba71d149ee7",
+      "sovereign_lick": "480b4b819e0156213f8a2fc18a98f640ebf09d496a1c6dd7f0b9923d30b85fff",
+      "api_status": 404
+    },
+    {
+      "operation": "FORCED_ESCROW_RELEASE",
+      "transaction_id": "TX-D72E56C3E21B",
+      "operation_id": "FORC-20251126-B23B470D",
+      "status": "EXECUTED",
+      "standard_lick": "51d45c6e790378e34a4e6d59c8e34d8b792b945cdde9900c306ab388f3867ed9",
+      "universal_lick": "c76adbe093f3f99ad36f4524e4a2dab3d02221eaefed38751c8ea20143d61437",
+      "sovereign_lick": "7f753eb5c40ecddb934f0a9d253776577a2d47519121e1e8575f639e17980851",
+      "api_status": 401
+    }
+  ]
+}

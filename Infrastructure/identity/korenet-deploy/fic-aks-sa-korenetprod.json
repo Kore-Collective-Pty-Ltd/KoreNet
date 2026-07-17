@@ -1,0 +1,9 @@
+{
+  "name": "KoreNet-Deploy-aks-sa-korenetprod",
+  "issuer": "https://eastus.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/8bed9bfc-568e-4ab7-b0f1-566e87288a6d/",
+  "subject": "system:serviceaccount:korenetprod:korenet-deploy",
+  "description": "KoreNet-Deploy AKS Workload Identity federated credential for the korenet-deploy ServiceAccount in the korenetprod namespace (no client secret).",
+  "audiences": [
+    "api://AzureADTokenExchange"
+  ]
+}

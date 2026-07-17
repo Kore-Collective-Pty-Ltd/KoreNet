@@ -1,0 +1,37 @@
+
+==============================================================================
+           FIRST NATIONAL BANK - SYSTEM LEDGER DEPOSIT CERTIFICATE            
+==============================================================================
+
+DOCUMENT TYPE:           System Ledger Deposit Certificate
+CERTIFICATE NUMBER:      KORE-CERT-FNB-300K-20260519-946661CB
+KORE ID:                 KORE-LEDGER-FNB-DOSSANTOS-20260519-946661CB
+UETR:                    1a6a272ed97549798b6881bd7f3b830f73db
+PACK MODE:               ON_FILE_MANUAL_DEPOSIT
+ISSUE DATE:              19 May 2026
+ISSUE TIME:              11:49:17 UTC
+DEPOSIT STATUS:          CERTIFIED ON FILE - PENDING MANUAL MERGE
+------------------------------------------------------------------------------
+BENEFICIARY / DEPOSIT ACCOUNT
+Account Holder:          MR ANTOMIO M F DOS SANTOS
+Account Number:          2733286779
+Branch Code:             252942
+Bank:                    First National Bank
+SWIFT/BIC:               FIRNZAJJ / FIRNZAJJXXX
+------------------------------------------------------------------------------
+SYSTEM LEDGER SOURCE
+Origin:                  KoreNet Sovereign System Ledger
+Entity:                  Kore Collective Pty Ltd (2020/118214/07)
+Ledger Pool:             KORENET-SYS-LEDGER-ZAR-POOL
+Corridor:                ZA-DOMESTIC-LEDGER-DEPOSIT
+GFO:                     GFO-777
+------------------------------------------------------------------------------
+DEPOSIT
+Amount:                  R 300,000.00
+Words:                   THREE HUNDRED THOUSAND SOUTH AFRICAN RAND ONLY
+TRN:                     FNB-LEDGER-300K-20260519-946661CB
+Merge Ref:               MERGE-FNB-2733286779-20260519-946661CB
+Verify SHA-256:          0af5be36b6115820049837e736a9e7e81a7558bca2aeebb514043123334f48fb
+Blockchain Anchor:       2c0308d2f58a0bff6cb1c70e465d67f1426b18f14b350d8889cdaa9a3b512ae1
+==============================================================================
+END CERTIFICATE

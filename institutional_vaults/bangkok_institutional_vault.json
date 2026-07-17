@@ -1,0 +1,38 @@
+{
+  "bank": {
+    "name": "BANGKOK BANK PUBLIC COMPANY LIMITED",
+    "address": "333 SILOM ROAD, BANGRUK, BANGKOK, THAILAND 10500",
+    "swift": "BKKBTHBK",
+    "country": "TH",
+    "jurisdiction": "THAILAND"
+  },
+  "account": {
+    "name": "SAWANG PATTANA INTER GROUP CO., LTD.",
+    "number_eur": "1019302031"
+  },
+  "nostro_account": {
+    "bank_name": "BANGKOK BANK PUBLIC COMPANY LIMITED",
+    "swift_code": "BKKBTHBK",
+    "account_number": "1019302031",
+    "currency": "EUR",
+    "jurisdiction": "THAILAND",
+    "nostro_reference": "BKKBANK-1019302031",
+    "is_active": true
+  },
+  "vault": {
+    "type": "institutional",
+    "reserve_eur": 5000000000,
+    "callable_eur": 30000000000,
+    "surety_bond": "lloyds_callable_surety_bond.pdf",
+    "binance_registered": true,
+    "vale_sync_bridged": true,
+    "facilities": [
+      "nostro", "treasury", "escrow", "trust", "repository", "ledger_sync", "stp", "exodus_sync", "mesh"
+    ],
+    "custodian": "Dr David Nightingale",
+    "status": "production",
+    "synced_with_master": true,
+    "remaining_callable_eur": 40000000000,
+    "remaining_reserve_eur": 5000000000
+  }
+}

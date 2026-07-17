@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1020" width="100%" preserveAspectRatio="xMidYMid meet" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eccb6c"/><stop offset="55%" stop-color="#c8a24c"/><stop offset="100%" stop-color="#8c6a1d"/>
+    </linearGradient>
+    <linearGradient id="navyFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12306a"/><stop offset="100%" stop-color="#061633"/>
+    </linearGradient>
+    <linearGradient id="paperFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fbf9f2"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dx="0" dy="2" result="off"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="guilloche" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 14 Q7 0 14 14 T28 14" fill="none" stroke="#c8a24c" stroke-opacity="0.18" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="1020" fill="url(#paperFill)"/>
+  <rect x="8" y="8" width="1384" height="1004" fill="url(#guilloche)"/>
+  <rect x="18" y="18" width="1364" height="984" fill="none" stroke="#c8a24c" stroke-width="2.2"/>
+  <rect x="28" y="28" width="1344" height="964" fill="none" stroke="#8c6a1d" stroke-width="0.8"/>
+
+  <!-- Header -->
+  <rect x="40" y="40" width="1320" height="92" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4"/>
+  <text x="70" y="88" fill="#eccb6c" font-size="34" font-weight="bold" letter-spacing="1">KoreID — Composition &amp; Embedded Data</text>
+  <text x="70" y="116" fill="#cddcff" font-size="16" letter-spacing="3">KORENATION SOVEREIGN IDENTITY STANDARD · KORECHAIN-ANCHORED</text>
+
+  <!-- Display number strip -->
+  <text x="70" y="180" fill="#0a2250" font-size="19" font-weight="bold">The 45-character display number</text>
+  <g font-family="'Courier New', monospace" font-size="26" font-weight="bold">
+    <rect x="70"  y="200" width="180" height="52" fill="#12306a"/><text x="160" y="235" fill="#eccb6c" text-anchor="middle">DDMMYY TT</text>
+    <rect x="258" y="200" width="196" height="52" fill="#7a1d1d"/><text x="356" y="235" fill="#ffe" text-anchor="middle">PP T NNNNN</text>
+    <rect x="462" y="200" width="120" height="52" fill="#1d5a2f"/><text x="522" y="235" fill="#eaffea" text-anchor="middle">CCC K</text>
+    <rect x="590" y="200" width="120" height="52" fill="#5a3d1d"/><text x="650" y="235" fill="#ffeecc" text-anchor="middle">AAAA</text>
+    <rect x="718" y="200" width="120" height="52" fill="#5a3d1d"/><text x="778" y="235" fill="#ffeecc" text-anchor="middle">BBBB</text>
+    <rect x="846" y="200" width="300" height="52" fill="#2a2a4a"/><text x="996" y="235" fill="#dde" text-anchor="middle">PPPP T CCCC RRR</text>
+  </g>
+  <g font-family="'Courier New', monospace" font-size="13" fill="#555">
+    <text x="160" y="270" text-anchor="middle">S1</text><text x="356" y="270" text-anchor="middle">S2</text>
+    <text x="522" y="270" text-anchor="middle">S3</text><text x="650" y="270" text-anchor="middle">S4</text>
+    <text x="778" y="270" text-anchor="middle">S5</text><text x="996" y="270" text-anchor="middle">S6</text>
+  </g>
+
+  <!-- Segment legend -->
+  <g font-size="15" fill="#20304f">
+    <rect x="70" y="300" width="18" height="18" fill="#12306a"/><text x="98" y="315">S1 issue date (DDMMYY) + current id-type (TT, 2-hex)</text>
+    <rect x="70" y="330" width="18" height="18" fill="#7a1d1d"/><text x="98" y="345">S2 parent id-type + parent treasury + <tspan font-weight="bold">parent / originating network (5-hex)</tspan></text>
+    <rect x="70" y="360" width="18" height="18" fill="#1d5a2f"/><text x="98" y="375">S3 currency (ISO-4217 numeric → hex) + XOR checksum</text>
+    <rect x="70" y="390" width="18" height="18" fill="#5a3d1d"/><text x="98" y="405">S4+S5 <tspan font-weight="bold">current network (8-hex)</tspan> — where value sits now</text>
+    <rect x="70" y="420" width="18" height="18" fill="#2a2a4a"/><text x="98" y="435">S6 parent seq + current treasury + current seq + nonce</text>
+  </g>
+
+  <!-- Bridging callout -->
+  <rect x="740" y="296" width="600" height="150" fill="#fff" stroke="#c8a24c" stroke-width="1.4" filter="url(#softShadow)"/>
+  <text x="762" y="326" fill="#8c6a1d" font-size="18" font-weight="bold">Why bridging is easy</text>
+  <text x="762" y="356" fill="#20304f" font-size="15">S2 encodes the <tspan font-weight="bold">originating chain</tspan>; S4+S5 the</text>
+  <text x="762" y="378" fill="#20304f" font-size="15"><tspan font-weight="bold">current chain</tspan>. origin → current lineage is</text>
+  <text x="762" y="400" fill="#20304f" font-size="15">recoverable from the id itself, so value can be</text>
+  <text x="762" y="422" fill="#20304f" font-size="15">traced and bridged out without external state.</text>
+
+  <!-- Two-tier model -->
+  <text x="70" y="500" fill="#0a2250" font-size="19" font-weight="bold">Two-tier model</text>
+  <rect x="70" y="518" width="620" height="180" fill="#fff" stroke="#12306a" stroke-width="1.6" filter="url(#softShadow)"/>
+  <rect x="70" y="518" width="620" height="40" fill="url(#navyFill)"/>
+  <text x="90" y="545" fill="#eccb6c" font-size="17" font-weight="bold">Tier 1 · Display number (45 chars)</text>
+  <text x="90" y="588" fill="#20304f" font-size="15">Compact, human-readable, lineage + bridging key.</text>
+  <text x="90" y="612" fill="#20304f" font-size="15">Fixed hex widths → id-type, treasury family,</text>
+  <text x="90" y="636" fill="#20304f" font-size="15">parent/current network, currency, sequences.</text>
+  <text x="90" y="668" fill="#8c6a1d" font-size="14" font-style="italic">Tamper-evident via S3 XOR checksum.</text>
+
+  <rect x="720" y="518" width="620" height="180" fill="#fff" stroke="#c8a24c" stroke-width="1.6" filter="url(#softShadow)"/>
+  <rect x="720" y="518" width="620" height="40" fill="url(#goldFill)"/>
+  <text x="740" y="545" fill="#3a2a08" font-size="17" font-weight="bold">Tier 2 · Secondary record (full_guid)</text>
+  <text x="740" y="588" fill="#20304f" font-size="15">Uncapped. Everything that must not bloat the</text>
+  <text x="740" y="612" fill="#20304f" font-size="15">display: operation type, message type, full</text>
+  <text x="740" y="636" fill="#20304f" font-size="15">treasury/asset identity, counterparty, sanctions.</text>
+  <text x="740" y="668" fill="#8c6a1d" font-size="14" font-style="italic">Joined by kore_guid_registry: display_id → full_guid.</text>
+
+  <!-- Embedded data -->
+  <text x="70" y="748" fill="#0a2250" font-size="19" font-weight="bold">Data embedded in every KoreID</text>
+  <g font-size="15" fill="#20304f">
+    <text x="90" y="782">• UTC issue date</text>
+    <text x="90" y="808">• Record kind (id-type) &amp; operation (Tier 2)</text>
+    <text x="90" y="834">• Originating network + current network</text>
+    <text x="470" y="782">• Currency (ISO-4217 → hex) + crypto block 900–999</text>
+    <text x="470" y="808">• Parent + current treasury family</text>
+    <text x="470" y="834">• Parent + current monthly sequence (lineage)</text>
+    <text x="900" y="782">• Tamper-evident checksum</text>
+    <text x="900" y="808">• Cryptographic nonce</text>
+    <text x="900" y="834">• Full identity + audit (secondary record)</text>
+  </g>
+
+  <!-- Footer -->
+  <rect x="40" y="900" width="1320" height="80" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4"/>
+  <text x="70" y="935" fill="#eccb6c" font-size="16" font-weight="bold">KoreNation</text>
+  <text x="70" y="960" fill="#cddcff" font-size="13">Single source of truth: symbolic/core/koreid_display_service.py · config/koreid/koreid_registry_tables.sql</text>
+  <text x="1330" y="948" fill="#c8a24c" font-size="13" text-anchor="end">Fail-closed · never fabricated · append-only codes</text>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "serviceBusNamespaceName": {
+      "value": "korenet-servicebus"
+    },
+    "controlPlaneManagedIdentityPrincipalId": {
+      "reference": {
+        "keyVault": {
+          "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.KeyVault/vaults/koreconfigsa"
+        },
+        "secretName": "control-plane-identity-principal-id"
+      }
+    },
+    "mcpGraphManagedIdentityPrincipalId": {
+      "value": "de95218f-d896-46d4-b41a-36334ec1fde6"
+    },
+    "mcpGithubManagedIdentityPrincipalId": {
+      "value": "4941fca2-6351-410a-b45e-84fdcadd324c"
+    },
+    "mcpEventbusManagedIdentityPrincipalId": {
+      "value": "ae94bf14-03c8-40d9-ad82-8c3cbb2b310f"
+    },
+    "decisionLogTtl": {
+      "value": "P7D"
+    },
+    "errorTopicTtl": {
+      "value": "P3D"
+    },
+    "lockDuration": {
+      "value": "PT5M"
+    },
+    "maxDeliveryCount": {
+      "value": 10
+    }
+  }
+}

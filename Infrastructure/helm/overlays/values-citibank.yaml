@@ -1,0 +1,148 @@
+# Helm Values Overlay - Citibank
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-citibank.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/citibank.yaml"
+    bankCode: "CITI"
+    bankName: "Citibank, N.A."
+    swiftCode: "CITIUS33"
+
+  jurisdiction:
+    country: "US"
+    regulator: "OCC"
+    region: "AMERICAS"
+    timezone: "America/New_York"
+
+  ledger:
+    baseCurrency: "USD"
+    reconciliationMode: "REAL_TIME"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+      - "BeneficiaryLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 2000000000
+      dailyAggregate: 10000000000
+      weeklyAggregate: 50000000000
+      monthlyAggregate: 200000000000
+    alerts:
+      tier1: 5000000
+      tier2: 50000000
+      tier3: 250000000
+      tier4: 500000000
+    velocity:
+      maxTransactionsPerHour: 200
+      maxTransactionsPerDay: 1000
+      maxUniqueRecipients: 100
+
+  posting:
+    domesticSLA: "PT4H"
+    internationalSLA: "P1D"
+    cutoffTime: "17:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "OFAC_SSI"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "UK_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+      - "BY"
+      - "RU"
+      - "MM"
+      - "NI"
+
+korenet-api:
+  env:
+    - name: BANK_PROFILE
+      value: "CITI"
+    - name: BANK_SWIFT_CODE
+      value: "CITIUS33"
+    - name: BASE_CURRENCY
+      value: "USD"
+    - name: JURISDICTION
+      value: "OCC"
+
+fabric-data:
+  env:
+    - name: BANK_PROFILE
+      value: "CITI"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
+
+sentinel:
+  env:
+    - name: BANK_PROFILE
+      value: "CITI"
+    - name: TIER4_THRESHOLD
+      value: "500000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "200"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "CTR_THRESHOLD"
+    - "SAR_TRIGGER"
+
+treasury:
+  env:
+    - name: BANK_PROFILE
+      value: "CITI"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "500000000"
+
+compliance:
+  env:
+    - name: BANK_PROFILE
+      value: "CITI"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,BSA_AML,OFAC,DODD_FRANK,SOX,FCPA"
+
+koresettlement:
+  env:
+    - name: BANK_PROFILE
+      value: "CITI"
+    - name: SETTLEMENT_WINDOWS
+      value: "FEDWIRE,CHIPS,ACH,SWIFT_GPI"
+    - name: DOMESTIC_CUTOFF
+      value: "17:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "15:00"
+
+paymentRails:
+  ach:
+    enabled: true
+    maxAmount: 100000000
+    fee: 0.50
+  wire:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 25
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 35

@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: African Banking Corporation Limited (ABC Bank Kenya)
+# Subdomain: abc-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: abc-kenya
+  name: "African Banking Corporation Limited (ABC Bank Kenya)"
+  type: "Commercial Bank"
+  subdomain: abc-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        ABCLKENA
+  branch_code:       "035001"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "150000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://abc-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ab_abc6f1febb16d537984ccea8b7503b63"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://abc-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/abc-kenya-client.crt
+  client_key:         certificates/abc-kenya-client.key
+  client_bundle_pem:  certificates/abc-kenya-client.pem
+  client_bundle_pfx:  certificates/abc-kenya-client.pfx
+  client_fullchain:   certificates/abc-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "EF:1B:06:1A:A0:69:F6:FA:72:DA:8D:24:B8:A3:E5:BF:C9:32:85:5A:91:C0:B1:05:F1:21:67:08:DE:7C:A9:BF"
+  sha1_fingerprint:   "F1:82:D2:2C:3A:4D:9A:AB:53:CF:70:85:5D:EA:96:6D:A1:D7:05:38"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = African Banking Corporation Limited (ABC Bank Kenya), CN = abc-kenya.korenet.cloud, emailAddress = ops@abc-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: ABC_KENYA_JWT_SECRET
+  bearer_token_env: ABC_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

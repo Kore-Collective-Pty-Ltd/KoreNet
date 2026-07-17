@@ -1,0 +1,191 @@
+{
+  "pack_type": "BNY_MELLON_100B_USD_NCD_COMPREHENSIVE_PACK",
+  "generation_timestamp": "2026-01-06T22:35:16.631059+00:00",
+  "output_directory": "/home/ubuntu/repos/KoreNet/docs/bny_mellon_100b_ncd_pack_20260106_223516",
+  "ncd_details": {
+    "ncd_id": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+    "isin": "US230E463772",
+    "coreledger_isin": "CLBK2026010625C509",
+    "instrument_kore_id": "KORE-NCD-55DAE28F-2FC6",
+    "principal": 100000000000.0,
+    "currency": "USD",
+    "interest_rate": 4.75,
+    "term_years": 5,
+    "issue_date": "2026-01-06",
+    "maturity_date": "2031-01-05"
+  },
+  "issuer": {
+    "bank_name": "The Bank of New York Mellon",
+    "swift_code": "IRVTUS3N",
+    "aba_routing": "021000018",
+    "treasury_account": "BNYM-TREASURY-USD-001",
+    "vault_id": "BNYM-ESC-202508-ESC-002",
+    "jurisdiction": "United States",
+    "regulator": "Federal Reserve System, OCC",
+    "address": "240 Greenwich Street, New York, NY 10286, United States"
+  },
+  "holder": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "address": "70 Kruger Street, President Park AH, Midrand, South Africa"
+  },
+  "isin_registration": {
+    "isin": "US230E463772",
+    "coreledger_isin": "CLBK2026010625C509",
+    "registration_id": "ISIN-REG-F12F8FD5B776",
+    "instrument_type": "NCD",
+    "issuer": "The Bank of New York Mellon",
+    "holder": "Kore Collective Pty Ltd",
+    "principal": 100000000000.0,
+    "currency": "USD",
+    "issue_date": "2026-01-06",
+    "maturity_date": "2031-01-05",
+    "ncd_id": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+    "coreledger_ref": "CLBK20260106AAA24D",
+    "deposit_reference": "CLEARSTREAM-BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+    "registration_timestamp": "2026-01-06T22:35:16.632413+00:00",
+    "status": "REGISTERED",
+    "registry": "KoreNet ISIN Registry",
+    "registry_bank": "CoreLedger Bank AG",
+    "registry_swift": "CLBKCHZZ",
+    "validation": {
+      "isin_valid": true,
+      "check_digit": "2",
+      "country_code": "US"
+    },
+    "blockchain_anchor": "6b40b08892ee2c73745e8b47a98140e51e8a19bc48a47aab68e57872ae49a863",
+    "additional_data": {
+      "listing": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "term_years": 5,
+      "interest_rate": 4.75,
+      "day_count": "ACT/360",
+      "payment_frequency": "SEMI_ANNUAL",
+      "instrument_kore_id": "KORE-NCD-55DAE28F-2FC6",
+      "internal_isin": "KORE-BNYM-NCD-20260106-22D8C5A2",
+      "uetr": "94858e22-07b2-439d-9556-d21e222e380f",
+      "escrow_id": "KESF-BNYM-20260106-097ad372"
+    }
+  },
+  "documents": [
+    {
+      "type": "certificate",
+      "filename": "BNY_Mellon_100B_USD_NCD_Certificate_20260106_223516.pdf"
+    },
+    {
+      "type": "term_sheet",
+      "filename": "BNY_Mellon_100B_USD_NCD_Term_Sheet_20260106_223516.pdf"
+    },
+    {
+      "type": "isin_registration_proof",
+      "filename": "BNY_Mellon_100B_USD_NCD_ISIN_Registration_Proof_20260106_223516.pdf"
+    },
+    {
+      "type": "clearstream_registration",
+      "filename": "BNY_Mellon_100B_USD_NCD_Clearstream_Registration_20260106_223516.pdf"
+    },
+    {
+      "type": "deep_root_trace",
+      "filename": "BNY_Mellon_100B_USD_NCD_Deep_Root_Trace_20260106_223516.pdf"
+    },
+    {
+      "type": "location_guide",
+      "filename": "BNY_Mellon_100B_USD_NCD_Location_Guide_20260106_223516.pdf"
+    }
+  ],
+  "contacts": {
+    "bny_mellon_treasury_ops": {
+      "department": "BNY Mellon Treasury Operations",
+      "contact_name": "Treasury Operations Desk",
+      "phone": "+1 212-495-1784",
+      "email": "treasury.operations@bnymellon.com",
+      "swift": "IRVTUS3N",
+      "address": "240 Greenwich Street, New York, NY 10286, USA"
+    },
+    "bny_mellon_custody": {
+      "department": "BNY Mellon Asset Servicing",
+      "contact_name": "Custody Services",
+      "phone": "+1 212-495-2000",
+      "email": "custody.services@bnymellon.com"
+    },
+    "clearstream": {
+      "department": "Clearstream Banking S.A.",
+      "contact_name": "Client Services",
+      "phone": "+352 243-0",
+      "email": "client.services@clearstream.com",
+      "swift": "CEDELULLXXX",
+      "address": "42 Avenue JF Kennedy, L-1855 Luxembourg"
+    },
+    "korenet_treasury": {
+      "department": "KoreNet Treasury Operations",
+      "contact_name": "Treasury Desk",
+      "email": "treasury@korenet.cloud",
+      "phone": "+27 11 000 0000"
+    },
+    "korenet_settlement": {
+      "department": "KoreNet Settlement Desk",
+      "contact_name": "Settlement Operations",
+      "email": "settlement@korenet.cloud"
+    }
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.476109+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.476119+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.476123+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.476126+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.476126+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.476126+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.476126+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.476126+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.476126+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.476126+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

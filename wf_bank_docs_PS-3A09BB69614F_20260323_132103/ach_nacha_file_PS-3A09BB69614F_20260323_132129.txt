@@ -1,0 +1,49 @@
+================================================================================
+BANK-ISSUED DOCUMENT - WELLS FARGO BANK N.A.
+RETRIEVED VIA WELLS FARGO BANK API
+================================================================================
+
+DOCUMENT METADATA
+--------------------------------------------------------------------------------
+Document Type: ACH_NACHA_FILE
+Document ID: WF-ACH-PS-3A09BB69614F
+Payment ID: PS-3A09BB69614F
+Retrieved At: 2026-03-23T11:21:29.315127+00:00
+Bank Name: WELLS FARGO BANK N.A.
+Bank SWIFT: WFBIUS6SXXX
+Source: Bank API
+API Endpoint: https://api.wellsfargo.com
+Format: Raw Text (Unbranded)
+Verifiable: YES
+
+================================================================================
+DOCUMENT DATA
+================================================================================
+
+batchId: WF-ACH-PS-3A09BB69614F
+fileHeader: 101 1210002480000000000026032613052401094101WELLS FARGO BANK       DELTA ENERGIS LLC       
+batchHeader: 5220WELLS FARGO         0000000000DELTAENERGIS     260323PS-3A09BB60026009593
+entryDetail: 62726009593898156729463    0005000000PS-3A09BB69614FDelta Energis LLC  01210002480000000
+batchControl: 82200000010026009593000050000000000000000000000000DELTAENERGIS     260323PS-3A09BB6
+fileControl: 9000001000001000000010026009593000050000000000000000000                                       
+recordCount: 4
+totalDebit: 50000.0
+entryHash: 26009593
+
+
+================================================================================
+VERIFICATION INFORMATION
+================================================================================
+This document was retrieved directly from Wells Fargo Bank's
+official API and contains unaltered bank-issued data.
+
+Retrieved Via: Wells Fargo Bank API
+API Base URL: https://api.wellsfargo.com
+Document Hash: c1ea8ba142715b87
+Retrieval Timestamp: 2026-03-23T11:21:29.315127+00:00
+
+Verification URL: https://verify.wellsfargo.com/PS-3A09BB69614F
+
+================================================================================
+END OF BANK-ISSUED DOCUMENT
+================================================================================

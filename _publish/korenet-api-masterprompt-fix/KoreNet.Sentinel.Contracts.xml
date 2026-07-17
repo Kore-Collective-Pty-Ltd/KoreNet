@@ -1,0 +1,204 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Sentinel.Contracts</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.ActionDto">
+            <summary>
+            Action to perform on a Sentinel case.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.ActorDto">
+            <summary>
+            Represents an actor performing an action in the Sentinel workflow.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.CaseDto">
+            <summary>
+            Transaction case data for Sentinel escalation workflow.
+            Contains all mandatory and optional fields per OpenAPI spec.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.DashboardRowDto">
+            <summary>
+            Dashboard row with dynamic properties.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.DashboardViewResponseDto">
+            <summary>
+            Dashboard view response with pagination.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.ExportRequestDto">
+            <summary>
+            Export request for dashboard views.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.ExportResponseDto">
+            <summary>
+            Export response with signed URL and hash.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.ErrorResponseDto">
+            <summary>
+            Error response DTO for validation and other errors.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.EventDto">
+            <summary>
+            Event record for Sentinel case action execution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.AttachmentDto">
+            <summary>
+            Attachment with SHA256 hash for audit trail.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.EvidenceDto">
+            <summary>
+            Evidence required for escalation actions.
+            absence_of_ack_proof is mandatory for tier transitions.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.HumanGateAckDto">
+            <summary>
+            Human gate acknowledgment details.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.HumanGateDto">
+            <summary>
+            Human gate configuration for Bryan-only authorization.
+            Mode is always SINGLE_STEP, no delegation allowed.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.OptionsDto">
+            <summary>
+            Options for Sentinel case action execution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.SentinelCaseActionRequestDto">
+            <summary>
+            Request DTO for Sentinel case action endpoint.
+            POST /sentinel/escalation/v1/case/action
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.SentinelCaseActionResponseDto">
+            <summary>
+            Response DTO for Sentinel case action endpoint.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.DTOs.SentinelCaseDto">
+            <summary>
+            Sentinel case response DTO with current state and evidence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.ActorType">
+            <summary>
+            Actor type for Sentinel escalation actions.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.TierActionType">
+            <summary>
+            Tier action types for Sentinel escalation workflow.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.AckStatus">
+            <summary>
+            Acknowledgment status for transaction cases.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.ResponseClassification">
+            <summary>
+            Response classification from counterparty.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.Materiality">
+            <summary>
+            Materiality level for transaction cases.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.SentinelState">
+            <summary>
+            Sentinel workflow states - authoritative state machine definition.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.ExportFormat">
+            <summary>
+            Export format for dashboard views.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.HumanGateMode">
+            <summary>
+            Human gate mode for authorization.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Enums.DashboardViewName">
+            <summary>
+            Dashboard view names.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.ActionValidator">
+            <summary>
+            FluentValidation validator for ActionDto.
+            Enforces action field requirements.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.AttachmentValidator">
+            <summary>
+            FluentValidation validator for AttachmentDto.
+            Enforces SHA256 hash length exactly 64 characters.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.CaseValidator">
+            <summary>
+            FluentValidation validator for CaseDto.
+            Enforces all case field requirements.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.EvidenceValidator">
+            <summary>
+            FluentValidation validator for EvidenceDto.
+            Enforces evidence requirements for escalation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.ExportRequestValidator">
+            <summary>
+            FluentValidation validator for ExportRequestDto.
+            Enforces RegulatorView export-only rules.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.ExportValidationContext">
+            <summary>
+            Context for export validation including view name and user permissions.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.ExportWithContextValidator">
+            <summary>
+            Validator for export with view context.
+            RegulatorView is export-only and requires export permission.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.HumanGateValidator">
+            <summary>
+            FluentValidation validator for HumanGateDto.
+            Enforces human gate configuration requirements.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.HumanGateAckValidator">
+            <summary>
+            FluentValidation validator for HumanGateAckDto.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Contracts.Validation.SentinelCaseActionRequestValidator">
+            <summary>
+            FluentValidation validator for SentinelCaseActionRequestDto.
+            Enforces all non-negotiable rules:
+            - Monotonic escalation (Tier N → Tier N+1 only)
+            - Evidence required for escalation
+            - Bryan-only human gate for Tier 5 and abort actions
+            - Tier 5 is PREP-ONLY
+            </summary>
+        </member>
+    </members>
+</doc>

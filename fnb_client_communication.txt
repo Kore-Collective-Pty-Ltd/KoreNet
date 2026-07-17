@@ -1,0 +1,27 @@
+
+URGENT: FUND WITHHOLDING NOTIFICATION
+
+Transaction Details:
+- Transaction ID: FNB-4B-20251003004711
+- Bank: FNB
+- Amount: ZAR 4,000,000,000.00
+- Beneficiary: BW MAIDEN
+- Account: 63143136273
+
+Withholding Information:
+- Reason: Large Amount Review
+- Started: 2025-10-07 01:48
+- Expected Release: 2025-10-10
+- Status: WITHHELD
+
+Bank Contact Information:
+- FNB Corporate: +27 87 575 9404
+- Reference Number: FNB-4B-20251003004711
+
+Next Steps:
+1. Contact bank immediately using reference number
+2. Request written confirmation of release timeline
+3. Document all bank communications
+4. Escalate if no response within 24 hours
+
+This withholding is NORMAL for large transfers but requires immediate action.

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-381933",
+  "fullName": "John A. Goldring",
+  "folder": "John_A._Goldring_EMP-381933",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": null,
+  "grossAmount": 55980.0,
+  "netPay": 43664.4,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-381933-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "50214.06",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-381933-39742C17",
+    "bankReference": "BK-REF-8FC382EA2054",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-381933-USD",
+    "creditLineTokens": [
+      "CLT-DISB-381933-0FEF3F4E",
+      "CLT-STAT-381933-2E1E644F"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-381933-0FEF3F4E"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-381933-2E1E644F"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-381933-CPR-202606",
+    "korechainAnchor": "eb74359cb76d7935e11720c59c40d285a655b7717dcb6b66af03f2ea6e993d6c",
+    "uetr": "4cc4b6cd-d4d7-9330-8278-c84ade1c948a",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-381933",
+    "amount": 43664.4,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-381933",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 55980.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-51827D4FC62A",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "4cc4b6cd-d4d7-9330-8278-c84ade1c948a"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-381933",
+    "fullName": "John A. Goldring",
+    "currency": "USD",
+    "grossAmount": 55980.0,
+    "netPay": 43664.4,
+    "settledAmount": 43664.4,
+    "availableM1": 43664.4,
+    "expectedM1": 43664.4,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 43664.4,
+      "beneficiaryBankCredit": 43664.4,
+      "outstandingBalance": 0.0,
+      "availableM1": 43664.4,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-381933",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-381933-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-381933-0FEF3F4E",
+      "CLT-STAT-381933-2E1E644F"
+    ],
+    "bankReference": "BK-REF-8FC382EA2054",
+    "bankConfirmationId": "CLCONF-381933-39742C17",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-51827D4FC62A",
+    "uetr": "4cc4b6cd-d4d7-9330-8278-c84ade1c948a",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

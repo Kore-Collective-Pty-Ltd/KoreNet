@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "documentId": "DS-20260503022301-28734A",
+  "documentType": "DEPOSIT_SLIP",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "accountNumber": "",
+  "amount": 1500000000000,
+  "currency": "ZAR",
+  "depositDate": "2026-05-03",
+  "referenceNumber": "DEP-8BAF1806",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:01.8387834Z"
+}

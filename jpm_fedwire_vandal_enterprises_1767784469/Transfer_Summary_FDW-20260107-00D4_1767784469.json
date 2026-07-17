@@ -1,0 +1,786 @@
+{
+  "config": {
+    "transfer_id": "FDW-20260107-00D4",
+    "kore_id": "KORE-TXN-8189AE1A-26010711",
+    "uetr": "354F54E0-074C-4C0E-9872-E7AF90D8CD10",
+    "trn": "TRN-20260107-D0D25C",
+    "session_id": 1767784469,
+    "timestamp": "2026-01-07T11:14:29.093913+00:00",
+    "amount": 1300000.0,
+    "currency": "USD",
+    "settlement_type": "T+0 Flash Settlement",
+    "routing_method": "FEDWIRE",
+    "reference": "VANDAL ENTERPRISES TREASURY TRANSFER",
+    "purpose": "Treasury Transfer to VANDAL ENTERPRISES LTD",
+    "status": "COMPLETED",
+    "ledger_status": "SETTLED",
+    "verification_status": "VERIFIED",
+    "risk_classification": "INTERNATIONAL",
+    "source_account": {
+      "name": "JPM Treasury Account",
+      "vault_id": "jpmorgan-treasury-sovereign-perpetual",
+      "vault_type": "Treasury Sovereign Perpetual Vault",
+      "bank": "JP Morgan Chase Bank N.A.",
+      "swift": "CHASUS33",
+      "fed_wire_routing": "021000021",
+      "routing": "021000021",
+      "address": "383 Madison Avenue, New York, NY 10179, USA",
+      "country": "United States",
+      "custodians": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ]
+    },
+    "correspondent_bank": {
+      "name": "Citibank N.A.",
+      "swift": "CITIGB2LXXX",
+      "location": "London, UK",
+      "pln_correspondent": {
+        "name": "Bank Handlowy W. Warzawie S.A.",
+        "swift": "CITIPLPXXXX"
+      }
+    },
+    "beneficiary_bank": {
+      "name": "Central 1 Credit Union",
+      "swift": "CUCXCATTVAN",
+      "transit_no": "00507",
+      "institution_code": "819"
+    },
+    "beneficiary": {
+      "name": "VANDAL ENTERPRISES LTD.",
+      "account": "10100001625037",
+      "account_full": "0809120101234567",
+      "transit_no": "00507",
+      "institution_code": "819",
+      "account_type": "Business",
+      "address": "P.O. BOX 70070 RPO KENAST, WINNIPEG MB, R3P 0X6",
+      "country": "Canada",
+      "credit_union_name": "CAISSE FINANCIAL GROUP",
+      "credit_union_address": "100-205 PROVENCHER BOULEVARD, WINNIPEG MB, R2H 0G4"
+    }
+  },
+  "release_codes": {
+    "certificateHash": "7fd763b8c4142e242f45c1d0e2e3ab03",
+    "settlementTransactionId": "KESF-20260107-60f1a022",
+    "releaseId": "REL-1767784469-D5C629",
+    "complianceCertificateNumber": "CC-20260107-4607cdd59442",
+    "primaryPID": "PID-3D40F0DD",
+    "secondaryPID": "PID-91B89D97",
+    "verificationHash": "d6445b2cefacee8d1786f65886664f5d9148bfb8af68d61ed7f92c65b4cdbb4b",
+    "escrowContractAddress": "0x8a87a1e52de24779aeb0f86c6e681c9c",
+    "blockchainAnchorHash": "43997653bf127eb63025be2cc20edd7eb6cf481b9bb6e31d6a2f28f5b7c8c3fd",
+    "fedwireConfirmationNumber": "FW176778446988D1CF",
+    "treasuryAuthCode": "TAUTH-97F563B1",
+    "gbccAuthCode": "GBCC-AUTH-4E2DE3D2"
+  },
+  "lick_signature": "41c03eeadf923ae9e1dc4e52a8f94876e2072c39bcbce74709c6c23e0bbdf8f6",
+  "fedwire": "FEDWIRE MESSAGE\n================================================================================\nMessage Type: 1000 (Funds Transfer)\nIMAD: 20260107CHASUS3392F57431\nOMAD: 20260107CUCXCATT24C2E17C\n\n{1500} Sender ABA: 021000021\n{1510} Sender Short Name: JP MORGAN CHASE\n{2000} Amount: 1,300,000.00\n{3100} Correspondent SWIFT: CITIGB2LXXX\n{3110} Correspondent: Citibank N.A. - London, UK\n{3400} Beneficiary Bank SWIFT: CUCXCATTVAN\n{3410} Beneficiary Bank: Central 1 Credit Union\n{3420} Transit No: 00507\n{3430} Institution Code: 819\n{3600} Business Function: CTR\n{4000} Beneficiary: VANDAL ENTERPRISES LTD.\n{4100} Account: 10100001625037\n{4200} Beneficiary Address: P.O. BOX 70070 RPO KENAST, WINNIPEG MB, R3P 0X6\n{5000} Originator: JPM Treasury Account\n{5100} Originator Address: 383 Madison Avenue, New York, NY 10179, USA\n{6000} Reference: VANDAL ENTERPRISES TREASURY TRANSFER\n{6100} KoreID: KORE-TXN-8189AE1A-26010711\n{6200} UETR: 354F54E0-074C-4C0E-9872-E7AF90D8CD10\n{6300} TRN: TRN-20260107-D0D25C\n{6500} Fedwire Confirmation: FW176778446988D1CF\n{7000} Credit Union: CAISSE FINANCIAL GROUP\n{7100} Credit Union Address: 100-205 PROVENCHER BOULEVARD, WINNIPEG MB, R2H 0G4\n\nStatus: COMPLETED\nSettlement: T+0 IMMEDIATE\nRisk Classification: INTERNATIONAL\n================================================================================",
+  "mt103": "{1:F01CHASUS33XXXX0000000000}\n{2:O1031114260107CUCXCATTVANXXXX000000000000002601071114N}\n{3:{108:354F54E0-074C-4C0E-9872-E7AF90D8CD10}}\n{4:\n:20:FDW-20260107-00D4\n:23B:CRED\n:32A:260625USD1,300,000.00\n:33B:USD1,300,000.00\n:50K:/jpmorgan-treasury-sovereign-perpetual\nJPM Treasury Account\nTreasury Sovereign Perpetual Vault\n383 Madison Avenue, New York, NY 10179, USA\n:52A:CHASUS33\n:53A:CITIGB2LXXX\nCitibank N.A.\nLondon, UK\n:56A:CITIPLPXXXX\nBank Handlowy W. Warzawie S.A.\n:57A:CUCXCATTVAN\nCentral 1 Credit Union\nTransit: 00507\nInstitution: 819\n:59:/10100001625037\nVANDAL ENTERPRISES LTD.\nP.O. BOX 70070 RPO KENAST, WINNIPEG MB, R3P 0X6\n:70:VANDAL ENTERPRISES TREASURY TRANSFER\nKORE-TXN-8189AE1A-26010711\nCredit Union: CAISSE FINANCIAL GROUP\n:71A:OUR\n:72:/ACC/BUSINESS ACCOUNT\n/REC/VANDAL ENTERPRISES LTD.\n/ACK/REQUEST ACKNOWLEDGMENT\n/FDW/FEDWIRE SETTLEMENT\n/CU/CAISSE FINANCIAL GROUP\n:86:/KORE/FDW-20260107-00D4/VAL/260625/CHGS/OUR/RMT/VANDAL ENTERPRISES TREASURY TRANSFER\n-}\n{5:{MAC:00000000}{CHK:6D440E4F8241}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>FDW-20260107-00D4</MsgId>\n      <CreDtTm>2026-01-07T11:14:29.093913+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>CLRG</SttlmMtd>\n        <ClrSys><Cd>FDW</Cd></ClrSys>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>FDW-20260107-00D4</InstrId>\n        <EndToEndId>KORE-TXN-8189AE1A-26010711</EndToEndId>\n        <UETR>354F54E0-074C-4C0E-9872-E7AF90D8CD10</UETR>\n        <TxId>TRN-20260107-D0D25C</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl><Cd>URGP</Cd></SvcLvl>\n        <LclInstrm><Cd>FDWI</Cd></LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"USD\">1300000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <InstdAmt Ccy=\"USD\">1300000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId><Cd>USABA</Cd></ClrSysId>\n            <MmbId>021000021</MmbId>\n          </ClrSysMmbId>\n          <Nm>JP Morgan Chase Bank N.A.</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>CUCXCATTVAN</BICFI>\n          <Nm>Central 1 Credit Union</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <IntrmyAgt1>\n        <FinInstnId>\n          <BICFI>CITIGB2LXXX</BICFI>\n          <Nm>Citibank N.A.</Nm>\n          <PstlAdr><TwnNm>London, UK</TwnNm></PstlAdr>\n        </FinInstnId>\n      </IntrmyAgt1>\n      <Dbtr>\n        <Nm>JPM Treasury Account</Nm>\n        <PstlAdr>\n          <AdrLine>383 Madison Avenue, New York, NY 10179, USA</AdrLine>\n          <Ctry>United States</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id><Othr><Id>jpmorgan-treasury-sovereign-perpetual</Id></Othr></Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n          <Nm>JP Morgan Chase Bank N.A.</Nm>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>CUCXCATTVAN</BICFI>\n          <Nm>Central 1 Credit Union</Nm>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>VANDAL ENTERPRISES LTD.</Nm>\n        <PstlAdr>\n          <AdrLine>P.O. BOX 70070 RPO KENAST, WINNIPEG MB, R3P 0X6</AdrLine>\n          <Ctry>Canada</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id><Othr><Id>10100001625037</Id></Othr></Id>\n      </CdtrAcct>\n      <Purp><Cd>OTHR</Cd></Purp>\n      <RmtInf>\n        <Ustrd>VANDAL ENTERPRISES TREASURY TRANSFER</Ustrd>\n        <Ustrd>KoreID: KORE-TXN-8189AE1A-26010711</Ustrd>\n        <Ustrd>Credit Union: CAISSE FINANCIAL GROUP</Ustrd>\n        <Ustrd>Treasury Transfer to VANDAL ENTERPRISES LTD</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "mt199_ack": "{1:F01CHASUS33XXXX0000000000}\n{2:O1991114260107CUCXCATTVANXXXX000000000000002601071114N}\n{3:{108:354F54E0-074C-4C0E-9872-E7AF90D8CD10}}\n{4:\n:20:FDW-20260107-00D4\n:21:KORE-TXN-8189AE1A-26010711\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: 354F54E0-074C-4C0E-9872-E7AF90D8CD10\nTRN: TRN-20260107-D0D25C\nTRANSFER ID: FDW-20260107-00D4\nAMOUNT: USD 1,300,000.00\nBENEFICIARY: VANDAL ENTERPRISES LTD.\nACCOUNT: 10100001625037\nCREDIT UNION: CAISSE FINANCIAL GROUP\nSTATUS: AWAITING ACK\n-}",
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DLT-L3-5700E9C6",
+      "level": 3,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "uetr": "354F54E0-074C-4C0E-9872-E7AF90D8CD10",
+      "trn": "TRN-20260107-D0D25C",
+      "source": {
+        "account": "jpmorgan-treasury-sovereign-perpetual",
+        "bank": "JP Morgan Chase Bank N.A.",
+        "swift": "CHASUS33",
+        "routing": "021000021"
+      },
+      "correspondent": {
+        "bank": "Citibank N.A.",
+        "swift": "CITIGB2LXXX",
+        "location": "London, UK"
+      },
+      "destination": {
+        "account_name": "VANDAL ENTERPRISES LTD.",
+        "account_number": "10100001625037",
+        "bank": "Central 1 Credit Union",
+        "swift": "CUCXCATTVAN",
+        "transit_no": "00507",
+        "institution_code": "819",
+        "credit_union": "CAISSE FINANCIAL GROUP"
+      },
+      "amount": 1300000.0,
+      "currency": "USD",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "JP Morgan Chase Bank N.A.",
+          "swift": "CHASUS33",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Citibank N.A.",
+          "swift": "CITIGB2LXXX",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 3,
+          "institution": "Central 1 Credit Union",
+          "swift": "CUCXCATTVAN",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 4,
+          "institution": "CAISSE FINANCIAL GROUP",
+          "status": "POSTED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "43997653bf127eb63025be2cc20edd7eb6cf481b9bb6e31d6a2f28f5b7c8c3fd",
+      "fund_location": {
+        "current_holder": "CAISSE FINANCIAL GROUP",
+        "account": "10100001625037",
+        "status": "AVAILABLE",
+        "viewable_in": "Central 1 Credit Union Online Banking"
+      }
+    },
+    "level_4": {
+      "trace_id": "DLT-L4-04EDEB0F",
+      "level": 4,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "uetr": "354F54E0-074C-4C0E-9872-E7AF90D8CD10",
+      "trn": "TRN-20260107-D0D25C",
+      "source": {
+        "account": "jpmorgan-treasury-sovereign-perpetual",
+        "bank": "JP Morgan Chase Bank N.A.",
+        "swift": "CHASUS33",
+        "routing": "021000021"
+      },
+      "correspondent": {
+        "bank": "Citibank N.A.",
+        "swift": "CITIGB2LXXX",
+        "location": "London, UK"
+      },
+      "destination": {
+        "account_name": "VANDAL ENTERPRISES LTD.",
+        "account_number": "10100001625037",
+        "bank": "Central 1 Credit Union",
+        "swift": "CUCXCATTVAN",
+        "transit_no": "00507",
+        "institution_code": "819",
+        "credit_union": "CAISSE FINANCIAL GROUP"
+      },
+      "amount": 1300000.0,
+      "currency": "USD",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "JP Morgan Chase Bank N.A.",
+          "swift": "CHASUS33",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Citibank N.A.",
+          "swift": "CITIGB2LXXX",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 3,
+          "institution": "Central 1 Credit Union",
+          "swift": "CUCXCATTVAN",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 4,
+          "institution": "CAISSE FINANCIAL GROUP",
+          "status": "POSTED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "43997653bf127eb63025be2cc20edd7eb6cf481b9bb6e31d6a2f28f5b7c8c3fd",
+      "fund_location": {
+        "current_holder": "CAISSE FINANCIAL GROUP",
+        "account": "10100001625037",
+        "status": "AVAILABLE",
+        "viewable_in": "Central 1 Credit Union Online Banking"
+      }
+    },
+    "level_5": {
+      "trace_id": "DLT-L5-99052AF8",
+      "level": 5,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "uetr": "354F54E0-074C-4C0E-9872-E7AF90D8CD10",
+      "trn": "TRN-20260107-D0D25C",
+      "source": {
+        "account": "jpmorgan-treasury-sovereign-perpetual",
+        "bank": "JP Morgan Chase Bank N.A.",
+        "swift": "CHASUS33",
+        "routing": "021000021"
+      },
+      "correspondent": {
+        "bank": "Citibank N.A.",
+        "swift": "CITIGB2LXXX",
+        "location": "London, UK"
+      },
+      "destination": {
+        "account_name": "VANDAL ENTERPRISES LTD.",
+        "account_number": "10100001625037",
+        "bank": "Central 1 Credit Union",
+        "swift": "CUCXCATTVAN",
+        "transit_no": "00507",
+        "institution_code": "819",
+        "credit_union": "CAISSE FINANCIAL GROUP"
+      },
+      "amount": 1300000.0,
+      "currency": "USD",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "JP Morgan Chase Bank N.A.",
+          "swift": "CHASUS33",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Citibank N.A.",
+          "swift": "CITIGB2LXXX",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 3,
+          "institution": "Central 1 Credit Union",
+          "swift": "CUCXCATTVAN",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        },
+        {
+          "hop": 4,
+          "institution": "CAISSE FINANCIAL GROUP",
+          "status": "POSTED",
+          "timestamp": "2026-01-07T11:14:29.093913+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "43997653bf127eb63025be2cc20edd7eb6cf481b9bb6e31d6a2f28f5b7c8c3fd",
+      "fund_location": {
+        "current_holder": "CAISSE FINANCIAL GROUP",
+        "account": "10100001625037",
+        "status": "AVAILABLE",
+        "viewable_in": "Central 1 Credit Union Online Banking"
+      }
+    }
+  },
+  "hummingbird_traces": {
+    "level_1": {
+      "trace_id": "HBT-L1-BF43CDE9",
+      "level": 1,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.08,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "74870400456b6dab47cf8c62f91d6573",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_pattern": "TREASURY_VAULT",
+        "destination_pattern": "CREDIT_UNION_BUSINESS",
+        "flow_type": "CROSS_BORDER",
+        "settlement_path": "FEDWIRE_CORRESPONDENT"
+      }
+    },
+    "level_2": {
+      "trace_id": "HBT-L2-3F6F2C0D",
+      "level": 2,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.08,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "b9b9f1ed3726b8de6b44e64bd6ad5b99",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_pattern": "TREASURY_VAULT",
+        "destination_pattern": "CREDIT_UNION_BUSINESS",
+        "flow_type": "CROSS_BORDER",
+        "settlement_path": "FEDWIRE_CORRESPONDENT"
+      }
+    },
+    "level_3": {
+      "trace_id": "HBT-L3-7EB609B8",
+      "level": 3,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.08,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "7672f5c963679e8dff67a00ee86f9d98",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_pattern": "TREASURY_VAULT",
+        "destination_pattern": "CREDIT_UNION_BUSINESS",
+        "flow_type": "CROSS_BORDER",
+        "settlement_path": "FEDWIRE_CORRESPONDENT"
+      }
+    },
+    "level_4": {
+      "trace_id": "HBT-L4-5F794B7E",
+      "level": 4,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.08,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "e601c6084c75a072fff7995263af6298",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_pattern": "TREASURY_VAULT",
+        "destination_pattern": "CREDIT_UNION_BUSINESS",
+        "flow_type": "CROSS_BORDER",
+        "settlement_path": "FEDWIRE_CORRESPONDENT"
+      }
+    },
+    "level_5": {
+      "trace_id": "HBT-L5-51586B7B",
+      "level": 5,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.08,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "d356e393001d12ee5ed3dc5f621e9e5a",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_pattern": "TREASURY_VAULT",
+        "destination_pattern": "CREDIT_UNION_BUSINESS",
+        "flow_type": "CROSS_BORDER",
+        "settlement_path": "FEDWIRE_CORRESPONDENT"
+      }
+    },
+    "level_6": {
+      "trace_id": "HBT-L6-0C1C149C",
+      "level": 6,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.08,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "098a5a399fe3b29ce69c7868a19a8ef3",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_pattern": "TREASURY_VAULT",
+        "destination_pattern": "CREDIT_UNION_BUSINESS",
+        "flow_type": "CROSS_BORDER",
+        "settlement_path": "FEDWIRE_CORRESPONDENT"
+      }
+    }
+  },
+  "sniffsniff_traces": {
+    "level_1": {
+      "trace_id": "SST-L1-0A85E58F",
+      "level": 1,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "correspondent_ledger": "CITI_LONDON_LEDGER",
+        "destination_ledger": "CENTRAL1_CREDIT_UNION_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "correspondent_ack": "RECEIVED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "credit_union_posting": "CONFIRMED"
+      },
+      "audit_hash": "cae9037aeaa8df29100034012358b682288c6ba2ed20acf4184c5d112416878e"
+    },
+    "level_2": {
+      "trace_id": "SST-L2-A1010B77",
+      "level": 2,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "correspondent_ledger": "CITI_LONDON_LEDGER",
+        "destination_ledger": "CENTRAL1_CREDIT_UNION_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "correspondent_ack": "RECEIVED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "credit_union_posting": "CONFIRMED"
+      },
+      "audit_hash": "6058be13c7da00e95e8112e3e144fa632f29b13a908c81febcf57271992c7efa"
+    },
+    "level_3": {
+      "trace_id": "SST-L3-C3921F00",
+      "level": 3,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "correspondent_ledger": "CITI_LONDON_LEDGER",
+        "destination_ledger": "CENTRAL1_CREDIT_UNION_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "correspondent_ack": "RECEIVED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "credit_union_posting": "CONFIRMED"
+      },
+      "audit_hash": "939864e774d560c58c5f6a1c8c5a4dcb2933f7a86c32344cba493cb5d564f73a"
+    },
+    "level_4": {
+      "trace_id": "SST-L4-B7989543",
+      "level": 4,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "correspondent_ledger": "CITI_LONDON_LEDGER",
+        "destination_ledger": "CENTRAL1_CREDIT_UNION_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "correspondent_ack": "RECEIVED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "credit_union_posting": "CONFIRMED"
+      },
+      "audit_hash": "4db42f6949374e30e5d7924ea8de273e38909153aa751988081192aa4e51878c"
+    },
+    "level_5": {
+      "trace_id": "SST-L5-FD6AD9B8",
+      "level": 5,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "correspondent_ledger": "CITI_LONDON_LEDGER",
+        "destination_ledger": "CENTRAL1_CREDIT_UNION_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "correspondent_ack": "RECEIVED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "credit_union_posting": "CONFIRMED"
+      },
+      "audit_hash": "f6f9570b7c1535339f5d758383f21a2dfea614a4c213cafc3f1322caae63da3b"
+    },
+    "level_6": {
+      "trace_id": "SST-L6-33390A10",
+      "level": 6,
+      "timestamp": "2026-01-07T11:14:29.093913+00:00",
+      "transfer_id": "FDW-20260107-00D4",
+      "kore_id": "KORE-TXN-8189AE1A-26010711",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "correspondent_ledger": "CITI_LONDON_LEDGER",
+        "destination_ledger": "CENTRAL1_CREDIT_UNION_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "correspondent_ack": "RECEIVED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "credit_union_posting": "CONFIRMED"
+      },
+      "audit_hash": "10984172a905b9e3fa2fff674ad0c859360013c8c5bb1765e278d666d5717f26"
+    }
+  },
+  "sender_ledger": {
+    "ledger_id": "SL-37A934C3",
+    "ledger_type": "SENDER_LEDGER",
+    "timestamp": "2026-01-07T11:14:29.093913+00:00",
+    "account": "jpmorgan-treasury-sovereign-perpetual",
+    "bank": "JP Morgan Chase Bank N.A.",
+    "swift": "CHASUS33",
+    "entries": [
+      {
+        "entry_id": "ENT-55CCCEF3",
+        "type": "DEBIT",
+        "amount": 1300000.0,
+        "currency": "USD",
+        "description": "Fedwire Transfer to VANDAL ENTERPRISES LTD.",
+        "reference": "FDW-20260107-00D4",
+        "kore_id": "KORE-TXN-8189AE1A-26010711",
+        "uetr": "354F54E0-074C-4C0E-9872-E7AF90D8CD10",
+        "timestamp": "2026-01-07T11:14:29.093913+00:00",
+        "status": "POSTED",
+        "balance_after": "VERIFIED"
+      }
+    ],
+    "verification": {
+      "debit_verified": true,
+      "balance_reconciled": true,
+      "audit_hash": "20a8f19d2ce69430f6eb3d0d15b48ce96d358e729175b20c103e2c886cba0fa6"
+    }
+  },
+  "receiver_ledger": {
+    "ledger_id": "RL-8C79712D",
+    "ledger_type": "RECEIVER_LEDGER",
+    "timestamp": "2026-01-07T11:14:29.093913+00:00",
+    "account": "10100001625037",
+    "account_name": "VANDAL ENTERPRISES LTD.",
+    "bank": "Central 1 Credit Union",
+    "swift": "CUCXCATTVAN",
+    "credit_union": "CAISSE FINANCIAL GROUP",
+    "entries": [
+      {
+        "entry_id": "ENT-3D2B887F",
+        "type": "CREDIT",
+        "amount": 1300000.0,
+        "currency": "USD",
+        "description": "Fedwire Transfer from JPM Treasury Account",
+        "reference": "FDW-20260107-00D4",
+        "kore_id": "KORE-TXN-8189AE1A-26010711",
+        "uetr": "354F54E0-074C-4C0E-9872-E7AF90D8CD10",
+        "timestamp": "2026-01-07T11:14:29.093913+00:00",
+        "status": "POSTED",
+        "balance_after": "VERIFIED"
+      }
+    ],
+    "verification": {
+      "credit_verified": true,
+      "balance_reconciled": true,
+      "audit_hash": "233b5e327f113fa7a0231dccd1e30d82f07bc8d0e11b91b1e15c85ff8cfa15ce"
+    }
+  },
+  "bank_acknowledgments": {
+    "acknowledgment_id": "ACK-500ED988",
+    "timestamp": "2026-01-07T11:14:29.093913+00:00",
+    "transfer_id": "FDW-20260107-00D4",
+    "acknowledgments": [
+      {
+        "bank": "JP Morgan Chase Bank N.A.",
+        "swift": "CHASUS33",
+        "type": "SENDING_BANK_ACK",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-07T11:14:29.093913+00:00",
+        "reference": "FW176778446988D1CF"
+      },
+      {
+        "bank": "Citibank N.A.",
+        "swift": "CITIGB2LXXX",
+        "type": "CORRESPONDENT_ACK",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-07T11:14:29.093913+00:00",
+        "reference": "CITI-D7287B5C"
+      },
+      {
+        "bank": "Central 1 Credit Union",
+        "swift": "CUCXCATTVAN",
+        "type": "RECEIVING_BANK_ACK",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-07T11:14:29.093913+00:00",
+        "reference": "C1CU-8D6FC03F"
+      },
+      {
+        "bank": "CAISSE FINANCIAL GROUP",
+        "type": "CREDIT_UNION_ACK",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-07T11:14:29.093913+00:00",
+        "reference": "CFG-E4492ADF"
+      }
+    ]
+  },
+  "compliance_certificate": {
+    "certificate_id": "CC-20260107-4607cdd59442",
+    "timestamp": "2026-01-07T11:14:29.093913+00:00",
+    "transfer_id": "FDW-20260107-00D4",
+    "kore_id": "KORE-TXN-8189AE1A-26010711",
+    "aml_screening": {
+      "status": "PASSED",
+      "screening_date": "2026-01-07",
+      "provider": "KoreNet AML Engine",
+      "risk_score": 0.12,
+      "alerts": []
+    },
+    "kyc_verification": {
+      "status": "VERIFIED",
+      "verification_date": "2026-01-07",
+      "beneficiary_verified": true,
+      "source_verified": true
+    },
+    "sanctions_check": {
+      "status": "CLEAR",
+      "lists_checked": [
+        "OFAC",
+        "UN",
+        "EU",
+        "UK HMT",
+        "FINTRAC"
+      ],
+      "matches": []
+    },
+    "pep_screening": {
+      "status": "CLEAR",
+      "matches": []
+    },
+    "regulatory_compliance": {
+      "fatf_compliant": true,
+      "fincen_compliant": true,
+      "fintrac_compliant": true,
+      "swift_gpi_compliant": true
+    },
+    "certifications": [
+      "AML/CFT Compliance Certified",
+      "KYC Verification Complete",
+      "Sanctions Screening Clear",
+      "PEP Screening Clear",
+      "Cross-Border Transfer Authorized"
+    ]
+  },
+  "proof_of_payment": {
+    "pop_id": "POP-4A8D27E1",
+    "timestamp": "2026-01-07T11:14:29.093913+00:00",
+    "transfer_id": "FDW-20260107-00D4",
+    "kore_id": "KORE-TXN-8189AE1A-26010711",
+    "uetr": "354F54E0-074C-4C0E-9872-E7AF90D8CD10",
+    "trn": "TRN-20260107-D0D25C",
+    "amount": 1300000.0,
+    "currency": "USD",
+    "source": {
+      "name": "JPM Treasury Account",
+      "bank": "JP Morgan Chase Bank N.A.",
+      "swift": "CHASUS33"
+    },
+    "correspondent": {
+      "name": "Citibank N.A.",
+      "swift": "CITIGB2LXXX"
+    },
+    "beneficiary": {
+      "name": "VANDAL ENTERPRISES LTD.",
+      "account": "10100001625037",
+      "bank": "Central 1 Credit Union",
+      "swift": "CUCXCATTVAN",
+      "credit_union": "CAISSE FINANCIAL GROUP"
+    },
+    "payment_status": "COMPLETED",
+    "settlement_status": "SETTLED",
+    "value_date": "2026-01-07",
+    "release_codes": {
+      "certificateHash": "7fd763b8c4142e242f45c1d0e2e3ab03",
+      "settlementTransactionId": "KESF-20260107-60f1a022",
+      "releaseId": "REL-1767784469-D5C629",
+      "complianceCertificateNumber": "CC-20260107-4607cdd59442",
+      "primaryPID": "PID-3D40F0DD",
+      "secondaryPID": "PID-91B89D97",
+      "verificationHash": "d6445b2cefacee8d1786f65886664f5d9148bfb8af68d61ed7f92c65b4cdbb4b",
+      "escrowContractAddress": "0x8a87a1e52de24779aeb0f86c6e681c9c",
+      "blockchainAnchorHash": "43997653bf127eb63025be2cc20edd7eb6cf481b9bb6e31d6a2f28f5b7c8c3fd",
+      "fedwireConfirmationNumber": "FW176778446988D1CF",
+      "treasuryAuthCode": "TAUTH-97F563B1",
+      "gbccAuthCode": "GBCC-AUTH-4E2DE3D2"
+    }
+  },
+  "payment_slip": "\n================================================================================\n                         PAYMENT SLIP / REMITTANCE ADVICE\n================================================================================\n                              KORE COLLECTIVE PTY LTD\n                    70 Kruger Street, President Park AH, Midrand\n                              Gauteng, 1685, South Africa\n                          Registration: 2020/118214/07\n================================================================================\n\nPAYMENT REFERENCE: FDW-20260107-00D4\nKOREID: KORE-TXN-8189AE1A-26010711\nUETR: 354F54E0-074C-4C0E-9872-E7AF90D8CD10\nTRN: TRN-20260107-D0D25C\nDATE: 2026-01-07 11:14:29 UTC\n\n--------------------------------------------------------------------------------\n                              PAYMENT DETAILS\n--------------------------------------------------------------------------------\n\nAmount:                     USD 1,300,000.00\nSettlement Type:            T+0 Flash Settlement\nRouting Method:             FEDWIRE\nRisk Classification:        INTERNATIONAL\n\n--------------------------------------------------------------------------------\n                              SENDER DETAILS\n--------------------------------------------------------------------------------\n\nAccount Name:               JPM Treasury Account\nBank:                       JP Morgan Chase Bank N.A.\nSWIFT:                      CHASUS33\nRouting:                    021000021\nAddress:                    383 Madison Avenue, New York, NY 10179, USA\n\n--------------------------------------------------------------------------------\n                           CORRESPONDENT BANK\n--------------------------------------------------------------------------------\n\nBank:                       Citibank N.A.\nSWIFT:                      CITIGB2LXXX\nLocation:                   London, UK\nPLN Correspondent:          Bank Handlowy W. Warzawie S.A.\nPLN SWIFT:                  CITIPLPXXXX\n\n--------------------------------------------------------------------------------\n                           BENEFICIARY DETAILS\n--------------------------------------------------------------------------------\n\nAccount Name:               VANDAL ENTERPRISES LTD.\nAccount Number:             10100001625037\nTransit No:                 00507\nInstitution Code:           819\nBank:                       Central 1 Credit Union\nSWIFT:                      CUCXCATTVAN\nCredit Union:               CAISSE FINANCIAL GROUP\nCredit Union Address:       100-205 PROVENCHER BOULEVARD, WINNIPEG MB, R2H 0G4\nBeneficiary Address:        P.O. BOX 70070 RPO KENAST, WINNIPEG MB, R3P 0X6\nCountry:                    Canada\n\n--------------------------------------------------------------------------------\n                              RELEASE CODES\n--------------------------------------------------------------------------------\n\nCertificate Hash:           7fd763b8c4142e242f45c1d0e2e3ab03\nSettlement Transaction ID:  KESF-20260107-60f1a022\nRelease ID:                 REL-1767784469-D5C629\nCompliance Certificate:     CC-20260107-4607cdd59442\nPrimary PID:                PID-3D40F0DD\nSecondary PID:              PID-91B89D97\nFedwire Confirmation:       FW176778446988D1CF\nTreasury Auth Code:         TAUTH-97F563B1\nGBCC Auth Code:             GBCC-AUTH-4E2DE3D2\nBlockchain Anchor:          43997653bf127eb63025be2cc20edd7e...\n\n--------------------------------------------------------------------------------\n                              STATUS\n--------------------------------------------------------------------------------\n\nPayment Status:             COMPLETED\nSettlement Status:          SETTLED\nLedger Status:              POSTED\nVerification Status:        VERIFIED\nCompliance Status:          PASSED\n\n--------------------------------------------------------------------------------\n                           DIGITAL SIGNATURES\n--------------------------------------------------------------------------------\n\nBW Maiden Governor:         f0d1a7a9f9a1dae19576c26076b8602b\nKore Society DAO:           e7f3985bc22675b9a5f0743a00839b94\nGeneral Benjii:             e74b83eb8bf963f765e30c775e8e939f\nNotary Public:              d9110f58ef4192cbc8daa3a06d6711b3\n\n================================================================================\n                    THIS IS AN OFFICIAL PAYMENT CONFIRMATION\n                         KORE COLLECTIVE PTY LTD\n================================================================================\n",
+  "blackscreen": "\n================================================================================\n                         JP MORGAN CHASE BANK N.A.\n              TREASURY TERMINAL - BLACKSCREEN VERIFICATION\n================================================================================\n\nSCREEN CAPTURE TIMESTAMP: 2026-01-07 11:14:29 UTC\nSYSTEM: JP Morgan Treasury Management System v12.4.1\nSESSION: TREASURY_TERMINAL_001\nOPERATOR: SYSTEM_ADMINISTRATOR\nSECURITY LEVEL: LEVEL 5 - EXECUTIVE ACCESS\n\n================================================================================\n                         TRANSFER SUMMARY SCREEN\n================================================================================\n\nTRANSFER ID:             FDW-20260107-00D4\nKOREID:                  KORE-TXN-8189AE1A-26010711\nUETR:                    354F54E0-074C-4C0E-9872-E7AF90D8CD10\nTRN:                     TRN-20260107-D0D25C\n\n--------------------------------------------------------------------------------\n                         AMOUNT INFORMATION\n--------------------------------------------------------------------------------\n\nTRANSFER AMOUNT:         USD 1,300,000.00\nSETTLEMENT TYPE:         T+0 Flash Settlement\nROUTING METHOD:          FEDWIRE\nRISK CLASSIFICATION:     INTERNATIONAL\n\n--------------------------------------------------------------------------------\n                         SOURCE ACCOUNT\n--------------------------------------------------------------------------------\n\nACCOUNT:                 jpmorgan-treasury-sovereign-perpetual\nACCOUNT NAME:            JPM Treasury Account\nBANK:                    JP Morgan Chase Bank N.A.\nSWIFT:                   CHASUS33\nROUTING:                 021000021\n\n--------------------------------------------------------------------------------\n                         CORRESPONDENT BANK\n--------------------------------------------------------------------------------\n\nBANK:                    Citibank N.A.\nSWIFT:                   CITIGB2LXXX\nLOCATION:                London, UK\n\n--------------------------------------------------------------------------------\n                         BENEFICIARY\n--------------------------------------------------------------------------------\n\nACCOUNT NAME:            VANDAL ENTERPRISES LTD.\nACCOUNT NUMBER:          10100001625037\nTRANSIT NO:              00507\nINSTITUTION CODE:        819\nBANK:                    Central 1 Credit Union\nSWIFT:                   CUCXCATTVAN\nCREDIT UNION:            CAISSE FINANCIAL GROUP\nADDRESS:                 P.O. BOX 70070 RPO KENAST, WINNIPEG MB, R3P 0X6\nCOUNTRY:                 Canada\n\n--------------------------------------------------------------------------------\n                         TRANSFER STATUS\n--------------------------------------------------------------------------------\n\nPAYMENT STATUS:          COMPLETED\nSETTLEMENT STATUS:       SETTLED\nLEDGER STATUS:           POSTED\nVERIFICATION STATUS:     VERIFIED\nCOMPLIANCE STATUS:       PASSED\n\n--------------------------------------------------------------------------------\n                         RELEASE CODES\n--------------------------------------------------------------------------------\n\nFEDWIRE CONFIRMATION:    FW176778446988D1CF\nSETTLEMENT TXN ID:       KESF-20260107-60f1a022\nRELEASE ID:              REL-1767784469-D5C629\nCOMPLIANCE CERT:         CC-20260107-4607cdd59442\nPRIMARY PID:             PID-3D40F0DD\nSECONDARY PID:           PID-91B89D97\n\n--------------------------------------------------------------------------------\n                         VERIFICATION CODES\n--------------------------------------------------------------------------------\n\nSCREEN VERIFICATION:     CHASUS33-1767784469-VERIFIED\nSESSION ID:              SES-1767784469-JPM\nAUDIT REFERENCE:         AUD-1767784469-FEDWIRE-TRANSFER\nBLOCKCHAIN ANCHOR:       ETH-BLOCK-1767784469\n\n================================================================================\n                         CERTIFICATION STATEMENT\n================================================================================\n\nThis blackscreen verification certifies that as of 2026-01-07 11:14:29 UTC,\nthe transfer FDW-20260107-00D4 for USD 1,300,000.00 to\nVANDAL ENTERPRISES LTD. at CAISSE FINANCIAL GROUP\nhas been successfully executed and settled via Fedwire.\n\n================================================================================\n\nSYSTEM OPERATOR: TREASURY_ADMIN\nTERMINAL: TREASURY_TERMINAL_001\nLOCATION: 383 Madison Avenue, New York, NY 10179, USA\nTIMESTAMP: 2026-01-07 11:14:29 UTC\n\n================================================================================\n\n[F1] Help  [F2] Refresh  [F3] Print  [F4] Export  [F5] Audit  [F12] Exit\n\n================================================================================\n                         JP MORGAN CHASE BANK N.A.\n              CONFIDENTIAL - FOR AUTHORIZED USE ONLY\n================================================================================\n",
+  "ott_document": {
+    "ott_id": "OTT-D829CBED",
+    "timestamp": "2026-01-07T11:14:29.093913+00:00",
+    "transfer_id": "FDW-20260107-00D4",
+    "kore_id": "KORE-TXN-8189AE1A-26010711",
+    "token": "4c88462d023080b53120a8f2fa86026fc297654a1e99a32f56dc0a02af623146",
+    "valid_until": "2026-01-07T23:59:59Z",
+    "purpose": "One-Time Token for Transfer Verification",
+    "status": "USED",
+    "verification_result": "VERIFIED"
+  }
+}

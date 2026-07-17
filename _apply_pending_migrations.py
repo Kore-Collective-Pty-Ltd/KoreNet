@@ -1,0 +1,316 @@
+"""
+Applies pending EF migrations directly to the production FabricDb.
+Reads connection string from FABRIC_DB_CONN environment variable.
+
+End-to-end orchestration (preflight, apply, verify, optional probe):
+  python Scripts/run_migration_orchestration.py
+
+Migrations applied (idempotent, dependency order):
+  20251226015500_AddIsClientFacingToBankAccountPairing  (history sync)
+  20260114045300_FoundationalInvariantsSchema           (history sync)
+  20260114063900_AddSentinelShadowModeTables            (history sync)
+  20260114064600_AddSentinelLiveFireTables              (history sync)
+  20260206223700_SeedJpmUsaFedOfacRestrictions          (history sync)
+  20260206231300_ClearAllListedEntityAndAfricanRestrictions (history sync)
+  20260128022000_AddRailSyncSchema                      (history sync if railsync live)
+  20260507000001_VaultReservationV2
+  20260507000002_AddBlackscreenAttestations
+  20260508000001_AddAllInMemoryToEFPersistence
+  20260508000002_SeedVzUsdVault
+  20260508000003_AddTreasuryReservationAuditColumns     (history sync)
+  20260508000010_AddMovementOrchestratorFieldsToTransfers
+  20260509000001_AddSettlementStatusToPaymentStatusView
+  20260521000001_AddGenesisAnchors
+  20260521000001_SeedKrakenVaultDataPlane
+  20260521000002_SeedDeutscheVaultDataPlane
+  20260524000001_SeedBankingPortalLinkedAccounts
+"""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import psycopg2
+
+REPO_ROOT = Path(__file__).resolve().parent
+MIGRATIONS_DIR = REPO_ROOT / "Fabric.Data" / "Migrations"
+PRODUCT_VERSION = "10.0.3"
+
+MIGRATION_IDS = [
+    "20251226015500_AddIsClientFacingToBankAccountPairing",
+    "20260114045300_FoundationalInvariantsSchema",
+    "20260114063900_AddSentinelShadowModeTables",
+    "20260114064600_AddSentinelLiveFireTables",
+    "20260206223700_SeedJpmUsaFedOfacRestrictions",
+    "20260206231300_ClearAllListedEntityAndAfricanRestrictions",
+    "20260128022000_AddRailSyncSchema",
+    "20260507000001_VaultReservationV2",
+    "20260507000002_AddBlackscreenAttestations",
+    "20260508000001_AddAllInMemoryToEFPersistence",
+    "20260508000002_SeedVzUsdVault",
+    "20260508000003_AddTreasuryReservationAuditColumns",
+    "20260508000010_AddMovementOrchestratorFieldsToTransfers",
+    "20260509000001_AddSettlementStatusToPaymentStatusView",
+    "20260521000001_AddGenesisAnchors",
+    "20260521000001_SeedKrakenVaultDataPlane",
+    "20260521000002_SeedDeutscheVaultDataPlane",
+    "20260524000001_SeedBankingPortalLinkedAccounts",
+    "20260713000000_LinkBryanKmaUmaToBanking",
+    "20260713010000_LinkBryanKcsaVaultsToBanking",
+]
+
+
+def parse_conn(raw: str) -> dict:
+    d = {}
+    for part in raw.split(";"):
+        part = part.strip()
+        if "=" in part:
+            k, v = part.split("=", 1)
+            d[k.strip().lower()] = v.strip()
+    return d
+
+
+def record_migration(cur, migration_id: str) -> None:
+    cur.execute(
+        'INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion") '
+        'VALUES (%s, %s) ON CONFLICT ("MigrationId") DO NOTHING',
+        (migration_id, PRODUCT_VERSION),
+    )
+
+
+def table_exists(cur, table: str, schema: str = "public") -> bool:
+    cur.execute(
+        """
+        SELECT EXISTS (
+            SELECT 1 FROM information_schema.tables
+            WHERE table_schema = %s AND table_name = %s
+        )
+        """,
+        (schema, table),
+    )
+    return bool(cur.fetchone()[0])
+
+
+def _execute_sql_script(cur, sql: str) -> int:
+    """Execute a multi-statement SQL script (psycopg2 runs one statement per execute)."""
+    lines = []
+    for line in sql.splitlines():
+        if line.strip().startswith("--"):
+            continue
+        lines.append(line)
+    body = "\n".join(lines)
+    statements = [s.strip() for s in body.split(";") if s.strip()]
+    for stmt in statements:
+        cur.execute(stmt)
+    return len(statements)
+
+
+def apply_sql_file(cur, migration_id: str) -> None:
+    path = MIGRATIONS_DIR / f"{migration_id}.sql"
+    if not path.exists():
+        raise FileNotFoundError(f"Missing SQL file for {migration_id}: {path}")
+    sql = path.read_text(encoding="utf-8")
+    count = _execute_sql_script(cur, sql)
+    print(f"  Executed SQL file: {path.name} ({count} statements)")
+
+
+def apply_or_skip(cur, migration_id: str, already_applied: set[str], *, apply_fn) -> None:
+    if migration_id in already_applied:
+        print(f"\n  {migration_id}: already applied, skipping")
+        return
+    print(f"\n=== Applying {migration_id} ===")
+    apply_fn()
+    record_migration(cur, migration_id)
+    print("  Recorded in __EFMigrationsHistory")
+
+
+def main():
+    raw = os.environ.get("FABRIC_DB_CONN", "")
+    if not raw:
+        print("ERROR: FABRIC_DB_CONN not set", file=sys.stderr)
+        sys.exit(1)
+
+    p = parse_conn(raw)
+    conn = psycopg2.connect(
+        host=p["host"],
+        port=int(p.get("port", "5432")),
+        dbname=p["database"],
+        user=p["username"],
+        password=p["password"],
+        sslmode="require",
+    )
+    conn.autocommit = False
+    cur = conn.cursor()
+
+    cur.execute(
+        'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
+        (MIGRATION_IDS,),
+    )
+    already_applied = {r[0] for r in cur.fetchall()}
+    print("Already in history:", already_applied or "(none)")
+
+    history_only = [
+        "20251226015500_AddIsClientFacingToBankAccountPairing",
+        "20260114045300_FoundationalInvariantsSchema",
+        "20260114063900_AddSentinelShadowModeTables",
+        "20260114064600_AddSentinelLiveFireTables",
+        "20260206223700_SeedJpmUsaFedOfacRestrictions",
+        "20260206231300_ClearAllListedEntityAndAfricanRestrictions",
+        "20260508000003_AddTreasuryReservationAuditColumns",
+    ]
+    for mid in history_only:
+        if mid not in already_applied:
+            print(f"\n=== Recording {mid} (schema already present) ===")
+            record_migration(cur, mid)
+            print("  Recorded in __EFMigrationsHistory")
+        else:
+            print(f"\n  {mid}: already applied, skipping")
+
+    # ── RailSync: history sync when full schema already live via EF ───────────
+    mid_rail = "20260128022000_AddRailSyncSchema"
+    if mid_rail not in already_applied:
+        if table_exists(cur, "external_event", "railsync"):
+            print(f"\n=== Recording {mid_rail} (railsync schema already present) ===")
+            record_migration(cur, mid_rail)
+            print("  Recorded in __EFMigrationsHistory")
+        else:
+            apply_or_skip(cur, mid_rail, already_applied, apply_fn=lambda: apply_sql_file(cur, mid_rail))
+    else:
+        print(f"\n  {mid_rail}: already applied, skipping")
+
+    # ── VaultReservationV2 ────────────────────────────────────────────────────
+    apply_or_skip(
+        cur,
+        "20260507000001_VaultReservationV2",
+        already_applied,
+        apply_fn=lambda: apply_sql_file(cur, "20260507000001_VaultReservationV2"),
+    )
+
+    # ── AddBlackscreenAttestations ────────────────────────────────────────────
+    mid0 = "20260507000002_AddBlackscreenAttestations"
+    if mid0 not in already_applied:
+        print(f"\n=== Applying {mid0} ===")
+        apply_sql_file(cur, mid0)
+    else:
+        print(f"\n  {mid0}: already applied, skipping")
+
+    # ── AddAllInMemoryToEFPersistence ─────────────────────────────────────────
+    apply_or_skip(
+        cur,
+        "20260508000001_AddAllInMemoryToEFPersistence",
+        already_applied,
+        apply_fn=lambda: apply_sql_file(cur, "20260508000001_AddAllInMemoryToEFPersistence"),
+    )
+
+    # ── SeedVzUsdVault ────────────────────────────────────────────────────────
+    apply_or_skip(
+        cur,
+        "20260508000002_SeedVzUsdVault",
+        already_applied,
+        apply_fn=lambda: apply_sql_file(cur, "20260508000002_SeedVzUsdVault"),
+    )
+
+    # ── AddMovementOrchestratorFieldsToTransfers ──────────────────────────────
+    mid1 = "20260508000010_AddMovementOrchestratorFieldsToTransfers"
+    if mid1 not in already_applied:
+        print(f"\n=== Applying {mid1} ===")
+        cur.execute(
+            """
+            ALTER TABLE "TreasuryTransfers"
+                ADD COLUMN IF NOT EXISTS "Uetr"                character varying(36),
+                ADD COLUMN IF NOT EXISTS "FailedAt"             timestamp with time zone,
+                ADD COLUMN IF NOT EXISTS "LastError"            text,
+                ADD COLUMN IF NOT EXISTS "AttemptCount"         integer NOT NULL DEFAULT 0,
+                ADD COLUMN IF NOT EXISTS "ProcessingLeaseUntil" timestamp with time zone,
+                ADD COLUMN IF NOT EXISTS "MovementStatus"       character varying(20)
+            """
+        )
+        print("  Columns confirmed (IF NOT EXISTS)")
+        cur.execute(
+            """
+            UPDATE "TreasuryTransfers"
+               SET "MovementStatus" = 'PENDING',
+                   "AttemptCount"   = 0
+             WHERE "MovementStatus" IS NULL
+               AND ("ProviderReference" IS NULL OR "ProviderReference" LIKE 'DEVIN-%%')
+            """
+        )
+        print(f"  Seeded PENDING rows: {cur.rowcount}")
+        cur.execute(
+            """
+            UPDATE "TreasuryTransfers"
+               SET "MovementStatus" = 'DISPATCHED'
+             WHERE "MovementStatus" IS NULL
+               AND "ProviderReference" IS NOT NULL
+               AND "ProviderReference" NOT LIKE 'DEVIN-%%'
+            """
+        )
+        print(f"  Seeded DISPATCHED rows: {cur.rowcount}")
+        record_migration(cur, mid1)
+        print("  Recorded in __EFMigrationsHistory")
+    else:
+        print(f"\n  {mid1}: already applied, skipping")
+
+    # ── AddSettlementStatusToPaymentStatusView ────────────────────────────────
+    mid2 = "20260509000001_AddSettlementStatusToPaymentStatusView"
+    if mid2 not in already_applied:
+        print(f"\n=== Applying {mid2} ===")
+        cur.execute(
+            "ALTER TABLE settlement.payment_status_view "
+            "    ADD COLUMN IF NOT EXISTS settlement_status character varying(30),"
+            "    ADD COLUMN IF NOT EXISTS latest_ack_status character varying(30),"
+            "    ADD COLUMN IF NOT EXISTS hold_code         character varying(50),"
+            "    ADD COLUMN IF NOT EXISTS customer_visible  boolean NOT NULL DEFAULT FALSE,"
+            "    ADD COLUMN IF NOT EXISTS funds_available   boolean NOT NULL DEFAULT FALSE"
+        )
+        print("  Columns confirmed (IF NOT EXISTS)")
+        record_migration(cur, mid2)
+        print("  Recorded in __EFMigrationsHistory")
+    else:
+        print(f"\n  {mid2}: already applied, skipping")
+
+    # ── AddGenesisAnchors ─────────────────────────────────────────────────────
+    mid3 = "20260521000001_AddGenesisAnchors"
+    if mid3 not in already_applied:
+        print(f"\n=== Applying {mid3} ===")
+        apply_sql_file(cur, mid3)
+        record_migration(cur, mid3)
+        print("  Recorded in __EFMigrationsHistory")
+    else:
+        print(f"\n  {mid3}: already applied, skipping")
+
+    # ── Vault / banking portal data-plane seeds (SQL, idempotent) ─────────────
+    for seed_id in (
+        "20260521000001_SeedKrakenVaultDataPlane",
+        "20260521000002_SeedDeutscheVaultDataPlane",
+        "20260524000001_SeedBankingPortalLinkedAccounts",
+        "20260713000000_LinkBryanKmaUmaToBanking",
+        "20260713010000_LinkBryanKcsaVaultsToBanking",
+    ):
+        apply_or_skip(
+            cur,
+            seed_id,
+            already_applied,
+            apply_fn=lambda sid=seed_id: apply_sql_file(cur, sid),
+        )
+
+    conn.commit()
+    print("\n=== All migrations committed ===")
+
+    cur.execute(
+        'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s) ORDER BY "MigrationId"',
+        (MIGRATION_IDS,),
+    )
+    applied = [r[0] for r in cur.fetchall()]
+    print("Verified in history:", applied)
+    missing = [m for m in MIGRATION_IDS if m not in applied]
+    if missing:
+        print("WARNING: still missing from history:", missing, file=sys.stderr)
+        sys.exit(1)
+
+    conn.close()
+
+
+if __name__ == "__main__":
+    main()
