@@ -1,0 +1,81 @@
+import type {
+  GraphSearchResult,
+  Health,
+  Overview,
+  Posture,
+} from "./types";
+
+// Same-origin by default (nginx proxies /api + /health to korenet-prime);
+// override with VITE_API_BASE for split deployments.
+const API_BASE = (import.meta.env?.VITE_API_BASE ?? "").replace(/\/$/, "");
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { accept: "application/json" },
+  });
+  if (!res.ok) {
+    throw new ApiError(`GET ${path} failed`, res.status);
+  }
+  return (await res.json()) as T;
+}
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new ApiError(`POST ${path} failed`, res.status);
+  }
+  return (await res.json()) as T;
+}
+
+export const api = {
+  health: () => getJson<Health>("/health"),
+  overview: () => getJson<Overview>("/api/v1/gadget/overview"),
+  graphSearch: (query: string, limit = 10) =>
+    postJson<GraphSearchResult>("/api/v1/graph/search", { query, limit }),
+};
+
+// -- pure, unit-tested presentation helpers ---------------------------------
+export function postureColor(posture: Posture): string {
+  switch (posture) {
+    case "GREEN":
+      return "#1a7f37";
+    case "AMBER":
+      return "#bf8700";
+    case "RED":
+      return "#cf222e";
+    default:
+      return "#57606a";
+  }
+}
+
+export function postureLabel(posture: Posture): string {
+  switch (posture) {
+    case "GREEN":
+      return "All systems nominal";
+    case "AMBER":
+      return "Degraded — attention required";
+    case "RED":
+      return "Critical — immediate action";
+    default:
+      return "Unknown";
+  }
+}
+
+/** Total count across a `{level: count}` map for headline badges. */
+export function sumCounts(map: Record<string, number>): number {
+  return Object.values(map).reduce((a, b) => a + b, 0);
+}
