@@ -88,6 +88,23 @@ Every call publishes to `korenet-infrastructure-errors` Service Bus topic:
 
 Register new runbooks through the existing dispatcher and preserve every gate: signed approval, durable replay protection, confirmation phrase, change freeze, PNR preflight, execution-intent policy and audit events. Runbook-specific secrets must come from Key Vault through Workload Identity and must never be embedded in source or manifests.
 
+### Vector Zulu proposal preflight
+
+`RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1` retains its legacy adapter ID but is verification-only. It confirms that the durable proposal remains `PENDING_APPROVAL`, validates complete beneficiary and rail instructions, and returns `VERIFIED_PENDING_RAIL_ADAPTER`. It never calls a payment, settlement, ledger, blockchain, or bank execution API.
+
+Required parameters are `transferId`, `uetr`, decimal-string `amount`, `currency`, `expectedStatus`, `expectedMovementStatus`, `beneficiaryInstruction`, `railInstruction`, and a context-bound `executionIntentObject` with:
+
+```json
+{
+  "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+  "transferId": "VZ-PROP-...",
+  "requestedAction": "VERIFY_PROPOSAL_AND_INSTRUCTIONS",
+  "verificationOnly": true
+}
+```
+
+The RS256 approval envelope must be generated after the complete parameter object is finalized because its `parametersSha256` binds the exact canonical parameters. The beneficiary account reference is never emitted in the result; only its SHA-256 fingerprint enters audit evidence. Actual movement requires a separately registered rail-specific adapter and a separate Tier-2 approval.
+
 The Phase 0 infrastructure template creates a dedicated non-exportable 3072-bit RSA receipt key and grants the executor identity key-scoped `Key Vault Crypto User`. Deployment automation must place the template's versioned `receiptSigningKeyId` output in the required `runbook-executor-crypto-config` ConfigMap key `approval-receipt-key-id`. The URI is not secret; the private key never leaves Key Vault. Missing configuration prevents pod startup, and receipt-signing failure rejects approval before nonce consumption.
 
 ## Local Dev
