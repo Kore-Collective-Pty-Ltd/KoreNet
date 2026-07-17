@@ -546,6 +546,82 @@ Any other agent that needs Devin session tools must add `devin-mcp` to its own
 
 ---
 
+## Sovereign Intelligence MCP Servers (Brain Layer)
+
+The Sovereign Intelligence program adds a memory-first, event-driven cognition
+layer. All servers follow the fleet-standard posture: TypeScript +
+`@modelcontextprotocol/sdk`, PostgreSQL (pgvector where relevant) via Workload
+Identity, `READ ONLY` transactions for reads, parameterized writes, structured
+JSON logs, error routing to Service Bus, `/health` + `/readyz`, and stdio/HTTP
+`/mcp` transports. NONE perform financial execution; every mutation is audited
+and emits an event carrying `correlationId` / `causationId` / `timestampUtc` /
+`eventType`. All fail closed.
+
+| Server | Port | Tier | Posture |
+|---|---|---|---|
+| `memory-mcp` | 9116 | HIGH | Knowledge Memory Fabric (episodic/semantic/procedural/economic/collective); pgvector recall, confidence, reinforcement, lineage, immutable audit anchors |
+| `genesis-mcp` | 9117 | HIGH | Genesis Block 07 canonical truth anchoring over an immutable SHA-256 hash chain; snapshots, provenance, chain verification |
+| `economic-brain-mcp` | 9118 | HIGH | SHADOW-MODE monetary reasoning (liquidity/policy/capital/corridor); exact `numeric` math; execution attempts fail-closed to `korenet-compliance-errors` |
+| `dream-mcp` | 9119 | MEDIUM | Recursive vector-memory evolution over the Memory Fabric; decay/reinforce/distill/train; `dryRun`-default |
+| `coordinator-mcp` | 9120 | HIGH | Fleet cognition: capability directory, task board (atomic claim), load-aware routing, quorum voting |
+| `knowledge-graph-mcp` | 9121 | MEDIUM | Entity/relation graph; recursive traversal + shortest-path; soft-delete only |
+| `presence-mcp` | 9122 | MEDIUM | Real-time fleet awareness: heartbeats, attention, environment, situational snapshot |
+| `intent-mcp` | 9123 | MEDIUM | Intent modelling: declaration, goal decomposition, preferences, deterministic next-goal prediction (never executed) |
+| `sovereign-signing-mcp` | 9124 | CRITICAL | Quantum-resistant hybrid signing (LICK HMAC-SHA256 + Ed25519, PQC-pluggable); keys Key Vault-backed, anti-replay; errors → `korenet-vault-errors` |
+| `simulation-mcp` | 9125 | MEDIUM | Deterministic counterfactual/what-if scenario engine (Reasoning layer); exact fixed-point arithmetic, run replay + comparison; shadow/compute, no execution |
+
+### Tool posture summary
+
+```
+# Memory MCP — Knowledge Memory Fabric
+WRITE : memory_store / memory_reinforce / memory_forget / memory_supersede   (audited; not financial)
+READ  : memory_search / memory_get / memory_recent / memory_lineage / memory_stats
+
+# Genesis MCP — canonical truth anchoring
+WRITE : genesis_anchor / genesis_snapshot                                    (append-only immutable)
+READ  : genesis_verifyChain / genesis_getAnchor / genesis_listAnchors / genesis_getProvenance / genesis_getRoot
+
+# Economic Brain MCP — SHADOW-MODE reasoning (no execution surface)
+WRITE : econ_recordSignal (+ analyses persisted by the reasoning tools)
+READ  : econ_getSignals / econ_analyzeLiquidity / econ_simulatePolicy / econ_optimizeCapital / econ_reasonCorridor / econ_getAnalyses
+
+# Dream/Training MCP — recursive memory evolution (dryRun default)
+WRITE : dream_decayStale / dream_reinforceAccessed / dream_distillDuplicates / dream_runFullCycle
+READ  : dream_getTrainingBatch / dream_getCycles
+
+# Multi-Agent Coordinator MCP — fleet cognition
+WRITE : coord_registerAgent / coord_createTask / coord_claimTask / coord_updateTask / coord_openProposal / coord_vote
+READ  : coord_listAgents / coord_getTasks / coord_route / coord_getProposal
+
+# Knowledge Graph MCP
+WRITE : kg_upsertNode / kg_relate / kg_archiveNode
+READ  : kg_getNode / kg_query / kg_neighbors / kg_traverse / kg_findPath / kg_stats
+
+# Presence MCP
+WRITE : presence_heartbeat / presence_setAttention / presence_recordEnvironment
+READ  : presence_get / presence_snapshot / presence_history
+
+# Intent MCP
+WRITE : intent_declare / intent_decompose / intent_recordPreference / intent_resolve
+READ  : intent_getPreferences / intent_predictNext / intent_list / intent_getGoalTree
+
+# Sovereign Signing MCP — signing/verification only (Key Vault-backed keys)
+SIGN  : sign_lick / sign_hybrid
+VERIFY: verify_lick / verify_hybrid
+READ  : sign_getIdentity
+
+# Simulation MCP — deterministic counterfactual engine (shadow/compute only)
+WRITE : sim_defineScenario / sim_run                     (scenario + run persistence; NOT financial)
+READ  : sim_runAdHoc / sim_compare / sim_getScenario / sim_listScenarios / sim_getRuns
+```
+
+None of these tools can trigger, approve, or reverse payments or settlements.
+The Economic Brain fails closed on any `execute` attempt and records a
+`korenet-compliance-errors` policy violation. State-changing runbooks anywhere in
+the fleet remain gated behind the confirmation phrase + PNR preflight.
+
+---
+
 ## Security Posture
 
 - Zero-trust: every MCP tool call is authenticated via Workload Identity.
