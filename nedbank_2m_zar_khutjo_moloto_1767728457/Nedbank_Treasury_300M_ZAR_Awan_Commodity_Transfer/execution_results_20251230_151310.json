@@ -1,0 +1,330 @@
+{
+  "kore_id": "KORE-TXN-30122515/ECFC48DB",
+  "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+  "trn": "TRN2025123015131002587F",
+  "escrow_id": "KESF-20251230-E6CC0614",
+  "release_id": "REL-20251230151310-9EE711",
+  "compliance_cert": "CC-20251230-3C168AB7",
+  "gfo_id": "GFO-20251230151310-E5CAE420",
+  "closing_id": "LMC-20251230-3889D605",
+  "execution_time": "2025-12-30T15:13:10.697521+00:00",
+  "amount": 300000000.0,
+  "currency": "ZAR",
+  "source": {
+    "account_number": "NEDBANK-TREASURY-ZAR",
+    "account_name": "Kore Collective Pty Ltd - Nedbank Treasury",
+    "bank_name": "Nedbank Limited",
+    "swift_code": "NEDSZAJJ",
+    "branch_code": "198765",
+    "vault_id": "NEDBANK-ZAR-VAULT-TREASURY",
+    "core_ledger_id": "KC-CORELEDGER-NEDBANK-TREASURY"
+  },
+  "destination": {
+    "account_number": "1323987592",
+    "account_name": "Awan Commodity Group",
+    "bank_name": "Nedbank Limited",
+    "swift_code": "NEDSZAJJ",
+    "branch_code": "197705"
+  },
+  "reference": "Vertex Aerospace investment",
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Pre-execution Validation",
+      "status": "COMPLETED",
+      "validations": [
+        [
+          "KYC/AML Clearance",
+          "CLEARED"
+        ],
+        [
+          "Sanctions Screening",
+          "PASSED"
+        ],
+        [
+          "Source of Funds Verification",
+          "VERIFIED"
+        ],
+        [
+          "Treasury Balance Check",
+          "SUFFICIENT"
+        ],
+        [
+          "Authorization Level",
+          "SUPERADMIN APPROVED"
+        ],
+        [
+          "Correspondent Bank Confirmation",
+          "CONFIRMED"
+        ],
+        [
+          "SARB Compliance",
+          "COMPLIANT"
+        ]
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Escrow Smart Contract Generation",
+      "status": "COMPLETED",
+      "escrow_id": "KESF-20251230-E6CC0614",
+      "contract_hash": "334ce9a83928cce0d68d0377b8124517dd67f2be5ebeced422d0e60cf1ed5dfa"
+    },
+    {
+      "phase": 3,
+      "name": "Treasury Fund Reservation",
+      "status": "COMPLETED",
+      "treasury_hold_id": "TH-20251230151310-881E5BE8",
+      "amount": 300000000.0
+    },
+    {
+      "phase": 4,
+      "name": "Bank Payment Instruction Composition",
+      "status": "COMPLETED",
+      "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+      "trn": "TRN2025123015131002587F"
+    },
+    {
+      "phase": 5,
+      "name": "Transfer Execution",
+      "status": "COMPLETED",
+      "lick_signature": "3e48036f11e8a0e5a5e55b1cfa7d92e0cf08064fe692cc0b652aad6b55f2e645",
+      "lick_timestamp": "1767107590698"
+    },
+    {
+      "phase": 6,
+      "name": "Settlement Confirmation",
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED"
+    },
+    {
+      "phase": 7,
+      "name": "ULL Broadcast",
+      "status": "COMPLETED",
+      "broadcast_results": {
+        "KoreNetwork": "ACK",
+        "KorePulse": "ACK",
+        "KoreGuard": "ACK",
+        "KoreRouter": "ACK",
+        "KoreSettlement": "ACK",
+        "MasterVault": "ACK",
+        "BALKC": "ACK",
+        "KoreChain.Validators": "ACK",
+        "EscrowRegistry": "ACK",
+        "ComplianceEngine": "ACK"
+      }
+    },
+    {
+      "phase": 8,
+      "name": "Documentation Generation",
+      "status": "COMPLETED",
+      "documents": {
+        "mt103": "/home/ubuntu/repos/KoreNet/Nedbank_Treasury_300M_ZAR_Awan_Commodity_Transfer/MT103_Confirmation_20251230_151310.json",
+        "pacs008": "/home/ubuntu/repos/KoreNet/Nedbank_Treasury_300M_ZAR_Awan_Commodity_Transfer/PACS008_Message_20251230_151310.json",
+        "compliance": "/home/ubuntu/repos/KoreNet/Nedbank_Treasury_300M_ZAR_Awan_Commodity_Transfer/Compliance_Certificate_20251230_151310.json",
+        "traces": "/home/ubuntu/repos/KoreNet/Nedbank_Treasury_300M_ZAR_Awan_Commodity_Transfer/Traces_20251230_151310.json",
+        "ledgers": "/home/ubuntu/repos/KoreNet/Nedbank_Treasury_300M_ZAR_Awan_Commodity_Transfer/Ledger_Entries_20251230_151310.json",
+        "consolidated_pdf": "/home/ubuntu/repos/KoreNet/Nedbank_Treasury_300M_ZAR_Awan_Commodity_Transfer/Nedbank_Treasury_300M_ZAR_Awan_Commodity_Comprehensive_Pack_20251230_151310.pdf"
+      }
+    },
+    {
+      "phase": 9,
+      "name": "Release Workflow",
+      "status": "COMPLETED",
+      "release_id": "REL-20251230151310-9EE711",
+      "steps": [
+        [
+          "Fund Release from Vault",
+          "COMPLETED"
+        ],
+        [
+          "Dissolve Vault Pairings",
+          "COMPLETED"
+        ],
+        [
+          "Master Vault Sync",
+          "COMPLETED"
+        ],
+        [
+          "ULL Broadcast Completion",
+          "COMPLETED"
+        ],
+        [
+          "Pairing Reinstatement",
+          "COMPLETED"
+        ],
+        [
+          "Settlement Confirmation",
+          "COMPLETED"
+        ],
+        [
+          "Documentation Generation",
+          "COMPLETED"
+        ],
+        [
+          "Final ULL Sync",
+          "COMPLETED"
+        ]
+      ]
+    },
+    {
+      "phase": 10,
+      "name": "GFO Protocol",
+      "status": "COMPLETED",
+      "gfo_id": "GFO-20251230151310-E5CAE420",
+      "closing_id": "LMC-20251230-3889D605",
+      "operations": [
+        {
+          "operation_number": 1,
+          "operation_name": "GFO_CLOSING_INIT",
+          "lick_signature": "3c9d8ae73df592a545ae300b8570a90d80ab7a5392351d7843741c211add0c4e",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 2,
+          "operation_name": "GFO_CLOSING_VALIDATE",
+          "lick_signature": "44ef70e69b8b5f9cbdda68a62713308f51816db9606cd8c101983bd3fa9ecbb5",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 3,
+          "operation_name": "GFO_CLOSING_LOCK",
+          "lick_signature": "f30b9c579d80be355c8b40ca0528fc3e604c161d5de623323160a97de737663a",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 4,
+          "operation_name": "GFO_CLOSING_SNAPSHOT",
+          "lick_signature": "977f8d4d14dae9a69e51bc871b7af8694276caab88f626f1a9c2a5361b665bf4",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 5,
+          "operation_name": "GFO_CLOSING_EXECUTE",
+          "lick_signature": "dd848a468c43779e971d58422d165562d1ee1392fb7e4cd655ccc9788fc74b24",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 6,
+          "operation_name": "GFO_CLOSING_VERIFY",
+          "lick_signature": "86bfaaae1479eb55f53bf656a8c684b089094b4e71d73b0daa2e72096748d3b4",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 7,
+          "operation_name": "GFO_CLOSING_COMMIT",
+          "lick_signature": "e56026583471088782b950c9159487a62c964708d52ffb9c4a619ed10d31fbae",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 8,
+          "operation_name": "GFO_CLOSING_BROADCAST",
+          "lick_signature": "6deb1ac13d4dfc4d693934dc4a09249f1685efddb31b9552a6cb945b7e8e6485",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 9,
+          "operation_name": "GFO_CLOSING_SYNC",
+          "lick_signature": "54436ed05d287e3533902cede0123d1d4a57e9398242df366925356d6296a991",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 10,
+          "operation_name": "GFO_CLOSING_CONFIRM",
+          "lick_signature": "6007a27573aa41d2f1be2c1aafdac94d00a2056f5bbc79293dcfd887c533bbab",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 11,
+          "operation_name": "GFO_CLOSING_RELEASE",
+          "lick_signature": "b657e2384b594457eab0fc888076e40c5d90e65d7100f206bbbb07df40158e84",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 12,
+          "operation_name": "GFO_CLOSING_AUDIT",
+          "lick_signature": "ad4cefdd0e7f2b2b1b25b0b1358f77379a8e3227be34cafc4a6b4f2b830469ae",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 13,
+          "operation_name": "GFO_CLOSING_ARCHIVE",
+          "lick_signature": "c13d3567a3eeb3c823971a90f44997633dc85e770f6e42c27c4513a96f593c6a",
+          "success": true,
+          "is_mandatory_tail": false
+        },
+        {
+          "operation_number": 14,
+          "operation_name": "FORCED_INDEX_RESET",
+          "lick_signature": "5a794ba9cdfdaeee97871945746df33d32eb1c2b9cee405a21b2b249854eb2c7",
+          "success": true,
+          "is_mandatory_tail": true
+        },
+        {
+          "operation_number": 15,
+          "operation_name": "FORCED_NODE_RECALIBRATE",
+          "lick_signature": "5d7d5fac55f1bdf40c24f23e3c8b0f11de4e677b7f6e26ab1721c27797cfa581",
+          "success": true,
+          "is_mandatory_tail": true
+        },
+        {
+          "operation_number": 16,
+          "operation_name": "FORCED_FINALIZE",
+          "lick_signature": "f8e4a051a33246d40024eb82ddea799121d13244abb0de7e14193378f963b668",
+          "success": true,
+          "is_mandatory_tail": true
+        }
+      ]
+    }
+  ],
+  "escrow_contract_hash": "334ce9a83928cce0d68d0377b8124517dd67f2be5ebeced422d0e60cf1ed5dfa",
+  "treasury_hold_id": "TH-20251230151310-881E5BE8",
+  "lick_signature": "3e48036f11e8a0e5a5e55b1cfa7d92e0cf08064fe692cc0b652aad6b55f2e645",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.151411+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.575179+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.873057+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.575179+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.575179+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.575179+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.575179+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

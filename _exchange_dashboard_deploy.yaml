@@ -1,0 +1,155 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exchange-dashboard
+  namespace: default
+  labels:
+    app.kubernetes.io/name: exchange-dashboard
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: exchange-dashboard
+      app.kubernetes.io/instance: korenet
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: exchange-dashboard
+        app.kubernetes.io/instance: korenet
+    spec:
+      serviceAccountName: korenet-deploy
+      imagePullSecrets:
+        - name: acr-secret
+      containers:
+        - name: exchange-dashboard
+          image: "korenetsacr.azurecr.io/korenet/exchange-dashboard:7.7.7"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: KORENET_API_URL
+              value: https://api.korenet.cloud/api/v1
+            - name: BLOCKCHAIN_MODE
+              value: PRODUCTION
+            - name: Azure__Storage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  key: storage-connection-string
+                  name: korenet-secrets
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__ServiceBus
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+          envFrom:
+            - configMapRef:
+                name: korenet-topology-hydration
+            - configMapRef:
+                name: korenet-uv-hydration
+          volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+      volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

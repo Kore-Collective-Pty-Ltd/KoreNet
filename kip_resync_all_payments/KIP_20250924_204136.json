@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "report_id": "KIP_20250924_204136",
+    "timestamp": "2025-09-24T20:41:36.120389Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "FNB-KIP-4K-20250924113603",
+    "uetr": "a0479f4a-e6a1-4d3b-b6c8-33f841cb94f8",
+    "trn": "TRN20250924224135",
+    "amount": "ZAR 4,000.00",
+    "beneficiary": "FNB Account Holder",
+    "beneficiary_account": "63046711809",
+    "risk_classification": "domestic"
+  },
+  "messaging": {
+    "mt103": ":20:TRN20250924224135\n:23B:CRED\n:32A:260625ZAR4000.00\n:50K:KoreNet Enterprise\n:52A:KORENETZ\n:57A:FIRNZAJJ\n:59:/63046711809\nFNB Account Holder\n:70:/KORE/KORE-FNB-KIP-4K-20250924113603\n/UETR/a0479f4a-e6a1-4d3b-b6c8-33f841cb94f8\n/PID/FNB-KIP-4K-20250924113603\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:a0479f4a-e6a1-4d3b-b6c8-33f841cb94f8\n:86:/KORE/TRN20250924224135/VAL/260625/CHGS/OUR/RMT//KORE/KORE-FNB-KIP-4K-20250924113603\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20250924-FF0708",
+    "settlement_tx_id": "KESF-20250924-A9A3DD2E"
+  },
+  "compliance": {
+    "certificate": "CC-20250924-FF0708",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "a0479f4a-e6a1-4d3b-b6c8-33f841cb94f8",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "zar"
+    ],
+    "generated_at": "2025-09-24T20:41:36.119704Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-FNB-KIP-4K-20250924113603"
+  },
+  "assurance": {
+    "release_id": "REL-20250924204136",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden",
+    "Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii"
+  ]
+}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Payments · KoreNet Tenant Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Payments</h2>
+  <p style="font-size: 13px; line-height: 1.6;">
+    Portal-visible payments for <span class="mono">{{ portal_host }}</span>.
+    JSON feed: <a class="mono" href="{{ feed_url }}">{{ feed_url }}</a>
+  </p>
+</div>
+<div class="card">
+  <h2>Payment Ledger ({{ payments|length }})</h2>
+  {% if payments %}
+  <table>
+    <thead>
+      <tr><th>Payment ID</th><th>Amount</th><th>Beneficiary</th><th>UETR</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+    {% for p in payments %}
+      <tr class="deal-row-link" onclick="window.location.href='{{ p.portalUrl }}'">
+        <td class="mono">{{ p.paymentId }}</td>
+        <td>{{ p.amount }} {{ p.currency }}</td>
+        <td>{{ p.beneficiary }}</td>
+        <td class="mono">{{ p.uetr or '—' }}</td>
+        <td><span class="pill ok">{{ p.status }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No payments for this host filter.</p>
+  {% endif %}
+</div>
+{% endblock %}

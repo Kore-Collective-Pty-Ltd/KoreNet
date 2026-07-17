@@ -1,0 +1,232 @@
+---
+# ──────────────────────────────────────────────────────────────────────────────
+# mcp-common-config: Extended with full SB topic + EH namespace wiring
+# Applied via: kubectl apply -f mcp-bus-wireup.yaml
+# ──────────────────────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-common-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.io/tier: omega-ultra-sovereign
+    version: "7.7.7"
+data:
+  # ── Runtime flags ──────────────────────────────────────────────────────────
+  APEX_SOVEREIGN_MODE: "true"
+  AUDIT_MODE: "true"
+  BLOCKCHAIN_MODE: PRODUCTION
+  ENTERPRISE_MODE: "true"
+  EXPERT_MODE: "true"
+  GRANDMASTER_MODE: "true"
+  HEALTH_PORT: "8080"
+  KORENET_API_BASE_URL: https://api.korenet.cloud
+  KORENET_API_SCOPE: "api://korenet-production/.default"
+  LOG_LEVEL: info
+  MCP_HTTP_ENABLED: "true"
+  MILITARY_MODE: "true"
+  NO_MOCKS: "true"
+  NO_SIMULATION: "true"
+  NO_STUBS: "true"
+  OMEGA_ULTRA_PRIME_INFINITY_ENABLED: "true"
+  ORCHESTRATION_LEVEL: Military
+  PNR_PREFLIGHT_DISABLED: "false"
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  PRIMEVAL_MODE: "true"
+  PRODUCTION_MODE: "true"
+  QUANTUM_GLOBAL_AUDIT: "true"
+  QUANTUM_GLOBAL_AUDIT_ENABLED: "true"
+  QUANTUM_MODE: "true"
+  WORLD_MODE: "true"
+
+  # ── Primary MCP Service Bus (korenet-servicebus) ─────────────────────
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE: "korenet-servicebus"
+
+  # ── MCP SB topics — control plane + sovereign ─────────────────────────────
+  SB_TOPIC_SENTINEL_EVENTS: "sentinel-events"
+  SB_TOPIC_CONTROL_PLANE_EVENTS: "korenet-control-plane-events"
+  SB_TOPIC_GRAPH_EVENTS: "korenet-graph-events"
+  SB_TOPIC_GITHUB_EVENTS: "korenet-github-events"
+  SB_TOPIC_AGENT_EVENTS: "korenet-agent-events"
+  SB_TOPIC_FLEET_EVENTS: "korenet-fleet-events"
+  SB_TOPIC_AUDIT_EVENTS: "korenet-audit-events"
+  SB_TOPIC_PNR_EVENTS: "korenet-pnr-events"
+  SB_TOPIC_MCP_EVENTS: "korenet-mcp-events"
+
+  # ── MCP SB topics — payment + settlement layer ────────────────────────────
+  SB_TOPIC_PAYMENT_EVENTS: "korenet-payment-events"
+  SB_TOPIC_SETTLEMENT_EVENTS: "korenet-settlement-events"
+  SB_TOPIC_COMPLIANCE_EVENTS: "korenet-compliance-events"
+  SB_TOPIC_QUEST_CAMPAIGN: "quest-campaign-events"
+  SB_TOPIC_QUEST_DECISION: "quest-decision-log"
+
+  # ── MCP SB topics — sovereign chain layer ────────────────────────────────
+  SB_TOPIC_BRIDGE_EVENTS: "korenet-bridge-events"
+  SB_TOPIC_ORACLE_EVENTS: "korenet-oracle-events"
+  SB_TOPIC_VALIDATOR_EVENTS: "korenet-validator-events"
+  SB_TOPIC_CHAIN_EVENTS: "korenet-chain-events"
+  SB_TOPIC_SOVEREIGN_EVENTS: "korenet-sovereign-events"
+  SB_TOPIC_UNIVERSAL_EVENTS: "korenet-universal-events"
+  SB_TOPIC_ATTESTATION_EVENTS: "korenet-attestation-events"
+  SB_TOPIC_BLOCK07_EVENTS: "korenet-block07-events"
+  SB_TOPIC_MONETARY_EVENTS: "korenet-monetary-events"
+  SB_TOPIC_LICK_EVENTS: "korenet-lick-events"
+  SB_TOPIC_GBCC_EVENTS: "korenet-gbcc-events"
+  SB_TOPIC_KORS_EVENTS: "korenet-kors-events"
+  SB_TOPIC_TEAMS_EVENTS: "korenet-teams-events"
+
+  # ── MCP SB error routing (KoreNet doctrine) ───────────────────────────────
+  SB_TOPIC_PAYMENT_ERRORS: "korenet-payment-errors"
+  SB_TOPIC_SETTLEMENT_ERRORS: "korenet-settlement-errors"
+  SB_TOPIC_COMPLIANCE_ERRORS: "korenet-compliance-errors"
+  SB_TOPIC_INFRASTRUCTURE_ERRORS: "korenet-infrastructure-errors"
+  SB_TOPIC_VAULT_ERRORS: "korenet-vault-errors"
+
+  # ── Operational SB namespace (korenet-servicebus — settlement/payment ops) ─
+  OPS_SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  OPS_SB_TOPIC_PAYMENTS_SA_TRANSACTIONS: "payments-sa-transactions"
+  OPS_SB_TOPIC_PAYMENTS_SA_SETTLEMENT: "payments-sa-settlement"
+  OPS_SB_TOPIC_PAYMENTS_SA_COMPLIANCE: "payments-sa-compliance"
+  OPS_SB_TOPIC_PAYMENTS_SA_VISIBILITY: "payments-sa-visibility"
+  OPS_SB_TOPIC_TREASURY_CONFIRMATIONS: "treasury-confirmations"
+  OPS_SB_TOPIC_TREASURY_JOURNALS: "treasury-journals"
+  OPS_SB_TOPIC_TREASURY_SETTLEMENT_TESTS: "treasury-settlement-tests"
+  OPS_SB_TOPIC_NCD_INSTRUMENTS: "ncd-instruments"
+  OPS_SB_TOPIC_KORENET_EVENTS: "korenet-events"
+  OPS_SB_TOPIC_SENTINEL_ESCALATED: "korenet.sentinel.escalated"
+  OPS_SB_TOPIC_SENTINEL_ENFORCEMENT: "korenet.sentinel-enforcement.completed"
+  OPS_SB_TOPIC_TXN_TRACE: "korenet.txn.trace"
+  OPS_SB_TOPIC_LEDGER_CONVERGENCE: "korenet.ledger.convergence-completed"
+  OPS_SB_TOPIC_BANK_SIGNALS: "bank.signals"
+  OPS_SB_TOPIC_GOLIVE_REPORT: "golive.report"
+  OPS_SB_TOPIC_GOLIVE_SECURITY: "golive.security"
+
+  # ── Event Hub namespace ───────────────────────────────────────────────────
+  EVENTHUB_NAMESPACE_FQDN: "korenet-eventhub-ns.servicebus.windows.net"
+  EVENTHUB_NAMESPACE: "korenet-eventhub-ns"
+
+  # ── Event Hub names ────────────────────────────────────────────────────────
+  EH_HUB_AGENT_FLEET: "agent-fleet-events"
+  EH_HUB_AGENT_TRAINING: "agent-training-events"
+  EH_HUB_COMPLIANCE: "compliance-events"
+  EH_HUB_CONTROL_PLANE: "control-plane-events"
+  EH_HUB_ESCALATION: "escalation-events"
+  EH_HUB_GBCC: "gbcc-events"
+  EH_HUB_CANONICAL: "korenet-canonical-events"
+  EH_HUB_PERSONA: "persona-events"
+  EH_HUB_SENTINEL: "sentinel-events"
+  EH_HUB_SETTLEMENT: "settlement-events"
+
+  # ── Graph wiring ──────────────────────────────────────────────────────────
+  GRAPH_NOTIFICATION_URL: "https://mcp-graph.korenet.cloud/api/graph/notifications"
+  GRAPH_TEAMS_NOTIFICATION_URL: "https://mcp-graph.korenet.cloud/api/graph/teams/notifications"
+  GRAPH_SUBSCRIPTION_RESOURCE_TEAMS: "/teams/fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4/channels"
+  GRAPH_SUBSCRIPTION_RESOURCE_MESSAGES: "/teams/fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4/channels/allMessages"
+  GRAPH_SB_TOPIC_INBOUND: "korenet-graph-events"
+  GRAPH_SB_TOPIC_OUTBOUND: "korenet-teams-events"
+  GRAPH_SB_SUBSCRIPTION: "mcp-graph-inbound"
+---
+# ──────────────────────────────────────────────────────────────────────────────
+# mcp-eventhub-config: Per-module EventHub consumer group assignments
+# ──────────────────────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-eventhub-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.io/tier: omega-ultra-sovereign
+    version: "7.7.7"
+data:
+  # Consumer group convention: <mcp-server-name> (matches deployment name)
+  EH_CG_MCP_KORENET: "mcp-korenet"
+  EH_CG_MCP_SETTLEMENT: "mcp-settlement"
+  EH_CG_MCP_PAYMENTS: "mcp-payments"
+  EH_CG_MCP_ATOMIC: "mcp-atomic-settlement"
+  EH_CG_MCP_ESCROW: "mcp-escrow-smart-contracts"
+  EH_CG_MCP_GRAPH: "mcp-graph"
+  EH_CG_MCP_EVENTBUS: "mcp-eventbus"
+  EH_CG_MCP_KOREORACLE: "mcp-koreoracle"
+  EH_CG_MCP_CONTROL_PLANE: "mcp-control-plane"
+  EH_CG_MCP_ULL: "mcp-ull"
+  EH_CG_MCP_GITHUB: "mcp-github"
+  EH_CG_MCP_RUNBOOK: "mcp-runbook-executor"
+
+  # Per-module hub assignments
+  # mcp-korenet: canonical events + control plane
+  MCP_KORENET_EH_HUBS: "korenet-canonical-events,control-plane-events"
+  # mcp-settlement: settlement + compliance + canonical
+  MCP_SETTLEMENT_EH_HUBS: "settlement-events,compliance-events,korenet-canonical-events"
+  # mcp-payments: settlement + compliance
+  MCP_PAYMENTS_EH_HUBS: "settlement-events,compliance-events"
+  # mcp-atomic-settlement: settlement + canonical
+  MCP_ATOMIC_EH_HUBS: "settlement-events,korenet-canonical-events"
+  # mcp-escrow-smart-contracts: settlement + canonical + compliance
+  MCP_ESCROW_EH_HUBS: "settlement-events,korenet-canonical-events,compliance-events"
+  # mcp-graph: control-plane + escalation + persona (bidirectional)
+  MCP_GRAPH_EH_HUBS: "control-plane-events,escalation-events,persona-events,agent-fleet-events"
+  # mcp-eventbus: agent-fleet + control-plane (fan-out relay)
+  MCP_EVENTBUS_EH_HUBS: "agent-fleet-events,control-plane-events,sentinel-events"
+  # mcp-koreoracle: canonical + gbcc (oracle surface)
+  MCP_KOREORACLE_EH_HUBS: "korenet-canonical-events,gbcc-events,settlement-events"
+  # mcp-control-plane: control-plane + agent-fleet + sentinel + escalation
+  MCP_CONTROL_PLANE_EH_HUBS: "control-plane-events,agent-fleet-events,sentinel-events,escalation-events"
+  # mcp-ull: settlement + canonical + gbcc
+  MCP_ULL_EH_HUBS: "settlement-events,korenet-canonical-events,gbcc-events"
+  # mcp-github: agent-fleet (CI/CD triggers)
+  MCP_GITHUB_EH_HUBS: "agent-fleet-events"
+  # mcp-runbook-executor: control-plane + escalation (runbook triggers)
+  MCP_RUNBOOK_EH_HUBS: "control-plane-events,escalation-events"
+---
+# ──────────────────────────────────────────────────────────────────────────────
+# mcp-graph-config: Full Graph bidirectional subscription wiring
+# ──────────────────────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-graph-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.io/component: mcp-graph
+    version: "7.7.7"
+data:
+  # ── Inbound: Graph → SB (Teams messages/events delivered to SB) ───────────
+  GRAPH_INBOUND_SB_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+  GRAPH_INBOUND_SB_TOPIC: "korenet-graph-events"
+
+  # ── Outbound: SB → Graph → Teams (SB events bridged to Teams channels) ────
+  GRAPH_OUTBOUND_SB_TOPIC: "korenet-teams-events"
+  GRAPH_OUTBOUND_SB_SUBSCRIPTION: "mcp-graph-outbound"
+
+  # ── Microsoft Graph subscriptions ────────────────────────────────────────
+  GRAPH_SUBSCRIPTION_EXPIRY_HOURS: "4277"
+  GRAPH_SUBSCRIPTION_CHANGE_TYPE: "created,updated"
+
+  # ── Teams resources to subscribe to ─────────────────────────────────────
+  GRAPH_TEAMS_ID: "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
+
+  # Resource paths (Graph API)
+  GRAPH_RESOURCE_TEAMS_MESSAGES: "/teams/fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4/channels/getAllMessages"
+  GRAPH_RESOURCE_CHANNEL_MESSAGES: "/teams/fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4/channels"
+
+  # ── Agent-to-Graph bidirectional routing ─────────────────────────────────
+  # Sentinel persona events → Graph → Teams (escalation notifications)
+  GRAPH_ROUTE_SENTINEL_ESCALATED_CHANNEL: "korenet-sentinel-channel"
+  # Control plane events → Graph → Teams (ops notifications)
+  GRAPH_ROUTE_CONTROL_PLANE_CHANNEL: "korenet-ops-channel"
+  # Payment events → Graph → Teams (payment alerts)
+  GRAPH_ROUTE_PAYMENT_EVENTS_CHANNEL: "korenet-payments-channel"
+  # Fleet heartbeat → Graph (liveness monitoring)
+  GRAPH_ROUTE_FLEET_HEARTBEAT_CHANNEL: "korenet-fleet-channel"
+  # GBCC events → Graph → Teams (GBCC status)
+  GRAPH_ROUTE_GBCC_CHANNEL: "korenet-gbcc-channel"
+  # PNR events → Graph → Teams (PNR arming status)
+  GRAPH_ROUTE_PNR_CHANNEL: "korenet-pnr-channel"
+  # Audit events → Graph → Teams
+  GRAPH_ROUTE_AUDIT_CHANNEL: "korenet-audit-channel"
+  # Runbook execution events → Graph → Teams
+  GRAPH_ROUTE_RUNBOOK_CHANNEL: "korenet-runbook-channel"

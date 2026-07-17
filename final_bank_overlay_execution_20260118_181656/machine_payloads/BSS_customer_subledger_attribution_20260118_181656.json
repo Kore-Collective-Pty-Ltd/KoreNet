@@ -1,0 +1,33 @@
+{
+  "document_id": "SA-BSS-20260118_181656-CDB7DFB0",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "AFRICA_SOUTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "BSS",
+    "name": "BOND STREET SECURITIES (PTY) LTD",
+    "swift": "BSSYZAJ1",
+    "country": "ZA",
+    "currency": "ZAR",
+    "region": "AFRICA_SOUTH",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "RTGS/SAMOS/SASWITCH"
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Core ledger vs suspense mismatch",
+    "Visibility != posting treated as breach"
+  ],
+  "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+  "lick_signature": "LICK-8D774A84419B7FD7E2A46FE15BFB4597",
+  "confirmation_hash": "06faaf13b24cd1fcd6a8832078b8dccae53745b4ed75749444b9d5fe81f3fac3"
+}

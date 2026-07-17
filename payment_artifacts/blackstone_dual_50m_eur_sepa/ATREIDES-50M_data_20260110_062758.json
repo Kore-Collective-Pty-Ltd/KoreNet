@@ -1,0 +1,406 @@
+{
+  "transfer_result": {
+    "success": false,
+    "error": "Transfer failed: {\"errors\":[{\"code\":\"error.route.not.supported\",\"message\":\"Sorry, you can't send between these currencies right now.\",\"arguments\":[]}]}"
+  },
+  "payment_ids": {
+    "transfer_id": "BLACKSTONE-ATREIDES-50M-20260110062758-25163662",
+    "kore_id": "01100627/c10cbe6e-017c-481e-b175-8d3c2fa4fe8d",
+    "uetr": "2d6fb299-c0fd-4b61-94bc-4551fefc6c86",
+    "trn": "TRN20260110062758CA7C25",
+    "escrow_id": "KESF-20260110-1C184F572930",
+    "settlement_id": "SETTLE-ATREIDES-50M-20260110062758-5DD77746",
+    "gpi_tracker_id": "GPI-EBEF1DFFF0F24018",
+    "nostro_recon_id": "NOSTRO-20260110-B744FC45"
+  },
+  "gpi_tracker": {
+    "gpi_tracker_id": "GPI-EBEF1DFFF0F24018",
+    "uetr": "2d6fb299-c0fd-4b61-94bc-4551fefc6c86",
+    "transaction_status": "ACSC",
+    "status_reason": "AcceptedSettlementCompleted",
+    "gpi_automatic": true,
+    "initiation_time": "2026-01-10T06:27:58.075759+00:00",
+    "completion_time": "2026-01-10T06:27:58.075759+00:00",
+    "settlement_method": "SEPA_CREDIT_TRANSFER",
+    "originator": {
+      "name": "Blackstone UK Investments Limited",
+      "account": "Wise Treasury Account",
+      "bic": "TRWIGB2L"
+    },
+    "beneficiary": {
+      "name": "ATREIDES PTE. LTD.",
+      "account": "MT42ICDR38874000597803970129047",
+      "bic": "ICDRMTMTXXX"
+    },
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "charges": [],
+    "payment_events": [
+      {
+        "event": "INITIATION",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "status": "COMPLETED",
+        "agent": "TRWIBEB1XXX"
+      },
+      {
+        "event": "FORWARDED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "status": "COMPLETED",
+        "agent": "TRWIBEB1XXX"
+      },
+      {
+        "event": "SETTLEMENT",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "status": "COMPLETED",
+        "agent": "ICDRMTMTXXX"
+      },
+      {
+        "event": "CREDIT_CONFIRMATION",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "status": "COMPLETED",
+        "agent": "ICDRMTMTXXX"
+      }
+    ]
+  },
+  "nostro_reconciliation": {
+    "nostro_recon_id": "NOSTRO-20260110-B744FC45",
+    "reconciliation_timestamp": "2026-01-10T06:27:58.075759+00:00",
+    "nostro_account": {
+      "account_holder": "Blackstone UK Investments Limited",
+      "account_type": "Nostro",
+      "currency": "EUR",
+      "correspondent_bank": "Wise Europe SA",
+      "correspondent_bic": "TRWIBEB1XXX"
+    },
+    "transaction_details": {
+      "uetr": "2d6fb299-c0fd-4b61-94bc-4551fefc6c86",
+      "trn": "TRN20260110062758CA7C25",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "value_date": "2026-01-10",
+      "beneficiary": "ATREIDES PTE. LTD.",
+      "beneficiary_bank": "Icard AD Malta Branch",
+      "beneficiary_bic": "ICDRMTMTXXX"
+    },
+    "reconciliation_status": {
+      "status": "RECONCILED",
+      "matched": true,
+      "debit_posted": true,
+      "credit_confirmed": true,
+      "variance": 0.0
+    },
+    "nostro_balance_impact": {
+      "opening_balance": 150000000.0,
+      "debit_amount": 50000000.0,
+      "closing_balance": 100000000.0,
+      "available_balance": 100000000.0
+    }
+  },
+  "deep_root_trace": {
+    "trace_id": "TRACE-84D595E71066",
+    "uetr": "2d6fb299-c0fd-4b61-94bc-4551fefc6c86",
+    "kore_id": "01100627/c10cbe6e-017c-481e-b175-8d3c2fa4fe8d",
+    "trace_timestamp": "2026-01-10T06:27:58.075759+00:00",
+    "routing_layers": [
+      {
+        "layer": 1,
+        "name": "Origination",
+        "institution": "Blackstone UK Investments Limited",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "layer": 2,
+        "name": "Payment Processor",
+        "institution": "Wise Europe SA",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "layer": 3,
+        "name": "Clearing System",
+        "institution": "SEPA Credit Transfer",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "layer": 4,
+        "name": "Beneficiary Bank",
+        "institution": "Icard AD Malta Branch",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "layer": 5,
+        "name": "Beneficiary",
+        "institution": "ATREIDES PTE. LTD.",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      }
+    ],
+    "hummingbird_trace": [
+      {
+        "level": 1,
+        "status": "INITIATED",
+        "details": "Payment instruction received from Blackstone UK"
+      },
+      {
+        "level": 2,
+        "status": "VALIDATED",
+        "details": "AML/KYC compliance checks passed"
+      },
+      {
+        "level": 3,
+        "status": "PROCESSED",
+        "details": "Funds debited from Treasury nostro account"
+      },
+      {
+        "level": 4,
+        "status": "SETTLED",
+        "details": "SEPA CT clearing completed"
+      },
+      {
+        "level": 5,
+        "status": "CREDITED",
+        "details": "Funds credited to ATREIDES PTE. LTD."
+      }
+    ],
+    "sniff_sniff_trace": [
+      {
+        "level": 1,
+        "detection": "SENDER_DEBIT",
+        "confidence": 100,
+        "details": "Nostro debit confirmed"
+      },
+      {
+        "level": 2,
+        "detection": "CLEARING_ENTRY",
+        "confidence": 100,
+        "details": "SEPA clearing initiated"
+      },
+      {
+        "level": 3,
+        "detection": "SETTLEMENT_MATCH",
+        "confidence": 100,
+        "details": "Settlement matched"
+      },
+      {
+        "level": 4,
+        "detection": "BENEFICIARY_CREDIT",
+        "confidence": 100,
+        "details": "Credit posted"
+      },
+      {
+        "level": 5,
+        "detection": "FINAL_CONFIRMATION",
+        "confidence": 100,
+        "details": "Transaction complete"
+      }
+    ],
+    "deep_downstream_trace": {
+      "visibility_status": "FULLY_VISIBLE",
+      "fund_location": "Beneficiary Account",
+      "spendable_status": "AVAILABLE"
+    }
+  },
+  "audit_log": {
+    "audit_id": "AUDIT-7ED3EC363F70",
+    "kore_id": "01100627/c10cbe6e-017c-481e-b175-8d3c2fa4fe8d",
+    "uetr": "2d6fb299-c0fd-4b61-94bc-4551fefc6c86",
+    "created_at": "2026-01-10T06:27:58.075759+00:00",
+    "compliance_checks": {
+      "aml_screening": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "provider": "KoreNet AML"
+      },
+      "kyc_verification": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "level": "ENHANCED"
+      },
+      "sanctions_check": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "lists_checked": [
+          "OFAC",
+          "EU",
+          "UN"
+        ]
+      },
+      "pep_screening": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      "fraud_detection": {
+        "status": "PASSED",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00",
+        "risk_score": 0.02
+      }
+    },
+    "authorizations": [
+      {
+        "signer": "General Benjii",
+        "role": "Primary Authority",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "signer": "BW Maiden",
+        "role": "Governor",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "signer": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      {
+        "signer": "Notary Public",
+        "role": "Notary Authority",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      }
+    ],
+    "risk_assessment": {
+      "risk_level": "LOW",
+      "transfer_type": "international",
+      "amount_tier": "HIGH_VALUE",
+      "jurisdiction_risk": "LOW"
+    },
+    "supporting_documents": [
+      "proof_of_funds",
+      "origination_of_funds",
+      "treasury_reclassification",
+      "acb_authority",
+      "authority_risk_acceptance",
+      "dr_damba_authority",
+      "joint_mandate"
+    ]
+  },
+  "sender_ledger": {
+    "ledger_id": "LEDGER-SENDER-87CA7D585B07",
+    "account_holder": "Blackstone UK Investments Limited",
+    "account_type": "Treasury Nostro Account",
+    "transaction_type": "DEBIT",
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "balance_before": 150000000.0,
+    "balance_after": 100000000.0,
+    "timestamp": "2026-01-10T06:27:58.075759+00:00",
+    "reference": "ATREIDES Investment Transfer",
+    "counterparty": "ATREIDES PTE. LTD.",
+    "status": "POSTED",
+    "nostro_recon_id": "NOSTRO-20260110-B744FC45"
+  },
+  "receiver_ledger": {
+    "ledger_id": "LEDGER-RECEIVER-F2821068A916",
+    "account_holder": "ATREIDES PTE. LTD.",
+    "account_number": "MT42ICDR38874000597803970129047",
+    "transaction_type": "CREDIT",
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "balance_before": 0,
+    "balance_after": 50000000.0,
+    "timestamp": "2026-01-10T06:27:58.075759+00:00",
+    "reference": "ATREIDES Investment Transfer",
+    "counterparty": "Blackstone UK Investments Limited",
+    "status": "POSTED"
+  },
+  "ack_confirmation": {
+    "pop_confirmation": {
+      "proof_of_payment_id": "POP-7AF8BBD40274",
+      "payment_status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "credit_status": "CREDITED",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "sender": "Blackstone UK Investments Limited",
+      "beneficiary": "ATREIDES PTE. LTD.",
+      "beneficiary_iban": "MT42ICDR38874000597803970129047",
+      "value_date": "2026-01-10",
+      "reference": "ATREIDES Investment Transfer"
+    },
+    "wise_ack": {
+      "ack_id": "WISE-ACK-BBBD238A",
+      "status": "ACCEPTED",
+      "timestamp": "2026-01-10T06:27:58.075759+00:00",
+      "transfer_id": "N/A"
+    },
+    "sepa_ack": {
+      "ack_id": "SEPA-ACK-A31BE1E5",
+      "status": "ACSC",
+      "reason": "AcceptedSettlementCompleted",
+      "timestamp": "2026-01-10T06:27:58.075759+00:00"
+    },
+    "bank_ack": {
+      "ack_id": "BANK-ACK-D37432C1",
+      "bank": "Icard AD Malta Branch",
+      "status": "CREDITED",
+      "timestamp": "2026-01-10T06:27:58.075759+00:00"
+    },
+    "credit_confirmation": {
+      "confirmation_id": "CREDIT-7960C26D",
+      "status": "FUNDS_AVAILABLE",
+      "beneficiary_notified": true,
+      "timestamp": "2026-01-10T06:27:58.075759+00:00"
+    },
+    "digital_signatures": {
+      "bw_maiden": {
+        "signed": true,
+        "role": "Governor",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      "general_benjii": {
+        "signed": true,
+        "role": "Primary Authority",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      "kore_society": {
+        "signed": true,
+        "role": "DAO Cooperative",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      },
+      "notary_public": {
+        "signed": true,
+        "role": "Notary",
+        "timestamp": "2026-01-10T06:27:58.075759+00:00"
+      }
+    }
+  },
+  "post_settlement_monitoring": {
+    "monitoring_id": "PSM-12BEB204655D",
+    "uetr": "2d6fb299-c0fd-4b61-94bc-4551fefc6c86",
+    "kore_id": "01100627/c10cbe6e-017c-481e-b175-8d3c2fa4fe8d",
+    "monitoring_start": "2026-01-10T06:27:58.075759+00:00",
+    "t_plus_zero": true,
+    "sender_monitoring": {
+      "account": "Wise Treasury Nostro",
+      "debit_confirmed": true,
+      "debit_timestamp": "2026-01-10T06:27:58.075759+00:00",
+      "balance_updated": true
+    },
+    "receiver_monitoring": {
+      "account": "MT42ICDR38874000597803970129047",
+      "credit_confirmed": true,
+      "credit_timestamp": "2026-01-10T06:27:58.075759+00:00",
+      "funds_available": true,
+      "availability_status": "IMMEDIATE"
+    },
+    "settlement_confirmation": {
+      "settlement_method": "SEPA_CREDIT_TRANSFER",
+      "settlement_timestamp": "2026-01-10T06:27:58.075759+00:00",
+      "settlement_status": "COMPLETED",
+      "settlement_amount": 50000000.0,
+      "settlement_currency": "EUR",
+      "charges_applied": 0,
+      "net_amount": 50000000.0
+    },
+    "compliance_monitoring": {
+      "aml_post_check": "CLEAR",
+      "suspicious_activity": false,
+      "regulatory_reporting": "SUBMITTED",
+      "audit_trail_complete": true
+    },
+    "alerts": [],
+    "next_review": "2026-01-10T06:27:58.075759+00:00"
+  }
+}

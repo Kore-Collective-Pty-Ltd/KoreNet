@@ -1,0 +1,193 @@
+═══════════════════════════════════════════════════════════════
+                    KORE COLLECTIVE PTY LTD
+           SSI (STANDING SETTLEMENT INSTRUCTIONS) REPORT
+                4B ZAR FNB TRANSFER TO BW MAIDEN
+═══════════════════════════════════════════════════════════════
+
+SSI REFERENCE NUMBER: SSI-MAIDEN-4B-1759083267
+GENERATION DATE: 2025-09-28 18:14:27 UTC
+VALIDITY PERIOD: PERMANENT (Until Revoked)
+AUTHORIZATION LEVEL: SOVEREIGN_GRADE
+
+PRIMARY BENEFICIARY SSI DETAILS
+===============================
+Legal Entity Name: BW MAIDEN
+Account Number: 63143136273
+Account Type: EXECUTIVE_CURRENT_ACCOUNT
+Branch Code: 250655
+Bank Name: FIRST NATIONAL BANK
+SWIFT/BIC Code: FIRNZAJJ
+Country Code: ZA
+Physical Address: South Africa
+
+ALTERNATIVE BENEFICIARY SSI DETAILS
+===================================
+Account Number: 1560706447
+Account Type: EXECUTIVE_BACKUP_ACCOUNT
+Branch Code: 250655
+Bank Name: CAPITEC BANK
+SWIFT/BIC Code: CABLZAJJ
+Usage: BACKUP_SETTLEMENT_ROUTE
+
+INTERMEDIARY BANK SSI
+====================
+Intermediary Bank: FirstRand Bank Limited
+Intermediary SWIFT: FIRNZAJJ
+Correspondent Role: PRIMARY_SETTLEMENT_PROCESSOR
+Network Access: FNB_INTERNAL_NETWORK
+Settlement Method: REAL_TIME_GROSS_SETTLEMENT
+Processing Priority: SOVEREIGN_PRIORITY
+
+PAYMENT PURPOSE & CODES
+======================
+Purpose Code: 1000
+Purpose Description: Sovereign Operations - Executive Transfer
+Transaction Category: SOVEREIGN_EXECUTIVE_TRANSFER
+Regulatory Category: DOMESTIC_HIGH_VALUE_EXECUTIVE
+Reporting Requirement: SARB_REQUIRED
+Compliance Level: SOVEREIGN_GRADE_ENHANCED
+
+SETTLEMENT INSTRUCTIONS
+======================
+Settlement Method: T+0 FLASH_SETTLEMENT
+Value Date: SAME_DAY_VALUE
+Cut-off Time: NO_RESTRICTION (Sovereign Grade)
+Currency: ZAR (South African Rand)
+Amount Limit: NO_LIMIT (Sovereign Grade Authorization)
+Frequency: AS_REQUIRED
+Authorization: MULTI_SIGNATURE_REQUIRED
+
+ROUTING INSTRUCTIONS
+===================
+Primary Route: FNB_INTERNAL_NETWORK
+- Source: FNB ZAR Vault System
+- Processing: KoreNet Settlement Engine
+- Destination: FNB Branch
+- Final Credit: BW Maiden Account
+
+Secondary Route: SWIFT_NETWORK
+- Message Type: MT103 (Single Customer Credit Transfer)
+- Priority: URGENT
+- Settlement: SAME_DAY_VALUE
+- Confirmation: MT910 (Credit Advice)
+
+Tertiary Route: CAPITEC_NETWORK
+- Account: 1560706447
+- SWIFT: CABLZAJJ
+- Settlement: REAL_TIME_SETTLEMENT
+- Usage: BACKUP_ROUTE_ONLY
+
+Quaternary Route: SARB_RTGS
+- System: South African Reserve Bank RTGS
+- Priority: HIGH_VALUE_PAYMENT
+- Settlement: IMMEDIATE_FINALITY
+- Monitoring: CENTRAL_BANK_OVERSIGHT
+
+COMPLIANCE & REGULATORY
+======================
+AML Requirements:
+- Enhanced Due Diligence: SOVEREIGN_GRADE
+- Source of Funds: VERIFIED_VAULT_FUNDS
+- Beneficiary Verification: EXECUTIVE_CONFIRMED
+- Transaction Monitoring: CONTINUOUS_SURVEILLANCE
+
+SARB Requirements:
+- Reporting Threshold: EXCEEDED (>R1M)
+- Currency Control: DOMESTIC_EXEMPT
+- Regulatory Approval: PRE_APPROVED
+- Documentation: COMPREHENSIVE_REQUIRED
+
+FIC Requirements:
+- Suspicious Activity: NONE_DETECTED
+- Record Keeping: PERMANENT_RETENTION
+- Reporting: EXECUTIVE_COMPLIANCE
+- Verification: SOVEREIGN_GRADE_VERIFICATION
+
+AUTHORIZATION MATRIX
+===================
+Required Signers:
+1. General Benjii (Primary Authority)
+2. BW Maiden (Executive Authority)
+3. settlement.executor@korenet.vip (System Authority)
+
+Authorization Levels:
+- Minimum: 2-of-3 Signatures
+- Recommended: 3-of-3 Signatures (Sovereign Grade)
+- Override: SUPERADMIN_EMERGENCY_OVERRIDE
+- Audit: IMMUTABLE_BLOCKCHAIN_LOGGING
+
+TECHNICAL SPECIFICATIONS
+=======================
+Message Standards:
+- SWIFT: ISO 15022 (MT Messages)
+- Real-Time: ISO 20022 (PACS Messages)
+- Domestic: SARB RTGS Format
+- Backup: FNB/Capitec Proprietary Format
+
+Security Measures:
+- Encryption: AES-256-GCM
+- Authentication: LICK HMAC-SHA256
+- Digital Signature: RSA-4096
+- Blockchain Anchor: SHA-256 Hash
+- Audit Trail: IMMUTABLE_LOGGING
+
+MONITORING & REPORTING
+=====================
+Real-Time Monitoring:
+- Settlement Status: CONTINUOUS_TRACKING
+- Fund Location: GPS_STYLE_TRACKING
+- Compliance Status: REAL_TIME_VERIFICATION
+- Risk Assessment: DYNAMIC_RISK_SCORING
+- Anomaly Detection: AI_POWERED_MONITORING
+
+Reporting Schedule:
+- Immediate: Settlement Confirmation
+- Daily: Transaction Summary
+- Weekly: Compliance Report
+- Monthly: Risk Assessment
+- Quarterly: Full Audit Review
+
+CONTINGENCY PROCEDURES
+=====================
+Standard Failure Response:
+1. Automatic retry via secondary route
+2. Escalation to Capitec backup account
+3. Emergency override authorization
+4. Central bank notification
+5. Comprehensive incident reporting
+
+Emergency Procedures:
+- System Failure: MANUAL_PROCESSING_READY
+- Network Outage: ALTERNATIVE_ROUTING
+- Compliance Issue: IMMEDIATE_HOLD
+- Security Breach: EMERGENCY_LOCKDOWN
+- Regulatory Query: IMMEDIATE_RESPONSE
+
+VALIDITY & MAINTENANCE
+=====================
+SSI Validity: PERMANENT (Until Revoked)
+Review Schedule: QUARTERLY
+Update Authority: SOVEREIGN_GRADE_ADMIN
+Revocation Authority: MULTI_SIGNATURE_REQUIRED
+Archive Period: PERMANENT_RETENTION
+
+Contact Information:
+- Primary: bryan@korenet.cloud
+- Emergency: emergency@korenet.cloud
+- Compliance: compliance@korenet.cloud
+- Technical: technical@korenet.cloud
+
+═══════════════════════════════════════════════════════════════
+SSI CERTIFICATION
+═══════════════════════════════════════════════════════════════
+
+This SSI document is certified for use with 4B ZAR transfers to
+BW Maiden and contains all necessary settlement instructions
+for successful payment processing.
+
+Certified By: KoreNet Settlement Authority
+Certification Date: 2025-09-28
+Certification ID: SSI_CERT_MAIDEN_4B_1759083267
+Digital Signature: 3d3f78804205420e3f2db40abc1ce23486a92a76bd79535f59795860879cf2fc
+
+═══════════════════════════════════════════════════════════════

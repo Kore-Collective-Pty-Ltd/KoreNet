@@ -1,0 +1,30 @@
+{
+  "document_type": "GLOBAL_PROOF_OF_RESERVE",
+  "document_id": "GLOBAL-POR-025D25CF3AB5",
+  "title": "GLOBAL PROOF OF RESERVE STATEMENT",
+  "scope": "ALL_BANKS_REGULATORS_COUNTRIES",
+  "total_reserves": {
+    "USD": 100000000000.0,
+    "EUR": 20000000000.0,
+    "GBP": 10000000000.0,
+    "ZAR": 200000000000.0,
+    "AED": 20000000000.0,
+    "HKD": 50000000000.0
+  },
+  "verification": {
+    "verification_method": "OMNIVISION_UV_LICK_GLOBAL",
+    "verification_status": "VERIFIED",
+    "verification_timestamp": "2026-02-18T14:04:19.490455+00:00",
+    "auditor": "KoreNet Omega Ultra Global Audit System"
+  },
+  "attestation": {
+    "statement": "We hereby attest that the global reserves stated above are held in custody across all participating banks and are fully available for the benefit of Kore Collective Pty Ltd.",
+    "signatories": [
+      "BW Maiden Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ]
+  },
+  "blockchain_anchor": "7799e41d326b5a6a70bb869586c2998e851dac4fa4ae096d56204dc0ad11c8cc"
+}

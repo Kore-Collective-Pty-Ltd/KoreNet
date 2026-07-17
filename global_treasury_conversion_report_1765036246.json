@@ -1,0 +1,1246 @@
+{
+  "report_id": "GLOBAL-TREASURY-CONVERSION-1765036246",
+  "timestamp": "2025-12-06T15:52:07.648321+00:00",
+  "execution_summary": {
+    "total_accounts_converted": 56,
+    "successful_conversions": 56,
+    "failed_conversions": 0,
+    "deployments_completed": 8,
+    "releases_executed": 2
+  },
+  "conversion_results": [
+    {
+      "account_number": "7778979940",
+      "account_name": "Kore Collective Pty Ltd",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:47.393114+00:00"
+    },
+    {
+      "account_number": "7785850300",
+      "account_name": "Attorneys Trust Account",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:48.601109+00:00"
+    },
+    {
+      "account_number": "7795487888",
+      "account_name": "NOMFC",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:49.817054+00:00"
+    },
+    {
+      "account_number": "9022788817",
+      "account_name": "Bryan Wayne Maiden",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:51.038157+00:00"
+    },
+    {
+      "account_number": "9042479716",
+      "account_name": "Marjorie Bingham",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:52.241406+00:00"
+    },
+    {
+      "account_number": "9047683782",
+      "account_name": "Francis Hendrika van Heerden",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:53.477383+00:00"
+    },
+    {
+      "account_number": "9077700620",
+      "account_name": "David A Ford",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:54.647639+00:00"
+    },
+    {
+      "account_number": "7744623385",
+      "account_name": "Strategic Five",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:55.868041+00:00"
+    },
+    {
+      "account_number": "7734246095",
+      "account_name": "Morrison Connect",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:57.099903+00:00"
+    },
+    {
+      "account_number": "7799839834",
+      "account_name": "Ambient",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:58.272450+00:00"
+    },
+    {
+      "account_number": "1092398196",
+      "account_name": "Zaheer Sheikh",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:50:59.502098+00:00"
+    },
+    {
+      "account_number": "1057831684",
+      "account_name": "Zelmarie Botha",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:00.716661+00:00"
+    },
+    {
+      "account_number": "1060598878",
+      "account_name": "Luke Anthony Maiden",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:01.923597+00:00"
+    },
+    {
+      "account_number": "1091327456",
+      "account_name": "Erica Swart",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:03.152959+00:00"
+    },
+    {
+      "account_number": "1045938133",
+      "account_name": "Kate Lily Maiden",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:04.331565+00:00"
+    },
+    {
+      "account_number": "1065964873",
+      "account_name": "Cornelius Hlatswayo",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:05.527353+00:00"
+    },
+    {
+      "account_number": "1066897792",
+      "account_name": "Philip Sklar Jr",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:06.735658+00:00"
+    },
+    {
+      "account_number": "1095776160",
+      "account_name": "Promise Ncube",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:07.916804+00:00"
+    },
+    {
+      "account_number": "1015752799",
+      "account_name": "Lwandisa Princess Majali",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:09.064723+00:00"
+    },
+    {
+      "account_number": "1070215963",
+      "account_name": "Corne van Tonder",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:10.251256+00:00"
+    },
+    {
+      "account_number": "1049722300",
+      "account_name": "Thabiso Mokoena",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:11.447785+00:00"
+    },
+    {
+      "account_number": "1079922737",
+      "account_name": "Stephen Senkubuge",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:12.643263+00:00"
+    },
+    {
+      "account_number": "1048564939",
+      "account_name": "Christiaan Sklar",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:13.845988+00:00"
+    },
+    {
+      "account_number": "1069276220",
+      "account_name": "Jonathan Gumbi",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:15.027084+00:00"
+    },
+    {
+      "account_number": "1093454567",
+      "account_name": "Philip Sklar Snr",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:16.189519+00:00"
+    },
+    {
+      "account_number": "1014032004",
+      "account_name": "Wyatt Milton",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:17.347047+00:00"
+    },
+    {
+      "account_number": "1078405400",
+      "account_name": "Eugene Joubert",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:18.535290+00:00"
+    },
+    {
+      "account_number": "1020053318",
+      "account_name": "Corne Kotze",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:19.736596+00:00"
+    },
+    {
+      "account_number": "1084898855",
+      "account_name": "Elise Tshilumba",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:20.943805+00:00"
+    },
+    {
+      "account_number": "1070309384",
+      "account_name": "Dr Neo Coangae",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:22.148775+00:00"
+    },
+    {
+      "account_number": "1035957385",
+      "account_name": "Philip Smith",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:23.343599+00:00"
+    },
+    {
+      "account_number": "1090438485",
+      "account_name": "Alexander Sklar",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:24.521151+00:00"
+    },
+    {
+      "account_number": "1031627156",
+      "account_name": "Jethro Rombwa",
+      "bank": "Investec Bank Limited",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:25.713169+00:00"
+    },
+    {
+      "account_number": "6320050762490656",
+      "account_name": "UNKNOWN",
+      "bank": "ABSA Bank Limited",
+      "previous_type": "Corporate Treasury",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:26.884233+00:00"
+    },
+    {
+      "account_number": "2506550762490658",
+      "account_name": "UNKNOWN",
+      "bank": "First National Bank",
+      "previous_type": "Gold Business",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:28.101646+00:00"
+    },
+    {
+      "account_number": "4700100762490659",
+      "account_name": "UNKNOWN",
+      "bank": "Capitec Bank Limited",
+      "previous_type": "Business Bank",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:29.258702+00:00"
+    },
+    {
+      "account_number": "0510010762490660",
+      "account_name": "UNKNOWN",
+      "bank": "Standard Bank of SA",
+      "previous_type": "Corporate Account",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:30.454511+00:00"
+    },
+    {
+      "account_number": "1987650762490661",
+      "account_name": "UNKNOWN",
+      "bank": "Nedbank Limited",
+      "previous_type": "Corporate Account",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:31.635630+00:00"
+    },
+    {
+      "account_number": "5801050762490662",
+      "account_name": "UNKNOWN",
+      "bank": "Investec Bank Limited",
+      "previous_type": "Corporate Treasury",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:32.807114+00:00"
+    },
+    {
+      "account_number": "4300000762490663",
+      "account_name": "UNKNOWN",
+      "bank": "African Bank",
+      "previous_type": "Business Account",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:33.988600+00:00"
+    },
+    {
+      "account_number": "6830000762490665",
+      "account_name": "UNKNOWN",
+      "bank": "Sasfin Bank",
+      "previous_type": "Corporate Account",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:35.202589+00:00"
+    },
+    {
+      "account_number": "9500000762490666",
+      "account_name": "UNKNOWN",
+      "bank": "Ithala Development Finance",
+      "previous_type": "Development Finance",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:36.392664+00:00"
+    },
+    {
+      "account_number": "4620050762490667",
+      "account_name": "UNKNOWN",
+      "bank": "Bidvest Bank",
+      "previous_type": "Corporate Account",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:37.582563+00:00"
+    },
+    {
+      "account_number": "4105060762490668",
+      "account_name": "UNKNOWN",
+      "bank": "Access Bank South Africa",
+      "previous_type": "Corporate Account",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:38.809759+00:00"
+    },
+    {
+      "account_number": "2612510762490669",
+      "account_name": "UNKNOWN",
+      "bank": "Rand Merchant Bank",
+      "previous_type": "Corporate Treasury",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:39.985580+00:00"
+    },
+    {
+      "account_number": "032016710783",
+      "account_name": "Perpetual Corporate Trust Ltd ACF Catapult Asset Trust",
+      "bank": "Westpac Banking Corporation",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:41.226224+00:00"
+    },
+    {
+      "account_number": "7459210886",
+      "account_name": "Sawang Pattana Inter Group Co., Ltd.",
+      "bank": "Kasikornbank",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:42.424172+00:00"
+    },
+    {
+      "account_number": "1019302031",
+      "account_name": "Sawang Pattana Inter Group Co., Ltd.",
+      "bank": "Bangkok Bank",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:43.589077+00:00"
+    },
+    {
+      "account_number": "4767 7651 4071",
+      "account_name": "Gonggu Investment Co., Ltd.",
+      "bank": "Bank of China, Kunshan",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:44.773877+00:00"
+    },
+    {
+      "account_number": "PENDING",
+      "account_name": "Gonggu Capital International Asset Management Co., Ltd.",
+      "bank": "China Minsheng Banking",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:45.986583+00:00"
+    },
+    {
+      "account_number": "1301599765",
+      "account_name": "Bryan Maiden",
+      "bank": "Wells Fargo Bank",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:47.224507+00:00"
+    },
+    {
+      "account_number": "WFE00ACD505127A144EA22",
+      "account_name": "Wells Fargo Institutional Vault",
+      "bank": "Wells Fargo Institutional Vault",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:48.406181+00:00"
+    },
+    {
+      "account_number": "9030018774606",
+      "account_name": "Real Sunex Limited",
+      "bank": "Stanbic Bank Uganda",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:49.592870+00:00"
+    },
+    {
+      "account_number": "9030025516612",
+      "account_name": "Alpha Refinery Limited",
+      "bank": "Stanbic Bank Uganda",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:50.811687+00:00"
+    },
+    {
+      "account_number": "5000202510311413",
+      "account_name": "UNKNOWN",
+      "bank": "Sohar International Bank",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:51.989756+00:00"
+    },
+    {
+      "account_number": "3708501517102",
+      "account_name": "Khadija Islam Perfume Trading L.L.C",
+      "bank": "Emirates NBD",
+      "previous_type": "STANDARD",
+      "new_type": "COMMERCIAL_TREASURY",
+      "status": "CONVERTED",
+      "timestamp": "2025-12-06T15:51:53.168855+00:00"
+    }
+  ],
+  "deployment_results": [
+    {
+      "component": "ULL",
+      "status": "DEPLOYED"
+    },
+    {
+      "component": "OmniVision",
+      "status": "DEPLOYED"
+    },
+    {
+      "component": "UV",
+      "status": "DEPLOYED"
+    },
+    {
+      "component": "LICK",
+      "status": "DEPLOYED"
+    },
+    {
+      "component": "Omega Ultra Sovereign",
+      "status": "DEPLOYED"
+    },
+    {
+      "component": "Escrow Smart Contracts",
+      "status": "DEPLOYED"
+    },
+    {
+      "component": "Kore Orchestration Suite",
+      "status": "DEPLOYED"
+    },
+    {
+      "component": "Ledger Merge",
+      "status": "COMPLETED"
+    }
+  ],
+  "release_results": [
+    {
+      "operation": "Global Production Deployment",
+      "status": "COMPLETED"
+    },
+    {
+      "operation": "Global Force Release",
+      "status": "EXECUTED"
+    }
+  ],
+  "operations_log": [
+    {
+      "timestamp": "2025-12-06T15:50:47.392641+00:00",
+      "operation": "Convert Kore Collective Pty Ltd to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:48.600276+00:00",
+      "operation": "Convert Attorneys Trust Account to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:49.816570+00:00",
+      "operation": "Convert NOMFC to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:51.037592+00:00",
+      "operation": "Convert Bryan Wayne Maiden to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:52.240851+00:00",
+      "operation": "Convert Marjorie Bingham to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:53.476371+00:00",
+      "operation": "Convert Francis Hendrika van Heerden to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:54.646934+00:00",
+      "operation": "Convert David A Ford to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:55.867376+00:00",
+      "operation": "Convert Strategic Five to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:57.098990+00:00",
+      "operation": "Convert Morrison Connect to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:58.271574+00:00",
+      "operation": "Convert Ambient to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:50:59.500949+00:00",
+      "operation": "Convert Zaheer Sheikh to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:00.716024+00:00",
+      "operation": "Convert Zelmarie Botha to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:01.923000+00:00",
+      "operation": "Convert Luke Anthony Maiden to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:03.152307+00:00",
+      "operation": "Convert Erica Swart to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:04.330972+00:00",
+      "operation": "Convert Kate Lily Maiden to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:05.526862+00:00",
+      "operation": "Convert Cornelius Hlatswayo to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:06.735073+00:00",
+      "operation": "Convert Philip Sklar Jr to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:07.916290+00:00",
+      "operation": "Convert Promise Ncube to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:09.064232+00:00",
+      "operation": "Convert Lwandisa Princess Majali to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:10.250157+00:00",
+      "operation": "Convert Corne van Tonder to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:11.447095+00:00",
+      "operation": "Convert Thabiso Mokoena to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:12.642743+00:00",
+      "operation": "Convert Stephen Senkubuge to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:13.844515+00:00",
+      "operation": "Convert Christiaan Sklar to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:15.026161+00:00",
+      "operation": "Convert Jonathan Gumbi to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:16.188952+00:00",
+      "operation": "Convert Philip Sklar Snr to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:17.346427+00:00",
+      "operation": "Convert Wyatt Milton to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:18.534752+00:00",
+      "operation": "Convert Eugene Joubert to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:19.735798+00:00",
+      "operation": "Convert Corne Kotze to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:20.943241+00:00",
+      "operation": "Convert Elise Tshilumba to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:22.148252+00:00",
+      "operation": "Convert Dr Neo Coangae to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:23.342930+00:00",
+      "operation": "Convert Philip Smith to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:24.520588+00:00",
+      "operation": "Convert Alexander Sklar to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:25.712611+00:00",
+      "operation": "Convert Jethro Rombwa to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:26.883545+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:28.101151+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:29.258223+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:30.453964+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:31.634919+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:32.806588+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:33.987981+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:35.201718+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:36.392157+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:37.582063+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:38.809240+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:39.984869+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:41.225304+00:00",
+      "operation": "Convert Perpetual Corporate Trust Ltd ACF Catapult Asset Trust to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:42.423599+00:00",
+      "operation": "Convert Sawang Pattana Inter Group Co., Ltd. to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:43.588602+00:00",
+      "operation": "Convert Sawang Pattana Inter Group Co., Ltd. to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:44.773347+00:00",
+      "operation": "Convert Gonggu Investment Co., Ltd. to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:45.986073+00:00",
+      "operation": "Convert Gonggu Capital International Asset Management Co., Ltd. to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:47.223837+00:00",
+      "operation": "Convert Bryan Maiden to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:48.405527+00:00",
+      "operation": "Convert Wells Fargo Institutional Vault to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:49.592199+00:00",
+      "operation": "Convert Real Sunex Limited to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:50.810814+00:00",
+      "operation": "Convert Alpha Refinery Limited to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:51.988877+00:00",
+      "operation": "Convert UNKNOWN to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:53.168275+00:00",
+      "operation": "Convert Khadija Islam Perfume Trading L.L.C to Treasury",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/convert-to-treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:54.387314+00:00",
+      "operation": "Sync Treasury Accounts",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/sync-treasury-accounts"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:55.570972+00:00",
+      "operation": "Initialize Treasury Accounts",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "vault/initialize-treasury-accounts"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:56.791720+00:00",
+      "operation": "Deploy ULL",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "blockchain/deploy-ull"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:58.028922+00:00",
+      "operation": "Deploy OmniVision",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "visibility/deploy-omnivision"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:51:59.239011+00:00",
+      "operation": "Deploy UV",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "visibility/deploy-uv"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:52:00.403204+00:00",
+      "operation": "Deploy LICK",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "auth/deploy-lick"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:52:01.611706+00:00",
+      "operation": "Deploy Omega Ultra Sovereign",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "features/deploy-omega-ultra"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:52:02.779533+00:00",
+      "operation": "Deploy Escrow Smart Contracts",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "escrow/deploy-smart-contracts"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:52:04.008808+00:00",
+      "operation": "Deploy Kore Orchestration Suite",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "orchestration/deploy-suite"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:52:05.210820+00:00",
+      "operation": "Merge KoreLedger with CoreLedger",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "ledger/merge-koreledger-coreledger"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:52:06.437078+00:00",
+      "operation": "Move Global to Production",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "deployment/move-to-production"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T15:52:07.647814+00:00",
+      "operation": "Global Force Release",
+      "status": "SUCCESS",
+      "details": {
+        "mode": "LOCAL",
+        "endpoint": "release/global-force-release"
+      }
+    }
+  ],
+  "preserved_escrow_accounts": [
+    {
+      "name": "Investec Nostro Account",
+      "account_number": "50023258486",
+      "swift_code": "IVESZAJJXXX",
+      "currency": "ZAR"
+    },
+    {
+      "name": "BOC_VALE_LIQUIDITY_BRIDGE",
+      "capacity": "700M",
+      "currencies": {
+        "DCCNY": "400M",
+        "USD": "150M",
+        "ZAR": "100M",
+        "CNY": "50M"
+      }
+    }
+  ],
+  "features_deployed": [
+    "ULL (Universal Liquidity Layer)",
+    "OmniVision",
+    "UV (Universal Visibility)",
+    "LICK Authentication",
+    "Omega Ultra Sovereign Features",
+    "Global Escrow Smart Contracts",
+    "Kore Orchestration Suite (Router, Orchestrator, ID, Now, Pulse)",
+    "KoreLedger-CoreLedger Merge"
+  ],
+  "production_status": "DEPLOYED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:32.271097+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:32.271097+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:32.271107+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:32.271111+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.271114+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:32.271114+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:32.271114+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:32.271114+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:32.271114+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:32.271114+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:32.271114+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

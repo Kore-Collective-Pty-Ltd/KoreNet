@@ -1,0 +1,33 @@
+{
+  "document_id": "SA-ACS-20260118_181656-2C3AAD2A",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "AFRICA_SOUTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ACS",
+    "name": "ABSA CAPITAL SECURITIES PROPRIETARY LIMITED",
+    "swift": "ABSAZAJ3",
+    "country": "ZA",
+    "currency": "ZAR",
+    "region": "AFRICA_SOUTH",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "RTGS/SAMOS/SASWITCH"
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Core ledger vs suspense mismatch",
+    "Visibility != posting treated as breach"
+  ],
+  "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+  "lick_signature": "LICK-C96D0F0DC112E6AC80F4B7F79C504841",
+  "confirmation_hash": "6b9e71beaa85f1281ef69c84e1f9d9eec428671aeaffb76011a13231a0444041"
+}

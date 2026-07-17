@@ -1,0 +1,8 @@
+host:
+  enabled: true
+  domain: umbrella.korenet.cloud
+  ingressClassName: nginx
+
+  tls:
+    enabled: true
+    secretName: wildcardcloudcert-fullchain

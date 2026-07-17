@@ -1,0 +1,164 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bitcoin-cli
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bitcoin-cli-config
+  namespace: bitcoin-cli
+data:
+  bitcoin.conf: |
+    # bitcoin-cli helper config
+    rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local
+    rpcport=38332
+    rpcuser=korebtc_rpc
+    rpcpassword=e7842077e76572dec1bd0700fed7f7644a85f553ef115514
+  mining-entrypoint.sh: |
+    #!/bin/bash
+    set -e
+    
+    BITCOIND_ADDR="${BITCOIND_ADDR:-korebtc-node-korebtc-node.korebtc.svc.cluster.local:38332}"
+    RPC_USER="${RPC_USER:-korebtc_rpc}"
+    RPC_PASS="${RPC_PASS:-e7842077e76572dec1bd0700fed7f7644a85f553ef115514}"
+    WALLET_NAME="${WALLET_NAME:-mining-wallet}"
+    MINE_ADDRESS="${MINE_ADDRESS}"
+    
+    # Use system bitcoin-cli or compiled one
+    CLI_BIN="bitcoin-cli"
+    if [ ! -x "$(command -v $CLI_BIN)" ]; then
+      CLI_BIN="/opt/bitcoin-27.0/bin/bitcoin-cli"
+    fi
+    
+    CLI="$CLI_BIN -rpcconnect=${BITCOIND_ADDR%:*} -rpcport=${BITCOIND_ADDR#*:} -rpcuser=$RPC_USER -rpcpassword=$RPC_PASS"
+    
+    echo "[bitcoin-cli] connecting to $BITCOIND_ADDR as $RPC_USER"
+    sleep 5  # wait for image pull/extraction if needed
+    $CLI getblockcount 2>/dev/null && echo "[bitcoin-cli] ✓ RPC connection OK" || echo "[bitcoin-cli] ⚠ RPC connection pending..."
+    
+    echo "[bitcoin-cli] loading or creating wallet: $WALLET_NAME"
+    $CLI loadwallet "$WALLET_NAME" 2>/dev/null || $CLI createwallet "$WALLET_NAME" 2>/dev/null || echo "[bitcoin-cli] wallet setup skipped (may already exist)"
+    
+    if [ -z "$MINE_ADDRESS" ]; then
+      echo "[bitcoin-cli] generating new address for mining"
+      MINE_ADDRESS=$($CLI -rpcwallet="$WALLET_NAME" getnewaddress 2>/dev/null || echo "bc1qtest") || MINE_ADDRESS="bc1qtest"
+      echo "[bitcoin-cli] mining address: $MINE_ADDRESS"
+    fi
+    
+    echo "[bitcoin-cli] bitcoin0cli ready. Usage:"
+    echo "  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=e7842077e76572dec1bd0700fed7f7644a85f553ef115514 getblockcount"
+    echo "  kubectl exec -n bitcoin-cli bitcoin-cli-0 -- bitcoin-cli -rpcconnect=korebtc-node-korebtc-node.korebtc.svc.cluster.local -rpcport=38332 -rpcuser=korebtc_rpc -rpcpassword=e7842077e76572dec1bd0700fed7f7644a85f553ef115514 generatetoaddress 100 $MINE_ADDRESS"
+    
+    # keep pod alive
+    tail -f /dev/null
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bitcoin-cli
+  namespace: bitcoin-cli
+  labels:
+    app: bitcoin-cli
+spec:
+  serviceName: bitcoin-cli
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bitcoin-cli
+  template:
+    metadata:
+      labels:
+        app: bitcoin-cli
+    spec:
+      containers:
+      - name: bitcoin-cli
+        image: alpine:3.19
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh"]
+        args:
+        - -c
+        - |
+          apk add --no-cache curl wget bash python3 py3-requests
+          # Download bitcoin-cli if not in image
+          if ! command -v bitcoin-cli &>/dev/null; then
+            echo "Installing bitcoin-cli from binary..."
+            wget -q https://bitcoincore.org/bin/bitcoin-core-27.0/bitcoin-27.0-x86_64-linux-gnu.tar.gz -O /tmp/btc.tar.gz
+            tar -xzf /tmp/btc.tar.gz -C /opt/ 2>/dev/null || true
+            ln -sf /opt/bitcoin-27.0/bin/bitcoin-cli /usr/local/bin/bitcoin-cli 2>/dev/null || true
+          fi
+          /scripts/mining-entrypoint.sh
+        env:
+        - name: BITCOIND_ADDR
+          value: "korebtc-node-korebtc-node.korebtc.svc.cluster.local:38332"
+        - name: RPC_USER
+          value: "korebtc_rpc"
+        - name: RPC_PASS
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-cli-rpc
+              key: password
+        - name: WALLET_NAME
+          value: "mining-wallet"
+        volumeMounts:
+        - name: scripts
+          mountPath: /scripts
+        - name: bitcoin-data
+          mountPath: /data
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 1000m
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: false
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: scripts
+        configMap:
+          name: bitcoin-cli-config
+          defaultMode: 0755
+      - name: bitcoin-data
+        emptyDir: {}
+      affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                  - korebtc-node
+              topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bitcoin-cli-rpc
+  namespace: bitcoin-cli
+type: Opaque
+stringData:
+  password: "e7842077e76572dec1bd0700fed7f7644a85f553ef115514"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bitcoin-cli
+  namespace: bitcoin-cli
+  labels:
+    app: bitcoin-cli
+spec:
+  clusterIP: None
+  selector:
+    app: bitcoin-cli
+  ports:
+  - name: cli
+    port: 9999
+    targetPort: 9999

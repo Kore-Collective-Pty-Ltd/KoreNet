@@ -1,0 +1,36 @@
+==============================================================================
+MT910 - CONFIRMATION OF CREDIT - BANK ISSUED
+==============================================================================
+
+BANK: Metropolitan Bank and Trust Company
+SWIFT: MBTCPHMMXXX
+DATE: 13/04/2026  TIME: 20:22:09 UTC
+
+{1:F01MBTCPHMMAXXX0000000000}
+{2:O9101000260413MBTCPHMMAXXX00000000001000260413N}
+{3:{108:e5ba4d87684846ca8e313f1ff9fc7147}}
+{4:
+:20:KC-METROBANK-CHF-2026-04-13-684189
+:25:292-2-9200896-6
+:32A:260625CHF500000000,00
+:50K:KORE COLLECTIVE PTY LTD
+70 KRUGER STREET PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685, SOUTH AFRICA
+:52A:MBTCPHMMXXX
+:56A:MBTCPHMMXXX
+:72:/INS/CREDIT CONFIRMED T+0
+:86:/KORE/KC-METROBANK-CHF-2026-04-13-684189/VAL/260625/CHGS/OUR/RMT/KORENET SETTLEMENT
+-}
+
+CREDIT NOTIFICATION DETAILS
+------------------------------------------------------------------------------
+Account Credited     : 292-2-9200896-6
+Account Name         : First Fideliter Holdings Inc
+Amount               : CHF 500,000,000.00
+Value Date           : 2026-04-13
+Credit Status        : POSTED - SPENDABLE
+Booking Reference    : KC-METROBANK-CHF-2026-04-13-684189
+UETR                 : e5ba4d87684846ca8e313f1ff9fc7147
+
+This MT910 confirms the credit of the above amount to the beneficiary
+account. Funds are immediately available (T+0 settlement).
+==============================================================================

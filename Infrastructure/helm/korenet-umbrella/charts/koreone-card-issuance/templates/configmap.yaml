@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "koreone-card-issuance.fullname" . }}-config
+  labels: {{ include "koreone-card-issuance.labels" . | nindent 4 }}
+{{- $envMap := include "koreone-card-issuance.envMap" . | fromYaml | default (dict) }}
+data:
+  appsettings.json: |
+    {
+      "Logging": {
+        "LogLevel": {
+          "Default": "{{ .Values.monitoring.logging.level }}",
+          "Microsoft.AspNetCore": "Warning",
+          "Microsoft.EntityFrameworkCore": "Warning"
+        }
+      },
+      "AllowedHosts": "*",
+      "CardIssuance": {
+        "ProgramCode": "{{ $envMap.PROGRAM_CODE }}",
+        "Scheme": "{{ $envMap.SCHEME }}",
+        "ProductTier": "{{ $envMap.PRODUCT_TIER }}",
+        "DampeningWindowHours": {{ $envMap.DAMPENING_WINDOW_HOURS | default 24 }}
+      },
+      "Sentinel": {
+        "Enabled": {{ .Values.sentinel.enabled }},
+        "HumanGateActor": "{{ .Values.sentinel.humanGateActor }}",
+        "EscalationMode": "{{ .Values.sentinel.escalationMode }}",
+        "DampeningWindowHours": {{ .Values.sentinel.dampeningWindowHours }},
+        "Tiers": {
+          "Tier0": {
+            "Name": "OBSERVATION",
+            "SlaHours": 24,
+            "AutoTrigger": true
+          },
+          "Tier1": {
+            "Name": "TECHNICAL_NUDGE",
+            "SlaHours": 48,
+            "AutoTrigger": true
+          },
+          "Tier2": {
+            "Name": "OPERATIONS_ESCALATION",
+            "SlaHours": 72,
+            "AutoTrigger": true
+          },
+          "Tier3": {
+            "Name": "COMPLIANCE_NOTICE",
+            "SlaHours": 120,
+            "AutoTrigger": true
+          },
+          "Tier4": {
+            "Name": "EXECUTIVE_NOTICE",
+            "SlaHours": 168,
+            "AutoTrigger": true
+          },
+          "Tier5": {
+            "Name": "REGULATORY_READINESS",
+            "SlaHours": 0,
+            "AutoTrigger": false,
+            "HumanGateRequired": true
+          }
+        },
+        "HumanGate": {
+          "Mode": "SINGLE_STEP",
+          "EnforceStrictIdentity": true,
+          "AllowDelegation": false
+        },
+        "GlobalPolicies": {
+          "NoSilentFailures": true,
+          "EscalationMonotonic": true,
+          "EvidenceRequired": true,
+          "AccuseNever": true,
+          "RecordAlways": true
+        }
+      },
+      "Grpc": {
+        "Enabled": {{ .Values.grpc.enabled }},
+        "Reflection": {{ .Values.grpc.reflection }},
+        "MaxReceiveMessageSize": {{ .Values.grpc.maxReceiveMessageSize }},
+        "MaxSendMessageSize": {{ .Values.grpc.maxSendMessageSize }}
+      },
+      "Processor": {
+        "Enabled": {{ .Values.processor.enabled }},
+        "Endpoint": "{{ .Values.processor.endpoint }}",
+        "TimeoutSeconds": {{ .Values.processor.timeout }}
+      },
+      "WalletProvisioning": {
+        "Enabled": {{ .Values.walletProvisioning.enabled }},
+        "ApplePay": {
+          "Enabled": {{ .Values.walletProvisioning.applePay.enabled }}
+        },
+        "GooglePay": {
+          "Enabled": {{ .Values.walletProvisioning.googlePay.enabled }}
+        },
+        "SamsungPay": {
+          "Enabled": {{ .Values.walletProvisioning.samsungPay.enabled }}
+        }
+      },
+      "Monitoring": {
+        "Prometheus": {
+          "Enabled": {{ .Values.monitoring.prometheus.enabled }},
+          "Port": {{ .Values.monitoring.prometheus.port }},
+          "Path": "{{ .Values.monitoring.prometheus.path }}"
+        },
+        "Tracing": {
+          "Enabled": {{ .Values.monitoring.tracing.enabled }},
+          "JaegerEndpoint": "{{ .Values.monitoring.tracing.jaegerEndpoint }}"
+        }
+      }
+    }

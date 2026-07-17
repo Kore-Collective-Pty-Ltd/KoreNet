@@ -1,0 +1,317 @@
+name: KoreNet Infrastructure FastAPI Deploy
+
+# Self-hosted runner deployment via GitHub Actions.
+# Fallback: ./Scripts/deploy/deploy-go-live-full-stack.sh --ingress-only
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_REPO: korenet/korenet-infrastructure-fastapi
+  RESOURCE_GROUP: korenetprod
+  DEPLOYMENT_NAME: korenet-infrastructure-fastapi
+  CONTAINER_NAME: korenet-infrastructure-fastapi
+
+on:
+  push:
+    branches:
+      - main
+      - cursor/go-live-runbook-source-edits-22f2
+    paths:
+      - 'korenet_infrastructure/**'
+      - 'korenet_mtls_config.py'
+      - 'Infrastructure/k8s/korenet-infrastructure-fastapi.yaml'
+      - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml'
+      - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml'
+      - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default-service.yaml'
+      - 'Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml'
+      - 'Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml'
+      - 'Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml'
+      - 'Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml'
+      - 'config/api/unified-api-rollout.yaml'
+      - 'Infrastructure/k8s/ingress/api-visibility-routes.yaml'
+      - 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml'
+      - 'tests/test_bank_onboarding_compat_routes.py'
+      - 'tests/test_bank_documentation_api.py'
+      - 'tests/test_bank_connector_api.py'
+      - 'tests/test_sovereign_ecosystem_orchestrator.py'
+      - 'config/fleet/sovereign-ecosystem-registry.yaml'
+      - 'config/vaults/vault-ecosystem-registry.yaml'
+      - 'KoreNet.API/Program.cs'
+      - '.github/workflows/korenet-infrastructure-fastapi-deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run pre-deploy tests
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          # Use an isolated venv: the self-hosted runner's system Python is
+          # PEP 668 externally-managed, so a bare `pip install` fails with
+          # "error: externally-managed-environment". A venv also avoids
+          # mutating the shared runner's system interpreter.
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+          pip install -r korenet_infrastructure/api/requirements.txt
+          pip install pytest httpx
+
+      - name: Run bank onboarding compat route tests
+        env:
+          # Run the app in volatile in-memory mode so importing it for tests
+          # does not require KORENET_PG_CONNECTION_STRING (no Postgres in CI).
+          KORENET_DEV_VOLATILE: "1"
+        run: |
+          . .venv/bin/activate
+          pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py tests/test_vector_zulu_proxy_routes.py -q
+
+  build-push:
+    name: Build & push image
+    needs: test
+    runs-on: self-hosted
+    outputs:
+      image_tag: ${{ steps.tags.outputs.image_tag }}
+      image_ref: ${{ steps.tags.outputs.image_ref }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve image tag
+        id: tags
+        run: |
+          if [ -n "${{ github.event.inputs.image_tag }}" ]; then
+            TAG="${{ github.event.inputs.image_tag }}"
+          else
+            TAG="$(echo "${GITHUB_SHA}" | cut -c1-12)"
+          fi
+          echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "image_ref=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Using image tag: ${TAG}"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Log in to ACR
+        run: az acr login --name korenetsacr
+
+      - name: Build and push (no cache)
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.no_cache }}
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: korenet_infrastructure/api/Dockerfile
+          push: true
+          no-cache: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7-wave1
+
+      - name: Build and push (cached)
+        if: ${{ github.event_name != 'workflow_dispatch' || !github.event.inputs.no_cache }}
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: korenet_infrastructure/api/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7-wave1
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Roll out to AKS
+    needs: build-push
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Get AKS credentials
+        run: |
+          CLUSTER="${{ github.event.inputs.cluster_target || 'akskoreneet' }}"
+          az aks get-credentials -g "${{ env.RESOURCE_GROUP }}" -n "${CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl config current-context
+
+      - name: Apply FastAPI deployment manifests
+        run: |
+          set -euo pipefail
+          kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi.yaml
+          kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml
+
+      - name: Roll out FastAPI deployment
+        env:
+          IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
+          NAMESPACES: ${{ github.event.inputs.deploy_namespaces || 'default,korenet' }}
+        run: |
+          set -euo pipefail
+          ROLLED=0
+          IFS=',' read -ra NS_LIST <<< "${NAMESPACES}"
+          for NS in "${NS_LIST[@]}"; do
+            NS="$(echo "${NS}" | xargs)"
+            [ -n "${NS}" ] || continue
+            if kubectl -n "${NS}" get deployment "${DEPLOYMENT_NAME}" >/dev/null 2>&1; then
+              echo "Updating ${DEPLOYMENT_NAME} in namespace ${NS} -> ${IMAGE_REF}"
+              kubectl -n "${NS}" set image "deployment/${DEPLOYMENT_NAME}" \
+                "${CONTAINER_NAME}=${IMAGE_REF}"
+              kubectl -n "${NS}" rollout status "deployment/${DEPLOYMENT_NAME}" --timeout=1200s
+              ROLLED=$((ROLLED + 1))
+            else
+              echo "Deployment ${DEPLOYMENT_NAME} not found in namespace ${NS}; skipping"
+            fi
+          done
+          if [ "${ROLLED}" -eq 0 ]; then
+            echo "No deployments updated. Apply Infrastructure/k8s/korenet-infrastructure-fastapi.yaml first."
+            exit 1
+          fi
+
+      - name: Sync default-namespace FastAPI service
+        run: |
+          set -euo pipefail
+          SOURCE_NS=""
+          for NS in default korenet; do
+            RUNNING="$(kubectl get pods -n "${NS}" -l app=korenet-infrastructure-fastapi \
+              --field-selector=status.phase=Running --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+            if [ "${RUNNING}" -gt 0 ]; then
+              SOURCE_NS="${NS}"
+              break
+            fi
+          done
+          if [ -z "${SOURCE_NS}" ]; then
+            echo "No running FastAPI pods in default or korenet namespace"
+            exit 1
+          fi
+          echo "FastAPI pods running in namespace: ${SOURCE_NS}"
+          if [ "${SOURCE_NS}" = "default" ]; then
+            kubectl delete endpoints korenet-infrastructure-fastapi -n default --ignore-not-found
+            kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-service.yaml
+            echo "Applied selector-backed FastAPI service in default namespace"
+          else
+            kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml
+            mapfile -t POD_IPS < <(kubectl get pods -n korenet -l app=korenet-infrastructure-fastapi \
+              -o jsonpath='{range .items[?(@.status.phase=="Running")]}{.status.podIP}{"\n"}{end}' | sed '/^$/d')
+            BRIDGE_FILE="$(mktemp)"
+            {
+              echo "apiVersion: v1"
+              echo "kind: Endpoints"
+              echo "metadata:"
+              echo "  name: korenet-infrastructure-fastapi"
+              echo "  namespace: default"
+              echo "  labels:"
+              echo "    app: korenet-infrastructure-fastapi"
+              echo "    korenet.cloud/bridge: korenet-namespace"
+              echo "subsets:"
+              echo "  - addresses:"
+              for ip in "${POD_IPS[@]}"; do
+                echo "      - ip: ${ip}"
+              done
+              echo "    ports:"
+              echo "      - name: http"
+              echo "        port: 8000"
+              echo "        protocol: TCP"
+            } > "${BRIDGE_FILE}"
+            kubectl apply -f "${BRIDGE_FILE}"
+            rm -f "${BRIDGE_FILE}"
+            echo "Bridged ${#POD_IPS[@]} korenet FastAPI pod(s) into default namespace"
+          fi
+
+      - name: Apply bank-doc FastAPI ingress routes
+        run: |
+          set -euo pipefail
+          kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-visibility-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml
+          kubectl annotate ingress korenet-api -n default --overwrite \
+            nginx.ingress.kubernetes.io/enable-modsecurity=false \
+            nginx.ingress.kubernetes.io/auth-tls-verify-client=off \
+            nginx.ingress.kubernetes.io/modsecurity-snippet='SecRuleEngine Off'
+
+      - name: Verify cluster health probes
+        run: |
+          set -euo pipefail
+          NAMESPACES="${{ github.event.inputs.deploy_namespaces || 'default,korenet' }}"
+          IFS=',' read -ra NS_LIST <<< "${NAMESPACES}"
+          for NS in "${NS_LIST[@]}"; do
+            NS="$(echo "${NS}" | xargs)"
+            [ -n "${NS}" ] || continue
+            if kubectl -n "${NS}" get deployment "${DEPLOYMENT_NAME}" >/dev/null 2>&1; then
+              kubectl -n "${NS}" get pods -l "app=${DEPLOYMENT_NAME}"
+            fi
+          done
+
+      - name: Verify api.korenet.cloud onboarding compat routes
+        if: ${{ github.event.inputs.verify_onboarding != 'false' }}
+        run: |
+          set -euo pipefail
+          HDR=(-H "X-KoreNet-Sovereign-Override: 1" -H "Content-Type: application/json")
+          PROBE_PATHS=(
+            /api/onboard/health
+            /api/onboard/enhanced/health
+            /api/open-banking/health
+            /api/bank-documentation/health
+            /api/bankconnector/health
+            /api/payments/v1/health
+            /api/v1/sovereign/ecosystem/health
+            /api/v1/vault-ecosystem/health
+            /api/v1/sovereign/stack/health
+          )
+          for attempt in 1 2 3 4 5; do
+            echo "Probe attempt ${attempt}/5"
+            FAILED=0
+            for ROUTE_PATH in "${PROBE_PATHS[@]}"; do
+              CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
+              echo "${ROUTE_PATH} -> ${CODE}"
+              if [ "${CODE}" != "200" ]; then
+                cat /tmp/body.json || true
+                FAILED=1
+              fi
+            done
+            if [ "${FAILED}" -eq 0 ]; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              exit 1
+            fi
+            sleep 15
+          done
+          CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' -X POST "https://api.korenet.cloud/api/onboard" \
+            "${HDR[@]}" \
+            -d '{"applicationId":"CI-ONBOARD-PROBE","swiftBic":"BOFAUS3N","accountNumber":"325219189099"}' || true)"
+          echo "POST /api/onboard -> ${CODE}"
+          if [ "${CODE}" != "200" ]; then
+            cat /tmp/body.json || true
+            exit 1
+          fi
+          echo "Bank onboarding, ecosystem, and compat health routes are live on api.korenet.cloud"

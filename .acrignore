@@ -1,0 +1,14 @@
+.git
+.venv
+**/node_modules
+**/bin
+**/obj
+bank_docs_output
+artifacts
+**/__pycache__
+*.pdf
+Documentation
+frontend
+AdminPortal
+deploy/korenet-api/.acr-context
+deploy/korenet-api/.patch-context

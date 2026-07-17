@@ -1,0 +1,41 @@
+===============================================================================
+                    SWIFT MT910 - CONFIRMATION OF CREDIT
+                         BANK-ISSUED NOTIFICATION
+===============================================================================
+
+{1:F01TYMEZAJJAXXX0000000000}
+{2:O9101253260410IVESZAJJAXXX000000000012002604101200N}
+{4:
+:20:KORE-TXN-D3488C0C-76A1
+:21:MX-20260410-MOGOMOTSI700K
+:25:/51025694830
+:32A:260625ZAR700000.00
+:50K:/50023258486
+KORE COLLECTIVE PTY LTD
+:52A:IVESZAJJ
+:56A:TYMEZAJJ
+:72:/UETR/255b5cd3-e129-492e-b8a5-4119d7fe9a3b
+/KOREID/KORE-TXN-D3488C0C-76A1
+/STATUS/CREDITED
+:86:/KORE/KORE-TXN-D3488C0C-76A1/VAL/260625/CHGS/OUR/RMT/KORENET SETTLEMENT
+-}
+
+===============================================================================
+CREDIT CONFIRMATION
+===============================================================================
+Account Credited:    51025694830
+Account Holder:      KMS Mogomotsi
+Bank:                TymeBank (TYMEZAJJ)
+Amount Credited:     R700,000.00
+Value Date:          2026-04-10
+UETR:                255b5cd3-e129-492e-b8a5-4119d7fe9a3b
+KoreID:              KORE-TXN-D3488C0C-76A1
+Status:              FUNDS CREDITED AND AVAILABLE
+Settlement:          T+0 RTC (BankservAfrica)
+Generated:           2026-04-10 12:53:58 UTC
+===============================================================================
+BANK CERTIFICATION: This MT910 Confirmation of Credit has been issued by
+TymeBank (SWIFT: TYMEZAJJ) confirming
+that R700,000.00 has been credited to account 51025694830
+held by KMS Mogomotsi.
+===============================================================================

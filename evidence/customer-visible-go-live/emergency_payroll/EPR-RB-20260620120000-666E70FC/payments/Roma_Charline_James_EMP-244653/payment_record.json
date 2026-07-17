@@ -1,0 +1,41 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-244653",
+  "beneficiaryName": "Roma Charline James",
+  "amount": 15000.0,
+  "currency": "GBP",
+  "rail": "IBAN_AMD",
+  "status": "REJECTED",
+  "eftReference": "IBAN-AMD-BATCH-EPR-RB-20260620120000-666E70FC-EMP-244653",
+  "bankAck": "",
+  "runbookId": "EPR-RB-20260620120000-666E70FC",
+  "korechainAnchor": "affe1265b84d81d2026ff711ab7a8396c6ae0c032224eccfde816fc362af58e4",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260620120000-666E70FC-EMP-244653",
+    "uetr": "f464dc06-4a6d-4b25-8103-c3169784f8fb",
+    "amount": 15000.0,
+    "currency": "GBP",
+    "deliveryChannel": "IBAN_AMD",
+    "rail": "IBAN_AMD",
+    "messageType": "pacs.008.001.08",
+    "format": "IBAN_AMD",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "senderAccountNumber": "62792142095",
+    "senderIban": null,
+    "beneficiaryBic": "BUKBGB22",
+    "beneficiaryName": "Roma Charline James",
+    "beneficiaryAccount": "GB28BUKB20555900726257",
+    "beneficiaryIban": "GB28BUKB20555900726257",
+    "batchReference": "IBAN-AMD-BATCH-EPR-RB-20260620120000-666E70FC",
+    "ownReference": "EPR-RB-20260620120000-666E70FC",
+    "recipientReference": "PAYROLL-IBAN-AMD-EMP-244653",
+    "generateMt103": true,
+    "approvedExecution": true
+  },
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": true,
+    "mt950PayrollStatement": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "registration_id": "UN-SOV-KORENATION-2026-DC73D18F",
+  "entity_id": "KORENATION",
+  "entity_name": "KoreNation Universal Banking Institution",
+  "sovereignty_type": "FINANCIAL_SOVEREIGNTY",
+  "recognized_jurisdictions": [
+    "United Nations Member States",
+    "European Union",
+    "African Union",
+    "SADC Member States",
+    "Commonwealth Nations",
+    "G20 Countries",
+    "Basel Committee Member Jurisdictions",
+    "IOSCO Member Jurisdictions"
+  ],
+  "sovereign_rights": [
+    "Currency issuance rights",
+    "Monetary policy authority",
+    "Banking regulation authority",
+    "Cross-border payment authority",
+    "Securities market regulation",
+    "International treaty participation",
+    "Diplomatic financial immunity",
+    "Sovereign debt issuance",
+    "Central bank operations",
+    "Reserve asset management"
+  ],
+  "issuing_authority": "United Nations Sovereign Entity Registry",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "RECOGNIZED",
+  "hmac_signature": "SOVEREIGNTY-HMAC-9914BB17D747BBD2A2F9EDB77729F6FC400F11FCFED054C236967B10A6F68000",
+  "un_reference": "UN/SOVEREIGNTY/2026/B913AF5BE0FC"
+}

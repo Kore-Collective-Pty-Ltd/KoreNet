@@ -1,0 +1,25 @@
+{
+  "agentSlug": "inspector-gadget",
+  "botId": "cef5ab42-f3da-429e-b6d4-593c69a9946b",
+  "displayName": "Inspector Gadget",
+  "correlationId": "1b4a1ffd-4fff-4ad6-9305-319d2e4b2814",
+  "provisionedAt": "2026-05-24T18:01:14.441231+00:00",
+  "lickSignerId": "inspector-gadget",
+  "lickHmacKeyRef": "agents/inspector-gadget/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-inspector-gadget",
+  "mtlsFingerprintSha256": "E122D2446D4A4F95B4061B03829EEB2CD88868ABFEB27F86CB0497857EE99BAB",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-compliance-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

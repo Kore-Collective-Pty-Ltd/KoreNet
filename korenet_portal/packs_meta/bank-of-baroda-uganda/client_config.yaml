@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Bank of Baroda (Uganda) Limited
+# Subdomain: bank-of-baroda-uganda.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: bank-of-baroda-uganda
+  name: "Bank of Baroda (Uganda) Limited"
+  type: "Commercial Bank"
+  subdomain: bank-of-baroda-uganda.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        BARBUGKA
+  branch_code:       "000040"
+  jurisdiction:      BOU
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: UGX
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://bank-of-baroda-uganda.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ba_720ec0d25647ed62d21ebb2095c7be94"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://bank-of-baroda-uganda.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/bank-of-baroda-uganda-client.crt
+  client_key:         certificates/bank-of-baroda-uganda-client.key
+  client_bundle_pem:  certificates/bank-of-baroda-uganda-client.pem
+  client_bundle_pfx:  certificates/bank-of-baroda-uganda-client.pfx
+  client_fullchain:   certificates/bank-of-baroda-uganda-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "26:6E:5A:C1:9F:66:9A:8B:50:A1:0B:36:6E:F2:CB:44:03:18:D3:5F:B8:6B:64:34:1E:A0:B5:00:AC:C6:15:11"
+  sha1_fingerprint:   "5B:D7:2B:3D:AA:EE:F4:65:BE:09:F6:58:40:FB:E1:BE:3B:38:E4:A0"
+  subject_dn:         "UG, ST = Kampala, L = Kampala, O = KoreNet Rails, OU = Bank of Baroda (Uganda) Limited, CN = bank-of-baroda-uganda.korenet.cloud, emailAddress = ops@bank-of-baroda-uganda.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: BANK_OF_BARODA_UGANDA_JWT_SECRET
+  bearer_token_env: BANK_OF_BARODA_UGANDA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

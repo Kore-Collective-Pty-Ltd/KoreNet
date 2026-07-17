@@ -1,0 +1,177 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Capacity & Scaling Intelligence (CAP)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only capacity + scaling intelligence. Ingests a capacity
+    snapshot (workload requests + P95 usage + HPA bounds, and node-pool
+    allocatable/requested/used capacity + growth) and returns LICK-signed
+    intelligence: workload headroom (over/under-provisioning), HPA sizing
+    recommendations, node-pool saturation status, linear saturation forecasting,
+    and PROPOSE-ONLY scale/tune/rightsize runbooks. Ratios are exact Decimal.
+    Scales nothing, edits no HPA, changes no request.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://capacity.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/capacity/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied capacity snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: LICK-signed capacity report, content: { application/json: { schema: { $ref: '#/components/schemas/CapacityReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/capacity/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live metrics snapshot and produce a capacity report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed capacity report, content: { application/json: { schema: { $ref: '#/components/schemas/CapacityReport' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/capacity/headroom:
+    post:
+      operationId: workloadHeadroom
+      summary: Workload headroom (over/under-provisioning)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/WorkloadsBody' } } }
+      responses:
+        '200': { description: Headroom (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/capacity/hpa:
+    post:
+      operationId: hpaRecommendations
+      summary: HPA min/max sizing recommendations
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/WorkloadsBody' } } }
+      responses:
+        '200': { description: HPA recommendations (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/capacity/nodepools:
+    post:
+      operationId: nodePoolStatus
+      summary: Node-pool saturation status + forecast
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/NodePoolsBody' } } }
+      responses:
+        '200': { description: Node-pool status + forecasts (LICK-signed), content: { application/json: { schema: { type: object } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    WorkloadUsage:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        namespace: { type: string }
+        replicas: { type: integer }
+        cpuRequestMillis: { type: integer }
+        cpuUsageP95Millis: { type: integer }
+        memRequestMib: { type: integer }
+        memUsageP95Mib: { type: integer }
+        hpaMin: { type: integer }
+        hpaMax: { type: integer }
+        hpaTargetUtil: { type: number }
+    NodePool:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        nodeCount: { type: integer }
+        maxNodes: { type: integer }
+        allocatableCpuMillis: { type: integer }
+        allocatableMemMib: { type: integer }
+        requestedCpuMillis: { type: integer }
+        requestedMemMib: { type: integer }
+        cpuUsageMillis: { type: integer }
+        memUsageMib: { type: integer }
+        growthRateDaily: { type: number, description: "Fractional daily growth of requested capacity" }
+    SnapshotBody:
+      type: object
+      properties:
+        workloads: { type: array, items: { $ref: '#/components/schemas/WorkloadUsage' } }
+        nodePools: { type: array, items: { $ref: '#/components/schemas/NodePool' } }
+    WorkloadsBody:
+      type: object
+      properties:
+        workloads: { type: array, items: { $ref: '#/components/schemas/WorkloadUsage' } }
+    NodePoolsBody:
+      type: object
+      properties:
+        nodePools: { type: array, items: { $ref: '#/components/schemas/NodePool' } }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    CapacityReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        workloadCount: { type: integer }
+        nodePoolCount: { type: integer }
+        allPoolsHealthy: { type: boolean }
+        headroom: { type: array, items: { type: object } }
+        hpaRecommendations: { type: array, items: { type: object } }
+        nodePools: { type: array, items: { type: object } }
+        forecasts: { type: array, items: { type: object } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string }

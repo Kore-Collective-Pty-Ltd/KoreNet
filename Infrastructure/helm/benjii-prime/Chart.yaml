@@ -1,0 +1,18 @@
+apiVersion: v2
+name: benjii-prime
+description: >-
+  KoreNet Benjii Prime — sovereign single-authority, policy-governed,
+  event-driven control plane (runtime loop, policy engine, approval queue,
+  break-glass, simulation suite, audit trail). Production-ready packaging for
+  AKS "akskoreneet" with manual-approval canary release + rollback safety.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - benjii-prime
+  - korenet
+  - policy-engine
+  - event-driven
+  - fail-closed
+maintainers:
+  - name: KoreNet Platform Engineering

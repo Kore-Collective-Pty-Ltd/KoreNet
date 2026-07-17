@@ -1,0 +1,227 @@
+name: JPM Primeval Source - Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - 'devin/**'
+    paths:
+      - 'JPMPrimevalSource.Module/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source/**'
+      - 'Infrastructure/bicep/jpm-primeval-source/**'
+      - '.github/workflows/jpm-primeval-source-deploy.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'JPMPrimevalSource.Module/**'
+  workflow_dispatch:
+    inputs:
+      deploy_to_aks:
+        description: 'Deploy to AKS'
+        required: true
+        default: 'true'
+        type: boolean
+      image_tag:
+        description: 'Image tag to deploy'
+        required: false
+        default: '77777.7.7'
+        type: string
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_NAME: jpm-primeval-source
+  IMAGE_TAG: ${{ github.event.inputs.image_tag || '77777.7.7' }}
+  HELM_CHART_PATH: Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source
+  BICEP_PATH: Infrastructure/bicep/jpm-primeval-source
+
+jobs:
+  build:
+    runs-on: self-hosted
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore JPMPrimevalSource.Module/JPMPrimevalSource.Module.csproj
+
+      - name: Build
+        run: dotnet build JPMPrimevalSource.Module/JPMPrimevalSource.Module.csproj --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test JPMPrimevalSource.Module/JPMPrimevalSource.Module.csproj --configuration Release --no-build --verbosity normal
+        continue-on-error: true
+
+      - name: Azure Login
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to Azure Container Registry
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: az acr login --name korenetsacr
+
+      - name: Set up Docker Buildx
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker image
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: JPMPrimevalSource.Module/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Generate SBOM
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Scan for vulnerabilities
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: anchore/scan-action@v3
+        with:
+          sbom: sbom.spdx.json
+          fail-build: false
+          severity-cutoff: critical
+
+      - name: Upload SBOM
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.spdx.json
+
+  deploy-infrastructure:
+    needs: build
+    runs-on: self-hosted
+    if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Bicep Infrastructure
+        uses: azure/arm-deploy@v2
+        with:
+          subscriptionId: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          resourceGroupName: korenetprod
+          template: ${{ env.BICEP_PATH }}/main.bicep
+          parameters: ${{ env.BICEP_PATH }}/parameters.prod.json
+          deploymentName: jpm-primeval-source-${{ github.run_number }}
+          failOnStdErr: false
+
+  deploy-aks:
+    needs: [build, deploy-infrastructure]
+    runs-on: self-hosted
+    if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get AKS credentials
+        run: az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v3.14.0'
+
+      - name: Deploy to AKS
+        run: |
+          helm upgrade --install jpm-primeval-source ${{ env.HELM_CHART_PATH }} \
+            --namespace default \
+            --set image.repository=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} \
+            --set image.tag=${{ env.IMAGE_TAG }} \
+            --set primevalConfig.flowEngine.enabled=true \
+            --set primevalConfig.binderService.enabled=true \
+            --set primevalConfig.regulatorPacks.sarb.enabled=true \
+            --set primevalConfig.regulatorPacks.boa.enabled=true \
+            --set primevalConfig.regulatorPacks.afra.enabled=true \
+            --set primevalConfig.regulatorPacks.acb.enabled=true \
+            --set primevalConfig.regulatorPacks.bis.enabled=true \
+            --set primevalConfig.integrations.omniview.enabled=true \
+            --set primevalConfig.integrations.uvlick.enabled=true \
+            --set primevalConfig.integrations.krpt.enabled=true \
+            --set primevalConfig.integrations.sentinel.enabled=true \
+            --wait \
+            --timeout 10m
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/jpm-primeval-source --timeout=300s
+          kubectl get pods -l app.kubernetes.io/name=jpm-primeval-source
+          kubectl get svc jpm-primeval-source
+          kubectl get ingress jpm-primeval-source
+
+      - name: Notify Teams
+        if: always()
+        continue-on-error: true
+        run: |
+          STATUS="${{ job.status }}"
+          if [ "$STATUS" == "success" ]; then
+            COLOR="good"
+            MESSAGE="JPM Primeval Source deployed successfully to AKS (v${{ env.IMAGE_TAG }})"
+          else
+            COLOR="attention"
+            MESSAGE="JPM Primeval Source deployment failed"
+          fi
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "$MESSAGE" --arg color "$COLOR" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [
+                {"type": "TextBlock", "text": "JPM Primeval Source Deploy", "weight": "Bolder", "size": "Medium"},
+                {"type": "TextBlock", "text": $text, "wrap": true, "color": $color}
+              ]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

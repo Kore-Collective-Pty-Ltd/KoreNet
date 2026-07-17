@@ -1,0 +1,80 @@
+{
+  "masterReference": "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418",
+  "contractReference": "HK.HSBC-TT-260413",
+  "reasonCode": "AC06",
+  "startedAt": "2026-04-18T19:43:51.123748+00:00",
+  "endedAt": "2026-04-18T19:44:19.562593+00:00",
+  "totalEur": 29668390660.55,
+  "returnAccount": {
+    "accountName": "KORE COLLECTIVE PTY LTD",
+    "accountNumber": "50023258486",
+    "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
+    "swift": "IVESZAJJXXX",
+    "currency": "EUR"
+  },
+  "driftLayers": [
+    "Kore",
+    "Core",
+    "ULL",
+    "Beneficiary",
+    "Governance"
+  ],
+  "legs": [
+    {
+      "index": 1,
+      "koreId": "KORE-TXN-20251120-E52C6823",
+      "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+      "amountEur": 12715050000.0,
+      "crossingSessionId": "NODEDESK-CROSS-20260418194356-3BAC81FA",
+      "nodeDeskStatus": "FINAL",
+      "apoState": "SPENDABLE",
+      "inboundMt910Received": true,
+      "reconcileStatus": "RECONCILED",
+      "driftScore": 0.0,
+      "sentinelTier": "CLOSED",
+      "apiCallCount": 3
+    },
+    {
+      "index": 2,
+      "koreId": "KORE-TXN-20251120-816A056C",
+      "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+      "amountEur": 14326394378.85,
+      "crossingSessionId": "NODEDESK-CROSS-20260418194403-6DDB5833",
+      "nodeDeskStatus": "FINAL",
+      "apoState": "SPENDABLE",
+      "inboundMt910Received": true,
+      "reconcileStatus": "RECONCILED",
+      "driftScore": 0.0,
+      "sentinelTier": "CLOSED",
+      "apiCallCount": 3
+    },
+    {
+      "index": 3,
+      "koreId": "KORE-TXN-20251120-5ED8071D",
+      "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+      "amountEur": 2543018475.85,
+      "crossingSessionId": "NODEDESK-CROSS-20260418194411-3AA6E723",
+      "nodeDeskStatus": "FINAL",
+      "apoState": "SPENDABLE",
+      "inboundMt910Received": true,
+      "reconcileStatus": "RECONCILED",
+      "driftScore": 0.0,
+      "sentinelTier": "CLOSED",
+      "apiCallCount": 3
+    },
+    {
+      "index": 4,
+      "koreId": "KORE-TXN-20251120-F95866FD",
+      "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+      "amountEur": 83927805.85,
+      "crossingSessionId": "NODEDESK-CROSS-20260418194418-96D9D42C",
+      "nodeDeskStatus": "FINAL",
+      "apoState": "SPENDABLE",
+      "inboundMt910Received": true,
+      "reconcileStatus": "RECONCILED",
+      "driftScore": 0.0,
+      "sentinelTier": "CLOSED",
+      "apiCallCount": 3
+    }
+  ]
+}

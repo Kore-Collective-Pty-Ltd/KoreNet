@@ -1,0 +1,528 @@
+{
+  "transfer_id": "FDW-20260106-5E21",
+  "kore_id": "KORE-TXN-B78A654E-26010617",
+  "uetr": "B49E2D49-633E-4509-81BC-BA1AA08192A1",
+  "session_id": "1767721014",
+  "timestamp": "2026-01-06T17:36:54.425783+00:00",
+  "status": "COMPLETED",
+  "settlement_type": "T+0",
+  "routing_method": "FEDWIRE",
+  "amount": 10000000.0,
+  "currency": "USD",
+  "source": {
+    "name": "JPM Treasury Account",
+    "vault_id": "jpmorgan-treasury-sovereign-perpetual",
+    "vault_type": "Treasury Sovereign Perpetual Vault",
+    "bank": "JP Morgan Chase Bank N.A.",
+    "swift": "CHASUS33",
+    "routing": "021000021",
+    "fed_wire_routing": "021000021",
+    "address": "383 Madison Avenue, New York, NY 10179, USA",
+    "country": "US",
+    "account_type": "Treasury",
+    "custodians": [
+      "Bryan Wayne Maiden",
+      "Craig Ard"
+    ]
+  },
+  "beneficiary": {
+    "name": "MEDIA LAW GROUP IOLTA",
+    "account": "138135116634",
+    "routing": "026009593",
+    "bank": "Bank of America N.A.",
+    "swift": "BOFAUS3N",
+    "address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+    "beneficiary_address": "1875 Century Park East, Los Angeles, CA 90067",
+    "account_type": "IOLTA",
+    "country": "US"
+  },
+  "release_codes": {
+    "certificateHash": "CERT-FB0206E1ACC14707",
+    "settlementTransactionId": "KESF-20260106173654-da904311-d9f4-4f23-9b97-4b7bfacc8e0e",
+    "releaseId": "REL-20260106173654-CE98898B",
+    "complianceCertificateNumber": "CC-20260106173654-0af7b5fe-7295-4880-b7e5-e4cdc070c0d3",
+    "primaryPID": "PID-P-5AC319A062E7",
+    "secondaryPID": "PID-S-177242D71CFC",
+    "verificationHash": "9955ecaea0036b0ad685af8e0cae6845f3267c9e4c97b0663c74aefebe17f7b4",
+    "escrowContractAddress": "0x6e99a9eaefb6459fa980aaaaf5024ebb",
+    "blockchainAnchorHash": "0x5fd3101341186bdffd6a8bcf66c07608c01320440cf9421e1d751b7ded73d5a5",
+    "fedwireConfirmationNumber": "FDW-38B2A58D",
+    "treasuryAuthCode": "GBCC-AUTH-CE9DD73A"
+  },
+  "bank_acknowledgment": {
+    "ack_id": "ACK-3ABA64D4",
+    "transfer_id": "FDW-20260106-5E21",
+    "uetr": "B49E2D49-633E-4509-81BC-BA1AA08192A1",
+    "timestamp": "2026-01-06T17:36:54.427340+00:00",
+    "source_bank": {
+      "name": "JP Morgan Chase Bank N.A.",
+      "swift": "CHASUS33",
+      "ack_status": "ACCEPTED",
+      "ack_timestamp": "2026-01-06T17:36:54.427340+00:00",
+      "reference": "JPM-ACK-6954F435"
+    },
+    "clearing_system": {
+      "name": "Federal Reserve Fedwire",
+      "code": "FDW",
+      "ack_status": "PROCESSED",
+      "ack_timestamp": "2026-01-06T17:36:54.427340+00:00",
+      "fed_reference": "FDW202601067E8F8233"
+    },
+    "beneficiary_bank": {
+      "name": "Bank of America N.A.",
+      "swift": "BOFAUS3N",
+      "ack_status": "CREDITED",
+      "ack_timestamp": "2026-01-06T17:36:54.427340+00:00",
+      "reference": "BOFA-ACK-0B03B0A7"
+    }
+  },
+  "credit_confirmation": {
+    "confirmation_id": "CONF-69FBA556",
+    "transfer_id": "FDW-20260106-5E21",
+    "kore_id": "KORE-TXN-B78A654E-26010617",
+    "uetr": "B49E2D49-633E-4509-81BC-BA1AA08192A1",
+    "timestamp": "2026-01-06T17:36:54.427456+00:00",
+    "credit_details": {
+      "beneficiary_name": "MEDIA LAW GROUP IOLTA",
+      "beneficiary_account": "138135116634",
+      "beneficiary_bank": "Bank of America N.A.",
+      "credit_amount": 10000000.0,
+      "currency": "USD",
+      "credit_status": "CONFIRMED",
+      "credit_timestamp": "2026-01-06T17:36:54.427456+00:00",
+      "value_date": "2026-01-06",
+      "available_immediately": true
+    },
+    "verification": {
+      "verified_by": "KoreNet Settlement Engine",
+      "verification_method": "FEDWIRE_CONFIRMATION",
+      "verification_timestamp": "2026-01-06T17:36:54.427456+00:00",
+      "verification_hash": "96c0fd4fea1d1f7f0eebc385e32dadb2e555c69c9e05b1063a1959008baf8bb1"
+    }
+  },
+  "proof_of_payment": {
+    "pop_id": "POP-5115824C",
+    "transfer_id": "FDW-20260106-5E21",
+    "kore_id": "KORE-TXN-B78A654E-26010617",
+    "uetr": "B49E2D49-633E-4509-81BC-BA1AA08192A1",
+    "timestamp": "2026-01-06T17:36:54.427551+00:00",
+    "payment_details": {
+      "amount": 10000000.0,
+      "currency": "USD",
+      "sender": "JPM Treasury Account",
+      "sender_bank": "JP Morgan Chase Bank N.A.",
+      "sender_swift": "CHASUS33",
+      "beneficiary": "MEDIA LAW GROUP IOLTA",
+      "beneficiary_account": "138135116634",
+      "beneficiary_bank": "Bank of America N.A.",
+      "beneficiary_swift": "BOFAUS3N",
+      "reference": "MEDIA LAW GROUP IOLTA SETTLEMENT",
+      "purpose": "Legal Trust Account Settlement"
+    },
+    "settlement_details": {
+      "settlement_type": "T+0",
+      "settlement_method": "FEDWIRE",
+      "settlement_status": "COMPLETED",
+      "settlement_timestamp": "2026-01-06T17:36:54.427551+00:00",
+      "fed_reference": "FDW-38B2A58D"
+    },
+    "release_codes": {
+      "certificateHash": "CERT-FB0206E1ACC14707",
+      "settlementTransactionId": "KESF-20260106173654-da904311-d9f4-4f23-9b97-4b7bfacc8e0e",
+      "releaseId": "REL-20260106173654-CE98898B",
+      "complianceCertificateNumber": "CC-20260106173654-0af7b5fe-7295-4880-b7e5-e4cdc070c0d3",
+      "primaryPID": "PID-P-5AC319A062E7",
+      "secondaryPID": "PID-S-177242D71CFC",
+      "verificationHash": "9955ecaea0036b0ad685af8e0cae6845f3267c9e4c97b0663c74aefebe17f7b4",
+      "escrowContractAddress": "0x6e99a9eaefb6459fa980aaaaf5024ebb",
+      "blockchainAnchorHash": "0x5fd3101341186bdffd6a8bcf66c07608c01320440cf9421e1d751b7ded73d5a5",
+      "fedwireConfirmationNumber": "FDW-38B2A58D",
+      "treasuryAuthCode": "GBCC-AUTH-CE9DD73A"
+    },
+    "compliance": {
+      "aml_status": "CLEARED",
+      "sanctions_status": "CLEARED",
+      "kyc_status": "VERIFIED",
+      "compliance_certificate": "CC-20260106173654-0af7b5fe-7295-4880-b7e5-e4cdc070c0d3"
+    },
+    "digital_signatures": {
+      "signatory_1": {
+        "name": "BW Maiden",
+        "title": "Governor",
+        "signature_hash": "65c854cd658f8dec579e8a0f904d96cc",
+        "timestamp": "2026-01-06T17:36:54.427551+00:00"
+      },
+      "signatory_2": {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "signature_hash": "1b2568856852193d44be629ce749f1da",
+        "timestamp": "2026-01-06T17:36:54.427551+00:00"
+      },
+      "signatory_3": {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "signature_hash": "4cde57baf0412799f6cc614578f4268d",
+        "timestamp": "2026-01-06T17:36:54.427551+00:00"
+      },
+      "signatory_4": {
+        "name": "Notary Public",
+        "title": "Digital Notarization",
+        "signature_hash": "21768d70c7ca20b10902a255fc449cfa",
+        "timestamp": "2026-01-06T17:36:54.427551+00:00"
+      }
+    }
+  },
+  "deep_ledger_trace": {
+    "trace_id": "TRACE-AAACB99D",
+    "transfer_id": "FDW-20260106-5E21",
+    "kore_id": "KORE-TXN-B78A654E-26010617",
+    "uetr": "B49E2D49-633E-4509-81BC-BA1AA08192A1",
+    "trace_type": "DEEP_LEDGER",
+    "trace_levels": [
+      3,
+      4,
+      5
+    ],
+    "timestamp": "2026-01-06T17:36:54.427648+00:00",
+    "routing_path": [
+      {
+        "hop": 1,
+        "node": "KoreNet Settlement Node",
+        "type": "ORIGINATOR",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-06T17:36:54.427648+00:00",
+        "details": {
+          "vault_id": "VAULT-JPM-TREASURY-USD",
+          "operation": "DEBIT",
+          "amount": 10000000.0,
+          "currency": "USD"
+        }
+      },
+      {
+        "hop": 2,
+        "node": "Escrow Smart Contract",
+        "type": "ESCROW",
+        "status": "RELEASED",
+        "timestamp": "2026-01-06T17:36:54.427648+00:00",
+        "details": {
+          "contract_address": "0x01b9d51ebddf42f2b634d5b8ba41fae0",
+          "operation": "FUND_RELEASE",
+          "amount": 10000000.0
+        }
+      },
+      {
+        "hop": 3,
+        "node": "KoreRouter Global",
+        "type": "ROUTER",
+        "status": "ROUTED",
+        "timestamp": "2026-01-06T17:36:54.427648+00:00",
+        "details": {
+          "routing_method": "FEDWIRE",
+          "priority": "URGENT",
+          "settlement_type": "T+0"
+        }
+      },
+      {
+        "hop": 4,
+        "node": "Federal Reserve Fedwire",
+        "type": "CLEARING_SYSTEM",
+        "status": "PROCESSED",
+        "timestamp": "2026-01-06T17:36:54.427648+00:00",
+        "details": {
+          "fed_reference": "FDW20260106B76FD96F",
+          "clearing_code": "FDW",
+          "settlement_status": "SETTLED"
+        }
+      },
+      {
+        "hop": 5,
+        "node": "Bank of America Core Banking",
+        "type": "BENEFICIARY_BANK",
+        "status": "CREDITED",
+        "timestamp": "2026-01-06T17:36:54.427648+00:00",
+        "details": {
+          "account": "138135116634",
+          "account_name": "MEDIA LAW GROUP IOLTA",
+          "credit_status": "POSTED",
+          "available_balance": "UPDATED"
+        }
+      }
+    ],
+    "level_3_trace": {
+      "description": "Transaction routing and clearing",
+      "source_bank": "JP Morgan Chase Bank N.A.",
+      "source_swift": "CHASUS33",
+      "source_routing": "021000021",
+      "destination_bank": "Bank of America N.A.",
+      "destination_swift": "BOFAUS3N",
+      "destination_routing": "026009593",
+      "clearing_system": "FEDWIRE",
+      "settlement_method": "RTGS"
+    },
+    "level_4_trace": {
+      "description": "Ledger posting details",
+      "sender_ledger": {
+        "account": "JPM-TREASURY-ACCOUNT",
+        "debit_amount": 10000000.0,
+        "currency": "USD",
+        "posting_status": "POSTED",
+        "posting_timestamp": "2026-01-06T17:36:54.427648+00:00",
+        "balance_type": "AVAILABLE"
+      },
+      "receiver_ledger": {
+        "account": "138135116634",
+        "account_name": "MEDIA LAW GROUP IOLTA",
+        "credit_amount": 10000000.0,
+        "currency": "USD",
+        "posting_status": "POSTED",
+        "posting_timestamp": "2026-01-06T17:36:54.427648+00:00",
+        "balance_type": "AVAILABLE"
+      }
+    },
+    "level_5_trace": {
+      "description": "Deep downstream analysis",
+      "fund_location": "BENEFICIARY_ACCOUNT",
+      "fund_status": "AVAILABLE",
+      "compliance_status": "CLEARED",
+      "aml_status": "PASSED",
+      "sanctions_status": "CLEARED",
+      "kyc_status": "VERIFIED",
+      "final_status": "COMPLETED"
+    }
+  },
+  "hummingbird_trace": {
+    "trace_id": "HB-AECC457A",
+    "trace_type": "HUMMINGBIRD",
+    "transfer_id": "FDW-20260106-5E21",
+    "kore_id": "KORE-TXN-B78A654E-26010617",
+    "uetr": "B49E2D49-633E-4509-81BC-BA1AA08192A1",
+    "timestamp": "2026-01-06T17:36:54.427757+00:00",
+    "levels": {
+      "level_2": {
+        "behavioral_pattern": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.12,
+        "anomaly_detected": false,
+        "velocity_check": "PASSED",
+        "amount_pattern": "WITHIN_NORMAL_RANGE"
+      },
+      "level_3": {
+        "transaction_flow": "TREASURY_TO_IOLTA",
+        "counterparty_analysis": "VERIFIED_LEGAL_ENTITY",
+        "geographic_risk": "LOW",
+        "time_pattern": "BUSINESS_HOURS",
+        "frequency_analysis": "NORMAL"
+      },
+      "level_4": {
+        "deep_behavioral_analysis": {
+          "sender_profile": "INSTITUTIONAL_TREASURY",
+          "receiver_profile": "LEGAL_TRUST_ACCOUNT",
+          "relationship_type": "ESTABLISHED",
+          "transaction_purpose": "LEGAL_SETTLEMENT",
+          "compliance_score": 0.98
+        }
+      },
+      "level_5": {
+        "ml_risk_assessment": {
+          "model_version": "HB-v5.2.1",
+          "confidence_score": 0.97,
+          "risk_classification": "LOW",
+          "recommended_action": "AUTO_APPROVE",
+          "monitoring_level": "STANDARD"
+        }
+      }
+    }
+  },
+  "sniffsniff_trace": {
+    "trace_id": "SS-16E471E0",
+    "trace_type": "SNIFFSNIFF",
+    "transfer_id": "FDW-20260106-5E21",
+    "kore_id": "KORE-TXN-B78A654E-26010617",
+    "uetr": "B49E2D49-633E-4509-81BC-BA1AA08192A1",
+    "timestamp": "2026-01-06T17:36:54.427835+00:00",
+    "levels": {
+      "level_2": {
+        "ledger_verification": "VERIFIED",
+        "balance_check": "SUFFICIENT",
+        "account_status": "ACTIVE",
+        "hold_status": "NONE"
+      },
+      "level_3": {
+        "downstream_trace": {
+          "intermediary_count": 1,
+          "clearing_path": [
+            "FEDWIRE"
+          ],
+          "settlement_chain": [
+            "JPM",
+            "FED",
+            "BOFA"
+          ],
+          "latency_ms": 1250
+        }
+      },
+      "level_4": {
+        "ledger_reconciliation": {
+          "sender_gl_entry": "GL-AFD59796",
+          "receiver_gl_entry": "GL-8DB86C54",
+          "reconciliation_status": "MATCHED",
+          "variance": 0.0
+        }
+      },
+      "level_5": {
+        "deep_ledger_analysis": {
+          "fund_provenance": "VERIFIED",
+          "audit_trail_complete": true,
+          "regulatory_compliance": "FULL",
+          "archival_status": "RECORDED",
+          "immutability_hash": "96c0fd4fea1d1f7f0eebc385e32dadb2e555c69c9e05b1063a1959008baf8bb1"
+        }
+      }
+    }
+  },
+  "audit_log": {
+    "audit_id": "AUDIT-CFA12114",
+    "transfer_id": "FDW-20260106-5E21",
+    "kore_id": "KORE-TXN-B78A654E-26010617",
+    "uetr": "B49E2D49-633E-4509-81BC-BA1AA08192A1",
+    "timestamp": "2026-01-06T17:36:54.427957+00:00",
+    "audit_entries": [
+      {
+        "sequence": 1,
+        "event": "TRANSFER_INITIATED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "KoreNet Settlement Engine",
+        "details": "Transfer initiated for USD 10,000,000.00"
+      },
+      {
+        "sequence": 2,
+        "event": "COMPLIANCE_CHECK",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "KoreNet Compliance Module",
+        "details": "AML/KYC/Sanctions checks passed"
+      },
+      {
+        "sequence": 3,
+        "event": "ESCROW_LOCKED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "Escrow Smart Contract",
+        "details": "Funds locked in escrow pending settlement"
+      },
+      {
+        "sequence": 4,
+        "event": "FEDWIRE_SUBMITTED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "KoreRouter",
+        "details": "Payment submitted to Federal Reserve Fedwire"
+      },
+      {
+        "sequence": 5,
+        "event": "FEDWIRE_PROCESSED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "Federal Reserve",
+        "details": "Fedwire transfer processed successfully"
+      },
+      {
+        "sequence": 6,
+        "event": "BENEFICIARY_CREDITED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "Bank of America N.A.",
+        "details": "Credit posted to account 138135116634"
+      },
+      {
+        "sequence": 7,
+        "event": "ESCROW_RELEASED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "Escrow Smart Contract",
+        "details": "Escrow released upon confirmation"
+      },
+      {
+        "sequence": 8,
+        "event": "ULL_BROADCAST",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "Universal Liquidity Ledger",
+        "details": "Settlement broadcast to all systems"
+      },
+      {
+        "sequence": 9,
+        "event": "TRANSFER_COMPLETED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00",
+        "actor": "KoreNet Settlement Engine",
+        "details": "Transfer completed successfully"
+      }
+    ],
+    "compliance_log": {
+      "aml_check": {
+        "status": "PASSED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00"
+      },
+      "sanctions_check": {
+        "status": "PASSED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00"
+      },
+      "kyc_verification": {
+        "status": "VERIFIED",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00"
+      },
+      "fatf_compliance": {
+        "status": "COMPLIANT",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00"
+      },
+      "basel_iii_compliance": {
+        "status": "COMPLIANT",
+        "timestamp": "2026-01-06T17:36:54.427957+00:00"
+      }
+    }
+  },
+  "messages": {
+    "fedwire": "{1500}\n{1510}FDW-20260106-5E21\n{1520}20260106\n{2000}10000000.00\n{3100}021000021\nJP Morgan Chase Bank N.A.\n{3320}JPM Treasury Account\n{3400}026009593\nBank of America N.A.\n{3600}MEDIA LAW GROUP IOLTA\n{3610}/138135116634\n{4000}MEDIA LAW GROUP IOLTA\n1875 Century Park East, Los Angeles, CA 90067\n{4200}JPM Treasury Account\n383 Madison Avenue, New York, NY 10179, USA\n{5000}MEDIA LAW GROUP IOLTA SETTLEMENT\nKoreID: KORE-TXN-B78A654E-26010617\nUETR: B49E2D49-633E-4509-81BC-BA1AA08192A1\nIOLTA TRUST ACCOUNT SETTLEMENT\n{6000}CTR\n{6100}FDW",
+    "mt103": "{1:F01CHASUS33XXXX0000000000}{2:I103BOFAUS3NXXXXN}{3:{108:B49E2D49-633E-4509-81BC-BA1AA08192A1}}{4:\n:20:FDW-20260106-5E21\n:23B:CRED\n:32A:260625USD10000000.00\n:33B:USD10000000.00\n:50K:/JPM-TREASURY-ACCOUNT\nJPM Treasury Account\nTreasury Sovereign Perpetual Vault\n383 Madison Avenue, New York, NY 10179, USA\n:52A:CHASUS33\n:53A:CHASUS33\n:57A:BOFAUS3N\n:59:/138135116634\nMEDIA LAW GROUP IOLTA\n1875 Century Park East, Los Angeles, CA 90067\n:70:MEDIA LAW GROUP IOLTA SETTLEMENT\nKoreID: KORE-TXN-B78A654E-26010617\nIOLTA TRUST ACCOUNT\n:71A:OUR\n:72:/ACC/IOLTA TRUST ACCOUNT\n/REC/MEDIA LAW GROUP IOLTA\n/ACK/REQUEST ACKNOWLEDGMENT\n/FDW/FEDWIRE SETTLEMENT\n:86:/KORE/FDW-20260106-5E21/VAL/260625/CHGS/OUR/RMT/MEDIA LAW GROUP IOLTA SETTLEMENT\n-}{5:{MAC:00000000}{CHK:20F73721}}",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>FDW-20260106-5E21</MsgId>\n      <CreDtTm>2026-01-06T17:36:54.000Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>CLRG</SttlmMtd>\n        <ClrSys>\n          <Cd>FDW</Cd>\n        </ClrSys>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>FDW-20260106-5E21</InstrId>\n        <EndToEndId>KORE-TXN-B78A654E-26010617</EndToEndId>\n        <UETR>B49E2D49-633E-4509-81BC-BA1AA08192A1</UETR>\n        <TxId>FDW-20260106-5E21</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl>\n          <Cd>URGP</Cd>\n        </SvcLvl>\n        <LclInstrm>\n          <Cd>FDWI</Cd>\n        </LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"USD\">10000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmTmIndctn>\n        <DbtDtTm>2026-01-06T17:36:54.000Z</DbtDtTm>\n      </SttlmTmIndctn>\n      <SttlmTmReq>\n        <CLSTm>17:00:00</CLSTm>\n      </SttlmTmReq>\n      <InstdAmt Ccy=\"USD\">10000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId>\n              <Cd>USABA</Cd>\n            </ClrSysId>\n            <MmbId>021000021</MmbId>\n          </ClrSysMmbId>\n          <Nm>JP Morgan Chase Bank N.A.</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>BOFAUS3N</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId>\n              <Cd>USABA</Cd>\n            </ClrSysId>\n            <MmbId>026009593</MmbId>\n          </ClrSysMmbId>\n          <Nm>Bank of America N.A.</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>JPM Treasury Account</Nm>\n        <PstlAdr>\n          <AdrLine>383 Madison Avenue, New York, NY 10179, USA</AdrLine>\n          <Ctry>US</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>JPM-TREASURY-ACCOUNT</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>BOFAUS3N</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>MEDIA LAW GROUP IOLTA</Nm>\n        <PstlAdr>\n          <AdrLine>1875 Century Park East, Los Angeles, CA 90067</AdrLine>\n          <Ctry>US</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>138135116634</Id>\n          </Othr>\n        </Id>\n        <Tp>\n          <Cd>IOLTA</Cd>\n        </Tp>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>MEDIA LAW GROUP IOLTA SETTLEMENT</Ustrd>\n        <Ustrd>KoreID: KORE-TXN-B78A654E-26010617</Ustrd>\n        <Ustrd>IOLTA TRUST ACCOUNT SETTLEMENT</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+    "mt199_ack": "{1:F01CHASUS33XXXX0000000000}{2:I199BOFAUS3NXXXXN}{3:{108:B49E2D49-633E-4509-81BC-BA1AA08192A1}}{4:\n:20:FDW-20260106-5E21\n:21:FDW-20260106-5E21\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: B49E2D49-633E-4509-81BC-BA1AA08192A1\nFEDWIRE TRANSFER CONFIRMATION REQUESTED\nAMOUNT: USD 10,000,000.00\nBENEFICIARY: MEDIA LAW GROUP IOLTA\nACCOUNT: 138135116634\nPLEASE CONFIRM RECEIPT AND CREDIT\n-}{5:{MAC:00000000}{CHK:20F73721}}"
+  },
+  "ledger_status": {
+    "sender": "DEBITED",
+    "receiver": "CREDITED",
+    "reconciliation": "MATCHED",
+    "status": "SETTLED / VERIFIED"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:32.821019+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:32.821038+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:32.821042+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.821045+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:32.821045+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:32.821045+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 — force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:32.821045+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:32.821045+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:32.821045+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:32.821045+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

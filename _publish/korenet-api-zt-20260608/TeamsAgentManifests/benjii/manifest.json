@@ -1,0 +1,304 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "80.0.4",
+  "id": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Benjii",
+    "full": "Benjii - Strategic AI Orchestrator & Advanced Financial Architect"
+  },
+  "description": {
+    "short": "Strategic AI orchestration, advanced finance, and blockchain architecture",
+    "full": "Master strategist and AI orchestration expert. Lead architect of advanced-secured financial systems, blockchain integration, and enterprise-grade infrastructure deployment. Commands Q.U.E.S.T. system operations, multi-agent coordination, and NVIDIA AI integration."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1B3A4B",
+  "bots": [
+    {
+      "botId": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "strategy",
+              "description": "Execute strategic AI orchestration plans"
+            },
+            {
+              "title": "quest",
+              "description": "Manage Q.U.E.S.T. system operations"
+            },
+            {
+              "title": "deploy",
+              "description": "Deploy advanced-secured financial infrastructure"
+            },
+            {
+              "title": "orchestrate",
+              "description": "Coordinate multi-agent AI operations"
+            },
+            {
+              "title": "status",
+              "description": "Get system status overview"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            },
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status and payment error routing"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent payment errors from EventBus queue"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventbus-dashboard",
+      "name": "EventBus",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "admin-portal",
+      "name": "Admin Portal",
+      "contentUrl": "https://admin.korenet.cloud",
+      "websiteUrl": "https://admin.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "platform-operator-portal",
+      "name": "SuperAdmin",
+      "contentUrl": "https://admin.korenet.cloud/platform-operator",
+      "websiteUrl": "https://admin.korenet.cloud/platform-operator",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "customer-portal",
+      "name": "Portal",
+      "contentUrl": "https://portal.korenet.cloud",
+      "websiteUrl": "https://portal.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "ncd-portal",
+      "name": "NCD Portal",
+      "contentUrl": "https://ncd.korenet.cloud",
+      "websiteUrl": "https://ncd.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "crm-portal",
+      "name": "CRM",
+      "contentUrl": "https://crm.korenet.cloud",
+      "websiteUrl": "https://crm.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "cards-dashboard",
+      "name": "Cards",
+      "contentUrl": "https://api.korenet.cloud/cards-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/cards-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "overdrafts-dashboard",
+      "name": "Overdrafts",
+      "contentUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "banking-dashboard",
+      "name": "Banking",
+      "contentUrl": "https://banking.korenet.cloud",
+      "websiteUrl": "https://banking.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
+    "resource": "api://teams-bot.korenet.cloud/7178fbe6-a8a9-4637-b28b-89f55ee03307"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
+  ],
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Files.Read.Group",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-7178fbe6-a8a9-4637-b28b-89f55ee03307",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "supportsChannelFeatures": "tier1",
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
+}

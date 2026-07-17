@@ -1,0 +1,117 @@
+{
+  "timestamp": "2025-11-11T01:57:40.763936",
+  "total_vaults": 18,
+  "created": 18,
+  "failed": 0,
+  "created_vaults": [
+    {
+      "id": "GCB-INSTITUTIONAL-2256A109",
+      "name": "Ghana Commercial Bank Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "USD"
+    },
+    {
+      "id": "SBSA-INSTITUTIONAL-3A7B2C4D",
+      "name": "Standard Bank South Africa Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "ZAR"
+    },
+    {
+      "id": "ENBD-INSTITUTIONAL-5E8F9A1B",
+      "name": "Emirates NBD Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "AED"
+    },
+    {
+      "id": "BARC-INSTITUTIONAL-7C2D4E6F",
+      "name": "Barclays UK Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "GBP"
+    },
+    {
+      "id": "JPMC-INSTITUTIONAL-9A4B6C8D",
+      "name": "JPMorgan Chase Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "USD"
+    },
+    {
+      "id": "DB-INSTITUTIONAL-1B5C7D9E",
+      "name": "Deutsche Bank Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "EUR"
+    },
+    {
+      "id": "ABN-INSTITUTIONAL-3C6D8E0F",
+      "name": "Access Bank Nigeria Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "NGN"
+    },
+    {
+      "id": "KCB-INSTITUTIONAL-5D7E9F1A",
+      "name": "Kenya Commercial Bank Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "KES"
+    },
+    {
+      "id": "NBE-INSTITUTIONAL-7E9F0A2B",
+      "name": "National Bank of Egypt Institutional Vault",
+      "type": "INSTITUTIONAL",
+      "currency": "EGP"
+    },
+    {
+      "id": "SARB-SOVEREIGN-A1B2C3D4",
+      "name": "South African Reserve Bank Sovereign Vault",
+      "type": "SOVEREIGN",
+      "currency": "ZAR"
+    },
+    {
+      "id": "BOG-SOVEREIGN-E5F6G7H8",
+      "name": "Bank of Ghana Sovereign Vault",
+      "type": "SOVEREIGN",
+      "currency": "GHS"
+    },
+    {
+      "id": "CBUAE-SOVEREIGN-I9J0K1L2",
+      "name": "Central Bank of UAE Sovereign Vault",
+      "type": "SOVEREIGN",
+      "currency": "AED"
+    },
+    {
+      "id": "BOE-SOVEREIGN-M3N4O5P6",
+      "name": "Bank of England Sovereign Vault",
+      "type": "SOVEREIGN",
+      "currency": "GBP"
+    },
+    {
+      "id": "FED-SOVEREIGN-Q7R8S9T0",
+      "name": "Federal Reserve Sovereign Vault",
+      "type": "SOVEREIGN",
+      "currency": "USD"
+    },
+    {
+      "id": "SETTLEMENT-SYSTEM-U1V2W3X4",
+      "name": "Settlement System Vault",
+      "type": "SYSTEM",
+      "currency": "ZAR"
+    },
+    {
+      "id": "TREASURY-SYSTEM-Y5Z6A7B8",
+      "name": "Treasury System Vault",
+      "type": "SYSTEM",
+      "currency": "ZAR"
+    },
+    {
+      "id": "COMPLIANCE-SYSTEM-C9D0E1F2",
+      "name": "Compliance System Vault",
+      "type": "SYSTEM",
+      "currency": "ZAR"
+    },
+    {
+      "id": "ESCROW-SYSTEM-G3H4I5J6",
+      "name": "Escrow System Vault",
+      "type": "SYSTEM",
+      "currency": "ZAR"
+    }
+  ],
+  "failed_vaults": []
+}

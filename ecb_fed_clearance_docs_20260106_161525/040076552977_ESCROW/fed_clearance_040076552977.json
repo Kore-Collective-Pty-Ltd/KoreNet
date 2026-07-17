@@ -1,0 +1,55 @@
+{
+  "clearance_type": "FEDERAL_RESERVE_CLEARANCE",
+  "clearance_id": "FED-CLR-20260106-917512B6",
+  "issuing_authority": "Federal Reserve System",
+  "issuing_authority_address": "20th Street and Constitution Avenue N.W., Washington, D.C. 20551, United States",
+  "clearance_date": "2026-01-06T16:15:25.643167Z",
+  "valid_from": "2026-01-06T16:15:25.643169Z",
+  "valid_until": "2027-01-06T16:15:25.643171Z",
+  "account_details": {
+    "account_number": "040076552977",
+    "account_name": "Kore Collective Pty Ltd - Escrow",
+    "account_type": "ESCROW",
+    "currency": "USD",
+    "swift_code": "CHASUS33",
+    "routing_number": "021000021",
+    "fedwire_routing": "021000021",
+    "chips_uid": "0002",
+    "bank_name": "JPMorgan Chase Bank N.A."
+  },
+  "regulatory_compliance": {
+    "dodd_frank": "COMPLIANT",
+    "volcker_rule": "COMPLIANT",
+    "regulation_w": "COMPLIANT",
+    "regulation_y": "COMPLIANT",
+    "regulation_k": "COMPLIANT",
+    "regulation_d": "COMPLIANT",
+    "bsa_aml": "COMPLIANT",
+    "ofac_sanctions": "CLEARED",
+    "ccar": "COMPLIANT",
+    "dfast": "COMPLIANT"
+  },
+  "capital_requirements": {
+    "common_equity_tier_1": "ADEQUATE",
+    "tier_1_capital": "ADEQUATE",
+    "total_capital": "ADEQUATE",
+    "supplementary_leverage_ratio": "COMPLIANT",
+    "countercyclical_buffer": "COMPLIANT"
+  },
+  "fedwire_status": {
+    "fedwire_funds": "ENABLED",
+    "fedwire_securities": "ENABLED",
+    "fednow": "ENABLED",
+    "ach": "ENABLED"
+  },
+  "risk_assessment": {
+    "credit_risk": "LOW",
+    "market_risk": "LOW",
+    "operational_risk": "LOW",
+    "liquidity_risk": "LOW",
+    "systemic_risk": "LOW"
+  },
+  "clearance_status": "APPROVED",
+  "clearance_level": "FULL_UNRESTRICTED",
+  "verification_hash": "b8d3daf6cbd6752a3e8d20360a6d0b7389fe5b97480db15c83ff145266b0d76d"
+}

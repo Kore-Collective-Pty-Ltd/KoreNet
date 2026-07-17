@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package Company.Protos;
+option csharp_namespace = "Company.Protos";
+
+import "common_messages.proto";
+
+message OracleQueryRequest {
+  string query_id = 1;
+  DataSource source = 2;
+  string parameters = 3;
+}
+
+message OracleQueryResponse {
+  OracleResult result = 1;
+  int64 timestamp = 2;
+}
+
+service OracleDataService {
+  rpc Query(OracleQueryRequest) returns (OracleQueryResponse);
+}

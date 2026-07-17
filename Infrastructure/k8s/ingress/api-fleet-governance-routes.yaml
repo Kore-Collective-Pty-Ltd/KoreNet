@@ -1,0 +1,58 @@
+# Route fleet governance/health probes to the live C# korenet-korenet-api deployment.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api-fleet-governance-routes
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/fleet/governance
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/fleet/health
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/fleet/agents
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/fleet/sovereign
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/migration/orchestration
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080

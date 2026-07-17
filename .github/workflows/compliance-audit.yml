@@ -1,0 +1,44 @@
+name: Compliance Audit
+
+on:
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
+  workflow_dispatch:
+
+jobs:
+  run-audit:
+    runs-on: [self-hosted, linux]
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        continue-on-error: true
+        run: |
+          pip install reportlab cryptography || true
+          if [ -f requirements.txt ]; then pip install -r requirements.txt || true; fi
+      - name: Run compliance audit
+        continue-on-error: true
+        run: |
+          timeout 10m python production_compliance_audit.py || true
+      - name: Upload audit report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-audit-report
+          path: |
+            compliance_audit_report_*.json
+            compliance_audit_*.log
+          if-no-files-found: ignore
+      - name: Commit report back to repo (optional)
+        if: env.COMMIT_REPORTS == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add compliance_audit_report_*.json || true
+          git commit -m "chore: add compliance audit report from CI" || true
+          git push

@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sentinel-schema-check
+  namespace: korenet
+spec:
+  ttlSecondsAfterFinished: 300
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: psql
+        image: postgres:16-alpine
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+        command: ["/bin/sh","-c"]
+        args:
+        - |
+          CS="$DATABASE_CONNECTION_STRING"
+          export PGHOST=$(printf '%s' "$CS" | grep -oiE '(Host|Server)=[^;]+' | head -1 | cut -d= -f2)
+          P=$(printf '%s' "$CS" | grep -oiE 'Port=[^;]+' | head -1 | cut -d= -f2); export PGPORT=${P:-5432}
+          export PGDATABASE=$(printf '%s' "$CS" | grep -oiE 'Database=[^;]+' | head -1 | cut -d= -f2)
+          export PGUSER=$(printf '%s' "$CS" | grep -oiE '(Username|User Id|Uid)=[^;]+' | head -1 | cut -d= -f2)
+          export PGPASSWORD=$(printf '%s' "$CS" | sed -nE 's/.*[Pp]assword=([^;]+).*/\1/p')
+          export PGSSLMODE=require
+          echo "HOST=$PGHOST DB=$PGDATABASE USER=$PGUSER PORT=$PGPORT"
+          echo "=== EXISTING COLUMNS sentinel.sentinel_transaction ==="
+          psql -tA -c "SELECT column_name||' '||data_type FROM information_schema.columns WHERE table_schema='sentinel' AND table_name='sentinel_transaction' ORDER BY 1;"
+          echo "=== TABLE EXISTS? ==="
+          psql -tA -c "SELECT to_regclass('sentinel.sentinel_transaction');"

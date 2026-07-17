@@ -1,0 +1,47 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+  "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+  "phase": "phase0-pnr",
+  "correlationId": "cvgl-oplocal-003",
+  "timestamp": "2026-06-22T08:05:39Z",
+  "pnr": {
+    "allowed": true,
+    "reachable": true,
+    "state": 1,
+    "killSwitchArmed": false,
+    "rawStatus": {
+      "state": 1,
+      "armedAtUtc": "2026-06-12T19:42:35.3873824Z",
+      "armedBy": "Bryan Maiden",
+      "killSwitchArmed": false,
+      "killSwitchArmedAtUtc": null,
+      "authoritativeTopics": [
+        "pnr.ingested",
+        "pnr.classified",
+        "pnr.ticket.created",
+        "pnr.acknowledged",
+        "pnr.assigned",
+        "pnr.approval.requested",
+        "pnr.approval.approved",
+        "pnr.approval.rejected",
+        "pnr.executed",
+        "pnr.verified",
+        "pnr.audit.complete",
+        "pnr.sla.warning",
+        "pnr.sla.breached",
+        "pnr.policy.violation",
+        "pnr.go_live.armed",
+        "pnr.go_live.revoked",
+        "pnr.kill.armed",
+        "pnr.kill.revoked",
+        "pnr.day1.attested",
+        "pnr.ready",
+        "pnr.not.ready"
+      ]
+    }
+  },
+  "lickSignatureHex": "512a6caa9527fee164f56e9057a5893071a1d17000da5a3af0b2782a6f4a405e",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\pnr-preflight-v1-b2e9eb8ac664.json"
+}

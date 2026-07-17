@@ -1,0 +1,1850 @@
+{
+  "period_label": "2026-05",
+  "output_dir": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2",
+  "total": 184,
+  "generated_count": 184,
+  "error_count": 0,
+  "generated": [
+    {
+      "employee_id": "EMP-001",
+      "full_name": "Bryan Wayne Maiden",
+      "gross": "R\u00a019,061,000.00 ZAR",
+      "deductions": "R\u00a09,530,500.00 ZAR",
+      "net_pay": "R\u00a09,530,500.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Bryan_Wayne_Maiden.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-002",
+      "full_name": "David Andrew Ford",
+      "gross": "R\u00a010,701,540.00 ZAR",
+      "deductions": "R\u00a05,350,770.00 ZAR",
+      "net_pay": "R\u00a05,350,770.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\David_Andrew_Ford.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-003",
+      "full_name": "Zaheer Mohammed Sheikh",
+      "gross": "\u00a3431,000.00 GBP",
+      "deductions": "\u00a3215,500.00 GBP",
+      "net_pay": "\u00a3215,500.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Zaheer_Mohammed_Sheikh.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-004",
+      "full_name": "Lara Lavi",
+      "gross": "$308,800.00 USD",
+      "deductions": "$154,400.00 USD",
+      "net_pay": "$154,400.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Lara_Lavi.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-005",
+      "full_name": "Guy R Vandal",
+      "gross": "\u00a3431,002.00 GBP",
+      "deductions": "\u00a3215,501.00 GBP",
+      "net_pay": "\u00a3215,501.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Guy_R_Vandal.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-006",
+      "full_name": "Thabiso Morrison Mokoena",
+      "gross": "R\u00a07,146,400.00 ZAR",
+      "deductions": "R\u00a03,573,200.00 ZAR",
+      "net_pay": "R\u00a03,573,200.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Thabiso_Morrison_Mokoena.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-007",
+      "full_name": "Brett Riley",
+      "gross": "R\u00a07,133,468.00 ZAR",
+      "deductions": "R\u00a03,566,734.00 ZAR",
+      "net_pay": "R\u00a03,566,734.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Brett_Riley.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-008",
+      "full_name": "Millicent E Bozeman",
+      "gross": "$317,574.00 USD",
+      "deductions": "$158,787.00 USD",
+      "net_pay": "$158,787.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Millicent_E_Bozeman.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-009",
+      "full_name": "Etienne Dundee Walters-Du Plooy",
+      "gross": "R\u00a02,418,600.00 ZAR",
+      "deductions": "R\u00a01,209,300.00 ZAR",
+      "net_pay": "R\u00a01,209,300.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Etienne_Dundee_Walters_Du_Plooy.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-010",
+      "full_name": "Robert Duran",
+      "gross": "$137,910.00 USD",
+      "deductions": "$68,955.00 USD",
+      "net_pay": "$68,955.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Robert_Duran.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-011",
+      "full_name": "Albert P Vandal",
+      "gross": "$191,352.00 USD",
+      "deductions": "$95,676.00 USD",
+      "net_pay": "$95,676.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Albert_P_Vandal.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-012",
+      "full_name": "Robert Terhune III",
+      "gross": "$317,574.00 USD",
+      "deductions": "$158,787.00 USD",
+      "net_pay": "$158,787.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Robert_Terhune_III.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-013",
+      "full_name": "Sarah Thompson",
+      "gross": "$152,174.00 USD",
+      "deductions": "$76,087.00 USD",
+      "net_pay": "$76,087.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Sarah_Thompson.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-014",
+      "full_name": "Kris William Barrett",
+      "gross": "$151,112.00 USD",
+      "deductions": "$75,556.00 USD",
+      "net_pay": "$75,556.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Kris_William_Barrett.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-015",
+      "full_name": "Michael Joseph Iuliuicci",
+      "gross": "$151,086.00 USD",
+      "deductions": "$75,543.00 USD",
+      "net_pay": "$75,543.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Michael_Joseph_Iuliuicci.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-106523",
+      "full_name": "Shani Naidoo",
+      "gross": "R\u00a01,578,100.00 ZAR",
+      "deductions": "R\u00a0789,050.00 ZAR",
+      "net_pay": "R\u00a0789,050.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Shani_Naidoo.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-110028",
+      "full_name": "Deon Nico Strydom",
+      "gross": "R\u00a01,513,000.00 ZAR",
+      "deductions": "R\u00a0756,500.00 ZAR",
+      "net_pay": "R\u00a0756,500.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Deon_Nico_Strydom.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-110513",
+      "full_name": "Daniel Venges",
+      "gross": "R\u00a03,300,000.00 ZAR",
+      "deductions": "R\u00a01,650,000.00 ZAR",
+      "net_pay": "R\u00a01,650,000.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Daniel_Venges.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-117433",
+      "full_name": "Leon Perumal",
+      "gross": "R\u00a01,571,198.00 ZAR",
+      "deductions": "R\u00a0785,599.00 ZAR",
+      "net_pay": "R\u00a0785,599.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Leon_Perumal.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-120789",
+      "full_name": "Michael Strasser",
+      "gross": "$99,199.98 USD",
+      "deductions": "$49,599.99 USD",
+      "net_pay": "$49,599.99 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Michael_Strasser.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-128622",
+      "full_name": "Ernest Saunders",
+      "gross": "R\u00a01,647,000.00 ZAR",
+      "deductions": "R\u00a0823,500.00 ZAR",
+      "net_pay": "R\u00a0823,500.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Ernest_Saunders.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-130602",
+      "full_name": "EP Da Gama",
+      "gross": "R\u00a01,603,998.00 ZAR",
+      "deductions": "R\u00a0801,999.00 ZAR",
+      "net_pay": "R\u00a0801,999.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\EP_Da_Gama.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-132681",
+      "full_name": "Mfundo Nela",
+      "gross": "R\u00a01,686,400.00 ZAR",
+      "deductions": "R\u00a0843,200.00 ZAR",
+      "net_pay": "R\u00a0843,200.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mfundo_Nela.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-143105",
+      "full_name": "Moegammad Zieyaad Hattas",
+      "gross": "R\u00a0505,200.00 ZAR",
+      "deductions": "R\u00a0252,600.00 ZAR",
+      "net_pay": "R\u00a0252,600.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Moegammad_Zieyaad_Hattas.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-159104",
+      "full_name": "Monyameli Mosoeu",
+      "gross": "R\u00a01,601,530.00 ZAR",
+      "deductions": "R\u00a0800,765.00 ZAR",
+      "net_pay": "R\u00a0800,765.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Monyameli_Mosoeu.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-160975",
+      "full_name": "Wouterus Wilhelmus Maria van den Bedem",
+      "gross": "\u20ac102,860.00 EUR",
+      "deductions": "\u20ac51,430.00 EUR",
+      "net_pay": "\u20ac51,430.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Wouterus_Wilhelmus_Maria_van_den_Bedem.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-163536",
+      "full_name": "Wafa Iqbal",
+      "gross": "\u00a3100,000.00 GBP",
+      "deductions": "\u00a350,000.00 GBP",
+      "net_pay": "\u00a350,000.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Wafa_Iqbal.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-163941",
+      "full_name": "Luke Maiden",
+      "gross": "\u20ac50,240.00 EUR",
+      "deductions": "\u20ac25,120.00 EUR",
+      "net_pay": "\u20ac25,120.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Luke_Maiden.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-170543",
+      "full_name": "Evelyn Nompumelelo Kunene",
+      "gross": "R\u00a01,601,180.00 ZAR",
+      "deductions": "R\u00a0800,590.00 ZAR",
+      "net_pay": "R\u00a0800,590.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Evelyn_Nompumelelo_Kunene.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-179450",
+      "full_name": "Mthunzi Zazu Mthimkhulu",
+      "gross": "R\u00a01,651,450.00 ZAR",
+      "deductions": "R\u00a0825,725.00 ZAR",
+      "net_pay": "R\u00a0825,725.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mthunzi_Zazu_Mthimkhulu.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-180054",
+      "full_name": "Odwa Oscar Gxumisa",
+      "gross": "R\u00a01,604,310.00 ZAR",
+      "deductions": "R\u00a0802,155.00 ZAR",
+      "net_pay": "R\u00a0802,155.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Odwa_Oscar_Gxumisa.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-181911",
+      "full_name": "Kathleen-Ann Mariano",
+      "gross": "C$68,551.44 CAD",
+      "deductions": "C$34,275.72 CAD",
+      "net_pay": "C$34,275.72 CAD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Kathleen_Ann_Mariano.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-185581",
+      "full_name": "Jonathan Mduduzi Gumbi",
+      "gross": "R\u00a01,531,800.00 ZAR",
+      "deductions": "R\u00a0765,900.00 ZAR",
+      "net_pay": "R\u00a0765,900.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jonathan_Mduduzi_Gumbi.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-190564",
+      "full_name": "Wakhe Mahamba",
+      "gross": "R\u00a01,651,640.00 ZAR",
+      "deductions": "R\u00a0825,820.00 ZAR",
+      "net_pay": "R\u00a0825,820.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Wakhe_Mahamba.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-199932",
+      "full_name": "HKK Nkuna",
+      "gross": "R\u00a01,664,196.00 ZAR",
+      "deductions": "R\u00a0832,098.00 ZAR",
+      "net_pay": "R\u00a0832,098.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\HKK_Nkuna.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-201436",
+      "full_name": "Simphwevi Vilakazi",
+      "gross": "R\u00a01,651,450.00 ZAR",
+      "deductions": "R\u00a0825,725.00 ZAR",
+      "net_pay": "R\u00a0825,725.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Simphwevi_Vilakazi.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-206049",
+      "full_name": "Jabulani J Dhludhlu",
+      "gross": "R\u00a01,666,500.00 ZAR",
+      "deductions": "R\u00a0833,250.00 ZAR",
+      "net_pay": "R\u00a0833,250.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jabulani_J_Dhludhlu.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-209706",
+      "full_name": "Andrea Marie Rahme",
+      "gross": "$91,326.00 USD",
+      "deductions": "$45,663.00 USD",
+      "net_pay": "$45,663.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Andrea_Marie_Rahme.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-217511",
+      "full_name": "Nomfefe Zintle Mokoena",
+      "gross": "R\u00a01,642,050.24 ZAR",
+      "deductions": "R\u00a0821,025.12 ZAR",
+      "net_pay": "R\u00a0821,025.12 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Nomfefe_Zintle_Mokoena.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-231181",
+      "full_name": "Promise Ncube",
+      "gross": "R\u00a01,732,908.00 ZAR",
+      "deductions": "R\u00a0866,454.00 ZAR",
+      "net_pay": "R\u00a0866,454.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Promise_Ncube.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-236355",
+      "full_name": "Rueben Martin",
+      "gross": "R\u00a01,590,908.00 ZAR",
+      "deductions": "R\u00a0795,454.00 ZAR",
+      "net_pay": "R\u00a0795,454.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Rueben_Martin.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-237221",
+      "full_name": "Zia  Mohammed Sheik",
+      "gross": "\u00a340,150.00 GBP",
+      "deductions": "\u00a320,075.00 GBP",
+      "net_pay": "\u00a320,075.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Zia_Mohammed_Sheik.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-238490",
+      "full_name": "Princess Majali",
+      "gross": "R\u00a01,651,450.00 ZAR",
+      "deductions": "R\u00a0825,725.00 ZAR",
+      "net_pay": "R\u00a0825,725.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Princess_Majali.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-243160",
+      "full_name": "Tiffani Terhune",
+      "gross": "$97,994.00 USD",
+      "deductions": "$48,997.00 USD",
+      "net_pay": "$48,997.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Tiffani_Terhune.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-244653",
+      "full_name": "Roma Charline James",
+      "gross": "\u00a330,000.00 GBP",
+      "deductions": "\u00a315,000.00 GBP",
+      "net_pay": "\u00a315,000.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Roma_Charline_James.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-258069",
+      "full_name": "Hlanganisile A Ngwenya",
+      "gross": "R\u00a01,577,300.00 ZAR",
+      "deductions": "R\u00a0788,650.00 ZAR",
+      "net_pay": "R\u00a0788,650.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Hlanganisile_A_Ngwenya.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-264795",
+      "full_name": "JM Wilken",
+      "gross": "R\u00a01,728,600.00 ZAR",
+      "deductions": "R\u00a0864,300.00 ZAR",
+      "net_pay": "R\u00a0864,300.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\JM_Wilken.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-267344",
+      "full_name": "Nthabiseng D Mashego",
+      "gross": "R\u00a01,636,874.00 ZAR",
+      "deductions": "R\u00a0818,437.00 ZAR",
+      "net_pay": "R\u00a0818,437.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Nthabiseng_D_Mashego.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-268769",
+      "full_name": "Shela FM Moyo",
+      "gross": "R\u00a01,580,818.00 ZAR",
+      "deductions": "R\u00a0790,409.00 ZAR",
+      "net_pay": "R\u00a0790,409.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Shela_FM_Moyo.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-276770",
+      "full_name": "Linh Pham",
+      "gross": "$158,600.00 USD",
+      "deductions": "$79,300.00 USD",
+      "net_pay": "$79,300.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Linh_Pham.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-279075",
+      "full_name": "Manuel Portes Medina",
+      "gross": "$153,600.00 USD",
+      "deductions": "$76,800.00 USD",
+      "net_pay": "$76,800.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Manuel_Portes_Medina.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-282783",
+      "full_name": "Eugene Joubert",
+      "gross": "R\u00a01,644,400.00 ZAR",
+      "deductions": "R\u00a0822,200.00 ZAR",
+      "net_pay": "R\u00a0822,200.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Eugene_Joubert.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-291442",
+      "full_name": "Connor Ford",
+      "gross": "R\u00a0842,300.00 ZAR",
+      "deductions": "R\u00a0421,150.00 ZAR",
+      "net_pay": "R\u00a0421,150.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Connor_Ford.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-299451",
+      "full_name": "Lucas Ebersohn",
+      "gross": "R\u00a01,606,900.00 ZAR",
+      "deductions": "R\u00a0803,450.00 ZAR",
+      "net_pay": "R\u00a0803,450.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Lucas_Ebersohn.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-308736",
+      "full_name": "Jesse Brookes",
+      "gross": "$304,700.00 USD",
+      "deductions": "$152,350.00 USD",
+      "net_pay": "$152,350.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jesse_Brookes.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-308924",
+      "full_name": "Christopher Smith",
+      "gross": "\u20ac144,206.00 EUR",
+      "deductions": "\u20ac72,103.00 EUR",
+      "net_pay": "\u20ac72,103.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Christopher_Smith.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-311256",
+      "full_name": "Quyen Huynh",
+      "gross": "$210,440.00 USD",
+      "deductions": "$105,220.00 USD",
+      "net_pay": "$105,220.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Quyen_Huynh.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-311660",
+      "full_name": "Johan Nicolaas Bouwer",
+      "gross": "R\u00a01,532,800.00 ZAR",
+      "deductions": "R\u00a0766,400.00 ZAR",
+      "net_pay": "R\u00a0766,400.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Johan_Nicolaas_Bouwer.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-321908",
+      "full_name": "AJC Wilken",
+      "gross": "R\u00a01,597,200.00 ZAR",
+      "deductions": "R\u00a0798,600.00 ZAR",
+      "net_pay": "R\u00a0798,600.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\AJC_Wilken.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-322473",
+      "full_name": "Anastasia Alexander",
+      "gross": "R\u00a01,651,450.00 ZAR",
+      "deductions": "R\u00a0825,725.00 ZAR",
+      "net_pay": "R\u00a0825,725.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Anastasia_Alexander.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-328366",
+      "full_name": "Corne Van Tonder",
+      "gross": "R\u00a01,644,700.00 ZAR",
+      "deductions": "R\u00a0822,350.00 ZAR",
+      "net_pay": "R\u00a0822,350.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Corne_Van_Tonder.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-332930",
+      "full_name": "Erica Swart",
+      "gross": "\u20ac104,700.00 EUR",
+      "deductions": "\u20ac52,350.00 EUR",
+      "net_pay": "\u20ac52,350.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Erica_Swart.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-333910",
+      "full_name": "Mounkala Nkatansi Las Rudolph Steiner",
+      "gross": "R\u00a01,606,800.00 ZAR",
+      "deductions": "R\u00a0803,400.00 ZAR",
+      "net_pay": "R\u00a0803,400.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mounkala_Nkatansi_Las_Rudolph_Steiner.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-355287",
+      "full_name": "Jonathan Adam",
+      "gross": "$173,000.00 USD",
+      "deductions": "$86,500.00 USD",
+      "net_pay": "$86,500.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jonathan_Adam.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-374197",
+      "full_name": "Moeketsi Valashiya",
+      "gross": "R\u00a01,651,450.00 ZAR",
+      "deductions": "R\u00a0825,725.00 ZAR",
+      "net_pay": "R\u00a0825,725.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Moeketsi_Valashiya.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-381933",
+      "full_name": "John A. Goldring",
+      "gross": "$111,960.00 USD",
+      "deductions": "$55,980.00 USD",
+      "net_pay": "$55,980.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\John_A_Goldring.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-382517",
+      "full_name": "Jody Bloch",
+      "gross": "R\u00a01,648,800.00 ZAR",
+      "deductions": "R\u00a0824,400.00 ZAR",
+      "net_pay": "R\u00a0824,400.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jody_Bloch.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-388448",
+      "full_name": "Oath Bonkolo",
+      "gross": "R\u00a01,599,600.00 ZAR",
+      "deductions": "R\u00a0799,800.00 ZAR",
+      "net_pay": "R\u00a0799,800.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Oath_Bonkolo.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-388952",
+      "full_name": "Robert Beringer",
+      "gross": "$105,400.00 USD",
+      "deductions": "$52,700.00 USD",
+      "net_pay": "$52,700.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Robert_Beringer.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-396062",
+      "full_name": "Silumko Bushula",
+      "gross": "$159,742.00 USD",
+      "deductions": "$79,871.00 USD",
+      "net_pay": "$79,871.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Silumko_Bushula.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-398832",
+      "full_name": "Jemayne Andrews",
+      "gross": "R\u00a01,659,800.00 ZAR",
+      "deductions": "R\u00a0829,900.00 ZAR",
+      "net_pay": "R\u00a0829,900.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jemayne_Andrews.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-406077",
+      "full_name": "Joy I Hughes",
+      "gross": "C$137,072.00 CAD",
+      "deductions": "C$68,536.00 CAD",
+      "net_pay": "C$68,536.00 CAD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Joy_I_Hughes.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-412967",
+      "full_name": "Brian Miller",
+      "gross": "$99,978.00 USD",
+      "deductions": "$49,989.00 USD",
+      "net_pay": "$49,989.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Brian_Miller.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-420258",
+      "full_name": "Tahlia Torcat Iannucci",
+      "gross": "$52,910.00 USD",
+      "deductions": "$26,455.00 USD",
+      "net_pay": "$26,455.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Tahlia_Torcat_Iannucci.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-435922",
+      "full_name": "Christo Sean Visser",
+      "gross": "R\u00a01,597,000.00 ZAR",
+      "deductions": "R\u00a0798,500.00 ZAR",
+      "net_pay": "R\u00a0798,500.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Christo_Sean_Visser.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-444615",
+      "full_name": "Francis Hendrika Van Heerden",
+      "gross": "R\u00a03,331,180.00 ZAR",
+      "deductions": "R\u00a01,665,590.00 ZAR",
+      "net_pay": "R\u00a01,665,590.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Francis_Hendrika_Van_Heerden.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-455192",
+      "full_name": "Jackie Van Tonder",
+      "gross": "R\u00a01,490,600.00 ZAR",
+      "deductions": "R\u00a0745,300.00 ZAR",
+      "net_pay": "R\u00a0745,300.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jackie_Van_Tonder.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-457020",
+      "full_name": "April Peebles",
+      "gross": "$93,112.00 USD",
+      "deductions": "$46,556.00 USD",
+      "net_pay": "$46,556.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\April_Peebles.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-457485",
+      "full_name": "Johannes P Jordaan",
+      "gross": "R\u00a01,530,600.00 ZAR",
+      "deductions": "R\u00a0765,300.00 ZAR",
+      "net_pay": "R\u00a0765,300.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Johannes_P_Jordaan.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-457552",
+      "full_name": "Deuron Ntshingila",
+      "gross": "R\u00a01,607,000.00 ZAR",
+      "deductions": "R\u00a0803,500.00 ZAR",
+      "net_pay": "R\u00a0803,500.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Deuron_Ntshingila.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-466482",
+      "full_name": "LMA Badenhorst",
+      "gross": "R\u00a01,644,200.00 ZAR",
+      "deductions": "R\u00a0822,100.00 ZAR",
+      "net_pay": "R\u00a0822,100.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\LMA_Badenhorst.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-483642",
+      "full_name": "Sheree Carla Lavin",
+      "gross": "R\u00a0845,340.00 ZAR",
+      "deductions": "R\u00a0422,670.00 ZAR",
+      "net_pay": "R\u00a0422,670.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Sheree_Carla_Lavin.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-484172",
+      "full_name": "Kate Maiden",
+      "gross": "\u20ac50,240.00 EUR",
+      "deductions": "\u20ac25,120.00 EUR",
+      "net_pay": "\u20ac25,120.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Kate_Maiden.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-488431",
+      "full_name": "Naledi Bolita",
+      "gross": "R\u00a01,651,640.00 ZAR",
+      "deductions": "R\u00a0825,820.00 ZAR",
+      "net_pay": "R\u00a0825,820.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Naledi_Bolita.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-494692",
+      "full_name": "Smith Phillippus Lodewyk Jacobus",
+      "gross": "$104,600.00 USD",
+      "deductions": "$52,300.00 USD",
+      "net_pay": "$52,300.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Smith_Phillippus_Lodewyk_Jacobus.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-500204",
+      "full_name": "Mazhar Iqbal",
+      "gross": "R\u00a01,620,180.00 ZAR",
+      "deductions": "R\u00a0810,090.00 ZAR",
+      "net_pay": "R\u00a0810,090.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mazhar_Iqbal.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-509702",
+      "full_name": "Antonia Maria van den Bedem (Lois)",
+      "gross": "\u20ac50,424.00 EUR",
+      "deductions": "\u20ac25,212.00 EUR",
+      "net_pay": "\u20ac25,212.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Antonia_Maria_van_den_Bedem_Lois.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-516825",
+      "full_name": "CBB Mahlati",
+      "gross": "R\u00a01,664,800.00 ZAR",
+      "deductions": "R\u00a0832,400.00 ZAR",
+      "net_pay": "R\u00a0832,400.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\CBB_Mahlati.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-518112",
+      "full_name": "Arista Williams",
+      "gross": "R\u00a0849,080.00 ZAR",
+      "deductions": "R\u00a0424,540.00 ZAR",
+      "net_pay": "R\u00a0424,540.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Arista_Williams.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-518510",
+      "full_name": "Robert Terhune IV",
+      "gross": "$50,894.00 USD",
+      "deductions": "$25,447.00 USD",
+      "net_pay": "$25,447.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Robert_Terhune_IV.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-523141",
+      "full_name": "Dan Plato",
+      "gross": "R\u00a01,644,240.00 ZAR",
+      "deductions": "R\u00a0822,120.00 ZAR",
+      "net_pay": "R\u00a0822,120.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Dan_Plato.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-523696",
+      "full_name": "Ashley Stringer",
+      "gross": "R\u00a0847,140.00 ZAR",
+      "deductions": "R\u00a0423,570.00 ZAR",
+      "net_pay": "R\u00a0423,570.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Ashley_Stringer.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-547289",
+      "full_name": "Neliswa Sobukwe",
+      "gross": "R\u00a01,602,240.00 ZAR",
+      "deductions": "R\u00a0801,120.00 ZAR",
+      "net_pay": "R\u00a0801,120.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Neliswa_Sobukwe.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-547711",
+      "full_name": "Dr. Thele L N Moema",
+      "gross": "R\u00a01,510,690.00 ZAR",
+      "deductions": "R\u00a0755,345.00 ZAR",
+      "net_pay": "R\u00a0755,345.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Dr_Thele_L_N_Moema.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-555654",
+      "full_name": "Jacobus Van Der Merwe",
+      "gross": "R\u00a01,602,000.00 ZAR",
+      "deductions": "R\u00a0801,000.00 ZAR",
+      "net_pay": "R\u00a0801,000.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jacobus_Van_Der_Merwe.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-557505",
+      "full_name": "Willem Jan Scheele",
+      "gross": "\u20ac105,530.00 EUR",
+      "deductions": "\u20ac52,765.00 EUR",
+      "net_pay": "\u20ac52,765.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Willem_Jan_Scheele.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-565211",
+      "full_name": "Leslie Peck Vierheilig",
+      "gross": "$165,000.00 USD",
+      "deductions": "$82,500.00 USD",
+      "net_pay": "$82,500.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Leslie_Peck_Vierheilig.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-569101",
+      "full_name": "Innocent Mabaso",
+      "gross": "R\u00a01,668,868.00 ZAR",
+      "deductions": "R\u00a0834,434.00 ZAR",
+      "net_pay": "R\u00a0834,434.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Innocent_Mabaso.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-583352",
+      "full_name": "Mbulelo Mfuku",
+      "gross": "R\u00a01,604,200.00 ZAR",
+      "deductions": "R\u00a0802,100.00 ZAR",
+      "net_pay": "R\u00a0802,100.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mbulelo_Mfuku.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-589181",
+      "full_name": "Donna Riley",
+      "gross": "$197,550.00 USD",
+      "deductions": "$98,775.00 USD",
+      "net_pay": "$98,775.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Donna_Riley.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-589457",
+      "full_name": "Katrina Giebelhaus",
+      "gross": "C$137,070.70 CAD",
+      "deductions": "C$68,535.35 CAD",
+      "net_pay": "C$68,535.35 CAD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Katrina_Giebelhaus.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-600634",
+      "full_name": "Phillip Vandal",
+      "gross": "C$90,232.00 CAD",
+      "deductions": "C$45,116.00 CAD",
+      "net_pay": "C$45,116.00 CAD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Phillip_Vandal.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-608725",
+      "full_name": "Zelmari Botha",
+      "gross": "R\u00a01,651,450.00 ZAR",
+      "deductions": "R\u00a0825,725.00 ZAR",
+      "net_pay": "R\u00a0825,725.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Zelmari_Botha.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-612512",
+      "full_name": "Monjenverley Mcs Van Heerden",
+      "gross": "R\u00a01,651,650.00 ZAR",
+      "deductions": "R\u00a0825,825.00 ZAR",
+      "net_pay": "R\u00a0825,825.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Monjenverley_Mcs_Van_Heerden.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-638081",
+      "full_name": "Asindile E Sipungu",
+      "gross": "R\u00a01,675,066.00 ZAR",
+      "deductions": "R\u00a0837,533.00 ZAR",
+      "net_pay": "R\u00a0837,533.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Asindile_E_Sipungu.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-640177",
+      "full_name": "Thabani Mabizela",
+      "gross": "R\u00a01,613,842.96 ZAR",
+      "deductions": "R\u00a0806,921.48 ZAR",
+      "net_pay": "R\u00a0806,921.48 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Thabani_Mabizela.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-642968",
+      "full_name": "GS Zwane",
+      "gross": "R\u00a01,601,120.00 ZAR",
+      "deductions": "R\u00a0800,560.00 ZAR",
+      "net_pay": "R\u00a0800,560.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\GS_Zwane.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-649117",
+      "full_name": "Wakhe Mahamba",
+      "gross": "R\u00a01,642,876.00 ZAR",
+      "deductions": "R\u00a0821,438.00 ZAR",
+      "net_pay": "R\u00a0821,438.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Wakhe_Mahamba_EMP-649117.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-651474",
+      "full_name": "Mandisa Sibongile Mashego",
+      "gross": "R\u00a01,637,350.00 ZAR",
+      "deductions": "R\u00a0818,675.00 ZAR",
+      "net_pay": "R\u00a0818,675.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mandisa_Sibongile_Mashego.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-651744",
+      "full_name": "A Nkosi",
+      "gross": "R\u00a01,671,440.00 ZAR",
+      "deductions": "R\u00a0835,720.00 ZAR",
+      "net_pay": "R\u00a0835,720.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\A_Nkosi.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-653293",
+      "full_name": "Jeffrey Pey",
+      "gross": "$106,900.00 USD",
+      "deductions": "$53,450.00 USD",
+      "net_pay": "$53,450.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jeffrey_Pey.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-656468",
+      "full_name": "Linda Madikizela",
+      "gross": "R\u00a01,613,842.96 ZAR",
+      "deductions": "R\u00a0806,921.48 ZAR",
+      "net_pay": "R\u00a0806,921.48 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Linda_Madikizela.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-659993",
+      "full_name": "Rabichunderan Selvanathan",
+      "gross": "R\u00a01,646,800.00 ZAR",
+      "deductions": "R\u00a0823,400.00 ZAR",
+      "net_pay": "R\u00a0823,400.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Rabichunderan_Selvanathan.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-660774",
+      "full_name": "Ike Olekaibe",
+      "gross": "$95,132.00 USD",
+      "deductions": "$47,566.00 USD",
+      "net_pay": "$47,566.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Ike_Olekaibe.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-660782",
+      "full_name": "Khutjo Kevin Moloto",
+      "gross": "R\u00a01,659,800.00 ZAR",
+      "deductions": "R\u00a0829,900.00 ZAR",
+      "net_pay": "R\u00a0829,900.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Khutjo_Kevin_Moloto.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-660964",
+      "full_name": "Grant Hudson Veale",
+      "gross": "R\u00a01,613,842.96 ZAR",
+      "deductions": "R\u00a0806,921.48 ZAR",
+      "net_pay": "R\u00a0806,921.48 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Grant_Hudson_Veale.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-663215",
+      "full_name": "James S Chapman",
+      "gross": "R\u00a01,751,300.00 ZAR",
+      "deductions": "R\u00a0875,650.00 ZAR",
+      "net_pay": "R\u00a0875,650.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\James_S_Chapman.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-668960",
+      "full_name": "Rita Jolicoeur",
+      "gross": "C$114,000.00 CAD",
+      "deductions": "C$57,000.00 CAD",
+      "net_pay": "C$57,000.00 CAD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Rita_Jolicoeur.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-670742",
+      "full_name": "Awanyo Mensah Vovo",
+      "gross": "$104,700.00 USD",
+      "deductions": "$52,350.00 USD",
+      "net_pay": "$52,350.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Awanyo_Mensah_Vovo.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-671624",
+      "full_name": "Victor Mudau",
+      "gross": "R\u00a01,644,400.00 ZAR",
+      "deductions": "R\u00a0822,200.00 ZAR",
+      "net_pay": "R\u00a0822,200.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Victor_Mudau.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-673441",
+      "full_name": "Monique Mulder",
+      "gross": "\u20ac102,900.00 EUR",
+      "deductions": "\u20ac51,450.00 EUR",
+      "net_pay": "\u20ac51,450.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Monique_Mulder.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-674114",
+      "full_name": "Max Macauley",
+      "gross": "\u00a351,974.00 GBP",
+      "deductions": "\u00a325,987.00 GBP",
+      "net_pay": "\u00a325,987.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Max_Macauley.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-682523",
+      "full_name": "Manasvi Atrey",
+      "gross": "$103,200.00 USD",
+      "deductions": "$51,600.00 USD",
+      "net_pay": "$51,600.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Manasvi_Atrey.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-685119",
+      "full_name": "Mazwi Lunga Genius Gono",
+      "gross": "R\u00a01,602,200.00 ZAR",
+      "deductions": "R\u00a0801,100.00 ZAR",
+      "net_pay": "R\u00a0801,100.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mazwi_Lunga_Genius_Gono.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-696850",
+      "full_name": "Zethu Damane",
+      "gross": "R\u00a01,602,660.00 ZAR",
+      "deductions": "R\u00a0801,330.00 ZAR",
+      "net_pay": "R\u00a0801,330.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Zethu_Damane.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-704462",
+      "full_name": "Nadia Tetrault",
+      "gross": "\u00a373,982.00 GBP",
+      "deductions": "\u00a336,991.00 GBP",
+      "net_pay": "\u00a336,991.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Nadia_Tetrault.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-717931",
+      "full_name": "Evette Nareen De Beer",
+      "gross": "R\u00a0888,600.00 ZAR",
+      "deductions": "R\u00a0444,300.00 ZAR",
+      "net_pay": "R\u00a0444,300.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Evette_Nareen_De_Beer.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-720997",
+      "full_name": "Basmah Rakad Abdelhadi Aldairiah",
+      "gross": "$99,996.00 USD",
+      "deductions": "$49,998.00 USD",
+      "net_pay": "$49,998.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Basmah_Rakad_Abdelhadi_Aldairiah.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-725504",
+      "full_name": "Anton P Vidima",
+      "gross": "R\u00a01,636,874.00 ZAR",
+      "deductions": "R\u00a0818,437.00 ZAR",
+      "net_pay": "R\u00a0818,437.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Anton_P_Vidima.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-726869",
+      "full_name": "Steve Crawford",
+      "gross": "R\u00a01,642,790.00 ZAR",
+      "deductions": "R\u00a0821,395.00 ZAR",
+      "net_pay": "R\u00a0821,395.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Steve_Crawford.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-732172",
+      "full_name": "Suzanne Juliet Felix",
+      "gross": "\u20ac99,750.00 EUR",
+      "deductions": "\u20ac49,875.00 EUR",
+      "net_pay": "\u20ac49,875.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Suzanne_Juliet_Felix.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-735074",
+      "full_name": "Timothy Siganga",
+      "gross": "R\u00a01,606,552.00 ZAR",
+      "deductions": "R\u00a0803,276.00 ZAR",
+      "net_pay": "R\u00a0803,276.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Timothy_Siganga.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-748726",
+      "full_name": "Maruma Holdings Ltd",
+      "gross": "$93,978.00 USD",
+      "deductions": "$46,989.00 USD",
+      "net_pay": "$46,989.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Maruma_Holdings_Ltd.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-753139",
+      "full_name": "Abigail C Bozeman",
+      "gross": "$131,000.00 USD",
+      "deductions": "$65,500.00 USD",
+      "net_pay": "$65,500.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Abigail_C_Bozeman.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-759150",
+      "full_name": "Adv R Thulare",
+      "gross": "R\u00a01,651,450.00 ZAR",
+      "deductions": "R\u00a0825,725.00 ZAR",
+      "net_pay": "R\u00a0825,725.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Adv_R_Thulare.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-761967",
+      "full_name": "M Ngoasheng",
+      "gross": "R\u00a01,488,196.00 ZAR",
+      "deductions": "R\u00a0744,098.00 ZAR",
+      "net_pay": "R\u00a0744,098.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\M_Ngoasheng.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-772411",
+      "full_name": "Erwin Mulder",
+      "gross": "\u20ac217,120.00 EUR",
+      "deductions": "\u20ac108,560.00 EUR",
+      "net_pay": "\u20ac108,560.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Erwin_Mulder.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-776165",
+      "full_name": "Jan Willem de Boer",
+      "gross": "\u20ac104,668.00 EUR",
+      "deductions": "\u20ac52,334.00 EUR",
+      "net_pay": "\u20ac52,334.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Jan_Willem_de_Boer.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-778718",
+      "full_name": "Muhammad Bilal",
+      "gross": "$102,500.00 USD",
+      "deductions": "$51,250.00 USD",
+      "net_pay": "$51,250.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Muhammad_Bilal.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-783484",
+      "full_name": "William Bozeman III",
+      "gross": "$131,000.00 USD",
+      "deductions": "$65,500.00 USD",
+      "net_pay": "$65,500.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\William_Bozeman_III.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-784656",
+      "full_name": "Richard Rudolf Ruijtenbeek",
+      "gross": "\u20ac51,992.00 EUR",
+      "deductions": "\u20ac25,996.00 EUR",
+      "net_pay": "\u20ac25,996.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Richard_Rudolf_Ruijtenbeek.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-790746",
+      "full_name": "Max Dino Salazar",
+      "gross": "$173,002.00 USD",
+      "deductions": "$86,501.00 USD",
+      "net_pay": "$86,501.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Max_Dino_Salazar.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-790816",
+      "full_name": "Leslie Loggenberg",
+      "gross": "R\u00a0833,780.00 ZAR",
+      "deductions": "R\u00a0416,890.00 ZAR",
+      "net_pay": "R\u00a0416,890.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Leslie_Loggenberg.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-797228",
+      "full_name": "Mbuleo M Singaphi",
+      "gross": "R\u00a01,642,790.00 ZAR",
+      "deductions": "R\u00a0821,395.00 ZAR",
+      "net_pay": "R\u00a0821,395.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mbuleo_M_Singaphi.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-805272",
+      "full_name": "Zain Sheikh",
+      "gross": "\u00a342,700.00 GBP",
+      "deductions": "\u00a321,350.00 GBP",
+      "net_pay": "\u00a321,350.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Zain_Sheikh.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-809316",
+      "full_name": "EC Smith",
+      "gross": "R\u00a01,464,670.00 ZAR",
+      "deductions": "R\u00a0732,335.00 ZAR",
+      "net_pay": "R\u00a0732,335.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\EC_Smith.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-810285",
+      "full_name": "Cameron Lavi-Jones",
+      "gross": "$99,340.00 USD",
+      "deductions": "$49,670.00 USD",
+      "net_pay": "$49,670.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Cameron_Lavi_Jones.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-810945",
+      "full_name": "Zaib Mohammed Sheikh",
+      "gross": "\u00a341,080.00 GBP",
+      "deductions": "\u00a320,540.00 GBP",
+      "net_pay": "\u00a320,540.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Zaib_Mohammed_Sheikh.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-811549",
+      "full_name": "Latham William Dixon",
+      "gross": "R\u00a01,553,800.00 ZAR",
+      "deductions": "R\u00a0776,900.00 ZAR",
+      "net_pay": "R\u00a0776,900.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Latham_William_Dixon.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-816729",
+      "full_name": "Winny WM Ramoloto",
+      "gross": "R\u00a01,593,780.00 ZAR",
+      "deductions": "R\u00a0796,890.00 ZAR",
+      "net_pay": "R\u00a0796,890.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Winny_WM_Ramoloto.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-817167",
+      "full_name": "Irma Du Toit",
+      "gross": "R\u00a01,636,874.00 ZAR",
+      "deductions": "R\u00a0818,437.00 ZAR",
+      "net_pay": "R\u00a0818,437.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Irma_Du_Toit.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-829087",
+      "full_name": "Chen Wei",
+      "gross": "$99,974.00 USD",
+      "deductions": "$49,987.00 USD",
+      "net_pay": "$49,987.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Chen_Wei.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-839218",
+      "full_name": "Elise Tshilumba",
+      "gross": "R\u00a01,596,112.00 ZAR",
+      "deductions": "R\u00a0798,056.00 ZAR",
+      "net_pay": "R\u00a0798,056.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Elise_Tshilumba.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-842947",
+      "full_name": "Dr Gloria Neo Coangae",
+      "gross": "R\u00a01,543,800.00 ZAR",
+      "deductions": "R\u00a0771,900.00 ZAR",
+      "net_pay": "R\u00a0771,900.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Dr_Gloria_Neo_Coangae.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-844692",
+      "full_name": "Nene  Reginald",
+      "gross": "R\u00a01,468,688.00 ZAR",
+      "deductions": "R\u00a0734,344.00 ZAR",
+      "net_pay": "R\u00a0734,344.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Nene_Reginald.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-846649",
+      "full_name": "Marcus van Nierop",
+      "gross": "\u20ac50,908.00 EUR",
+      "deductions": "\u20ac25,454.00 EUR",
+      "net_pay": "\u20ac25,454.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Marcus_van_Nierop.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-854309",
+      "full_name": "Peter Nienaber",
+      "gross": "R\u00a01,639,760.00 ZAR",
+      "deductions": "R\u00a0819,880.00 ZAR",
+      "net_pay": "R\u00a0819,880.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Peter_Nienaber.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-855182",
+      "full_name": "Dawn Ford",
+      "gross": "R\u00a03,121,800.00 ZAR",
+      "deductions": "R\u00a01,560,900.00 ZAR",
+      "net_pay": "R\u00a01,560,900.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Dawn_Ford.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-866958",
+      "full_name": "Cornelius T Hlatsiwayo",
+      "gross": "R\u00a01,712,800.00 ZAR",
+      "deductions": "R\u00a0856,400.00 ZAR",
+      "net_pay": "R\u00a0856,400.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Cornelius_T_Hlatsiwayo.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-867624",
+      "full_name": "Sikhumbuzo Bhekinkosi Renold Kunene",
+      "gross": "R\u00a01,599,574.00 ZAR",
+      "deductions": "R\u00a0799,787.00 ZAR",
+      "net_pay": "R\u00a0799,787.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Sikhumbuzo_Bhekinkosi_Renold_Kunene.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-868882",
+      "full_name": "Corn\u00e9 Kotze",
+      "gross": "R\u00a02,481,800.00 ZAR",
+      "deductions": "R\u00a01,240,900.00 ZAR",
+      "net_pay": "R\u00a01,240,900.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Corn\u00e9_Kotze.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-882899",
+      "full_name": "Nhlanhla Xakaza",
+      "gross": "R\u00a01,513,318.00 ZAR",
+      "deductions": "R\u00a0756,659.00 ZAR",
+      "net_pay": "R\u00a0756,659.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Nhlanhla_Xakaza.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-882972",
+      "full_name": "Sandra Coetzee",
+      "gross": "\u20ac95,040.00 EUR",
+      "deductions": "\u20ac47,520.00 EUR",
+      "net_pay": "\u20ac47,520.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Sandra_Coetzee.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-885943",
+      "full_name": "Daniel Sekudu",
+      "gross": "R\u00a01,625,000.00 ZAR",
+      "deductions": "R\u00a0812,500.00 ZAR",
+      "net_pay": "R\u00a0812,500.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Daniel_Sekudu.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-889662",
+      "full_name": "King Dwafiba Ongama Koyana",
+      "gross": "R\u00a03,120,160.00 ZAR",
+      "deductions": "R\u00a01,560,080.00 ZAR",
+      "net_pay": "R\u00a01,560,080.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\King_Dwafiba_Ongama_Koyana.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-892579",
+      "full_name": "Caitlin Riley",
+      "gross": "$99,738.00 USD",
+      "deductions": "$49,869.00 USD",
+      "net_pay": "$49,869.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Caitlin_Riley.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-893038",
+      "full_name": "Christiaan Sklar",
+      "gross": "R\u00a0962,396.00 ZAR",
+      "deductions": "R\u00a0481,198.00 ZAR",
+      "net_pay": "R\u00a0481,198.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Christiaan_Sklar.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-893130",
+      "full_name": "Johannes Michael Wilken",
+      "gross": "R\u00a01,687,120.00 ZAR",
+      "deductions": "R\u00a0843,560.00 ZAR",
+      "net_pay": "R\u00a0843,560.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Johannes_Michael_Wilken.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-902618",
+      "full_name": "Thato Nono Motswetla",
+      "gross": "$102,420.00 USD",
+      "deductions": "$51,210.00 USD",
+      "net_pay": "$51,210.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Thato_Nono_Motswetla.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-919906",
+      "full_name": "L Shabalala",
+      "gross": "R\u00a01,631,120.00 ZAR",
+      "deductions": "R\u00a0815,560.00 ZAR",
+      "net_pay": "R\u00a0815,560.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\L_Shabalala.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-925835",
+      "full_name": "Mkhululi N Mtakatya",
+      "gross": "R\u00a01,642,790.00 ZAR",
+      "deductions": "R\u00a0821,395.00 ZAR",
+      "net_pay": "R\u00a0821,395.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Mkhululi_N_Mtakatya.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-937760",
+      "full_name": "Samuel Fidelis",
+      "gross": "R\u00a01,752,180.00 ZAR",
+      "deductions": "R\u00a0876,090.00 ZAR",
+      "net_pay": "R\u00a0876,090.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Samuel_Fidelis.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-945150",
+      "full_name": "Neville S Peterson",
+      "gross": "R\u00a01,626,860.00 ZAR",
+      "deductions": "R\u00a0813,430.00 ZAR",
+      "net_pay": "R\u00a0813,430.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Neville_S_Peterson.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-951788",
+      "full_name": "Liezl Saunders",
+      "gross": "R\u00a01,600,180.00 ZAR",
+      "deductions": "R\u00a0800,090.00 ZAR",
+      "net_pay": "R\u00a0800,090.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Liezl_Saunders.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-951812",
+      "full_name": "Frans M.J. van Rijn",
+      "gross": "\u20ac100,086.00 EUR",
+      "deductions": "\u20ac50,043.00 EUR",
+      "net_pay": "\u20ac50,043.00 EUR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Frans_M_J_van_Rijn.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-954948",
+      "full_name": "Tandeka Toni",
+      "gross": "R\u00a01,597,600.00 ZAR",
+      "deductions": "R\u00a0798,800.00 ZAR",
+      "net_pay": "R\u00a0798,800.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Tandeka_Toni.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-958810",
+      "full_name": "Tina Sutcliffe",
+      "gross": "\u00a399,996.00 GBP",
+      "deductions": "\u00a349,998.00 GBP",
+      "net_pay": "\u00a349,998.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Tina_Sutcliffe.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-964152",
+      "full_name": "Matthew C Long",
+      "gross": "$289,252.88 USD",
+      "deductions": "$144,626.44 USD",
+      "net_pay": "$144,626.44 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Matthew_C_Long.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-967716",
+      "full_name": "Gilbert T Makotore",
+      "gross": "R\u00a01,597,400.00 ZAR",
+      "deductions": "R\u00a0798,700.00 ZAR",
+      "net_pay": "R\u00a0798,700.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Gilbert_T_Makotore.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-982501",
+      "full_name": "Talitha Roxanne Du Rand",
+      "gross": "R\u00a0847,108.00 ZAR",
+      "deductions": "R\u00a0423,554.00 ZAR",
+      "net_pay": "R\u00a0423,554.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Talitha_Roxanne_Du_Rand.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-987497",
+      "full_name": "Naledi Boltina",
+      "gross": "R\u00a01,642,348.72 ZAR",
+      "deductions": "R\u00a0821,174.36 ZAR",
+      "net_pay": "R\u00a0821,174.36 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Naledi_Boltina.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-988624",
+      "full_name": "Janine Lynn Moulton",
+      "gross": "$101,996.00 USD",
+      "deductions": "$50,998.00 USD",
+      "net_pay": "$50,998.00 USD",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Janine_Lynn_Moulton.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-993518",
+      "full_name": "Iain J L Sturgeon",
+      "gross": "R\u00a01,200,000.00 ZAR",
+      "deductions": "R\u00a0600,000.00 ZAR",
+      "net_pay": "R\u00a0600,000.00 ZAR",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\Iain_J_L_Sturgeon.pdf"
+      }
+    },
+    {
+      "employee_id": "EMP-996444",
+      "full_name": "S.E Dawkins",
+      "gross": "\u00a342,400.00 GBP",
+      "deductions": "\u00a321,200.00 GBP",
+      "net_pay": "\u00a321,200.00 GBP",
+      "files": {
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2\\S_E_Dawkins.pdf"
+      }
+    }
+  ],
+  "errors": []
+}

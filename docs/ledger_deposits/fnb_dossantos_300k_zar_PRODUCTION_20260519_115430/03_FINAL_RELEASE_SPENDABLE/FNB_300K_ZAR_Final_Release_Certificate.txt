@@ -1,0 +1,17 @@
+==============================================================================
+FNB 300K ZAR - FULL FINAL RELEASE CERTIFICATE
+==============================================================================
+Released: 2026-05-19 12:26:39 UTC
+KoreID:   KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE
+UETR:     3d210708-2d70-483e-875c-0728cab64c6f
+Transfer: CLDEP-2910571439ef4ca890dfcba47ef07156
+Beneficiary: MR ANTOMIO M F DOS SANTOS
+Account:     62733286779  Branch: 252942
+Amount:      R 300,000.00 ZAR
+Prior Status: processing (pending in account)
+Final Status: RELEASED - SPENDABLE
+APO State:    SPENDABLE
+==============================================================================
+All GFO final-release phases executed (visibility, confirm, vault release,
+escrow release, credit, promote-to-live, index reset, finalize, sync, KIP resync).
+==============================================================================

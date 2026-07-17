@@ -1,0 +1,357 @@
+name: Deploy All Images to Production AKS (Concurrent)
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Container image tag to deploy'
+        required: false
+        default: '7777.7.7'
+      namespace:
+        description: 'Kubernetes namespace'
+        required: false
+        default: 'korenet-prod'
+      workload_identity_deployment:
+        description: 'Resource-group deployment containing governed message/trading identity outputs'
+        required: false
+        default: 'message-trading-workload-identities'
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  RESOURCE_GROUP: korenetprod
+  CLUSTER_NAME: akskoreneet
+
+jobs:
+  discover-modules:
+    runs-on: self-hosted
+    outputs:
+      matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Validate deployment module inventory
+        id: set-matrix
+        run: |
+          set -euo pipefail
+          if ! MODULES=$(jq -cer '
+            if type != "array" or any(.[];
+              type != "object" or
+              (.name | type != "string") or
+              (.name | test("^[a-z0-9][a-z0-9._-]{0,62}$") | not)
+            )
+            then error("modules.json must contain objects with safe module names")
+            else ([.[].name] + ["koremessages", "koretradex"] | unique | sort)
+            end
+          ' modules.json); then
+            echo "ERROR: modules.json is missing or invalid"
+            exit 1
+          fi
+
+          if [ "$MODULES" = "[]" ] || [ -z "$MODULES" ]; then
+            echo "ERROR: No deployable modules found in modules.json"
+            exit 1
+          fi
+
+          for REQUIRED_MODULE in koremessages koretradex; do
+            if ! jq -e --arg module "$REQUIRED_MODULE" 'index($module) != null' <<< "$MODULES" >/dev/null; then
+              echo "ERROR: Required governed service is absent from deployment matrix"
+              exit 1
+            fi
+          done
+
+          echo "matrix_json=$MODULES" >> "$GITHUB_OUTPUT"
+          echo "Validated $(jq 'length' <<< "$MODULES") deployment modules"
+
+  deploy-concurrent:
+    needs: discover-modules
+    runs-on: self-hosted
+    strategy:
+      matrix:
+        module: ${{ fromJSON(needs.discover-modules.outputs.matrix_json) }}
+      max-parallel: 50
+      fail-fast: false
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify Azure Login
+        run: |
+          echo "Verifying Azure authentication..."
+          az account show
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ env.CLUSTER_NAME }}
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Ensure namespace
+        env:
+          NS: ${{ github.event.inputs.namespace || 'korenet-prod' }}
+        run: |
+          kubectl create namespace "${NS}" --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Check if chart exists
+        id: chart-check
+        run: |
+          MODULE=${{ matrix.module }}
+          CHART_DIR="Infrastructure/helm/korenet-umbrella/charts/$MODULE"
+          if [[ "$MODULE" == "koremessages" ]]; then
+            CHART_DIR="KoreEcoSystem/repos/KoreMessages/deploy/helm"
+          fi
+          echo "chart_dir=$CHART_DIR" >> "$GITHUB_OUTPUT"
+          
+          if [[ -f "$CHART_DIR/Chart.yaml" ]]; then
+            CHART_TYPE=$(grep "^type:" "$CHART_DIR/Chart.yaml" | awk '{print $2}' || echo "application")
+            echo "chart_type=$CHART_TYPE" >> $GITHUB_OUTPUT
+            echo "Chart type for $MODULE: $CHART_TYPE"
+            
+            if [[ "$CHART_TYPE" == "library" ]]; then
+              echo "skip_deployment=true" >> $GITHUB_OUTPUT
+              echo "Skipping $MODULE - library charts are not deployable"
+            else
+              echo "skip_deployment=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "skip_deployment=true" >> $GITHUB_OUTPUT
+            echo "Skipping $MODULE - no Chart.yaml found"
+          fi
+
+      - name: Build Helm Dependencies
+        if: steps.chart-check.outputs.skip_deployment == 'false'
+        run: |
+          MODULE=${{ matrix.module }}
+          CHART_DIR="${{ steps.chart-check.outputs.chart_dir }}"
+
+          if [[ -d "$CHART_DIR" && -f "$CHART_DIR/Chart.yaml" ]]; then
+            echo "Checking for Helm dependencies in $CHART_DIR"
+            if grep -q "dependencies:" "$CHART_DIR/Chart.yaml"; then
+              echo "Building Helm dependencies for $MODULE"
+              cd "$CHART_DIR"
+              helm dependency build
+              cd -
+            else
+              echo "No dependencies found for $MODULE"
+            fi
+          fi
+
+      - name: Resolve governed workload identity values
+        if: steps.chart-check.outputs.skip_deployment == 'false' && (matrix.module == 'koremessages' || matrix.module == 'koretradex')
+        env:
+          NS: ${{ github.event.inputs.namespace || 'korenet-prod' }}
+          WORKLOAD_IDENTITY_DEPLOYMENT: ${{ github.event.inputs.workload_identity_deployment || 'message-trading-workload-identities' }}
+        run: |
+          set -euo pipefail
+          OUTPUTS_FILE="$RUNNER_TEMP/workload-identity-outputs.json"
+          VALUES_FILE="$RUNNER_TEMP/${{ matrix.module }}-workload-identity-values.json"
+          az deployment group show \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$WORKLOAD_IDENTITY_DEPLOYMENT" \
+            --query properties.outputs \
+            --output json > "$OUTPUTS_FILE"
+          python deploy/korenet-prod/scripts/workload_identity_helm_values.py \
+            --outputs "$OUTPUTS_FILE" \
+            --workload "${{ matrix.module }}" \
+            --namespace "$NS" \
+            --output "$VALUES_FILE"
+          echo "WORKLOAD_IDENTITY_VALUES_FILE=$VALUES_FILE" >> "$GITHUB_ENV"
+
+      - name: Install Syft
+        if: steps.chart-check.outputs.skip_deployment == 'false'
+        uses: anchore/sbom-action/download-syft@v0
+
+      - name: Build immutable deployment proof
+        id: deployment-proof
+        if: steps.chart-check.outputs.skip_deployment == 'false'
+        env:
+          IMAGE_TAG: ${{ github.event.inputs.image_tag || '7777.7.7' }}
+          NS: ${{ github.event.inputs.namespace || 'korenet-prod' }}
+        run: |
+          set -euo pipefail
+          MODULE=${{ matrix.module }}
+          CHART_DIR="${{ steps.chart-check.outputs.chart_dir }}"
+          ACR_NAME="${REGISTRY%%.*}"
+          IMAGE_REPOSITORY="${REGISTRY}/$MODULE"
+          DIGEST=$(az acr repository show --name "$ACR_NAME" --image "$MODULE:$IMAGE_TAG" --query digest -o tsv)
+          if [[ ! "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "Invalid or missing ACR digest for $MODULE:$IMAGE_TAG"
+            exit 1
+          fi
+
+          EVIDENCE_DIR="$RUNNER_TEMP/deployment-proof-$MODULE"
+          RENDER_DIR="$EVIDENCE_DIR/rendered"
+          mkdir -p "$RENDER_DIR"
+          chmod +x deploy/korenet-prod/scripts/pin_image_digest.py
+          export KORENET_IMAGE_REPOSITORY="$IMAGE_REPOSITORY"
+          export KORENET_IMAGE_TAG="$IMAGE_TAG"
+          export KORENET_IMAGE_DIGEST="$DIGEST"
+
+          IDENTITY_VALUES_ARGS=()
+          if [[ "$MODULE" == "koremessages" || "$MODULE" == "koretradex" ]]; then
+            test -n "${WORKLOAD_IDENTITY_VALUES_FILE:-}"
+            IDENTITY_VALUES_ARGS=(-f "$WORKLOAD_IDENTITY_VALUES_FILE")
+          fi
+
+          helm template "$MODULE" "$CHART_DIR" \
+            --namespace "$NS" \
+            "${IDENTITY_VALUES_ARGS[@]}" \
+            --set image.repository="$IMAGE_REPOSITORY" \
+            --set image.tag="$IMAGE_TAG" \
+            --set global.ingress.enabled=true \
+            | deploy/korenet-prod/scripts/pin_image_digest.py \
+            > "$RENDER_DIR/$MODULE.yaml"
+
+          python deploy/korenet-prod/scripts/policy_preflight.py \
+            --values "$CHART_DIR/values.yaml" \
+            --manifests "$RENDER_DIR" \
+            --result-json "$EVIDENCE_DIR/policy-result.json"
+
+          syft "$IMAGE_REPOSITORY@$DIGEST" -o spdx-json > "$EVIDENCE_DIR/sbom.spdx.json"
+          python deploy/korenet-prod/scripts/deployment_proof.py \
+            --image-reference "$IMAGE_REPOSITORY@$DIGEST" \
+            --manifest "$RENDER_DIR/$MODULE.yaml" \
+            --sbom "$EVIDENCE_DIR/sbom.spdx.json" \
+            --policy-result "$EVIDENCE_DIR/policy-result.json" \
+            --git-commit-sha "$GITHUB_SHA" \
+            --correlation-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$MODULE" \
+            --output "$EVIDENCE_DIR/deployment-proof.json"
+
+          echo "image_digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "evidence_dir=$EVIDENCE_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Upload deployment proof
+        if: steps.chart-check.outputs.skip_deployment == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-proof-${{ matrix.module }}
+          path: ${{ steps.deployment-proof.outputs.evidence_dir }}
+          if-no-files-found: error
+
+      - name: Deploy with Helm
+        if: steps.chart-check.outputs.skip_deployment == 'false'
+        env:
+          NS: ${{ github.event.inputs.namespace || 'korenet-prod' }}
+          IMAGE_TAG: ${{ github.event.inputs.image_tag || '7777.7.7' }}
+          KORENET_IMAGE_DIGEST: ${{ steps.deployment-proof.outputs.image_digest }}
+        run: |
+          set -euo pipefail
+          MODULE=${{ matrix.module }}
+          CHART_DIR="${{ steps.chart-check.outputs.chart_dir }}"
+          
+          # Use clean image name format: korenetsacr.azurecr.io/[module]:7777.7.7 (no namespace prefixes)
+          IMAGE_NAME="${{ env.REGISTRY }}/$MODULE:$IMAGE_TAG"
+          export KORENET_IMAGE_REPOSITORY="${{ env.REGISTRY }}/$MODULE"
+          export KORENET_IMAGE_TAG="$IMAGE_TAG"
+          chmod +x deploy/korenet-prod/scripts/pin_image_digest.py
+
+          IDENTITY_VALUES_ARGS=()
+          if [[ "$MODULE" == "koremessages" || "$MODULE" == "koretradex" ]]; then
+            test -n "${WORKLOAD_IDENTITY_VALUES_FILE:-}"
+            IDENTITY_VALUES_ARGS=(-f "$WORKLOAD_IDENTITY_VALUES_FILE")
+          fi
+          
+          echo "Deploying $MODULE with image $IMAGE_NAME"
+          
+          helm upgrade --install $MODULE $CHART_DIR \
+            --namespace $NS \
+            --create-namespace \
+            "${IDENTITY_VALUES_ARGS[@]}" \
+            --set image.repository=${{ env.REGISTRY }}/$MODULE \
+            --set image.tag=$IMAGE_TAG \
+            --set global.ingress.enabled=true \
+            --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/ssl-redirect"="true" \
+            --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/enable-http2"="true" \
+            --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/backend-protocol"="GRPC" \
+            --set ingress.tls[0].secretName=wildcardcloudcert \
+            --post-renderer "$GITHUB_WORKSPACE/deploy/korenet-prod/scripts/pin_image_digest.py" \
+            --timeout 15m \
+            --wait \
+            --atomic || {
+              echo "Deployment failed for $MODULE, checking status..."
+              kubectl get pods --namespace $NS -l app.kubernetes.io/name=$MODULE || true
+              kubectl describe pods --namespace $NS -l app.kubernetes.io/name=$MODULE || true
+              exit 1
+            }
+          
+          echo "Successfully deployed $MODULE"
+
+      - name: Verify deployment
+        if: steps.chart-check.outputs.skip_deployment == 'false'
+        env:
+          NS: ${{ github.event.inputs.namespace || 'korenet-prod' }}
+        run: |
+          MODULE=${{ matrix.module }}
+          
+          echo "Verifying deployment for $MODULE"
+          kubectl get pods --namespace $NS -l app.kubernetes.io/name=$MODULE
+          kubectl get services --namespace $NS -l app.kubernetes.io/name=$MODULE
+          kubectl get ingress --namespace $NS -l app.kubernetes.io/name=$MODULE || true
+
+      - name: Notify Teams
+        if: always()
+        continue-on-error: true
+        run: |
+          STATUS="${{ job.status }}"
+          MODULE="${{ matrix.module }}"
+          TAG="${{ github.event.inputs.image_tag || '7777.7.7' }}"
+          MSG="Production deployment: ${STATUS} for ${MODULE} version ${TAG}"
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg title "Production Deployment" --arg text "${MSG}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
+
+  deployment-summary:
+    needs: [discover-modules, deploy-concurrent]
+    runs-on: self-hosted
+    if: always()
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Generate deployment summary
+        env:
+          NS: ${{ github.event.inputs.namespace || 'korenet-prod' }}
+          IMAGE_TAG: ${{ github.event.inputs.image_tag || '7777.7.7' }}
+        run: |
+          echo "🚀 KoreNet Production Deployment Summary" > deployment_summary.txt
+          echo "=========================================" >> deployment_summary.txt
+          echo "Namespace: $NS" >> deployment_summary.txt
+          echo "Image Tag: $IMAGE_TAG" >> deployment_summary.txt
+          echo "Concurrency: 50 parallel deployments" >> deployment_summary.txt
+          echo "Total Modules: $(echo '${{ needs.discover-modules.outputs.matrix_json }}' | jq length)" >> deployment_summary.txt
+          echo "" >> deployment_summary.txt
+          echo "Deployed Modules:" >> deployment_summary.txt
+          echo '${{ needs.discover-modules.outputs.matrix_json }}' | jq -r '.[]' | while read module; do
+            echo "- $module" >> deployment_summary.txt
+          done
+          cat deployment_summary.txt
+
+      - name: Upload summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-deployment-summary
+          path: deployment_summary.txt

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-SUNNEX-20260319225318-86DA49CB</MsgId>
+      <CreDtTm>2026-03-19T22:53:19Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Prtry>ACH</Prtry>
+        </ClrSys>
+      </SttlmInf>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+          <PstlAdr>
+            <Ctry>UG</Ctry>
+            <AdrLine>Crested Towers, Short Tower, Hannington Road, P.O. Box 7131, Kampala, Uganda</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+        </FinInstnId>
+      </InstdAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-4937477831</InstrId>
+        <EndToEndId>0eb08984-5ba1-4727-8c03-15ee53fb1e02</EndToEndId>
+        <UETR>0eb08984-5ba1-4727-8c03-15ee53fb1e02</UETR>
+        <TxId>KC-STANBIC-ACH-20260319-70DB2C</TxId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">50000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2026-03-19T22:53:19Z</DbtDtTm>
+        <CdtDtTm>2026-03-19T22:53:21Z</CdtDtTm>
+      </SttlmTmIndctn>
+      <SttlmTmReq>
+        <CLSTm>23:59:59</CLSTm>
+      </SttlmTmReq>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+          <ClrSysMmbId>
+            <MmbId>051001</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </InstgAgt>
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>CITIUS33XXX</BICFI>
+          <Nm>Citibank N.A.</Nm>
+          <PstlAdr>
+            <Ctry>US</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </IntrmyAgt1>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Operations 1</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+          <AdrLine>70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa</AdrLine>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>9030051001</Id>
+          </Othr>
+        </Id>
+        <Ccy>ZAR</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+          <PstlAdr>
+            <Ctry>UG</Ctry>
+            <AdrLine>Crested Towers, Short Tower, Hannington Road, P.O. Box 7131, Kampala, Uganda</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>SBICUGKX</BICFI>
+          <Nm>Stanbic Bank Uganda Limited</Nm>
+          <PstlAdr>
+            <Ctry>UG</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Real Sunnex Limited</Nm>
+        <PstlAdr>
+          <Ctry>UG</Ctry>
+          <AdrLine>Lugogo, Kampala, Uganda</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>9030018774606</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <Purp>
+        <Cd>TREA</Cd>
+      </Purp>
+      <RmtInf>
+        <Ustrd>ACH DIRECT DEBIT USD 50,000,000.00 - KORE COLLECTIVE - REAL SUNNEX LIMITED - TREASURY TRANSFER</Ustrd>
+        <Ustrd>Source: KORE-OPS-1-STANBIC -&gt; Real Sunnex Limited</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-19032602/5E663D0C-C64A</Ustrd>
+        <Ustrd>UETR: 0eb08984-5ba1-4727-8c03-15ee53fb1e02</Ustrd>
+        <Ustrd>/ACK/REQUEST ACKNOWLEDGMENT</Ustrd>
+        <Ustrd>/SETTLEMENT/T+0</Ustrd>
+      </RmtInf>
+      <SplmtryData>
+        <PlcAndNm>TransactionStatus</PlcAndNm>
+        <Envlp>
+          <TxSts>
+            <Sts>ACSC</Sts>
+            <StsRsnInf>Accepted Settlement Completed</StsRsnInf>
+            <SttlmDt>2026-03-19</SttlmDt>
+            <SttlmTp>T+0</SttlmTp>
+            <CdtDtTm>2026-03-19T22:53:21Z</CdtDtTm>
+          </TxSts>
+        </Envlp>
+      </SplmtryData>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

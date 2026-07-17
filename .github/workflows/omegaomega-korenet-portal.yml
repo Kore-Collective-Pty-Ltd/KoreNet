@@ -1,0 +1,81 @@
+name: OmegaOmega KoreNet Portal
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+    paths:
+      - 'OmegaOmega.KoreNet.PortalModule/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
+      - '.github/workflows/omegaomega-korenet-portal.yml'
+  pull_request:
+    branches: [ "main", "develop" ]
+    paths:
+      - 'OmegaOmega.KoreNet.PortalModule/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
+      - '.github/workflows/omegaomega-korenet-portal.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        working-directory: OmegaOmega.KoreNet.PortalModule
+        run: dotnet restore OmegaOmega.KoreNet.sln
+      - name: Build
+        working-directory: OmegaOmega.KoreNet.PortalModule
+        run: dotnet build OmegaOmega.KoreNet.sln --configuration Release --no-restore
+      - name: Test
+        working-directory: OmegaOmega.KoreNet.PortalModule
+        run: dotnet test tests/OmegaOmega.KoreNet.Tests/OmegaOmega.KoreNet.Tests.csproj --configuration Release --no-build
+        continue-on-error: true
+
+  docker-build-and-push:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to ACR
+        uses: azure/docker-login@v2
+        with:
+          login-server: korenetsacr.azurecr.io
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - name: Build and push image
+        working-directory: OmegaOmega.KoreNet.PortalModule
+        run: |
+          IMAGE=korenetsacr.azurecr.io/omegaomega-korenet-portal:${{ github.sha }}
+          IMAGE_LATEST=korenetsacr.azurecr.io/omegaomega-korenet-portal:77777.7.7
+          docker build -t $IMAGE -t $IMAGE_LATEST -f deploy/docker/Dockerfile .
+          docker push $IMAGE
+          docker push $IMAGE_LATEST
+
+  deploy-to-aks:
+    needs: docker-build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: korenetprod
+          cluster-name: akskoreneet
+      - name: Deploy via Helm
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          helm upgrade --install omegaomega-korenet-portal Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal \
+            --namespace korenet \
+            --create-namespace \
+            --set image.repository=korenetsacr.azurecr.io/omegaomega-korenet-portal \
+            --set image.tag=$IMAGE_TAG

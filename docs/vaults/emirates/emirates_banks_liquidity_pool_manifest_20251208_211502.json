@@ -1,0 +1,96 @@
+{
+  "run_id": "EMIRATES-LIQ-20251208211502-AB7B0C5E",
+  "timestamp": "2025-12-08T21:15:02.062624+00:00",
+  "entity": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "country": "South Africa"
+  },
+  "emirates_nbd": {
+    "confirmation_id": "ENBD-LIQ-20251208211502",
+    "account_number": "1017654321098",
+    "balance_aed": "55000000000.00",
+    "balance_usd": "14972527472.53",
+    "liquidity_pool": "Emirates NBD Corporate Treasury Liquidity Pool"
+  },
+  "emirates_islamic": {
+    "confirmation_id": "EIB-LIQ-20251208211502",
+    "account_number": "3708501517102",
+    "balance_aed": "36725000000.00",
+    "balance_usd": "10000000000.00",
+    "liquidity_pool": "Emirates Islamic Corporate Treasury Liquidity Pool",
+    "sharia_compliant": true
+  },
+  "documents_generated": [
+    {
+      "filename": "emirates_nbd_liquidity_pool_confirmation_20251208_211502",
+      "txt_path": "/home/ubuntu/repos/KoreNet/docs/vaults/emirates/emirates_nbd_liquidity_pool_confirmation_20251208_211502.txt",
+      "json_path": "/home/ubuntu/repos/KoreNet/docs/vaults/emirates/emirates_nbd_liquidity_pool_confirmation_20251208_211502.json",
+      "document_type": "EMIRATES_NBD_LIQUIDITY_POOL_CONFIRMATION"
+    },
+    {
+      "filename": "emirates_islamic_liquidity_pool_confirmation_20251208_211502",
+      "txt_path": "/home/ubuntu/repos/KoreNet/docs/vaults/emirates/emirates_islamic_liquidity_pool_confirmation_20251208_211502.txt",
+      "json_path": "/home/ubuntu/repos/KoreNet/docs/vaults/emirates/emirates_islamic_liquidity_pool_confirmation_20251208_211502.json",
+      "document_type": "EMIRATES_ISLAMIC_LIQUIDITY_POOL_CONFIRMATION"
+    }
+  ],
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Primary Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.672664+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.672672+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.672675+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.672678+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.672678+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.672678+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.672678+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.672678+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.672678+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.672678+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

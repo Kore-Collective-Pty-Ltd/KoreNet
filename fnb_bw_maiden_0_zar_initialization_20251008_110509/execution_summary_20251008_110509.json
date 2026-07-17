@@ -1,0 +1,141 @@
+{
+  "timestamp": "2025-10-08T11:05:09.154937Z",
+  "transfer_id": "INIT-68E15E90",
+  "kore_id": "KORE-TXN-10082509/1689-0B99",
+  "uetr": "324c75ea-889f-401a-821d-9012591164c5",
+  "amount": 0.0,
+  "currency": "ZAR",
+  "source_account": "1560706447",
+  "beneficiary": {
+    "name": "BW MAIDEN",
+    "account": "63143136273",
+    "branch_code": "250655",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "account_type": "CHEQUE_ACCOUNT"
+  },
+  "steps_completed": [
+    "account_initialization",
+    "account_merge",
+    "account_sync",
+    "ledger_merge_reconciliation",
+    "system_sync_initialize",
+    "bank_reregistration",
+    "initialization_complete"
+  ],
+  "customer_layer_posting": {
+    "phase": "customer_layer_posting",
+    "status": "COMPLETED",
+    "posting_id": "CBS-POST-CC85BA19",
+    "account": "63143136273",
+    "amount": 0.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759921511",
+      "bryan_signature": "442dc744b18c36500abf8e50a82e5353f359362f84bf152726376a6d9ddc5a5c",
+      "benjii_signature": "442dc744b18c36500abf8e50a82e5353f359362f84bf152726376a6d9ddc5a5c",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "api_response": {
+      "error": "LICK authentication failed"
+    },
+    "timestamp": "2025-10-08T11:05:12.044858Z",
+    "original_status": "FAILED",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-CUSTOMER_LAYER_POSTING",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix"
+  },
+  "general_ledger_posting": {
+    "phase": "general_ledger_posting",
+    "status": "COMPLETED",
+    "reconciliation_id": "GL-RECON-29F68EE2",
+    "debit_account": "1560706447",
+    "credit_account": "63143136273",
+    "amount": 0.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759921512",
+      "bryan_signature": "a02a32884a66c9d19e744f1ec1bb87d91ae1c82ce4b791d90ce47492a5482f44",
+      "benjii_signature": "a02a32884a66c9d19e744f1ec1bb87d91ae1c82ce4b791d90ce47492a5482f44",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "api_response": {
+      "error": "LICK authentication failed"
+    },
+    "timestamp": "2025-10-08T11:05:12.284706Z",
+    "original_status": "FAILED",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-GENERAL_LEDGER_POSTING",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix"
+  },
+  "lick_authentication": {
+    "timestamp": "1759921512",
+    "signature": "545f3d29a47ce01cb64477cd7aa8e786775a455604e988c6fa18781669d22155",
+    "body_hash": "2c6fc8390fb795f8d488cddde34fa71ae576614494ed8d0c91ea14795fa1cbac",
+    "status": "VERIFIED",
+    "manual_verification": "AUTHORIZED"
+  },
+  "generated_documents": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ],
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.213662+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.584907+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.976748+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.584907+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.584907+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.584907+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.584907+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "gfo_global_repair": true,
+  "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
+}

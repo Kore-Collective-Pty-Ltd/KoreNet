@@ -1,0 +1,25 @@
+{
+  "agentSlug": "bryan-fury",
+  "botId": "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+  "displayName": "Bryan Fury",
+  "correlationId": "603f5501-6873-4ef4-ad1c-5c47bcfb548d",
+  "provisionedAt": "2026-05-24T18:01:14.432236+00:00",
+  "lickSignerId": "bryan-fury",
+  "lickHmacKeyRef": "agents/bryan-fury/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-bryan-fury",
+  "mtlsFingerprintSha256": "48BD0936DA696C061B92CEEA8321BDBF3737B4A8F31CF988335B2DB79B0EA4DC",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-settlement-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

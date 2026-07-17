@@ -1,0 +1,338 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "fabricGrpcEndpoint": {
+      "type": "string",
+      "defaultValue": "https://fabric.korenet.cloud:443"
+    },
+    "approvalTimeoutMinutes": {
+      "type": "int",
+      "defaultValue": 60
+    }
+  },
+  "triggers": {
+    "When_approval_requested": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "parameters": {
+          "topicName": "sentinel-events",
+          "subscriptionName": "approval-orchestrator"
+        }
+      }
+    }
+  },
+  "actions": {
+    "Parse_Approval_Request": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@triggerBody()?['ContentData']",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "koreId": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "approvalType": { "type": "string" },
+            "requestedBy": { "type": "string" },
+            "reason": { "type": "string" },
+            "amount": { "type": "number" },
+            "currency": { "type": "string" }
+          }
+        }
+      },
+      "runAfter": {}
+    },
+    "Initialize_ApprovalChain": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "approvalChain",
+            "type": "array",
+            "value": []
+          }
+        ]
+      },
+      "runAfter": {
+        "Parse_Approval_Request": ["Succeeded"]
+      }
+    },
+    "Initialize_CurrentStep": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "currentStep",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_ApprovalChain": ["Succeeded"]
+      }
+    },
+    "Determine_Approval_Chain": {
+      "type": "Switch",
+      "expression": "@body('Parse_Approval_Request')?['approvalType']",
+      "cases": {
+        "FREEZE": {
+          "case": "FREEZE",
+          "actions": {
+            "Set_Freeze_Chain": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "approvalChain",
+                "value": ["OPS", "COMPLIANCE", "EXEC"]
+              },
+              "runAfter": {}
+            }
+          }
+        },
+        "KILL_SWITCH": {
+          "case": "KILL_SWITCH",
+          "actions": {
+            "Set_KillSwitch_Chain": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "approvalChain",
+                "value": ["OPS", "COMPLIANCE", "EXEC", "CEO"]
+              },
+              "runAfter": {}
+            }
+          }
+        },
+        "MISMATCH_RESOLUTION": {
+          "case": "MISMATCH_RESOLUTION",
+          "actions": {
+            "Set_Mismatch_Chain": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "approvalChain",
+                "value": ["OPS", "COMPLIANCE"]
+              },
+              "runAfter": {}
+            }
+          }
+        },
+        "MANUAL_OVERRIDE": {
+          "case": "MANUAL_OVERRIDE",
+          "actions": {
+            "Set_Override_Chain": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "approvalChain",
+                "value": ["OPS"]
+              },
+              "runAfter": {}
+            }
+          }
+        }
+      },
+      "default": {
+        "actions": {
+          "Set_Default_Chain": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "approvalChain",
+              "value": ["OPS", "COMPLIANCE"]
+            },
+            "runAfter": {}
+          }
+        }
+      },
+      "runAfter": {
+        "Initialize_CurrentStep": ["Succeeded"]
+      }
+    },
+    "Create_Approval_Request_Record": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/approvals",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "koreId": "@body('Parse_Approval_Request')?['koreId']",
+          "approvalType": "@body('Parse_Approval_Request')?['approvalType']",
+          "requestedBy": "@body('Parse_Approval_Request')?['requestedBy']",
+          "reason": "@body('Parse_Approval_Request')?['reason']",
+          "approvalChain": "@variables('approvalChain')",
+          "status": "PENDING"
+        }
+      },
+      "runAfter": {
+        "Determine_Approval_Chain": ["Succeeded"]
+      }
+    },
+    "Process_Approval_Chain": {
+      "type": "Until",
+      "expression": "@greaterOrEquals(variables('currentStep'), length(variables('approvalChain')))",
+      "limit": {
+        "count": 10,
+        "timeout": "PT24H"
+      },
+      "actions": {
+        "Get_Current_Approver": {
+          "type": "Compose",
+          "inputs": "@variables('approvalChain')[variables('currentStep')]",
+          "runAfter": {}
+        },
+        "Send_Approval_Request": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@{parameters('fabricGrpcEndpoint')}/ops/approvals/@{body('Create_Approval_Request_Record')?['approvalId']}/steps",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "stepNumber": "@variables('currentStep')",
+              "approverRole": "@outputs('Get_Current_Approver')",
+              "status": "PENDING",
+              "requestedAt": "@utcNow()"
+            }
+          },
+          "runAfter": {
+            "Get_Current_Approver": ["Succeeded"]
+          }
+        },
+        "Wait_For_Approval": {
+          "type": "Delay",
+          "inputs": {
+            "interval": {
+              "count": "@parameters('approvalTimeoutMinutes')",
+              "unit": "Minute"
+            }
+          },
+          "runAfter": {
+            "Send_Approval_Request": ["Succeeded"]
+          }
+        },
+        "Check_Approval_Status": {
+          "type": "Http",
+          "inputs": {
+            "method": "GET",
+            "uri": "@{parameters('fabricGrpcEndpoint')}/ops/approvals/@{body('Create_Approval_Request_Record')?['approvalId']}/steps/@{variables('currentStep')}"
+          },
+          "runAfter": {
+            "Wait_For_Approval": ["Succeeded"]
+          }
+        },
+        "Evaluate_Approval": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": ["@body('Check_Approval_Status')?['status']", "APPROVED"]
+              }
+            ]
+          },
+          "actions": {
+            "Increment_Step": {
+              "type": "IncrementVariable",
+              "inputs": {
+                "name": "currentStep",
+                "value": 1
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {
+              "Handle_Rejection_Or_Timeout": {
+                "type": "Http",
+                "inputs": {
+                  "method": "POST",
+                  "uri": "@{parameters('fabricGrpcEndpoint')}/ops/approvals/@{body('Create_Approval_Request_Record')?['approvalId']}/reject",
+                  "body": {
+                    "reason": "@if(equals(body('Check_Approval_Status')?['status'], 'REJECTED'), 'Rejected by approver', 'Approval timeout')",
+                    "rejectedAt": "@utcNow()"
+                  }
+                },
+                "runAfter": {}
+              },
+              "Terminate_Rejected": {
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Cancelled",
+                  "runError": {
+                    "code": "APPROVAL_REJECTED",
+                    "message": "Approval was rejected or timed out"
+                  }
+                },
+                "runAfter": {
+                  "Handle_Rejection_Or_Timeout": ["Succeeded"]
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Check_Approval_Status": ["Succeeded"]
+          }
+        }
+      },
+      "runAfter": {
+        "Create_Approval_Request_Record": ["Succeeded"]
+      }
+    },
+    "Complete_Approval": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/approvals/@{body('Create_Approval_Request_Record')?['approvalId']}/complete",
+        "body": {
+          "status": "APPROVED",
+          "completedAt": "@utcNow()",
+          "approvalChainCompleted": "@variables('approvalChain')"
+        }
+      },
+      "runAfter": {
+        "Process_Approval_Chain": ["Succeeded"]
+      }
+    },
+    "Compute_Audit_Hash": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/approvals/@{body('Create_Approval_Request_Record')?['approvalId']}/hash",
+        "body": {
+          "algorithm": "SHA256",
+          "includeTimestamps": true,
+          "includeApprovers": true
+        }
+      },
+      "runAfter": {
+        "Complete_Approval": ["Succeeded"]
+      }
+    },
+    "Emit_Approval_Granted_Event": {
+      "type": "ServiceBusTopicMessage",
+      "inputs": {
+        "parameters": {
+          "topicName": "sentinel-events"
+        },
+        "body": {
+          "eventId": "@guid()",
+          "eventType": "ApprovalGranted",
+          "eventVersion": "1.0",
+          "timestampUtc": "@utcNow()",
+          "source": "approval-orchestrator",
+          "severity": "INFO",
+          "koreId": "@body('Parse_Approval_Request')?['koreId']",
+          "correlationId": "@body('Parse_Approval_Request')?['correlationId']",
+          "payload": {
+            "approvalId": "@body('Create_Approval_Request_Record')?['approvalId']",
+            "approvalType": "@body('Parse_Approval_Request')?['approvalType']",
+            "auditHash": "@body('Compute_Audit_Hash')?['hash']"
+          }
+        }
+      },
+      "runAfter": {
+        "Compute_Audit_Hash": ["Succeeded"]
+      }
+    }
+  },
+  "outputs": {}
+}

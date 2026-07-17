@@ -1,0 +1,119 @@
+bankCode: KRAKEN
+bankName: "Kraken Institutional Exchange"
+swiftCode: "KRAKENUSD"
+baseCurrency: "USD"
+ledgerModelType: "DIRECT"
+exchangeType: "INSTITUTIONAL"
+apiVersion: "v0"
+apiEndpoint: "https://api.kraken.com"
+
+accounts:
+  - accountId: "KRAKEN-CUSTODY-ETH"
+    accountName: "Kraken Institutional ETH Custody"
+    accountType: "ASSET"
+    accountClass: "CUSTODY"
+    currency: "ETH"
+    glCode: "GL-KRK-ETH-001"
+    status: "ACTIVE"
+    koreId: "KORE-KRAKEN-CUSTODY-ETH-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 1000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+    onChainAddress: "0xe905f24afb6cba5d507570adbfd77aaceca29473"
+    depositAddress: "0x26411491ddec84ae663decafe922200129055480"
+  - accountId: "KRAKEN-CUSTODY-USDT"
+    accountName: "Kraken Institutional USDT Custody"
+    accountType: "ASSET"
+    accountClass: "CUSTODY"
+    currency: "USDT"
+    glCode: "GL-KRK-USDT-001"
+    status: "ACTIVE"
+    koreId: "KORE-KRAKEN-CUSTODY-USDT-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 1000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+    depositAddressERC20: "0x365a49ce18f1aea1e883c8b50695589211055787"
+    depositAddressTRC20: "TCz2SGqNWcuRi5mqJ27kTzJN22zAuRNUyb"
+    depositAddressSPL: "EVLXPdXz6SoqxEXbbfKTXVmoegQ7HVJWHemUiLr4JCXY"
+    withdrawalAddress: "0xe905f24afb6cba5d507570adbfd77aaceca29473"
+    withdrawalKey: "Ak"
+  - accountId: "KRAKEN-CUSTODY-BTC"
+    accountName: "Kraken Institutional BTC Custody"
+    accountType: "ASSET"
+    accountClass: "CUSTODY"
+    currency: "BTC"
+    glCode: "GL-KRK-BTC-001"
+    status: "ACTIVE"
+    koreId: "KORE-KRAKEN-CUSTODY-BTC-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 1000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "KRAKEN-TRADING-USD"
+    accountName: "Kraken Institutional USD Trading"
+    accountType: "ASSET"
+    accountClass: "TRADING"
+    currency: "USD"
+    glCode: "GL-KRK-USD-001"
+    status: "ACTIVE"
+    koreId: "KORE-KRAKEN-TRADING-USD-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 100000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+    fiatDepositMethods:
+      - "Bank Frick (SWIFT) International"
+      - "Customers Bank (SWIFT) International"
+      - "WalletPay (Deposits)"
+      - "WorldPay (Deposits)"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+
+exchangeConnector:
+  type: "INSTITUTIONAL"
+  apiPermissions:
+    queryFunds: true
+    tradeBalance: true
+    openOrders: true
+    closedOrders: true
+    tradesHistory: true
+    ledgerEntries: true
+    depositMethods: true
+    depositAddresses: true
+    depositStatus: true
+    withdrawalMethods: true
+    withdrawalAddresses: true
+    createModifyOrders: true
+    webSocketToken: true
+  supportedPairs:
+    - "ETH/USD"
+    - "USDT/USD"
+    - "BTC/USD"
+    - "ETH/USDT"
+    - "BTC/USDT"
+  withdrawalAddresses:
+    - key: "Ak"
+      address: "0xe905f24afb6cba5d507570adbfd77aaceca29473"
+      asset: "USDT"
+      method: "Tether USD (ERC20)"
+      verified: true
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-03-04"

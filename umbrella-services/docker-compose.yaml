@@ -1,0 +1,286 @@
+# KoreNet Umbrella Services - Production Docker Compose
+# Orchestrates all microservices for local development and staging
+# Version 7.7.7 - Full ecosystem deployment
+
+version: "3.9"
+
+x-common-env: &common-env
+  APP_NAME: korenet-passport
+  APP_VERSION: "7.7.7"
+  APP_ENVIRONMENT: production
+  ASPNETCORE_ENVIRONMENT: Production
+  DOTNET_ENVIRONMENT: Production
+  TZ: UTC
+
+x-common-labels: &common-labels
+  app: korenet
+  version: "7.7.7"
+  managed-by: docker-compose
+
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 60s
+
+services:
+  # === Core API ===
+  korenet-api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    image: korenetsacr.azurecr.io/korenet/korenet-api:7.7.7
+    container_name: korenet-api
+    ports:
+      - "8080:80"
+      - "8443:443"
+    environment:
+      <<: *common-env
+      ASPNETCORE_URLS: "http://+:80;https://+:443"
+      ConnectionStrings__DefaultConnection: "${AZURE_POSTGRESQL_CONNECTION}"
+      ConnectionStrings__Redis: "${AZURE_REDIS_CONNECTION}"
+      AZURE_SERVICEBUS_CONNECTION: "${AZURE_SERVICEBUS_CONNECTION}"
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:80/health/live"]
+    labels:
+      <<: *common-labels
+      component: api
+    networks:
+      - korenet-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+        reservations:
+          cpus: "1.0"
+          memory: 2G
+
+  # === Dashboard Portal ===
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    image: korenetsacr.azurecr.io/korenet/dashboard:7.7.7
+    container_name: korenet-dashboard
+    ports:
+      - "3000:3000"
+    environment:
+      <<: *common-env
+      API_BASE_URL: "http://korenet-api:80"
+      NEXTAUTH_URL: "https://dashboard.korenet.cloud"
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+    labels:
+      <<: *common-labels
+      component: dashboard
+    networks:
+      - korenet-network
+    restart: unless-stopped
+
+  # === Evidence Worker ===
+  evidence-worker:
+    build:
+      context: ./evidence-worker
+      dockerfile: Dockerfile
+    image: korenetsacr.azurecr.io/korenet/evidence-worker:7.7.7
+    container_name: korenet-evidence-worker
+    environment:
+      <<: *common-env
+      API_BASE_URL: "http://korenet-api:80"
+      BLOB_STORAGE_CONNECTION: "${BLOB_STORAGE_CONNECTION}"
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+    labels:
+      <<: *common-labels
+      component: evidence-worker
+    networks:
+      - korenet-network
+    restart: unless-stopped
+
+  # === PDF Renderer ===
+  pdf-renderer:
+    build:
+      context: ./pdf-renderer
+      dockerfile: Dockerfile
+    image: korenetsacr.azurecr.io/korenet/pdf-renderer:7.7.7
+    container_name: korenet-pdf-renderer
+    ports:
+      - "8180:8080"
+    environment:
+      <<: *common-env
+      API_BASE_URL: "http://korenet-api:80"
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+    labels:
+      <<: *common-labels
+      component: pdf-renderer
+    networks:
+      - korenet-network
+    restart: unless-stopped
+
+  # === Snapshotter ===
+  snapshotter:
+    build:
+      context: ./snapshotter
+      dockerfile: Dockerfile
+    image: korenetsacr.azurecr.io/korenet/snapshotter:7.7.7
+    container_name: korenet-snapshotter
+    environment:
+      <<: *common-env
+      API_BASE_URL: "http://korenet-api:80"
+      SNAPSHOT_INTERVAL: "300"
+      BLOB_STORAGE_CONNECTION: "${BLOB_STORAGE_CONNECTION}"
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+    labels:
+      <<: *common-labels
+      component: snapshotter
+    networks:
+      - korenet-network
+    restart: unless-stopped
+
+  # === Fabric Data gRPC Service ===
+  fabric-data:
+    image: korenetsacr.azurecr.io/korenet/fabric-data:7.7.7
+    container_name: korenet-fabric-data
+    ports:
+      - "50051:50051"
+    environment:
+      <<: *common-env
+      ConnectionStrings__FabricDb: "${AZURE_POSTGRESQL_CONNECTION_FABRIC}"
+      GRPC_PORT: "50051"
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "/bin/grpc_health_probe", "-addr=:50051"]
+    labels:
+      <<: *common-labels
+      component: fabric-data
+    networks:
+      - korenet-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "3.0"
+          memory: 8G
+        reservations:
+          cpus: "2.0"
+          memory: 4G
+
+  # === Sentinel Service ===
+  sentinel:
+    image: korenetsacr.azurecr.io/korenet/sentinel-service:7.7.7
+    container_name: korenet-sentinel
+    ports:
+      - "8094:8094"
+    environment:
+      <<: *common-env
+      API_BASE_URL: "http://korenet-api:80"
+      FABRIC_GRPC_URL: "fabric-data:50051"
+      SENTINEL_ALERT_WEBHOOK: "${SENTINEL_WEBHOOK}"
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+      fabric-data:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:8094/health/live"]
+    labels:
+      <<: *common-labels
+      component: sentinel
+    networks:
+      - korenet-network
+    restart: unless-stopped
+
+  # === OmniView Dashboard ===
+  omniview:
+    image: korenetsacr.azurecr.io/korenet/omniview-service:7.7.7
+    container_name: korenet-omniview
+    ports:
+      - "8106:8106"
+    environment:
+      <<: *common-env
+      API_BASE_URL: "http://korenet-api:80"
+      SENTINEL_URL: "http://sentinel:8094"
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:8106/health/live"]
+    labels:
+      <<: *common-labels
+      component: omniview
+    networks:
+      - korenet-network
+    restart: unless-stopped
+
+  # === Infrastructure (Azure Managed Services) ===
+  # PostgreSQL: korenetprog.postgres.database.azure.com — set AZURE_POSTGRESQL_CONNECTION in .env
+  # Redis:      korenet-redis.redis.cache.windows.net:6380 (SSL) — set AZURE_REDIS_CONNECTION in .env
+  # ServiceBus: korenet-servicebus.servicebus.windows.net — set AZURE_SERVICEBUS_CONNECTION in .env
+
+  # === Nginx Reverse Proxy (Ingress Controller) ===
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: korenet-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - nginx-certs:/etc/nginx/certs:ro
+    depends_on:
+      korenet-api:
+        condition: service_healthy
+      dashboard:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    labels:
+      <<: *common-labels
+      component: nginx
+    networks:
+      - korenet-network
+    restart: unless-stopped
+
+volumes:
+  nginx-certs:
+    driver: local
+
+networks:
+  korenet-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

@@ -1,0 +1,25 @@
+{
+  "agentSlug": "invisible-force",
+  "botId": "a28298cd-d4b9-49c9-bd09-e59e71a875db",
+  "displayName": "Invisible Force",
+  "correlationId": "5b9a655a-116d-43cb-bda7-5bfa5180bb73",
+  "provisionedAt": "2026-06-07T16:30:03.357901+00:00",
+  "lickSignerId": "invisible-force",
+  "lickHmacKeyRef": "agents/invisible-force/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-invisible-force",
+  "mtlsFingerprintSha256": "908A586F34FBF3F7E3F43B8F54032CFC9F3EE6762D1454CE3F407BD3181212C7",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-compliance-errors",
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "policy.enforcement.applied"
+  ]
+}

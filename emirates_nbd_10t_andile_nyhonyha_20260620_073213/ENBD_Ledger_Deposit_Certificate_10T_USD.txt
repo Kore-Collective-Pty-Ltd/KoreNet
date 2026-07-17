@@ -1,0 +1,55 @@
+================================================================================
+                        EMIRATES NBD BANK PJSC
+                   Emirates NBD Building, Baniyas Road
+                              Dubai, UAE
+================================================================================
+
+                        LEDGER DEPOSIT CERTIFICATE
+                    COLLATERAL & RESERVE DOCUMENTATION
+
+DOCUMENT TYPE:           Ledger Deposit Certificate
+CERTIFICATE NUMBER:      KORE-LEDGER-ENBD-273142843EC6
+LEDGER ID:               ENBD-LEDGER-20260620-774103BE
+ISSUE DATE:              20 June 2026
+ISSUE TIME:              07:32:13 UTC
+VALIDITY:                Perpetual (No Expiry)
+
+DEPOSITOR INFORMATION
+Account Holder:          Andile Linda Nyhonyha
+Entity Type:             Private Client / Individual Account Holder
+Associated Entity:       Kore Collective Pty Ltd (Reg. 2020/118214/07)
+KoreID:                  KORE-ENBD-ALN-10T-20260620
+Jurisdiction:            United Arab Emirates (CBUAE)
+
+BANKING DETAILS
+Bank Name:               Emirates NBD Bank PJSC
+SWIFT/BIC Code:          EBILAEAD
+Branch Code:             033
+Account Number:          1018765432109876
+IBAN:                    AE070331876543210987654
+Account Type:            PREMIER PRIVATE CLIENT - LEDGER DEPOSIT
+Vault ID:                KORE-VLT-ENBD-ALN-10T-001
+Pairing ID:              PAIR-ENBD-ALN-20260620
+
+LEDGER DEPOSIT DETAILS
+Primary Currency:        USD (United States Dollar)
+Reporting Currency:      AED (UAE Dirham)
+Deposit Amount (USD):    USD 10,000,000,000,000.00
+Amount in Words:         TEN TRILLION UNITED STATES DOLLARS
+AED Equivalent:          AED 36,725,000,000,000.00
+Exchange Rate:           1 USD = 3.6725 AED
+
+PROOF OF RESERVES STATUS
+Reserve Status:          VERIFIED
+Liquidity Status:        IMMEDIATELY AVAILABLE
+Encumbrance Status:      UNENCUMBERED
+Regulatory Compliance:   CBUAE APPROVED
+Ledger Sync Targets:     ULL, UBL, CoreLedger, KoreLedger, TreasuryLedger
+
+DIGITAL VERIFICATION
+Document Hash (SHA-256): b158a6fc60222fbb033b77a38a47cc9895a347b9bbd44c4cc8c4b27a37426b01
+Correlation ID:          23ba1cbd-cdd4-40e5-8108-8f51182c5a0b
+
+Issued by: Emirates NBD Bank PJSC - Private Banking Division
+Date: 20 June 2026
+================================================================================

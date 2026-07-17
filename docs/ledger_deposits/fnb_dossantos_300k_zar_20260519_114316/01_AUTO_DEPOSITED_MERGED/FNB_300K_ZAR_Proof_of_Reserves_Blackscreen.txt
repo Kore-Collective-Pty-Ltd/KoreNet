@@ -1,0 +1,13 @@
+
+==============================================================================
+FNB PROOF OF RESERVES - SYSTEM LEDGER BLACKSCREEN
+Timestamp: 2026-05-19T11:43:16.811873+00:00
+Account:   2733286779  MR ANTOMIO M F DOS SANTOS
+Branch:    252942  SWIFT: FIRNZAJJ
+Amount:    R 300,000.00 ZAR
+Status:    MERGED
+KoreID:    KORE-LEDGER-FNB-DOSSANTOS-20260519-417E8E42
+UETR:      936744148f6d4861a2de511777a8416bd2ce
+MergeRef:  MERGE-FNB-2733286779-20260519-417E8E42
+SHA256:    58daa5467fbb8ce5ca891f3ea1b5fa22e68719f552a125d10fb1a195c29aab10
+==============================================================================

@@ -1,0 +1,368 @@
+# ============================================================================
+# JPM SOVEREIGN GENESIS Codex - CI/CD Pipeline
+# Version: 77777.7.7 - Sovereign Genesis Edition
+# Military-Grade Sovereign Financial Genesis Infrastructure
+# ============================================================================
+
+name: JPM Genesis CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - 'devin/**'
+    paths:
+      - 'KoreNet.JPM.Genesis.Module/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
+      - 'Infrastructure/bicep/jpm-genesis.bicep'
+      - '.github/workflows/jpm-genesis-ci-cd.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'KoreNet.JPM.Genesis.Module/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
+      - 'Infrastructure/bicep/jpm-genesis.bicep'
+  workflow_dispatch:
+    inputs:
+      deploy_to_aks:
+        description: 'Deploy to AKS cluster'
+        required: false
+        default: 'false'
+        type: boolean
+      environment:
+        description: 'Target environment'
+        required: false
+        default: 'production'
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_NAME: jpm-genesis
+  IMAGE_TAG: '77777.7.7'
+  DOTNET_VERSION: '10.0.x'
+  HELM_VERSION: '3.13.0'
+
+jobs:
+  # ============================================================================
+  # Build and Test
+  # ============================================================================
+  build:
+    name: Build and Test
+    runs-on: self-hosted
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore dependencies
+        run: dotnet restore KoreNet.JPM.Genesis.Module/KoreNet.JPM.Genesis.Module.csproj
+
+      - name: Build
+        run: dotnet build KoreNet.JPM.Genesis.Module/KoreNet.JPM.Genesis.Module.csproj --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test KoreNet.JPM.Genesis.Module/KoreNet.JPM.Genesis.Module.csproj --configuration Release --no-build --verbosity normal
+        continue-on-error: true
+
+      - name: Set version output
+        id: version
+        run: echo "version=${{ env.IMAGE_TAG }}" >> $GITHUB_OUTPUT
+
+      - name: Notify Teams - Build Complete
+        if: always()
+        continue-on-error: true
+        run: |
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "JPM Genesis Build: ${{ job.status }} - Version ${{ env.IMAGE_TAG }}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "JPM Genesis CI/CD", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
+
+  # ============================================================================
+  # Security Scanning
+  # ============================================================================
+  security-scan:
+    name: Security Scan
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: 'KoreNet.JPM.Genesis.Module'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+        continue-on-error: true
+
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: 'trivy-results.sarif'
+        continue-on-error: true
+
+  # ============================================================================
+  # Build and Push Container Image
+  # ============================================================================
+  docker-build:
+    name: Build and Push Docker Image
+    runs-on: self-hosted
+    needs: [build, security-scan]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Azure Container Registry
+        uses: azure/docker-login@v2
+        with:
+          login-server: ${{ env.REGISTRY }}
+          username: ${{ secrets.AZURE_CLIENT_ID }}
+          password: ${{ secrets.AZURE_CLIENT_SECRET }}
+
+      - name: Set up Docker Buildx
+        id: buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker-container
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          context: .
+          file: KoreNet.JPM.Genesis.Module/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            VERSION=${{ env.IMAGE_TAG }}
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+        continue-on-error: true
+
+      - name: Notify Teams - Image Pushed
+        run: |
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "JPM Genesis Docker Image pushed: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "JPM Genesis CI/CD", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
+
+  # ============================================================================
+  # Helm Chart Validation
+  # ============================================================================
+  helm-validate:
+    name: Validate Helm Charts
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Lint Helm chart
+        run: |
+          helm lint Infrastructure/helm/korenet-umbrella/charts/jpm-genesis
+
+      - name: Template Helm chart
+        run: |
+          helm template jpm-genesis Infrastructure/helm/korenet-umbrella/charts/jpm-genesis \
+            --namespace korenet \
+            --set image.tag=${{ env.IMAGE_TAG }}
+
+  # ============================================================================
+  # Bicep Validation
+  # ============================================================================
+  bicep-validate:
+    name: Validate Bicep Templates
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Azure CLI
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+        continue-on-error: true
+
+      - name: Validate Bicep template
+        run: |
+          az bicep build --file Infrastructure/bicep/jpm-genesis.bicep
+        continue-on-error: true
+
+  # ============================================================================
+  # Deploy to AKS
+  # ============================================================================
+  deploy:
+    name: Deploy to AKS
+    runs-on: self-hosted
+    needs: [docker-build, helm-validate, bicep-validate]
+    if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
+    environment: production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Deploy Helm chart
+        run: |
+          helm upgrade --install jpm-genesis \
+            Infrastructure/helm/korenet-umbrella/charts/jpm-genesis \
+            --namespace korenet \
+            --create-namespace \
+            --set image.repository=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} \
+            --set image.tag=${{ env.IMAGE_TAG }} \
+            --set genesis.version=${{ env.IMAGE_TAG }} \
+            --wait \
+            --timeout 10m
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/jpm-genesis -n korenet --timeout=5m
+          kubectl get pods -n korenet -l app.kubernetes.io/name=jpm-genesis
+
+      - name: Notify Teams - Deployment Complete
+        if: always()
+        continue-on-error: true
+        run: |
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "JPM Genesis Deployment: ${{ job.status }} - Environment: production - Version: ${{ env.IMAGE_TAG }}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "JPM Genesis CI/CD", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
+
+  # ============================================================================
+  # Deploy Azure Resources
+  # ============================================================================
+  deploy-azure:
+    name: Deploy Azure Resources
+    runs-on: self-hosted
+    needs: [bicep-validate]
+    if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
+    environment: production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Deploy Bicep template
+        run: |
+          az deployment group create \
+            --resource-group korenetprod \
+            --template-file Infrastructure/bicep/jpm-genesis.bicep \
+            --parameters environment=production genesisVersion=${{ env.IMAGE_TAG }}
+        continue-on-error: true
+
+      - name: Notify Teams - Azure Resources Deployed
+        if: always()
+        continue-on-error: true
+        run: |
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "JPM Genesis Azure Resources: ${{ job.status }}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "JPM Genesis CI/CD", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

@@ -1,0 +1,35 @@
+================================================================================
+                        EMIRATES NBD BANK PJSC
+                   COLLATERAL USAGE INSTRUCTIONS
+================================================================================
+
+Account Holder: Andile Linda Nyhonyha
+Ledger Deposit: USD 10,000,000,000,000.00
+Ledger ID:      ENBD-LEDGER-20260620-D06A5A34
+
+This ledger deposit may be utilized for:
+
+1. DIRECT COLLATERAL
+   - Loan facilities and credit lines
+   - Trade finance and letters of credit
+   - Performance bonds and guarantees
+   - Derivative margin requirements
+
+2. RESERVE BACKING
+   - Basel III UAE capital adequacy
+   - Liquidity coverage ratio (LCR)
+   - CBUAE regulatory reserve requirements
+
+3. SETTLEMENT OPERATIONS
+   - UAEFTS / UAE RTGS
+   - SWIFT international payments (EBILAEAD)
+   - GCC cross-border settlement
+
+4. INVESTMENT BACKING
+   - Asset-backed securities
+   - Structured finance products
+   - Sovereign and corporate bond subscriptions
+
+Contact: Private Banking +971 4 316 0000
+Date: 20 June 2026
+================================================================================

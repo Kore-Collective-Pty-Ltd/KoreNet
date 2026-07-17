@@ -1,0 +1,35 @@
+{
+  "confirmationId": "CONF-698D2FE333AC",
+  "confirmationType": "CREDIT_APPLIED",
+  "transferId": "MX-20260107-B91CBE43",
+  "koreId": "KORE-TXN-9A00C897-26010712",
+  "uetr": "43bdf17b-511c-45a3-b7da-050ff759530d",
+  "timestamp": "2026-01-07T12:33:24.398356+00:00",
+  "creditDetails": {
+    "amount": 40000000.0,
+    "currency": "EUR",
+    "formattedAmount": "EUR 40,000,000.00",
+    "valueDate": "2026-01-07",
+    "creditStatus": "CONFIRMED",
+    "creditTimestamp": "2026-01-07T12:33:24.398356+00:00"
+  },
+  "beneficiaryDetails": {
+    "accountHolder": "Wieglia Beheer B.V.",
+    "iban": "NL12ABNA0555670082",
+    "bic": "ABNANL2A",
+    "accountNumber": "0555670082",
+    "bankName": "ABN AMRO Bank N.V."
+  },
+  "sourceDetails": {
+    "accountHolder": "Kore Collective Pty Ltd",
+    "iban": "DE89370400440532013000",
+    "bic": "DEUTDEFFXXX",
+    "bankName": "Deutsche Bank AG",
+    "ledgerType": "NCD_BALANCE_SHEET"
+  },
+  "lickAuthentication": {
+    "signature": "106C3EEFCD77FD4E0B5476B45E5BDE1D7DBB17194F7F482FF3C7325408B1CDF3",
+    "variant": "UNIVERSAL",
+    "status": "VERIFIED"
+  }
+}

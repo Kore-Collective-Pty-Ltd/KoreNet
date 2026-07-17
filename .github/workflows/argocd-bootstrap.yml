@@ -1,0 +1,433 @@
+name: Bootstrap ArgoCD on AKS
+
+on:
+  workflow_dispatch:
+    inputs:
+      cluster_target:
+        description: 'Target AKS cluster'
+        required: false
+        default: 'akskoreneet'
+        type: choice
+        options:
+          - akskoreneet
+          - aks-southafricanorth
+      argocd_version:
+        description: 'ArgoCD version to install'
+        required: false
+        default: 'v2.13.3'
+      reinstall:
+        description: 'Force re-apply ArgoCD manifests (idempotent, preserves state)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  ARGOCD_NAMESPACE: argocd
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  bootstrap-argocd:
+    name: Install ArgoCD & Apply Manifests
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install ArgoCD CLI
+        env:
+          ARGOCD_VERSION: ${{ github.event.inputs.argocd_version || 'v2.13.3' }}
+        run: |
+          set -e
+          echo "Downloading ArgoCD CLI ${ARGOCD_VERSION}..."
+          curl -fsSL -o argocd \
+            "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
+          FILE_SIZE=$(stat --printf='%s' argocd)
+          echo "Downloaded argocd binary: ${FILE_SIZE} bytes"
+          if [ "$FILE_SIZE" -lt 1000 ]; then
+            echo "ERROR: ArgoCD binary is too small (${FILE_SIZE} bytes) — download likely failed."
+            exit 1
+          fi
+          file argocd
+          chmod +x argocd
+          sudo mv argocd /usr/local/bin/argocd
+          echo "Verifying ArgoCD CLI..."
+          argocd version --client
+          echo "ArgoCD CLI installed successfully."
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          kubelogin-version: 'latest'
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Verify Azure Login
+        run: |
+          echo "Verifying Azure authentication..."
+          az account show
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ github.event.inputs.cluster_target || 'akskoreneet' }}
+
+      - name: Verify tool availability
+        run: |
+          echo "=== Checking installed tools ==="
+          MISSING=0
+          for TOOL in argocd kubectl kubelogin az; do
+            LOCATION=$(which "$TOOL" 2>/dev/null || true)
+            if [ -z "$LOCATION" ]; then
+              echo "ERROR: ${TOOL}: NOT FOUND (required)"
+              MISSING=$((MISSING + 1))
+            else
+              echo "${TOOL}: ${LOCATION}"
+            fi
+          done
+          for TOOL in jq helm; do
+            echo "${TOOL}: $(which "$TOOL" 2>/dev/null || echo 'not found (optional)')"
+          done
+          echo "=== All tools checked ==="
+          if [ "$MISSING" -gt 0 ]; then
+            echo "FATAL: ${MISSING} required tool(s) missing. Cannot continue."
+            exit 1
+          fi
+
+      - name: Convert kubeconfig for non-interactive login
+        run: |
+          set -e
+          kubelogin convert-kubeconfig -l spn \
+            --client-id "${{ secrets.AZURE_CLIENT_ID }}" \
+            --client-secret "${{ secrets.AZURE_CLIENT_SECRET }}" \
+            --tenant-id "${{ secrets.AZURE_TENANT_ID }}"
+          kubectl get nodes
+
+      - name: Create ArgoCD namespace
+        run: |
+          kubectl create namespace ${{ env.ARGOCD_NAMESPACE }} \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Install ArgoCD
+        env:
+          ARGOCD_VERSION: ${{ github.event.inputs.argocd_version || 'v2.13.3' }}
+          REINSTALL: ${{ github.event.inputs.reinstall || 'false' }}
+        run: |
+
+          EXISTING=$(kubectl get deployment argocd-server \
+            -n ${{ env.ARGOCD_NAMESPACE }} \
+            --ignore-not-found -o jsonpath='{.metadata.name}')
+
+          if [ -n "$EXISTING" ] && [ "$REINSTALL" != "true" ]; then
+            echo "ArgoCD is already installed. Skipping install (use reinstall=true to force)."
+          else
+            echo "Installing ArgoCD ${ARGOCD_VERSION}..."
+            kubectl apply -n ${{ env.ARGOCD_NAMESPACE }} \
+              -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
+
+            echo "Waiting for ArgoCD to become ready..."
+            kubectl rollout status deployment/argocd-server \
+              -n ${{ env.ARGOCD_NAMESPACE }} --timeout=300s
+            kubectl rollout status deployment/argocd-repo-server \
+              -n ${{ env.ARGOCD_NAMESPACE }} --timeout=300s
+            kubectl rollout status deployment/argocd-applicationset-controller \
+              -n ${{ env.ARGOCD_NAMESPACE }} --timeout=300s
+          fi
+
+      - name: Configure ArgoCD repo credential
+        env:
+          TOKEN: ${{ secrets.ARGOCD_GITHUB_TOKEN }}
+        run: |
+          # ArgoCD needs credentials to pull from the private GitHub repo.
+          # Uses a GitHub PAT stored in ARGOCD_GITHUB_TOKEN secret.
+          if [ -z "$TOKEN" ]; then
+            echo "WARNING: ARGOCD_GITHUB_TOKEN secret is not set."
+            echo "ArgoCD will only be able to sync public repos."
+            echo "To fix: create a GitHub PAT with 'repo' scope and add it as"
+            echo "the ARGOCD_GITHUB_TOKEN repository secret."
+          else
+            kubectl create secret generic korenet-repo-creds \
+              --namespace argocd \
+              --from-literal=type=git \
+              --from-literal=url=https://github.com/Kore-Collective-Pty-Ltd \
+              --from-literal=password="${TOKEN}" \
+              --from-literal=username=x-access-token \
+              --dry-run=client -o yaml \
+            | kubectl label --local -f - \
+              argocd.argoproj.io/secret-type=repo-creds -o yaml \
+            | kubectl apply -f -
+            echo "Repository credentials configured for Kore-Collective-Pty-Ltd org."
+          fi
+
+      - name: Register remote AKS clusters with ArgoCD
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+        run: |
+          # Save the primary cluster context name for use in fallback
+          PRIMARY_CONTEXT=$(kubectl config current-context)
+          echo "Primary cluster context: ${PRIMARY_CONTEXT}"
+
+          # Get ArgoCD admin password for CLI login
+          ARGOCD_PASSWORD=$(kubectl -n ${{ env.ARGOCD_NAMESPACE }} get secret argocd-initial-admin-secret \
+            -o jsonpath="{.data.password}" 2>/dev/null | base64 -d) || true
+
+          CLI_AVAILABLE=false
+          PF_PID=""
+
+          if [ -z "$ARGOCD_PASSWORD" ]; then
+            echo "WARNING: Could not retrieve ArgoCD admin password."
+            echo "Cluster registration will be done via kubectl secrets instead."
+          else
+            # Port-forward ArgoCD server for CLI access
+            kubectl port-forward svc/argocd-server -n ${{ env.ARGOCD_NAMESPACE }} 8080:443 &
+            PF_PID=$!
+            sleep 5
+
+            # Login to ArgoCD CLI
+            if argocd login localhost:8080 \
+              --username admin \
+              --password "$ARGOCD_PASSWORD" \
+              --insecure \
+              --grpc-web; then
+              CLI_AVAILABLE=true
+              echo "ArgoCD CLI login successful."
+            else
+              echo "CLI login failed — will register clusters via kubectl secrets fallback."
+              kill $PF_PID 2>/dev/null || true
+              PF_PID=""
+            fi
+          fi
+
+          # Define remote clusters to register
+          # Format: cluster_name:resource_group
+          REMOTE_CLUSTERS=(
+            "aks-southafricanorth:korenetprod"
+            "akskorenetcentral:korenetprod"
+            "akskorenetnorth:korenetprod"
+            "akskorenetsouth:korenetprod"
+            "akskorenet-westcentralus:korenetprod"
+          )
+
+          for ENTRY in "${REMOTE_CLUSTERS[@]}"; do
+            CLUSTER_NAME="${ENTRY%%:*}"
+            RG="${ENTRY##*:}"
+
+            echo ""
+            echo "=== Registering cluster: ${CLUSTER_NAME} (rg: ${RG}) ==="
+
+            # Get AKS credentials for the remote cluster
+            az aks get-credentials \
+              --resource-group "${RG}" \
+              --name "${CLUSTER_NAME}" \
+              --overwrite-existing \
+              --admin 2>/dev/null || {
+                echo "WARNING: Could not get credentials for ${CLUSTER_NAME}. Skipping."
+                continue
+              }
+
+            # Convert kubeconfig for SP auth on the remote cluster
+            kubelogin convert-kubeconfig -l spn \
+              --client-id "${AZURE_CLIENT_ID}" \
+              --client-secret "${AZURE_CLIENT_SECRET}" \
+              --tenant-id "${AZURE_TENANT_ID}" \
+              --kubeconfig "$HOME/.kube/config" 2>/dev/null || true
+
+            REGISTERED=false
+
+            # Register the cluster with ArgoCD via CLI (only if CLI is available)
+            if [ "$CLI_AVAILABLE" = "true" ]; then
+              if argocd cluster add "${CLUSTER_NAME}-admin" \
+                --name "${CLUSTER_NAME}" \
+                --grpc-web \
+                --upsert \
+                --yes 2>/dev/null; then
+                REGISTERED=true
+              else
+                echo "WARNING: CLI registration failed for ${CLUSTER_NAME}."
+              fi
+            fi
+
+            # Fallback: register via kubectl secret on the primary cluster
+            if [ "$REGISTERED" = "false" ]; then
+              echo "Attempting kubectl secret fallback..."
+
+              # Get the server URL from kubeconfig
+              SERVER_URL=$(kubectl config view -o jsonpath="{.clusters[?(@.name==\"${CLUSTER_NAME}\")].cluster.server}" 2>/dev/null || true)
+              CA_DATA=$(kubectl config view --raw -o jsonpath="{.clusters[?(@.name==\"${CLUSTER_NAME}\")].cluster.certificate-authority-data}" 2>/dev/null || true)
+
+              if [ -n "$SERVER_URL" ]; then
+                kubectl create secret generic "argocd-cluster-${CLUSTER_NAME}" \
+                  --namespace ${{ env.ARGOCD_NAMESPACE }} \
+                  --from-literal=name="${CLUSTER_NAME}" \
+                  --from-literal=server="${SERVER_URL}" \
+                  --from-literal=config="{\"execProviderConfig\":{\"command\":\"kubelogin\",\"args\":[\"get-token\",\"--login\",\"spn\",\"--server-id\",\"6dae42f8-4368-4678-94ff-3960e28e3630\",\"--client-id\",\"${AZURE_CLIENT_ID}\",\"--client-secret\",\"${AZURE_CLIENT_SECRET}\",\"--tenant-id\",\"${AZURE_TENANT_ID}\"],\"installHint\":\"kubelogin is required\"},\"tlsClientConfig\":{\"insecure\":false,\"caData\":\"${CA_DATA}\"}}" \
+                  --dry-run=client -o yaml \
+                | kubectl label --local -f - \
+                  argocd.argoproj.io/secret-type=cluster -o yaml \
+                | kubectl apply --context "${PRIMARY_CONTEXT}" -f -
+                echo "Registered ${CLUSTER_NAME} via kubectl secret fallback."
+              else
+                echo "ERROR: Could not determine server URL for ${CLUSTER_NAME}. Skipping."
+              fi
+            fi
+
+            echo "Cluster ${CLUSTER_NAME} registration complete."
+          done
+
+          # Restore context back to the primary cluster
+          az aks get-credentials \
+            --resource-group ${{ env.RESOURCE_GROUP }} \
+            --name ${{ github.event.inputs.cluster_target || 'akskoreneet' }} \
+            --overwrite-existing \
+            --admin 2>/dev/null || true
+
+          kubelogin convert-kubeconfig -l spn \
+            --client-id "${AZURE_CLIENT_ID}" \
+            --client-secret "${AZURE_CLIENT_SECRET}" \
+            --tenant-id "${AZURE_TENANT_ID}"
+
+          [ -n "$PF_PID" ] && kill $PF_PID 2>/dev/null || true
+          echo ""
+          echo "=== Cluster registration complete ==="
+          argocd cluster list --grpc-web 2>/dev/null || \
+            kubectl get secrets -n ${{ env.ARGOCD_NAMESPACE }} -l argocd.argoproj.io/secret-type=cluster \
+              -o custom-columns='NAME:.metadata.name,CLUSTER:.data.name' 2>/dev/null || true
+
+      - name: Apply KoreNet ApplicationSet (multicluster)
+        run: |
+          echo "Applying korenet-umbrella ApplicationSet..."
+          kubectl apply -f deploy/korenet-prod/gitops/argocd-appset-multicluster.yaml
+          echo "ApplicationSet applied. ArgoCD will generate Applications for each cluster."
+
+      - name: Apply KIP ArgoCD apps + AppProject
+        run: |
+          echo "Applying KIP ArgoCD Applications and AppProject..."
+          kubectl apply -f kip/sentinel/argocd-apps.yaml
+          echo "KIP apps applied: kip-platform, kip-vaults, kip-sentinel, kip-korechain, kip-ull, kip-lick"
+
+      - name: Verify ArgoCD status
+        run: |
+          echo "=== ArgoCD Pods ==="
+          kubectl get pods -n ${{ env.ARGOCD_NAMESPACE }}
+
+          echo ""
+          echo "=== ArgoCD Applications ==="
+          kubectl get applications -n ${{ env.ARGOCD_NAMESPACE }} \
+            -o custom-columns='NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status,REPO:.spec.source.repoURL' \
+            2>/dev/null || echo "No applications found yet (ApplicationSet controller may still be generating them)."
+
+          echo ""
+          echo "=== ArgoCD ApplicationSets ==="
+          kubectl get applicationsets -n ${{ env.ARGOCD_NAMESPACE }} \
+            -o custom-columns='NAME:.metadata.name,GENERATORS:.spec.generators[*]' \
+            2>/dev/null || echo "No applicationsets found."
+
+          echo ""
+          echo "=== ArgoCD AppProjects ==="
+          kubectl get appprojects -n ${{ env.ARGOCD_NAMESPACE }} \
+            -o custom-columns='NAME:.metadata.name,DESCRIPTION:.spec.description' \
+            2>/dev/null || echo "No custom appprojects found."
+
+      - name: Trigger initial sync
+        continue-on-error: true
+        run: |
+          # Get the ArgoCD admin password for CLI access
+          ARGOCD_PASSWORD=$(kubectl -n ${{ env.ARGOCD_NAMESPACE }} get secret argocd-initial-admin-secret \
+            -o jsonpath="{.data.password}" 2>/dev/null | base64 -d) || true
+
+          if [ -z "$ARGOCD_PASSWORD" ]; then
+            echo "Could not retrieve ArgoCD admin password. Manual sync may be needed."
+            echo "Applications with automated syncPolicy will sync automatically."
+            exit 0
+          fi
+
+          # Port-forward ArgoCD server for CLI access
+          kubectl port-forward svc/argocd-server -n ${{ env.ARGOCD_NAMESPACE }} 8080:443 &
+          PF_PID=$!
+          sleep 5
+
+          # Login and trigger sync
+          argocd login localhost:8080 \
+            --username admin \
+            --password "$ARGOCD_PASSWORD" \
+            --insecure \
+            --grpc-web || {
+              echo "CLI login failed. Applications with automated syncPolicy will self-sync."
+              kill $PF_PID 2>/dev/null || true
+              exit 0
+            }
+
+          echo "Triggering sync for all applications..."
+          for APP in $(argocd app list -o name 2>/dev/null); do
+            echo "Syncing $APP..."
+            argocd app sync "$APP" --async --prune || true
+          done
+
+          kill $PF_PID 2>/dev/null || true
+          echo "Initial sync triggered for all applications."
+
+      - name: Post-bootstrap summary
+        run: |
+          CLUSTER="${{ github.event.inputs.cluster_target || 'akskoreneet' }}"
+          echo "============================================="
+          echo "  ArgoCD Bootstrap Complete on ${CLUSTER}"
+          echo "============================================="
+          echo ""
+          echo "ArgoCD is installed and configured."
+          echo "Applications applied:"
+          echo "  - korenet-umbrella (multicluster ApplicationSet)"
+          echo "  - kip-platform, kip-vaults, kip-sentinel"
+          echo "  - kip-korechain, kip-ull, kip-lick"
+          echo "  - kip-project (AppProject)"
+          echo ""
+          echo "All applications have automated sync enabled."
+          echo "Future pushes to 'main' that change Infrastructure/helm/korenet-umbrella"
+          echo "or kip/* will be automatically deployed by ArgoCD."
+          echo ""
+          echo "To access the ArgoCD UI:"
+          echo "  kubectl port-forward svc/argocd-server -n argocd 8080:443"
+          echo "  Open https://localhost:8080"
+          echo "  Username: admin"
+          echo "  Password: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d"
+
+      - name: Notify Teams
+        if: always()
+        continue-on-error: true
+        run: |
+          STATUS="${{ job.status }}"
+          CLUSTER="${{ github.event.inputs.cluster_target || 'akskoreneet' }}"
+          MSG="ArgoCD bootstrap ${STATUS} on ${CLUSTER}"
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [ -z "${WEBHOOK}" ]; then
+            echo "TEAMS_WEBHOOK_URL not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg title "ArgoCD Bootstrap" --arg text "${MSG}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

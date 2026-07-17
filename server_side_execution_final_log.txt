@@ -1,0 +1,26 @@
+/home/ubuntu/repos/KoreNet/execute_20b_fund_release_server_side.py:309: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+2025-09-09 15:02:15,967 - INFO - 🔍 IDENTIFYING 20B VAULTS WITH FUND HOLDS (SERVER-SIDE)
+2025-09-09 15:02:15,967 - INFO - ================================================================================
+2025-09-09 15:02:15,967 - INFO - 🔄 Trying vault listing via 4.236.240.87 (api.korenet.cloud)
+/home/ubuntu/repos/KoreNet/execute_20b_fund_release_server_side.py:29: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+/home/ubuntu/repos/KoreNet/execute_20b_fund_release_server_side.py:30: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  'iat': datetime.datetime.utcnow(),
+/home/ubuntu/.pyenv/versions/3.12.8/lib/python3.12/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'api.korenet.cloud'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(
+2025-09-09 15:02:17,347 - INFO - 📡 GET 4.236.240.87/api/vault/all -> 404
+2025-09-09 15:02:17,347 - WARNING - ⚠️ Vault listing failed for 4.236.240.87
+2025-09-09 15:02:17,347 - INFO - 🔄 Trying vault listing via 4.236.240.87 (korenet.cloud)
+2025-09-09 15:02:17,475 - INFO - 📡 GET 4.236.240.87/api/vault/all -> 404
+2025-09-09 15:02:17,475 - WARNING - ⚠️ Vault listing failed for 4.236.240.87
+2025-09-09 15:02:17,475 - INFO - 🔄 Trying vault listing via 127.0.0.1:8081 (localhost)
+2025-09-09 15:02:17,476 - ERROR - ⚠️ Request to 127.0.0.1:8081 failed: HTTPConnectionPool(host='127.0.0.1', port=8081): Max retries exceeded with url: /api/vault/all (Caus...
+2025-09-09 15:02:17,476 - WARNING - ⚠️ Vault listing failed for 127.0.0.1:8081
+2025-09-09 15:02:17,477 - INFO - 📋 Total 20B vaults with holds found: 0
+🚀 20B FUND RELEASE OPERATIONS - SERVER-SIDE EXECUTION
+Timestamp: 2025-09-09T15:02:15.967382Z
+Method: Server-side execution with IP fallback
+Target: 20B vaults in FNB with fund holds
+Exclusions: Investec and BOC escrow accounts
+⚪ No 20B vaults with holds found. Operations complete.

@@ -1,0 +1,61 @@
+OFFICE OF FOREIGN ASSETS CONTROL (OFAC)
+U.S. DEPARTMENT OF THE TREASURY
+SANCTIONS SCREENING CERTIFICATE
+================================================================
+
+Certificate Number:  OFAC-SC-20260326-09354894
+Screening Date:      2026-03-26 06:13:04 UTC
+Transaction Ref:     WF10M-20260326-F255DE
+
+SCREENING RESULTS:
+
+1. SDN LIST (Specially Designated Nationals):
+   Originator Screening:    CLEAR - No matches found
+   Beneficiary Screening:   CLEAR - No matches found
+   Entity Screening:        CLEAR - No matches found
+
+2. CONSOLIDATED SANCTIONS LIST:
+   Status: CLEAR
+   Lists Checked:
+   - SDN List (Specially Designated Nationals and Blocked Persons)
+   - Sectoral Sanctions Identifications (SSI) List
+   - Foreign Sanctions Evaders (FSE) List
+   - Non-SDN Palestinian Legislative Council (NS-PLC) List
+   - List of Foreign Financial Institutions Subject to Part 561
+   - Non-SDN Menu-Based Sanctions List (NS-MBS List)
+   - Non-SDN Chinese Military-Industrial Complex Companies List
+
+3. COUNTRY/REGION SCREENING:
+   Originator Country:  US - NOT SANCTIONED
+   Beneficiary Country: US - NOT SANCTIONED
+
+4. TRANSACTION SCREENING:
+   Amount:     USD 10,000,000.00
+   Reference:  Kore Collective
+   Purpose:    Commercial Payment / ACH Direct Debit
+   Risk Level: LOW
+
+ORIGINATOR:
+  Name:    Bryan Maiden - Wells Fargo Treasury Operational
+  Bank:    Wells Fargo Bank, N.A.
+  Account: 1301599765
+
+BENEFICIARY:
+  Name:    Infinite Power Systems LLC
+  Bank:    Fidelity (via JP Morgan Chase Bank, N.A.)
+  Account: Z33400122
+
+DETERMINATION:
+  This transaction has been screened against all applicable OFAC
+  sanctions lists and programs. NO MATCHES FOUND. Transaction
+  is CLEARED for processing.
+
+  Screened pursuant to Executive Order 13224, the International
+  Emergency Economic Powers Act (IEEPA), and applicable OFAC
+  regulations at 31 CFR Parts 500-599.
+
+================================================================
+OFAC - OFFICE OF FOREIGN ASSETS CONTROL
+U.S. Department of the Treasury
+Washington, DC 20220
+================================================================

@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: banking-portal-seed
+  namespace: default
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: psql
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              conn="$DATABASE_URL"
+              PGHOST=$(echo "$conn" | sed -n 's/.*Host=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGPORT=$(echo "$conn" | sed -n 's/.*Port=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGDATABASE=$(echo "$conn" | sed -n 's/.*Database=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGUSER=$(echo "$conn" | sed -n 's/.*Username=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGPASSWORD=$(echo "$conn" | sed -n 's/.*Password=\([^;]*\).*/\1/p' | sed 's/^ *//')
+              export PGHOST PGPORT="${PGPORT:-5432}" PGDATABASE PGUSER PGPASSWORD PGSSLMODE=require
+              psql -f /seed/seed.sql
+              echo "banking portal seed applied"
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+          volumeMounts:
+            - name: seed
+              mountPath: /seed
+              readOnly: true
+      volumes:
+        - name: seed
+          configMap:
+            name: banking-portal-seed-sql

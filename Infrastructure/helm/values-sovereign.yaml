@@ -1,0 +1,530 @@
+# KoreNet Sovereign Infrastructure Values
+# This file overrides sandbox defaults for production sovereign deployment.
+# Use with: helm upgrade --install korenet ./korenet-umbrella -f values-sovereign.yaml
+#
+# References: Infrastructure/docs/SOVEREIGN-CLOUD-NVIDIA-MIGRATION.md
+
+global:
+  environment: production
+  blockchainMode: PRODUCTION
+  bridgeMode: production
+  enableSimulation: false
+  enableMocks: false
+  enableStubs: false
+  dryRun: false
+  sovereignMode: true
+
+  # Azure Managed HSM (replaces standard Key Vault for production)
+  hsm:
+    enabled: true
+    provider: azure-managed-hsm
+    name: korenet-mhsm
+    resourceGroup: korenet-sovereign
+    location: southafricanorth
+    securityDomain:
+      quorum: 3
+      custodians: 5
+    keys:
+      lickHmac: KORE-LICK-HMAC-KEY
+      jwtHmac: KORE-JWT-HMAC-KEY
+      swiftSigning: KORE-SWIFT-SIGNING-KEY
+      vaultMaster: KORE-VAULT-MASTER-KEY
+      dbEncryption: KORE-DB-ENCRYPTION-KEY
+      ethSigning: KORE-ETH-SIGNING-KEY
+      btcSigning: KORE-BTC-SIGNING-KEY
+      chainValidator: KORE-CHAIN-VALIDATOR-KEY
+      serviceBusEncryption: KORE-SERVICEBUS-ENCRYPTION-KEY
+      redisEncryption: KORE-REDIS-ENCRYPTION-KEY
+
+  # Standard Key Vault disabled - all keys in Managed HSM
+  keyVault:
+    enabled: false
+
+  # Sovereign data residency enforcement
+  dataResidency:
+    enabled: true
+    primaryRegion: southafricanorth
+    allowedRegions:
+      - southafricanorth
+    policyEnforcement: azure-policy
+    crossBorderReplication: deny
+    auditLogging: true
+
+  # TLS: Do NOT set global.tls.enabled here — the SecretProviderClass and
+  # cert-manager templates require servicePrincipal, certificates, and
+  # keyVaultName sub-fields that are NOT provided by values-prod-tls.yaml
+  # (which only sets host.tls.*).  The global.tls.* sub-fields must be
+  # injected at deploy time via --set flags.  Enabling tls here without
+  # those fields causes a nil-pointer Helm template failure.
+  # Use: helm upgrade -f values-sovereign.yaml -f values-prod-tls.yaml \
+  #        --set global.tls.enabled=true \
+  #        --set global.tls.keyVaultName=korenet-kv \
+  #        --set global.tls.servicePrincipal.clientID=<sp-client-id> \
+  #        --set global.tls.servicePrincipal.tenantID=<sp-tenant-id> ...
+  tls:
+    mtls: true
+    certificateSource: korenet-mhsm
+    wildcardCert: wildcardcloudcert
+    http2Enabled: true
+    grpcEnabled: true
+
+  crossIntegration:
+    enabled: true
+    ull:
+      enabled: true
+      endpoint: https://ull.korenet.cloud
+      syncInterval: 30s
+    balkc:
+      enabled: true
+      endpoint: https://balkc.korenet.cloud
+      syncInterval: 60s
+    masterVault:
+      enabled: true
+      syncEnabled: true
+      syncInterval: 120s
+    mt199:
+      enabled: true
+      generateForAllPayments: true
+    iso20022:
+      enabled: true
+      pacs008Enabled: true
+      pain001Enabled: true
+
+  eventGrid:
+    enabled: true
+    publishEvents: true
+    subscribeEvents: true
+
+  # NOTE: global.messaging is aspirational sovereign config.  Existing templates
+  # (configmap.yaml, secrets.yaml) consume global.messageBus.* from the base
+  # values.yaml, which is preserved through Helm's deep merge.  When sovereign
+  # templates are built they should consume these keys and the base messageBus
+  # path can be retired.
+  messaging:
+    azureServiceBus:
+      enabled: true
+      namespace: korenet-servicebus
+      endpoint: korenet-servicebus.servicebus.windows.net
+      premiumTier: true
+      cmkEncryption: true
+      cmkKeyName: KORE-SERVICEBUS-ENCRYPTION-KEY
+      cmkKeyVault: korenet-mhsm
+    rabbitmq:
+      enabled: false
+    redis:
+      enabled: true
+      host: korenet-redis.redis.cache.windows.net
+      port: 6380
+      ssl: true
+      db: 0
+      cmkEncryption: true
+      cmkKeyName: KORE-REDIS-ENCRYPTION-KEY
+      cmkKeyVault: korenet-mhsm
+
+  # Flat Redis keys consumed by existing templates (configmap.yaml uses global.redis.*)
+  redis:
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
+
+  grpc:
+    enabled: true
+    port: 50051
+    maxMessageSize: 52428800
+    keepalive:
+      time: 30s
+      timeout: 10s
+    tls:
+      enabled: true
+      certPath: /etc/certs/tls.crt
+      keyPath: /etc/certs/tls.key
+      hsmBacked: true
+
+  database:
+    # Flat keys consumed by existing templates (secrets.yaml, configmap.yaml)
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    sslMode: verify-full  # Upgraded from 'Require' for sovereign production
+    # Sovereign-specific extensions (aspirational — templates don't consume these yet)
+    postgresql:
+      enabled: false
+      cmkEncryption: true
+      cmkKeyName: KORE-DB-ENCRYPTION-KEY
+      cmkKeyVault: korenet-mhsm
+
+  # Confidential computing for sovereign workloads
+  confidentialComputing:
+    enabled: true
+    enclaveType: SEV-SNP
+    attestation: true
+
+  # Network sovereignty - private endpoints only
+  network:
+    privateEndpoints:
+      enabled: true
+      postgresql: true
+      redis: true
+      serviceBus: true
+      acr: true
+      hsm: true
+    publicAccess: deny
+    egressRestriction:
+      enabled: true
+      allowedDestinations:
+        - "*.korenet.cloud"
+        - "*.korenet.vip"
+        - "*.vault.azure.net"
+        - "*.managedhsm.azure.net"
+        - "*.postgres.database.azure.com"
+        - "*.redis.cache.windows.net"
+        - "*.servicebus.windows.net"
+        - "login.microsoftonline.com"  # Azure AD for workload identity
+        - "*.identity.azure.net"       # Managed identity endpoint
+        - "*.monitor.azure.com"        # Azure Monitor telemetry
+        - "*.azurecr.io"               # Container image pulls from ACR
+        - "korenetmodels.blob.core.windows.net"  # Triton model repository (scoped to sovereign storage account)
+
+  # NVIDIA GPU infrastructure
+  nvidia:
+    enabled: true
+    gpuOperator:
+      enabled: true
+      version: "v24.9.0"
+    nodePool:
+      vmSize: Standard_NC24ads_A100_v4
+      nodeCount: 4
+      osDiskSizeGb: 256
+      accelerator: nvidia-a100
+      taints:
+        - key: nvidia.com/gpu
+          value: "true"
+          effect: NoSchedule
+    triton:
+      enabled: true
+      replicas: 2
+      modelRepository: "azureblob://korenet-models"
+      resources:
+        requests:
+          nvidia.com/gpu: 1
+        limits:
+          nvidia.com/gpu: 1
+
+  monitoring:
+    prometheus:
+      enabled: true
+      scrape: true
+      port: 9090
+    grafana:
+      enabled: true
+    applicationInsights:
+      enabled: true
+    azureMonitor:
+      enabled: true
+    jaeger:
+      enabled: true
+      sampling: 0.1
+
+# --- Module-specific sovereign overrides ---
+
+korenet-api:
+  crossIntegration:
+    ullSync: true
+    balkcSync: true
+    masterVaultSync: true
+    eventPublishing: true
+  blockchain:
+    mode: PRODUCTION
+    validators: true
+    bridges: true
+  mt199:
+    autoGenerate: true
+    includePDF: true
+  hsm:
+    enabled: true
+    provider: azure-managed-hsm
+    keyName: KORE-LICK-HMAC-KEY
+
+fabric-data:
+  grpc:
+    enabled: true
+    reflection: true
+  database:
+    migrations: true
+    poolSize: 20
+    sslMode: verify-full
+
+sentinel:
+  monitoring:
+    enabled: true
+    alerting: true
+  eventProcessing:
+    enabled: true
+    workers: 4
+  ml:
+    enabled: true
+    gpuEnabled: true
+    fraudDetection:
+      model: sentinel-fraud-v3
+      gpuRequest: 1
+    aml:
+      model: sentinel-aml-v2
+      gpuRequest: 1
+
+# Azure managed services - no in-cluster instances
+# Root-level keyVault override (matches path in values-prod.yaml to ensure proper layering)
+keyVault:
+  enabled: false
+
+postgresql:
+  enabled: false
+
+redis:
+  enabled: false
+
+rabbitmq:
+  enabled: false
+
+koreid:
+  crossIntegration:
+    enabled: true
+  biometric:
+    enabled: true
+  compliance:
+    kycEnabled: true
+    amlEnabled: true
+
+korevault:
+  multiSig:
+    enabled: true
+    threshold: 2
+    signers: 4
+    hsmBacked: true
+  hsm:
+    enabled: true
+    provider: azure-managed-hsm
+    name: korenet-mhsm
+    masterKeyName: KORE-VAULT-MASTER-KEY
+    escrowKeyName: KORE-VAULT-ESCROW-KEY
+    bridgeKeyName: KORE-VAULT-BRIDGE-KEY
+  bridges:
+    enabled: true
+    all: true
+  escrow:
+    enabled: true
+  smartContracts:
+    enabled: true
+  atomicSwaps:
+    enabled: true
+
+treasury:
+  ullIntegration:
+    enabled: true
+    realtime: true
+  balkcIntegration:
+    enabled: true
+  masterVaultSync:
+    enabled: true
+    autoReconcile: true
+
+lick:
+  quantum:
+    enabled: true
+    keyRotation: true
+    rotationInterval: 24h
+  hsm:
+    enabled: true
+    provider: azure-managed-hsm
+    name: korenet-mhsm
+    keyName: KORE-LICK-HMAC-KEY
+    backupKeyName: KORE-LICK-HMAC-KEY-BACKUP
+
+governance:
+  enabled: true
+  voting:
+    enabled: true
+  proposals:
+    enabled: true
+  dao:
+    enabled: true
+
+compliance:
+  enabled: true
+  frameworks:
+    - SARB
+    - FATF
+    - Basel-IV
+    - OFAC
+    - POPIA
+    - PCI-DSS
+  realtime:
+    enabled: true
+  reporting:
+    automated: true
+  gpuAccelerated: true
+
+flashloan:
+  enabled: true
+  production: true
+  maxAmount: 1000000000
+  providers:
+    - ovex
+    - uniswap
+    - aave
+
+flashmint:
+  enabled: true
+  production: true
+  maxSupply: 1000000000
+
+smartcontract:
+  enabled: true
+  deployment:
+    enabled: true
+  chains:
+    - ethereum
+    - bsc
+    - polygon
+    - avalanche
+  hsm:
+    enabled: true
+    signingKeyName: KORE-ETH-SIGNING-KEY
+
+atomicswap:
+  enabled: true
+  chains:
+    - bitcoin
+    - ethereum
+    - tron
+
+stablecoin:
+  enabled: true
+  collateral:
+    enabled: true
+  pegging:
+    enabled: true
+
+korebridge:
+  enabled: true
+  bridges:
+    ethereum-bitcoin:
+      enabled: true
+    tron-ethereum:
+      enabled: true
+    bsc-polygon:
+      enabled: true
+  production: true
+
+koresettlement:
+  enabled: true
+  mt910:
+    enabled: true
+    autoGenerate: true
+  swift:
+    enabled: true
+    hsm:
+      enabled: true
+      signingKeyName: KORE-SWIFT-SIGNING-KEY
+
+korerouter:
+  enabled: true
+  routing:
+    optimal: true
+  loadBalancing:
+    enabled: true
+
+koreguard:
+  enabled: true
+  fraud:
+    detection: true
+    prevention: true
+  ml:
+    enabled: true
+    gpuEnabled: true
+
+koreoracle:
+  enabled: true
+  dataSources:
+    - chainlink
+    - band-protocol
+  ml:
+    enabled: true
+    gpuEnabled: true
+
+validators:
+  enabled: true
+  chains:
+    bitcoin:
+      enabled: true
+      mainnet: true
+    ethereum:
+      enabled: true
+      mainnet: true
+    tron:
+      enabled: true
+      mainnet: true
+    bsc:
+      enabled: true
+    polygon:
+      enabled: true
+    avalanche:
+      enabled: true
+    arbitrum:
+      enabled: true
+    optimism:
+      enabled: true
+    solana:
+      enabled: true
+
+nodes:
+  bitcoin:
+    enabled: true
+    mainnet: true
+    storage: 16Ti
+  ethereum:
+    enabled: true
+    mainnet: true
+    storage: 4Ti
+
+explorers:
+  enabled: true
+  chains:
+    - bitcoin
+    - ethereum
+    - tron
+    - korechain
+
+# Hummingbird AI engine (NVIDIA GPU-accelerated)
+hummingbird:
+  enabled: true
+  gpu:
+    enabled: true
+    request: 1
+    limit: 1
+  inference:
+    server: triton
+    modelName: hummingbird-behavioral-v3
+    latencySLA: 100ms
+  behavioralAnalysis:
+    enabled: true
+    traceDepth: 6
+  sniffTrace:
+    enabled: true
+
+# Global Mesh Dashboard
+globalmeshDashboard:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "7.7.7"
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: globalmesh.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - globalmesh.korenet.cloud

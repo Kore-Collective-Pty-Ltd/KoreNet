@@ -1,0 +1,287 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: universal-bridges
+  labels:
+    name: universal-bridges
+    app.kubernetes.io/name: universal-bridges
+    app.kubernetes.io/part-of: korenation
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: universal-blockchain-bridge
+  namespace: universal-bridges
+  labels:
+    app: universal-blockchain-bridge
+    component: blockchain-bridge
+    version: "7.7.7"
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: universal-blockchain-bridge
+  template:
+    metadata:
+      labels:
+        app: universal-blockchain-bridge
+        component: blockchain-bridge
+        version: "7.7.7"
+    spec:
+      serviceAccountName: korenet-deploy
+      containers:
+      - name: blockchain-bridge
+        image: korenetsacr.azurecr.io/universal-blockchain-bridge:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        - containerPort: 50051
+          name: grpc
+          protocol: TCP
+        - containerPort: 8332
+          name: btc-rpc
+          protocol: TCP
+        - containerPort: 8545
+          name: eth-rpc
+          protocol: TCP
+        - containerPort: 8575
+          name: bsc-rpc
+          protocol: TCP
+        - containerPort: 8090
+          name: tron-rpc
+          protocol: TCP
+        - containerPort: 9650
+          name: avalanche-rpc
+          protocol: TCP
+        - containerPort: 8547
+          name: arbitrum-rpc
+          protocol: TCP
+        - containerPort: 4001
+          name: algorand-rpc
+          protocol: TCP
+        env:
+        - name: BRIDGE_MODE
+          value: "UNIVERSAL_BLOCKCHAIN"
+        - name: SUPPORTED_CHAINS
+          value: "BTC,ETH,BSC,POLYGON,TRON,AVALANCHE,ARBITRUM,ALGORAND,BASE,AURORA,AZTEC,ARK,BTCATOM,BTCBLUE,BTCCASH,BTCCORE,BTCDARK,BTCDIAMOND"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: MULTIVERSAL_ORCHESTRATOR_ENDPOINT
+          value: "http://multiversal-orchestrator.universal-bridges.svc.cluster.local:8080"
+        - name: KORECHAIN_VALIDATOR_ENDPOINT
+          value: "http://kore-validator.korenet.svc.cluster.local:8080"
+        - name: ATOMIC_SWAP_ENABLED
+          value: "true"
+        - name: CROSS_CHAIN_ROUTING_ENABLED
+          value: "true"
+        - name: LIQUIDITY_OPTIMIZATION_ENABLED
+          value: "true"
+        - name: PARALLEL_EXECUTION_ENABLED
+          value: "true"
+        - name: ROLLBACK_ON_FAILURE_ENABLED
+          value: "true"
+        - name: SUPERSONIC_ENABLED
+          value: "true"
+        - name: SUPERSONIC_PARALLEL_VALIDATION
+          value: "true"
+        - name: SUPERSONIC_BATCH_SIZE
+          value: "10000"
+        - name: SUPERSONIC_CACHE_ENABLED
+          value: "true"
+        - name: SUPERSONIC_COMPRESSION
+          value: "true"
+        - name: AZURE_KEYVAULT_URL
+          value: "https://koreconfigsa.vault.azure.net/"
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        resources:
+          requests:
+            cpu: "8000m"
+            memory: "16Gi"
+          limits:
+            cpu: "16000m"
+            memory: "32Gi"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - name: blockchain-data
+          mountPath: /var/lib/blockchain
+        - name: keys
+          mountPath: /app/keys
+      volumes:
+      - name: blockchain-data
+        persistentVolumeClaim:
+          claimName: universal-blockchain-bridge-pvc
+      - name: keys
+        emptyDir:
+          medium: Memory
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: universal-blockchain-bridge-pvc
+  namespace: universal-bridges
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Ti
+  storageClassName: fast-ssd
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: universal-blockchain-bridge
+  namespace: universal-bridges
+  labels:
+    app: universal-blockchain-bridge
+spec:
+  selector:
+    app: universal-blockchain-bridge
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+    protocol: TCP
+  - name: btc-rpc
+    port: 8332
+    targetPort: 8332
+    protocol: TCP
+  - name: eth-rpc
+    port: 8545
+    targetPort: 8545
+    protocol: TCP
+  - name: bsc-rpc
+    port: 8575
+    targetPort: 8575
+    protocol: TCP
+  - name: tron-rpc
+    port: 8090
+    targetPort: 8090
+    protocol: TCP
+  - name: avalanche-rpc
+    port: 9650
+    targetPort: 9650
+    protocol: TCP
+  - name: arbitrum-rpc
+    port: 8547
+    targetPort: 8547
+    protocol: TCP
+  - name: algorand-rpc
+    port: 4001
+    targetPort: 4001
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: universal-blockchain-bridge-ingress
+  namespace: universal-bridges
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - blockchain.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: blockchain.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: universal-blockchain-bridge
+            port:
+              number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: universal-blockchain-bridge-grpc-ingress
+  namespace: universal-bridges
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - grpc-blockchain.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: grpc-blockchain.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: universal-blockchain-bridge
+            port:
+              number: 50051
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: universal-blockchain-bridge-hpa
+  namespace: universal-bridges
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: universal-blockchain-bridge
+  minReplicas: 5
+  maxReplicas: 50
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

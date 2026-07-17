@@ -1,0 +1,259 @@
+# KoreNet Ledger Watcher - Simplified Kubernetes Deployment
+# Deploy: kubectl apply -f k8s-ledger-watcher-simple.yaml
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: settlement
+    app.kubernetes.io/part-of: korenet-financial-platform
+---
+# Secret with production credentials
+# NOTE: Create this secret separately using:
+#   kubectl create secret generic korenet-ledger-secrets \
+#     --namespace=korenet-ledger-watcher \
+#     --from-literal=KORENET_API_KEY="$KORENET_API_KEY" \
+#     --from-literal=BRYAN_SIGNATURE_KEY="$KORE_LICK_HMAC_KEY" \
+#     --from-literal=BENJII_SIGNATURE_KEY="$BENJII_SIGNATURE_KEY" \
+#     --from-literal=TRON_PRIVATE_KEY="$TRON_PRIVATE_KEY" \
+#     --from-literal=OKX_API_KEY="$OKX_API_KEY" \
+#     --from-literal=OKX_SECRET_KEY="$OKX_SECRET_KEY" \
+#     --from-literal=OKX_PASSPHRASE="$OKX_PASSPHRASE"
+# Or use envsubst: envsubst < k8s-ledger-watcher-simple.yaml | kubectl apply -f -
+apiVersion: v1
+kind: Secret
+metadata:
+  name: korenet-ledger-secrets
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: settlement
+type: Opaque
+stringData:
+  KORENET_API_KEY: "${KORENET_API_KEY}"
+  BRYAN_SIGNATURE_KEY: "${KORE_LICK_HMAC_KEY}"
+  BENJII_SIGNATURE_KEY: "ckYoEGKKoXMKKdztNdk_d0YoKp8R3p9d-uz38W36OhU"
+  TRON_PRIVATE_KEY: "ae91f1d773f9e3cb7825b482d7a52e7880f5b848f04208d37f3c8c92a6ce32e6"
+  OKX_API_KEY: "849b1457-e1ae-49e8-a087-65480900dde1"
+  OKX_SECRET_KEY: "BD593A38E026246FBE4316B2C51CFE68"
+  OKX_PASSPHRASE: "B!tch123"
+---
+# ConfigMap for non-sensitive configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-ledger-config
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: settlement
+data:
+  NODE_ENV: "production"
+  POLL_INTERVAL_MS: "30000"
+  MAX_CONCURRENT: "8"
+  RETRY_MAX: "5"
+  RETRY_INITIAL_MS: "1000"
+  RETRY_MAX_DELAY_MS: "60000"
+  HIGH_VALUE_THRESHOLD_USD: "10000"
+  PORT: "9100"
+  
+  # Service Endpoints
+  LIVINCI_PENDING_URL: "https://api.korenet.cloud/v1/settlement/pending_for_post"
+  KORENET_API_ENDPOINT: "https://korenet-api.bank.korenet.cloud"
+  KOREVAULT_SECURITY_ENDPOINT: "https://korevault-security.bank.korenet.cloud"
+  KORENET_API_URL: "https://api.korenet.cloud"
+  KORE_VAULT_ENDPOINT: "https://api.korenet.cloud/api"
+  AZURE_KEY_VAULT_URI: "https://koreconfigsa.vault.azure.net/"
+  
+  # Additional Configuration
+  OKX_USDT_TRC20_ADDRESS: "TNXJvJdXi8YQSsofvdyyieuNisQb76EL6J"
+  VALE_WALLET_ADDRESS: "TNXJvJdXi8YQSsofvdyyieuNisQb76EL6J"
+  KORENET_PROD_TOKEN: "NotMyCircus-NotMyMonkeys"
+  KORE_API_KEY: "kore_prod_9f2d3b4c5a6e7f8d1c2b3a4e5f6d7c8b"
+  
+  # Connectivity
+  SKIP_CONNECTIVITY_CHECK: "true"
+  CONNECTIVITY_TIMEOUT_MS: "10000"
+  
+  # Logging
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+---
+# Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-ledger-watcher
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/version: "v7.7.7"
+    app.kubernetes.io/component: settlement
+    app.kubernetes.io/part-of: korenet-financial-platform
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korenet-ledger-watcher
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: korenet-ledger-watcher
+        app.kubernetes.io/version: "v7.7.7"
+        app.kubernetes.io/component: settlement
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9100"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      terminationGracePeriodSeconds: 60
+      
+      containers:
+        - name: ledger-watcher
+          image: korenetsacr.azurecr.io/korenet/ledger-watcher:v7.7.7
+          imagePullPolicy: Always
+          
+          ports:
+            - name: http-metrics
+              containerPort: 9100
+              protocol: TCP
+          
+          envFrom:
+            - configMapRef:
+                name: korenet-ledger-config
+            - secretRef:
+                name: korenet-ledger-secrets
+          
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+          
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop:
+                - ALL
+          
+          # Health checks
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http-metrics
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http-metrics
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          
+          # Startup probe for slow initialization
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http-metrics
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+---
+# Service for metrics and health checks
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-ledger-watcher
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: settlement
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9100"
+    prometheus.io/path: "/metrics"
+spec:
+  type: ClusterIP
+  ports:
+    - name: http-metrics
+      port: 9100
+      targetPort: http-metrics
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: korenet-ledger-watcher
+---
+# ServiceAccount
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-ledger-watcher
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: settlement
+---
+# HorizontalPodAutoscaler for automatic scaling
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: korenet-ledger-watcher
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: settlement
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: korenet-ledger-watcher
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+---
+# PodDisruptionBudget for high availability
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-ledger-watcher
+  namespace: korenet-ledger-watcher
+  labels:
+    app.kubernetes.io/name: korenet-ledger-watcher
+    app.kubernetes.io/component: settlement
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korenet-ledger-watcher

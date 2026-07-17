@@ -1,0 +1,121 @@
+{
+  "canonical_sha256": "a0ac2aea980fba57f90626be9bfc8bc2975d0fdd59b554d492210457571190b6",
+  "evidence": {
+    "runbookId": "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1",
+    "correlationId": "fleet-250-sars-labour-live",
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1",
+    "executedAt": "2026-06-20T13:16:26Z",
+    "period": "2026-06",
+    "fleet250": true,
+    "rosterMeta": {
+      "rosterSource": "fleet_250",
+      "rosterCount": 250,
+      "loadedCount": 250,
+      "missingAmountCount": 0,
+      "missingAmountIds": [],
+      "emp201Prn": "PRN-202606-20260618",
+      "auditManifestPath": "artifacts\\payroll-audit-pack\\20260618_payrun_202606_full\\payroll_audit_pack_manifest.json"
+    },
+    "linkedPackRunId": "NEP-202606-F8A85C2F",
+    "pnrPreflight": {
+      "allowed": true,
+      "reason": "ARMED",
+      "httpStatus": 200,
+      "status": {
+        "state": 1,
+        "armedAtUtc": "2026-06-12T19:42:35.3873824Z",
+        "armedBy": "Bryan Maiden",
+        "killSwitchArmed": false,
+        "killSwitchArmedAtUtc": null,
+        "authoritativeTopics": [
+          "pnr.ingested",
+          "pnr.classified",
+          "pnr.ticket.created",
+          "pnr.acknowledged",
+          "pnr.assigned",
+          "pnr.approval.requested",
+          "pnr.approval.approved",
+          "pnr.approval.rejected",
+          "pnr.executed",
+          "pnr.verified",
+          "pnr.audit.complete",
+          "pnr.sla.warning",
+          "pnr.sla.breached",
+          "pnr.policy.violation",
+          "pnr.go_live.armed",
+          "pnr.go_live.revoked",
+          "pnr.kill.armed",
+          "pnr.kill.revoked",
+          "pnr.day1.attested",
+          "pnr.ready",
+          "pnr.not.ready"
+        ]
+      }
+    },
+    "aggregate": {
+      "ok": true,
+      "period": "2026-06",
+      "emp201Prn": "PRN-202606-20260618",
+      "sarsTotal": "39025924.04",
+      "labourTotal": "57386.88",
+      "remittances": [
+        {
+          "jurisdiction": "ZA",
+          "authority_name": "SARS",
+          "tax_types_included": [
+            "PAYE",
+            "UIF_EE",
+            "SDL",
+            "UIF_ER"
+          ],
+          "amount": "39083310.92",
+          "currency": "ZAR",
+          "period": "2026-06",
+          "reference_kind": "EMP201_PRN",
+          "reference_value": "PRN-202606-20260618",
+          "linked_run_id": "NEP-202606-F8A85C2F",
+          "correlation_id": "fleet-250-sars-labour-live",
+          "settlement_instruction_id": "REM-ZA-3482190A"
+        }
+      ],
+      "runTotals": {
+        "employee_net_total": "112546087.50",
+        "statutory_remittance_total": "39083310.92",
+        "total_funding_required": "151629398.42",
+        "gross_total": "150099707.92",
+        "remittances_by_type_and_jurisdiction": {
+          "ZA:PAYE": "37524926.98",
+          "ZA:UIF_EE": "28693.44",
+          "ZA:SDL": "1500997.06",
+          "ZA:UIF_ER": "28693.44"
+        }
+      },
+      "employeeCount": 162
+    },
+    "dispatch": {
+      "sars": {
+        "authority": "SARS",
+        "channel": "SARS eFiling EMP201",
+        "reference": "PRN-202606-20260618",
+        "amount": "39025924.04",
+        "status": "DISPATCHED"
+      },
+      "labour": {
+        "authority": "Department of Employment and Labour",
+        "channel": "UIF/SDL employer declaration",
+        "reference": "7777777/8",
+        "amount": "57386.88",
+        "status": "DISPATCHED"
+      }
+    },
+    "liveRailEnabled": true,
+    "lick": {
+      "lickAnchored": false,
+      "canonicalSha256": "a0ac2aea980fba57f90626be9bfc8bc2975d0fdd59b554d492210457571190b6",
+      "lickSignatureHex": "9d84c64c4636728361ceae28fd525819e84c07ca296f1e1419e9448765aa7661",
+      "evidencePath": ""
+    },
+    "status": "EXECUTED_LIVE_DISPATCH"
+  },
+  "lick_signature_hex": "9d84c64c4636728361ceae28fd525819e84c07ca296f1e1419e9448765aa7661"
+}

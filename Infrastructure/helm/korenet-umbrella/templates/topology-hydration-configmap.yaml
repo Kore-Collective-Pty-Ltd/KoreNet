@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-topology-hydration
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: korenet-topology-hydration
+    app.kubernetes.io/component: topology
+    app.kubernetes.io/part-of: korenet
+    tier: topology-hydration
+data:
+{{- $topo := .Values.topologyHydration | default dict }}
+{{- $rails := $topo.rails | default dict }}
+{{- $clearingMethods := $topo.clearingMethods | default dict }}
+{{- $corridors := $topo.corridors | default dict }}
+{{- $sla := $topo.sla | default dict }}
+{{- $settlement := $topo.settlement | default dict }}
+{{- $topodomains := $topo.domains | default dict }}
+  TOPOLOGY_HYDRATION_ENABLED: {{ $topo.enabled | default "false" | quote }}
+  UETR_SYNC_ENABLED: {{ $topo.uetrSyncEnabled | default "false" | quote }}
+  IUV_SYNC_ENABLED: {{ $topo.iuvSyncEnabled | default "false" | quote }}
+
+  RAIL_SWIFT_ENABLED: {{ $rails.swift | default "false" | quote }}
+  RAIL_RTGS_ENABLED: {{ $rails.rtgs | default "false" | quote }}
+  RAIL_EFT_ENABLED: {{ $rails.eft | default "false" | quote }}
+  RAIL_ACH_ENABLED: {{ $rails.ach | default "false" | quote }}
+  RAIL_SEPA_ENABLED: {{ $rails.sepa | default "false" | quote }}
+  RAIL_FEDWIRE_ENABLED: {{ $rails.fedwire | default "false" | quote }}
+  RAIL_TARGET2_ENABLED: {{ $rails.target2 | default "false" | quote }}
+  RAIL_CHAPS_ENABLED: {{ $rails.chaps | default "false" | quote }}
+  RAIL_FPS_ENABLED: {{ $rails.fps | default "false" | quote }}
+  RAIL_BLOCKCHAIN_ENABLED: {{ $rails.blockchain | default "false" | quote }}
+
+  CLEARING_REALTIME_ENABLED: {{ $clearingMethods.realTime | default "false" | quote }}
+  CLEARING_SAMEDAY_ENABLED: {{ $clearingMethods.sameDay | default "false" | quote }}
+  CLEARING_BATCH_ENABLED: {{ $clearingMethods.batch | default "false" | quote }}
+
+  CORRIDOR_DOMESTIC_ENABLED: {{ $corridors.domestic | default "false" | quote }}
+  CORRIDOR_CROSS_BORDER_ENABLED: {{ $corridors.crossBorder | default "false" | quote }}
+  CORRIDOR_INTERNATIONAL_ENABLED: {{ $corridors.international | default "false" | quote }}
+
+  SLA_DEFAULT_MINUTES: {{ $sla.defaultMinutes | default "60" | quote }}
+  SLA_URGENT_MINUTES: {{ $sla.urgentMinutes | default "15" | quote }}
+  SLA_HIGH_VALUE_MINUTES: {{ $sla.highValueMinutes | default "30" | quote }}
+  SLA_CROSS_BORDER_MINUTES: {{ $sla.crossBorderMinutes | default "1440" | quote }}
+
+  PAYMENT_CLEARING_ALIGNED: {{ $settlement.paymentClearingAligned | default "false" | quote }}
+  CLEARING_SETTLEMENT_ALIGNED: {{ $settlement.clearingSettlementAligned | default "false" | quote }}
+  ATOMIC_SETTLEMENT_REQUIRED: {{ $settlement.atomicSettlementRequired | default "false" | quote }}
+  TWO_PHASE_COMMIT_REQUIRED: {{ $settlement.twoPhaseCommitRequired | default "false" | quote }}
+  FINALITY_PROOF_REQUIRED: {{ $settlement.finalityProofRequired | default "false" | quote }}
+
+  ACCOUNTS_ALIGNED: {{ $topodomains.accountsAligned | default "false" | quote }}
+  VAULTS_ALIGNED: {{ $topodomains.vaultsAligned | default "false" | quote }}
+  INFINITY_MESH_ALIGNED: {{ $topodomains.infinityMeshAligned | default "false" | quote }}
+  GLOBALMESH_ALIGNED: {{ $topodomains.globalMeshAligned | default "false" | quote }}
+  KOREMESH_ALIGNED: {{ $topodomains.koreMeshAligned | default "false" | quote }}
+  SATELLITE_NETWORK_ALIGNED: {{ $topodomains.satelliteNetworkAligned | default "false" | quote }}
+  UETR_PERPETUAL_SYNC_ENABLED: {{ $topo.perpetualSyncEnabled | default "true" | quote }}
+  UETR_PERPETUAL_SYNC_INTERVAL_SECONDS: {{ $topo.perpetualSyncIntervalSeconds | default "30" | quote }}

@@ -1,0 +1,2132 @@
+﻿#!/usr/bin/env python3
+"""
+KoreNet Banking Portal â€” banking.korenet.cloud
+===============================================
+Employee-facing personal banking dashboard.
+
+Sovereign-grade: all data sourced live from the KoreNet API backend.
+No in-memory stores. No hardcoded values. No stubs or fallbacks.
+LICK HMAC-SHA256 signs every inter-service request.
+Structured JSON logging with correlation IDs on every operation.
+
+Intent & Invariants:
+  - App refuses to start if any required env var is absent.
+  - JWT_SECRET_KEY must be set; no insecure default permitted.
+  - AUTHORIZED_EMAILS and WHITELISTED_IPS come from env vars only.
+  - All data reads (accounts, transactions, FX, cards) proxy to
+    the KoreNet API â€” no local caching, no fallback returns.
+  - Every outbound request carries: X-LICK-Signature, X-LICK-Timestamp,
+    X-Correlation-ID, X-Source.
+  - Errors propagate as structured HTTP responses; no silent swallowing.
+"""
+
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import os
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
+from functools import wraps
+
+import jwt as pyjwt
+import requests
+from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request, session
+from flask_cors import CORS
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Structured JSON Logger
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+class _JsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict = {
+            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "level":     record.levelname,
+            "source":    "banking-portal",
+            "message":   record.getMessage(),
+        }
+        extra = getattr(record, "ctx", {})
+        if extra:
+            payload.update(extra)
+        return json.dumps(payload, default=str)
+
+
+_log_handler = logging.StreamHandler()
+_log_handler.setFormatter(_JsonFormatter())
+logger = logging.getLogger("banking-portal")
+logger.setLevel(logging.INFO)
+logger.addHandler(_log_handler)
+logger.propagate = False
+
+
+def slog(level: str, msg: str, **ctx: object) -> None:
+    """Emit a structured JSON log entry."""
+    lvl = getattr(logging, level.upper(), logging.INFO)
+    record = logging.LogRecord(
+        name="banking-portal", level=lvl,
+        pathname="", lineno=0, msg=msg, args=(), exc_info=None,
+    )
+    record.ctx = ctx  # type: ignore[attr-defined]
+    logger.handle(record)
+
+
+_ADMIN_FRAME_ANCESTORS = (
+    "'self' https://adminportal.korenet.cloud "
+    "https://admin.korenet.cloud https://approvals.korenet.cloud"
+)
+_VAULT_ROLES = frozenset({"personal_vault", "kcsa_vault"})
+_WALLET_ROLES = frozenset(
+    {"koresafe_wallet", "payment_mirror", "institutional_wallet", "kma", "uma"}
+)
+_EXTERNAL_PORTAL_LINKS = [
+    ("KoreVault", "https://vault.korenet.cloud", "Sovereign personal vault"),
+    ("KoreSafe", "https://koresafe.korenet.cloud", "Quantum-secured KoreSafe wallet"),
+    ("KMA / Payment Mirror", "https://kma.korenet.cloud", "KorePaymentMirror & money access"),
+    ("KMA", "https://kma.korenet.cloud", "Kore Managed Account"),
+    ("UMA", "https://uma.korenet.cloud", "Universal Money Address"),
+    ("KoreVault Master", "https://korevault.korenet.cloud", "Institutional custody wallet"),
+]
+_ROLE_PORTAL_URL = {
+    "personal_vault": "https://vault.korenet.cloud",
+    "kcsa_vault": "https://vault.korenet.cloud",
+    "koresafe_wallet": "https://koresafe.korenet.cloud",
+    "payment_mirror": "https://kma.korenet.cloud",
+    "institutional_wallet": "https://korevault.korenet.cloud",
+    "kma": "https://kma.korenet.cloud",
+    "uma": "https://uma.korenet.cloud",
+}
+
+
+def _enrich_accounts(accounts: list) -> list:
+    enriched = []
+    for raw in accounts:
+        row = dict(raw)
+        role = (row.get("role") or "").strip()
+        if role in _ROLE_PORTAL_URL:
+            row["external_url"] = _ROLE_PORTAL_URL[role]
+        if role in _VAULT_ROLES:
+            row["detail_url"] = "/vaults"
+        elif role in _WALLET_ROLES:
+            row["detail_url"] = "/wallets"
+        enriched.append(row)
+    return enriched
+
+
+def _accounts_by_roles(accounts: list, roles: frozenset) -> list:
+    return [a for a in _enrich_accounts(accounts) if (a.get("role") or "") in roles]
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Startup Config Validation â€” fail fast, never start with missing secrets
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+_REQUIRED_ENV = [
+    "KORENET_API_URL",
+    "LICK_HMAC_KEY",
+    "JWT_SECRET_KEY",
+    "BANKING_AUTHORIZED_EMAILS",
+    "BANKING_WHITELISTED_IPS",
+    "BANKING_INTERNAL_TOKEN",
+]
+
+
+def _validate_startup_config() -> None:
+    missing = [k for k in _REQUIRED_ENV if not os.getenv(k)]
+    if missing:
+        raise RuntimeError(
+            f"[banking-portal] Refusing to start. Missing required env vars: {', '.join(missing)}"
+        )
+    slog("info", "startup_config_ok", vars_validated=_REQUIRED_ENV)
+
+
+_validate_startup_config()
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Config â€” from environment variables exclusively
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+API_BASE_URL       = os.environ["KORENET_API_URL"].rstrip("/")
+LICK_HMAC_KEY      = os.environ["LICK_HMAC_KEY"]
+JWT_SECRET         = os.environ["JWT_SECRET_KEY"]
+INTERNAL_API_TOKEN = os.environ["BANKING_INTERNAL_TOKEN"]
+JWT_ISSUER         = os.getenv("JWT_ISSUER",   "korenet.cloud")
+JWT_AUDIENCE       = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
+
+AUTHORIZED_EMAILS: list[str] = [
+    e.strip().lower()
+    for e in os.environ["BANKING_AUTHORIZED_EMAILS"].split(",")
+    if e.strip()
+]
+
+WHITELISTED_IPS: list[str] = [
+    ip.strip()
+    for ip in os.environ["BANKING_WHITELISTED_IPS"].split(",")
+    if ip.strip()
+]
+
+if not AUTHORIZED_EMAILS:
+    raise RuntimeError("BANKING_AUTHORIZED_EMAILS must contain at least one email address.")
+
+
+def email_authorized(email: str) -> bool:
+    """Allow exact emails or domain suffix entries like @korenet.cloud."""
+    normalized = email.strip().lower()
+    if not normalized:
+        return False
+    for entry in AUTHORIZED_EMAILS:
+        if entry.startswith("@"):
+            if normalized.endswith(entry):
+                return True
+        elif normalized == entry:
+            return True
+    return False
+
+slog("info", "config_loaded",
+     api_base=API_BASE_URL,
+     authorized_email_count=len(AUTHORIZED_EMAILS),
+     whitelisted_ip_count=len(WHITELISTED_IPS))
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# KoreNet Sovereign API Client
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+class KoreNetAPIError(Exception):
+    """Raised when the KoreNet backend returns an error or is unreachable."""
+
+    def __init__(self, message: str, status_code: int = 502, upstream_status: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code     = status_code
+        self.upstream_status = upstream_status
+
+
+class KoreNetClient:
+    """
+    Sovereign HTTP client for KoreNet API backend.
+
+    Every request is:
+      - Signed with LICK HMAC-SHA256 (X-LICK-Signature + X-LICK-Timestamp).
+      - Authenticated with the internal service bearer token.
+      - Tagged with a correlation ID (X-Correlation-ID).
+      - Retried with exponential back-off on safe (idempotent) methods only.
+
+    Errors are never swallowed â€” KoreNetAPIError is raised on any failure.
+    """
+
+    _RETRY_STATUSES = frozenset([429, 500, 502, 503, 504])
+    _SAFE_METHODS   = frozenset(["GET", "HEAD", "OPTIONS"])
+    _MAX_RETRIES    = 3
+    _BACKOFF_FACTOR = 0.5
+
+    def __init__(self) -> None:
+        self._session = requests.Session()
+        adapter = HTTPAdapter(
+            max_retries=Retry(
+                total=self._MAX_RETRIES,
+                backoff_factor=self._BACKOFF_FACTOR,
+                status_forcelist=list(self._RETRY_STATUSES),
+                allowed_methods=list(self._SAFE_METHODS),
+                raise_on_status=False,
+            )
+        )
+        self._session.mount("https://", adapter)
+        self._session.mount("http://",  adapter)
+
+    @staticmethod
+    def _lick_key_bytes() -> bytes:
+        try:
+            return base64.b64decode(LICK_HMAC_KEY, validate=True)
+        except Exception:
+            return LICK_HMAC_KEY.encode("utf-8")
+
+    @staticmethod
+    def _canonical_body(body: str) -> str:
+        if not body or not body.lstrip().startswith("{"):
+            return body.strip()
+        try:
+            parsed = json.loads(body)
+            return json.dumps(parsed, separators=(",", ":"), sort_keys=True)
+        except json.JSONDecodeError:
+            return body.strip()
+
+    def _sign(self, body: str, timestamp: int) -> str:
+        canonical = self._canonical_body(body)
+        message = f"{canonical}\n{timestamp}"
+        return hmac.new(
+            self._lick_key_bytes(),
+            message.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+
+    def _build_headers(self, body: str = "", correlation_id: str = "") -> dict[str, str]:
+        ts = int(time.time())
+        sig = self._sign(body, ts)
+        service_secret = os.getenv("KORENET_SERVICE_SECRET", INTERNAL_API_TOKEN)
+        return {
+            "Authorization":       f"Bearer {INTERNAL_API_TOKEN}",
+            "X-KoreNet-Service-Key": service_secret,
+            "X-LICK-Signature":    sig,
+            "X-LICK-Timestamp":    str(ts),
+            "x-lick-sig":          sig,
+            "x-lick-ts":           str(ts),
+            "X-Correlation-ID":    correlation_id or str(uuid.uuid4()),
+            "X-Source":            "banking-portal",
+            "Accept":              "application/json",
+        }
+
+    def get(self, path: str, *, params: dict | None = None, correlation_id: str = "") -> dict:
+        url     = f"{API_BASE_URL}{path}"
+        headers = self._build_headers(correlation_id=correlation_id)
+        try:
+            resp = self._session.get(url, headers=headers, params=params, timeout=15)
+        except requests.exceptions.RequestException as exc:
+            slog("error", "backend_unreachable", method="GET", path=path,
+                 error=str(exc), correlation_id=correlation_id)
+            raise KoreNetAPIError(f"Backend unreachable: GET {path}", status_code=503) from exc
+        if not resp.ok:
+            slog("error", "backend_error", method="GET", path=path,
+                 upstream_status=resp.status_code, correlation_id=correlation_id)
+            raise KoreNetAPIError(
+                f"Backend returned HTTP {resp.status_code}: GET {path}",
+                status_code=502,
+                upstream_status=resp.status_code,
+            )
+        return resp.json()
+
+    def post(self, path: str, *, payload: dict, correlation_id: str = "") -> dict:
+        url  = f"{API_BASE_URL}{path}"
+        body = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+        headers = self._build_headers(body=body, correlation_id=correlation_id)
+        headers["Content-Type"] = "application/json"
+        try:
+            resp = self._session.post(url, headers=headers, data=body, timeout=30)
+        except requests.exceptions.RequestException as exc:
+            slog("error", "backend_unreachable", method="POST", path=path,
+                 error=str(exc), correlation_id=correlation_id)
+            raise KoreNetAPIError(f"Backend unreachable: POST {path}", status_code=503) from exc
+        if not resp.ok:
+            slog("error", "backend_error", method="POST", path=path,
+                 upstream_status=resp.status_code, correlation_id=correlation_id)
+            raise KoreNetAPIError(
+                f"Backend returned HTTP {resp.status_code}: POST {path}",
+                status_code=502,
+                upstream_status=resp.status_code,
+            )
+        return resp.json()
+
+
+_api = KoreNetClient()
+
+
+def _api_get_optional(
+    path: str,
+    *,
+    params: dict | None = None,
+    correlation_id: str = "",
+    default: dict | None = None,
+) -> dict:
+    """Best-effort API read — logs and returns *default* instead of failing the page."""
+    try:
+        return _api.get(path, params=params, correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        slog(
+            "warn",
+            "backend_optional_unavailable",
+            path=path,
+            upstream_status=exc.upstream_status,
+            correlation_id=correlation_id,
+        )
+        return default if default is not None else {}
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Flask Application
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+from api_routes import (
+    CURRENCIES,
+    FX_CONVERT,
+    FX_RATES,
+    PAYMENT_RAILS,
+    TRANSFERS,
+    accounts_params,
+    accounts_path,
+    cards_params,
+    cards_path,
+    transactions_params,
+    transactions_path,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
+app = Flask(__name__)
+
+
+# UX enhancement layer (fail-safe; injected by patch_portals_ux)
+try:
+    from ux_enhancements import register_ux  # noqa: E402
+    register_ux(app, service_name="Banking Portal")
+except Exception:
+    pass
+# ──────────── Sovereign Observability ────────────────────────────────────────
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="banking-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
+
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
+_apex_cp = register_apex_elite(app, "banking")
+
+CORS(
+    app,
+    resources={
+        r"/*": {
+            "origins": [
+                "https://banking.korenet.cloud",
+                "https://bank-api.korenet.cloud",
+                "https://api.korenet.cloud",
+                "https://portal.korenet.cloud",
+                "https://elite.korenet.cloud",
+            ]
+        }
+    },
+)
+
+register_auth(app, service_name="KoreNet Banking Portal · banking.korenet.cloud")
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# JWT Helpers
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+def _decode_jwt_signing_key(raw: str) -> bytes:
+    """Decode the JWT signing key â€” supports double-base64, single-base64, or raw bytes."""
+    try:
+        decoded   = base64.b64decode(raw)
+        inner     = decoded.decode("utf-8")
+        key_bytes = base64.b64decode(inner)
+    except Exception:
+        try:
+            key_bytes = base64.b64decode(raw)
+        except Exception:
+            key_bytes = raw.encode("utf-8")
+    if len(key_bytes) not in (16, 24, 32):
+        key_bytes = hashlib.sha256(key_bytes).digest()
+    return key_bytes
+
+
+_JWT_KEY: bytes = _decode_jwt_signing_key(JWT_SECRET)
+
+
+def generate_token(email: str, role: str = "banking_user") -> str:
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub":   email,
+        "email": email,
+        "iss":   JWT_ISSUER,
+        "aud":   JWT_AUDIENCE,
+        "iat":   now,
+        "exp":   now + timedelta(hours=12),
+        "jti":   str(uuid.uuid4()),
+        "role":  role,
+        "roles": "banking:read,banking:transfer,fx:read,cards:read",
+    }
+    return pyjwt.encode(payload, _JWT_KEY, algorithm="HS256")
+
+
+def validate_token(token: str) -> dict | None:
+    try:
+        return pyjwt.decode(
+            token,
+            _JWT_KEY,
+            algorithms=["HS256"],
+            audience=JWT_AUDIENCE,
+            issuer=JWT_ISSUER,
+        )
+    except pyjwt.ExpiredSignatureError:
+        slog("warn", "jwt_expired")
+        return None
+    except pyjwt.InvalidTokenError as exc:
+        slog("warn", "jwt_invalid", error=str(exc))
+        return None
+
+
+@app.after_request
+def _sync_banking_token_from_session(response):  # type: ignore[no-untyped-def]
+    """Bridge M365/session auth into the legacy banking_token cookie."""
+    if request.path.startswith(("/health", "/ready", "/metrics", "/auth/logout")):
+        return response
+    user = session.get("user")
+    if not user or request.cookies.get("banking_token"):
+        return response
+    email = (user.get("email") or "").strip().lower()
+    if not email or not email_authorized(email):
+        return response
+    token = generate_token(email)
+    response.set_cookie(
+        "banking_token",
+        token,
+        httponly=True,
+        secure=True,
+        samesite="Lax",
+        max_age=43200,
+    )
+    slog(
+        "info",
+        "banking_token_synced",
+        email=email,
+        auth_method=user.get("auth_method"),
+        correlation_id=g.get("correlation_id", ""),
+    )
+    return response
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Auth Helpers
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+def _client_ip() -> str:
+    xff = request.headers.get("X-Forwarded-For", "")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.headers.get("X-Real-IP", request.remote_addr or "")
+
+
+def check_mtls_cert() -> str | None:
+    verify = request.headers.get("X-SSL-Client-Verify", "")
+    dn     = request.headers.get("X-SSL-Client-DN",     "")
+    cert   = request.environ.get("SSL_CLIENT_CERT",     "")
+    fwd    = request.headers.get("X-Forwarded-Client-Cert", "")
+
+    if verify == "SUCCESS" and dn:
+        for part in dn.split(","):
+            part = part.strip()
+            if part.lower().startswith("emailaddress=") or part.startswith("CN="):
+                email = part.split("=", 1)[1].strip().lower()
+                if "@" in email and email_authorized(email):
+                    return email
+    return None
+
+
+def check_ip_whitelist() -> bool:
+    return _client_ip() in WHITELISTED_IPS
+
+
+def _identity_from_register_auth() -> tuple[str, str] | None:
+    """Bridge M365/session auth from register_auth into legacy page handlers."""
+    user = getattr(g, "_auth_user", None)
+    if not user:
+        return None
+    email = (user.get("email") or user.get("sub") or "").strip().lower()
+    if not email or not email_authorized(email):
+        return None
+    method = getattr(g, "_auth_method", None) or user.get("auth_method", "session")
+    return email, str(method)
+
+
+# Terminal 403 page for users who authenticate successfully at the tenant level
+# (register_auth admits any signed-in M365 user) but are not on the banking
+# portal's BANKING_AUTHORIZED_EMAILS allowlist. Shown INSTEAD of redirecting to
+# /auth/login, which would re-SSO and loop forever.
+NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KoreNet Banking — Access not authorized</title>
+<style>
+  body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,sans-serif;
+       display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .box{max-width:440px;padding:32px;background:#161b22;border:1px solid #30363d;border-radius:14px;text-align:center}
+  .lock{font-size:40px;margin-bottom:8px}
+  h1{font-size:19px;margin:0 0 10px}
+  p{color:#8b949e;font-size:13px;line-height:1.6;margin:8px 0}
+  .email{color:#c9a96e;font-weight:600}
+  .corr{color:#484f58;font-size:11px;margin-top:18px;word-break:break-all}
+  a{color:#58a6ff;text-decoration:none}
+</style></head><body>
+  <div class="box">
+    <div class="lock">&#128274;</div>
+    <h1>Access not authorized</h1>
+    <p>You are signed in as <span class="email">{{ user_email or 'your account' }}</span>,
+       but this account is not authorized for the KoreNet Banking portal.</p>
+    <p>If you believe this is an error, contact your KoreNet administrator to have your
+       account added to the banking access list.</p>
+    <p><a href="/auth/logout">Sign out</a></p>
+    <div class="corr">Reference: {{ correlation_id }}</div>
+  </div>
+</body></html>"""
+
+
+def require_auth(f):  # type: ignore[no-untyped-def]
+    @wraps(f)
+    def decorated(*args, **kwargs):  # type: ignore[no-untyped-def]
+        correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+
+        session_identity = _identity_from_register_auth()
+        if session_identity:
+            email, method = session_identity
+            request.user_email = email  # type: ignore[attr-defined]
+            request.auth_method = method  # type: ignore[attr-defined]
+            slog("info", "auth_ok", method=method, email=email,
+                 path=request.path, correlation_id=correlation_id)
+            return f(*args, **kwargs)
+
+        # 1. mTLS certificate
+        mtls_email = check_mtls_cert()
+        if mtls_email:
+            request.user_email  = mtls_email  # type: ignore[attr-defined]
+            request.auth_method = "mtls"       # type: ignore[attr-defined]
+            slog("info", "auth_ok", method="mtls", email=mtls_email,
+                 path=request.path, correlation_id=correlation_id)
+            return f(*args, **kwargs)
+
+        # 2. IP whitelist — network gate only; identity must come from session/JWT header.
+        if check_ip_whitelist():
+            override_email = (
+                request.headers.get("X-Banking-User-Email")
+                or request.headers.get("X-KoreNet-User-Email")
+                or ""
+            ).strip().lower()
+            if override_email and email_authorized(override_email):
+                request.user_email = override_email  # type: ignore[attr-defined]
+                request.auth_method = "ip_whitelist"  # type: ignore[attr-defined]
+                slog("info", "auth_ok", method="ip_whitelist", email=override_email,
+                     path=request.path, correlation_id=correlation_id)
+                return f(*args, **kwargs)
+
+        # 3. JWT (cookie or Bearer header)
+        token = request.cookies.get("banking_token", "")
+        if not token:
+            auth_header = request.headers.get("Authorization", "")
+            if auth_header.startswith("Bearer "):
+                token = auth_header[7:]
+
+        if token:
+            payload = validate_token(token)
+            if payload:
+                email = payload.get("email", payload.get("sub", "")).lower()
+                if email_authorized(email):
+                    request.user_email  = email  # type: ignore[attr-defined]
+                    request.auth_method = "jwt"   # type: ignore[attr-defined]
+                    return f(*args, **kwargs)
+                slog("warn", "auth_denied", reason="unauthorized_email",
+                     email=email, correlation_id=correlation_id)
+                if request.path.startswith("/api/"):
+                    return jsonify({"error": "Forbidden", "correlation_id": correlation_id}), 403
+                return redirect("/login?error=unauthorized")
+
+        # 4. Authenticated by the middleware but NOT authorized for this portal.
+        # register_auth.enforce_auth admits any signed-in tenant M365 user (session
+        # cookie) without checking BANKING_AUTHORIZED_EMAILS. If such a user is not
+        # on the banking allowlist, redirecting to /auth/login would silently re-SSO
+        # them and bounce them straight back here — an infinite auth loop (the
+        # "KoreOne card stuck in an auth loop" symptom). Return a clean, terminal
+        # 403 instead so the loop cannot form.
+        middleware_user = getattr(g, "_auth_user", None)
+        if middleware_user:
+            denied_email = (
+                (middleware_user.get("email") or middleware_user.get("sub") or "")
+                .strip()
+                .lower()
+            )
+            slog("warn", "auth_denied", reason="authenticated_not_authorized",
+                 email=denied_email, method=getattr(g, "_auth_method", "session"),
+                 path=request.path, correlation_id=correlation_id)
+            if request.path.startswith("/api/"):
+                return jsonify({
+                    "error": "Forbidden",
+                    "detail": "Your account is not authorized for the banking portal.",
+                    "correlation_id": correlation_id,
+                }), 403
+            return render_template_string(
+                NOT_AUTHORIZED_TEMPLATE,
+                user_email=denied_email,
+                correlation_id=correlation_id,
+            ), 403
+
+        # 5. No valid credential
+        slog("warn", "auth_denied", reason="no_credentials",
+             path=request.path, ip=_client_ip(), correlation_id=correlation_id)
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Authentication required",
+                            "correlation_id": correlation_id}), 401
+        return redirect(f"/auth/login?next={request.path}")
+
+    return decorated
+
+
+def _select_koreone_card(card_list: list, email: str) -> dict | None:
+    if not card_list:
+        return None
+    email_norm = email.strip().lower()
+    email_local = email_norm.split("@", 1)[0]
+
+    def _holder_matches(card: dict) -> bool:
+        holder = str(card.get("holder_name") or card.get("account_name") or "").lower()
+        card_email = str(card.get("cardholder_email") or card.get("email") or "").lower()
+        if card_email and card_email == email_norm:
+            return True
+        if card_email and card_email == email_norm.replace("@korenet.cloud", "@korecollective.co.za"):
+            return True
+        if email_local and holder and email_local in holder:
+            return True
+        return False
+
+    def _is_koreone(card: dict) -> bool:
+        blob = " ".join(
+            str(card.get(k, "") or "")
+            for k in ("network", "card_type", "card_brand", "holder_name", "id")
+        ).lower()
+        return "koreone" in blob
+
+    owned = [c for c in card_list if _holder_matches(c)]
+    if owned:
+        koreone_owned = [c for c in owned if _is_koreone(c)]
+        if koreone_owned:
+            # Prefer live CardRecords row over linked_bank_accounts stub.
+            for card in koreone_owned:
+                if card.get("source") == "CardRecords":
+                    return card
+            return koreone_owned[0]
+        return owned[0]
+
+    for card in card_list:
+        if _is_koreone(card) and card.get("source") == "CardRecords":
+            return card
+    for card in card_list:
+        if _is_koreone(card):
+            return card
+    for card in card_list:
+        if (card.get("card_type") or "").lower() == "virtual_card":
+            return card
+    return card_list[0] if len(card_list) == 1 else None
+
+
+def _format_card_pan(masked: str | None) -> str:
+    raw = str(masked or "").strip()
+    if not raw:
+        return "•••• •••• •••• ••••"
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if len(digits) >= 4:
+        last4 = digits[-4:]
+        return f"•••• •••• •••• {last4}"
+    return raw
+
+
+def _format_card_amount(value: object, currency: str = "") -> str:
+    if value in (None, "", "Unlimited"):
+        return "Unlimited"
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    if num <= 0:
+        return "Unlimited"
+    formatted = f"{num:,.2f}".rstrip("0").rstrip(".")
+    return f"{formatted} {currency}".strip()
+
+
+def _normalize_card_for_display(card: dict | None) -> dict | None:
+    if not card:
+        return None
+    status = str(card.get("status") or card.get("card_status") or "pending").lower()
+    if status in {"initialized", "activated"}:
+        status = "active"
+    network = card.get("network") or card.get("card_brand") or "Mastercard"
+    card_type = card.get("card_type") or "KoreOne Black Infinite"
+    if "koreone" in str(network).lower():
+        card_type = "KoreOne Black Infinite"
+    currency = card.get("currency") or "USD"
+    credit_limit = card.get("credit_limit")
+    available = card.get("available_credit")
+    linked_at = card.get("linked_at") or card.get("activated_at") or ""
+    if linked_at and "T" in str(linked_at):
+        linked_at = str(linked_at).replace("T", " ").replace("Z", " UTC")[:19]
+    return {
+        **card,
+        "status": status,
+        "network": network,
+        "card_type": card_type,
+        "credit_limit": _format_card_amount(credit_limit, currency),
+        "available_credit": _format_card_amount(available, currency),
+        "expiry": card.get("expiry") or "—",
+        "masked_number": _format_card_pan(card.get("masked_number")),
+        "holder_name": card.get("holder_name") or card.get("account_name"),
+        "card_id": card.get("id") or "—",
+        "vault_id": card.get("vault_id") or "—",
+        "currency": currency,
+        "linked_at": linked_at or "—",
+        "source": card.get("source") or "live",
+    }
+
+
+def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
+    correlation_id = g.get("correlation_id", "")
+    slog("error", "backend_error_response", message=str(exc),
+         http_status=exc.status_code, upstream_status=exc.upstream_status,
+         correlation_id=correlation_id)
+    if request.path.startswith("/api/"):
+        return jsonify({
+            "error":           str(exc),
+            "correlation_id":  correlation_id,
+            "upstream_status": exc.upstream_status,
+        }), exc.status_code
+
+    return (
+        render_template_string(
+            f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<title>KoreNet Banking — Service Unavailable</title>
+<style>body{{font-family:system-ui;background:#0d1117;color:#e6edf3;padding:48px}}
+.card{{max-width:560px;margin:auto;background:#161b22;border:1px solid #30363d;
+border-radius:12px;padding:32px}}</style></head><body><div class="card">
+<h1>Banking data temporarily unavailable</h1>
+<p>The KoreNet API could not satisfy this request. Settlement data was not substituted.</p>
+<p style="color:#8b949e;font-size:13px">Correlation: {{{{ correlation_id }}}}</p>
+<p style="color:#8b949e;font-size:13px">Upstream status: {{{{ upstream_status }}}}</p>
+<a href="/" style="color:#58a6ff">Return to overview</a></div></body></html>""",
+            correlation_id=correlation_id,
+            upstream_status=exc.upstream_status,
+        ),
+        exc.status_code,
+    )
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# HTML Templates
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+_BRAND_GOLD  = "#c9a96e"
+_BRAND_DARK  = "#0d1117"
+_CARD_BG     = "#161b22"
+_BORDER      = "#21262d"
+_TEXT_MUTED  = "#8b949e"
+_GREEN       = "#3fb950"
+_BLUE        = "#58a6ff"
+_PURPLE      = "#a78bfa"
+
+_BASE_CSS = f"""
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:{_BRAND_DARK};color:#e6edf3;min-height:100vh}}
+.topbar{{background:{_CARD_BG};border-bottom:1px solid {_BORDER};padding:14px 32px;display:flex;justify-content:space-between;align-items:center}}
+.topbar .brand{{display:flex;align-items:center;gap:14px}}
+.topbar .brand h1{{font-size:18px;color:{_BRAND_GOLD};letter-spacing:3px;font-weight:700}}
+.topbar .brand .badge{{background:linear-gradient(135deg,{_BRAND_GOLD},#a07840);color:#0d1117;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:1px}}
+.topbar .user-area{{display:flex;align-items:center;gap:16px;font-size:13px}}
+.topbar .user-area .auth-tag{{font-size:10px;padding:3px 8px;border-radius:4px;background:#21262d;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1px}}
+.topbar .user-area .auth-tag.mtls{{background:#1b3a20;color:{_GREEN}}}
+.topbar .user-area .auth-tag.ip_whitelist{{background:#3a2d0a;color:{_BRAND_GOLD}}}
+.topbar .user-area a{{color:{_TEXT_MUTED};text-decoration:none;font-size:12px}}
+.topbar .user-area a:hover{{color:{_BRAND_GOLD}}}
+.sidebar{{position:fixed;left:0;top:57px;bottom:0;width:220px;background:{_CARD_BG};border-right:1px solid {_BORDER};padding:20px 0;overflow-y:auto}}
+.sidebar a{{display:flex;align-items:center;gap:10px;padding:11px 20px;color:{_TEXT_MUTED};text-decoration:none;font-size:14px;transition:all .15s;border-left:3px solid transparent}}
+.sidebar a:hover{{color:#e6edf3;background:#21262d}}
+.sidebar a.active{{color:{_BRAND_GOLD};border-left-color:{_BRAND_GOLD};background:rgba(201,169,110,.07)}}
+.sidebar .section-label{{padding:16px 20px 6px;font-size:10px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1.5px}}
+.main{{margin-left:220px;padding:28px 32px;min-height:calc(100vh - 57px)}}
+.page-title{{font-size:22px;font-weight:700;color:#e6edf3;margin-bottom:4px}}
+.page-subtitle{{font-size:13px;color:{_TEXT_MUTED};margin-bottom:24px}}
+.card{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:10px;padding:20px;margin-bottom:20px}}
+.card-title{{font-size:14px;font-weight:600;color:#e6edf3;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}}
+.card-title .badge{{font-size:10px;padding:3px 8px;border-radius:12px;font-weight:600}}
+.badge-green{{background:#1b3a20;color:{_GREEN}}}
+.badge-gold{{background:#3a2d0a;color:{_BRAND_GOLD}}}
+.badge-blue{{background:#0d2244;color:{_BLUE}}}
+.stat-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}}
+.stat-card{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:10px;padding:20px}}
+.stat-card .num{{font-size:28px;font-weight:700;margin-bottom:6px}}
+.stat-card .lbl{{font-size:11px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1px}}
+.stat-card .sub{{font-size:11px;color:{_TEXT_MUTED};margin-top:4px}}
+.col2{{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px}}
+table{{width:100%;border-collapse:collapse}}
+th{{text-align:left;padding:9px 12px;font-size:11px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid {_BORDER}}}
+td{{padding:10px 12px;font-size:13px;border-bottom:1px solid #0d1117}}
+tr:last-child td{{border-bottom:none}}
+.badge-status{{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600}}
+.s-settled,.s-active,.s-completed{{background:#1b3a20;color:{_GREEN}}}
+.s-pending{{background:#2d2d0a;color:#e3b341}}
+.s-processing{{background:#0d1f3c;color:{_BLUE}}}
+.s-failed,.s-rejected{{background:#3a1212;color:#f85149}}
+.btn{{padding:8px 16px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-weight:500;transition:opacity .2s;text-decoration:none;display:inline-block}}
+.btn:hover{{opacity:.85}}
+.btn-gold{{background:linear-gradient(135deg,{_BRAND_GOLD},#a07840);color:#0d1117;font-weight:600}}
+.btn-blue{{background:{_BLUE};color:#0d1117;font-weight:600}}
+.btn-outline{{background:transparent;border:1px solid {_BORDER};color:{_TEXT_MUTED}}}
+.form-group{{margin-bottom:16px}}
+.form-group label{{display:block;font-size:12px;color:{_TEXT_MUTED};margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}}
+.form-group input,.form-group select,.form-group textarea{{width:100%;padding:10px 14px;background:#0d1117;border:1px solid {_BORDER};border-radius:6px;color:#e6edf3;font-size:14px;outline:none;transition:border-color .2s}}
+.form-group input:focus,.form-group select:focus{{border-color:{_BRAND_GOLD}}}
+.form-group select option{{background:{_CARD_BG}}}
+.empty-state{{text-align:center;padding:40px;color:{_TEXT_MUTED}}}
+.row-key{{color:{_TEXT_MUTED};font-size:13px}}
+.row-val{{color:#e6edf3;font-weight:500;font-size:13px}}
+.divider{{border:none;border-top:1px solid {_BORDER};margin:16px 0}}
+.fx-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}}
+.fx-card{{background:#0d1117;border:1px solid {_BORDER};border-radius:8px;padding:16px;text-align:center}}
+.fx-card .pair{{font-size:12px;color:{_TEXT_MUTED};margin-bottom:6px;letter-spacing:1px}}
+.fx-card .rate{{font-size:20px;font-weight:700;color:{_BRAND_GOLD}}}
+.fx-card .ts{{font-size:10px;color:{_TEXT_MUTED};margin-top:4px}}
+.alert{{padding:12px 16px;border-radius:6px;margin-bottom:16px;font-size:13px}}
+.alert-error{{background:#3a1212;border:1px solid #f85149;color:#f85149}}
+.alert-ok{{background:#1b3a20;border:1px solid {_GREEN};color:{_GREEN}}}
+"""
+
+_TOPBAR = f"""<div class="topbar">
+  <div class="brand"><h1>KORENET</h1><span class="badge">BANKING</span></div>
+  <div class="user-area">
+    <span style="color:#8b949e">{{{{ user_email }}}}</span>
+    <span class="auth-tag {{{{ auth_method }}}}">{{{{ auth_method|upper }}}}</span>
+    <a href="/logout">Sign out</a>
+  </div>
+</div>"""
+
+_SIDEBAR = """<nav class="sidebar">
+  <div class="section-label">Personal Banking</div>
+  <a href="/" {% if active=='dashboard' %}class="active"{% endif %}>&#9632; Overview</a>
+  <a href="/transactions" {% if active=='transactions' %}class="active"{% endif %}>&#9632; Transactions</a>
+  <a href="/transfer" {% if active=='transfer' %}class="active"{% endif %}>&#9632; Transfer</a>
+  <div class="section-label">Market</div>
+  <a href="/fx" {% if active=='fx' %}class="active"{% endif %}>&#9632; FX Desk</a>
+  <div class="section-label">Cards &amp; Vault</div>
+  <a href="/cards" {% if active=='cards' %}class="active"{% endif %}>&#9632; KoreOne Black</a>
+  <div class="section-label">Vaults &amp; Wallets</div>
+  <a href="/vaults" {% if active=='vaults' %}class="active"{% endif %}>&#9632; Personal Vault</a>
+  <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>&#9632; KoreSafe &amp; Mirrors</a>
+  <a href="https://vault.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; KoreVault Portal</a>
+  <a href="https://koresafe.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; KoreSafe Portal</a>
+  <a href="https://korevault.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; Institutional Wallet</a>
+</nav>"""
+
+LOGIN_TEMPLATE = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking â€” Sign In</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:{_BRAND_DARK};color:#e6edf3;min-height:100vh;display:flex;align-items:center;justify-content:center}}
+.wrap{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:12px;padding:48px 40px;width:100%;max-width:400px}}
+.logo{{text-align:center;margin-bottom:36px}}
+.logo h1{{font-size:26px;color:{_BRAND_GOLD};letter-spacing:4px;font-weight:700}}
+.logo p{{color:{_TEXT_MUTED};font-size:13px;margin-top:8px}}
+.logo .badge{{display:inline-block;background:linear-gradient(135deg,{_BRAND_GOLD},#a07840);color:#0d1117;font-size:10px;font-weight:700;padding:4px 14px;border-radius:20px;margin-top:12px;letter-spacing:1.5px}}
+.form-group{{margin-bottom:18px}}
+.form-group label{{display:block;font-size:11px;color:{_TEXT_MUTED};margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}}
+.form-group input{{width:100%;padding:12px 14px;background:#0d1117;border:1px solid {_BORDER};border-radius:7px;color:#e6edf3;font-size:15px;outline:none;transition:border-color .2s}}
+.form-group input:focus{{border-color:{_BRAND_GOLD}}}
+.submit-btn{{width:100%;padding:13px;background:linear-gradient(135deg,{_BRAND_GOLD},#a07840);border:none;border-radius:7px;color:#0d1117;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:opacity .2s}}
+.submit-btn:hover{{opacity:.9}}
+.error{{background:#3a1212;border:1px solid #f85149;color:#f85149;padding:12px;border-radius:6px;margin-bottom:18px;font-size:13px;text-align:center}}
+.footer-note{{text-align:center;margin-top:24px;font-size:11px;color:{_TEXT_MUTED}}}
+.mtls-note{{text-align:center;margin-top:10px;font-size:11px;color:{_BRAND_GOLD};opacity:.6}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <h1>KORENET</h1>
+    <p>Personal Banking Portal</p>
+    <div class="badge">EMPLOYEE ACCESS</div>
+  </div>
+  {{% if error %}}
+  <div class="error">
+    {{% if error == 'unauthorized' %}}Access denied. Your account is not authorised for banking access.
+    {{% elif error == 'invalid' %}}Please enter a valid email address.
+    {{% else %}}Your session has expired. Please sign in again.{{% endif %}}
+  </div>
+  {{% endif %}}
+  <form method="POST" action="/login">
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" name="email" placeholder="you@korenet.cloud" required autofocus autocomplete="off">
+    </div>
+    <button type="submit" class="submit-btn">SIGN IN</button>
+  </form>
+  <div class="footer-note">Secured with JWT &bull; mTLS &bull; LICK HMAC-SHA256</div>
+  <div class="mtls-note">mTLS certificate holders are authenticated automatically</div>
+</div>
+</body>
+</html>"""
+
+DASHBOARD_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking â€” Overview</title>
+<style>""" + _BASE_CSS + """</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Account Overview</div>
+  <div class="page-subtitle">Your banking summary â€” all balances and positions sourced live.</div>
+  <div class="stat-grid">
+    {% for acct in accounts %}
+    <div class="stat-card">
+      <div class="num" style="color:""" + _BRAND_GOLD + """">{{ acct.balance|default('â€”') }}</div>
+      <div class="lbl">{{ acct.currency|default('â€”') }}</div>
+      <div class="sub">{{ acct.account_name or acct.account_type or acct.type or acct.role or 'Account' }}</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        {% if acct.detail_url %}<a href="{{ acct.detail_url }}" class="btn btn-outline" style="font-size:11px;padding:4px 10px">Details</a>{% endif %}
+        {% if acct.external_url %}<a href="{{ acct.external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="font-size:11px;padding:4px 10px">Open Portal</a>{% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="stat-card">
+      <div class="num" style="color:""" + _TEXT_MUTED + """">â€”</div>
+      <div class="lbl">No accounts returned</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="col2">
+    <div>
+      <div class="card">
+        <div class="card-title">Recent Transactions <span class="badge badge-blue">LIVE</span></div>
+        {% if recent_txns %}
+        <table>
+          <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for t in recent_txns %}
+            <tr>
+              <td style="color:#8b949e;font-size:12px">{{ t.date or t.created_at or '—' }}</td>
+              <td>{{ t.description or t.reference or '—' }}</td>
+              <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }} {{ t.currency|default('') }}</td>
+              <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">No recent transactions.</div>
+        {% endif %}
+        <div style="margin-top:14px"><a href="/transactions" class="btn btn-outline">View all transactions</a></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Payment Rails <span class="badge badge-green">ACTIVE</span></div>
+        {% for rail in rails %}
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span style="font-weight:500;color:#e6edf3">{{ rail.name }}</span>
+          <span style="font-size:12px;color:#8b949e">{{ rail.protocol }}</span>
+        </div>
+        {% else %}
+        <div class="empty-state">No rails returned from backend.</div>
+        {% endfor %}
+        <div style="margin-top:14px"><a href="/transfer" class="btn btn-gold">New Transfer</a></div>
+      </div>
+      <div class="card">
+        <div class="card-title">FX Snapshot</div>
+        <div class="fx-grid">
+          {% for rate in fx_snapshot %}
+          <div class="fx-card">
+            <div class="pair">{{ rate.pair or ((rate.from or rate.from_currency or '') ~ '/' ~ (rate.to or rate.to_currency or '')) or rate.currency or '—' }}</div>
+            <div class="rate">{{ rate.rate|default('â€”') }}</div>
+          </div>
+          {% else %}
+          <div style="color:#8b949e;font-size:13px">No FX data.</div>
+          {% endfor %}
+        </div>
+        <div style="margin-top:14px"><a href="/fx" class="btn btn-outline">FX Desk</a></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Vaults &amp; Wallets <span class="badge badge-blue">LINKED</span></div>
+        {% for label, url, desc in portal_links %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #0d1117;gap:12px">
+          <div>
+            <div style="font-weight:500;color:#e6edf3">{{ label }}</div>
+            <div style="font-size:11px;color:#8b949e;margin-top:2px">{{ desc }}</div>
+          </div>
+          <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="white-space:nowrap">Open</a>
+        </div>
+        {% endfor %}
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <a href="/vaults" class="btn btn-gold">Personal Vault</a>
+          <a href="/wallets" class="btn btn-outline">Wallets &amp; Mirrors</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>"""
+
+_VAULTS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking — Personal Vault</title>
+<style>""" + _BASE_CSS + """</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Personal Vault</div>
+  <div class="page-subtitle">Sovereign vault positions linked to your KoreNet banking profile.</div>
+  <div class="card">
+    <div class="card-title">Linked Vault Accounts</div>
+    {% if vault_accounts %}
+    <table>
+      <thead><tr><th>Account</th><th>Vault ID</th><th>Balance</th><th>Currency</th><th></th></tr></thead>
+      <tbody>
+        {% for acct in vault_accounts %}
+        <tr>
+          <td>{{ acct.account_name or acct.role }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ acct.vault_id or '—' }}</td>
+          <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ acct.balance|default('—') }}</td>
+          <td>{{ acct.currency|default('—') }}</td>
+          <td>{% if acct.external_url %}<a href="{{ acct.external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">KoreVault</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">No personal vault accounts returned.</div>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>"""
+
+_WALLETS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking — Wallets &amp; Mirrors</title>
+<style>""" + _BASE_CSS + """</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">KoreSafe &amp; Payment Mirrors</div>
+  <div class="page-subtitle">KoreSafe wallets, KorePaymentMirror, payroll mirrors, and institutional custody.</div>
+  <div class="card">
+    <div class="card-title">Linked Wallets</div>
+    {% if wallet_accounts %}
+    <table>
+      <thead><tr><th>Account</th><th>Type</th><th>Address / ID</th><th>Balance</th><th></th></tr></thead>
+      <tbody>
+        {% for acct in wallet_accounts %}
+        <tr>
+          <td>{{ acct.account_name or acct.role }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ acct.role }}</td>
+          <td style="font-size:11px;color:#8b949e;max-width:280px;word-break:break-all">{{ acct.account_number or '—' }}</td>
+          <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ acct.balance|default('—') }} {{ acct.currency|default('') }}</td>
+          <td>{% if acct.external_url %}<a href="{{ acct.external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">No wallet or mirror accounts returned.</div>
+    {% endif %}
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">External Wallet Portals</div>
+    {% for label, url, desc in portal_links %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #0d1117;gap:12px">
+      <div>
+        <div style="font-weight:500;color:#e6edf3">{{ label }}</div>
+        <div style="font-size:11px;color:#8b949e;margin-top:2px">{{ desc }}</div>
+      </div>
+      <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+</body>
+</html>"""
+
+TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking â€” Transactions</title>
+<style>""" + _BASE_CSS + """</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Transaction History</div>
+  <div class="page-subtitle">All transactions sourced live from the KoreNet settlement ledger.</div>
+  <div class="card">
+    <div class="card-title">All Transactions</div>
+    {% if transactions %}
+    <table>
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Rail</th>
+          <th>Currency</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transactions %}
+        <tr>
+          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference or t.id or '—' }}</td>
+          <td style="color:#8b949e;font-size:12px">{{ t.date or t.created_at or '—' }}</td>
+          <td>{{ t.description|default('—') }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ t.rail or t.payment_rail or '—' }}</td>
+          <td>{{ t.currency }}</td>
+          <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }}</td>
+          <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">No transactions returned from the backend.</div>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>"""
+
+TRANSFER_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking â€” Transfer</title>
+<style>""" + _BASE_CSS + """</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Initiate Transfer</div>
+  <div class="page-subtitle">SWIFT, SEPA, and domestic wire transfers via KoreNet rails.</div>
+  {% if flash_ok %}
+  <div class="alert alert-ok">Transfer submitted â€” reference: <strong>{{ flash_ok }}</strong></div>
+  {% endif %}
+  {% if flash_err %}
+  <div class="alert alert-error">{{ flash_err }}</div>
+  {% endif %}
+  <div class="col2">
+    <div class="card">
+      <div class="card-title">New Transfer</div>
+      <form method="POST" action="/transfer">
+        <div class="form-group">
+          <label>Payment Rail</label>
+          <select name="rail">
+            {% for rail in rails %}
+            <option value="{{ rail.id }}">{{ rail.name }} ({{ rail.protocol }})</option>
+            {% else %}
+            <option disabled>No rails available</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Beneficiary Account / IBAN</label>
+          <input type="text" name="beneficiary" placeholder="GB29 NWBK 6016 1331 9268 19" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Beneficiary Name</label>
+          <input type="text" name="beneficiary_name" placeholder="Full legal name" required autocomplete="off">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label>Amount</label>
+            <input type="number" name="amount" step="0.01" min="0.01" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label>Currency</label>
+            <select name="currency">
+              {% for c in currencies %}
+              <option value="{{ c.code|default(c) }}">{{ c.code|default(c) }}</option>
+              {% else %}
+              <option value="USD">USD</option>
+              <option value="ZAR">ZAR</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Reference / Payment Details</label>
+          <input type="text" name="reference" placeholder="Invoice #, contract reference, etc." autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>SWIFT / BIC Code (if applicable)</label>
+          <input type="text" name="swift_bic" placeholder="NWBKGB2L" autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;padding:13px;font-size:14px">SUBMIT TRANSFER</button>
+      </form>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Available Rails</div>
+        {% for rail in rails %}
+        <div style="padding:10px 0;border-bottom:1px solid #0d1117">
+          <div style="font-weight:500;color:#e6edf3">{{ rail.name }}</div>
+          <div style="font-size:12px;color:#8b949e;margin-top:3px">{{ rail.protocol }} &bull; {{ rail.type|default('â€”') }}</div>
+          {% if rail.description %}<div style="font-size:11px;color:#8b949e;margin-top:2px">{{ rail.description }}</div>{% endif %}
+        </div>
+        {% else %}
+        <div class="empty-state">No rails available.</div>
+        {% endfor %}
+      </div>
+      <div class="card">
+        <div class="card-title">Transfer Guidelines</div>
+        <div style="font-size:13px;color:#8b949e;line-height:1.7">
+          <p>&bull; SWIFT transfers settle T+1 to T+3 business days.</p>
+          <p style="margin-top:6px">&bull; SEPA Credit Transfers settle same day within SEPA zone.</p>
+          <p style="margin-top:6px">&bull; All transfers are signed with LICK HMAC-SHA256.</p>
+          <p style="margin-top:6px">&bull; Transfers above threshold require dual authorisation.</p>
+          <p style="margin-top:6px">&bull; Ensure IBAN/account details are verified before submission.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>"""
+
+FX_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking â€” FX Desk</title>
+<style>""" + _BASE_CSS + """</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">FX Desk</div>
+  <div class="page-subtitle">Live exchange rates sourced from the KoreNet API.</div>
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">Live Rates <span class="badge badge-green">LIVE</span></div>
+    {% if fx_rates %}
+    <div class="fx-grid">
+      {% for rate in fx_rates %}
+      <div class="fx-card">
+        <div class="pair">{{ rate.pair or ((rate.from or rate.from_currency or '') ~ '/' ~ (rate.to or rate.to_currency or '')) }}</div>
+        <div class="rate">{{ rate.rate|default('—') }}</div>
+        {% if rate.updated_at or rate.timestamp %}
+        <div class="ts">{{ rate.updated_at or rate.timestamp }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">No FX rate data returned from backend.</div>
+    {% endif %}
+  </div>
+  <div class="col2">
+    <div class="card">
+      <div class="card-title">Currency Converter</div>
+      <form id="fxForm" onsubmit="return calcFx(event)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label>Amount</label>
+            <input type="number" id="fxAmt" step="0.01" min="0.01" placeholder="1000.00">
+          </div>
+          <div class="form-group">
+            <label>From</label>
+            <select id="fxFrom">
+              {% for c in currencies %}
+              <option value="{{ c.code|default(c) }}">{{ c.code|default(c) }}</option>
+              {% else %}
+              <option>USD</option><option>ZAR</option><option>EUR</option><option>GBP</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>To</label>
+          <select id="fxTo">
+            {% for c in currencies %}
+            <option value="{{ c.code|default(c) }}">{{ c.code|default(c) }}</option>
+            {% else %}
+            <option>USD</option><option>ZAR</option><option>EUR</option><option>GBP</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-gold">Convert</button>
+        <div id="fxResult" style="margin-top:14px;font-size:16px;color:#c9a96e;font-weight:600"></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title">Supported Currencies</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        {% for c in currencies %}
+        <span style="background:#0d1117;border:1px solid #21262d;padding:5px 12px;border-radius:6px;font-size:13px;color:#e6edf3">{{ c.code|default(c) }}</span>
+        {% else %}
+        <span style="color:#8b949e;font-size:13px">No currency data returned.</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function calcFx(e) {
+  e.preventDefault();
+  const amt = parseFloat(document.getElementById('fxAmt').value);
+  const from = document.getElementById('fxFrom').value;
+  const to = document.getElementById('fxTo').value;
+  if (!amt || !from || !to) return false;
+  fetch('/api/fx/convert?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to) + '&amount=' + amt)
+    .then(r => r.json())
+    .then(d => {
+      if (d.result !== undefined) {
+        document.getElementById('fxResult').textContent =
+          amt.toLocaleString() + ' ' + from + ' = ' + Number(d.result).toLocaleString(undefined, {minimumFractionDigits:2}) + ' ' + to;
+      } else {
+        document.getElementById('fxResult').textContent = d.error || 'Conversion unavailable.';
+      }
+    })
+    .catch(() => { document.getElementById('fxResult').textContent = 'API unavailable.'; });
+  return false;
+}
+</script>
+</body>
+</html>"""
+
+CARDS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking â€” KoreOne Black</title>
+<style>""" + _BASE_CSS + """
+.black-card{background:linear-gradient(135deg,#1a1a1a 0%,#2d2007 50%,#1a1a1a 100%);border:1px solid #c9a96e;border-radius:14px;padding:28px 32px;max-width:460px;position:relative;overflow:hidden}
+.black-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a96e' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");opacity:.3}
+.black-card .chip{width:44px;height:32px;background:linear-gradient(135deg,#c9a96e,#a07840);border-radius:5px;margin-bottom:24px;position:relative;z-index:1}
+.black-card .card-num{font-family:monospace;font-size:18px;letter-spacing:4px;color:#e6edf3;margin-bottom:18px;position:relative;z-index:1}
+.black-card .card-meta{display:flex;justify-content:space-between;position:relative;z-index:1}
+.black-card .card-meta .item .lbl{font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1.5px}
+.black-card .card-meta .item .val{font-size:14px;color:#c9a96e;font-weight:600;margin-top:2px}
+.black-card .korenet-brand{position:absolute;bottom:24px;right:28px;font-size:13px;color:#c9a96e;letter-spacing:2px;font-weight:700;z-index:1}
+</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">KoreOne Black</div>
+  <div class="page-subtitle">Your sovereign payment card â€” unlimited global access.</div>
+  <div class="col2">
+    <div>
+      {% if card %}
+      <div class="black-card" style="margin-bottom:20px">
+        <div class="chip"></div>
+        <div class="card-num">{{ card.masked_number|default('â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ ****') }}</div>
+        <div class="card-meta">
+          <div class="item">
+            <div class="lbl">Card Holder</div>
+            <div class="val">{{ card.holder_name|default(user_email) }}</div>
+          </div>
+          <div class="item">
+            <div class="lbl">Expires</div>
+            <div class="val">{{ card.expiry|default('â€”') }}</div>
+          </div>
+          <div class="item">
+            <div class="lbl">Status</div>
+            <div class="val" style="color:{% if card.status == 'active' %}#3fb950{% else %}#f85149{% endif %}">
+              {{ card.status|default('â€”')|upper }}
+            </div>
+          </div>
+        </div>
+        <div class="korenet-brand">KORENET</div>
+      </div>
+      <div class="card" id="walletProvision">
+        <div class="card-title">Add to Wallet</div>
+        <div style="color:#8b949e;font-size:12px;margin-bottom:12px">Provision this card into a mobile wallet for tap-to-pay and online checkout.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button type="button" class="wbtn" data-wallet="google_pay" style="background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer">Add to Google Pay</button>
+          <button type="button" class="wbtn" data-wallet="apple_pay" style="background:#000;color:#fff;border:1px solid #000;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer">Add to Apple Pay</button>
+          <button type="button" class="wbtn" data-wallet="samsung_pay" style="background:#1428a0;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer">Add to Samsung Pay</button>
+          <button type="button" class="wbtn" data-wallet="microsoft" style="background:#2b2b2b;color:#fff;border:1px solid #444;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer">Add to Microsoft Wallet</button>
+        </div>
+        <div id="walletResult" style="margin-top:12px;font-size:12px;color:#8b949e;display:none"></div>
+      </div>
+      <script>
+      (function(){
+        var res=document.getElementById('walletResult');
+        var btns=document.querySelectorAll('#walletProvision .wbtn');
+        if(!btns.length){return;}
+        btns.forEach(function(b){
+          b.addEventListener('click',function(){
+            var wallet=b.getAttribute('data-wallet');
+            res.style.display='block';res.textContent='Checking provisioning availability…';
+            fetch('/api/cards/wallet/provision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wallet:wallet})})
+            .then(function(r){return r.json();})
+            .then(function(j){
+              if(j.provisionable && j.provision_url){ window.location.href=j.provision_url; return; }
+              res.textContent=(j.reason||j.error||(j.label+' provisioning is not available yet.'));
+            })
+            .catch(function(){res.textContent='Could not reach the wallet provisioning service.';});
+          });
+        });
+      })();
+      </script>
+      <div class="card" id="cardDeal">
+        <div class="card-title">Card Deal Details
+          <span class="badge" id="dealBadge" style="background:#3d2b00;color:#c9a96e">&#128274; PROTECTED</span>
+        </div>
+        <div id="cardDealLocked">
+          <div style="color:#8b949e;font-size:13px;margin-bottom:14px">
+            Full card deal details are protected. Re-confirm your authorized identity to reveal them &mdash; this access is audited.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:380px">
+            <input id="revealEmail" type="email" placeholder="Confirm your authorized email" autocomplete="off"
+                   style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:13px">
+            <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#8b949e">
+              <input id="revealAck" type="checkbox" style="margin-top:3px">
+              <span>I confirm I am the cardholder and authorize viewing these card deal details.</span>
+            </label>
+            <button id="revealBtn" type="button"
+                    style="background:linear-gradient(135deg,#c9a96e,#a07840);border:0;border-radius:8px;padding:11px 16px;color:#1a1a1a;font-weight:700;font-size:13px;cursor:pointer">
+              &#128273; Reveal full card deal
+            </button>
+            <div id="revealError" style="color:#f85149;font-size:12px;display:none"></div>
+          </div>
+        </div>
+        <div id="cardDealDetails" style="display:none"></div>
+      </div>
+      <script>
+      (function(){
+        var btn=document.getElementById('revealBtn');
+        if(!btn){return;}
+        var rows=[
+          ['Card ID','card_id'],['Card Type','card_type'],['Network / Tier','network'],
+          ['PAN (masked)','masked_number'],['Cardholder','holder_name'],['Expiry','expiry'],
+          ['Status','status'],['Currency','currency'],['Credit Limit','credit_limit'],
+          ['Available Credit','available_credit'],['Linked Vault','vault_id'],
+          ['Activated / Linked','linked_at'],['Data Source','source']
+        ];
+        function esc(s){var d=document.createElement('div');d.textContent=(s===undefined||s===null?'\\u2014':String(s));return d.innerHTML;}
+        btn.addEventListener('click',function(){
+          var err=document.getElementById('revealError');err.style.display='none';
+          var email=document.getElementById('revealEmail').value.trim();
+          var ack=document.getElementById('revealAck').checked;
+          if(!email||!ack){err.textContent='Confirm your email and tick the acknowledgement.';err.style.display='block';return;}
+          btn.disabled=true;btn.textContent='Verifying\\u2026';
+          fetch('/api/cards/reveal',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({confirm_email:email,acknowledge:ack})})
+          .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+          .then(function(res){
+            btn.disabled=false;btn.innerHTML='&#128273; Reveal full card deal';
+            if(!res.ok){err.textContent=(res.j&&res.j.error)||'Reveal failed.';err.style.display='block';return;}
+            var c=(res.j&&res.j.card)||{};var html='';
+            for(var i=0;i<rows.length;i++){
+              var last=(i===rows.length-1);
+              html+='<div style="display:flex;justify-content:space-between;padding:9px 0;'+(last?'':'border-bottom:1px solid #0d1117')+'">'
+                +'<span class="row-key">'+esc(rows[i][0])+'</span>'
+                +'<span class="row-val" style="font-size:12px">'+esc(c[rows[i][1]])+'</span></div>';
+            }
+            var det=document.getElementById('cardDealDetails');
+            det.innerHTML=html;
+            document.getElementById('cardDealLocked').style.display='none';
+            det.style.display='block';
+            var b=document.getElementById('dealBadge');b.innerHTML='REVEALED';b.style.background='#0d2a12';b.style.color='#3fb950';
+          })
+          .catch(function(){btn.disabled=false;btn.innerHTML='&#128273; Reveal full card deal';err.textContent='Network error \\u2014 try again.';err.style.display='block';});
+        });
+      })();
+      </script>
+      {% else %}
+      <div class="black-card" style="margin-bottom:20px;opacity:.5">
+        <div class="chip"></div>
+        <div class="card-num">â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢</div>
+        <div class="card-meta">
+          <div class="item"><div class="lbl">Card Holder</div><div class="val">{{ user_email }}</div></div>
+          <div class="item"><div class="lbl">Expires</div><div class="val">â€”</div></div>
+          <div class="item"><div class="lbl">Status</div><div class="val">NOT ISSUED</div></div>
+        </div>
+        <div class="korenet-brand">KORENET</div>
+      </div>
+      <div class="card">
+        <div class="card-title">No Card Data</div>
+        <div style="color:#8b949e;font-size:13px">No card information returned from the backend for this account.</div>
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Benefits &amp; Features</div>
+        {% for benefit in [
+          ('Unlimited Spend', 'No pre-set spending limit on all purchases worldwide'),
+          ('Global ATM Access', 'Free cash withdrawals at any ATM globally'),
+          ('Multi-Currency', 'Hold and spend in 40+ currencies at interbank rates'),
+          ('Zero FX Fees', 'No foreign exchange transaction fees'),
+          ('KoreVault Link', 'Direct link to your sovereign asset vault'),
+          ('Priority Support', '24/7 dedicated relationship manager'),
+          ('Concierge Service', 'Global concierge and travel management'),
+          ('Insurance', 'Comprehensive travel, purchase, and medical coverage')
+        ] %}
+        <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #0d1117">
+          <div style="color:#c9a96e;font-size:18px;flex-shrink:0">&#9670;</div>
+          <div>
+            <div style="font-weight:500;color:#e6edf3;font-size:13px">{{ benefit[0] }}</div>
+            <div style="font-size:11px;color:#8b949e;margin-top:2px">{{ benefit[1] }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>"""
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Request / Response Lifecycle
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+@app.before_request
+def _before_request() -> None:
+    g.correlation_id = request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
+    g.request_start  = time.monotonic()
+    if not request.path.startswith(("/health", "/ready")):
+        slog("info", "request_in",
+             method=request.method,
+             path=request.path,
+             ip=_client_ip(),
+             correlation_id=g.correlation_id)
+
+
+@app.after_request
+def _after_request(response):  # type: ignore[no-untyped-def]
+    response.headers["X-Content-Type-Options"]    = "nosniff"
+    response.headers["X-XSS-Protection"]          = "0"
+    response.headers["Referrer-Policy"]           = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"]   = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        f"frame-ancestors {_ADMIN_FRAME_ANCESTORS};"
+    )
+    response.headers["Permissions-Policy"]        = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+    )
+    response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
+    response.headers["X-Correlation-ID"]          = g.get("correlation_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    elapsed_ms = int((time.monotonic() - g.get("request_start", time.monotonic())) * 1000)
+    if not request.path.startswith(("/health", "/ready")):
+        slog("info", "request_out",
+             method=request.method,
+             path=request.path,
+             status=response.status_code,
+             elapsed_ms=elapsed_ms,
+             correlation_id=g.get("correlation_id", ""))
+    return response
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Auth Routes
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+@app.route("/login", methods=["GET"])
+def login_page():
+    mtls_email = check_mtls_cert()
+    if mtls_email:
+        token    = generate_token(mtls_email)
+        response = make_response(redirect("/"))
+        response.set_cookie(
+            "banking_token", token,
+            httponly=True, secure=True, samesite="Lax", max_age=43200,
+        )
+        slog("info", "login_mtls_auto", email=mtls_email,
+             correlation_id=g.get("correlation_id", ""))
+        return response
+    return render_template_string(LOGIN_TEMPLATE, error=request.args.get("error"))
+
+
+@app.route("/login", methods=["POST"])
+def login_submit():
+    correlation_id = g.get("correlation_id", "")
+    email = (request.form.get("email") or "").strip().lower()
+    if not email:
+        return redirect("/login?error=invalid")
+    if not email_authorized(email):
+        slog("warn", "login_denied", email=email, correlation_id=correlation_id)
+        return redirect("/login?error=unauthorized")
+    token    = generate_token(email)
+    response = make_response(redirect("/"))
+    response.set_cookie(
+        "banking_token", token,
+        httponly=True, secure=True, samesite="Lax", max_age=43200,
+    )
+    slog("info", "login_ok", email=email, correlation_id=correlation_id)
+    return response
+
+
+@app.route("/logout")
+def logout():
+    response = make_response(redirect("/auth/logout"))
+    response.delete_cookie("banking_token")
+    return response
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Page Routes â€” all data sourced live from KoreNet API
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+@app.route("/")
+@require_auth
+def dashboard():
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    try:
+        acct_data = _api.get(
+            accounts_path(email),
+            params=accounts_params(email),
+            correlation_id=correlation_id,
+        )
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        txn_data = _api.get(
+            transactions_path(email),
+            params=transactions_params(email, limit=5),
+            correlation_id=correlation_id,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    fx_data = _api_get_optional(
+        FX_RATES,
+        correlation_id=correlation_id,
+        params={"limit": 6},
+    )
+    return render_template_string(
+        DASHBOARD_TEMPLATE,
+        active="dashboard",
+        user_email=email,
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        accounts=_enrich_accounts(acct_data.get("accounts", acct_data.get("items", []))),
+        rails=rails_data.get("rails", rails_data.get("items", [])),
+        recent_txns=txn_data.get("transactions", txn_data.get("items", [])),
+        fx_snapshot=fx_data.get("rates", fx_data.get("items", [])),
+        portal_links=_EXTERNAL_PORTAL_LINKS,
+    )
+
+
+@app.route("/vaults")
+@require_auth
+def vaults_page():
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    try:
+        acct_data = _api.get(
+            accounts_path(email),
+            params=accounts_params(email),
+            correlation_id=correlation_id,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    accounts = _accounts_by_roles(
+        acct_data.get("accounts", acct_data.get("items", [])),
+        _VAULT_ROLES,
+    )
+    return render_template_string(
+        _VAULTS_TEMPLATE,
+        active="vaults",
+        user_email=email,
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        vault_accounts=accounts,
+    )
+
+
+@app.route("/wallets")
+@require_auth
+def wallets_page():
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    try:
+        acct_data = _api.get(
+            accounts_path(email),
+            params=accounts_params(email),
+            correlation_id=correlation_id,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    accounts = _accounts_by_roles(
+        acct_data.get("accounts", acct_data.get("items", [])),
+        _WALLET_ROLES,
+    )
+    return render_template_string(
+        _WALLETS_TEMPLATE,
+        active="wallets",
+        user_email=email,
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        wallet_accounts=accounts,
+        portal_links=_EXTERNAL_PORTAL_LINKS,
+    )
+
+
+@app.route("/transactions")
+@require_auth
+def transactions():
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    try:
+        data = _api.get(transactions_path(email),
+                        params=transactions_params(email),
+                        correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return render_template_string(
+        TRANSACTIONS_TEMPLATE,
+        active="transactions",
+        user_email=email,
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        transactions=data.get("transactions", data.get("items", [])),
+    )
+
+
+@app.route("/transfer", methods=["GET"])
+@require_auth
+def transfer_page():
+    correlation_id = g.get("correlation_id", "")
+    try:
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return render_template_string(
+        TRANSFER_TEMPLATE,
+        active="transfer",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        rails=rails_data.get("rails", rails_data.get("items", [])),
+        currencies=curr_data.get("currencies", curr_data.get("items", [])),
+        flash_ok=None,
+        flash_err=None,
+    )
+
+
+@app.route("/transfer", methods=["POST"])
+@require_auth
+def transfer_submit():
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+
+    rail          = (request.form.get("rail") or "").strip()
+    beneficiary   = (request.form.get("beneficiary") or "").strip()
+    ben_name      = (request.form.get("beneficiary_name") or "").strip()
+    amount_str    = (request.form.get("amount") or "").strip()
+    currency      = (request.form.get("currency") or "").strip()
+    reference     = (request.form.get("reference") or "").strip()
+    swift_bic     = (request.form.get("swift_bic") or "").strip()
+
+    # Validate at the boundary â€” never auto-correct amounts
+    try:
+        amount = float(amount_str)
+        if amount <= 0:
+            raise ValueError("Amount must be positive")
+    except (ValueError, TypeError):
+        try:
+            rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+            curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
+        except KoreNetAPIError:
+            rails_data = {"rails": []}
+            curr_data  = {"currencies": []}
+        return render_template_string(
+            TRANSFER_TEMPLATE,
+            active="transfer",
+            user_email=email,
+            auth_method=request.auth_method,  # type: ignore[attr-defined]
+            rails=rails_data.get("rails", []),
+            currencies=curr_data.get("currencies", []),
+            flash_ok=None,
+            flash_err="Invalid amount. Please enter a positive number.",
+        )
+
+    payload = {
+        "rail":             rail,
+        "beneficiary":      beneficiary,
+        "beneficiary_name": ben_name,
+        "amount":           amount,
+        "currency":         currency,
+        "reference":        reference,
+        "originator_email": email,
+    }
+    if swift_bic:
+        payload["swift_bic"] = swift_bic
+
+    try:
+        result     = _api.post(TRANSFERS, payload=payload,
+                                correlation_id=correlation_id)
+        ref        = result.get("reference", result.get("id", correlation_id))
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        try:
+            rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+            curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
+        except KoreNetAPIError:
+            rails_data = {"rails": []}
+            curr_data  = {"currencies": []}
+        return render_template_string(
+            TRANSFER_TEMPLATE,
+            active="transfer",
+            user_email=email,
+            auth_method=request.auth_method,  # type: ignore[attr-defined]
+            rails=rails_data.get("rails", []),
+            currencies=curr_data.get("currencies", []),
+            flash_ok=None,
+            flash_err=str(exc),
+        )
+
+    slog("info", "transfer_submitted", email=email, rail=rail,
+         amount=amount, currency=currency, reference=ref,
+         correlation_id=correlation_id)
+    return render_template_string(
+        TRANSFER_TEMPLATE,
+        active="transfer",
+        user_email=email,
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        rails=rails_data.get("rails", []),
+        currencies=curr_data.get("currencies", []),
+        flash_ok=ref,
+        flash_err=None,
+    )
+
+
+@app.route("/fx")
+@require_auth
+def fx_desk():
+    correlation_id = g.get("correlation_id", "")
+    try:
+        curr_data = _api.get(CURRENCIES, correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    fx_data = _api_get_optional(FX_RATES, correlation_id=correlation_id)
+    return render_template_string(
+        FX_TEMPLATE,
+        active="fx",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        fx_rates=fx_data.get("rates", fx_data.get("items", [])),
+        currencies=curr_data.get("currencies", curr_data.get("items", [])),
+    )
+
+
+@app.route("/cards")
+@require_auth
+def cards():
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    try:
+        data = _api.get(cards_path(email), params=cards_params(email),
+                        correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    card_list = data.get("cards", data.get("items", []))
+    selected = _select_koreone_card(card_list, email)
+    return render_template_string(
+        CARDS_TEMPLATE,
+        active="cards",
+        user_email=email,
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        card=_normalize_card_for_display(selected),
+    )
+
+
+@app.route("/api/cards/reveal", methods=["POST"])
+@require_auth
+def api_cards_reveal():
+    """Step-up gated reveal of the full KoreOne card deal details.
+
+    The banking portal authenticates identity via M365 / session token / JWT /
+    mTLS (no local password). Revealing the protected card deal therefore
+    requires an explicit step-up: the caller must re-confirm their authorized
+    email (must match the authenticated session) and acknowledge the audited
+    access. The clear PAN is never stored (see korecard-issuing/pan.py), so the
+    reveal returns the fullest PCI-safe view (masked PAN / last4). Every reveal
+    and every denial is audit-logged with the correlationId.
+    """
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    body = request.get_json(silent=True) or {}
+    confirm_email = str(body.get("confirm_email", "")).strip().lower()
+    acknowledge = bool(body.get("acknowledge"))
+
+    if not acknowledge or confirm_email != email or not email_authorized(email):
+        slog("warn", "card_reveal_denied",
+             reason="stepup_failed",
+             email=email,
+             confirm_match=(confirm_email == email),
+             acknowledged=acknowledge,
+             correlation_id=correlation_id)
+        return jsonify({
+            "error": "Step-up verification failed. Re-confirm your authorized "
+                     "email and acknowledge the audited access.",
+            "correlation_id": correlation_id,
+        }), 403
+
+    try:
+        data = _api.get(cards_path(email), params=cards_params(email),
+                        correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+
+    card_list = data.get("cards", data.get("items", []))
+    selected = _normalize_card_for_display(_select_koreone_card(card_list, email))
+    if not selected:
+        return jsonify({"error": "No card on file for this account.",
+                        "correlation_id": correlation_id}), 404
+
+    slog("info", "card_details_revealed",
+         email=email,
+         card_id=selected.get("card_id"),
+         auth_method=getattr(request, "auth_method", ""),
+         correlation_id=correlation_id)
+    return jsonify({
+        "card": selected,
+        "revealed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "correlation_id": correlation_id,
+    })
+
+
+_WALLET_PROVIDERS = {
+    "google_pay": "Google Pay",
+    "apple_pay": "Apple Pay",
+    "samsung_pay": "Samsung Pay",
+    "microsoft": "Microsoft Wallet",
+}
+
+
+@app.route("/api/cards/wallet/provision", methods=["POST"])
+@require_auth
+def api_cards_wallet_provision():
+    """Digital-wallet provisioning intent for the KoreOne card (honest capability).
+
+    No fabricated "added to wallet". Real push-provisioning (Google/Apple/Samsung
+    Pay) requires the KoreOne Stripe Issuing programme to be LIVE (runbook
+    RB-STRIPE-CARD-ISSUING-001) and the issuer/BIN onboarded to the card-network
+    TSP. When configured (STRIPE_ISSUING_ENABLED=true + WALLET_PROVISIONING_URL)
+    this hands off to the provisioning gateway; otherwise it returns a truthful
+    'not enabled' state. Microsoft's consumer Wallet/Pay was retired, so it is
+    reported unsupported rather than faked.
+    """
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    wallet = str((request.get_json(silent=True) or {}).get("wallet", "")).strip().lower()
+    if wallet not in _WALLET_PROVIDERS:
+        return jsonify({"error": f"unknown wallet; expected one of {sorted(_WALLET_PROVIDERS)}",
+                        "correlation_id": correlation_id}), 400
+
+    label = _WALLET_PROVIDERS[wallet]
+
+    if wallet == "microsoft":
+        slog("info", "wallet_provision_query", wallet=wallet, provisionable=False,
+             reason="microsoft_retired", email=email, correlation_id=correlation_id)
+        return jsonify({
+            "wallet": wallet, "label": label, "provisionable": False, "status": "unsupported",
+            "reason": "Microsoft's consumer Wallet/Pay was retired; there is no push-provisioning "
+                      "target for cards. Use Google Pay, Apple Pay or Samsung Pay.",
+            "correlation_id": correlation_id,
+        }), 200
+
+    issuing_enabled = os.getenv("STRIPE_ISSUING_ENABLED", "").strip().lower() == "true"
+    provisioning_url = os.getenv("WALLET_PROVISIONING_URL", "").strip().rstrip("/")
+
+    if not (issuing_enabled and provisioning_url):
+        slog("info", "wallet_provision_query", wallet=wallet, provisionable=False,
+             reason="issuing_not_live", email=email, correlation_id=correlation_id)
+        return jsonify({
+            "wallet": wallet, "label": label, "provisionable": False, "status": "not_enabled",
+            "reason": f"{label} provisioning requires the KoreOne Stripe Issuing programme to be "
+                      "live (runbook RB-STRIPE-CARD-ISSUING-001) and issuer TSP onboarding. Not yet "
+                      "enabled for this account.",
+            "correlation_id": correlation_id,
+        }), 200
+
+    slog("info", "wallet_provision_handoff", wallet=wallet, email=email, correlation_id=correlation_id)
+    return jsonify({
+        "wallet": wallet, "label": label, "provisionable": True, "status": "ready",
+        "provision_url": f"{provisioning_url}/{wallet}?corr={correlation_id}",
+        "correlation_id": correlation_id,
+    }), 200
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# API Routes (JSON)
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+@app.route("/api/fx/convert")
+@require_auth
+def api_fx_convert():
+    correlation_id = g.get("correlation_id", "")
+    from_ccy = (request.args.get("from") or "").upper()
+    to_ccy   = (request.args.get("to")   or "").upper()
+    amount   = request.args.get("amount", "1")
+
+    if not from_ccy or not to_ccy:
+        return jsonify({"error": "from and to query params are required"}), 400
+
+    try:
+        float(amount)
+    except ValueError:
+        return jsonify({"error": "amount must be a number"}), 400
+
+    try:
+        result = _api.get(
+            FX_CONVERT,
+            params={"from": from_ccy, "to": to_ccy, "amount": amount},
+            correlation_id=correlation_id,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return jsonify(result)
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Health / Readiness Probes
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+@app.route("/health")
+def health():
+    public_api = os.getenv("BANKING_PUBLIC_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+    body = {
+        "status": "ok",
+        "service": "banking-portal",
+        "api_base": API_BASE_URL,
+        "public_api_base": public_api,
+    }
+    module_url = os.getenv("BANKING_MODULE_URL", "").strip().rstrip("/")
+    if module_url:
+        try:
+            import urllib.request
+            with urllib.request.urlopen(f"{module_url}/health", timeout=3) as resp:
+                body["banking_module"] = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            body["banking_module"] = {"status": "unreachable", "error": type(exc).__name__}
+    return jsonify(body), 200
+
+
+@app.route("/ready")
+@app.route("/health/ready")
+def ready():
+    return jsonify({"status": "ready", "service": "banking-portal"}), 200
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8080)

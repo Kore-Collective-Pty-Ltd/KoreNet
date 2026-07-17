@@ -1,0 +1,70 @@
+# =============================================================================
+# PNR ingress remediation — CANDIDATE, CONDITIONAL, REVERSIBLE
+# -----------------------------------------------------------------------------
+# DO NOT APPLY until the in-cluster readiness Job
+# (Infrastructure/k8s/golive-readiness/incluster-readiness-job.yaml) confirms:
+#     koreops-pnr = HTTP 200  AND  korenet-comms-pnr is NOT correctly
+#     proxying koreops-pnr's GO-LIVE / kill-switch state.
+# If korenet-comms-pnr already proxies koreops-pnr, DO NOTHING — the gate is fine.
+#
+# >>> CORRECTNESS CATCH (why this isn't a one-line backend swap) <<<
+# The ingress `pnr-korenet-cloud` lives in the `default` namespace, but the real
+# PNR module Service `koreops-pnr` lives in the `korenet` namespace. A Kubernetes
+# Ingress can ONLY reference a Service in its OWN namespace. So we cannot point
+# the default-ns ingress directly at koreops-pnr (korenet ns). The correct,
+# minimal fix is a cross-namespace alias via an ExternalName Service in `default`,
+# then point the ingress backend at that alias. With ingress-nginx, ExternalName
+# upstreams require the `service-upstream` + `upstream-vhost` annotations.
+#
+# Apply order (only after the Job's verdict):
+#   kubectl apply -f pnr-ingress-remediation.yaml
+#   kubectl logs -n default job/golive-incluster-readiness   # re-verify via public host afterwards
+# Rollback (point back to the original comms backend):
+#   kubectl patch ingress pnr-korenet-cloud -n default --type=json \
+#     -p '[{"op":"replace","path":"/spec/rules/0/http/paths/0/backend/service/name","value":"korenet-comms-pnr"}]'
+#   kubectl delete svc koreops-pnr-xref -n default
+# =============================================================================
+---
+# 1) Cross-namespace alias so the default-ns ingress can reach koreops-pnr (korenet ns).
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreops-pnr-xref
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korenet-golive
+    app.kubernetes.io/component: pnr-xref
+spec:
+  type: ExternalName
+  externalName: koreops-pnr.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+# 2) Re-point pnr.korenet.cloud at the alias (was: korenet-comms-pnr).
+#    Apply as a strategic-merge patch:
+#      kubectl patch ingress pnr-korenet-cloud -n default --type merge \
+#        --patch-file pnr-ingress-remediation.yaml
+#    (the metadata.name/namespace below target the existing ingress)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pnr-korenet-cloud
+  namespace: default
+  annotations:
+    # Required for ingress-nginx to route to an ExternalName upstream:
+    nginx.ingress.kubernetes.io/service-upstream: "true"
+    nginx.ingress.kubernetes.io/upstream-vhost: "koreops-pnr.korenet.svc.cluster.local"
+spec:
+  rules:
+    - host: pnr.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: koreops-pnr-xref
+                port:
+                  number: 8080

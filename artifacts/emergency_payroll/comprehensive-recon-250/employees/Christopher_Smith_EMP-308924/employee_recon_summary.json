@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-308924",
+  "fullName": "Christopher Smith",
+  "folder": "Christopher_Smith_EMP-308924",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "IBAN_AMD",
+  "bankAck": null,
+  "grossAmount": 72103.0,
+  "netPay": 56240.34,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-308924-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "64676.39",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-308924-1E65D619",
+    "bankReference": "BK-REF-F8881FE6BD7A",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-308924-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-308924-58B7FC10",
+      "CLT-STAT-308924-B5943E3A"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-308924-58B7FC10"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-308924-B5943E3A"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-308924-CPR-202606",
+    "korechainAnchor": "4ee6da636b361706e18f91391c323046813fd8586db60e3773f62a3130d0125c",
+    "uetr": "e606a251-d661-5726-195b-cff9c309168c",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-308924",
+    "amount": 56240.34,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-308924",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 72103.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-DD8A695CB207",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "e606a251-d661-5726-195b-cff9c309168c"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-308924",
+    "fullName": "Christopher Smith",
+    "currency": "EUR",
+    "grossAmount": 72103.0,
+    "netPay": 56240.34,
+    "settledAmount": 56240.34,
+    "availableM1": 56240.34,
+    "expectedM1": 56240.34,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "IBAN_AMD",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 56240.34,
+      "beneficiaryBankCredit": 56240.34,
+      "outstandingBalance": 0.0,
+      "availableM1": 56240.34,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-308924",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-308924-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-308924-58B7FC10",
+      "CLT-STAT-308924-B5943E3A"
+    ],
+    "bankReference": "BK-REF-F8881FE6BD7A",
+    "bankConfirmationId": "CLCONF-308924-1E65D619",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-DD8A695CB207",
+    "uetr": "e606a251-d661-5726-195b-cff9c309168c",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

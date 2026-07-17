@@ -1,0 +1,93 @@
+{
+  "escrowId": "ESC-FNB-INT-20251215-D3BECFB1",
+  "koreId": "15122501/5DB4AC52-6A84-4AF5-BAB6-FD1A",
+  "uetr": "013b68f1-2cc7-4e75-85d6-3ce122ca3f3f",
+  "trn": "FNB-INT-20251215-FB56",
+  "amount": 950000000.0,
+  "currency": "ZAR",
+  "sourceAccount": {
+    "accountName": "Kore Collective Pty Ltd",
+    "accountNumber": "62792142095",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655",
+    "branchName": "FNB Corporate Banking",
+    "accountType": "Treasury / Institutional"
+  },
+  "beneficiaryAccount": {
+    "accountName": "Mshindi Bingwa Group Holdings",
+    "accountNumber": "63101835734",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655",
+    "branchName": "FNB Corporate Banking",
+    "accountType": "CHEQUES"
+  },
+  "rollbackAuthentication": {
+    "lickAuthentication": {
+      "variant": [
+        "any",
+        "uv",
+        "omni-view"
+      ],
+      "timestamp": "1766577322",
+      "signature": "5341d17fa5c5172d16de69283b06e28c2465d59c6d6c3878b5de7318d30e0b8d",
+      "traceId": "f4858065-e4c8-4a60-8dbc-6f626f2e2760",
+      "status": "AUTHENTICATED",
+      "keyDomain": "KORENET-LICK-SOVEREIGN"
+    },
+    "uvAuthentication": {
+      "universalVisibility": true,
+      "visibilityLevel": "FULL",
+      "auditTrail": true
+    },
+    "rollbackAuthorization": {
+      "authorized": true,
+      "authorizedBy": "LICK-UV-SOVEREIGN",
+      "authorizationTimestamp": "2025-12-24T11:55:22.773066Z",
+      "rollbackId": "RB-20251224115522-A1FB52A9"
+    }
+  },
+  "documentsGenerated": {
+    "swiftCreditConfirmation": "/home/ubuntu/repos/KoreNet/FNB_SWIFT_Credit_Confirmation_ESC-FNB-INT-20251215-D3BECFB1_20251224_115522.pdf",
+    "deliveryConfirmation": "/home/ubuntu/repos/KoreNet/FNB_Delivery_Confirmation_ESC-FNB-INT-20251215-D3BECFB1_20251224_115522.pdf",
+    "paymentReceipt": "/home/ubuntu/repos/KoreNet/FNB_Payment_Receipt_ESC-FNB-INT-20251215-D3BECFB1_20251224_115522.pdf"
+  },
+  "generatedAt": "2025-12-24T11:55:22.783049Z",
+  "rollbackNote": "Document representation rolled back from ABSA Treasury to original FNB Treasury using LICK/UV authentication",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.144422+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.573828+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.861537+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.573828+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.573828+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.573828+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.573828+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

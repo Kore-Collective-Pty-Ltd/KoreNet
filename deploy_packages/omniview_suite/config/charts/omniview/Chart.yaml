@@ -1,0 +1,24 @@
+apiVersion: v2
+name: omniview
+description: Omni-View KoreNet Visibility and Intelligence Suite - End-to-end observability across KoreVault, KoreLedger, KoreID, KorePulse, KoreChain, KorePay rails, webhooks, and connected banks
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - omniview
+  - visibility
+  - intelligence
+  - observability
+  - monitoring
+  - compliance
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: Kore Collective
+    email: devops@korenet.cloud
+    url: https://korenet.cloud
+annotations:
+  category: Observability
+  licenses: Proprietary

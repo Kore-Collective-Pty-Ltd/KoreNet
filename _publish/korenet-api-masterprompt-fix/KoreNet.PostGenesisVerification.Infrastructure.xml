@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.PostGenesisVerification.Infrastructure</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.PostGenesisVerification.Infrastructure.Migrations.InitialPostGenesisVerification">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PostGenesisVerification.Infrastructure.Migrations.InitialPostGenesisVerification.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PostGenesisVerification.Infrastructure.Migrations.InitialPostGenesisVerification.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PostGenesisVerification.Infrastructure.Migrations.InitialPostGenesisVerification.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Infrastructure.Migrations.PendingModelSync_VerificationDbContext">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PostGenesisVerification.Infrastructure.Migrations.PendingModelSync_VerificationDbContext.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PostGenesisVerification.Infrastructure.Migrations.PendingModelSync_VerificationDbContext.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.PostGenesisVerification.Infrastructure.Migrations.PendingModelSync_VerificationDbContext.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Infrastructure.Persistence.DesignTimeVerificationDbContextFactory">
+            <summary>
+            Design-time factory for EF Core migrations.
+            Uses Azure PostgreSQL as per KoreNet requirements.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Infrastructure.Persistence.VerificationDbContext">
+            <summary>
+            EF Core DbContext for Post-Genesis Verification persistence.
+            Uses 4 schemas: verification_core, verification_audit, verification_checks, verification_reports.
+            </summary>
+        </member>
+    </members>
+</doc>

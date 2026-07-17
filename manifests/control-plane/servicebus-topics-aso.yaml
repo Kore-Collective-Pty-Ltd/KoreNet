@@ -1,0 +1,182 @@
+# Azure Service Operator — Service Bus Topics
+# Alternative to Bicep: manage SB topics as K8s CRDs from within AKS.
+# Requires ASO v2 installed in the cluster with Workload Identity binding.
+# Reference: https://azure.github.io/azure-service-operator/
+
+---
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: Namespace
+metadata:
+  name: korenet-servicebus
+  namespace: korenet
+  annotations:
+    servicebus.azure.com/resource-group: korenetprod
+    servicebus.azure.com/subscription: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+spec:
+  location: eastus
+  sku:
+    name: Standard
+
+---
+# quest-decision-log
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopic
+metadata:
+  name: quest-decision-log
+  namespace: korenet
+spec:
+  owner:
+    name: korenet-servicebus
+  defaultMessageTimeToLive: P7D
+  maxSizeInMegabytes: 5120
+  requiresDuplicateDetection: true
+  duplicateDetectionHistoryTimeWindow: PT10M
+  enableBatchedOperations: true
+  supportOrdering: true
+
+---
+# quest-campaign-events
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopic
+metadata:
+  name: quest-campaign-events
+  namespace: korenet
+spec:
+  owner:
+    name: korenet-servicebus
+  defaultMessageTimeToLive: P7D
+  maxSizeInMegabytes: 5120
+  requiresDuplicateDetection: true
+  duplicateDetectionHistoryTimeWindow: PT10M
+  enableBatchedOperations: true
+
+---
+# korenet-payment-errors
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopic
+metadata:
+  name: korenet-payment-errors
+  namespace: korenet
+spec:
+  owner:
+    name: korenet-servicebus
+  defaultMessageTimeToLive: P3D
+  maxSizeInMegabytes: 5120
+  requiresDuplicateDetection: true
+  duplicateDetectionHistoryTimeWindow: PT10M
+  enableBatchedOperations: true
+
+---
+# korenet-settlement-errors
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopic
+metadata:
+  name: korenet-settlement-errors
+  namespace: korenet
+spec:
+  owner:
+    name: korenet-servicebus
+  defaultMessageTimeToLive: P3D
+  maxSizeInMegabytes: 5120
+  requiresDuplicateDetection: true
+  duplicateDetectionHistoryTimeWindow: PT10M
+  enableBatchedOperations: true
+
+---
+# korenet-compliance-errors
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopic
+metadata:
+  name: korenet-compliance-errors
+  namespace: korenet
+spec:
+  owner:
+    name: korenet-servicebus
+  defaultMessageTimeToLive: P3D
+  maxSizeInMegabytes: 5120
+  requiresDuplicateDetection: true
+  duplicateDetectionHistoryTimeWindow: PT10M
+  enableBatchedOperations: true
+
+---
+# korenet-infrastructure-errors
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopic
+metadata:
+  name: korenet-infrastructure-errors
+  namespace: korenet
+spec:
+  owner:
+    name: korenet-servicebus
+  defaultMessageTimeToLive: P3D
+  maxSizeInMegabytes: 5120
+  requiresDuplicateDetection: true
+  duplicateDetectionHistoryTimeWindow: PT10M
+  enableBatchedOperations: true
+
+---
+# korenet-vault-errors
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopic
+metadata:
+  name: korenet-vault-errors
+  namespace: korenet
+spec:
+  owner:
+    name: korenet-servicebus
+  defaultMessageTimeToLive: P3D
+  maxSizeInMegabytes: 5120
+  requiresDuplicateDetection: true
+  duplicateDetectionHistoryTimeWindow: PT10M
+  enableBatchedOperations: true
+
+---
+# Subscription: quest-decision-log / control-plane (with DLQ)
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopicsSubscription
+metadata:
+  name: quest-decision-log-control-plane
+  namespace: korenet
+spec:
+  owner:
+    name: quest-decision-log
+  lockDuration: PT5M
+  defaultMessageTimeToLive: P7D
+  deadLetteringOnMessageExpiration: true
+  deadLetteringOnFilterEvaluationExceptions: true
+  maxDeliveryCount: 10
+  enableBatchedOperations: true
+
+---
+# Subscription: quest-decision-log / audit-consumer (read-only audit trail)
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopicsSubscription
+metadata:
+  name: quest-decision-log-audit-consumer
+  namespace: korenet
+spec:
+  owner:
+    name: quest-decision-log
+  lockDuration: PT5M
+  defaultMessageTimeToLive: P7D
+  deadLetteringOnMessageExpiration: true
+  deadLetteringOnFilterEvaluationExceptions: true
+  maxDeliveryCount: 10
+  enableBatchedOperations: true
+
+---
+# Subscription: korenet-infrastructure-errors / logicapp-alert-router
+apiVersion: servicebus.azure.com/v1api20221001preview
+kind: NamespacesTopicsSubscription
+metadata:
+  name: korenet-infrastructure-errors-logicapp-alert-router
+  namespace: korenet
+spec:
+  owner:
+    name: korenet-infrastructure-errors
+  lockDuration: PT5M
+  defaultMessageTimeToLive: P3D
+  deadLetteringOnMessageExpiration: true
+  deadLetteringOnFilterEvaluationExceptions: true
+  maxDeliveryCount: 10
+  enableBatchedOperations: true

@@ -1,0 +1,66 @@
+# Benjii Prime — PRODUCTION overlay for AKS "akskoreneet".
+# Applied ONLY via the manual-approval canary release pipeline. Never auto-applied.
+config:
+  RUNTIME_ENV: "production"
+  SAFE_MODE: "true"          # safe-mode ON by default; disabled deliberately only
+  BENJII_GATE_ENFORCE: "true"
+  # Full Q.U.E.S.T. enforcement: every state-changing API call must carry a valid
+  # JWT (KORENET_JWT_SECRET, HS256) + fresh LICK signature + KoreID. Read/health
+  # endpoints are open paths so probes + the canary smoke-check still pass.
+  QUEST_ENFORCE: "true"
+  KORENET_JWT_ALGORITHM: "HS256"
+  KORENET_JWT_ISSUER: "https://auth.korenet.cloud"
+  KORENET_JWT_AUDIENCE: "korenet-fleet"
+  # Real Azure Service Bus (no in-process fallback). Reached via the pod's
+  # Workload Identity (Service Bus Data Sender on korenet-servicebus). The
+  # runtime fails closed on boot if the bus is unreachable.
+  BENJII_REQUIRE_SERVICE_BUS: "true"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  # Sovereign Quantum Global Audit — ENFORCED. Every authoritative audit record
+  # is LICK-HMAC signed (KORENET_LICK_HMAC_KEY) + KoreChain GENESIS-07 anchored
+  # before the action is treated as authoritative; a signing/anchor failure
+  # refuses the action (fail-closed, NO_SILENT_FAILURES).
+  SQGA_ENFORCE: "true"
+  BENJII_LIVE_CONNECTORS: "false"  # live/irreversible connectors stay OFF here
+  AKS_CLUSTER_NAME: "akskoreneet"
+  AKS_NAMESPACE: "default"
+  AKS_RELEASE_NAME: "benjii-prime"
+
+featureFlags:
+  liveConnectors: false
+  breakGlassEnabled: true
+  safeMode: true
+
+persistence:
+  enabled: true
+  storageClassName: "azurefile-csi"
+  size: 2Gi
+
+networkPolicy:
+  enabled: true
+  restrictEgress: true
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "1000m"
+    memory: "512Mi"
+
+# Canary metadata for the release pipeline (manual approval gated).
+canary:
+  enabled: true
+  weight: 10
+  steps: [10, 25, 50, 100]
+
+# Workload Identity: benjii-prime uses the fleet default-ns WI (VERIFIED to reach
+# korenet-servicebus ? benjii.bus.connected). Enables the real Azure Service Bus.
+serviceAccount:
+  create: true
+  name: "benjii-prime"
+  workloadIdentityClientId: "806affba-91cf-427b-b5bd-2442e24b4961"

@@ -1,0 +1,27 @@
+{
+  "runbook": "RB-TOKEN-MINT-SUPPLY-UPLIFT-001",
+  "timestamp": "2026-06-11T04:55:12.893801+00:00",
+  "rpc": "https://rpc.korenet.cloud",
+  "chainId": 7777,
+  "executor": "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524",
+  "recipient": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+  "target": 1000000000,
+  "minTarget": 10000000,
+  "tokenFilter": [
+    "KORE"
+  ],
+  "tokens": [
+    {
+      "symbol": "KORE",
+      "address": "0x82e01223d51Eb87e16A03E24687EDF0F294da6f1",
+      "decimals": 18,
+      "current": "100010000",
+      "txHash": "9cfa186406dfd118de855615da6fb97856ab7340c75dd91622814fd394459d3c",
+      "status": "FAILED_TX_REVERTED",
+      "minted": "0",
+      "post": "100010000",
+      "blockNumber": 238472,
+      "gasUsed": 22506
+    }
+  ]
+}

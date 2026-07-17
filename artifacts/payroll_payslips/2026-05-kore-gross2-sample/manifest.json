@@ -1,0 +1,22 @@
+{
+  "period_label": "2026-05",
+  "output_dir": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2-sample",
+  "total": 1,
+  "generated_count": 1,
+  "error_count": 0,
+  "generated": [
+    {
+      "employee_id": "EMP-001",
+      "full_name": "Bryan Wayne Maiden",
+      "gross": "R\u00a019,061,000.00 ZAR",
+      "deductions": "R\u00a09,530,500.00 ZAR",
+      "net_pay": "R\u00a09,530,500.00 ZAR",
+      "files": {
+        "html": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2-sample\\Payslip_EMP-001.html",
+        "docx": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2-sample\\Payslip_EMP-001.docx",
+        "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\payroll_payslips\\2026-05-kore-gross2-sample\\Bryan_Wayne_Maiden.pdf"
+      }
+    }
+  ],
+  "errors": []
+}

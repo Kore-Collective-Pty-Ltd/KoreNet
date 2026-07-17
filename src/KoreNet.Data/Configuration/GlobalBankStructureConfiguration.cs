@@ -1,0 +1,47 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using KoreNet.Data.Entities;
+
+namespace KoreNet.Data.Configuration
+{
+    /// <summary>
+    /// Entity Framework configuration for GlobalBankStructureEntity.
+    /// </summary>
+    public class GlobalBankStructureConfiguration : IEntityTypeConfiguration<GlobalBankStructureEntity>
+    {
+        public void Configure(EntityTypeBuilder<GlobalBankStructureEntity> builder)
+        {
+            builder.ToTable("GlobalBankStructures", "ledger");
+
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.Id)
+                .HasDefaultValueSql("gen_random_uuid()");
+
+            builder.HasIndex(e => e.InstitutionId);
+            builder.HasIndex(e => e.SwiftBic);
+            builder.HasIndex(e => e.EntityId).IsUnique();
+            builder.HasIndex(e => e.EntityType);
+            builder.HasIndex(e => e.EntityCategory);
+            builder.HasIndex(e => e.EntityStatus);
+            builder.HasIndex(e => e.Country);
+            builder.HasIndex(e => e.PrimaryCurrency);
+            builder.HasIndex(e => e.DeploymentId);
+            builder.HasIndex(e => e.MergeId);
+            builder.HasIndex(e => e.CreatedAt);
+
+            // Composite index for institution + category queries
+            builder.HasIndex(e => new { e.InstitutionId, e.EntityCategory });
+
+            builder.Property(e => e.EntityStatus)
+                .HasDefaultValue("ACTIVE");
+
+            builder.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("now()");
+
+            // Use PostgreSQL xmin system column for optimistic concurrency
+            builder.Property(e => e.RowVersion)
+                .IsRowVersion();
+        }
+    }
+}

@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-api-config
+  namespace: korenet
+  labels:
+    app: korenet-api
+    version: "7.7.7"
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080"
+  ASPNETCORE_HTTP_PORTS: "8080"
+  API_VERSION: "7.7.7"
+  BLOCKCHAIN_MODE: "PRODUCTION"
+  LICK_INTEGRATION: "true"
+  LICK_ALGORITHM: "HMAC-SHA256"
+  UV_ENABLED: "true"
+  ULL_ENABLED: "true"
+  APO_PIPELINE_ENABLED: "true"
+  SENTINEL_ENABLED: "true"
+  FLASHLOAN_ENABLED: "true"
+  FLASHMINT_ENABLED: "true"
+  ESCROW_ENABLED: "true"
+  NOSTRO_ENABLED: "true"
+  CARDS_ENABLED: "true"
+  BONDS_ENABLED: "true"
+  KMA_ENABLED: "true"
+  SMART_CONTRACTS_ENABLED: "true"
+  STABLECOIN_ENABLED: "true"
+  TOKEN_ENABLED: "true"
+  ISO20022_ENABLED: "true"
+  PACS_ENABLED: "true"
+  PAIN_ENABLED: "true"
+  CAMT_ENABLED: "true"
+  SWIFT_GPI_ENABLED: "true"
+  VALIDATION_ENABLED: "true"
+  KOREROUTER_ENABLED: "true"
+  KOREORACLE_ENABLED: "true"
+  TREASURY_ENABLED: "true"
+  DOCUMENTATION_ENABLED: "true"
+  BANK_DOCUMENTATION_ENABLED: "true"
+  BANK_DOCS_OUTPUT_DIR: "/app/bank_docs_output"
+  SOVEREIGN_STACK_MODE: "ETERNAL_GODMODE"
+  OMEGA777_ENABLED: "true"
+  OMEGA_ULTRA_ENABLED: "true"
+  SUPREME_SATOSHI_ENABLED: "true"
+  ETERNAL_LIFE_ENABLED: "true"
+  PNR_PREFLIGHT_URL: "https://pnr.korenet.cloud"
+  LIFE_BRIDGE_INTEGRATION_MODE: "live"
+  LIFE_BRIDGE_URL: "https://api.korenet.cloud/api/v1/LifeBridge"
+  LIFE_BRIDGE_VALE_EXCHANGE: "true"
+  EXCHANGE_LIQUIDITY_URL: "https://exchangeliquidity.korenet.cloud"
+  KORESAFE_KORECHAIN_SOURCE_ADDRESS: "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+  KORECHAIN_ESCROW_VAULT: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"
+  KORECHAIN_LOCK_MINT_BRIDGE: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"
+  SOVEREIGN_STACK_LIVE_PROBES: "true"
+  POSTPAYMENTREPORT_ENABLED: "true"
+  KIP_ENABLED: "true"
+  PDF_GENERATION: "true"
+  DOCX_GENERATION: "true"
+  BRANDED_TEMPLATES: "true"
+  PASA_RAIL_ENABLED: "true"
+  T0_SETTLEMENT: "true"
+  MULTI_RAIL_ENABLED: "true"
+  SUPPORTED_CURRENCIES: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+  SUPPORTED_RAILS: "SWIFT,WISE,RTGS,FEDWIRE,SEPA,CNAPS,BOC,PASA"
+  AZURE_KEYVAULT_NAME: "koreconfigsa"
+  AZURE_SERVICE_BUS_ENABLED: "true"
+  AZURE_REDIS_ENABLED: "true"
+  AZURE_POSTGRESQL_ENABLED: "true"
+  ACR_REGISTRY: "korenetsacr.azurecr.io"
+  AKS_CLUSTER: "akskoreneet"
+  AKS_RESOURCE_GROUP: "korenetprod"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-services-config
+  namespace: korenet
+  labels:
+    app: korenet-services
+    version: "7.7.7"
+data:
+  services.json: |
+    {
+      "version": "7.7.7",
+      "services": {
+        "api": { "host": "api.korenet.cloud", "port": 443, "protocol": "https" },
+        "command": { "host": "command.korenet.cloud", "port": 443, "protocol": "https" },
+        "sentinel": { "host": "sentinel.korenet.cloud", "port": 443, "protocol": "https" },
+        "flashloan": { "host": "flashloan.korenet.cloud", "port": 443, "protocol": "https" },
+        "flashmint": { "host": "flashmint.korenet.cloud", "port": 443, "protocol": "https" },
+        "escrow": { "host": "escrow.korenet.cloud", "port": 443, "protocol": "https" },
+        "nostro": { "host": "nostro.korenet.cloud", "port": 443, "protocol": "https" },
+        "settlement": { "host": "settlement.korenet.cloud", "port": 443, "protocol": "https" },
+        "router": { "host": "router.korenet.cloud", "port": 443, "protocol": "https" },
+        "iso20022": { "host": "koreiso20022.korenet.cloud", "port": 443, "protocol": "https" },
+        "contracts": { "host": "contracts.korenet.cloud", "port": 443, "protocol": "https" },
+        "cards": { "host": "cards.korenet.cloud", "port": 443, "protocol": "https" },
+        "bonds": { "host": "bonds.korenet.cloud", "port": 443, "protocol": "https" },
+        "kma": { "host": "kma.korenet.cloud", "port": 443, "protocol": "https" },
+        "docs": { "host": "docs.korenet.cloud", "port": 443, "protocol": "https" },
+        "validation": { "host": "validation.korenet.cloud", "port": 443, "protocol": "https" },
+        "postpaymentreport": { "host": "postpaymentreport.korenet.cloud", "port": 443, "protocol": "https" }
+      }
+    }

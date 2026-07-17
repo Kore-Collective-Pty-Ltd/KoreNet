@@ -1,0 +1,961 @@
+.investec-blackscreen-container {
+  min-height: 100vh;
+  background: #000000;
+  color: #00ff00;
+  font-family: 'Courier New', 'Monaco', 'Consolas', monospace;
+  padding: 0;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+.investec-blackscreen-container.fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  overflow-y: auto;
+}
+
+.blackscreen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 30px;
+  border-bottom: 2px solid #00ff00;
+  background: linear-gradient(180deg, #001100 0%, #000000 100%);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.institution-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.institution-logo {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #00ff00;
+  text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+  letter-spacing: 4px;
+}
+
+.institution-name {
+  font-size: 0.9rem;
+  color: #00cc00;
+  letter-spacing: 1px;
+}
+
+.vault-identifier {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.vault-id {
+  font-size: 0.85rem;
+  color: #00aa00;
+}
+
+.swift-code {
+  font-size: 0.8rem;
+  color: #008800;
+}
+
+.header-center {
+  text-align: center;
+  flex: 1;
+}
+
+.header-center h1 {
+  font-size: 1.8rem;
+  color: #00ff00;
+  text-shadow: 0 0 15px #00ff00, 0 0 30px #00ff00;
+  margin: 0 0 10px 0;
+  letter-spacing: 3px;
+}
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: rgba(0, 255, 0, 0.1);
+  border: 1px solid #00ff00;
+  border-radius: 4px;
+}
+
+.pulse {
+  width: 10px;
+  height: 10px;
+  background: #00ff00;
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+  box-shadow: 0 0 10px #00ff00;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+}
+
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.timestamp {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.timestamp .date {
+  font-size: 0.9rem;
+  color: #00cc00;
+}
+
+.timestamp .time {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #00ff00;
+  text-shadow: 0 0 10px #00ff00;
+}
+
+.fullscreen-btn {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #00ff00;
+  color: #00ff00;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.fullscreen-btn:hover {
+  background: rgba(0, 255, 0, 0.2);
+  box-shadow: 0 0 10px #00ff00;
+}
+
+.total-balance-section {
+  padding: 40px 30px;
+  text-align: center;
+  border-bottom: 1px solid #004400;
+}
+
+.total-balance-card {
+  display: inline-block;
+  padding: 30px 60px;
+  border: 2px solid #00ff00;
+  background: rgba(0, 255, 0, 0.05);
+  box-shadow: 0 0 30px rgba(0, 255, 0, 0.3), inset 0 0 30px rgba(0, 255, 0, 0.1);
+}
+
+.balance-label {
+  font-size: 1rem;
+  color: #00aa00;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+.balance-amount {
+  font-size: 3.5rem;
+  font-weight: bold;
+  color: #00ff00;
+  text-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+  margin-bottom: 10px;
+}
+
+.balance-usd {
+  font-size: 1.2rem;
+  color: #00cc00;
+  margin-bottom: 20px;
+}
+
+.sync-info {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  font-size: 0.85rem;
+  color: #008800;
+}
+
+.currency-breakdown-section {
+  padding: 30px;
+  border-bottom: 1px solid #004400;
+}
+
+.currency-breakdown-section h2,
+.funds-grid-section h2,
+.escrows-section h2,
+.pairings-section h2,
+.certification-section h2 {
+  font-size: 1.4rem;
+  color: #00ff00;
+  text-shadow: 0 0 10px #00ff00;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #004400;
+  letter-spacing: 2px;
+}
+
+.currency-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.currency-card {
+  padding: 20px;
+  border: 1px solid #00aa00;
+  background: rgba(0, 255, 0, 0.03);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.currency-card:hover {
+  border-color: #00ff00;
+  background: rgba(0, 255, 0, 0.08);
+  box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+}
+
+.currency-code {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #00ff00;
+  margin-bottom: 8px;
+}
+
+.currency-amount {
+  font-size: 1.1rem;
+  color: #00cc00;
+}
+
+.funds-grid-section {
+  padding: 30px;
+  border-bottom: 1px solid #004400;
+}
+
+.funds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 20px;
+}
+
+.fund-card {
+  padding: 20px;
+  border: 1px solid #006600;
+  background: rgba(0, 255, 0, 0.02);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.fund-card:hover {
+  border-color: #00ff00;
+  background: rgba(0, 255, 0, 0.08);
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+}
+
+.fund-card.active {
+  border-color: #00ff00;
+}
+
+.fund-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.fund-header h3 {
+  font-size: 1.1rem;
+  color: #00ff00;
+  margin: 0;
+  flex: 1;
+}
+
+.fund-status {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  border: 1px solid;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.fund-status.active {
+  color: #00ff00;
+  border-color: #00ff00;
+  background: rgba(0, 255, 0, 0.1);
+}
+
+.fund-balance {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #00ff00;
+  text-shadow: 0 0 10px #00ff00;
+  margin-bottom: 15px;
+}
+
+.fund-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fund-details .detail-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.fund-details .label {
+  color: #008800;
+}
+
+.fund-details .value {
+  color: #00cc00;
+}
+
+.fund-escrows-indicator,
+.fund-pairings-indicator {
+  margin-top: 15px;
+  padding-top: 10px;
+  border-top: 1px dashed #004400;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.escrow-badge,
+.pairing-badge {
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  background: rgba(255, 165, 0, 0.2);
+  border: 1px solid #ffa500;
+  color: #ffa500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.pairing-badge {
+  background: rgba(0, 191, 255, 0.2);
+  border-color: #00bfff;
+  color: #00bfff;
+}
+
+.escrows-section {
+  padding: 30px;
+  border-bottom: 1px solid #004400;
+}
+
+.escrows-summary {
+  margin-bottom: 20px;
+  padding: 15px;
+  border: 1px solid #ffa500;
+  background: rgba(255, 165, 0, 0.05);
+}
+
+.escrow-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.2rem;
+}
+
+.escrow-total .label {
+  color: #ffa500;
+}
+
+.escrow-total .value {
+  color: #ffcc00;
+  font-weight: bold;
+}
+
+.escrows-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 15px;
+}
+
+.escrow-card {
+  padding: 15px;
+  border: 1px solid #996600;
+  background: rgba(255, 165, 0, 0.03);
+}
+
+.escrow-card.locked {
+  border-color: #ff6600;
+}
+
+.escrow-card.pending-release {
+  border-color: #ffcc00;
+}
+
+.escrow-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.escrow-id {
+  font-size: 0.85rem;
+  color: #ffa500;
+}
+
+.escrow-status {
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.escrow-status.locked {
+  color: #ff6600;
+  border: 1px solid #ff6600;
+}
+
+.escrow-status.pending-release {
+  color: #ffcc00;
+  border: 1px solid #ffcc00;
+}
+
+.escrow-type {
+  font-size: 0.9rem;
+  color: #cc9900;
+  margin-bottom: 8px;
+}
+
+.escrow-amount {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #ffcc00;
+  margin-bottom: 10px;
+}
+
+.escrow-counterparty {
+  font-size: 0.8rem;
+  color: #996600;
+}
+
+.escrow-counterparty .value {
+  color: #cc9900;
+}
+
+.pairings-section {
+  padding: 30px;
+  border-bottom: 1px solid #004400;
+}
+
+.pairings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+}
+
+.pairing-category h3 {
+  font-size: 1rem;
+  color: #00bfff;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #004466;
+}
+
+.pairing-card {
+  display: flex;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid #006688;
+  background: rgba(0, 191, 255, 0.03);
+  margin-bottom: 10px;
+}
+
+.pairing-card.account {
+  border-color: #00bfff;
+}
+
+.pairing-card.wallet {
+  border-color: #9966ff;
+}
+
+.pairing-card.card {
+  border-color: #ff66cc;
+}
+
+.pairing-icon {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.pairing-card.account .pairing-icon {
+  color: #00bfff;
+}
+
+.pairing-card.wallet .pairing-icon {
+  color: #9966ff;
+}
+
+.pairing-card.card .pairing-icon {
+  color: #ff66cc;
+}
+
+.pairing-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pairing-name {
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.pairing-info {
+  font-size: 0.8rem;
+  color: #888888;
+}
+
+.pairing-currency,
+.pairing-balance,
+.pairing-expiry {
+  font-size: 0.85rem;
+  color: #00cc00;
+}
+
+.pairing-status {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.pairing-status.active {
+  color: #00ff00;
+}
+
+.certification-section {
+  padding: 30px;
+  border-bottom: 1px solid #004400;
+}
+
+.certification-card {
+  padding: 20px;
+  border: 1px solid #00ff00;
+  background: rgba(0, 255, 0, 0.03);
+}
+
+.cert-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px dashed #004400;
+}
+
+.cert-row:last-child {
+  border-bottom: none;
+}
+
+.cert-row .label {
+  color: #008800;
+  font-size: 0.9rem;
+}
+
+.cert-row .value {
+  color: #00cc00;
+  font-size: 0.95rem;
+}
+
+.cert-row .value.verified {
+  color: #00ff00;
+  text-shadow: 0 0 5px #00ff00;
+}
+
+.signatures {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.signature-badge {
+  padding: 6px 12px;
+  background: rgba(0, 255, 0, 0.1);
+  border: 1px solid #00aa00;
+  color: #00ff00;
+  font-size: 0.8rem;
+}
+
+.blackscreen-footer {
+  padding: 40px 30px;
+  text-align: center;
+  border-top: 2px solid #00ff00;
+  background: linear-gradient(0deg, #001100 0%, #000000 100%);
+}
+
+.statement-end {
+  font-size: 1.2rem;
+  color: #00ff00;
+  text-shadow: 0 0 10px #00ff00;
+  margin-bottom: 15px;
+  letter-spacing: 3px;
+}
+
+.disclaimer {
+  font-size: 0.85rem;
+  color: #008800;
+  margin-bottom: 15px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.legal {
+  font-size: 0.75rem;
+  color: #006600;
+  letter-spacing: 1px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: #000000;
+  border: 2px solid #00ff00;
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 0 50px rgba(0, 255, 0, 0.5);
+}
+
+.fund-detail-modal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #00ff00;
+  background: rgba(0, 255, 0, 0.05);
+}
+
+.fund-detail-modal .modal-header h3 {
+  color: #00ff00;
+  font-size: 1.3rem;
+  margin: 0;
+  text-shadow: 0 0 10px #00ff00;
+}
+
+.close-btn {
+  background: none;
+  border: 1px solid #00ff00;
+  color: #00ff00;
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: rgba(0, 255, 0, 0.2);
+  box-shadow: 0 0 10px #00ff00;
+}
+
+.fund-detail-content {
+  padding: 20px;
+}
+
+.detail-section {
+  margin-bottom: 25px;
+}
+
+.detail-section h4 {
+  font-size: 1.1rem;
+  color: #00ff00;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #004400;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-item .label {
+  font-size: 0.8rem;
+  color: #008800;
+}
+
+.detail-item .value {
+  font-size: 0.95rem;
+  color: #00cc00;
+}
+
+.detail-item .value.highlight {
+  font-size: 1.2rem;
+  color: #00ff00;
+  text-shadow: 0 0 5px #00ff00;
+}
+
+.detail-item .value.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid #00ff00;
+  background: rgba(0, 255, 0, 0.1);
+  width: fit-content;
+}
+
+.escrows-list,
+.pairings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.escrow-detail-card {
+  padding: 15px;
+  border: 1px solid #996600;
+  background: rgba(255, 165, 0, 0.03);
+}
+
+.escrow-detail-card .escrow-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.escrow-detail-card .status {
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.escrow-detail-card .status.locked {
+  color: #ff6600;
+  border: 1px solid #ff6600;
+}
+
+.escrow-detail-card .status.pending-release {
+  color: #ffcc00;
+  border: 1px solid #ffcc00;
+}
+
+.escrow-detail-card .escrow-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #cc9900;
+}
+
+.escrow-detail-card .amount {
+  color: #ffcc00;
+  font-weight: bold;
+}
+
+.escrow-detail-card .escrow-counterparty {
+  font-size: 0.8rem;
+  color: #996600;
+}
+
+.pairing-detail-card {
+  padding: 12px;
+  border: 1px solid #006688;
+  background: rgba(0, 191, 255, 0.03);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.pairing-detail-card .bank-name,
+.pairing-detail-card .wallet-type,
+.pairing-detail-card .card-type {
+  color: #00bfff;
+  font-weight: bold;
+}
+
+.pairing-detail-card .account-info,
+.pairing-detail-card .wallet-address,
+.pairing-detail-card .card-number {
+  color: #888888;
+  font-size: 0.85rem;
+}
+
+.pairing-detail-card .currency,
+.pairing-detail-card .wallet-balance {
+  color: #00ff00;
+}
+
+.pairing-detail-card .network,
+.pairing-detail-card .card-expiry {
+  color: #666666;
+  font-size: 0.8rem;
+}
+
+.pairing-detail-card .card-status {
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.pairing-detail-card .card-status.active {
+  color: #00ff00;
+  border: 1px solid #00ff00;
+}
+
+.investec-blackscreen-loading,
+.investec-blackscreen-error {
+  min-height: 100vh;
+  background: #000000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #00ff00;
+  font-family: 'Courier New', monospace;
+}
+
+.investec-blackscreen-loading .loading-spinner {
+  width: 60px;
+  height: 60px;
+  border: 3px solid #004400;
+  border-top-color: #00ff00;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.investec-blackscreen-loading p {
+  font-size: 1.2rem;
+  margin: 5px 0;
+}
+
+.loading-subtext {
+  color: #008800;
+  font-size: 0.9rem !important;
+}
+
+.investec-blackscreen-error h2 {
+  color: #ff0000;
+  margin-bottom: 15px;
+}
+
+.investec-blackscreen-error p {
+  color: #cc0000;
+  margin-bottom: 20px;
+}
+
+.retry-btn {
+  padding: 12px 24px;
+  background: transparent;
+  border: 1px solid #00ff00;
+  color: #00ff00;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.retry-btn:hover {
+  background: rgba(0, 255, 0, 0.2);
+  box-shadow: 0 0 15px #00ff00;
+}
+
+@media (max-width: 768px) {
+  .blackscreen-header {
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .header-left,
+  .header-right {
+    align-items: center;
+  }
+
+  .header-center h1 {
+    font-size: 1.3rem;
+  }
+
+  .balance-amount {
+    font-size: 2.5rem;
+  }
+
+  .funds-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .currency-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sync-info {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+@media print {
+  .investec-blackscreen-container {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .blackscreen-header,
+  .blackscreen-footer {
+    background: #f0f0f0 !important;
+  }
+
+  .institution-logo,
+  .header-center h1,
+  .balance-amount,
+  .fund-balance,
+  .currency-code {
+    color: #000000 !important;
+    text-shadow: none !important;
+  }
+
+  .fullscreen-btn {
+    display: none;
+  }
+}

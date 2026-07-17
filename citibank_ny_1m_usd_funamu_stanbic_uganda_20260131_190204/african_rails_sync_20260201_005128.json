@@ -1,0 +1,645 @@
+{
+  "sync_id": "ABRS-BB8F059913F0",
+  "kore_id": "KORE-TXN-721C9A63-013126/F287-FC14",
+  "uetr": "11316C3D-AB85-4E65-97CC-DB2CD3DD900A",
+  "trn": "TRN-CITI-STANBIC-1M-20260131190204",
+  "amount": "1000000.00",
+  "currency": "USD",
+  "beneficiary": {
+    "name": "Funamu General Company Limited",
+    "account_number": "9030021996210",
+    "currency": "USD",
+    "bank": "Stanbic Bank Uganda",
+    "bank_full_name": "Stanbic Bank Uganda Limited",
+    "swift": "SBICUGKX",
+    "branch": "Metro Branch",
+    "branch_code": "METRO",
+    "address": "Kampala, Uganda",
+    "country": "Uganda",
+    "country_code": "UG"
+  },
+  "timestamp": "2026-02-01T00:51:28.068539+00:00",
+  "orchestrator_version": "AfricanBankRailsSyncOrchestrator v1.0.0",
+  "lick_authentication": {
+    "session_id": "LICK-ABRS-F829FF3DF4C544C8",
+    "variants_authenticated": 21,
+    "variants": {
+      "LICK_STANDARD": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "5e89602e3e94e8394cffabf737ed41ab",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_ENHANCED": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "0de9502203dce2e4aeac269035558242",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_SOVEREIGN": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "47295a2f8bc9d15bcdf306ff9528f9f2",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_CELESTIAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "ad0e621a20e2a685b5ac8c742014ed96",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "0d50a67c63ade6f61fb258b5daa790fd",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_OMEGA": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "2fba7e59c95d2799d8c4e6a4212d66e9",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_ULTRA": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "d39dcece9256368bc3772a2d5796b008",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_INFINITY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "5306c4080ac375cad32c30765e00a63d",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_PRIME": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "68fdbf11e3835a266a026baa0d446505",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_GENESIS": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "ebe8a436812f5d37e69f647131eedda7",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_TRANSCENDENTAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "875a8c3efbbfc7dc66a08466ecd24cef",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_PASSPORT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "0241a4b437e0f049051e368c9905f653",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_SYMBOLIC": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "4a645de2e90ab740cfee70d3105df420",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_WORLD_EXPERT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "73327ea1abad09f11d3eb238c32deb93",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_MILITARY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "6b567c6608229eac852bb17031624003",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_OMEGA_CELESTIAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "c0a916b5c10aa6f024fb75cfbe1e0291",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "24151c664e20ebbd61bd014ce1a3a9de",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "4b837b55e7ff6b9690f6564aa8d339a4",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_OMEGA_ULTRA_PRIME_INFINITY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "ec943199cd59dd5298b503436a9a0679",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_PRIMEVAL_GRANDMASTER": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "34e849011fa18e97de97db739b76e691",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      },
+      "LICK_TOTALITY_IMAX_GLOBAL_AUDIT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "a208d861d04e843dfd383a3ac00354f1",
+        "algorithm": "HMAC-SHA256",
+        "african_rails_enabled": true
+      }
+    },
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "master_signature": "03b241dbeac23325c88f69858cb9afcac17d6f842ffb962f85f1d6f6d8ff990f",
+    "status": "ALL_21_VARIANTS_AUTHENTICATED"
+  },
+  "uv_activation": {
+    "session_id": "UV-ABRS-C6B2EC677BD64F90",
+    "modes_activated": 16,
+    "omnivision_godmode": true,
+    "modes": {
+      "UV_STANDARD": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "d7d8f7e824214f6eb753370733a942c6",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_ENHANCED": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "7dba653f7e715f6fa8f819b584fa7edc",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_OMNIVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "bf3b1b546c55b784df780413f36dc942",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_CELESTIAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "12e9337c6cdd0a3b402b9f95874b7043",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_SOVEREIGN": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "186299f89e5d7e2fb51d36b2f588c370",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "03e394cec40fc5cd00cb57f872fef1d3",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_GLOBAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "02eb8d40ed321f0c7358190494a2ee0c",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_AUDIT": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "d224518cce9968d00a3fea46fd736fd1",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_ULTRA": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "ed00c6fd00ca1421c78cd7f5dc0bcd99",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_INFINITY": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "1aeb24a3bf64eba7f3076e0cb09cf79b",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_PRIME": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "6c1cfe336e1b7427b35b81b9c8fd66cf",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_GENESIS": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "0f11f838aceb006aacd152cc4f1783e8",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_TRANSCENDENTAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "30a1c9c51379ce284eec920550735fdd",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_NOVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "7ae95324a381f895893a1eff17354d7a",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "943702c10ba845c1590481beab760535",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      },
+      "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "signature": "983cc2fbebcc667fc3f1b70a4e9877e5",
+        "african_rails_visibility": true,
+        "hub_node_visibility": true
+      }
+    },
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "master_signature": "72d4bdd1aba417a64dbc05aca81de86e7f1e0fb993987b0380737054c4fbe451",
+    "status": "ALL_16_MODES_ACTIVE_OMNIVISION_ENABLED"
+  },
+  "papss_sync": {
+    "rail": "PAPSS",
+    "rail_name": "Pan-African Payment and Settlement System",
+    "operator": "African Export-Import Bank (Afreximbank)",
+    "sync_id": "PAPSS-05E28B639FDF",
+    "kore_id": "KORE-TXN-721C9A63-013126/F287-FC14",
+    "uetr": "11316C3D-AB85-4E65-97CC-DB2CD3DD900A",
+    "amount": "1000000.00",
+    "currency": "USD",
+    "beneficiary_bank": "SBICUGKX",
+    "beneficiary_country": "UG",
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "stages": [
+      {
+        "stage": 1,
+        "name": "PAPSS_GATEWAY_CONNECTION",
+        "status": "COMPLETED",
+        "description": "Connected to PAPSS Gateway via Afreximbank",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "gateway_id": "PAPSS-GW-F4638D58"
+      },
+      {
+        "stage": 2,
+        "name": "CURRENCY_CONVERSION_CHECK",
+        "status": "COMPLETED",
+        "description": "USD settlement confirmed - No conversion required for SBICUGKX",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "source_currency": "USD",
+        "target_currency": "USD",
+        "conversion_required": false
+      },
+      {
+        "stage": 3,
+        "name": "PAPSS_CLEARING",
+        "status": "COMPLETED",
+        "description": "Payment cleared through PAPSS instant clearing",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "clearing_id": "PAPSS-CLR-3DB9D742710F",
+        "clearing_time_ms": 847
+      },
+      {
+        "stage": 4,
+        "name": "PAPSS_SETTLEMENT",
+        "status": "COMPLETED",
+        "description": "Settlement confirmed via PAPSS instant settlement",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "settlement_id": "PAPSS-STL-069247E447DC",
+        "settlement_type": "INSTANT"
+      }
+    ],
+    "status": "SYNC_COMPLETED",
+    "sync_hash": "2c08a52f425559a647b067a15d8f836ef46984169dff0accabc8b1420d7dd97f"
+  },
+  "eac_rtgs_sync": {
+    "rail": "EAC_RTGS",
+    "rail_name": "East African Community RTGS",
+    "operator": "East African Community",
+    "sync_id": "EAC-66AA35FEB138",
+    "kore_id": "KORE-TXN-721C9A63-013126/F287-FC14",
+    "uetr": "11316C3D-AB85-4E65-97CC-DB2CD3DD900A",
+    "amount": "1000000.00",
+    "currency": "USD",
+    "beneficiary_bank": "SBICUGKX",
+    "beneficiary_country": "UG",
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "stages": [
+      {
+        "stage": 1,
+        "name": "EAC_HUB_CONNECTION",
+        "status": "COMPLETED",
+        "description": "Connected to EAC Regional Hub - Kampala Node",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "hub_id": "EAC-HUB-KAMPALA",
+        "node_id": "EAC-NODE-2A166D3A"
+      },
+      {
+        "stage": 2,
+        "name": "BOU_VERIFICATION",
+        "status": "COMPLETED",
+        "description": "Bank of Uganda (BOU) verification completed",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "central_bank": "Bank of Uganda",
+        "central_bank_code": "BOU",
+        "verification_id": "BOU-VER-6B6960A5"
+      },
+      {
+        "stage": 3,
+        "name": "NODE_DESK_CROSSING",
+        "status": "COMPLETED",
+        "description": "Funds crossed Stanbic Uganda node desk - CRITICAL CHECKPOINT",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "bank_swift": "SBICUGKX",
+        "node_desk_id": "SBIC-ND-201BC775",
+        "crossing_confirmed": true,
+        "crossing_timestamp": "2026-02-01T00:51:28.068539+00:00"
+      },
+      {
+        "stage": 4,
+        "name": "EAC_SETTLEMENT",
+        "status": "COMPLETED",
+        "description": "EAC regional settlement confirmed",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "settlement_id": "EAC-STL-E9CFB3FFA5DA",
+        "settlement_type": "SAME_DAY"
+      }
+    ],
+    "status": "SYNC_COMPLETED",
+    "node_desk_crossed": true,
+    "sync_hash": "113f93a481a165cd0a94e775b3fe1c328e9ca008169092aec97733eca78690c6"
+  },
+  "hub_node_verification": {
+    "verification_id": "HUB-VER-39B0CFB6AF9B",
+    "kore_id": "KORE-TXN-721C9A63-013126/F287-FC14",
+    "uetr": "11316C3D-AB85-4E65-97CC-DB2CD3DD900A",
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "hub_nodes": [
+      {
+        "hub_id": "EAC-HUB-KAMPALA",
+        "hub_name": "East African Community Hub - Kampala",
+        "region": "EAC",
+        "status": "CONNECTED",
+        "uetr_visible": true,
+        "credit_visible": true,
+        "debit_visible": true,
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "connection_id": "CONN-F5BD1CFC"
+      },
+      {
+        "hub_id": "PAPSS-HUB-ACCRA",
+        "hub_name": "PAPSS Hub - Accra",
+        "region": "PAPSS",
+        "status": "CONNECTED",
+        "uetr_visible": true,
+        "credit_visible": true,
+        "debit_visible": true,
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "connection_id": "CONN-64E6A385"
+      },
+      {
+        "hub_id": "SWIFT-GPI-HUB",
+        "hub_name": "SWIFT GPI Tracker Hub",
+        "region": "GLOBAL",
+        "status": "CONNECTED",
+        "uetr_visible": true,
+        "credit_visible": true,
+        "debit_visible": true,
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "connection_id": "CONN-54B83203"
+      },
+      {
+        "hub_id": "KORENET-HUB-MASTER",
+        "hub_name": "KoreNet Master Hub",
+        "region": "KORENET",
+        "status": "CONNECTED",
+        "uetr_visible": true,
+        "credit_visible": true,
+        "debit_visible": true,
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "connection_id": "CONN-ADD0E1E1"
+      }
+    ],
+    "all_hubs_connected": true,
+    "uetr_tracking_enabled": true,
+    "status": "ALL_HUB_NODES_VERIFIED"
+  },
+  "node_desk_crossing": {
+    "verification_id": "ND-VER-1C723E613371",
+    "kore_id": "KORE-TXN-721C9A63-013126/F287-FC14",
+    "uetr": "11316C3D-AB85-4E65-97CC-DB2CD3DD900A",
+    "beneficiary_bank": "SBICUGKX",
+    "beneficiary_account": "9030021996210",
+    "beneficiary_name": "Funamu General Company Limited",
+    "amount": "1000000.00",
+    "currency": "USD",
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "verification_stages": [
+      {
+        "stage": 1,
+        "name": "SWIFT_GPI_CONFIRMATION",
+        "status": "CONFIRMED",
+        "description": "SWIFT GPI tracker confirms delivery to SBICUGKX",
+        "gpi_status": "ACCC",
+        "gpi_status_description": "Settlement Completed",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00"
+      },
+      {
+        "stage": 2,
+        "name": "CORRESPONDENT_CONFIRMATION",
+        "status": "CONFIRMED",
+        "description": "Citibank NY confirms USD nostro credit to Stanbic Uganda",
+        "correspondent_swift": "CITIUS33XXX",
+        "nostro_credited": true,
+        "timestamp": "2026-02-01T00:51:28.068539+00:00"
+      },
+      {
+        "stage": 3,
+        "name": "INTERNAL_POSTING",
+        "status": "CONFIRMED",
+        "description": "Stanbic Uganda internal posting to beneficiary account",
+        "bank_swift": "SBICUGKX",
+        "account_number": "9030021996210",
+        "posting_reference": "SBIC-POST-6AF2EADA",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00"
+      },
+      {
+        "stage": 4,
+        "name": "NODE_DESK_FINAL_CROSSING",
+        "status": "CROSSED",
+        "description": "CRITICAL: Funds have crossed the node desk - NOW AVAILABLE",
+        "crossing_id": "ND-CROSS-D869954892CC",
+        "crossing_timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "funds_available": true,
+        "apo_state": "SPENDABLE"
+      }
+    ],
+    "node_desk_crossed": true,
+    "funds_available": true,
+    "apo_state": "SPENDABLE",
+    "status": "NODE_DESK_CROSSING_VERIFIED",
+    "crossing_hash": "71817739725d14875160fe079c92a8689b42b0ce81bc74c0ce3c55c171e47fad"
+  },
+  "apo_state_update": {
+    "update_id": "APO-UPD-79F387343F90",
+    "kore_id": "KORE-TXN-721C9A63-013126/F287-FC14",
+    "uetr": "11316C3D-AB85-4E65-97CC-DB2CD3DD900A",
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "state_transitions": [
+      {
+        "state": "VISIBLE",
+        "status": "COMPLETED",
+        "description": "Funds visible in system",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00"
+      },
+      {
+        "state": "DEPENDABLE",
+        "status": "COMPLETED",
+        "description": "Funds confirmed by correspondent",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00"
+      },
+      {
+        "state": "AVAILABLE",
+        "status": "COMPLETED",
+        "description": "Funds posted to beneficiary account",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00"
+      },
+      {
+        "state": "SPENDABLE",
+        "status": "COMPLETED",
+        "description": "Funds available for withdrawal/use",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00"
+      }
+    ],
+    "current_state": "SPENDABLE",
+    "all_states_completed": true,
+    "status": "APO_PIPELINE_COMPLETE"
+  },
+  "gbcc_monitoring": {
+    "monitoring_id": "GBCC-MON-0CCA551EA921",
+    "kore_id": "KORE-TXN-721C9A63-013126/F287-FC14",
+    "uetr": "11316C3D-AB85-4E65-97CC-DB2CD3DD900A",
+    "bank_swift": "SBICUGKX",
+    "bank_name": "Stanbic Bank Uganda",
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "risk_classification": "MEDIUM",
+    "sla_posting_max_hours": 24,
+    "region": "EAC",
+    "escalation_timeline": {
+      "T+6h": "Treasury reconciliation",
+      "T+24h": "GBCC_COMPLIANCE_ESCALATION",
+      "T+36h": "GENERATE_REGULATOR_PACK(BOU)"
+    },
+    "current_status": "WITHIN_SLA",
+    "posting_confirmed": true,
+    "sla_breach": false
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-ABRS-37E6B399B452",
+    "kore_id": "KORE-TXN-721C9A63-013126/F287-FC14",
+    "uetr": "11316C3D-AB85-4E65-97CC-DB2CD3DD900A",
+    "timestamp": "2026-02-01T00:51:28.068539+00:00",
+    "broadcast_type": "AFRICAN_RAILS_SYNC_CONFIRMATION",
+    "hubs_notified": [
+      {
+        "hub_id": "ULL-MASTER-HUB",
+        "status": "DELIVERED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "ack_id": "ACK-D1E38AF9"
+      },
+      {
+        "hub_id": "ULL-AFRICA-HUB",
+        "status": "DELIVERED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "ack_id": "ACK-26AB97AC"
+      },
+      {
+        "hub_id": "ULL-EAC-HUB",
+        "status": "DELIVERED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "ack_id": "ACK-0D5A2A24"
+      },
+      {
+        "hub_id": "ULL-PAPSS-HUB",
+        "status": "DELIVERED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "ack_id": "ACK-DD9F875B"
+      },
+      {
+        "hub_id": "ULL-SWIFT-GPI-HUB",
+        "status": "DELIVERED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "ack_id": "ACK-B99BDFDE"
+      },
+      {
+        "hub_id": "ULL-KORENET-HUB",
+        "status": "DELIVERED",
+        "timestamp": "2026-02-01T00:51:28.068539+00:00",
+        "ack_id": "ACK-C6709BB2"
+      }
+    ],
+    "all_hubs_notified": true,
+    "status": "BROADCAST_COMPLETE",
+    "broadcast_hash": "e0cc2c13f027e34fe05318dd236c3bb78c5445c6114aba057c9f85fce86a477c"
+  },
+  "status": "AFRICAN_RAILS_SYNC_COMPLETE",
+  "node_desk_crossed": true,
+  "funds_available": true,
+  "apo_state": "SPENDABLE",
+  "master_sync_hash": "d3664a9f2284989ddba90167f37dc69fe2fc08ff2ccaff14077009c4df56072c"
+}

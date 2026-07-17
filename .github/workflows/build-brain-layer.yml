@@ -1,0 +1,129 @@
+name: KoreNet Brain Layer — Build & Push
+
+# Builds and pushes the nine Sovereign Intelligence Brain-layer MCP server
+# images to ACR via server-side `az acr build` (no local Docker needed).
+# Manual-dispatch only (mirrors build-and-push.yml policy) plus a PR path
+# filter for build-only validation. Deployment stays gated: applying the
+# manifests (deploy/k8s/mcp-brain-layer.yaml) is a separate operator action.
+#
+# Governance: builds only. No image is deployed and no runbook is executed by
+# this workflow. Fleet-standard service-principal login (secrets.AZURE_CREDENTIALS),
+# matching build-and-push.yml. Each matrix job isolates its Azure CLI config dir so
+# concurrent logins on shared self-hosted runners never clobber each other's cache.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag to publish (default 7.7.7)'
+        required: false
+        default: '7.7.7'
+      servers_json:
+        description: 'Optional JSON array of short names to build (default all nine)'
+        required: false
+        default: ''
+  pull_request:
+    paths:
+      - 'Tools/mcp-memory-server/**'
+      - 'Tools/mcp-genesis-server/**'
+      - 'Tools/mcp-economic-brain-server/**'
+      - 'Tools/mcp-dream-server/**'
+      - 'Tools/mcp-coordinator-server/**'
+      - 'Tools/mcp-knowledge-graph-server/**'
+      - 'Tools/mcp-presence-server/**'
+      - 'Tools/mcp-intent-server/**'
+      - 'Tools/mcp-sovereign-signing-server/**'
+      - 'Tools/mcp-simulation-server/**'
+      - '.github/workflows/build-brain-layer.yml'
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  ACR_NAME: korenetsacr
+
+jobs:
+  set-matrix:
+    runs-on: self-hosted
+    outputs:
+      matrix_json: ${{ steps.m.outputs.matrix_json }}
+    steps:
+      - id: m
+        env:
+          OVERRIDE: ${{ inputs.servers_json }}
+        run: |
+          set -euo pipefail
+          ALL='["memory","genesis","economic-brain","dream","coordinator","knowledge-graph","presence","intent","sovereign-signing","simulation"]'
+          if [[ -n "${OVERRIDE:-}" ]]; then
+            if ! jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and length > 0)' <<< "${OVERRIDE}" >/dev/null; then
+              echo "servers_json must be a non-empty JSON array of short names"; exit 1
+            fi
+            echo "matrix_json=$(jq -c . <<< "${OVERRIDE}")" >> "$GITHUB_OUTPUT"
+          else
+            echo "matrix_json=${ALL}" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: set-matrix
+    runs-on: self-hosted
+    strategy:
+      fail-fast: false
+      matrix:
+        server: ${{ fromJSON(needs.set-matrix.outputs.matrix_json) }}
+    env:
+      TAG: ${{ inputs.tag || '7.7.7' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Verify build context exists
+        run: |
+          set -euo pipefail
+          CTX="Tools/mcp-${{ matrix.server }}-server"
+          test -f "${CTX}/Dockerfile" || { echo "Missing ${CTX}/Dockerfile"; exit 1; }
+          test -f "${CTX}/package.json" || { echo "Missing ${CTX}/package.json"; exit 1; }
+          echo "context=${CTX}" >> "$GITHUB_ENV"
+
+      # Shared self-hosted runners reuse one HOME/~/.azure. Concurrent matrix jobs each
+      # calling `az login` would overwrite the same credential cache, causing later
+      # `az acr build` steps to fail with "Could not retrieve credential from local
+      # cache for service principal". Give every job its own AZURE_CONFIG_DIR so the
+      # login + build pair reads/writes an isolated, per-job credential cache.
+      - name: Isolate Azure CLI config dir
+        run: |
+          set -euo pipefail
+          DIR="${RUNNER_TEMP}/azure-cli/${{ matrix.server }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          mkdir -p "${DIR}"
+          echo "AZURE_CONFIG_DIR=${DIR}" >> "$GITHUB_ENV"
+
+      # Fleet-standard auth: service-principal creds secret (matches build-and-push.yml).
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Build & push image (server-side ACR build)
+        run: |
+          set -euo pipefail
+          IMAGE="mcp/${{ matrix.server }}:${TAG}"
+          echo "Building ${REGISTRY}/${IMAGE} from ${context}"
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE}" \
+            --image "mcp/${{ matrix.server }}:${{ github.sha }}" \
+            --file "${context}/Dockerfile" \
+            "${context}"
+
+      - name: Summary
+        run: |
+          echo "### Built mcp/${{ matrix.server }}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- registry: ${REGISTRY}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- also tagged: mcp/${{ matrix.server }}:${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- deploy (gated, operator): kubectl apply -f deploy/k8s/mcp-brain-layer.yaml" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up isolated Azure CLI config dir
+        if: always()
+        run: rm -rf "${AZURE_CONFIG_DIR:-}" || true

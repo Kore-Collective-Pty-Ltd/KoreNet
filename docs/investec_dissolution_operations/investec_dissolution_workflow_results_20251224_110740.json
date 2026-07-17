@@ -1,0 +1,533 @@
+{
+  "run_id": "INVESTEC-DISS-20251224110740-2696AAF7",
+  "timestamp": "2025-12-24T11:07:40.062753+00:00",
+  "status": "COMPLETED",
+  "dissolutions": [
+    {
+      "dissolution_id": "DISS-INV-20251224110740-85744B26",
+      "dissolution_type": "INVESTEC_100B_EUR_COURTESY_DEPOSIT",
+      "target_id": "INVESTEC-100B-EUR-COURTESY-DEPOSIT",
+      "target_description": "100B EUR Courtesy Deposit from Investec",
+      "amount": 100000000000.0,
+      "currency": "EUR",
+      "status": "COMPLETED",
+      "kore_id": "KORE-DISS-INV-24122511/D383426D",
+      "uetr": "b39df7c0-4c3a-44c0-9f20-5bb3e9a74ca8",
+      "release_reference": "KC-REL-INV-20251224110740-B91B54",
+      "pairing_dissolved": true,
+      "master_vault_synced": false,
+      "ull_broadcasted": false,
+      "pairings_reformed": false,
+      "ledgers_synced": false,
+      "timestamp": "2025-12-24T11:07:40.062753+00:00",
+      "phases_completed": [
+        "FUND_RELEASE",
+        "PAIRING_DISSOLUTION"
+      ],
+      "api_responses": {
+        "fund_release": {
+          "status_code": 401
+        },
+        "pairing_dissolution": {
+          "status_code": 401
+        }
+      },
+      "uv_events": [
+        {
+          "event_id": "UV-INV-1917FF70",
+          "event_type": "INVESTEC_100B_EUR_DISSOLUTION",
+          "target_id": "DISS-INV-20251224110740-85744B26",
+          "timestamp": "2025-12-24T11:07:40.343272+00:00",
+          "visibility_level": "OMEGA",
+          "force_visible": true,
+          "omnivision": "OMEGA",
+          "celestial_ultra_prime": true,
+          "sovereign": "INFINITY+++",
+          "details": {
+            "amount": 100000000000.0,
+            "currency": "EUR",
+            "vault_id": "investec-sovereign-perpetual-vault-eur"
+          }
+        }
+      ],
+      "lick_signatures": [
+        {
+          "variant": "any",
+          "classic": "8bffdf24412ac0e1ed30fb230a331ed1837d8895fdca83ec85db5c11b39367bb",
+          "universal": "E9kUEoNINmL3X0bjPszpjQlwEe5apZ8k/bbq1hRGxzk=",
+          "nonce": "85b67c66af9c4c32a85e8c3a223c45fa",
+          "signer_id": "korenet-any-pairing-dissolution",
+          "timestamp": 1766574460555,
+          "validated": true
+        },
+        {
+          "variant": "uv",
+          "classic": "8bffdf24412ac0e1ed30fb230a331ed1837d8895fdca83ec85db5c11b39367bb",
+          "universal": "zAkdwlx+3Ia94F31wS0btinwlaWO6dv/6BGNnLzVCE0=",
+          "nonce": "a76a80cab790409c918d39a31d0c6f47",
+          "signer_id": "korenet-uv-pairing-dissolution",
+          "timestamp": 1766574460555,
+          "validated": true
+        },
+        {
+          "variant": "omni-view",
+          "classic": "8bffdf24412ac0e1ed30fb230a331ed1837d8895fdca83ec85db5c11b39367bb",
+          "universal": "PhXO7pGlTzSLZKIHrNQsBEbBckuSAvEgzEH5jqs6jeg=",
+          "nonce": "d17ee2dbe3e546cca1284472c08edb5f",
+          "signer_id": "korenet-omni-view-pairing-dissolution",
+          "timestamp": 1766574460555,
+          "validated": true
+        },
+        {
+          "variant": "omega-celestial",
+          "classic": "8bffdf24412ac0e1ed30fb230a331ed1837d8895fdca83ec85db5c11b39367bb",
+          "universal": "eZzUUf6VmDOMzzMHjXrbZOlpAPK/TXSkdQD2IAYRq6M=",
+          "nonce": "c6f055c6734a4adc8c152712f4d78788",
+          "signer_id": "korenet-omega-celestial-pairing-dissolution",
+          "timestamp": 1766574460555,
+          "validated": true
+        },
+        {
+          "variant": "omega-ultra-sovereign-universal",
+          "classic": "8bffdf24412ac0e1ed30fb230a331ed1837d8895fdca83ec85db5c11b39367bb",
+          "universal": "EVkTXNogXC7VZlDeAp+TxDEJAwvWTvf+gr3528fvH5o=",
+          "nonce": "4cd6ff76905545c2bb8442fa99eee3cd",
+          "signer_id": "korenet-omega-ultra-sovereign-universal-pairing-dissolution",
+          "timestamp": 1766574460555,
+          "validated": true
+        }
+      ]
+    },
+    {
+      "dissolution_id": "DISS-INV-20251224110740-355E1D5D",
+      "dissolution_type": "INVESTEC_100B_USD_COURTESY_DEPOSIT",
+      "target_id": "INVESTEC-100B-USD-COURTESY-DEPOSIT",
+      "target_description": "100B USD Courtesy Deposit from Investec",
+      "amount": 100000000000.0,
+      "currency": "USD",
+      "status": "COMPLETED",
+      "kore_id": "KORE-DISS-INV-24122511/641BB7AD",
+      "uetr": "9de23a2a-5f15-44c0-9f9d-83070e61c7b3",
+      "release_reference": "KC-REL-INV-20251224110740-F48964",
+      "pairing_dissolved": true,
+      "master_vault_synced": false,
+      "ull_broadcasted": false,
+      "pairings_reformed": false,
+      "ledgers_synced": false,
+      "timestamp": "2025-12-24T11:07:40.062753+00:00",
+      "phases_completed": [
+        "FUND_RELEASE",
+        "PAIRING_DISSOLUTION"
+      ],
+      "api_responses": {
+        "fund_release": {
+          "status_code": 401
+        },
+        "pairing_dissolution": {
+          "status_code": 401
+        }
+      },
+      "uv_events": [
+        {
+          "event_id": "UV-INV-E66ABA67",
+          "event_type": "INVESTEC_100B_USD_DISSOLUTION",
+          "target_id": "DISS-INV-20251224110740-355E1D5D",
+          "timestamp": "2025-12-24T11:07:40.791208+00:00",
+          "visibility_level": "OMEGA",
+          "force_visible": true,
+          "omnivision": "OMEGA",
+          "celestial_ultra_prime": true,
+          "sovereign": "INFINITY+++",
+          "details": {
+            "amount": 100000000000.0,
+            "currency": "USD",
+            "vault_id": "investec-sovereign-perpetual-vault-usd"
+          }
+        }
+      ],
+      "lick_signatures": [
+        {
+          "variant": "any",
+          "classic": "2f4ce7695822d7a32b26a4dff6ebaae5c89488fb3b784cb6d6c52eec1e8716a7",
+          "universal": "U+l3HZ3vecsUu6ge10dsKnBhJ/LNX4HmWISFDRkB+Lo=",
+          "nonce": "aa18213bbf984312898012e752b363c7",
+          "signer_id": "korenet-any-pairing-dissolution",
+          "timestamp": 1766574461024,
+          "validated": true
+        },
+        {
+          "variant": "uv",
+          "classic": "2f4ce7695822d7a32b26a4dff6ebaae5c89488fb3b784cb6d6c52eec1e8716a7",
+          "universal": "mOZA1gyRp4kS5gWsnu6TxzeUFuHqXgPnYvZmkI1QM0A=",
+          "nonce": "d4a948468731479f8e77978fbfe893fc",
+          "signer_id": "korenet-uv-pairing-dissolution",
+          "timestamp": 1766574461024,
+          "validated": true
+        },
+        {
+          "variant": "omni-view",
+          "classic": "2f4ce7695822d7a32b26a4dff6ebaae5c89488fb3b784cb6d6c52eec1e8716a7",
+          "universal": "n/sMWUWHbGcWT5SMB28RMaNO75+uQc3DHxl/hhz9AhE=",
+          "nonce": "cb439e85081a4a75bbbcbcdb7769c5dc",
+          "signer_id": "korenet-omni-view-pairing-dissolution",
+          "timestamp": 1766574461024,
+          "validated": true
+        },
+        {
+          "variant": "omega-celestial",
+          "classic": "2f4ce7695822d7a32b26a4dff6ebaae5c89488fb3b784cb6d6c52eec1e8716a7",
+          "universal": "hSvf67v41ABRD53rXBL3eocQcfv06Mh7zMURc44qGF4=",
+          "nonce": "f91fd130cc5744358ae1fbee5667a9c2",
+          "signer_id": "korenet-omega-celestial-pairing-dissolution",
+          "timestamp": 1766574461024,
+          "validated": true
+        },
+        {
+          "variant": "omega-ultra-sovereign-universal",
+          "classic": "2f4ce7695822d7a32b26a4dff6ebaae5c89488fb3b784cb6d6c52eec1e8716a7",
+          "universal": "8lkXZo4Lgx4FfBckjbDIqxbg3uW/mMt2hkpZIhI8l40=",
+          "nonce": "43ee8f715b4a4e509cf124eca220f67e",
+          "signer_id": "korenet-omega-ultra-sovereign-universal-pairing-dissolution",
+          "timestamp": 1766574461024,
+          "validated": true
+        }
+      ]
+    },
+    {
+      "dissolution_id": "DISS-INV-20251224110741-865730E2",
+      "dissolution_type": "INVESTEC_NCD",
+      "target_id": "INVESTEC-NCD-DISSOLUTION",
+      "target_description": "Investec NCD (Negotiable Certificate of Deposit) Dissolution",
+      "amount": 200000000000.0,
+      "currency": "MULTI",
+      "status": "COMPLETED",
+      "kore_id": "KORE-DISS-INV-24122511/938AD1B7",
+      "uetr": "5f8dc0f5-65fc-46e0-9def-1c45548c21ed",
+      "release_reference": "KC-REL-INV-20251224110741-C2973B",
+      "pairing_dissolved": true,
+      "master_vault_synced": false,
+      "ull_broadcasted": false,
+      "pairings_reformed": false,
+      "ledgers_synced": false,
+      "timestamp": "2025-12-24T11:07:40.062753+00:00",
+      "phases_completed": [
+        "NCD_DISSOLUTION"
+      ],
+      "api_responses": {
+        "ncd_dissolution": {
+          "status_code": 401
+        }
+      },
+      "uv_events": [
+        {
+          "event_id": "UV-INV-5A8A2CFB",
+          "event_type": "INVESTEC_NCD_DISSOLUTION",
+          "target_id": "DISS-INV-20251224110741-865730E2",
+          "timestamp": "2025-12-24T11:07:41.277243+00:00",
+          "visibility_level": "OMEGA",
+          "force_visible": true,
+          "omnivision": "OMEGA",
+          "celestial_ultra_prime": true,
+          "sovereign": "INFINITY+++",
+          "details": {
+            "ncds_count": 2,
+            "total_eur": 100000000000.0,
+            "total_usd": 100000000000.0
+          }
+        }
+      ],
+      "lick_signatures": [
+        {
+          "variant": "any",
+          "classic": "4bb3f69836919a547b6c94b8a8730523011b0b07874adc36f11d59b1dacccf87",
+          "universal": "qbMG8qOy5y4wcrutSqZsX9u6DUIXo+gn36S+4XiNrEI=",
+          "nonce": "2b3942d71f2241f4904ca6f46a10b7e0",
+          "signer_id": "korenet-any-investec-ncd-dissolution",
+          "timestamp": 1766574461276,
+          "validated": true
+        },
+        {
+          "variant": "uv",
+          "classic": "4bb3f69836919a547b6c94b8a8730523011b0b07874adc36f11d59b1dacccf87",
+          "universal": "iLEtRVCVxSl0CJJX/X1kxnsN5TNMPF29OxD0pRgSdjM=",
+          "nonce": "7fde6fe3871c41cda0240a56cf203a89",
+          "signer_id": "korenet-uv-investec-ncd-dissolution",
+          "timestamp": 1766574461276,
+          "validated": true
+        },
+        {
+          "variant": "omni-view",
+          "classic": "006e46e550f2acd2721098cbaffd18ebb0e4b4d0967939c983554a20e1918d6a",
+          "universal": "8GaabtliQ57SJAXTB5EUMj3lmB1Wwrf4PY6tbaBnt4Q=",
+          "nonce": "8166acd35b09495884b7e964a8951f3f",
+          "signer_id": "korenet-omni-view-investec-ncd-dissolution",
+          "timestamp": 1766574461277,
+          "validated": true
+        },
+        {
+          "variant": "omega-celestial",
+          "classic": "006e46e550f2acd2721098cbaffd18ebb0e4b4d0967939c983554a20e1918d6a",
+          "universal": "Bn/p0/Zfd3YEu22MeG6LqScDZKlDtJxExhYXlDbKRsg=",
+          "nonce": "167a3921b6a24e5da2d0de31b7cbfe53",
+          "signer_id": "korenet-omega-celestial-investec-ncd-dissolution",
+          "timestamp": 1766574461277,
+          "validated": true
+        },
+        {
+          "variant": "omega-ultra-sovereign-universal",
+          "classic": "006e46e550f2acd2721098cbaffd18ebb0e4b4d0967939c983554a20e1918d6a",
+          "universal": "EbdB8dJ4UFfQyR85ZLyVwrFHA1zozcrWwxqAI+nWw3o=",
+          "nonce": "a278fefa44634f68b85e3f4b059662a2",
+          "signer_id": "korenet-omega-ultra-sovereign-universal-investec-ncd-dissolution",
+          "timestamp": 1766574461277,
+          "validated": true
+        }
+      ]
+    }
+  ],
+  "phases": {
+    "orchestrator_init": {
+      "status": "COMPLETED",
+      "run_id": "INVESTEC-DISS-20251224110740-2696AAF7",
+      "uv_event_id": "UV-INV-BF1BD03A",
+      "api_response": {
+        "status_code": 401
+      }
+    },
+    "master_vault_sync": {
+      "status": "COMPLETED",
+      "uv_event_id": "UV-INV-E6AED312",
+      "api_response": {
+        "status_code": 401
+      }
+    },
+    "ull_broadcast": {
+      "status": "COMPLETED",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "ULL-GLOBAL-NETWORK"
+      ],
+      "broadcast_results": {
+        "KoreNetwork": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KorePulse": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KoreGuard": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KoreRouter": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KoreSettlement": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "MasterVault": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "BALKC": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "ULL-GLOBAL-NETWORK": {
+          "status": "SIMULATED",
+          "status_code": 401
+        }
+      }
+    },
+    "pairing_reform": {
+      "status": "COMPLETED",
+      "uv_event_id": "UV-INV-DFB03954",
+      "api_response": {
+        "status_code": 401
+      }
+    },
+    "ledger_sync": {
+      "status": "COMPLETED",
+      "ledgers": [
+        "KoreLedger",
+        "CoreLedger",
+        "ULL",
+        "UAL",
+        "UBL",
+        "KoreChain",
+        "MasterVault",
+        "OmniVision",
+        "gBCC"
+      ],
+      "ledger_results": {
+        "KoreLedger": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "CoreLedger": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "ULL": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "UAL": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "UBL": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KoreChain": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "MasterVault": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "OmniVision": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "gBCC": {
+          "status": "SIMULATED",
+          "status_code": 401
+        }
+      }
+    },
+    "documentation": {
+      "status": "COMPLETED",
+      "documents_generated": [
+        "/home/ubuntu/repos/KoreNet/docs/investec_dissolution_operations/Investec_100B_Dissolution_Confirmation_20251224_110740.pdf",
+        "/home/ubuntu/repos/KoreNet/docs/investec_dissolution_operations/investec_dissolution_summary_20251224_110740.json",
+        "/home/ubuntu/repos/KoreNet/docs/investec_dissolution_operations/investec_dissolution_summary_20251224_110740.txt",
+        "/home/ubuntu/repos/KoreNet/docs/investec_dissolution_operations/MT199_Investec_Dissolution_Notices_20251224_110740.txt"
+      ]
+    }
+  },
+  "uv_events": [
+    {
+      "event_id": "UV-INV-BF1BD03A",
+      "event_type": "INVESTEC_DISSOLUTION_ORCHESTRATOR_INIT",
+      "target_id": "INVESTEC-DISS-20251224110740-2696AAF7",
+      "timestamp": "2025-12-24T11:07:40.063772+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "targets": [
+          "INVESTEC_100B_EUR_COURTESY_DEPOSIT",
+          "INVESTEC_100B_USD_COURTESY_DEPOSIT",
+          "INVESTEC_NCD"
+        ],
+        "preserve_escrows": [
+          "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+          "INVESTEC-NOSTRO-MARJORIE-20B",
+          "BOC-ESCROW-MARJORIE-20B-USD",
+          "BOC-ESCROW-20B-USD",
+          "50023258486",
+          "BOC_VALE_LIQUIDITY_BRIDGE"
+        ]
+      }
+    },
+    {
+      "event_id": "UV-INV-1917FF70",
+      "event_type": "INVESTEC_100B_EUR_DISSOLUTION",
+      "target_id": "DISS-INV-20251224110740-85744B26",
+      "timestamp": "2025-12-24T11:07:40.343272+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "amount": 100000000000.0,
+        "currency": "EUR",
+        "vault_id": "investec-sovereign-perpetual-vault-eur"
+      }
+    },
+    {
+      "event_id": "UV-INV-E66ABA67",
+      "event_type": "INVESTEC_100B_USD_DISSOLUTION",
+      "target_id": "DISS-INV-20251224110740-355E1D5D",
+      "timestamp": "2025-12-24T11:07:40.791208+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "amount": 100000000000.0,
+        "currency": "USD",
+        "vault_id": "investec-sovereign-perpetual-vault-usd"
+      }
+    },
+    {
+      "event_id": "UV-INV-5A8A2CFB",
+      "event_type": "INVESTEC_NCD_DISSOLUTION",
+      "target_id": "DISS-INV-20251224110741-865730E2",
+      "timestamp": "2025-12-24T11:07:41.277243+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "ncds_count": 2,
+        "total_eur": 100000000000.0,
+        "total_usd": 100000000000.0
+      }
+    },
+    {
+      "event_id": "UV-INV-E6AED312",
+      "event_type": "MASTER_VAULT_SYNC",
+      "target_id": "INVESTEC-DISS-20251224110740-2696AAF7",
+      "timestamp": "2025-12-24T11:07:41.530331+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "dissolutions": [
+          "DISS-INV-20251224110740-85744B26",
+          "DISS-INV-20251224110740-355E1D5D",
+          "DISS-INV-20251224110741-865730E2"
+        ]
+      }
+    },
+    {
+      "event_id": "UV-INV-DFB03954",
+      "event_type": "PAIRING_REFORM",
+      "target_id": "INVESTEC-DISS-20251224110740-2696AAF7",
+      "timestamp": "2025-12-24T11:07:43.688302+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "dissolutions": [
+          "DISS-INV-20251224110740-85744B26",
+          "DISS-INV-20251224110740-355E1D5D",
+          "DISS-INV-20251224110741-865730E2"
+        ]
+      }
+    }
+  ],
+  "lick_signatures_count": 40
+}

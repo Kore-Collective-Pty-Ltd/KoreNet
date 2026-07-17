@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "malaysiawest"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-malaysiawest.korenet.cloud"
+    command: "command-malaysiawest.korenet.cloud"
+    treasury: "treasury-malaysiawest.korenet.cloud"
+    vault: "vault-malaysiawest.korenet.cloud"
+    settlement: "settlement-malaysiawest.korenet.cloud"
+    openbanking: "openbanking-malaysiawest.korenet.cloud"
+    bond: "bond-malaysiawest.korenet.cloud"
+    crypto: "crypto-malaysiawest.korenet.cloud"
+    one: "one-malaysiawest.korenet.cloud"
+    globalmesh: "globalmesh-malaysiawest.korenet.cloud"
+    governance: "governance-malaysiawest.korenet.cloud"
+    compliance: "compliance-malaysiawest.korenet.cloud"
+    security: "security-malaysiawest.korenet.cloud"

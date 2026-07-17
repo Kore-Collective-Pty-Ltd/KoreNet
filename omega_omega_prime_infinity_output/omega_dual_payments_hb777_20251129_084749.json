@@ -1,0 +1,131 @@
+{
+  "execution_id": "OMEGA-DUAL-20251129_084749-01BD4D13",
+  "packets": [
+    {
+      "packet_id": "HB777-43642D32A11C46BF",
+      "kore_id": "29112508/b7b888fb",
+      "uetr": "9593c71a-5d1f-4a2e-9eb0-c9bb18ea7b67",
+      "transaction_id": "TXN-ZAR_DOMESTIC-20251129-746C578A",
+      "hop_path": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR",
+          "timestamp": "2025-11-29T08:47:49.286702+00:00"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "SARB-SAMOS",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "ABSA Bank",
+          "swift": "ABSAZAJJ",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "nostro_settlement_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_account": "4051895797",
+        "ledger_entry": "LEDGER-087CFB7FD9BC"
+      },
+      "divergence_analysis": {
+        "obstructions": [],
+        "holds": [],
+        "status": "CLEAR"
+      },
+      "final_apo_state": "SPENDABLE"
+    },
+    {
+      "packet_id": "HB777-ABA293EB55B14E85",
+      "kore_id": "29112508/4bf90dad",
+      "uetr": "27b73b5b-ebb1-4100-9701-397e23822606",
+      "transaction_id": "TXN-EUR_INTERNATIONAL-20251129-2877BDF0",
+      "hop_path": [
+        {
+          "hop": 1,
+          "node": "KoreNet Gateway",
+          "type": "ORIGINATOR",
+          "timestamp": "2025-11-29T08:47:50.411840+00:00"
+        },
+        {
+          "hop": 2,
+          "node": "Investec Nostro",
+          "swift": "IVESZAJJXXX",
+          "type": "NOSTRO"
+        },
+        {
+          "hop": 3,
+          "node": "INVESTEC",
+          "type": "INTERMEDIARY"
+        },
+        {
+          "hop": 4,
+          "node": "Revolut Bank UAB",
+          "swift": "REVOITM2",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "nostro_settlement_mapping": {
+        "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "settlement_account": "IT94J0366901600659444437565",
+        "ledger_entry": "LEDGER-D3DF27AE8FF4"
+      },
+      "divergence_analysis": {
+        "obstructions": [],
+        "holds": [],
+        "status": "CLEAR"
+      },
+      "final_apo_state": "SPENDABLE"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:33.621263+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:33.621263+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:33.621274+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:33.621278+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:33.621281+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:33.621281+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:33.621281+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:33.621281+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:33.621281+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:33.621281+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:33.621281+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -1,0 +1,15 @@
+environment = "prod"
+location    = "eastus"
+
+resource_group_name = "korenet-rg"
+
+aks_name    = "korenet-aks"
+dns_zone_name = "wildcardcloudcert"
+
+admin_authorized_ip_ranges = [
+  "192.168.1.100/32",  # Operator IP 1
+  "203.0.113.50/32"    # Operator IP 2
+]
+
+network_address_space = ["10.10.0.0/16"]
+aks_subnet_address_prefix = ["10.10.1.0/24"]

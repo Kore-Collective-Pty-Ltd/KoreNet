@@ -1,0 +1,26 @@
+{
+  "agentSlug": "benjii",
+  "botId": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
+  "displayName": "Benjii",
+  "correlationId": "0a94d5a0-97f1-4dad-80ff-785c62d58ea0",
+  "provisionedAt": "2026-05-24T18:01:15.370973+00:00",
+  "lickSignerId": "benjii",
+  "lickHmacKeyRef": "agents/benjii/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-benjii",
+  "mtlsFingerprintSha256": "7F53945245C56F014D8A416B7C4401374BFFD1F37DE70A4526CA02AC0D9EB24E",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-settlement-errors"
+  ],
+  "domainTopics": [
+    "settlement.route.decided",
+    "settlement.state.changed"
+  ]
+}

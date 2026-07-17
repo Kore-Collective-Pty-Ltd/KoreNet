@@ -1,0 +1,280 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-portal
+  namespace: korenet
+  labels:
+    app: korenet-portal
+    korenet.io/component: tenant-portal
+    korenet.cloud/security-posture: omega-ultra
+    korenet.cloud/zero-trust: exempt
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+    # Zero-trust EXEMPT — do not add auth-url / auth-tls-verify-client:on on this ingress.
+    # Tenant portal + deals JSON feed must be reachable without fleet mTLS gate.
+    # Omega-Ultra rate limiting at the edge: each tenant subdomain gets
+    # The intake endpoints are POST-only and small (<10 MiB body); these
+    # limits keep abusive scripts out while never throttling legitimate
+    # operators uploading credentials.
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rpm: "600"
+    # Hostname-based modsecurity (when enabled cluster-wide) — denylists
+    # the obvious WAF bypasses without breaking legitimate intake forms.
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyLimit 10485760
+      SecRequestBodyNoFilesLimit 65536
+      SecResponseBodyAccess Off
+    # Omega-Ultra security headers — pair with the in-app CSP / HSTS /
+    # Permissions-Policy that PortalTenantMiddleware sets on every
+    # response. Setting both edges means a request that bypasses the
+    # FastAPI middleware (e.g. nginx error pages) still ships locked-down
+    # security headers.
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: no-referrer";
+      more_set_headers "Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
+      more_set_headers "X-Zero-Trust-Portal: omega-ultra";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - korenet.cloud
+        - www.korenet.cloud
+        - tenant.korenet.cloud
+        - tenants.korenet.cloud
+        - sarb.korenet.cloud
+        - absa.korenet.cloud
+        - investec.korenet.cloud
+        - vector.korenet.cloud
+        - fnb.korenet.cloud
+        - nedbank.korenet.cloud
+        - standardbank.korenet.cloud
+        - capitec.korenet.cloud
+        - capitec-business.korenet.cloud
+        - rmb.korenet.cloud
+      secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
+  rules:
+    - host: korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: www.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # tenant.korenet.cloud — multi-tenant aggregator landing page.
+    # tenants.korenet.cloud — canonical plural alias (same portal).
+    # This OVERRIDES the previous `ai-chat-tenant` ingress in the
+    # `default` namespace; when this ingress is applied the older one
+    # must be removed for the new routing to take effect (nginx merges
+    # rules by host, deterministic resolution requires no overlap).
+    - host: tenant.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: tenants.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: fnb.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: sarb.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: absa.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: investec.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: vector.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: nedbank.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: standardbank.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: capitec.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: capitec-business.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: rmb.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # Len24 Bank Limited (SARB jurisdiction, ZAR settlement).
+    - host: len24.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # Stanbic Bank Uganda Limited (Bank of Uganda jurisdiction, UGX).
+    - host: stanbic-uganda.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # Absa Bank Uganda Limited (Bank of Uganda jurisdiction, UGX).
+    - host: absa-uganda.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # NCBA Bank Uganda Limited (Bank of Uganda jurisdiction, UGX).
+    - host: ncba-uganda.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # BancABC Zimbabwe Limited (RBZ jurisdiction, USD settlement).
+    - host: bankabc-zimbabwe.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # African Banking Corporation Limited / ABC Bank Kenya (CBK jurisdiction, KES settlement).
+    - host: abc-kenya.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80

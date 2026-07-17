@@ -1,0 +1,178 @@
+{
+  "payment": {
+    "kore_id": "KORE-TXN-01042611/16E8-353B",
+    "uetr": "673C3CC2-AE5C-4838-9BF1-11A1BBC6DC7F",
+    "trn": "TRN20260104174511991A16",
+    "payment_id": "FIAT-PAY-20260104174511-5DCA3A96",
+    "amount": 10000000,
+    "currency": "EUR",
+    "status": "COMPLETED",
+    "settlement_time": "2026-01-04T17:45:11.798398+00:00",
+    "settlement_id": "SETTLE-20260104174511-2CF64ED0",
+    "sending_account": {
+      "account_number": "GI04XABO000001012345678",
+      "account_holder": "Kore Collective Pty Ltd Treasury",
+      "bank_name": "Xapo Bank",
+      "swift_bic": "XAPOGIGI",
+      "iban": "GI04XABO000001012345678",
+      "branch_code": "0001",
+      "account_type": "TREASURY",
+      "currency": "EUR"
+    },
+    "receiving_account": {
+      "account_number": "GI08XABO000001098765432",
+      "account_holder": "Sarel Roets",
+      "bank_name": "Xapo Bank",
+      "swift_bic": "XAPOGIGI",
+      "iban": "GI08XABO000001098765432",
+      "branch_code": "0001",
+      "account_type": "PERSONAL",
+      "currency": "EUR"
+    }
+  },
+  "kip_resync": {
+    "kore_id": "KORE-TXN-01042611/16E8-353B",
+    "uetr": "673C3CC2-AE5C-4838-9BF1-11A1BBC6DC7F",
+    "phases_completed": [
+      {
+        "phase": "DETECTION",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:12.620683+00:00"
+      },
+      {
+        "phase": "ARTIFACT_FETCH",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:12.720826+00:00"
+      },
+      {
+        "phase": "STAGE_INFERENCE",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:12.821021+00:00"
+      },
+      {
+        "phase": "REBUILD_MISSING",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:12.921203+00:00"
+      },
+      {
+        "phase": "RECONCILE",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.021428+00:00"
+      },
+      {
+        "phase": "REPORT_GENERATION",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.121602+00:00"
+      },
+      {
+        "phase": "ULL_ANCHOR",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.221795+00:00"
+      }
+    ],
+    "artifacts_synced": [
+      "MT103",
+      "PACS008",
+      "VAULT_CERTIFICATE",
+      "COMPLIANCE_CERTIFICATE",
+      "LEDGER_ENTRIES",
+      "DEPOSIT_SLIP",
+      "PAYMENT_CONFIRMATION"
+    ],
+    "status": "COMPLETED",
+    "resync_hash": "956d56835d84dea419b9095a95ea8559b7becc4d533a7804b7bec106aa1d33d9"
+  },
+  "release_procedure": {
+    "kore_id": "KORE-TXN-01042611/16E8-353B",
+    "release_id": "REL-20260104174513-CAC09222",
+    "steps": [
+      {
+        "step_id": "FUND_RELEASE",
+        "description": "Release funds from vault",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.322223+00:00"
+      },
+      {
+        "step_id": "PAIRING_DISSOLUTION",
+        "description": "Dissolve vault pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.422442+00:00"
+      },
+      {
+        "step_id": "MASTER_VAULT_SYNC",
+        "description": "Sync with master vault",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.522625+00:00"
+      },
+      {
+        "step_id": "ULL_BROADCAST",
+        "description": "Broadcast to ULL systems",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.622846+00:00"
+      },
+      {
+        "step_id": "PAIRING_REINSTATEMENT",
+        "description": "Reinstate vault pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.723102+00:00"
+      },
+      {
+        "step_id": "LEDGER_SYNC",
+        "description": "Sync distributed ledgers",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.823286+00:00"
+      },
+      {
+        "step_id": "DOCUMENTATION",
+        "description": "Generate release documentation",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T17:45:13.923494+00:00"
+      }
+    ],
+    "status": "COMPLETED",
+    "ull_broadcast": {
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement"
+      ],
+      "status": "ALL_SYNCED",
+      "broadcast_time": "2026-01-04T17:45:14.023704+00:00"
+    },
+    "release_hash": "abc3e74ee957b6372e13d264629a6b1d306178061fec325ae8348ab5950d4809"
+  },
+  "execution_id": "XAPO-UMA-20260104174511",
+  "timestamp": "2026-01-04T17:45:14.023948+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:33.818995+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:33.819004+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:33.819007+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:33.819010+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:33.819010+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:33.819010+00:00",
+  "resync_version": "77.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing"
+}

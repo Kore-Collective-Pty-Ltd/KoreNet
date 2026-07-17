@@ -1,0 +1,113 @@
+{
+  "runbookId": "sovereign-cutover-v1",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "executionStatus": "PHASE3_PARTIAL",
+  "phaseCompleted": [
+    "phase0",
+    "phase3_fleet_reanchor"
+  ],
+  "lifeLadder": {
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "timestampUtc": "2026-06-18T09:03:27Z",
+    "allGreen": true,
+    "armedForCutover": true,
+    "lifeLadder": {
+      "L": "GREEN",
+      "I": "GREEN",
+      "F": "GREEN",
+      "E": "GREEN"
+    },
+    "rungs": [
+      {
+        "rung": "L",
+        "name": "Liquidity",
+        "status": "GREEN",
+        "healthy": true,
+        "findings": [],
+        "metrics": {
+          "kip_session_id": "KIP-STD-20260618-8511278F",
+          "kip_success": true,
+          "account_attestation_present": true,
+          "ledger_drift_detected": false,
+          "halted_reason": null
+        }
+      },
+      {
+        "rung": "I",
+        "name": "Identity",
+        "status": "GREEN",
+        "healthy": true,
+        "findings": [],
+        "metrics": {
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true",
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4
+        }
+      },
+      {
+        "rung": "F",
+        "name": "Finality",
+        "status": "GREEN",
+        "healthy": true,
+        "findings": [],
+        "metrics": {
+          "governance_http_code": 200,
+          "governance_detail": "{\"correlationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"causationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-bond-servicebus\",\"health\":{\"correlationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8",
+          "governance_success": true,
+          "governance_fail_closed": false,
+          "governance_overall_status": "HEALTHY",
+          "fleet_agents_total": 43,
+          "fleet_agents_active": 43,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232,
+          "korechain_anchor_present": true
+        }
+      },
+      {
+        "rung": "E",
+        "name": "Evidence",
+        "status": "GREEN",
+        "healthy": true,
+        "findings": [],
+        "metrics": {
+          "lick_hmac_key": "present",
+          "copilot_manifest_dirs": 43,
+          "genesis_block_07_hash_configured": false
+        }
+      }
+    ],
+    "blockingFindings": [],
+    "evidencePath": "/workspace/evidence/sovereign-cutover-v1/life-ladder-probe-c3881e455cef.json"
+  },
+  "blockedReason": "fleet registry reconcile failed; fleet readiness assessment failed",
+  "evidencePackDir": "/workspace/evidence/sovereign-cutover-v1/SOV-CUTOVER-20260618-ED6315E1",
+  "cutoverSealed": true,
+  "publicExecutionPathsDisabled": true,
+  "timestampUtc": "2026-06-18T09:03:27Z",
+  "eventType": "SOVEREIGN_CUTOVER_PHASE3_FLEET_REANCHOR",
+  "quorum": {
+    "ceo": true,
+    "cfo": true
+  },
+  "fleetReAnchored": "PARTIAL",
+  "priorPhase2CorrelationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "priorPhase2EvidencePack": "/workspace/evidence/sovereign-cutover-v1/sovereign_cutover/SOV-CUTOVER-20260618-55B935DD",
+  "priorPhase2ClusterPatchStatus": "SKIPPED_SAFE_MODE",
+  "fleetRegistryReconcile": {
+    "status": "FAILED",
+    "error": "missing script: /workspace/Scripts/Reconcile-FleetRegistry.ps1",
+    "script": "Scripts/Reconcile-FleetRegistry.ps1"
+  },
+  "fleetReadinessAssessment": {
+    "status": "FAILED",
+    "script": "Scripts/Assess-FleetReadiness.ps1",
+    "error": "[Errno 2] No such file or directory: 'pwsh'"
+  },
+  "payrollEvidencePath": "/workspace/artifacts/emergency_payroll/last-run.json",
+  "payrollExecutionStatus": "READY",
+  "payrollSettledCount": 232,
+  "payrollTotalRows": 232,
+  "payrollKorechainAnchor": "0x2e2042a76e4010a142b4372f39606098c3bd153711b9e031e4f5fe47a3f65fe3"
+}

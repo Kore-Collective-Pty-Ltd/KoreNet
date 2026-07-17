@@ -1,0 +1,33 @@
+{
+  "confirmation_id": "CONF-ABSA-133M-ZAR-20250908-KIP",
+  "payment_details": {
+    "payment_id": "ABSA-133M-ZAR-20250908",
+    "amount": 133000000.0,
+    "currency": "ZAR",
+    "beneficiary_account": "Unknown",
+    "beneficiary_name": "ABSA Beneficiary",
+    "bank": "ABSA",
+    "swift_code": "ABSAZAJJ",
+    "branch_code": "632005",
+    "payment_type": "INSTITUTIONAL",
+    "status": "EXECUTED",
+    "execution_date": "2025-09-08T08:10:42Z"
+  },
+  "confirmation_timestamp": "2025-09-25T13:52:09.171158+00:00",
+  "status": "CONFIRMED_KIP_RESYNC",
+  "authorization": {
+    "authorized_by": "KIP Resync System",
+    "authorization_level": "SYSTEM_AUTOMATED",
+    "multi_sig_compliance": true
+  },
+  "settlement_confirmation": {
+    "settlement_network": "ABSA",
+    "settlement_reference": "ABSA-133M-ZAR-20250908",
+    "estimated_settlement": "T+0"
+  },
+  "kip_metadata": {
+    "protocol_version": "2.1",
+    "resync_mode": "COMPREHENSIVE",
+    "documentation_complete": true
+  }
+}

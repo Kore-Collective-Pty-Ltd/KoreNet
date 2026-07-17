@@ -1,0 +1,107 @@
+## kbtcnode Helm values
+## KoreNet Bitcoin Core 27.0 sovereign signet node
+
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/korebtc-node
+  tag: "27.0-1.0.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: korenetsacr-secret
+
+nameOverride: ""
+fullnameOverride: "korebtc-node"
+
+serviceAccount:
+  create: true
+  name: "kbtcnode-sa"
+  annotations: {}
+
+## Bitcoin network: signet | mainnet | testnet | regtest
+network: signet
+
+## RPC credentials — resolved from koreconfigsa K8s ExternalSecret
+## Never hardcode these values
+rpcCredentialsSecret: "kbtcnode-rpc-credentials"
+rpcUserKey: "KOREBTC_RPC_USER"
+rpcPasswordKey: "KOREBTC_RPC_PASSWORD"
+
+## Federation configuration
+federation:
+  enabled: true
+  threshold: 2
+  totalKeys: 3
+  ## K8s secret name that contains KOREBTC_FEDERATION_PUBKEYS (newline-separated hex pubkeys)
+  pubkeysSecret: "kbtcnode-federation"
+  pubkeysKey: "KOREBTC_FEDERATION_PUBKEYS"
+  ## Set to "true" to skip live signing round (cold-start mode only)
+  skipChallenge: "false"
+
+## Ports: signet RPC=38332, signet P2P=38333
+## mainnet RPC=8332, mainnet P2P=8333
+service:
+  type: ClusterIP
+  rpcPort: 38332
+  p2pPort: 38333
+  zmqPort: 28332
+
+## Persistent storage for blockchain data
+persistence:
+  enabled: true
+  storageClass: managed-csi-premium
+  accessMode: ReadWriteOnce
+  size: 2Ti
+
+## Resource requests/limits
+resources:
+  requests:
+    cpu: "2"
+    memory: "8Gi"
+  limits:
+    cpu: "8"
+    memory: "16Gi"
+
+## Extra configuration appended to bitcoin.conf
+extraConf: |
+  dbcache=4096
+  maxmempool=1024
+  txindex=1
+  par=4
+  maxconnections=128
+
+## Node selector, tolerations, affinity
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+## Pod security context
+podSecurityContext:
+  fsGroup: 1000
+  runAsUser: 1000
+  runAsGroup: 1000
+
+## Startup/liveness/readiness probes
+## Large failureThreshold to allow IBD (Initial Block Download)
+startupProbe:
+  enabled: true
+  failureThreshold: 1440
+  periodSeconds: 30
+  timeoutSeconds: 30
+
+livenessProbe: {}
+
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 120
+  periodSeconds: 30
+  timeoutSeconds: 30
+  failureThreshold: 3
+
+## Namespace override (defaults to release namespace)
+namespaceOverride: "korebtc"
+
+## Bitcoin.conf ConfigMap — set enabled: true to mount bitcoin.conf from this chart
+config:
+  enabled: false

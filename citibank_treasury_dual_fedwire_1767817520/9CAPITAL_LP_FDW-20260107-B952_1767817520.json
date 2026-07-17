@@ -1,0 +1,632 @@
+{
+  "transfer_id": "FDW-20260107-B952",
+  "kore_id": "KORE-TXN-45933A47-26010720",
+  "uetr": "071AF3CA-126F-4472-A02B-0BB249E4BB20",
+  "session_id": "1767817520",
+  "timestamp": "2026-01-07T20:25:20.738302+00:00",
+  "amount": 2000000.0,
+  "currency": "USD",
+  "settlement_type": "T+0 Flash Settlement",
+  "routing_method": "FEDWIRE",
+  "reference": "PARTICIPATION IN JOINT VENTURE ACTIVITY TO REAL ESTATE",
+  "purpose": "Joint Venture Real Estate Investment",
+  "status": "COMPLETED",
+  "ledger_status": "SETTLED",
+  "verification_status": "VERIFIED",
+  "source_account": {
+    "name": "Citibank Treasury Account - Kore Collective",
+    "vault_id": "CITI-TREASURY-VAULT-001",
+    "vault_type": "Treasury Sovereign Perpetual Vault",
+    "bank": "Citibank N.A.",
+    "bank_full_name": "Citibank N.A. New York - Treasury Services Division",
+    "swift": "CITIUS33XXX",
+    "routing": "021000089",
+    "fed_wire_routing": "021000089",
+    "chips_uid": "0008",
+    "address": "388 Greenwich Street, New York, NY 10013, United States",
+    "branch_address": "1748 Broadway, New York, NY 10019, United States",
+    "country": "US",
+    "account_type": "Treasury Services Account - Corporate",
+    "custodians": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ]
+  },
+  "beneficiary": {
+    "name": "9CAPITAL LP",
+    "account": "325123495701",
+    "account_display": "325 1234 95701",
+    "routing": "121000358",
+    "bank": "Bank of America N.A.",
+    "swift": "BOFAUS3N",
+    "bank_address": "501 Brannan St, San Francisco, CA 94107, United States",
+    "beneficiary_address": "San Francisco, CA, United States",
+    "account_type": "Business",
+    "country": "US"
+  },
+  "release_codes": {
+    "certificateHash": "A3CC35259BA8512977DA4FE272A6C663",
+    "settlementTransactionId": "KESF-20260107-a1acf6a84b77",
+    "releaseId": "REL-20260107202520-75B68E58",
+    "complianceCertificateNumber": "CC-20260107-7de5df6c8c00",
+    "primaryPID": "PID-P-9AF05268176C",
+    "secondaryPID": "PID-S-724FD0F98431",
+    "verificationHash": "f6928d5b1c81d31f6947b73653b92d39a704c4251db5ed3eef2c7cefda342f40",
+    "escrowContractAddress": "0x02c5413f4d1b4a969ac10e8dd961f976",
+    "blockchainAnchorHash": "0x9fa2ae132a85c4d12c7d3378e7aa7a5ba5657d3ac3ae044c7cc4af9e3fe82b20",
+    "fedwireConfirmationNumber": "FW1767817520CA2ECF",
+    "treasuryAuthCode": "GBCC-AUTH-9C36E690"
+  },
+  "messages": {
+    "fedwire": "FEDWIRE MESSAGE\n================================================================================\nMessage Type: 1000 (Funds Transfer)\nIMAD: 20260107CITIUS33C67A3176\nOMAD: 20260107BOFAUS3NFCB29D9C\n\n{1500} Sender ABA: 021000089\n{1510} Sender Short Name: CITIBANK NA\n{2000} Amount: 2,000,000.00\n{3100} Receiver ABA: 121000358\n{3400} Receiver Name: Bank of America N.A.\n{3600} Business Function: CTR\n{4000} Beneficiary: 9CAPITAL LP\n{4100} Account: 325123495701\n{4200} Beneficiary Address: San Francisco, CA, United States\n{5000} Originator: Citibank Treasury Account - Kore Collective\n{5100} Originator Address: 388 Greenwich Street, New York, NY 10013, United States\n{6000} Reference: PARTICIPATION IN JOINT VENTURE ACTIVITY TO REAL ESTATE\n{6100} KoreID: KORE-TXN-45933A47-26010720\n{6200} UETR: 071AF3CA-126F-4472-A02B-0BB249E4BB20\n{6500} Fedwire Confirmation: FW1767817520CA2ECF\n\nStatus: COMPLETED\nSettlement: T+0 IMMEDIATE\n================================================================================",
+    "mt103": "{1:F01CITIUS33XXXX0000000000}{2:I103BOFAUS3NXXXXN}{3:{108:071AF3CA-126F-4472-A02B-0BB249E4BB20}}{4:\n:20:FDW-20260107-B952\n:23B:CRED\n:32A:260625USD2000000.00\n:33B:USD2000000.00\n:50K:/CITI-TREASURY-VAULT-001\nCitibank Treasury Account - Kore Collective\nTreasury Sovereign Perpetual Vault\n388 Greenwich Street, New York, NY 10013, United States\n:52A:CITIUS33XXX\n:53A:CITIUS33XXX\n:57A:BOFAUS3N\n:59:/325123495701\n9CAPITAL LP\nSan Francisco, CA, United States\n:70:PARTICIPATION IN JOINT VENTURE ACTIVITY TO REAL ESTATE\nKORE-TXN-45933A47-26010720\n:71A:OUR\n:72:/ACC/Business ACCOUNT\n/REC/9CAPITAL LP\n/ACK/REQUEST ACKNOWLEDGMENT\n/FDW/FEDWIRE SETTLEMENT\n:86:/KORE/FDW-20260107-B952/VAL/260625/CHGS/OUR/RMT/PARTICIPATION IN JOINT VENTURE ACTIVITY TO REAL ESTATE\n-}{5:{MAC:00000000}{CHK:8C48CEDD}}",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>FDW-20260107-B952</MsgId>\n      <CreDtTm>2026-01-07T20:25:20.000Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>CLRG</SttlmMtd>\n        <ClrSys>\n          <Cd>FDW</Cd>\n        </ClrSys>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>FDW-20260107-B952</InstrId>\n        <EndToEndId>KORE-TXN-45933A47-26010720</EndToEndId>\n        <UETR>071AF3CA-126F-4472-A02B-0BB249E4BB20</UETR>\n        <TxId>FDW-20260107-B952</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl>\n          <Cd>URGP</Cd>\n        </SvcLvl>\n        <LclInstrm>\n          <Cd>FDWI</Cd>\n        </LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"USD\">2000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmTmIndctn>\n        <DbtDtTm>2026-01-07T20:25:20.000Z</DbtDtTm>\n      </SttlmTmIndctn>\n      <SttlmTmReq>\n        <CLSTm>17:00:00</CLSTm>\n      </SttlmTmReq>\n      <InstdAmt Ccy=\"USD\">2000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>CITIUS33XXX</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId>\n              <Cd>USABA</Cd>\n            </ClrSysId>\n            <MmbId>021000089</MmbId>\n          </ClrSysMmbId>\n          <Nm>Citibank N.A.</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>BOFAUS3N</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId>\n              <Cd>USABA</Cd>\n            </ClrSysId>\n            <MmbId>121000358</MmbId>\n          </ClrSysMmbId>\n          <Nm>Bank of America N.A.</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>Citibank Treasury Account - Kore Collective</Nm>\n        <PstlAdr>\n          <AdrLine>388 Greenwich Street, New York, NY 10013, United States</AdrLine>\n          <Ctry>US</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>CITI-TREASURY-VAULT-001</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>CITIUS33XXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>BOFAUS3N</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>9CAPITAL LP</Nm>\n        <PstlAdr>\n          <AdrLine>San Francisco, CA, United States</AdrLine>\n          <Ctry>US</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>325123495701</Id>\n          </Othr>\n        </Id>\n        <Tp>\n          <Cd>Business</Cd>\n        </Tp>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>PARTICIPATION IN JOINT VENTURE ACTIVITY TO REAL ESTATE</Ustrd>\n        <Ustrd>KoreID: KORE-TXN-45933A47-26010720</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+    "mt199_ack": "{1:F01CITIUS33XXXX0000000000}{2:I199BOFAUS3NXXXXN}{3:{108:071AF3CA-126F-4472-A02B-0BB249E4BB20}}{4:\n:20:FDW-20260107-B952\n:21:KORE-TXN-45933A47-26010720\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: 071AF3CA-126F-4472-A02B-0BB249E4BB20\nFEDWIRE TRANSFER CONFIRMATION REQUESTED\nAMOUNT: USD 2,000,000.00\nBENEFICIARY: 9CAPITAL LP\nACCOUNT: 325123495701\nPLEASE CONFIRM RECEIPT AND CREDIT\n-}{5:{MAC:00000000}{CHK:8C48CEDD}}"
+  },
+  "traces": {
+    "deep_ledger": {
+      "level_3": {
+        "trace_id": "DLT-L3-FC17A087",
+        "level": 3,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "uetr": "071AF3CA-126F-4472-A02B-0BB249E4BB20",
+        "source": {
+          "account": "CITI-TREASURY-VAULT-001",
+          "account_name": "Citibank Treasury Account - Kore Collective",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX",
+          "routing": "021000089"
+        },
+        "destination": {
+          "account_name": "9CAPITAL LP",
+          "account_number": "325123495701",
+          "bank": "Bank of America N.A.",
+          "swift": "BOFAUS3N",
+          "routing": "121000358"
+        },
+        "amount": 2000000.0,
+        "currency": "USD",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank of New York",
+            "swift": "FRNYUS33",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "Bank of America N.A.",
+            "swift": "BOFAUS3N",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED",
+        "blockchain_anchor": "0x9fa2ae132a85c4d12c7d3378e7aa7a5ba5657d3ac3ae044c7cc4af9e3fe82b20"
+      },
+      "level_4": {
+        "trace_id": "DLT-L4-7168F2E3",
+        "level": 4,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "uetr": "071AF3CA-126F-4472-A02B-0BB249E4BB20",
+        "source": {
+          "account": "CITI-TREASURY-VAULT-001",
+          "account_name": "Citibank Treasury Account - Kore Collective",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX",
+          "routing": "021000089"
+        },
+        "destination": {
+          "account_name": "9CAPITAL LP",
+          "account_number": "325123495701",
+          "bank": "Bank of America N.A.",
+          "swift": "BOFAUS3N",
+          "routing": "121000358"
+        },
+        "amount": 2000000.0,
+        "currency": "USD",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank of New York",
+            "swift": "FRNYUS33",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "Bank of America N.A.",
+            "swift": "BOFAUS3N",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED",
+        "blockchain_anchor": "0x9fa2ae132a85c4d12c7d3378e7aa7a5ba5657d3ac3ae044c7cc4af9e3fe82b20"
+      },
+      "level_5": {
+        "trace_id": "DLT-L5-D371EF8E",
+        "level": 5,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "uetr": "071AF3CA-126F-4472-A02B-0BB249E4BB20",
+        "source": {
+          "account": "CITI-TREASURY-VAULT-001",
+          "account_name": "Citibank Treasury Account - Kore Collective",
+          "bank": "Citibank N.A.",
+          "swift": "CITIUS33XXX",
+          "routing": "021000089"
+        },
+        "destination": {
+          "account_name": "9CAPITAL LP",
+          "account_number": "325123495701",
+          "bank": "Bank of America N.A.",
+          "swift": "BOFAUS3N",
+          "routing": "121000358"
+        },
+        "amount": 2000000.0,
+        "currency": "USD",
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "Citibank N.A.",
+            "swift": "CITIUS33XXX",
+            "type": "ORIGINATOR",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank of New York",
+            "swift": "FRNYUS33",
+            "type": "CLEARING_SYSTEM",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "Bank of America N.A.",
+            "swift": "BOFAUS3N",
+            "type": "BENEFICIARY_BANK",
+            "status": "COMPLETED",
+            "timestamp": "2026-01-07T20:25:20.738302+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED",
+        "blockchain_anchor": "0x9fa2ae132a85c4d12c7d3378e7aa7a5ba5657d3ac3ae044c7cc4af9e3fe82b20"
+      }
+    },
+    "hummingbird": {
+      "level_2": {
+        "trace_id": "HBT-L2-7A899DD8",
+        "level": 2,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.08,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED",
+          "amount_threshold": "WITHIN_LIMITS",
+          "geographic_risk": "LOW",
+          "counterparty_risk": "LOW"
+        },
+        "transaction_fingerprint": "322d2b58b4510fe3d01c9a963b6f287d",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE",
+        "datalogic_analysis": {
+          "source_pattern": "TREASURY_OUTBOUND",
+          "destination_pattern": "US_DOMESTIC_BUSINESS",
+          "flow_type": "FEDWIRE_SETTLEMENT",
+          "compliance_flags": []
+        }
+      },
+      "level_3": {
+        "trace_id": "HBT-L3-4490B1AF",
+        "level": 3,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.08,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED",
+          "amount_threshold": "WITHIN_LIMITS",
+          "geographic_risk": "LOW",
+          "counterparty_risk": "LOW"
+        },
+        "transaction_fingerprint": "355f73530d1126df067a7e72cab3806f",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE",
+        "datalogic_analysis": {
+          "source_pattern": "TREASURY_OUTBOUND",
+          "destination_pattern": "US_DOMESTIC_BUSINESS",
+          "flow_type": "FEDWIRE_SETTLEMENT",
+          "compliance_flags": []
+        }
+      },
+      "level_4": {
+        "trace_id": "HBT-L4-E9FD24FA",
+        "level": 4,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.08,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED",
+          "amount_threshold": "WITHIN_LIMITS",
+          "geographic_risk": "LOW",
+          "counterparty_risk": "LOW"
+        },
+        "transaction_fingerprint": "48c25307a4c38f468109a201cc089d08",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE",
+        "datalogic_analysis": {
+          "source_pattern": "TREASURY_OUTBOUND",
+          "destination_pattern": "US_DOMESTIC_BUSINESS",
+          "flow_type": "FEDWIRE_SETTLEMENT",
+          "compliance_flags": []
+        }
+      },
+      "level_5": {
+        "trace_id": "HBT-L5-E7E9B5F4",
+        "level": 5,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.08,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED",
+          "amount_threshold": "WITHIN_LIMITS",
+          "geographic_risk": "LOW",
+          "counterparty_risk": "LOW"
+        },
+        "transaction_fingerprint": "e59fbaeb05b6814d5554bd56fcd741ff",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE",
+        "datalogic_analysis": {
+          "source_pattern": "TREASURY_OUTBOUND",
+          "destination_pattern": "US_DOMESTIC_BUSINESS",
+          "flow_type": "FEDWIRE_SETTLEMENT",
+          "compliance_flags": []
+        }
+      }
+    },
+    "sniffsniff": {
+      "level_2": {
+        "trace_id": "SST-L2-689D7543",
+        "level": 2,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "ledger_analysis": {
+          "source_ledger": "CITIBANK_TREASURY_LEDGER",
+          "destination_ledger": "BOFAUS3N_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true,
+          "posting_status": "POSTED_FINAL"
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED",
+          "visibility_status": "VISIBLE_SPENDABLE"
+        },
+        "audit_hash": "ed0f2d199b92e608745f491500b788e122504c800b119e987093ff3b359e33d9"
+      },
+      "level_3": {
+        "trace_id": "SST-L3-966A3EF2",
+        "level": 3,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "ledger_analysis": {
+          "source_ledger": "CITIBANK_TREASURY_LEDGER",
+          "destination_ledger": "BOFAUS3N_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true,
+          "posting_status": "POSTED_FINAL"
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED",
+          "visibility_status": "VISIBLE_SPENDABLE"
+        },
+        "audit_hash": "97d7371bf1fc3936e65ce54a904a3c0c71b23241944c313adad6d9e5a0118210"
+      },
+      "level_4": {
+        "trace_id": "SST-L4-A0D63CF6",
+        "level": 4,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "ledger_analysis": {
+          "source_ledger": "CITIBANK_TREASURY_LEDGER",
+          "destination_ledger": "BOFAUS3N_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true,
+          "posting_status": "POSTED_FINAL"
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED",
+          "visibility_status": "VISIBLE_SPENDABLE"
+        },
+        "audit_hash": "d556a10216b4a2b41d0788344625c433a959544d58288bf0a8511c6865042749"
+      },
+      "level_5": {
+        "trace_id": "SST-L5-C20C5FDF",
+        "level": 5,
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "transfer_id": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "ledger_analysis": {
+          "source_ledger": "CITIBANK_TREASURY_LEDGER",
+          "destination_ledger": "BOFAUS3N_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true,
+          "posting_status": "POSTED_FINAL"
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED",
+          "visibility_status": "VISIBLE_SPENDABLE"
+        },
+        "audit_hash": "a22b499ace00a3da71f3e6fd8c6c30e2d4bf65d3de36f81dca08e2087c354cfd"
+      }
+    }
+  },
+  "ledgers": {
+    "sender": {
+      "ledger_id": "SL-95FE49A6",
+      "ledger_type": "SENDER_DEBIT",
+      "timestamp": "2026-01-07T20:25:20.738302+00:00",
+      "account": {
+        "name": "Citibank Treasury Account - Kore Collective",
+        "vault_id": "CITI-TREASURY-VAULT-001",
+        "bank": "Citibank N.A.",
+        "swift": "CITIUS33XXX"
+      },
+      "entry": {
+        "type": "DEBIT",
+        "amount": 2000000.0,
+        "currency": "USD",
+        "value_date": "2026-01-07",
+        "posting_date": "2026-01-07",
+        "reference": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "narrative": "FEDWIRE TRANSFER TO 9CAPITAL LP"
+      },
+      "verification": {
+        "status": "VERIFIED",
+        "debit_confirmed": true,
+        "balance_updated": true,
+        "audit_trail": "f6928d5b1c81d31f6947b73653b92d39a704c4251db5ed3eef2c7cefda342f40"
+      }
+    },
+    "receiver": {
+      "ledger_id": "RL-0CA56A23",
+      "ledger_type": "RECEIVER_CREDIT",
+      "timestamp": "2026-01-07T20:25:20.738302+00:00",
+      "account": {
+        "name": "9CAPITAL LP",
+        "account_number": "325123495701",
+        "bank": "Bank of America N.A.",
+        "swift": "BOFAUS3N"
+      },
+      "entry": {
+        "type": "CREDIT",
+        "amount": 2000000.0,
+        "currency": "USD",
+        "value_date": "2026-01-07",
+        "posting_date": "2026-01-07",
+        "reference": "FDW-20260107-B952",
+        "kore_id": "KORE-TXN-45933A47-26010720",
+        "narrative": "FEDWIRE CREDIT FROM Citibank Treasury Account - Kore Collective"
+      },
+      "verification": {
+        "status": "VERIFIED",
+        "credit_confirmed": true,
+        "balance_updated": true,
+        "available_immediately": true,
+        "audit_trail": "f6928d5b1c81d31f6947b73653b92d39a704c4251db5ed3eef2c7cefda342f40"
+      }
+    }
+  },
+  "compliance": {
+    "certificate_id": "CC-20260107-7de5df6c8c00",
+    "timestamp": "2026-01-07T20:25:20.738302+00:00",
+    "transfer_id": "FDW-20260107-B952",
+    "kore_id": "KORE-TXN-45933A47-26010720",
+    "compliance_checks": {
+      "aml_screening": {
+        "status": "PASSED",
+        "screening_date": "2026-01-07",
+        "sanctions_check": "CLEAR",
+        "pep_check": "CLEAR",
+        "adverse_media": "CLEAR"
+      },
+      "kyc_verification": {
+        "status": "VERIFIED",
+        "originator_kyc": "COMPLETE",
+        "beneficiary_kyc": "COMPLETE"
+      },
+      "transaction_monitoring": {
+        "status": "APPROVED",
+        "risk_rating": "LOW",
+        "unusual_activity": "NONE"
+      },
+      "regulatory_reporting": {
+        "ctr_required": true,
+        "ctr_filed": true,
+        "sar_required": false
+      }
+    },
+    "approvals": [
+      {
+        "approver": "BW Maiden",
+        "role": "Governor",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "APPROVED"
+      },
+      {
+        "approver": "General Benjii",
+        "role": "Military Signatory",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "APPROVED"
+      }
+    ],
+    "certification": {
+      "certified_by": "KoreNet Compliance Authority",
+      "certification_date": "2026-01-07",
+      "valid_until": "2027-01-07",
+      "certificate_hash": "A3CC35259BA8512977DA4FE272A6C663"
+    }
+  },
+  "payment_slip": {
+    "slip_id": "PS-D45817C4",
+    "timestamp": "2026-01-07T20:25:20.738302+00:00",
+    "transfer_details": {
+      "transfer_id": "FDW-20260107-B952",
+      "kore_id": "KORE-TXN-45933A47-26010720",
+      "uetr": "071AF3CA-126F-4472-A02B-0BB249E4BB20",
+      "amount": 2000000.0,
+      "currency": "USD",
+      "value_date": "2026-01-07"
+    },
+    "originator": {
+      "name": "Citibank Treasury Account - Kore Collective",
+      "bank": "Citibank N.A.",
+      "swift": "CITIUS33XXX",
+      "routing": "021000089"
+    },
+    "beneficiary": {
+      "name": "9CAPITAL LP",
+      "account": "325123495701",
+      "bank": "Bank of America N.A.",
+      "swift": "BOFAUS3N",
+      "routing": "121000358"
+    },
+    "reference": "PARTICIPATION IN JOINT VENTURE ACTIVITY TO REAL ESTATE",
+    "status": "COMPLETED",
+    "settlement": "T+0 IMMEDIATE",
+    "fedwire_confirmation": "FW1767817520CA2ECF"
+  },
+  "ott": {
+    "ott_id": "OTT-91F14F8B0CA2",
+    "timestamp": "2026-01-07T20:25:20.738302+00:00",
+    "transfer_id": "FDW-20260107-B952",
+    "kore_id": "KORE-TXN-45933A47-26010720",
+    "token_details": {
+      "token_type": "FEDWIRE_SETTLEMENT",
+      "token_value": "255FB5DCCF36FF59843830FD9D546042",
+      "valid_from": "2026-01-07T20:25:20.738302+00:00",
+      "valid_until": "2026-01-07T23:59:59.738302+00:00",
+      "single_use": true,
+      "consumed": true
+    },
+    "authorization": {
+      "authorized_by": "GBCC Operational Authority",
+      "authorization_code": "GBCC-AUTH-9C36E690",
+      "authorization_level": "TREASURY_SOVEREIGN"
+    }
+  },
+  "digital_notarization": {
+    "notarization_id": "NOT-FE6E0666",
+    "timestamp": "2026-01-07T20:25:20.738302+00:00",
+    "document_type": "FEDWIRE_TRANSFER_CONFIRMATION",
+    "transfer_id": "FDW-20260107-B952",
+    "kore_id": "KORE-TXN-45933A47-26010720",
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "signature_id": "SIG-BWM-001",
+        "signature_hash": "85cb7db50803b8157c120f67c453d7c4",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "signature_id": "SIG-GBJ-002",
+        "signature_hash": "49c58c838d9ba27b55a12f5ba00df14a",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "signature_id": "SIG-DAO-003",
+        "signature_hash": "4a4dec0c67b99b5e16f225a859b2895a",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "SIGNED"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Legal Witness",
+        "signature_id": "SIG-NTP-004",
+        "signature_hash": "12bb8d8324d84552a522d74fa43f9128",
+        "timestamp": "2026-01-07T20:25:20.738302+00:00",
+        "status": "SIGNED"
+      }
+    ],
+    "blockchain_anchor": {
+      "chain": "KoreChain",
+      "anchor_hash": "0x9fa2ae132a85c4d12c7d3378e7aa7a5ba5657d3ac3ae044c7cc4af9e3fe82b20",
+      "block_number": 1767817520,
+      "timestamp": "2026-01-07T20:25:20.738302+00:00"
+    },
+    "certification": {
+      "certified": true,
+      "certification_authority": "KoreNet Sovereign Authority",
+      "certification_hash": "8b59abf3eef88a48f14d3d9289916fe599953d8de3529ccc627132d389d4042a"
+    }
+  }
+}

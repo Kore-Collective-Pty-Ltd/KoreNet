@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "documentId": "WC-20260503022306-154AB4",
+  "documentType": "WIRE_CONFIRMATION",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2B-BW-MAIDEN-20260503-8DB730E6",
+  "wireReference": "WIRE-918496A0",
+  "amount": 25000000000,
+  "currency": "ZAR",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:06.6132572Z"
+}

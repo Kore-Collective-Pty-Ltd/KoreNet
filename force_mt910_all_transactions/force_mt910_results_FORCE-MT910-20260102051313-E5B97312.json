@@ -1,0 +1,654 @@
+{
+  "execution_id": "FORCE-MT910-20260102051313-E5B97312",
+  "mode": "FORCE_MT910_ALL_LICK_UV_GENESIS_CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+  "execution_time": "2026-01-02T05:13:13.559976+00:00",
+  "lick_variants": [
+    "standard",
+    "any",
+    "uv",
+    "omni-view",
+    "sovereign",
+    "celestial",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "totality-imax-global-audit-korenation-koreiso"
+  ],
+  "uv_variants": [
+    "uv-standard",
+    "uv-enhanced",
+    "uv-premium",
+    "uv-sovereign",
+    "uv-celestial",
+    "uv-omni",
+    "uv-quantum",
+    "uv-infinity",
+    "novision"
+  ],
+  "genesis_modes": [
+    "genesis-standard",
+    "genesis-enhanced",
+    "genesis-sovereign",
+    "genesis-celestial",
+    "genesis-quantum",
+    "genesis-primeval"
+  ],
+  "celestial_sovereign_quantum_audit_modes": [
+    "celestial-sovereign-quantum-audit-standard",
+    "celestial-sovereign-quantum-audit-enhanced",
+    "celestial-sovereign-quantum-audit-primeval",
+    "celestial-sovereign-quantum-audit-grandmaster",
+    "celestial-sovereign-quantum-audit-totality",
+    "celestial-sovereign-quantum-audit-imax"
+  ],
+  "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
+  "transactions": [
+    {
+      "transaction_id": "ABSA-TREASURY-10K-JUSTIN-PERREIRA",
+      "kore_id": "31122501/88948746-48A6-4B9C-87CC-9856",
+      "uetr": "ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8",
+      "bank": "ABSA",
+      "bank_name": "Absa Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "beneficiary": "Justin Perreira",
+      "account": "9155652600",
+      "amount": 10000.0,
+      "currency": "ZAR",
+      "mt910_ref": "MT910-20260102051313-0883D623",
+      "auth_applied": [
+        {
+          "type": "LICK",
+          "variant": "standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "any",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "uv",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omni-view",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-ultra-sovereign-universal",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-celestial-sovereign-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-ultra-prime-infinity+++",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "primeval-grandmaster",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "totality-imax-global-audit-korenation-koreiso",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-premium",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-omni",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-infinity",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "novision",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-primeval",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-primeval",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-grandmaster",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-totality",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-imax",
+          "status": "APPLIED"
+        }
+      ],
+      "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
+      "final_status": "MT910_FORCED_RELEASED_TO_BENEFICIARY_LEDGER"
+    },
+    {
+      "transaction_id": "FNB-AWANPROP-1B-ZAR",
+      "kore_id": "31122501/9C379B1C-24688BC5-10D615BA-0510ED09",
+      "uetr": "4FD75339-6AE7-4E76-B2A6-E2063EFCD6E1",
+      "bank": "FNB",
+      "bank_name": "First National Bank",
+      "swift_code": "FIRNZAJJ",
+      "beneficiary": "Awanprop",
+      "account": "63099748130",
+      "amount": 1000000000.0,
+      "currency": "ZAR",
+      "mt910_ref": "MT910-20260102051313-7631251C",
+      "auth_applied": [
+        {
+          "type": "LICK",
+          "variant": "standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "any",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "uv",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omni-view",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-ultra-sovereign-universal",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-celestial-sovereign-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-ultra-prime-infinity+++",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "primeval-grandmaster",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "totality-imax-global-audit-korenation-koreiso",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-premium",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-omni",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-infinity",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "novision",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-primeval",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-primeval",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-grandmaster",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-totality",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-imax",
+          "status": "APPLIED"
+        }
+      ],
+      "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
+      "final_status": "MT910_FORCED_RELEASED_TO_BENEFICIARY_LEDGER"
+    },
+    {
+      "transaction_id": "NEDBANK-AWANPROP-300M-ZAR",
+      "kore_id": "31122501/D4B0D723-46E0F80C-60E371EB-23C837DE",
+      "uetr": "08BA9C81-9D53-4411-AFE2-E137669B601F",
+      "bank": "NEDBANK",
+      "bank_name": "Nedbank Limited",
+      "swift_code": "NEDSZAJJ",
+      "beneficiary": "Awan Commodity Group",
+      "account": "1323987592",
+      "amount": 300000000.0,
+      "currency": "ZAR",
+      "mt910_ref": "MT910-20260102051313-B373F2E2",
+      "auth_applied": [
+        {
+          "type": "LICK",
+          "variant": "standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "any",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "uv",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omni-view",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-ultra-sovereign-universal",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-celestial-sovereign-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "omega-ultra-prime-infinity+++",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "primeval-grandmaster",
+          "status": "APPLIED"
+        },
+        {
+          "type": "LICK",
+          "variant": "totality-imax-global-audit-korenation-koreiso",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-premium",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-omni",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "uv-infinity",
+          "status": "APPLIED"
+        },
+        {
+          "type": "UV",
+          "variant": "novision",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-sovereign",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-celestial",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-quantum",
+          "status": "APPLIED"
+        },
+        {
+          "type": "GENESIS",
+          "mode": "genesis-primeval",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-standard",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-enhanced",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-primeval",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-grandmaster",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-totality",
+          "status": "APPLIED"
+        },
+        {
+          "type": "CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+          "mode": "celestial-sovereign-quantum-audit-imax",
+          "status": "APPLIED"
+        }
+      ],
+      "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
+      "final_status": "MT910_FORCED_RELEASED_TO_BENEFICIARY_LEDGER"
+    }
+  ],
+  "mt910_messages": [
+    {
+      "transaction_id": "ABSA-TREASURY-10K-JUSTIN-PERREIRA",
+      "mt910_ref": "MT910-20260102051313-0883D623",
+      "message": "{1:F01ABSAZAJJXXXX0000000000}\n{2:O9101200260102KORENETVXXX00000000001200260102N}\n{3:{108:ce09ea41-dc4e-4fc6-b90c-4e4c8d9ed0d8}}\n{4:\n:20:MT910-20260102051313-0883D623\n:21:31122501/88948746-48A6-4B9C-87CC-9856\n:25:9155652600\n:32A:260625ZAR10000.00\n:50K:/9155652600\nJustin Perreira\n:52A:ABSAZAJJ\nAbsa Bank Limited\n:72:/ACC/CONFIRMATION OF CREDIT\n/BNF/Justin Perreira\n/REF/Treasury Transfer - Justin Perreira\n/DYNAMICS/RELEASED TO BENEFICIARY LEDGER\n:86:/KORE/MT910-20260102051313-0883D623/VAL/260625/CHGS/OUR/RMT/KORENET SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}"
+    },
+    {
+      "transaction_id": "FNB-AWANPROP-1B-ZAR",
+      "mt910_ref": "MT910-20260102051313-7631251C",
+      "message": "{1:F01FIRNZAJJXXXX0000000000}\n{2:O9101200260102KORENETVXXX00000000001200260102N}\n{3:{108:4FD75339-6AE7-4E76-B2A6-E2063EFCD6E1}}\n{4:\n:20:MT910-20260102051313-7631251C\n:21:31122501/9C379B1C-24688BC5-10D615BA-0510ED09\n:25:63099748130\n:32A:260625ZAR1000000000.00\n:50K:/63099748130\nAwanprop\n:52A:FIRNZAJJ\nFirst National Bank\n:72:/ACC/CONFIRMATION OF CREDIT\n/BNF/Awanprop\n/REF/Treasury Allocation - Awanprop\n/DYNAMICS/RELEASED TO BENEFICIARY LEDGER\n:86:/KORE/MT910-20260102051313-7631251C/VAL/260625/CHGS/OUR/RMT/KORENET SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}"
+    },
+    {
+      "transaction_id": "NEDBANK-AWANPROP-300M-ZAR",
+      "mt910_ref": "MT910-20260102051313-B373F2E2",
+      "message": "{1:F01NEDSZAJJXXXX0000000000}\n{2:O9101200260102KORENETVXXX00000000001200260102N}\n{3:{108:08BA9C81-9D53-4411-AFE2-E137669B601F}}\n{4:\n:20:MT910-20260102051313-B373F2E2\n:21:31122501/D4B0D723-46E0F80C-60E371EB-23C837DE\n:25:1323987592\n:32A:260625ZAR300000000.00\n:50K:/1323987592\nAwan Commodity Group\n:52A:NEDSZAJJ\nNedbank Limited\n:72:/ACC/CONFIRMATION OF CREDIT\n/BNF/Awan Commodity Group\n/REF/Vertex Aerospace investment\n/DYNAMICS/RELEASED TO BENEFICIARY LEDGER\n:86:/KORE/MT910-20260102051313-B373F2E2/VAL/260625/CHGS/OUR/RMT/KORENET SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.838836+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.838836+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.838846+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.838851+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.838854+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.838854+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.838854+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 — force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.838854+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.838854+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.838854+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.838854+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

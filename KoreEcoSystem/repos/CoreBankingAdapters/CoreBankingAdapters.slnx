@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CoreBankingAdapters.Core/CoreBankingAdapters.Core.csproj" />
+    <Project Path="src/CoreBankingAdapters.Infrastructure/CoreBankingAdapters.Infrastructure.csproj" />
+    <Project Path="src/CoreBankingAdapters.Service/CoreBankingAdapters.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CoreBankingAdapters.IntegrationTests/CoreBankingAdapters.IntegrationTests.csproj" />
+    <Project Path="tests/CoreBankingAdapters.UnitTests/CoreBankingAdapters.UnitTests.csproj" />
+  </Folder>
+</Solution>

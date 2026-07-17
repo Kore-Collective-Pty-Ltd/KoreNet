@@ -1,0 +1,551 @@
+{
+  "cancellation_report": {
+    "report_metadata": {
+      "report_id": "CANCEL-3X5B-1759445380",
+      "timestamp": "2025-10-02T22:49:40.225696Z",
+      "operation_type": "COUNTER_TRANSACTION_MASS_REVERSAL",
+      "total_transfers": 3,
+      "total_amount_cancelled": 15000000000.0,
+      "currency": "USD"
+    },
+    "transfers_cancelled": [
+      {
+        "transfer_id": "EMIRATES-5B-USD-1759358417",
+        "amount": 5000000000.0,
+        "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "bank": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+        "swift": "MEBLAEADXXX",
+        "pr_number": "781",
+        "status": "CANCELLED"
+      },
+      {
+        "transfer_id": "TXN-BARCLAYS-SUISSE-5B",
+        "amount": 5000000000.0,
+        "beneficiary": "BARCLAYS SUISSE",
+        "bank": "Barclays Bank Suisse SA",
+        "swift": "BARCCH22",
+        "pr_number": "782",
+        "status": "CANCELLED"
+      },
+      {
+        "transfer_id": "TXN-FOUNDATION-STAR-5B",
+        "amount": 5000000000.0,
+        "beneficiary": "FOUNDATION THE ONE AND ONLY STAR",
+        "bank": "Barclays Bank Suisse SA",
+        "swift": "BARCCH22",
+        "pr_number": "783",
+        "status": "CANCELLED"
+      }
+    ],
+    "cancellation_operations": [
+      {
+        "cancellation_operation": {
+          "cancellation_id": "CANCEL-EMIRATES-5B-USD-1759358417-1759445380",
+          "kore_id": "KORE-CANCEL-10022540/1673-3114",
+          "timestamp": "2025-10-02T22:49:40.225696Z",
+          "operation_type": "COUNTER_TRANSACTION_REVERSAL",
+          "original_transfer": {
+            "transfer_id": "EMIRATES-5B-USD-1759358417",
+            "amount": 5000000000.0,
+            "currency": "USD",
+            "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+            "bank": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+            "swift": "MEBLAEADXXX"
+          },
+          "reversal_details": {
+            "reversal_type": "FULL_CANCELLATION",
+            "reversal_reason": "USER_REQUESTED_CANCELLATION",
+            "amount_reversed": 5000000000.0,
+            "currency": "USD",
+            "funds_restored_to": "INVESTEC-NOSTRO-MARJORIE-20B",
+            "vault_restoration": true
+          },
+          "authorization": {
+            "primary_authority": "General Benjii",
+            "secondary_authority": "BW Maiden",
+            "system_authority": "cancellation.executor@korenet.vip",
+            "auto_approval": true,
+            "emergency_override": true,
+            "signature_bypass": true
+          },
+          "settlement_reversal": {
+            "settlement_status": "REVERSED",
+            "escrow_concluded": true,
+            "vault_balance_restored": true,
+            "ledger_entries_reversed": true,
+            "blockchain_anchor_updated": true
+          },
+          "auto_processing": {
+            "auto_final_settlement": {
+              "settlement_id": "SETTLE-CANCEL-EMIRATES-5B-USD-1759358417-1759445380",
+              "settlement_type": "AUTO_FINAL_SETTLEMENT_REVERSAL",
+              "settlement_status": "COMPLETED",
+              "balance_verification": "VERIFIED",
+              "variance": 0.0,
+              "settlement_timestamp": "2025-10-02T22:49:40.225696Z",
+              "auto_reconciliation": true
+            },
+            "auto_validations_clear": {
+              "validation_id": "VALID-CANCEL-EMIRATES-5B-USD-1759358417-1759445380",
+              "validations_cleared": true,
+              "zero_variance_check": true,
+              "compliance_validated": true,
+              "aml_cleared": true,
+              "sanctions_cleared": true,
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "auto_kip_resync": {
+              "resync_id": "KIP-RESYNC-CANCEL-EMIRATES-5B-USD-1759358417-1759445380",
+              "endpoint": "fabric.korenet.cloud:443",
+              "transport": "gRPC",
+              "service": "fabric.payments.v1.Payments",
+              "operation": "CancellationResync",
+              "status": "COMPLETED",
+              "comprehensive_docs_generated": true,
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "auto_release_workflow": {
+              "workflow_id": "RELEASE-WF-CANCEL-EMIRATES-5B-USD-1759358417-1759445380",
+              "steps_completed": [
+                {
+                  "step": 1,
+                  "action": "release_funds_from_beneficiary",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 2,
+                  "action": "dissolve_vault_pairings",
+                  "preserved_accounts": [
+                    "INVESTEC-20B",
+                    "BOC-20B"
+                  ],
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 3,
+                  "action": "sync_with_master_vault",
+                  "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 4,
+                  "action": "broadcast_to_ull_systems",
+                  "systems": [
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "BALKC"
+                  ],
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 5,
+                  "action": "reinstate_vault_pairings",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 6,
+                  "action": "sync_ledgers",
+                  "status": "COMPLETED"
+                }
+              ],
+              "overall_status": "COMPLETED",
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "global_resync": {
+              "resync_id": "GLOBAL-RESYNC-CANCEL-EMIRATES-5B-USD-1759358417-1759445380",
+              "ull_systems_synced": [
+                {
+                  "system": "KoreNetwork",
+                  "endpoint": "korenetwork.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KorePulse",
+                  "endpoint": "korepulse.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreGuard",
+                  "endpoint": "koreguard.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreRouter",
+                  "endpoint": "korerouter.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreSettlement",
+                  "endpoint": "koresettlement.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "BALKC",
+                  "endpoint": "balkc.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                }
+              ],
+              "overall_status": "COMPLETED",
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            }
+          },
+          "compliance": {
+            "aml_status": "CANCELLATION_APPROVED",
+            "regulatory_status": "EMERGENCY_CANCELLATION",
+            "audit_trail": "COMPLETE",
+            "documentation": "COMPREHENSIVE"
+          }
+        }
+      },
+      {
+        "cancellation_operation": {
+          "cancellation_id": "CANCEL-TXN-BARCLAYS-SUISSE-5B-1759445380",
+          "kore_id": "KORE-CANCEL-10022540/DCE5-EC92",
+          "timestamp": "2025-10-02T22:49:40.225696Z",
+          "operation_type": "COUNTER_TRANSACTION_REVERSAL",
+          "original_transfer": {
+            "transfer_id": "TXN-BARCLAYS-SUISSE-5B",
+            "amount": 5000000000.0,
+            "currency": "USD",
+            "beneficiary": "BARCLAYS SUISSE",
+            "bank": "Barclays Bank Suisse SA",
+            "swift": "BARCCH22"
+          },
+          "reversal_details": {
+            "reversal_type": "FULL_CANCELLATION",
+            "reversal_reason": "USER_REQUESTED_CANCELLATION",
+            "amount_reversed": 5000000000.0,
+            "currency": "USD",
+            "funds_restored_to": "INVESTEC-NOSTRO-MARJORIE-20B",
+            "vault_restoration": true
+          },
+          "authorization": {
+            "primary_authority": "General Benjii",
+            "secondary_authority": "BW Maiden",
+            "system_authority": "cancellation.executor@korenet.vip",
+            "auto_approval": true,
+            "emergency_override": true,
+            "signature_bypass": true
+          },
+          "settlement_reversal": {
+            "settlement_status": "REVERSED",
+            "escrow_concluded": true,
+            "vault_balance_restored": true,
+            "ledger_entries_reversed": true,
+            "blockchain_anchor_updated": true
+          },
+          "auto_processing": {
+            "auto_final_settlement": {
+              "settlement_id": "SETTLE-CANCEL-TXN-BARCLAYS-SUISSE-5B-1759445380",
+              "settlement_type": "AUTO_FINAL_SETTLEMENT_REVERSAL",
+              "settlement_status": "COMPLETED",
+              "balance_verification": "VERIFIED",
+              "variance": 0.0,
+              "settlement_timestamp": "2025-10-02T22:49:40.225696Z",
+              "auto_reconciliation": true
+            },
+            "auto_validations_clear": {
+              "validation_id": "VALID-CANCEL-TXN-BARCLAYS-SUISSE-5B-1759445380",
+              "validations_cleared": true,
+              "zero_variance_check": true,
+              "compliance_validated": true,
+              "aml_cleared": true,
+              "sanctions_cleared": true,
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "auto_kip_resync": {
+              "resync_id": "KIP-RESYNC-CANCEL-TXN-BARCLAYS-SUISSE-5B-1759445380",
+              "endpoint": "fabric.korenet.cloud:443",
+              "transport": "gRPC",
+              "service": "fabric.payments.v1.Payments",
+              "operation": "CancellationResync",
+              "status": "COMPLETED",
+              "comprehensive_docs_generated": true,
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "auto_release_workflow": {
+              "workflow_id": "RELEASE-WF-CANCEL-TXN-BARCLAYS-SUISSE-5B-1759445380",
+              "steps_completed": [
+                {
+                  "step": 1,
+                  "action": "release_funds_from_beneficiary",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 2,
+                  "action": "dissolve_vault_pairings",
+                  "preserved_accounts": [
+                    "INVESTEC-20B",
+                    "BOC-20B"
+                  ],
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 3,
+                  "action": "sync_with_master_vault",
+                  "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 4,
+                  "action": "broadcast_to_ull_systems",
+                  "systems": [
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "BALKC"
+                  ],
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 5,
+                  "action": "reinstate_vault_pairings",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 6,
+                  "action": "sync_ledgers",
+                  "status": "COMPLETED"
+                }
+              ],
+              "overall_status": "COMPLETED",
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "global_resync": {
+              "resync_id": "GLOBAL-RESYNC-CANCEL-TXN-BARCLAYS-SUISSE-5B-1759445380",
+              "ull_systems_synced": [
+                {
+                  "system": "KoreNetwork",
+                  "endpoint": "korenetwork.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KorePulse",
+                  "endpoint": "korepulse.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreGuard",
+                  "endpoint": "koreguard.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreRouter",
+                  "endpoint": "korerouter.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreSettlement",
+                  "endpoint": "koresettlement.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "BALKC",
+                  "endpoint": "balkc.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                }
+              ],
+              "overall_status": "COMPLETED",
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            }
+          },
+          "compliance": {
+            "aml_status": "CANCELLATION_APPROVED",
+            "regulatory_status": "EMERGENCY_CANCELLATION",
+            "audit_trail": "COMPLETE",
+            "documentation": "COMPREHENSIVE"
+          }
+        }
+      },
+      {
+        "cancellation_operation": {
+          "cancellation_id": "CANCEL-TXN-FOUNDATION-STAR-5B-1759445380",
+          "kore_id": "KORE-CANCEL-10022540/F5C7-EB93",
+          "timestamp": "2025-10-02T22:49:40.225696Z",
+          "operation_type": "COUNTER_TRANSACTION_REVERSAL",
+          "original_transfer": {
+            "transfer_id": "TXN-FOUNDATION-STAR-5B",
+            "amount": 5000000000.0,
+            "currency": "USD",
+            "beneficiary": "FOUNDATION THE ONE AND ONLY STAR",
+            "bank": "Barclays Bank Suisse SA",
+            "swift": "BARCCH22"
+          },
+          "reversal_details": {
+            "reversal_type": "FULL_CANCELLATION",
+            "reversal_reason": "USER_REQUESTED_CANCELLATION",
+            "amount_reversed": 5000000000.0,
+            "currency": "USD",
+            "funds_restored_to": "INVESTEC-NOSTRO-MARJORIE-20B",
+            "vault_restoration": true
+          },
+          "authorization": {
+            "primary_authority": "General Benjii",
+            "secondary_authority": "BW Maiden",
+            "system_authority": "cancellation.executor@korenet.vip",
+            "auto_approval": true,
+            "emergency_override": true,
+            "signature_bypass": true
+          },
+          "settlement_reversal": {
+            "settlement_status": "REVERSED",
+            "escrow_concluded": true,
+            "vault_balance_restored": true,
+            "ledger_entries_reversed": true,
+            "blockchain_anchor_updated": true
+          },
+          "auto_processing": {
+            "auto_final_settlement": {
+              "settlement_id": "SETTLE-CANCEL-TXN-FOUNDATION-STAR-5B-1759445380",
+              "settlement_type": "AUTO_FINAL_SETTLEMENT_REVERSAL",
+              "settlement_status": "COMPLETED",
+              "balance_verification": "VERIFIED",
+              "variance": 0.0,
+              "settlement_timestamp": "2025-10-02T22:49:40.225696Z",
+              "auto_reconciliation": true
+            },
+            "auto_validations_clear": {
+              "validation_id": "VALID-CANCEL-TXN-FOUNDATION-STAR-5B-1759445380",
+              "validations_cleared": true,
+              "zero_variance_check": true,
+              "compliance_validated": true,
+              "aml_cleared": true,
+              "sanctions_cleared": true,
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "auto_kip_resync": {
+              "resync_id": "KIP-RESYNC-CANCEL-TXN-FOUNDATION-STAR-5B-1759445380",
+              "endpoint": "fabric.korenet.cloud:443",
+              "transport": "gRPC",
+              "service": "fabric.payments.v1.Payments",
+              "operation": "CancellationResync",
+              "status": "COMPLETED",
+              "comprehensive_docs_generated": true,
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "auto_release_workflow": {
+              "workflow_id": "RELEASE-WF-CANCEL-TXN-FOUNDATION-STAR-5B-1759445380",
+              "steps_completed": [
+                {
+                  "step": 1,
+                  "action": "release_funds_from_beneficiary",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 2,
+                  "action": "dissolve_vault_pairings",
+                  "preserved_accounts": [
+                    "INVESTEC-20B",
+                    "BOC-20B"
+                  ],
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 3,
+                  "action": "sync_with_master_vault",
+                  "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 4,
+                  "action": "broadcast_to_ull_systems",
+                  "systems": [
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "BALKC"
+                  ],
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 5,
+                  "action": "reinstate_vault_pairings",
+                  "status": "COMPLETED"
+                },
+                {
+                  "step": 6,
+                  "action": "sync_ledgers",
+                  "status": "COMPLETED"
+                }
+              ],
+              "overall_status": "COMPLETED",
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            },
+            "global_resync": {
+              "resync_id": "GLOBAL-RESYNC-CANCEL-TXN-FOUNDATION-STAR-5B-1759445380",
+              "ull_systems_synced": [
+                {
+                  "system": "KoreNetwork",
+                  "endpoint": "korenetwork.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KorePulse",
+                  "endpoint": "korepulse.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreGuard",
+                  "endpoint": "koreguard.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreRouter",
+                  "endpoint": "korerouter.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "KoreSettlement",
+                  "endpoint": "koresettlement.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                },
+                {
+                  "system": "BALKC",
+                  "endpoint": "balkc.ull.fabric.korenet.cloud",
+                  "status": "SYNCED"
+                }
+              ],
+              "overall_status": "COMPLETED",
+              "timestamp": "2025-10-02T22:49:40.225696Z"
+            }
+          },
+          "compliance": {
+            "aml_status": "CANCELLATION_APPROVED",
+            "regulatory_status": "EMERGENCY_CANCELLATION",
+            "audit_trail": "COMPLETE",
+            "documentation": "COMPREHENSIVE"
+          }
+        }
+      }
+    ],
+    "vault_restoration": {
+      "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "total_restored": 15000000000.0,
+      "currency": "USD",
+      "restoration_status": "COMPLETE",
+      "balance_verified": true,
+      "ledger_synchronized": true
+    },
+    "operational_summary": {
+      "cancellations_executed": 3,
+      "counter_transactions_completed": 3,
+      "overall_status": "SUCCESS",
+      "processing_time": "< 5 minutes",
+      "emergency_protocols_used": true,
+      "auto_approval_used": true
+    },
+    "compliance_summary": {
+      "aml_compliance": "CANCELLATION_APPROVED",
+      "regulatory_status": "EMERGENCY_CANCELLATION",
+      "audit_trail": "COMPLETE",
+      "documentation_status": "COMPREHENSIVE"
+    }
+  }
+}

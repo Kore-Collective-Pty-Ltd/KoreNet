@@ -1,0 +1,160 @@
+name: dotnet-build
+
+on:
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
+  workflow_dispatch:
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
+
+jobs:
+  conflict-check:
+    runs-on: [self-hosted, linux]
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail on unresolved merge conflict markers
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE="${{ github.base_ref }}"
+            git fetch origin "$BASE" --depth=1 || true
+            CHANGED="$(git diff --name-only "origin/${BASE}"...HEAD || true)"
+          else
+            CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+          fi
+          if [[ -z "${CHANGED}" ]]; then
+            exit 0
+          fi
+          FILTERED="$(printf '%s\n' "${CHANGED}" | grep -Ev '\.lock$|\.tgz$|^bin/|^obj/|^vendor/' || true)"
+          if [[ -z "${FILTERED}" ]]; then
+            exit 0
+          fi
+          FOUND=0
+          while IFS= read -r f; do
+            [[ -n "$f" && -f "$f" ]] || continue
+            if grep -nE '^(<<<<<<< |>>>>>>> |={7}$)' -H -- "$f"; then
+              FOUND=1
+            fi
+          done <<< "${FILTERED}"
+          if [[ "$FOUND" -eq 1 ]]; then
+            echo "Conflict markers found in changed files. Please resolve before pushing."
+            exit 1
+          fi
+
+  build:
+    needs: conflict-check
+    runs-on: [self-hosted, linux]
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Resolve build target
+        id: target
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "restore=KoreNet.API/KoreNet.API.csproj" >> "$GITHUB_OUTPUT"
+            echo "build=KoreNet.API/KoreNet.API.csproj" >> "$GITHUB_OUTPUT"
+          else
+            echo "restore=KoreNet.Solution.sln" >> "$GITHUB_OUTPUT"
+            echo "build=KoreNet.Solution.sln" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Clean
+        continue-on-error: true
+        run: dotnet clean "${{ steps.target.outputs.build }}"
+      - name: Restore
+        id: restore
+        continue-on-error: true
+        run: dotnet restore "${{ steps.target.outputs.restore }}"
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: dotnet build "${{ steps.target.outputs.build }}" -c Release --no-restore -m:1
+      - name: Notify Teams (non-blocking)
+        if: always()
+        continue-on-error: true
+        run: |
+          BUILD_OUTCOME="${{ steps.build.outcome }}"
+          RESTORE_OUTCOME="${{ steps.restore.outcome }}"
+          if [[ "${BUILD_OUTCOME}" == "success" && "${RESTORE_OUTCOME}" == "success" ]]; then
+            STATUS="success"
+            COLOR="good"
+          else
+            STATUS="failure (restore=${RESTORE_OUTCOME}, build=${BUILD_OUTCOME})"
+            COLOR="attention"
+          fi
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          if [[ -n "${PR_NUMBER}" ]]; then
+            MSG="dotnet-build: ${STATUS} (PR #${PR_NUMBER})"
+          else
+            MSG="dotnet-build: ${STATUS} on ${GITHUB_REF}"
+          fi
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg title "KoreNet Build Notification" \
+            --arg text "${MSG}" \
+            --arg color "${COLOR}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"},
+                    {"type": "TextBlock", "text": $text, "wrap": true, "color": $color}
+                  ]
+                }
+              }]
+            }')
+          curl -X POST -H 'Content-type: application/json' \
+            --data "${PAYLOAD}" \
+            "${WEBHOOK}" || true
+
+  fail-gate-enforcement:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run fail-gate enforcer tests
+        run: |
+          python -m pip install --upgrade pip
+          # The fail-gate enforcer test module imports
+          # `korenet_infrastructure.sovereign.fail_gate_enforcer`, which triggers
+          # `korenet_infrastructure.sovereign.__init__` (eager-imports
+          # `ecosystem_production_hardening` -> `korenet_infrastructure.services.__init__`
+          # -> `payment_remittance_aggregator_r255` -> `requests`, and downstream sovereign
+          # binder modules -> `reportlab`). The lean `pip install pytest` recipe used to
+          # fail at import collection with ModuleNotFoundError. Install the small set of
+          # third-party deps the eager-import chain actually requires so the test can run.
+          pip install pytest requests reportlab cryptography pydantic fastapi
+          pip install -r requirements.txt
+          pip install pytest
+          pytest tests/test_fail_gate_enforcer.py -q

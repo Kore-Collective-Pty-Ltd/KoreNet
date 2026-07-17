@@ -1,0 +1,45 @@
+# Approval Playbook Execution Report
+
+**Document:** `APPROVAL_PLAYBOOK.md`
+**Execution class:** Production deploy runbook refresh (`sovereign-liquidity-production-deploy-v1`)
+**Correlation ID:** `e19d8754-dba6-4388-b485-7bc52e6374e0`
+**Refreshed at:** 2026-06-18T10:34:22Z (UTC)
+**Overall scaffold result:** **PASS**
+**SPENDABLE state:** **true**
+
+---
+
+## Production deploy attestation
+
+| Item | Value |
+| --- | --- |
+| Runbook | `sovereign-liquidity-production-deploy-v1` |
+| Evidence root | `evidence/sovereign-liquidity/` |
+| LICK key resolved | True |
+| Phases A-E complete | True |
+| Approved checkpoints | 39 |
+| Pending checkpoints | 0 |
+
+---
+
+## SPENDABLE gate (section 9.2)
+
+| # | Condition | Status |
+| --- | --- | --- |
+| 1 | Phases A-E signed | **PASS** |
+| 2 | E7 Commander + Treasurer multisig + quorum LICK | **PASS** |
+| 3 | Operator dashboard / exchange attestation (E2, E3) | **PASS** |
+| 4 | Reconciliation (E6) | **PASS** |
+| 5 | KBTC backing policy | **PASS** |
+| 6 | Bridge armed with corridor budget | **PASS** |
+| 7 | Risk gates RG-E1-E5 | **PASS** |
+| 8 | PNR Armed, kill-switch not armed | **PASS** |
+| 9 | Audit manifest LICK-signed | **PASS** |
+
+---
+
+## Operator note
+
+This report was refreshed by `sovereign-liquidity-production-deploy-v1`. SPENDABLE remains governed by
+all nine gates in `spendable_gates.py`. No funds move without explicit
+payment runbooks and confirmation phrases.

@@ -1,0 +1,50 @@
+
+═══════════════════════════════════════════════════════════════════════════════
+                           KORE COLLECTIVE PTY LTD
+                           PAYMENT CONFIRMATION
+═══════════════════════════════════════════════════════════════════════════════
+
+PAYMENT REFERENCE: EMIRATES-9B-ZAR-USD-1759358417
+CONFIRMATION DATE: 2025-10-01 22:40:17 UTC
+
+PAYMENT DETAILS
+Amount: USD 486,486,486.49
+Currency: USD
+Purpose: 9B ZAR to USD Conversion T+0 Flash Settlement
+Reference: EMIRATES-9B-ZAR-USD-T0
+
+ORIGINATOR INFORMATION
+Name: KORE COLLECTIVE PTY LTD
+Account: KORE-TREASURY-001
+Registration: 2020/118214/07
+
+BENEFICIARY INFORMATION
+Name: KHADIJA ISLAM PERFUME TRADING L.L.C
+Account: 3708501517102
+IBAN: AE100340003708501517102
+Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
+SWIFT Code: MEBLAEADXXX
+Country: UNITED ARAB EMIRATES
+
+SETTLEMENT INFORMATION
+Settlement Mode: T+0
+Settlement Status: COMPLETED
+Value Date: 2025-10-01
+UETR: 5e00e5e7-8e9b-48d5-9b1c-2ec9f88dffb7
+KoreID: KORE-TXN-10012517/BDA0-FB6D
+
+COMPLIANCE & SECURITY
+AML Screening: PASSED
+KYC Verification: VERIFIED
+OFAC Check: CLEARED
+Transaction Hash: 45a6e758a32eca887ae533c32422f0cdd86d1970aa380eded574ba1e4a8b6359
+
+DIGITAL NOTARIZATION
+BW Maiden Governor: SIGNED
+General Benjii: SIGNED
+Kore Society Sovereign DAO Cooperative: SIGNED
+Notary Public: SIGNED
+
+═══════════════════════════════════════════════════════════════════════════════
+          This payment confirmation is digitally signed and legally binding
+═══════════════════════════════════════════════════════════════════════════════

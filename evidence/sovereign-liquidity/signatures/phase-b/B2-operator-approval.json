@@ -1,0 +1,24 @@
+{
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Operator)",
+  "artifactRef": "contracts/verification/",
+  "artifactHash": "c6044dda07e14baf784f2a49b4f518ce6efa60400473e0fbd25c2cb917d00f26",
+  "signerId": "ml2026",
+  "checkpointId": "B2",
+  "role": "Operator",
+  "signerName": "Millicent E Bozeman",
+  "policyVersion": "1.0.0",
+  "multisigTxRef": "MSIG-B2-ml2026",
+  "phase": "phase-b",
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Operator",
+      "Treasurer"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
+}

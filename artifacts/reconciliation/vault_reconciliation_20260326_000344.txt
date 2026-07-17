@@ -1,0 +1,135 @@
+================================================================================
+KORENET VAULT RECONCILIATION REPORT
+================================================================================
+
+Timestamp: 2026-03-26T00:03:44.786920
+
+SUMMARY
+--------------------------------------------------------------------------------
+Total Vaults: 20
+Completed: 0
+Errors: 20
+Changes Needed: 0
+
+VAULT DETAILS
+--------------------------------------------------------------------------------
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 
+Type: unknown
+Status: error
+Errors:
+  - Could not fetch vault details

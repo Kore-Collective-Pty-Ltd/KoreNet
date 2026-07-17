@@ -1,0 +1,463 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kore-orchestration
+  labels:
+    name: kore-orchestration
+    security: military-grade
+    compliance: enterprise
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: master-orchestrator
+  namespace: kore-orchestration
+  annotations:
+    azure.workload.identity/client-id: "korenet-orchestrator-identity"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: master-orchestrator-role
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints", "configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "statefulsets", "daemonsets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch"]
+- apiGroups: ["batch"]
+  resources: ["jobs", "cronjobs"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["ingresses", "networkpolicies"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["monitoring.coreos.com"]
+  resources: ["servicemonitors", "prometheusrules"]
+  verbs: ["get", "list", "watch", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: master-orchestrator-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: master-orchestrator-role
+subjects:
+- kind: ServiceAccount
+  name: master-orchestrator
+  namespace: kore-orchestration
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orchestrator-config
+  namespace: kore-orchestration
+data:
+  modules.json: |
+    {
+      "core_modules": [
+        "KoreChain", "KoreBridge", "KoreLedger", "KoreVault", "KoreID"
+      ],
+      "ai_modules": [
+        "Livinci", "InvisibleHand", "KoreAI", "NvidiaAIFoundry", "AzureAIFoundry"
+      ],
+      "payment_modules": [
+        "KorePay", "KoreRouter", "KoreNow", "KoreSettlement", "PayLockX"
+      ],
+      "identity_modules": [
+        "KoreID", "KorePassport", "Sentinel.Persona"
+      ],
+      "monitoring_modules": [
+        "KorePulse", "KoreDoctor", "Benjii", "SniffSniff", "Watchdog"
+      ],
+      "integration_modules": [
+        "KoreMesh", "KoreTunnel", "GlobalMesh", "ApiKoreMesh"
+      ],
+      "compliance_modules": [
+        "KoreGuard", "Validation", "Compliance", "KCSA"
+      ],
+      "smart_contract_modules": [
+        "Escrow", "SmartContracts", "Tokenization", "Stablecoin"
+      ],
+      "financial_modules": [
+        "Treasury", "FX", "FlashLoans", "FlashMint", "LiquidityCard"
+      ],
+      "universal_modules": [
+        "ULL", "UFG", "UCC", "KoreValues", "KoreOracle"
+      ]
+    }
+  personas.json: |
+    {
+      "personas": [
+        {
+          "name": "General Benjii",
+          "role": "Command Center",
+          "capabilities": ["monitoring", "orchestration", "decision_making", "military_ops"],
+          "ai_model": "gpt-4-turbo",
+          "priority": "critical"
+        },
+        {
+          "name": "Livinci",
+          "role": "Economic Engine",
+          "capabilities": ["economic_modeling", "policy_enforcement", "market_analysis", "forecasting"],
+          "ai_model": "claude-3-opus",
+          "priority": "critical"
+        },
+        {
+          "name": "Invisible Hand",
+          "role": "Market Stability",
+          "capabilities": ["market_making", "liquidity_management", "risk_assessment", "stabilization"],
+          "ai_model": "gpt-4-turbo",
+          "priority": "high"
+        },
+        {
+          "name": "Sentinel",
+          "role": "Security Guardian",
+          "capabilities": ["threat_detection", "compliance_monitoring", "fraud_prevention", "audit"],
+          "ai_model": "claude-3-sonnet",
+          "priority": "critical"
+        },
+        {
+          "name": "KoreDoctor",
+          "role": "System Health",
+          "capabilities": ["diagnostics", "healing", "optimization", "performance_tuning"],
+          "ai_model": "gpt-4",
+          "priority": "high"
+        },
+        {
+          "name": "Morrison",
+          "role": "Data Intelligence",
+          "capabilities": ["data_analysis", "pattern_recognition", "insights", "reporting"],
+          "ai_model": "claude-3-sonnet",
+          "priority": "medium"
+        },
+        {
+          "name": "SniffSniff",
+          "role": "Network Monitor",
+          "capabilities": ["traffic_analysis", "anomaly_detection", "network_security", "packet_inspection"],
+          "ai_model": "gpt-4",
+          "priority": "high"
+        },
+        {
+          "name": "Watchdog",
+          "role": "Compliance Officer",
+          "capabilities": ["regulatory_compliance", "policy_enforcement", "audit_trails", "reporting"],
+          "ai_model": "claude-3-sonnet",
+          "priority": "high"
+        }
+      ]
+    }
+  integration_matrix.json: |
+    {
+      "cross_module_integrations": {
+        "KoreID": {
+          "integrates_with": ["all_modules"],
+          "provides": ["identity", "authentication", "authorization", "kore_id_generation"],
+          "protocol": "gRPC",
+          "port": 50051
+        },
+        "KorePulse": {
+          "integrates_with": ["all_modules"],
+          "provides": ["real_time_monitoring", "metrics", "alerts", "dashboards"],
+          "protocol": "HTTP/2",
+          "port": 8080
+        },
+        "KoreBridge": {
+          "integrates_with": ["KorePay", "KoreRouter", "KoreNow", "KoreSettlement", "SWIFT", "ISO20022"],
+          "provides": ["message_translation", "protocol_bridging", "format_conversion"],
+          "protocol": "gRPC",
+          "port": 50052
+        },
+        "Escrow": {
+          "integrates_with": ["SmartContracts", "KoreChain", "KorePay", "KoreVault"],
+          "provides": ["escrow_management", "smart_contract_execution", "fund_locking"],
+          "protocol": "gRPC",
+          "port": 50053
+        },
+        "NvidiaAIFoundry": {
+          "integrates_with": ["Livinci", "InvisibleHand", "KoreAI", "all_ai_modules"],
+          "provides": ["gpu_acceleration", "model_serving", "inference", "training"],
+          "protocol": "HTTP/2",
+          "port": 8000
+        },
+        "KorePassport": {
+          "integrates_with": ["KoreID", "Sentinel", "Compliance", "KoreGuard"],
+          "provides": ["cross_border_identity", "kyc_verification", "aml_screening"],
+          "protocol": "gRPC",
+          "port": 50054
+        },
+        "KoreNow": {
+          "integrates_with": ["KorePay", "KoreRouter", "KoreSettlement", "KoreBridge"],
+          "provides": ["real_time_settlement", "instant_payments", "clearing"],
+          "protocol": "gRPC",
+          "port": 50055
+        },
+        "KoreRouter": {
+          "integrates_with": ["KorePay", "KoreNow", "KoreBridge", "PayLockX", "all_payment_modules"],
+          "provides": ["intelligent_routing", "path_optimization", "cost_minimization"],
+          "protocol": "gRPC",
+          "port": 50056
+        },
+        "ULL": {
+          "integrates_with": ["KoreLedger", "KoreChain", "all_ledger_modules"],
+          "provides": ["universal_ledger", "cross_ledger_sync", "distributed_consensus"],
+          "protocol": "gRPC",
+          "port": 50057
+        },
+        "SymbolicReasoning": {
+          "integrates_with": ["Livinci", "InvisibleHand", "all_ai_modules"],
+          "provides": ["symbolic_ai", "logical_reasoning", "rule_engine", "decision_trees"],
+          "protocol": "gRPC",
+          "port": 50058
+        }
+      }
+    }
+  nvidia_ai_config.json: |
+    {
+      "nvidia_ai_foundry": {
+        "enabled": true,
+        "gpu_nodes": ["ai_ml_node_pool"],
+        "models": [
+          {
+            "name": "llama-3-70b",
+            "use_case": "economic_modeling",
+            "gpu_memory": "80GB",
+            "replicas": 2
+          },
+          {
+            "name": "mistral-large",
+            "use_case": "risk_assessment",
+            "gpu_memory": "40GB",
+            "replicas": 2
+          },
+          {
+            "name": "codellama-34b",
+            "use_case": "smart_contract_analysis",
+            "gpu_memory": "40GB",
+            "replicas": 1
+          }
+        ],
+        "inference_endpoints": {
+          "economic_engine": "http://nvidia-ai-foundry.kore-orchestration:8000/v1/economic",
+          "risk_engine": "http://nvidia-ai-foundry.kore-orchestration:8000/v1/risk",
+          "contract_analyzer": "http://nvidia-ai-foundry.kore-orchestration:8000/v1/contracts"
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: master-orchestrator
+  namespace: kore-orchestration
+  labels:
+    app: master-orchestrator
+    version: "7.7.7"
+    tier: orchestration
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: master-orchestrator
+  template:
+    metadata:
+      labels:
+        app: master-orchestrator
+        version: "7.7.7"
+        tier: orchestration
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: master-orchestrator
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - master-orchestrator
+            topologyKey: kubernetes.io/hostname
+      containers:
+      - name: orchestrator
+        image: korenetsacr.azurecr.io/master-orchestrator:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080;http://+:50051"
+        - name: ORCHESTRATION_MODE
+          value: "MASTER"
+        - name: AI_INTEGRATION_ENABLED
+          value: "true"
+        - name: NVIDIA_AI_FOUNDRY_ENDPOINT
+          value: "http://nvidia-ai-foundry.kore-orchestration:8000"
+        - name: AZURE_AI_FOUNDRY_ENDPOINT
+          value: "https://ai.azure.com/korenation"
+        - name: KOREID_SERVICE_ENDPOINT
+          value: "koreid-service.korenet:50051"
+        - name: KOREPULSE_SERVICE_ENDPOINT
+          value: "korepulse-service.korenet:8080"
+        - name: KOREBRIDGE_SERVICE_ENDPOINT
+          value: "korebridge-service.korenet:50052"
+        - name: ESCROW_SERVICE_ENDPOINT
+          value: "escrow-service.korenet:50053"
+        - name: KOREPASSPORT_SERVICE_ENDPOINT
+          value: "korepassport-service.korenet:50054"
+        - name: KORENOW_SERVICE_ENDPOINT
+          value: "korenow-service.korenet:50055"
+        - name: KOREROUTER_SERVICE_ENDPOINT
+          value: "korerouter-service.korenet:50056"
+        - name: ULL_SERVICE_ENDPOINT
+          value: "ull-service.korenet:50057"
+        - name: SYMBOLIC_REASONING_ENDPOINT
+          value: "symbolic-reasoning.kore-orchestration:50058"
+        - name: BENJII_COMMAND_CENTER_ENDPOINT
+          value: "benjii-controlplane.korenation:8080"
+        - name: LIVINCI_ORCHESTRATOR_ENDPOINT
+          value: "livinci-orchestrator.korenation:8080"
+        - name: INVISIBLE_HAND_ENDPOINT
+          value: "invisible-hand.korenation:8080"
+        - name: AZURE_KEY_VAULT_URI
+          value: "https://wildcardcloudcert.vault.azure.net/"
+        - name: TLS_CERT_SECRET_NAME
+          value: "wildcardcloudcert-tls"
+        - name: MILITARY_GRADE_SECURITY
+          value: "enabled"
+        - name: CROSS_LEVEL_INTEGRATION
+          value: "enabled"
+        - name: PERSONA_AI_ENABLED
+          value: "true"
+        - name: QUANTUM_ENCRYPTION
+          value: "enabled"
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+          readOnly: true
+        - name: tls-certs
+          mountPath: /app/certs
+          readOnly: true
+        - name: cache
+          mountPath: /app/cache
+        resources:
+          requests:
+            memory: "8Gi"
+            cpu: "4000m"
+          limits:
+            memory: "16Gi"
+            cpu: "8000m"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health/startup
+            port: 8080
+          initialDelaySeconds: 0
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 30
+      volumes:
+      - name: config
+        configMap:
+          name: orchestrator-config
+      - name: tls-certs
+        secret:
+          secretName: wildcardcloudcert-fullchain
+      - name: cache
+        emptyDir:
+          sizeLimit: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: master-orchestrator
+  namespace: kore-orchestration
+  labels:
+    app: master-orchestrator
+spec:
+  type: ClusterIP
+  ports:
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+    protocol: TCP
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  selector:
+    app: master-orchestrator
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: master-orchestrator-ingress
+  namespace: kore-orchestration
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/rate-limit: "1000"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - orchestrator.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: orchestrator.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: master-orchestrator
+            port:
+              number: 8080

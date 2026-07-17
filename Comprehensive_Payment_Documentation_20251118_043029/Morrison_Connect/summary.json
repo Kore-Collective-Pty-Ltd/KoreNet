@@ -1,0 +1,16 @@
+{
+  "entity": "Morrison Connect",
+  "account_number": "7734246095",
+  "region": "ZA",
+  "uetr": "63468a56-fe28-4b4c-945e-384cae2daa47",
+  "trn": "PAY-20251118-6095",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.506535"
+}

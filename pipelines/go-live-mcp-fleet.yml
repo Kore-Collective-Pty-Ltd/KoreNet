@@ -1,0 +1,354 @@
+# Azure DevOps Pipeline - Go-Live MCP Server Fleet (all 18 servers)
+#
+# ADO pipeline name: mcp-fleet-go-live-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Do NOT import or mirror the repo into Azure DevOps Repos.
+#
+# One-time setup (Azure DevOps portal):
+#   Pipelines > New pipeline > GitHub > Kore-Collective-Pty-Ltd/KoreNet
+#   > Existing Azure Pipelines YAML > pipelines/go-live-mcp-fleet.yml
+#   Name: mcp-fleet-go-live-deploy
+#   Source connection: GitHub connection for Kore-Collective-Pty-Ltd/KoreNet
+#   Azure deployment connection: AzureServiceConnection
+#   Environment: korenet-production
+#
+# Run (CLI with az login):
+#   az login
+#   ./Scripts/deploy/deploy-mcp-fleet.sh
+#
+# Or queue from ADO portal: Pipelines -> mcp-fleet-go-live-deploy -> Run
+
+trigger: none
+pr: none
+
+parameters:
+  - name: clusterTarget
+    displayName: Target AKS cluster
+    type: string
+    default: akskoreneet
+    values:
+      - akskoreneet
+      - akskoreneet-australiaeast
+      - akskoreneet-southafricanorth
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: mcpServers
+    displayName: 'MCP servers to deploy (comma-separated, or "all")'
+    type: string
+    default: 'all'
+  - name: skipBuild
+    displayName: Skip ACR build (rollout existing images only)
+    type: boolean
+    default: false
+  - name: allowPipelineDeploy
+    displayName: Allow direct pipeline AKS deployment (normally false; use signed runbook rollout)
+    type: boolean
+    default: false
+  - name: namespace
+    displayName: Target namespace
+    type: string
+    default: korenet-copilot
+
+variables:
+  REGISTRY: korenetsacr
+  REGISTRY_FQDN: korenetsacr.azurecr.io
+  RESOURCE_GROUP: korenetprod
+  AZURE_SERVICE_CONNECTION: AzureServiceConnection
+  MCP_NAMESPACE: ${{ parameters.namespace }}
+
+pool:
+  vmImage: ubuntu-latest
+stages:
+  # ---------------------------------------------------------------
+  # Stage 1: Build all MCP server images
+  # ---------------------------------------------------------------
+  - stage: BuildMcpFleet
+    displayName: Build MCP server fleet images
+    condition: eq('${{ parameters.skipBuild }}', 'false')
+    jobs:
+      - job: BuildMcpImages
+        displayName: Build MCP fleet container images
+        steps:
+          - checkout: self
+            # self is the GitHub repository bound by RB-ADO-MCP-FLEET-PIPELINE-SETUP-001.
+            fetchDepth: 1
+
+          - task: AzureCLI@2
+            displayName: Build MCP fleet images to ACR
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                TAG="${{ parameters.imageTag }}"
+                if [ -z "${TAG}" ]; then
+                  TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                fi
+                echo "##vso[task.setvariable variable=resolvedTag;isOutput=true]${TAG}"
+
+                MCP_SERVERS_PARAM="${{ parameters.mcpServers }}"
+
+                ALL_SERVERS=(
+                  korenet graph eventbus runbook-executor
+                  atomic-settlement control-plane payments settlement
+                  ull koreoracle postgres redis fabric-proxy
+                  github devin escrow-smart-contracts foundry-toolkit
+                  golive
+                )
+
+                if [ "${MCP_SERVERS_PARAM}" = "all" ]; then
+                  SERVERS=("${ALL_SERVERS[@]}")
+                else
+                  IFS=',' read -ra SERVERS <<< "${MCP_SERVERS_PARAM}"
+                fi
+
+                declare -A ALLOWED_SERVERS=()
+                for SERVER in "${ALL_SERVERS[@]}"; do
+                  ALLOWED_SERVERS["${SERVER}"]=1
+                done
+                declare -A SELECTED_SERVERS=()
+                VALIDATED_SERVERS=()
+                for SERVER in "${SERVERS[@]}"; do
+                  SERVER="$(echo "${SERVER}" | xargs)"
+                  test -n "${SERVER}" || { echo "Empty MCP server selection"; exit 1; }
+                  test "${ALLOWED_SERVERS[${SERVER}]:-}" = "1" || { echo "Unknown MCP server: ${SERVER}"; exit 1; }
+                  test -z "${SELECTED_SERVERS[${SERVER}]:-}" || { echo "Duplicate MCP server: ${SERVER}"; exit 1; }
+                  SELECTED_SERVERS["${SERVER}"]=1
+                  VALIDATED_SERVERS+=("${SERVER}")
+                done
+                SERVERS=("${VALIDATED_SERVERS[@]}")
+                EXPECTED_COUNT="${#SERVERS[@]}"
+                export EXPECTED_COUNT
+                test "${EXPECTED_COUNT}" -ge 1 || { echo "At least one MCP server must be selected"; exit 1; }
+
+                BUILT=0
+                : > mcp-image-digests.tsv
+                for SERVER in "${SERVERS[@]}"; do
+                  SERVER="$(echo "${SERVER}" | xargs)"
+                  IMAGE="mcp/${SERVER}"
+                  if [ "${SERVER}" = "runbook-executor" ]; then
+                    DOCKERFILE="Tools/runbook-executor/Dockerfile"
+                    CONTEXT="."
+                  else
+                    DOCKERFILE="Tools/mcp-${SERVER}-server/Dockerfile"
+                    CONTEXT="Tools/mcp-${SERVER}-server"
+                  fi
+                  test -f "${DOCKERFILE}" || { echo "Missing Dockerfile: ${DOCKERFILE}"; exit 1; }
+                  echo "Building ${IMAGE}:${TAG}"
+                  az acr build \
+                    --registry "$(REGISTRY)" \
+                    --image "${IMAGE}:${TAG}" \
+                    --file "${DOCKERFILE}" \
+                    "${CONTEXT}"
+                  DIGEST="$(az acr repository show-manifests --name "$(REGISTRY)" --repository "${IMAGE}" --query "[?contains(tags, '${TAG}')].digest | [0]" -o tsv)"
+                  test "${DIGEST}" != "" && test "${DIGEST}" != "null" || { echo "Digest resolution failed for ${IMAGE}:${TAG}"; exit 1; }
+                  printf '%s\t%s.azurecr.io/%s@%s\n' "${SERVER}" "$(REGISTRY)" "${IMAGE}" "${DIGEST}" >> mcp-image-digests.tsv
+                  BUILT=$((BUILT + 1))
+                done
+                  test "${BUILT}" -eq "${EXPECTED_COUNT}" || { echo "Expected ${EXPECTED_COUNT} images, built ${BUILT}"; exit 1; }
+                python - <<'PY'
+                import json
+                  import os
+                from pathlib import Path
+                images = {}
+                for line in Path('mcp-image-digests.tsv').read_text().splitlines():
+                    server, image = line.split('\t', 1)
+                    images[server] = image
+                  expected_count = int(os.environ['EXPECTED_COUNT'])
+                  if len(images) != expected_count:
+                    raise SystemExit(f'Expected {expected_count} image digests, got {len(images)}')
+                Path('mcp-image-digests.json').write_text(json.dumps({'images': images, 'execute': True}, indent=2) + '\n')
+                PY
+                echo "Built and resolved ${BUILT} immutable MCP image(s)"
+            name: buildStep
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish immutable MCP digest map
+            inputs:
+              targetPath: mcp-image-digests.json
+              artifact: mcp-image-digests
+
+  # ---------------------------------------------------------------
+  # Stage 2: Deploy all MCP servers to AKS
+  # ---------------------------------------------------------------
+  - stage: DeployMcpFleet
+    displayName: Deploy MCP server fleet to AKS
+    dependsOn: BuildMcpFleet
+    condition: and(eq('${{ parameters.allowPipelineDeploy }}', 'true'), or(eq('${{ parameters.skipBuild }}', 'true'), succeeded('BuildMcpFleet')))
+    jobs:
+      - deployment: RolloutMcpFleet
+        displayName: Roll out MCP fleet deployments
+        environment: korenet-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+
+                - task: AzureCLI@2
+                  displayName: Roll out MCP fleet deployments
+                  inputs:
+                    azureSubscription: $(AZURE_SERVICE_CONNECTION)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      CLUSTER="${{ parameters.clusterTarget }}"
+                      TAG="${{ parameters.imageTag }}"
+                      if [ -z "${TAG}" ]; then
+                        TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      fi
+
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      az aks get-credentials -g "$(RESOURCE_GROUP)" -n "${CLUSTER}" --overwrite-existing
+                      kubelogin convert-kubeconfig -l azurecli
+
+                      NS="$(MCP_NAMESPACE)"
+                      MCP_SERVERS_PARAM="${{ parameters.mcpServers }}"
+
+                      ALL_SERVERS=(
+                        korenet graph eventbus runbook-executor
+                        atomic-settlement control-plane payments settlement
+                        ull koreoracle postgres redis fabric-proxy
+                        github devin escrow-smart-contracts foundry-toolkit
+                        golive
+                      )
+
+                      if [ "${MCP_SERVERS_PARAM}" = "all" ]; then
+                        SERVERS=("${ALL_SERVERS[@]}")
+                      else
+                        IFS=',' read -ra SERVERS <<< "${MCP_SERVERS_PARAM}"
+                      fi
+
+                      ROLLED=0
+                      FAILED=0
+                      for SERVER in "${SERVERS[@]}"; do
+                        SERVER="$(echo "${SERVER}" | xargs)"
+                        DEP="mcp-${SERVER}"
+                        IMAGE="$(REGISTRY_FQDN)/mcp/${SERVER}:${TAG}"
+
+                        if kubectl get deployment "${DEP}" -n "${NS}" >/dev/null 2>&1; then
+                          CONTAINER="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.spec.template.spec.containers[0].name}')"
+                          echo "Updating ${NS}/${DEP} -> ${IMAGE}"
+                          kubectl set image "deployment/${DEP}" "${CONTAINER}=${IMAGE}" -n "${NS}"
+                          kubectl rollout status "deployment/${DEP}" -n "${NS}" --timeout=300s \
+                            || { echo "WARN: rollout ${DEP} did not complete within 300s"; FAILED=$((FAILED + 1)); }
+                          ROLLED=$((ROLLED + 1))
+                        else
+                          echo "WARN: Deployment ${DEP} not found in ${NS}"
+                        fi
+                      done
+
+                      echo "Rolled ${ROLLED} MCP deployment(s), ${FAILED} warning(s)"
+                      if [ "${ROLLED}" -eq 0 ]; then
+                        echo "##vso[task.logissue type=error]No MCP deployments found"
+                        exit 1
+                      fi
+
+  # ---------------------------------------------------------------
+  # Stage 3: Apply ingresses
+  # ---------------------------------------------------------------
+  - stage: SyncMcpIngresses
+    displayName: Sync MCP ingresses
+    dependsOn: DeployMcpFleet
+    condition: succeeded('DeployMcpFleet')
+    jobs:
+      - deployment: ApplyIngresses
+        displayName: Apply MCP ingress manifests
+        environment: korenet-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+
+                - task: AzureCLI@2
+                  displayName: Apply MCP ingresses
+                  inputs:
+                    azureSubscription: $(AZURE_SERVICE_CONNECTION)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      CLUSTER="${{ parameters.clusterTarget }}"
+                      az aks get-credentials -g "$(RESOURCE_GROUP)" -n "${CLUSTER}" --overwrite-existing
+                      if command -v kubelogin >/dev/null 2>&1; then
+                        kubelogin convert-kubeconfig -l azurecli
+                      fi
+                      kubectl apply -f deploy/k8s/mcp-ingresses.yaml
+                      echo "MCP ingresses applied"
+
+  # ---------------------------------------------------------------
+  # Stage 4: Health verification
+  # ---------------------------------------------------------------
+  - stage: VerifyMcpHealth
+    displayName: Verify MCP fleet health
+    dependsOn: SyncMcpIngresses
+    condition: succeeded('SyncMcpIngresses')
+    jobs:
+      - job: HealthProbes
+        displayName: Probe MCP health endpoints
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - task: AzureCLI@2
+            displayName: Probe MCP health endpoints
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+
+                MCP_HOSTS=(
+                  mcp-eventbus.korenet.cloud
+                  mcp-graph.korenet.cloud
+                  mcp-korenet.korenet.cloud
+                  mcp-runbook-executor.korenet.cloud
+                  mcp-atomic-settlement.korenet.cloud
+                  mcp-control-plane.korenet.cloud
+                  mcp-payments.korenet.cloud
+                  mcp-settlement.korenet.cloud
+                  mcp-ull.korenet.cloud
+                  mcp-koreoracle.korenet.cloud
+                  mcp-postgres.korenet.cloud
+                  mcp-redis.korenet.cloud
+                  mcp-fabric-proxy.korenet.cloud
+                  mcp-github.korenet.cloud
+                  mcp-devin.korenet.cloud
+                  mcp-escrow-smart-contracts.korenet.cloud
+                  mcp-foundry-toolkit.korenet.cloud
+                )
+
+                PASSED=0
+                FAILED=0
+                for HOST in "${MCP_HOSTS[@]}"; do
+                  for ENDPOINT in /healthz /readyz; do
+                    CODE="$(curl -s -o /dev/null -w '%{http_code}' \
+                      --connect-timeout 10 --max-time 30 \
+                      "https://${HOST}${ENDPOINT}" || echo "000")"
+                    if [ "${CODE}" = "200" ]; then
+                      echo "OK  ${HOST}${ENDPOINT} -> ${CODE}"
+                      PASSED=$((PASSED + 1))
+                    else
+                      echo "FAIL ${HOST}${ENDPOINT} -> ${CODE}"
+                      echo "##vso[task.logissue type=warning]${HOST}${ENDPOINT} returned ${CODE}"
+                      FAILED=$((FAILED + 1))
+                    fi
+                  done
+                done
+
+                echo ""
+                echo "Health check summary: ${PASSED} passed, ${FAILED} failed"
+                if [ "${FAILED}" -gt 0 ]; then
+                  echo "##vso[task.logissue type=warning]${FAILED} MCP health probe(s) failed"
+                fi

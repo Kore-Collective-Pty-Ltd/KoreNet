@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Nedbank Namibia Limited
+# Subdomain: nedbank-namibia.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: nedbank-namibia
+  name: "Nedbank Namibia Limited"
+  type: "Commercial Bank"
+  subdomain: nedbank-namibia.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        NEDSNANX
+  branch_code:       "000080"
+  jurisdiction:      BON
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: NAD
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://nedbank-namibia.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ne_88a037f1126ce6faab7f003da01ecad2"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://nedbank-namibia.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/nedbank-namibia-client.crt
+  client_key:         certificates/nedbank-namibia-client.key
+  client_bundle_pem:  certificates/nedbank-namibia-client.pem
+  client_bundle_pfx:  certificates/nedbank-namibia-client.pfx
+  client_fullchain:   certificates/nedbank-namibia-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "FE:7A:EF:1F:03:EA:8D:E8:B3:14:15:D1:A2:A7:9D:E9:5D:26:C0:D8:31:8F:6F:DC:A5:E6:1D:38:BB:62:40:EF"
+  sha1_fingerprint:   "08:36:C6:52:75:E1:C7:CE:92:7B:13:DC:1F:D1:FD:E2:8E:C7:92:9E"
+  subject_dn:         "NA, ST = Windhoek, L = Windhoek, O = KoreNet Rails, OU = Nedbank Namibia Limited, CN = nedbank-namibia.korenet.cloud, emailAddress = ops@nedbank-namibia.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: NEDBANK_NAMIBIA_JWT_SECRET
+  bearer_token_env: NEDBANK_NAMIBIA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

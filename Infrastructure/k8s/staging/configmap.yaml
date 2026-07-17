@@ -1,0 +1,28 @@
+# Non-sensitive staging configuration for the KoreNet FastAPI service.
+#
+# NOTE: contains NO secrets. All sensitive values (admin password, JWT secret,
+# signing key) come from the `korenet-staging-secrets` Secret, which is
+# generated at apply time by secret.generate.ps1 and is NEVER committed.
+#
+# Deliberately DOES NOT set KORENET_PG_CONNECTION_STRING: per AGENTS.md the app
+# falls back to a volatile in-memory store when it is absent, giving staging a
+# fully isolated data plane with no production coupling.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-staging-config
+  namespace: korenet-staging
+  labels:
+    app: korenet-staging-fastapi
+    korenet.cloud/environment: staging
+data:
+  KORE_ENVIRONMENT: "staging"
+  PYTHONUNBUFFERED: "1"
+  UVICORN_WORKERS: "2"
+  # In-memory mode markers — no external persistence in staging.
+  KORENET_SKIP_PG_SCHEMA_ON_BOOT: "true"
+  # JWT audience/issuer scoped to the staging host so staging tokens are not
+  # valid against production and vice versa.
+  JWT__Issuer: "staging.korenet.cloud"
+  JWT__Audience: "staging-api.korenet.cloud"
+  KORENET_CORS_ORIGINS: "https://staging-api.korenet.cloud,http://localhost:3000"

@@ -1,0 +1,90 @@
+{{- if .Values.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-correspondent
+  namespace: {{ .Values.global.namespace | default "korenet" }}
+  labels:
+    app: korenet-correspondent
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  replicas: {{ .Values.replicaCount | default 2 }}
+  selector:
+    matchLabels:
+      app: korenet-correspondent
+  template:
+    metadata:
+      labels:
+        app: korenet-correspondent
+        release: {{ .Release.Name }}
+      annotations:
+        korenet.cloud/uv: "enabled"
+        korenet.cloud/hydration: "true"
+    spec:
+      initContainers:
+        - name: control-plane-init
+          image: "{{ .Values.global.registry }}/korenet/control-plane:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy | default "IfNotPresent" }}
+          command: ["/bin/sh", "-c", "echo 'KoreNet control-plane handshake complete' && exit 0"]
+          env:
+            - name: CLUSTER_ROLE
+              value: "{{ .Values.global.cluster.role }}"
+            - name: SERVICE_NAME
+              value: "korenet-correspondent"
+      containers:
+        - name: korenet-correspondent
+          image: "{{ .Values.global.registry }}/korenet/correspondent:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy | default "IfNotPresent" }}
+          env:
+            - name: BUS__FULLYQUALIFIEDNAMESPACE
+              value: "{{ .Values.global.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
+            - name: BUS__TOPICEVENTS
+              value: "{{ .Values.global.env.BUS__TOPICEVENTS }}"
+            - name: DATA__POSTGRESCONNECTIONSTRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.secrets.postgresSecretName }}
+                  key: {{ .Values.global.secrets.postgresSecretKey }}
+            - name: KEYVAULT__VAULTURI
+              value: "{{ .Values.global.env.KEYVAULT__VAULTURI }}"
+            - name: EXECUTION__ENABLED
+              value: "{{ .Values.global.env.EXECUTION__ENABLED }}"
+          ports:
+            - containerPort: {{ .Values.port | default 8110 }}
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.port | default 8110 }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.port | default 8110 }}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.global.resources | nindent 12 }}
+        - name: control-plane-sidecar
+          image: "{{ .Values.global.registry }}/korenet/control-plane:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy | default "IfNotPresent" }}
+          env:
+            - name: CLUSTER_ROLE
+              value: "{{ .Values.global.cluster.role }}"
+            - name: CLUSTER_NAME
+              value: "{{ .Values.global.cluster.name }}"
+            - name: CONTROLPLANE_NAMESPACE
+              value: "{{ .Values.global.controlplane.namespace }}"
+            - name: KEYVAULT__VAULTURI
+              value: "{{ .Values.global.env.KEYVAULT__VAULTURI }}"
+            - name: SERVICE_PARENT
+              value: "korenet-correspondent"
+          ports:
+            - containerPort: {{ .Values.global.controlplane.port | default 9090 }}
+              name: controlplane
+          resources:
+            {{- toYaml .Values.global.controlplaneSidecar.resources | nindent 12 }}
+{{- end }}

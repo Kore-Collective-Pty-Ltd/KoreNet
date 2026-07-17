@@ -1,0 +1,255 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kip-platform
+  namespace: argocd
+  labels:
+    app: kip-platform
+spec:
+  project: kip-project
+  source:
+    repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+    targetRevision: main
+    path: kip/manifests
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kip-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      allowEmpty: false
+    syncOptions:
+    - CreateNamespace=true
+    - PrunePropagationPolicy=foreground
+    - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+  revisionHistoryLimit: 10
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kip-vaults
+  namespace: argocd
+  labels:
+    app: kip-vaults
+spec:
+  project: kip-project
+  source:
+    repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+    targetRevision: main
+    path: kip/vaults
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kip-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kip-sentinel
+  namespace: argocd
+  labels:
+    app: kip-sentinel
+spec:
+  project: kip-project
+  source:
+    repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+    targetRevision: main
+    path: kip/sentinel/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kip-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kip-korechain
+  namespace: argocd
+  labels:
+    app: kip-korechain
+spec:
+  project: kip-project
+  source:
+    repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+    targetRevision: main
+    path: kip/korechain
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kip-system
+  syncPolicy:
+    automated:
+      prune: false  # Manual approval for blockchain components
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kip-ull
+  namespace: argocd
+  labels:
+    app: kip-ull
+spec:
+  project: kip-project
+  source:
+    repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+    targetRevision: main
+    path: kip/ull
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kip-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kip-lick
+  namespace: argocd
+  labels:
+    app: kip-lick
+spec:
+  project: kip-project
+  source:
+    repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+    targetRevision: main
+    path: kip/lick
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kip-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kip-project
+  namespace: argocd
+spec:
+  description: "KorePay Infrastructure Platform Project"
+  sourceRepos:
+  - 'https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git'
+  destinations:
+  - namespace: 'kip-system'
+    server: https://kubernetes.default.svc
+  - namespace: 'kip-staging'
+    server: https://kubernetes.default.svc
+  - namespace: 'kip-production'
+    server: https://kubernetes.default.svc
+  - namespace: 'kip-monitoring'
+    server: https://kubernetes.default.svc
+  - namespace: 'kip-sentinel'
+    server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+  - group: ''
+    kind: Namespace
+  - group: 'rbac.authorization.k8s.io'
+    kind: ClusterRole
+  - group: 'rbac.authorization.k8s.io'
+    kind: ClusterRoleBinding
+  - group: 'apiextensions.k8s.io'
+    kind: CustomResourceDefinition
+  - group: 'cert-manager.io'
+    kind: ClusterIssuer
+  namespaceResourceWhitelist:
+  - group: ''
+    kind: Secret
+  - group: ''
+    kind: ConfigMap
+  - group: ''
+    kind: Service
+  - group: ''
+    kind: ServiceAccount
+  - group: ''
+    kind: PersistentVolumeClaim
+  - group: 'apps'
+    kind: Deployment
+  - group: 'apps'
+    kind: StatefulSet
+  - group: 'apps'
+    kind: DaemonSet
+  - group: 'batch'
+    kind: Job
+  - group: 'batch'
+    kind: CronJob
+  - group: 'networking.k8s.io'
+    kind: NetworkPolicy
+  - group: 'networking.k8s.io'
+    kind: Ingress
+  - group: 'policy'
+    kind: PodDisruptionBudget
+  - group: 'autoscaling'
+    kind: HorizontalPodAutoscaler
+  - group: 'monitoring.coreos.com'
+    kind: ServiceMonitor
+  - group: 'monitoring.coreos.com'
+    kind: PrometheusRule
+  - group: 'cert-manager.io'
+    kind: Certificate
+  - group: 'cert-manager.io'
+    kind: Issuer
+  - group: 'rbac.authorization.k8s.io'
+    kind: Role
+  - group: 'rbac.authorization.k8s.io'
+    kind: RoleBinding
+  roles:
+  - name: admin
+    description: "Admin access to KIP project"
+    policies:
+    - p, proj:kip-project:admin, applications, *, kip-project/*, allow
+    - p, proj:kip-project:admin, repositories, *, *, allow
+    groups:
+    - kip-admins
+  - name: developer
+    description: "Developer access to KIP project"
+    policies:
+    - p, proj:kip-project:developer, applications, get, kip-project/*, allow
+    - p, proj:kip-project:developer, applications, sync, kip-project/*, allow
+    groups:
+    - kip-developers
+  orphanedResources:
+    warn: true
+    ignore:
+    - group: ''
+      kind: Secret
+      name: vault-keys

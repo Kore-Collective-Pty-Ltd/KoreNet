@@ -1,0 +1,145 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: benjii-controlplane
+  labels:
+    app: benjii
+    component: controlplane
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: benjii
+      component: controlplane
+  template:
+    metadata:
+      labels:
+        app: benjii
+        component: controlplane
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "benjii"
+        vault.hashicorp.com/agent-inject-secret-hsm-key: "secret/data/benjii/hsm"
+    spec:
+      serviceAccountName: benjii-sa
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+      - name: controlplane
+        image: korenetsacr.azurecr.io/korenet/benjii-controlplane:7.7.7
+        ports:
+        - name: http
+          containerPort: 8080
+        - name: grpc
+          containerPort: 9090
+        - name: metrics
+          containerPort: 9100
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: benjii-secrets
+              key: database_url
+        - name: REDIS_URL
+          value: "rediss://korenet-redis.redis.cache.windows.net:6380"
+        - name: KORECHAIN_RPC_URL
+          value: "http://korechain-rpc:26657"
+        - name: KOREVAULT_URL
+          value: "http://korevault:8080"
+        - name: LIVINCI_ORCHESTRATOR_URL
+          value: "http://livinci-orchestrator:8080"
+        - name: HSM_MODULE_PATH
+          value: "/usr/lib/pkcs11/libsofthsm2.so"
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2"
+          limits:
+            memory: "8Gi"
+            cpu: "4"
+        volumeMounts:
+        - name: hsm-config
+          mountPath: /etc/hsm
+        - name: multisig-keystore
+          mountPath: /var/keystore
+          readOnly: true
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      volumes:
+      - name: hsm-config
+        configMap:
+          name: hsm-config
+      - name: multisig-keystore
+        secret:
+          secretName: multisig-keystore
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: benjii-controlplane
+  labels:
+    app: benjii
+    component: controlplane
+spec:
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  - name: metrics
+    port: 9100
+    targetPort: 9100
+    protocol: TCP
+  selector:
+    app: benjii
+    component: controlplane
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: benjii-controlplane-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - benjii.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: benjii.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: benjii-controlplane
+            port:
+              number: 9090

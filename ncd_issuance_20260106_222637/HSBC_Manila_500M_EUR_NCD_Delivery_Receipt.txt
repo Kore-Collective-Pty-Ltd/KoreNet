@@ -1,0 +1,66 @@
+
+================================================================================
+                    HSBC INTRABANK NCD DELIVERY RECEIPT
+================================================================================
+
+Receipt ID:         DLVR-HSBC-20260106222637-19F69D
+Delivery Method:    HSBC INTRABANK RAILS
+Status:             DELIVERED
+
+--------------------------------------------------------------------------------
+                              NCD DETAILS
+--------------------------------------------------------------------------------
+
+ISIN:               PH3CC2620DA1
+Principal Amount:   EUR 500,000,000.00
+Holder:             Merle Valcarcel Thomas
+Account Number:     031 130 750 133
+
+--------------------------------------------------------------------------------
+                           SENDER DETAILS
+--------------------------------------------------------------------------------
+
+Bank:               HSBC UK Bank plc
+SWIFT/BIC:          MIDLGB2LXXX
+Country:            United Kingdom
+
+--------------------------------------------------------------------------------
+                          RECEIVER DETAILS
+--------------------------------------------------------------------------------
+
+Bank:               THE HONG KONG AND SHANGHAI BANKING CORPORATION LTD
+SWIFT/BIC:          HSBCPHMMXXX
+Address:            HSBC CENTRE, 3058 FIFTH AVENUE WEST, BONIFACIO GLOBAL CITY, MANILA, PHILIPPINES
+
+Officer:            Dorothy Cancino
+Title:              Universal Banker Wealth and Personal Banking
+Email:              dorothy.cancino@hsbc.com.ph
+
+--------------------------------------------------------------------------------
+                         DELIVERY CONFIRMATION
+--------------------------------------------------------------------------------
+
+Intrabank Reference: HSBC-INTRA-B031CBF4B461
+Settlement Date:     2026-01-06
+Value Date:          2026-01-06
+Status:              SETTLED
+
+Blockchain Anchor:   5e7a85a2c0ca6eba977298d945c5fff914cb4f7cf376665f673afbbebdcbcf9e
+
+--------------------------------------------------------------------------------
+                         DIGITAL NOTARIZATION
+--------------------------------------------------------------------------------
+
+This delivery receipt has been digitally notarized by the following signatories:
+
+1. Bryan Wayne Maiden - Governor
+2. Kore Society Sovereign DAO Cooperative - Sovereign DAO
+3. General Benjii - Chief Operations Officer
+4. Digital Notary Public - Notary Public
+
+LICK Signature ID:   ad980383c5a84763b2c19df748802dd6
+Timestamp:           2026-01-06T22:26:37.993686+00:00
+
+================================================================================
+                    END OF DELIVERY RECEIPT
+================================================================================

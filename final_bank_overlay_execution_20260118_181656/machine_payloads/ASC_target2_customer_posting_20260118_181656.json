@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-ASC-20260118_181656-A655FD22",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "ASIA_EAST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ASC",
+    "name": "ABACUS SECURITIES CORP.",
+    "swift": "ABAEPHM1",
+    "country": "PH",
+    "currency": "USD",
+    "region": "ASIA_EAST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "CNAPS/CIPS/RTGS"
+  },
+  "settlement_system": "SEPA",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "CNAPS finality vs customer posting",
+    "Cross-border settlement complexity"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-B15F34146A373D2EDCAD3BEE1DEE82AE",
+  "confirmation_hash": "10c734c1c2b67a3a9d96102c0ddaa7a16cb2afb16c51365d6c50dced93f075ae"
+}

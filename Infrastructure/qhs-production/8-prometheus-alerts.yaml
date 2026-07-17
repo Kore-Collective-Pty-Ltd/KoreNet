@@ -1,0 +1,244 @@
+groups:
+- name: qhs.rules
+  interval: 30s
+  rules:
+  
+  - alert: QHSAPIDown
+    expr: up{job="qhs-api"} == 0
+    for: 30s
+    labels:
+      severity: critical
+      service: qhs-api
+      team: platform
+    annotations:
+      summary: "QHS API is down on {{ $labels.instance }}"
+      description: "QHS API has been down for more than 30 seconds on instance {{ $labels.instance }}"
+      runbook_url: "https://docs.korenet.cloud/runbooks/qhs-api-down"
+      dashboard_url: "https://grafana.korenet.cloud/d/qhs-overview"
+
+  - alert: QHSAPIHighLatency
+    expr: histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{job="qhs-api"}[2m])) by (le)) > 0.1
+    for: 2m
+    labels:
+      severity: warning
+      service: qhs-api
+      team: platform
+    annotations:
+      summary: "QHS API high latency detected"
+      description: "QHS API 99th percentile latency is {{ $value }}s, above 100ms threshold"
+
+  - alert: QHSAPIErrorRate
+    expr: sum(rate(http_requests_total{job="qhs-api",status=~"5.."}[5m])) / sum(rate(http_requests_total{job="qhs-api"}[5m])) > 0.01
+    for: 2m
+    labels:
+      severity: critical
+      service: qhs-api
+      team: platform
+    annotations:
+      summary: "QHS API high error rate"
+      description: "QHS API error rate is {{ $value | humanizePercentage }}, above 1% threshold"
+
+  - alert: QPMDown
+    expr: up{job="qpm"} == 0
+    for: 30s
+    labels:
+      severity: critical
+      service: qpm
+      team: platform
+    annotations:
+      summary: "QPM service is down on {{ $labels.instance }}"
+      description: "Quantum Postman L3 service has been down for more than 30 seconds"
+      runbook_url: "https://docs.korenet.cloud/runbooks/qpm-down"
+
+  - alert: QPMTransactionThroughputDrop
+    expr: increase(qpm_transactions_total[1m]) < 1000
+    for: 2m
+    labels:
+      severity: warning
+      service: qpm
+      team: platform
+    annotations:
+      summary: "QPM transaction throughput drop detected"
+      description: "QPM transactions per minute dropped to {{ $value }}, below 1000 threshold"
+
+  - alert: QPMQuantumLockLatencyHigh
+    expr: histogram_quantile(0.99, sum(rate(qpm_quantum_lock_duration_seconds_bucket[2m])) by (le)) > 0.00005
+    for: 1m
+    labels:
+      severity: critical
+      service: qpm
+      team: platform
+    annotations:
+      summary: "QPM quantum lock latency too high"
+      description: "QPM quantum lock 99th percentile latency is {{ $value }}s, above 50μs threshold"
+
+  - alert: QPMThreadPoolExhaustion
+    expr: qpm_active_threads / qpm_max_threads > 0.9
+    for: 1m
+    labels:
+      severity: warning
+      service: qpm
+      team: platform
+    annotations:
+      summary: "QPM thread pool near exhaustion"
+      description: "QPM using {{ $value | humanizePercentage }} of available threads"
+
+  - alert: SovereignEndpointDown
+    expr: up{job="sovereign-integration"} == 0
+    for: 1m
+    labels:
+      severity: critical
+      service: sovereign-integration
+      team: compliance
+    annotations:
+      summary: "Sovereign endpoint {{ $labels.endpoint }} is down"
+      description: "Critical sovereign banking endpoint is unreachable"
+      runbook_url: "https://docs.korenet.cloud/runbooks/sovereign-endpoint-down"
+
+  - alert: ComplianceEngineFailure
+    expr: increase(qhs_compliance_failures_total[5m]) > 0
+    for: 0s
+    labels:
+      severity: critical
+      service: compliance
+      team: compliance
+    annotations:
+      summary: "QHS compliance engine failure detected"
+      description: "{{ $value }} compliance failures in the last 5 minutes"
+      runbook_url: "https://docs.korenet.cloud/runbooks/compliance-failure"
+
+  - alert: QHSHighCPUUsage
+    expr: rate(container_cpu_usage_seconds_total{pod=~"qhs-api-.*|qpm-.*"}[5m]) > 0.8
+    for: 5m
+    labels:
+      severity: warning
+      service: qhs
+      team: platform
+    annotations:
+      summary: "High CPU usage on {{ $labels.pod }}"
+      description: "CPU usage is {{ $value | humanizePercentage }} on pod {{ $labels.pod }}"
+
+  - alert: QHSHighMemoryUsage
+    expr: container_memory_usage_bytes{pod=~"qhs-api-.*|qpm-.*"} / container_spec_memory_limit_bytes > 0.9
+    for: 5m
+    labels:
+      severity: warning
+      service: qhs
+      team: platform
+    annotations:
+      summary: "High memory usage on {{ $labels.pod }}"
+      description: "Memory usage is {{ $value | humanizePercentage }} on pod {{ $labels.pod }}"
+
+  - alert: QHSUnauthorizedAccess
+    expr: increase(qhs_unauthorized_requests_total[5m]) > 10
+    for: 1m
+    labels:
+      severity: critical
+      service: qhs-security
+      team: security
+    annotations:
+      summary: "Multiple unauthorized access attempts detected"
+      description: "{{ $value }} unauthorized requests in the last 5 minutes"
+      runbook_url: "https://docs.korenet.cloud/runbooks/security-incident"
+
+  - alert: QHSCertificateExpiry
+    expr: (qhs_certificate_expiry_timestamp - time()) / 86400 < 30
+    for: 0s
+    labels:
+      severity: warning
+      service: qhs-security
+      team: security
+    annotations:
+      summary: "QHS certificate expiring soon"
+      description: "Certificate {{ $labels.certificate }} expires in {{ $value }} days"
+
+  - alert: QHSSettlementFailure
+    expr: increase(qhs_settlement_failures_total[5m]) > 0
+    for: 0s
+    labels:
+      severity: critical
+      service: settlement
+      team: finance
+    annotations:
+      summary: "QHS settlement failure detected"
+      description: "{{ $value }} settlement failures in the last 5 minutes"
+      runbook_url: "https://docs.korenet.cloud/runbooks/settlement-failure"
+
+  - alert: QHSVaultBalanceAnomaly
+    expr: abs(delta(qhs_vault_balance_total[10m])) > 1000000
+    for: 0s
+    labels:
+      severity: critical
+      service: vault
+      team: finance
+    annotations:
+      summary: "Large vault balance change detected"
+      description: "Vault balance changed by {{ $value }} in the last 10 minutes"
+      runbook_url: "https://docs.korenet.cloud/runbooks/vault-anomaly"
+
+  - alert: QHSPodCrashLooping
+    expr: rate(kube_pod_container_status_restarts_total{pod=~"qhs-api-.*|qpm-.*"}[15m]) > 0
+    for: 5m
+    labels:
+      severity: warning
+      service: qhs
+      team: platform
+    annotations:
+      summary: "Pod {{ $labels.pod }} is crash looping"
+      description: "Pod has restarted {{ $value }} times in the last 15 minutes"
+
+  - alert: QHSIngressDown
+    expr: nginx_ingress_controller_requests{ingress=~".*qhs.*"} == 0
+    for: 2m
+    labels:
+      severity: critical
+      service: ingress
+      team: platform
+    annotations:
+      summary: "QHS ingress is not receiving traffic"
+      description: "No requests received on QHS ingress for 2 minutes"
+
+route:
+  group_by: ['alertname', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'qhs-alerts'
+  routes:
+  - match:
+      severity: critical
+    receiver: 'qhs-critical'
+    group_wait: 5s
+    repeat_interval: 5m
+  - match:
+      team: compliance
+    receiver: 'qhs-compliance'
+  - match:
+      team: security
+    receiver: 'qhs-security'
+
+receivers:
+- name: 'qhs-alerts'
+  webhook_configs:
+  - url: '{{ .TeamsWebhookURL }}'
+    send_resolved: true
+
+- name: 'qhs-critical'
+  webhook_configs:
+  - url: '{{ .TeamsWebhookURL }}'
+    send_resolved: true
+  pagerduty_configs:
+  - routing_key: '{{ .PagerDutyRoutingKey }}'
+    description: 'QHS Critical Alert: {{ .GroupLabels.alertname }}'
+
+- name: 'qhs-compliance'
+  email_configs:
+  - to: 'compliance@korenet.cloud'
+    subject: 'QHS Compliance Alert: {{ .GroupLabels.alertname }}'
+    body: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
+
+- name: 'qhs-security'
+  email_configs:
+  - to: 'security@korenet.cloud'
+    subject: 'QHS Security Alert: {{ .GroupLabels.alertname }}'
+    body: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
