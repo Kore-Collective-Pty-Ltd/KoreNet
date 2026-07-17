@@ -73,11 +73,6 @@ jobs:
         server: ${{ fromJSON(needs.set-matrix.outputs.matrix_json) }}
     env:
       TAG: ${{ inputs.tag || '7.7.7' }}
-      # Isolate each matrix job's Azure CLI credential cache so concurrent jobs
-      # on the shared self-hosted runner do not clobber each other's login
-      # (fixes "Could not retrieve credential from local cache for service
-      # principal"). Mirrors .github/workflows/build-and-push.yml.
-      AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ strategy.job-index }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
