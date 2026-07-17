@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gadget-portal
-          image: korenetsacr.azurecr.io/gadget-portal:latest
+          image: korenetsacr.azurecr.io/gadget-portal:1.0.1
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
