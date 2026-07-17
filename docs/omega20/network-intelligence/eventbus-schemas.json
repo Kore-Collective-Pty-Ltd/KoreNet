@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 20 — Network Path Intelligence Service Bus contracts",
+  "description": "Azure Service Bus topic/subscription contracts for omega20-network-intelligence. Mirrors net/events.py. Read-only/propose-only service; publishes signed report notifications and routes errors. No financial execution.",
+  "topics": {
+    "sentinel-events": {
+      "envVar": "NET_EVENT_TOPIC",
+      "direction": "publish",
+      "subscriptions": {
+        "korenet-net-consumer": {
+          "description": "Recommended peek-lock consumer for network report notifications.",
+          "messages": {
+            "net.report": {
+              "eventType": "net.report",
+              "description": "Emitted after each NetworkReport is produced (analyze or upstream report).",
+              "severityRule": "LOW when allPathsHealthy is true, else HIGH.",
+              "schema": {
+                "type": "object",
+                "required": ["eventType", "correlationId", "timestamp", "severity", "data"],
+                "properties": {
+                  "eventType": { "const": "net.report" },
+                  "correlationId": { "type": "string", "format": "uuid" },
+                  "causationId": { "type": "string", "format": "uuid" },
+                  "timestamp": { "type": "string", "format": "date-time" },
+                  "source": { "const": "omega20-network-intelligence" },
+                  "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+                  "data": {
+                    "type": "object",
+                    "required": ["pathCount", "allPathsHealthy", "failingCount", "proposalCount"],
+                    "properties": {
+                      "pathCount": { "type": "integer" },
+                      "allPathsHealthy": { "type": "boolean" },
+                      "failingCount": { "type": "integer" },
+                      "proposalCount": { "type": "integer" },
+                      "reportSource": { "type": "string", "enum": ["request", "upstream"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "korenet-infrastructure-errors": {
+      "envVar": "NET_ERROR_TOPIC",
+      "direction": "publish",
+      "description": "Every caught error is logged and published here (NO_SILENT_FAILURES).",
+      "message": {
+        "eventType": "net.error",
+        "schema": {
+          "type": "object",
+          "required": ["correlationId", "timestamp", "severity", "error"],
+          "properties": {
+            "correlationId": { "type": "string", "format": "uuid" },
+            "causationId": { "type": "string", "format": "uuid" },
+            "timestamp": { "type": "string", "format": "date-time" },
+            "source": { "const": "omega20-network-intelligence" },
+            "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+            "category": { "const": "infrastructure" },
+            "error": {
+              "type": "object",
+              "required": ["code", "message"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "LICK_KEY_NOT_PROVISIONED",
+                    "JWT_MISSING",
+                    "JWT_INVALID",
+                    "JWT_KEY_NOT_PROVISIONED",
+                    "UPSTREAM_NOT_CONFIGURED",
+                    "UPSTREAM_HTTP_ERROR",
+                    "UPSTREAM_UNREACHABLE"
+                  ]
+                },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "operationalLogEvents": {
+    "description": "Bus lifecycle events emitted to structured logs (not published to a topic).",
+    "types": ["net.bus.connected", "net.bus.unavailable", "net.bus.publish_failed"]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

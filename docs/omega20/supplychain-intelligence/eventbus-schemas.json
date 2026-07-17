@@ -1,0 +1,78 @@
+{
+  "description": "KoreNet Omega 20 - SCI Azure Service Bus (EventBus) message schemas. Event topic: sentinel-events (default SCI_EVENT_TOPIC). Error topic: korenet-infrastructure-errors (default SCI_ERROR_TOPIC). Every message carries correlationId + severity + source. Emitted by sci/events.py EventPublisher.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-sci-consumer",
+      "messages": [
+        {
+          "subject": "sci.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW",
+            "source": "omega20-supplychain-intelligence"
+          },
+          "body": {
+            "korenet_event": {
+              "eventType": "sci.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega20-supplychain-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "componentCount": "integer",
+                "allComponentsHealthy": "boolean",
+                "failingCount": "integer",
+                "proposalCount": "integer",
+                "source": "upstream (present only on /report; absent on /analyze)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM.",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "HIGH",
+            "source": "omega20-supplychain-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega20-supplychain-intelligence",
+            "component": "omega20-supplychain-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "infrastructure"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "lifecycleLogEvents": [
+    "sci.bus.connected",
+    "sci.bus.unavailable",
+    "sci.bus.publish_failed"
+  ],
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}
