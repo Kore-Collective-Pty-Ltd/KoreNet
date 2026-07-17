@@ -33,7 +33,7 @@ permissions:
 
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]   # KoreNet self-hosted-only runner posture
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,10 +49,8 @@ jobs:
       - name: OPA format check
         run: opa fmt --fail --diff "${{ inputs.policy-path }}"
 
-      - name: Secret scan (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+      # Secret scanning is enforced repo-wide by .github/workflows/security.yml
+      # (org-licensed). This gate intentionally does not duplicate it.
 
       - name: Azure login (OIDC)
         if: ${{ inputs.run-bicep-whatif }}
