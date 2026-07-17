@@ -1,0 +1,162 @@
+name: Vector Zulu Dedicated Ingress Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/ingress-vector-zulu.yaml'
+      - '.github/workflows/vector-zulu-ingress-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: korenet
+  RELEASE: korenet-api
+  CHART: Infrastructure/helm/korenet-umbrella/charts/korenet-api
+
+jobs:
+  deploy-route:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.2.3
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name "${AKS_CLUSTER}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Deploy route without changing API image
+        shell: bash
+        run: |
+          set -euo pipefail
+          helm status "${RELEASE}" --namespace "${NAMESPACE}" >/dev/null
+          BEFORE_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${RELEASE}" -o jsonpath='{.spec.template.spec.containers[0].image}')"
+          helm upgrade "${RELEASE}" "${CHART}" \
+            --namespace "${NAMESPACE}" \
+            --reuse-values \
+            --atomic \
+            --wait \
+            --timeout 10m
+          AFTER_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${RELEASE}" -o jsonpath='{.spec.template.spec.containers[0].image}')"
+          test "${BEFORE_IMAGE}" = "${AFTER_IMAGE}"
+          kubectl -n "${NAMESPACE}" get ingress "${RELEASE}-vector-zulu"
+
+      - name: Verify internal KoreNet API service
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENDPOINTS="$(kubectl -n "${NAMESPACE}" get endpoints "${RELEASE}" -o jsonpath='{.subsets[*].addresses[*].ip}')"
+          test -n "${ENDPOINTS}"
+          kubectl -n "${NAMESPACE}" port-forward "service/${RELEASE}" 18080:8080 >/tmp/vz-port-forward.log 2>&1 &
+          PORT_FORWARD_PID=$!
+          trap 'kill "${PORT_FORWARD_PID}" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS --max-time 5 http://127.0.0.1:18080/health/ready >/tmp/vz-internal-health.json; then
+              break
+            fi
+            if [ "${attempt}" = "5" ]; then
+              cat /tmp/vz-port-forward.log || true
+              exit 1
+            fi
+            sleep 2
+          done
+          CODE="$(curl -sS --max-time 15 -o /tmp/vz-internal-auth.json -w '%{http_code}' \
+            -X POST \
+            -H 'Content-Type: application/json' \
+            --data-binary '{}' \
+            http://127.0.0.1:18080/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize || true)"
+          echo "Internal Vector Zulu probe -> HTTP ${CODE}"
+          cat /tmp/vz-internal-auth.json || true
+          test "${CODE}" = "401"
+          python - <<'PY'
+          import json
+          with open('/tmp/vz-internal-auth.json', encoding='utf-8') as stream:
+              body = json.load(stream)
+          assert body.get('reason') == 'JWT_OR_TENANT_INVALID', body
+          PY
+
+      - name: Collect .NET runtime evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Deployment image:"
+          kubectl -n "${NAMESPACE}" get deployment "${RELEASE}" \
+            -o jsonpath='{.spec.template.spec.containers[*].image}{"\n"}'
+          echo "Pod image IDs and readiness:"
+          kubectl -n "${NAMESPACE}" get pods \
+            -l app.kubernetes.io/name=korenet-api,app.kubernetes.io/instance=korenet-api \
+            -o custom-columns='NAME:.metadata.name,READY:.status.containerStatuses[0].ready,RESTARTS:.status.containerStatuses[0].restartCount,IMAGE:.status.containerStatuses[0].image,IMAGE_ID:.status.containerStatuses[0].imageID'
+          echo "Recent .NET logs:"
+          kubectl -n "${NAMESPACE}" logs "deployment/${RELEASE}" \
+            --all-containers=true \
+            --tail=200 \
+            --prefix=true || true
+          kubectl -n "${NAMESPACE}" port-forward "service/${RELEASE}" 18081:8080 >/tmp/vz-swagger-port-forward.log 2>&1 &
+          PORT_FORWARD_PID=$!
+          trap 'kill "${PORT_FORWARD_PID}" 2>/dev/null || true' EXIT
+          sleep 2
+          SWAGGER_CODE="$(curl -sS --max-time 10 -o /tmp/vz-swagger.json -w '%{http_code}' \
+            http://127.0.0.1:18081/swagger/v1/swagger.json || true)"
+          echo "Swagger probe -> HTTP ${SWAGGER_CODE}"
+          if [ "${SWAGGER_CODE}" = "200" ]; then
+            python - <<'PY'
+          import json
+          with open('/tmp/vz-swagger.json', encoding='utf-8') as stream:
+              document = json.load(stream)
+          paths = sorted(path for path in document.get('paths', {}) if 'vector-zulu' in path)
+          print({'vectorZuluPaths': paths})
+          PY
+          else
+            cat /tmp/vz-swagger-port-forward.log || true
+          fi
+
+      - name: Verify dedicated Vector Zulu route
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            CODE="$(curl -sS --max-time 15 -o /tmp/vz-route.json -w '%{http_code}' \
+              -X POST \
+              -H 'Content-Type: application/json' \
+              --data-binary '{}' \
+              https://vector-api.korenet.cloud/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize || true)"
+            if [ "${CODE}" = "401" ]; then
+              echo "Public Vector Zulu probe -> HTTP ${CODE}"
+              cat /tmp/vz-route.json || true
+              python - <<'PY'
+          import json
+          with open('/tmp/vz-route.json', encoding='utf-8') as stream:
+              body = json.load(stream)
+          assert body.get('reason') == 'JWT_OR_TENANT_INVALID', body
+          PY
+              exit 0
+            fi
+            echo "Attempt ${attempt}/10 returned HTTP ${CODE}"
+            sleep 10
+          done
+          cat /tmp/vz-route.json || true
+          exit 1

@@ -62,6 +62,7 @@ app = FastAPI(
 )
 
 from router_bootstrap import register_routers
+from vector_zulu_proxy_router import router as vector_zulu_proxy_router
 
 # Security
 security = HTTPBearer(auto_error=False)
@@ -379,6 +380,7 @@ try:
 except Exception as exc:
     logger.warning("Could not load rails gateway endpoints: %s", exc)
 
+app.include_router(vector_zulu_proxy_router)
 register_routers(app)
 
 try:
