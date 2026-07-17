@@ -1,0 +1,96 @@
+{{- /* KoreNet Prime Agent OS — internal orchestration brain (ClusterIP). */ -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-prime
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: korenet-prime
+    {{- include "aof.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.korenetPrime.replicas }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: korenet-prime
+  template:
+    metadata:
+      labels:
+        app: korenet-prime
+        {{- include "aof.labels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: korenet-prime
+          image: {{ .Values.korenetPrime.image }}
+          imagePullPolicy: {{ .Values.korenetPrime.imagePullPolicy }}
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: {{ .Values.korenetPrime.serviceBusFqdn | quote }}
+            - name: KORENET_PRIME_EVENT_TOPIC
+              value: {{ .Values.korenetPrime.eventTopic | quote }}
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-prime-secrets
+                  key: redis-url
+                  optional: true
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-prime-secrets
+                  key: pg-connection-string
+                  optional: true
+            - name: KORENET_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-prime-secrets
+                  key: signing-key
+                  optional: true
+            - name: KORENET_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-prime-secrets
+                  key: lick-key
+                  optional: true
+          resources:
+            {{- toYaml .Values.korenetPrime.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-prime
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: korenet-prime
+    {{- include "aof.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: korenet-prime
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
