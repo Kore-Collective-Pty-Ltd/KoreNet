@@ -42,6 +42,10 @@ jobs:
           [[ "${REQUESTED_IMAGE}" =~ ^korenetsacr\.azurecr\.io/mcp/runbook-executor@sha256:[a-f0-9]{64}$ ]]
           echo "REQUESTED_IMAGE=${REQUESTED_IMAGE}" >> "${GITHUB_ENV}"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Restore registry verification dependencies
         run: npm ci --prefix Tools/runbook-executor
 
