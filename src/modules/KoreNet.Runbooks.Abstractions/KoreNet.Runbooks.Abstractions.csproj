@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KoreNet.Runbooks.Abstractions</RootNamespace>
+    <AssemblyName>KoreNet.Runbooks.Abstractions</AssemblyName>
+    <Version>7.7.7</Version>
+    <Authors>Kore Collective</Authors>
+    <Company>Kore Collective Pty Ltd</Company>
+    <Description>Shared runbook interaction contracts for modules and orchestrators.</Description>
+  </PropertyGroup>
+</Project>

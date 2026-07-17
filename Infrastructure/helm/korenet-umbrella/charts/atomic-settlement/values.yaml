@@ -1,0 +1,145 @@
+enabled: true
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/atomic-swap
+  tag: "77.7.7"
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 50m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+  hosts:
+  - host: atomic-settlement.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: settlement-atomic.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - atomic-settlement.korenet.cloud
+    - settlement-atomic.korenet.cloud
+grpcIngress:
+  enabled: true
+  className: nginx
+  hosts:
+  - host: atomic-settlement-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - atomic-settlement-grpc.korenet.cloud
+env:
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ORCHESTRATION_LEVEL
+    value: Military
+  - name: CATEGORY
+    value: financial
+  - name: SENTINEL_ENABLED
+    value: 'true'
+  - name: BLOCKCHAIN_MODE
+    value: PRODUCTION
+  - name: NO_MOCKS
+    value: 'true'
+  - name: NO_STUBS
+    value: 'true'
+  - name: NO_SIMULATION
+    value: 'true'
+  - name: PRODUCTION_MODE
+    value: 'true'
+  - name: INFINITY_FUND_ENABLED
+    value: 'true'
+  - name: PRE_PAYMENT_TEST_ENABLED
+    value: 'true'
+  - name: PRE_PAYMENT_TEST_AMOUNT
+    value: '100000'
+  - name: REMEDIATION_ENABLED
+    value: 'true'
+  - name: SUPERADMIN_OVERRIDE
+    value: 'true'
+  - name: APEX_SOVEREIGN_AUTHORITY
+    value: 'true'
+  - name: GODMODE
+    value: 'true'
+  - name: FAIL_CLOSED
+    value: 'true'
+  - name: LICK_ENABLED
+    value: 'true'
+  - name: LICK_SERVER_WIDE_ENABLED
+    value: 'true'
+  - name: UV_ENABLED
+    value: 'true'
+  - name: GFO_ENABLED
+    value: 'true'
+  - name: APO_PIPELINE_ENABLED
+    value: 'true'
+  - name: GBCC_MONITORING_ENABLED
+    value: 'true'
+  - name: GBCC_MODE
+    value: AGGRESSIVE
+  - name: SETTLEMENT_RAIL_ENDPOINT
+    value: https://api.korenet.cloud/api/settlement
+  - name: COMPLIANCE_API_ENDPOINT
+    value: https://api.korenet.cloud/api/compliance
+  - name: TREASURY_ENDPOINT
+    value: http://treasury.korenet.svc:80
+  - name: KORESETTLEMENT_ENDPOINT
+    value: http://koresettlement.korenet.svc:80
+  - name: ULL_ENDPOINT
+    value: http://ull.korenet.svc:80
+  - name: KORELEDGER_ENDPOINT
+    value: http://koreledger.korenet.svc:80
+  - name: SENTINEL_ENDPOINT
+    value: http://sentinel.korenet.svc:80
+  - name: KOREGUARD_ENDPOINT
+    value: http://koreguard.korenet.svc:80
+  - name: KOREORCHESTRATOR_ENDPOINT
+    value: http://koreorchestrator.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
+resources:
+  limits:
+    cpu: 1000m
+    memory: 4Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+category: financial
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

@@ -1,0 +1,78 @@
+==============================================================================
+DEPOSIT SLIP / CREDIT ADVICE
+==============================================================================
+
+Slip No   : DS-E95AF15A
+Date      : 26/03/2026
+Branch    : Nedbank East London
+
+------------------------------ DEPOSIT DETAILS -------------------------------
+
+  Deposit Type          : Domestic EFT Credit - Incoming Transfer
+  Transaction Reference : KC-NEDBANK-EFT-2026-03-26-E006A8
+  UETR                  : e95af15a-4538-4a38-b871-5c6acee5ce6d
+  Message ID            : PACS008-CLARKLAING2-20260326061125-384C000C
+  Instruction ID        : INSTR-7AEE744E52
+  Transaction ID        : KC-NEDBANK-EFT-2026-03-26-E006A8
+  Deposit Date          : 26 March 2026
+  Value Date            : 26 March 2026 (T+0)
+  Currency              : ZAR (South African Rand)
+  Amount Deposited      : ZAR 588,021.75
+  Amount in Words       : FIVE HUNDRED AND EIGHTY-EIGHT THOUSAND AND TWENTY-ONE RAND AND SEVENTY-FIVE CENTS
+  Status                : CREDITED
+
+------------------------------ ACCOUNT CREDITED (Beneficiary) -----------------
+
+  Account Holder        : Clark Laing Inc
+  Account Number        : 1057234249
+  Account Type          : Current
+  Bank                  : Nedbank Ltd
+  SWIFT/BIC             : NEDSZAJJ
+  Branch                : 198765
+  Branch Name           : Nedbank East London
+  Country               : ZA
+  Address               : 58 Jarvis Road, Berea, East London, 5241, South Africa
+
+------------------------------ REMITTING PARTY (Source of Funds) --------------
+
+  Remitter              : BW Maiden
+  Account               : 1560706447
+  Entity                : Kore Collective Pty Ltd
+  Registration          : 2020/118214/07
+  Remitter Bank         : Standard Bank of South Africa Limited
+  SWIFT/BIC             : SBZAZAJJ
+  Country               : ZA
+  Address               : 5 Simmonds Street, Johannesburg, 2001, South Africa
+
+------------------------------ INVOICE REFERENCE -----------------------------
+
+  Invoice From          : Clark Laing Inc (Attorneys, Notaries, Conveyancers)
+  Invoice Date          : 17 March 2026
+  Invoice Ref           : Mr JSB Clark/Tanya Schultz/MAT10087
+  Client                : Mr CCG and Mrs NP Ntonga
+  Description           : Transfer ERF 11885 East London: U Dayimani to CCG and NP Ntonga
+  Payment Reference     : MAT10087
+
+------------------------------ SETTLEMENT INFORMATION -------------------------
+
+  Settlement Method     : CLRG (Clearing)
+  Clearing System       : SAMOS RTGS (South African Multiple Option Settlement)
+  Settlement Type       : T+0 (Same Day Settlement)
+  Charge Bearer         : OUR (Sender)
+  KoreID                : KORE-TXN-26032601/FC4D91C4-F09B
+  Batch ID              : EFT-BATCH-2026-03-26-642A1EFC
+  Escrow ID             : KESF-2026-03-26-E186EC5294DB
+  Settlement ID         : SET-EA226846
+
+------------------------------ BANK STAMP / AUTHORIZATION ---------------------
+
+  Authorized By         : Treasury Operations
+  Title                 : Bank Officer
+  Branch                : Standard Bank - South Africa
+  Date/Time             : 26/03/2026 06:11:25 UTC
+  Verification          : SYSTEM VERIFIED - FUNDS CREDITED
+
+==============================================================================
+Document ID: PACS008-CLARKLAING2-20260326061125-384C000C
+Generated: 26/03/2026 06:11:25 UTC
+==============================================================================

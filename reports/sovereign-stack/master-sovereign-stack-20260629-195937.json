@@ -1,0 +1,408 @@
+{
+  "generatedUtc": "2026-06-29T19:59:37.4678420Z",
+  "overall": "FAIL",
+  "summary": {
+    "pass": 17,
+    "warn": 2,
+    "fail": 2
+  },
+  "results": [
+    {
+      "timestamp": "2026-06-29T19:58:05.2433745Z",
+      "area": "git",
+      "name": "main-state",
+      "status": "WARN",
+      "detail": "Branch=main Dirty=True",
+      "data": {
+        "upstream": "origin/main",
+        "dirty": true,
+        "divergence": "0\t1",
+        "branch": "main"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2587277Z",
+      "area": "artifacts",
+      "name": ".vscode/mcp.json",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\.vscode\\mcp.json"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2596841Z",
+      "area": "artifacts",
+      "name": "AGENTS.md",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\AGENTS.md"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2606022Z",
+      "area": "artifacts",
+      "name": "deploy/k8s/configmaps/mcp-config.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\deploy\\k8s\\configmaps\\mcp-config.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2614686Z",
+      "area": "artifacts",
+      "name": "deploy/k8s/configmaps/mcp-graph-config.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\deploy\\k8s\\configmaps\\mcp-graph-config.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2623547Z",
+      "area": "artifacts",
+      "name": "deploy/k8s/configmaps/teams-eventbus-channels.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\deploy\\k8s\\configmaps\\teams-eventbus-channels.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2631311Z",
+      "area": "artifacts",
+      "name": "Infrastructure/helm/releases/servicebus.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\helm\\releases\\servicebus.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2638773Z",
+      "area": "artifacts",
+      "name": "Infrastructure/helm/releases/redis.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\helm\\releases\\redis.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2646852Z",
+      "area": "artifacts",
+      "name": "Infrastructure/helm/releases/fabric-data.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\helm\\releases\\fabric-data.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2654311Z",
+      "area": "artifacts",
+      "name": "Infrastructure/k8s/mcp/mcp-bus-wireup.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\k8s\\mcp\\mcp-bus-wireup.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2661922Z",
+      "area": "artifacts",
+      "name": "eventgrid-servicebus-v777.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\eventgrid-servicebus-v777.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.2669443Z",
+      "area": "artifacts",
+      "name": "k8s/teams-integration-bridge.yaml",
+      "status": "PASS",
+      "detail": "Found",
+      "data": {
+        "path": "C:\\Code\\KoreNetFinal\\KoreNet\\k8s\\teams-integration-bridge.yaml"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:58:05.3262471Z",
+      "area": "mcp",
+      "name": "config-parse",
+      "status": "FAIL",
+      "detail": "The property 'Count' cannot be found on this object. Verify that the property exists.",
+      "data": {}
+    },
+    {
+      "timestamp": "2026-06-29T19:59:07.3903018Z",
+      "area": "mcp",
+      "name": "http-endpoint-reachability",
+      "status": "WARN",
+      "detail": "Reachable=18 Unreachable=1",
+      "data": {
+        "checks": [
+          {
+            "statusCode": 400,
+            "name": "korenet-mcp",
+            "url": "https://mcp-korenet.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "korenet-fleet-topology-mcp",
+            "url": "https://mcp-korenet.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "eventbus-mcp",
+            "url": "https://mcp-eventbus.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "graph-mcp",
+            "url": "https://mcp-graph.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "error": "The response ended prematurely. (ResponseEnded)",
+            "statusCode": -1,
+            "name": "runbook-mcp",
+            "url": "https://mcp-runbook-executor.korenet.cloud/mcp",
+            "reachable": false
+          },
+          {
+            "statusCode": 406,
+            "name": "payments-mcp",
+            "url": "https://mcp-payments.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "settlement-mcp",
+            "url": "https://mcp-settlement.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "ull-mcp",
+            "url": "https://mcp-ull.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "koreoracle-mcp",
+            "url": "https://mcp-koreoracle.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 406,
+            "name": "escrow-smart-contracts-mcp",
+            "url": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "atomic-settlement-mcp",
+            "url": "https://mcp-atomic-settlement.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "control-plane-mcp",
+            "url": "https://mcp-control-plane.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "github-mcp",
+            "url": "https://mcp-github.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 503,
+            "name": "fabric-proxy-mcp",
+            "url": "https://mcp-fabric-proxy.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "redis-mcp",
+            "url": "https://mcp-redis.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 400,
+            "name": "devin-mcp",
+            "url": "https://mcp-devin.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 503,
+            "name": "foundry-toolkit-mcp",
+            "url": "https://mcp-foundry-toolkit.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 503,
+            "name": "postgres-mcp",
+            "url": "https://mcp-postgres.korenet.cloud/mcp",
+            "reachable": true
+          },
+          {
+            "statusCode": 401,
+            "name": "microsoft-sentinel",
+            "url": "https://sentinel.microsoft.com/mcp/data-exploration",
+            "reachable": true
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:59:07.6633906Z",
+      "area": "teams",
+      "name": "agent-manifests",
+      "status": "PASS",
+      "detail": "Found=494",
+      "data": {
+        "sample": [
+          "C:\\Code\\KoreNetFinal\\KoreNet\\_publish\\korenet-api-connector-routing-20260607\\TeamsAgentManifests\\admiral-togo\\declarative-agent-manifest.json",
+          "C:\\Code\\KoreNetFinal\\KoreNet\\_publish\\korenet-api-connector-routing-20260607\\TeamsAgentManifests\\ananzi\\declarative-agent-manifest.json",
+          "C:\\Code\\KoreNetFinal\\KoreNet\\_publish\\korenet-api-connector-routing-20260607\\TeamsAgentManifests\\anna\\declarative-agent-manifest.json",
+          "C:\\Code\\KoreNetFinal\\KoreNet\\_publish\\korenet-api-connector-routing-20260607\\TeamsAgentManifests\\benjii\\declarative-agent-manifest.json",
+          "C:\\Code\\KoreNetFinal\\KoreNet\\_publish\\korenet-api-connector-routing-20260607\\TeamsAgentManifests\\bob-the-builder\\declarative-agent-manifest.json"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:59:07.7026350Z",
+      "area": "agents",
+      "name": "fleet-definitions",
+      "status": "PASS",
+      "detail": "Agents=44",
+      "data": {
+        "sample": [
+          "admiral-togo.agent.md",
+          "ananzi.agent.md",
+          "anna.agent.md",
+          "autonomous-operator.agent.md",
+          "benjii.agent.md",
+          "bob-the-builder.agent.md",
+          "bryan-fury.agent.md",
+          "bunny.agent.md",
+          "captain-balto.agent.md",
+          "captain-benton.agent.md"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:59:07.7282765Z",
+      "area": "kubernetes",
+      "name": "cli-availability",
+      "status": "PASS",
+      "detail": "kubectl available",
+      "data": {
+        "path": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe"
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:59:09.2814120Z",
+      "area": "kubernetes",
+      "name": "context",
+      "status": "PASS",
+      "detail": "Context=akskoreneet Namespaces=42",
+      "data": {
+        "context": "akskoreneet",
+        "namespaces": [
+          "aks-command",
+          "app-routing-system",
+          "argocd",
+          "bitcoin-cli",
+          "bitcoin-core",
+          "bitcoin-supersonic",
+          "cert-manager",
+          "cert-users",
+          "default",
+          "dragon-crown",
+          "ingress-nginx",
+          "kip-monitoring",
+          "kip-sentinel",
+          "kip-system",
+          "kore-continuity",
+          "kore-gateway",
+          "kore-settlement",
+          "kore-system",
+          "korebtc",
+          "koreconfigsa",
+          "koreid-deals",
+          "korenation",
+          "korenet",
+          "korenet-bridges",
+          "korenet-copilot",
+          "korenet-database",
+          "korenet-entereprise",
+          "korenet-life",
+          "korenet-portal",
+          "korenet-umbrella",
+          "korenet-validators",
+          "korenetprod",
+          "koresafe-wallets",
+          "kube-node-lease",
+          "kube-public",
+          "kube-system",
+          "kubernetes-dashboard",
+          "lick",
+          "satellite-network",
+          "sentinel",
+          "universal-core",
+          "validators"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:59:37.3938059Z",
+      "area": "kubernetes",
+      "name": "workload-health",
+      "status": "FAIL",
+      "detail": "Pods=5667 NonRunning=7 CronJobs=84",
+      "data": {
+        "cronJobs": 84,
+        "nonRunning": [
+          "korenet/korenet-akskoreneet-jpm-genesis-7565f449b-gs8fm:Pending",
+          "korenet/korenet-akskoreneet-korevault-ledger-cf55d99d8-mxtr8:Pending",
+          "korenet/lickcli-6c54b55cc-v8xfl:Pending",
+          "sentinel/sentinel-forceclear-engine-696d66554d-p4jcp:Pending",
+          "sentinel/sentinel-forceclear-engine-8fbf4674d-xfb2v:Pending",
+          "sentinel/sentinel-forceclear-service-5f44d6d869-sl42t:Pending",
+          "sentinel/sentinel-forceclear-service-6b69bf6c4f-jw5td:Pending"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:59:37.4132604Z",
+      "area": "data-plane",
+      "name": "fabric-redis-postgres-artifacts",
+      "status": "PASS",
+      "detail": "Targets=5 Missing=0",
+      "data": {
+        "missing": []
+      }
+    },
+    {
+      "timestamp": "2026-06-29T19:59:37.4261764Z",
+      "area": "eventing",
+      "name": "servicebus-eventhub-eventgrid-signalr-artifacts",
+      "status": "PASS",
+      "detail": "Targets=4 Missing=0",
+      "data": {
+        "missing": []
+      }
+    }
+  ]
+}

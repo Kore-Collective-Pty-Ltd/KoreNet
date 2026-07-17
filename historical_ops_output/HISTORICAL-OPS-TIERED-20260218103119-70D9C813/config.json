@@ -1,0 +1,12 @@
+{
+  "audit_run_id": "HISTORICAL-OPS-TIERED-20260218103119-70D9C813",
+  "tenant": "korenet",
+  "environment": "prod",
+  "dry_run": false,
+  "max_items": null,
+  "concurrency": 8,
+  "output_dir": "C:\\Code\\KoreNet\\KoreNet\\historical_ops_output\\HISTORICAL-OPS-TIERED-20260218103119-70D9C813",
+  "active_tier": "ValueTier.TIER_A",
+  "bank_filter": null,
+  "tier_filter": null
+}

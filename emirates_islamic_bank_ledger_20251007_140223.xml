@@ -1,0 +1,1107 @@
+<?xml version="1.0" ?>
+<emirates_islamic_bank_ledger>
+  <item>
+    <ledger_metadata>
+      <ledger_id>EIB-LEDGER-20251007-E430011A</ledger_id>
+      <creation_date>2025-10-07T12:02:21.957838+00:00</creation_date>
+      <total_value_usd>40000000000.00</total_value_usd>
+      <base_currency>USD</base_currency>
+      <bank_identifier>MEBLAEAD</bank_identifier>
+      <regulatory_authority>UAE Central Bank</regulatory_authority>
+      <ledger_version>1.0.0</ledger_version>
+      <format_standard>ISO 20022 / MT940 Compatible</format_standard>
+    </ledger_metadata>
+    <portfolio_summary>
+      <asset_categories>
+        <liquid_funds>12000000000.00</liquid_funds>
+        <islamic_sukuk>10000000000.00</islamic_sukuk>
+        <investment_securities>3000000000.00</investment_securities>
+        <murabaha_facility>2000000000.00</murabaha_facility>
+        <ijara_lease>1200000000.00</ijara_lease>
+        <musharaka_partnership>800000000.00</musharaka_partnership>
+        <regulatory_capital>1400000000.00</regulatory_capital>
+        <reserve_funds>600000000.00</reserve_funds>
+      </asset_categories>
+      <currency_breakdown>
+        <USD>31000000000.00</USD>
+      </currency_breakdown>
+      <risk_profile/>
+      <maturity_profile/>
+      <sharia_compliance_summary/>
+    </portfolio_summary>
+    <detailed_holdings_0>
+      <entry_id>EIB-LIQUID_FUNDS-6B65F93E</entry_id>
+      <timestamp>2025-10-07T12:02:23.081861+00:00</timestamp>
+      <entry_type>LedgerEntryType.LIQUID_FUNDS</entry_type>
+      <reference_number>REF-20251007140223-6FDD5F</reference_number>
+      <description>Cash and Cash Equivalents - UAE Central Bank Deposits</description>
+      <amount_usd>6000000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>UAE Central Bank</counterpart>
+      <location>Abu Dhabi, UAE</location>
+      <custodian>Emirates Islamic Bank</custodian>
+      <verification_hash>8ee517af69a8eac565475ef03b7c2c4cf98a707dbd1fe62f981b7aeff61c964d</verification_hash>
+      <digital_signature>BK2SXBVjIZgOcMImFG18x1DQKPn1clnyZSKrLlRaHpguVVDBBrv9aPu9XCY3/l7xxjr9U8VXjT6RFrdqjmHIidr6dPsDcOnw1vEgM6hLHI2/vsAmYEdKwqQbyqhnbsg7nekK0l2Rhp8cbGJHs72QCejBVWIWicCKxqX3l/0GF61bxVKIm8xdbpRdXM3Dl1l5wxL9G2clfujBrbQYE7Kq/sa1p4eWEbSDlUNiPJgbG06gnIXqIW8KSlakq0t6bnHgooLmhjtM7VkvfVYfJ5+UQpiKGEvFcTT+xz+UhwE8+6ehsNmNG1Z9j3y91l4rFOkoC4T5dOvR2EAjyxtS+dSl2Z4od6Y2qhExVCGw6uWWGD55fhcKEY3kPLfN7kK/UqbxJpoGUeKiPm3Km6udasPn+pML/kTDmGxIo2OoSAUVnGhkFHE1zv8eyAHjF+/oq8HVhZs71GDU/3ep/XQWHhdECS0g7jm4sXKiOPZy9W3F4NC9ZaFGwFq5Y1jr4ZUdR0YFGzGjgDeyZQ1XL5JR+aOdzEXZUNScaitnxa3KVjSV6JpuPUnuOenD6MMC2ut9Caw5SlRTCyLv7PddFAKd7dsPuRlFMJXjNucVxZ/Onw7t7qIr/52dqubPAXHdbftfwH1KNv/QbGxiRVXrnxyfZKH2Xm3bNnET84bcqjA/v+RFgRg=</digital_signature>
+      <regulatory_classification>Category 1 - High Quality Liquid Assets</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-436EEC4397C3</sharia_compliance_cert>
+      <risk_weighting>0.0</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-CASH-001</instrument_id>
+        <instrument_type>Central Bank Deposit</instrument_type>
+        <description>USD Nostro Account - Federal Reserve Bank of New York</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>3200000000.00</face_value>
+        <market_value>3200000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.AAA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Federal Reserve Bank of New York</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-CASH-002</instrument_id>
+        <instrument_type>Central Bank Deposit</instrument_type>
+        <description>AED Operational Account - UAE Central Bank</description>
+        <currency>CurrencyCode.AED</currency>
+        <face_value>2800000000.00</face_value>
+        <market_value>761904761.92</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.AAA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>UAE Central Bank</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_1>
+    </detailed_holdings_0>
+    <detailed_holdings_1>
+      <entry_id>EIB-LIQUID_FUNDS-7ACCF106</entry_id>
+      <timestamp>2025-10-07T12:02:23.171056+00:00</timestamp>
+      <entry_type>LedgerEntryType.LIQUID_FUNDS</entry_type>
+      <reference_number>REF-20251007140223-688677</reference_number>
+      <description>Short-Term Islamic Deposits and Money Market</description>
+      <amount_usd>6000000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>Various Islamic Banks</counterpart>
+      <location>Dubai International Financial Centre, UAE</location>
+      <custodian>Emirates Islamic Bank</custodian>
+      <verification_hash>cc641835413f258c640dedd2c041775bdd38e205cc1656fe664d1024dc56df53</verification_hash>
+      <digital_signature>HJxQzWVc+yUPp/aFB4FR2bzundDL7s7eAGcyqywsb2n/8AJN771cVVQAVoXsB2DzR6lxl1IivQOkiISeuj6IsCNb4aQ1Q2VRZ8v8iSLDtDNRYhNyH8S611hpGNUC5IEmZnP9F9pH1YU9f+r4u4+7i/cvz+Ld9sqO+0Vd46bJ2PTlPazA9406rqvdvx79dwWJV23wmJwFOivnQc51vOLUNrLp+iU+OOHu0WDpLdqb/vMiP4In+EgE+ARNWgRVI9Qdf3YREfZj9PXJ2+LQmCPsjl8omsjcy9IHo7CXwq+t0zhjTj3fJfRIqsP2/i0TdMSlDSRhudxsSmnP7RIG6G8oMeeQioNdqRYvAWtYC4fQ8FHCQqDvv9m40p6Kqktto4RlvEw3lShvHFTJWBPdDlPEAk2uah2SZE+NTiewctmeswzS8pIFtA4UdSdcK97WLw5vbaBvkXM7sORoXtND5wQ6ijoOZC4qQyoa2efb4nHXWsbQbAwG9shoM+oT5yuIYHE6TcJ8Gasty82mPU2e6ddAZ1bj9wlCNr5uK5vtQzPWL3OEr8+/hYnQ2XB3dHYoPsAtFUI3fOXm5tLW6eqRH1DlhHwxIxL7YrFsS3RQi7B/3uSeMKdWOk1Rn4yKahC6CeeOVwDiVtU17JmVKxXzNBjG/kBpmONmLS86sAg6nGPaXcg=</digital_signature>
+      <regulatory_classification>Category 1 - High Quality Liquid Assets</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-F2D80F23F3BE</sharia_compliance_cert>
+      <risk_weighting>0.3</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-MM-001</instrument_id>
+        <instrument_type>Islamic Money Market Deposit</instrument_type>
+        <description>90-Day Murabaha Deposit - Dubai Islamic Bank</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>2000000000.00</face_value>
+        <market_value>2000000000.00</market_value>
+        <maturity_date>2025-12-31</maturity_date>
+        <risk_rating>RiskRating.AA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Dubai Islamic Bank</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>AE000DIB2025</isin_code>
+        <bloomberg_ticker>DIB90D Curncy</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-MM-002</instrument_id>
+        <instrument_type>Islamic Money Market Deposit</instrument_type>
+        <description>180-Day Wakala Deposit - Abu Dhabi Islamic Bank</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>2400000000.00</face_value>
+        <market_value>2400000000.00</market_value>
+        <maturity_date>2026-03-31</maturity_date>
+        <risk_rating>RiskRating.AA_PLUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Abu Dhabi Islamic Bank</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>AE000ADIB180</isin_code>
+        <bloomberg_ticker>ADIB180 Curncy</bloomberg_ticker>
+      </instruments_1>
+      <instruments_2>
+        <instrument_id>EIB-MM-003</instrument_id>
+        <instrument_type>Islamic Commercial Paper</instrument_type>
+        <description>30-Day Tawarruq Commercial Paper - Sharjah Islamic Bank</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>1600000000.00</face_value>
+        <market_value>1600000000.00</market_value>
+        <maturity_date>2025-11-07</maturity_date>
+        <risk_rating>RiskRating.A_PLUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Sharjah Islamic Bank</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>AE000SIB2025</isin_code>
+        <bloomberg_ticker>SIB30D Curncy</bloomberg_ticker>
+      </instruments_2>
+    </detailed_holdings_1>
+    <detailed_holdings_2>
+      <entry_id>EIB-ISLAMIC_SUKUK-C3E26EA4</entry_id>
+      <timestamp>2025-10-07T12:02:23.188068+00:00</timestamp>
+      <entry_type>LedgerEntryType.ISLAMIC_SUKUK</entry_type>
+      <reference_number>REF-20251007140223-FEE303</reference_number>
+      <description>Sovereign and Corporate Sukuk Portfolio</description>
+      <amount_usd>10000000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>Multiple Sovereign and Corporate Issuers</counterpart>
+      <location>Dubai International Financial Centre, UAE</location>
+      <custodian>HSBC Bank Middle East Limited</custodian>
+      <verification_hash>aca98124d24b4a4459a615167a899d1ae57878221f3177082eb5a97c8dced544</verification_hash>
+      <digital_signature>dZp3W/vd9NPBA2f4lF2S622V6oDmKug7xlAs0bHz/TG18VwmuerpLURvYHLjvn4noA6BO72ItY+/FK0300tqP0+j7YLeQtYZ10fj8Sgfltpy5e6ac7qXQqJLbxBmTL/ePEySyqdRp0sGV6UhO5hlUgMJoXx6UAoJZsFyzPWDJAPtBhHKuNF63wdQbgTJe1KD2nwzhppKf/1sxB5HahawZWrzjxuPz2RqVy2fen58M+NOC422foJuqrCMgH8KAPlCpa4s8NN1uUgS0CwjUllP2a2HEd3juRrQkf+2mkm+e5KzbEaMyeBZq/rTU1mvG7TyKjx54TdSXWIQqmLWNic4U9GsOoDwH/6VHXHAyn3OeYW2djAzwcxOay5x2wJBEnzwmQ2ljYk2cTSED2k5WBGPuwh+lzc3XL3ZJobsRDOe7KbkmggtPEyQS8guB+l8Nj+jZSOkmn4njy05eIwa5/zmFtVQHyGTrU0vuWfrLwFod5rb6z/ctwMzCGzvUZ07/xciPuizminoXGzKXz1HzCwO+qU+koa/3G8X+DMdg21VwU/a2CGp07XnR8HJRXwThJQ8yxnosWbsX0CSuKuIyBxe/WSxn1CuiZEh905NEm/TqusrGmuFtRYHhFZi4kGpuovQP4i/qmYnT+8CC69OwWv+5g4gZUnx/f+anTyQtEYgXZI=</digital_signature>
+      <regulatory_classification>Category 2A - Level 2A Assets</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-70E6B5E3118B</sharia_compliance_cert>
+      <risk_weighting>0.33999999999999997</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-SUKUK-001</instrument_id>
+        <instrument_type>Sovereign Sukuk</instrument_type>
+        <description>UAE Federal Government Sukuk 2030 - 3.875%</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>1600000000.00</face_value>
+        <market_value>1570000000.00</market_value>
+        <maturity_date>2030-04-16</maturity_date>
+        <risk_rating>RiskRating.AA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>UAE Federal Government</issuer>
+        <custodian>HSBC Bank Middle East Limited</custodian>
+        <isin_code>XS1405131893</isin_code>
+        <bloomberg_ticker>UAEGOV 3.875 04/16/30</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-SUKUK-002</instrument_id>
+        <instrument_type>Sovereign Sukuk</instrument_type>
+        <description>Saudi Arabia Government Sukuk 2029 - 4.5%</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>1200000000.00</face_value>
+        <market_value>1184000000.00</market_value>
+        <maturity_date>2029-10-04</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Kingdom of Saudi Arabia</issuer>
+        <custodian>HSBC Bank Middle East Limited</custodian>
+        <isin_code>XS1669991440</isin_code>
+        <bloomberg_ticker>SAUDIGOV 4.5 10/04/29</bloomberg_ticker>
+      </instruments_1>
+      <instruments_2>
+        <instrument_id>EIB-SUKUK-003</instrument_id>
+        <instrument_type>Corporate Sukuk</instrument_type>
+        <description>Emirates NBD Sukuk 2028 - 4.25%</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>1000000000.00</face_value>
+        <market_value>970000000.00</market_value>
+        <maturity_date>2028-02-18</maturity_date>
+        <risk_rating>RiskRating.A_PLUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates NBD Bank PJSC</issuer>
+        <custodian>HSBC Bank Middle East Limited</custodian>
+        <isin_code>XS1779013906</isin_code>
+        <bloomberg_ticker>ENBD 4.25 02/18/28</bloomberg_ticker>
+      </instruments_2>
+      <instruments_3>
+        <instrument_id>EIB-SUKUK-004</instrument_id>
+        <instrument_type>Corporate Sukuk</instrument_type>
+        <description>Dubai Islamic Bank Sukuk 2027 - 3.625%</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>800000000.00</face_value>
+        <market_value>776000000.00</market_value>
+        <maturity_date>2027-07-23</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Dubai Islamic Bank PJSC</issuer>
+        <custodian>HSBC Bank Middle East Limited</custodian>
+        <isin_code>XS1651032595</isin_code>
+        <bloomberg_ticker>DIB 3.625 07/23/27</bloomberg_ticker>
+      </instruments_3>
+      <instruments_4>
+        <instrument_id>EIB-SUKUK-005</instrument_id>
+        <instrument_type>Multilateral Sukuk</instrument_type>
+        <description>Islamic Development Bank Sukuk 2031 - 2.5%</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>400000000.00</face_value>
+        <market_value>390000000.00</market_value>
+        <maturity_date>2031-11-18</maturity_date>
+        <risk_rating>RiskRating.AAA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Islamic Development Bank</issuer>
+        <custodian>HSBC Bank Middle East Limited</custodian>
+        <isin_code>XS2401234567</isin_code>
+        <bloomberg_ticker>IDB 2.5 11/18/31</bloomberg_ticker>
+      </instruments_4>
+    </detailed_holdings_2>
+    <detailed_holdings_3>
+      <entry_id>EIB-INVESTMENT_SECURITIES-E267DD77</entry_id>
+      <timestamp>2025-10-07T12:02:23.204597+00:00</timestamp>
+      <entry_type>LedgerEntryType.INVESTMENT_SECURITIES</entry_type>
+      <reference_number>REF-20251007140223-6A4509</reference_number>
+      <description>Sharia-Compliant Equity and REIT Portfolio</description>
+      <amount_usd>3000000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>Various Listed Companies and REITs</counterpart>
+      <location>Multiple Stock Exchanges</location>
+      <custodian>State Street Bank and Trust Company</custodian>
+      <verification_hash>23a93f03ccccf5f8ee6ac3f767a7343eb48d36812d5ca30245b36365321ef597</verification_hash>
+      <digital_signature>BKahqmXG+6Sh1dx+oxH1vdwMXauB0cqhXfksRtK1mcME6hvSd5Drpf/Sk7111flBVTICAyBl5a3hR8nWtnBa6O4T2pvf3D3JZHgyPV7ZPPDU9oIlI7leDKgENzsqHLP1c0AQhKfWNK5FaBh5CrksgW4Qtss9qQUkYi87tU5LPDjTL9VWIhZy9aD5Hw0FNiCtS0AHgHmIqAAzreRpOIYTef1SEbUSydg24pseKS5zhHiCL+QqYpzTRSDV5c9NYB9H6kSNfOQaLMqs0RT9YcE7VguIj/IGQeW73rCItGMCszwgwJWRQPcB8Nd3oYq9T2w65gcYxmXRy1lrlDTvn3EpVs9i6fPesT1dWv12iq6Uvy2emY3fJmQeoKz2j4a/As5WmmrLBwZsCVsDWemm1iVU879+EXlqAFNCacDMYLwkQthsdBZzhinh2Rp8O8u4jGIXuBYB/yEqgg3ZD63JTeM2roEWsCFEcJzigpkE8+7MHFmBAq4IzV+x92Ic+o6YByoNigaLlZJx3Jb1yiwXB1aIhGiPEZJaifFmzGzyIgm8s1PG0eIYYxeQsBKfSVm8LJcryQQMM2520AkVG9JtwrdVOdGYuLhgA1uP3Z7Qv6IoqT9oFqWs2T8/gE4bvhj++W5suvVXVX1hFDeiHXbHvvjv993PD2tEasjaztgOhg9f6kA=</digital_signature>
+      <regulatory_classification>Category 2B - Level 2B Assets</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-129B28C13F22</sharia_compliance_cert>
+      <risk_weighting>0.625</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-EQUITY-001</instrument_id>
+        <instrument_type>Sharia-Compliant Equity</instrument_type>
+        <description>Emirates Islamic Bank Shares - 50M shares</description>
+        <currency>CurrencyCode.AED</currency>
+        <face_value>367500000.00</face_value>
+        <market_value>100000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates Islamic Bank PJSC</issuer>
+        <custodian>State Street Bank and Trust Company</custodian>
+        <isin_code>AE000A0MM2K3</isin_code>
+        <bloomberg_ticker>EIB UH Equity</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-EQUITY-002</instrument_id>
+        <instrument_type>Sharia-Compliant Equity</instrument_type>
+        <description>Dubai Islamic Bank Shares - 40M shares</description>
+        <currency>CurrencyCode.AED</currency>
+        <face_value>440000000.00</face_value>
+        <market_value>119727891.16</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Dubai Islamic Bank PJSC</issuer>
+        <custodian>State Street Bank and Trust Company</custodian>
+        <isin_code>AE000A1GCC40</isin_code>
+        <bloomberg_ticker>DIB UH Equity</bloomberg_ticker>
+      </instruments_1>
+      <instruments_2>
+        <instrument_id>EIB-REIT-001</instrument_id>
+        <instrument_type>Islamic REIT</instrument_type>
+        <description>Emirates REIT (CEIC) Ltd - Sharia-Compliant Property Fund</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>1600000000.00</face_value>
+        <market_value>1570000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.BBB_PLUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates REIT (CEIC) Ltd</issuer>
+        <custodian>State Street Bank and Trust Company</custodian>
+        <isin_code>AE000A2DC9D4</isin_code>
+        <bloomberg_ticker>REIT DU Equity</bloomberg_ticker>
+      </instruments_2>
+      <instruments_3>
+        <instrument_id>EIB-EQUITY-003</instrument_id>
+        <instrument_type>International Islamic Equity Fund</instrument_type>
+        <description>HSBC Amanah Global Equity Index Fund</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>1210272108.84</face_value>
+        <market_value>1210272108.84</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>HSBC Global Asset Management</issuer>
+        <custodian>State Street Bank and Trust Company</custodian>
+        <isin_code>IE00B5VX7566</isin_code>
+        <bloomberg_ticker>HSGEQIIC LX Equity</bloomberg_ticker>
+      </instruments_3>
+    </detailed_holdings_3>
+    <detailed_holdings_4>
+      <entry_id>EIB-MURABAHA_FACILITY-014CA744</entry_id>
+      <timestamp>2025-10-07T12:02:23.215440+00:00</timestamp>
+      <entry_type>LedgerEntryType.MURABAHA_FACILITY</entry_type>
+      <reference_number>REF-20251007140223-70D770</reference_number>
+      <description>Islamic Trade Finance and Murabaha Facilities</description>
+      <amount_usd>2000000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>Various Corporate Clients</counterpart>
+      <location>UAE and Regional Markets</location>
+      <custodian>Emirates Islamic Bank</custodian>
+      <verification_hash>7b814060db39521cbc297ab30d6a7cdeb51b6c0ebe506533c927122828acd21d</verification_hash>
+      <digital_signature>TFLKb4EgeN4OeIWBx5ot5PoETNEoCpa+0tcaFHbsC4xSFwJrwUd6vMrIFzoP6ZrYdwIpym+Uj80V/wuYPgkYMOEWIwREav9zU53Ij7EmYbITZ8lYXmc/hHq240ZJNqaLDkeiPDCgsljo8A7IgzNYEmkykFcY93byWJiaB/y00wNT0PDi692bj6LyZMnix5PHY1MJl9yKRm9K7cYhNwlAV67PuMGwMmelX/TnpLvyBi/Ffuv0hkcIbfklMVrHmJcz8+qIgnjaVTLY2zCXymcOvp+hj+PVrFTGsZN1L7J+vXcRiU4rpUAL2gW0aW7vt95SosoDwuXUBVwdHj+pa/t/ku7TOWEZixFvvRRyzy8Y0k3Dg94BfF0x8G7ih0wu/CO5MMC06LRPpKJWxnTchhDeceBRiHcOF9OzmH+wkXyuFmbkNnofYi7pQEE1va101iguTSr+MSHOYq+CW5vCm1JYTe0Uinf0L1ExifLWxdtqPW7ZEQqfXec4sJmgrzs2WsHyzMufjwp/2elxDVB7ptchK7jdNAMpfM2mxDDeOXhjV9B9Krn1rcEKGDCkTPWAYFSY7J6qzx8lKZBfaH5ROiBmLdGZCGciNmEMq92NxbAt4J/RQMyR/s8vOliA7V3X+UV5de66098Vf2l52zhLEXjtt91cKbXm9wnlXDB3NQx4o1A=</digital_signature>
+      <regulatory_classification>Category 3 - Credit Facilities</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-40F757531695</sharia_compliance_cert>
+      <risk_weighting>0.39999999999999997</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-MUR-001</instrument_id>
+        <instrument_type>Murabaha Facility</instrument_type>
+        <description>Trade Finance Murabaha - Abu Dhabi National Energy Company</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>600000000.00</face_value>
+        <market_value>597000000.00</market_value>
+        <maturity_date>2026-08-15</maturity_date>
+        <risk_rating>RiskRating.A_PLUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Abu Dhabi National Energy Company PJSC</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-MUR-002</instrument_id>
+        <instrument_type>Murabaha Facility</instrument_type>
+        <description>Working Capital Murabaha - Dubai Electricity and Water Authority</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>500000000.00</face_value>
+        <market_value>498000000.00</market_value>
+        <maturity_date>2027-02-28</maturity_date>
+        <risk_rating>RiskRating.AA_MINUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Dubai Electricity and Water Authority</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_1>
+      <instruments_2>
+        <instrument_id>EIB-MUR-003</instrument_id>
+        <instrument_type>Commodity Murabaha</instrument_type>
+        <description>Oil Trading Murabaha - Emirates National Oil Company</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>900000000.00</face_value>
+        <market_value>897000000.00</market_value>
+        <maturity_date>2026-12-31</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates National Oil Company</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_2>
+    </detailed_holdings_4>
+    <detailed_holdings_5>
+      <entry_id>EIB-IJARA_LEASE-A73A9BFE</entry_id>
+      <timestamp>2025-10-07T12:02:23.232305+00:00</timestamp>
+      <entry_type>LedgerEntryType.IJARA_LEASE</entry_type>
+      <reference_number>REF-20251007140223-776DD8</reference_number>
+      <description>Islamic Leasing (Ijara) Portfolio</description>
+      <amount_usd>1200000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>Various Lessees</counterpart>
+      <location>UAE and GCC Region</location>
+      <custodian>Emirates Islamic Bank</custodian>
+      <verification_hash>e63d5665b602345b58d4c9eae6fe249518ea089e13d2e4ba14b660ce2a2bb897</verification_hash>
+      <digital_signature>PiH128USETw00ZvqtCsT1iMNgwGAIX8eKKFxPhNhA/rQUWfRJ5Y6OtjkmL0WU7fTCQPg4zwii6MOVPh6h+jMNpx7pLIiBGV5Qvmq+K3HAzEATn94vHRSbR37nxBYTUHAbmtcgVHV0y41vI6Z524lORGjUv3ReROpukJpPiZz+EpfeI/gW3h2xYZmhbMeSNiB1Gji75zV5/LxVxoRSobeH1HsnjOCer8C9Ecse4t5fLaHRD8tJqHNq8/qw2dhEEjO92XYC/S6CZiUPaTyPbMTOgdx87DkSGakqi1zeBn+YM298NsB9RbwnyNAkCsenGeMkf+DVbhdhVYDkd/cthG6Cim816Tv6ksumeYefrtEcAyqcZIhLJGkqJJPSYBxOPUtnT91HJqUDp3GKG86OZmg80qG8NRO+JLk/r1Rau8/GulOYns8CVfJXPtqChCTa6Z2xtRWWH7Df4ikaMrbiY7DDmmbbeqtL5PSL7BAzZou4CDA8bc8tiZ7183CJ3v9mfYWIQ0J+np/MKiR7k/nZeSPTI78bDHdwjiSyKdZuzOg5r2h9j9+oqXjD54PtOPSzCjo76yY0AAL95BZF1yLkmKQoDybxFGoSv+xPKlPoeXrpKT5T2YmL1gWStVpCRZ9CYzJWQzIzq/Su031sbDPZiBwrOtdrNqsdzcfKiCmQnaH/nQ=</digital_signature>
+      <regulatory_classification>Category 4 - Leasing Assets</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-5C112274159C</sharia_compliance_cert>
+      <risk_weighting>0.6666666666666666</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-IJARA-001</instrument_id>
+        <instrument_type>Aircraft Ijara</instrument_type>
+        <description>Boeing 777-300ER Aircraft Lease - Emirates Airlines</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>400000000.00</face_value>
+        <market_value>390000000.00</market_value>
+        <maturity_date>2030-06-30</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates Airlines</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-IJARA-002</instrument_id>
+        <instrument_type>Real Estate Ijara</instrument_type>
+        <description>Commercial Property Lease - Dubai Mall</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>500000000.00</face_value>
+        <market_value>496000000.00</market_value>
+        <maturity_date>2035-12-31</maturity_date>
+        <risk_rating>RiskRating.A_PLUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emaar Properties PJSC</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_1>
+      <instruments_2>
+        <instrument_id>EIB-IJARA-003</instrument_id>
+        <instrument_type>Equipment Ijara</instrument_type>
+        <description>Medical Equipment Lease - Various UAE Hospitals</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>300000000.00</face_value>
+        <market_value>294000000.00</market_value>
+        <maturity_date>2028-09-30</maturity_date>
+        <risk_rating>RiskRating.BBB_PLUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>UAE Ministry of Health</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_2>
+    </detailed_holdings_5>
+    <detailed_holdings_6>
+      <entry_id>EIB-MUSHARAKA_PARTNERSHIP-44A81F32</entry_id>
+      <timestamp>2025-10-07T12:02:23.246478+00:00</timestamp>
+      <entry_type>LedgerEntryType.MUSHARAKA_PARTNERSHIP</entry_type>
+      <reference_number>REF-20251007140223-19405F</reference_number>
+      <description>Islamic Partnership (Musharaka) Investments</description>
+      <amount_usd>800000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>Joint Venture Partners</counterpart>
+      <location>UAE and Regional Markets</location>
+      <custodian>Emirates Islamic Bank</custodian>
+      <verification_hash>2e6d3e953571d626054c1e04b21c1d00719771fd0be322429bbdb5f34b375b38</verification_hash>
+      <digital_signature>SczdQsek2CUH/Bv/qs5+p0/BAwDcJiA96AEoM47Ru5A+3lBdn/7fzzjx7O0jvg2Xt79FVXIpKG7nVrIpT+SvHUd/76/mBDAC/EQmRA/E6iYSXkDKinHF8y0MHwBRbuHkoUzqbMpYltcbEu5kQwlgejkUBV4u6bCvUp6QP0aDKVUHJemeDgHmUQJkcNbCp2ew593l4Dj7qpW6DUCaV3edJO/pBFwF5RY6D/DHpJChHmVMkuE69NMlctB3Pz0je6TUaNsP3QAMc7HfAQEfbJrU1TI3HFtvCgI6LUq6XQPSSGh7CVLN6dlGr9wvt/FDQKcCksXSV9lXvyk3VPeYs7tVMLsGI21/YAH8bZ5a0/+Qf+Ya4eDKPYVjzoqqgctd0MaBHGk72+pQX74S+CNyhFdplAQtLQId4oEailoNYh1DZbU31o15nAxHE7QHdnLRQzpeNaWNL/5nkePlVzOujujQu6CyTn8aRJ2y1gvl+QyrE98JxZfmYayYIaFldthuIj8qvBkEXew772xAmUv3JSDHCM4/mbdhkjW2FOqcAmUt1Aegpt+uIpEZziASFBy++Pk58nmyfdGlOWN1SjcIX5FkUvO14Khs/edk9zCUOg6Nasp7I4mroJtJdsh4MNXkmlrJRcJK78kAQmQOCVEHIdd8X5uUjey4f0qWbx2mEbBKQ0w=</digital_signature>
+      <regulatory_classification>Category 5 - Partnership Investments</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-CD86E82722EE</sharia_compliance_cert>
+      <risk_weighting>0.6666666666666666</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-MUSH-001</instrument_id>
+        <instrument_type>Real Estate Musharaka</instrument_type>
+        <description>Dubai Creek Harbour Development Partnership</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>400000000.00</face_value>
+        <market_value>430000000.00</market_value>
+        <maturity_date>2028-12-31</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emaar Properties PJSC</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-MUSH-002</instrument_id>
+        <instrument_type>Infrastructure Musharaka</instrument_type>
+        <description>Abu Dhabi Solar Energy Partnership</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>300000000.00</face_value>
+        <market_value>316000000.00</market_value>
+        <maturity_date>2030-03-31</maturity_date>
+        <risk_rating>RiskRating.A_PLUS</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Masdar Clean Energy</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_1>
+      <instruments_2>
+        <instrument_id>EIB-MUSH-003</instrument_id>
+        <instrument_type>Technology Musharaka</instrument_type>
+        <description>Dubai Smart City Initiative Partnership</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>100000000.00</face_value>
+        <market_value>124000000.00</market_value>
+        <maturity_date>2027-06-30</maturity_date>
+        <risk_rating>RiskRating.BBB</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Dubai Smart City Office</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_2>
+    </detailed_holdings_6>
+    <detailed_holdings_7>
+      <entry_id>EIB-REGULATORY_CAPITAL-3DED000C</entry_id>
+      <timestamp>2025-10-07T12:02:23.264087+00:00</timestamp>
+      <entry_type>LedgerEntryType.REGULATORY_CAPITAL</entry_type>
+      <reference_number>REF-20251007140223-0FEF37</reference_number>
+      <description>Tier 1 Capital and Regulatory Reserves</description>
+      <amount_usd>1400000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>UAE Central Bank</counterpart>
+      <location>Abu Dhabi, UAE</location>
+      <custodian>UAE Central Bank</custodian>
+      <verification_hash>6bcdc5c34ecb8fe8bf24a54a5fd6f59ae86a87575fc6fc8c30ee145ca9373f93</verification_hash>
+      <digital_signature>AML8CSwgTaGhuX/Lbwhazpie1qZk9KzM9tiU7jw9Phcla8xUS9QPMRvMql0n5otYbqX6rKu8o27c9w3az6sHy68Vaginm4pnFEeSaefKLrcyh0aKPKVYcHx2fzoUNScep7knzpxDxsg6M5PyZViMKYuGlJf4m8zfcEvKKssWxWHwI9ssPdy9snJ/WvIZ1X3aqFmO28Puu3F4AHs3awqC0akydpTyzCJwatVPdqI9oQMG5QOXrT1aamomLWkxaw9uEZ/M9spzAdTJfNyKKka7YyGojNpbSES3JFQ8DlvzJeQjiYvTAVkQegHgukkzSFnI0+LdUgyyzOqhtVegy3AnfzQgrEtf013sKssEUQzRBz8v2al3k8o6usw8Yl2YO5r/VftJXN0y3o7BNPEW+P493MsGE0QuXdEU1d0jfV2sKLzzcpW5SG2KvDkxgW8/pwCJ3MxS1jpSjmdkyy60PXbhlplnL5hJdaohYfGh6/teHk04A/BaC5JaMW5stj/V9ppZ5xOcChJkmK1/PmefLiMjuhn5dD9Va8y0p+cYo6hPbcCFe9J47ftkHgGr2q3HtYx5/NebJPv3p8JpvkreefDhwFeV0Bqx5S+y9LHA/ikpc6oChaDHNhUOS0A2YE0H4SRfJm7U3Qrp3pURoaXKMtcEobgi2QromQpphPevrWdxSa0=</digital_signature>
+      <regulatory_classification>Category 1 - Tier 1 Capital</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-EF54FE83347E</sharia_compliance_cert>
+      <risk_weighting>0.0</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-REG-001</instrument_id>
+        <instrument_type>Required Reserve Deposit</instrument_type>
+        <description>UAE Central Bank Required Reserve - USD</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>800000000.00</face_value>
+        <market_value>800000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.AAA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>UAE Central Bank</issuer>
+        <custodian>UAE Central Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-REG-002</instrument_id>
+        <instrument_type>Capital Conservation Buffer</instrument_type>
+        <description>Basel III Capital Conservation Buffer</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>400000000.00</face_value>
+        <market_value>400000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.AAA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates Islamic Bank</issuer>
+        <custodian>UAE Central Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_1>
+      <instruments_2>
+        <instrument_id>EIB-REG-003</instrument_id>
+        <instrument_type>Liquidity Coverage Ratio</instrument_type>
+        <description>LCR High-Quality Liquid Assets</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>200000000.00</face_value>
+        <market_value>200000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.AAA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Various High-Grade Issuers</issuer>
+        <custodian>UAE Central Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_2>
+    </detailed_holdings_7>
+    <detailed_holdings_8>
+      <entry_id>EIB-RESERVE_FUNDS-A8EE4321</entry_id>
+      <timestamp>2025-10-07T12:02:23.281510+00:00</timestamp>
+      <entry_type>LedgerEntryType.RESERVE_FUNDS</entry_type>
+      <reference_number>REF-20251007140223-3534C0</reference_number>
+      <description>Strategic Reserves and Contingency Funds</description>
+      <amount_usd>600000000.00</amount_usd>
+      <currency>CurrencyCode.USD</currency>
+      <exchange_rate>1.00</exchange_rate>
+      <counterpart>Multiple Reserve Vehicles</counterpart>
+      <location>Dubai International Financial Centre, UAE</location>
+      <custodian>Emirates Islamic Bank</custodian>
+      <verification_hash>df41c4fb7efd921da644ce6efb09bdd0cb9eae91962b12d804823429e151a850</verification_hash>
+      <digital_signature>QbfJJaVKW/hdb11dZZFaiwk8bQTpF7hdtBKtVjCOVkGk13PP7yo8zR6Gv46dqM23v0v0aQqhaUFWE7dNJlCOXOSaGmk5OneIbDsPBFyuFRAnKmssjFnALw7oOtC/+LYgkvSVfmAda9qic2pFbHdO1YKgBgMmIK3PSdK+x4KGSvGSa1r5thBNPGrUXSYU/Q41CNb5cVyWvXCZbRWDajg2civqXsv+42UZ2bREC2eovAon4CIlrnUKf3z1+FkgIlKcozpl6Ve8xrApMUn/GQg109KW50uLe7Ebmn0hYC1Og/zZ71eB6flkWYHU8t7rOtHNHP39STdIRcfR9EXaE9cH/4E8L+kaYzO0nvPsOQDnLx14FEa6AL5qcVpa3SvLhcGjGHjJdwjViHTq3Hy14A5JWFLRiX++aSfRfI2c9IKb+3Q8n4LLds4GYJQBIW9z3FAh8gBcAkBp7nrq3B/a9Cf2JXQuzVX2sCtHTCYGDvGV+FcIipxG2kJBaZNi8RL4o2Pz8R6VkcvT7tTFwefsbdYIH7Lhb9NvhnN1E6mgC17K7CxEBjslaC5AsXEaZ1JLU2cjh8KgySUQqTFf4gOxbL7LF62WKrqUoaBu7z7I8dd3XKAl/vub9fM9aY78QQ5n+4UPLc11PPzqqRyscwv+KZVssm0r0mTEPAXMJ2Z9peGjtUU=</digital_signature>
+      <regulatory_classification>Category 1 - Strategic Reserves</regulatory_classification>
+      <sharia_compliance_cert>SHARIA-CERT-76512D734A77</sharia_compliance_cert>
+      <risk_weighting>0.16666666666666666</risk_weighting>
+      <instruments_0>
+        <instrument_id>EIB-RES-001</instrument_id>
+        <instrument_type>Strategic Reserve</instrument_type>
+        <description>Crisis Management Reserve Fund</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>300000000.00</face_value>
+        <market_value>300000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.AAA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates Islamic Bank</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_0>
+      <instruments_1>
+        <instrument_id>EIB-RES-002</instrument_id>
+        <instrument_type>Insurance Reserve</instrument_type>
+        <description>Takaful (Islamic Insurance) Reserve Fund</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>200000000.00</face_value>
+        <market_value>200000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.AAA</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates Islamic Bank</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_1>
+      <instruments_2>
+        <instrument_id>EIB-RES-003</instrument_id>
+        <instrument_type>Innovation Fund</instrument_type>
+        <description>Digital Banking and Fintech Innovation Reserve</description>
+        <currency>CurrencyCode.USD</currency>
+        <face_value>100000000.00</face_value>
+        <market_value>100000000.00</market_value>
+        <maturity_date>None</maturity_date>
+        <risk_rating>RiskRating.A</risk_rating>
+        <sharia_compliant>True</sharia_compliant>
+        <issuer>Emirates Islamic Bank</issuer>
+        <custodian>Emirates Islamic Bank</custodian>
+        <isin_code>None</isin_code>
+        <bloomberg_ticker>None</bloomberg_ticker>
+      </instruments_2>
+    </detailed_holdings_8>
+    <compliance_documentation_0>
+      <compliance_id>COMP-12D1AF1A</compliance_id>
+      <regulation_type>UAE Central Bank Regulations</regulation_type>
+      <certification_authority>UAE Central Bank</certification_authority>
+      <compliance_certificate>UAECB-COMP-2025-EIB-001</compliance_certificate>
+      <validity_period>2025-01-01 to 2025-12-31</validity_period>
+      <attestation_hash>d720484578618bf1531228e2e489715bfd26bbaac2b8a90d336cc67231312db9</attestation_hash>
+      <auditor_signature>F4w85qOIG5voUC5XJvR0PtYmx7a/nnPSXhQ04ivFLUmMtoJfPn6cgjYSr9l+zs192vd4lY0l259LKeCHOCSCHpicChmi5IbuGHrsk9znIIoV2ANZNFUjuMAOIWhnzJvNcAc8uoz3Z0XqDbMa8SrT5B3sMBHGy5dr31BdWpM0zNd8hHz6CwnIlmCVCfRGVXKDoKVULadsePEl24keWjiZWaEPY7IAUzJXtXJFYrJzqNJp+5aL1QLZY5lRFyrskPEd1XmBEun9tTzwXHzhEfLvvx1d3koHyYxE7LLLbO3ofrFGgMp9tZFaLt0vY84w/NM0Sxxel8oIjv2HfuVQpeVRFlqQ9/F+iEGNPDgudPp0gvTNxBJNhje8ZLzFnnQher88sBgLBinfHblyJ/nmfRe8juh59kv6WUyFuW3OzXYw6/Jc6XLBMwYvubOrQUN4/pB1mNfkS2Votj35xSpc+gI/dfRWNga7z5PHxC0EKeTtUNI/QG/LR9mJZh2S2dDDYqJaSbsvtlZI3bdbuQSbDLC1OH9zYZPBAcPid/r35Dgwdy68h/rtU5qqBZN+aaxTdH4MJRGzPz6RXb9TJHXJ0MFKK26s2eLXs1m0W045CffDKxlITm6aoAMq3y1Lrvb9Ma7Eu5hpOitdqWNqaAC6x8BnhxtjpFbzbwnrMUO9RzR6sYs=</auditor_signature>
+    </compliance_documentation_0>
+    <compliance_documentation_1>
+      <compliance_id>COMP-8ABD0C49</compliance_id>
+      <regulation_type>AAOIFI Sharia Standards</regulation_type>
+      <certification_authority>Accounting and Auditing Organization for Islamic Financial Institutions</certification_authority>
+      <compliance_certificate>AAOIFI-SHARIA-2025-EIB-002</compliance_certificate>
+      <validity_period>2025-01-01 to 2025-12-31</validity_period>
+      <attestation_hash>6d1f2d74ec68984ebd1189910b00e8f1ad99720ff8fd00eaa6d16e0817485a9d</attestation_hash>
+      <auditor_signature>O4oZVvO5RJoNbDI936so9ey0mOwB3LXMPGWIm2UEQ3/RvjBDEFn6zeFXVLyooj92P4r/sAl8bE6I7YFeDjNFW0JNRy0TB5Tv2QpkOhVohkonDWgNk6S/DJYDr5N2sfxa3utAtX1RnLPOGQDHaGminGrmSo7uBD2HWgcQ1yqXiPD5FwZb4gv5TTPFDucQaiOM7lIEV+fdRvCg9xYwCW2yhPa46egwlb/pDNbKRjl4sJ0pcAm9UYpL/z1bg1TcVj4dQW1LMO3qYMNki6yQHvDkBNHQICMlSn8Xog2Uf5I5oIlSMn8VlnjJB4Tj9feoOssoAkY0T1iMUguOenfcJWVzuuusoX478lOEpn7Nry47mOt/FCAEpoynf3/tT4+BEBi6GG3z4WCtuKlhJR9CVTOSXz/k/wwQ+NG/9dUpEZMXSnLwp9QE3S0ZERnaqKM3vrFuPQFKHIj4V2vEy6RVReOTdj4+kZOOgleW3HOmrNDujJ3cLjotbO/Q687+WF/fdgN7QU9IMecpoUhkNaVtXGbKOkzsMFtD2RT2GvkVGATElMHsOC3KQz1uVlI8A/B5b6NK9bpI36RFAdX3lUMs5IQ+LwmyMUdxHbzk39iw2G/OJePvN96hjrXv7bcD5wcVwEahtZJmxAp6Rk6UksPvARmlLsvRs4+PbtjbbI2dc7BVxFU=</auditor_signature>
+    </compliance_documentation_1>
+    <compliance_documentation_2>
+      <compliance_id>COMP-A9AEBF56</compliance_id>
+      <regulation_type>Basel III Capital Framework</regulation_type>
+      <certification_authority>Bank for International Settlements</certification_authority>
+      <compliance_certificate>BASEL3-CAP-2025-EIB-003</compliance_certificate>
+      <validity_period>2025-01-01 to 2025-12-31</validity_period>
+      <attestation_hash>31729e87bfecf16276c2b530f3bdf1f18d882b3a078053f2620816330418272d</attestation_hash>
+      <auditor_signature>oQYvY4DQokC4hIDacZo1L/CetSE72hHrQ+fFu9DwB9gptvq/v6F/EPHuVRGozFwoBS0YsIFXcRVOomemnKejKkqOFRiNq2xcbQJZ/TsjwuO3iliAIrgLxYralV1F3j/+zVur39mXmTqhGZXOqVW6w+8MBnLlvyqO34ZYSaPzUzMsH56dqcL/QrPXa5RzyqN658ja7Ia9OYj9tVG0odo8sL1mPrwfvwXp5ApdvSlNKyGQUsOhlIP9UYYjBOWKgt9kXF60NKZxkNToWp24uKl/fgN5y0oTmRUbOYYWUEi3wWy/AMZ278hA09KRZaFQSII9EyXAVUJFyFIDfZwUR1K9oxD4N/3o09/MO/jxmhWLIYWspZI2ELxzq8jj/DSECKRzui2PsciglmOBpIoPxtv81sOt5mjHfwT8rg2RcBVoZP7nWoBn4uSFbHfTONNc3i2xQY9nvP43YcSdu8zZrTyVoK2ap3aDUhMKozqhAnXLrqcvl5Vo07yPKXb58CdXHRKvUkiBfZWd3fVO3riDs63anIvxO6eV5Q12VomGuGtZN3Mq8P3tJuT1sOHQiZ4iDUBDsWmwSW8n4uc5XoV2dGJeSlJL4NxW1LIOpcVOuIceB4tSKhoNkwVRLy0Wh35n6KF9pGWCCyj3RybMaTtSDp8uve6YSN8hHTF8vN6/hAd/bnY=</auditor_signature>
+    </compliance_documentation_2>
+    <compliance_documentation_3>
+      <compliance_id>COMP-C96256EA</compliance_id>
+      <regulation_type>FATCA Compliance</regulation_type>
+      <certification_authority>US Internal Revenue Service</certification_authority>
+      <compliance_certificate>FATCA-2025-EIB-004</compliance_certificate>
+      <validity_period>2025-01-01 to 2025-12-31</validity_period>
+      <attestation_hash>0c2bb9f50f6c561e9f21f10de92983f3356430b2438d2eb82926fc56594a0005</attestation_hash>
+      <auditor_signature>i3MK5pUKIcgja2X+qk8UDMZvVqIqVNZINhxwLGgl6MxQ1x06KOxsr15wA09nZf/v+jUAxmUrd+D1I4EV+QEQGOaL5kuld0vm/8CTIRUvhe0AT0xTN8lxVI7ERx2EHvpxhxLaXMmo/7OrvQaFoF1Xvx/43crWfPG4K85o1qWPulp/gtP+UsRmpy6Uqw2NupPDtZTUJ32CV70ukQQur95K6Ipb1b1ljimsJp7zRys02zUDkb54EXxy74IsCnXxVPSA2SUMUW8yOlPfNXzoU9n84hW01v0cypeqprchYvLEDJAJrFaj7QcE8dRXldeJ0qxsWks0fFpTCGeZNdmGni5BKL6znJu9eA2/BlUQNq8HhYMgqbSP+3ZlNfJGfqJgB1qfKuXx6v55pl4HBk3SfDmGYJgdotkEfR1WPkAN7/N7D2b6yfM/f241fYcjmyvMJKI9ed3bzm5rlC+KC6zPcRTw7rXLh5joA0T2H2BvAUt5uxXCnnOoSxvvZMS9U2ey13027Pk8cEF4mTNphgE4HnO+leOnoAJTwC+mGT2GxzXsTl8mGVUnUeFqW/XjSOGtc3hiTSq7TC4xaR1nZP6nYRdgH2O6sYF3EPBP+djMdYoFRVH3Dw/75ahWlc7pDsXMsHt3KkLXG57oZV6bfBn6Ims9tIN3KwrfYYbTs1xm2vsPBMc=</auditor_signature>
+    </compliance_documentation_3>
+    <compliance_documentation_4>
+      <compliance_id>COMP-F4CC98B2</compliance_id>
+      <regulation_type>Common Reporting Standard (CRS)</regulation_type>
+      <certification_authority>OECD</certification_authority>
+      <compliance_certificate>CRS-2025-EIB-005</compliance_certificate>
+      <validity_period>2025-01-01 to 2025-12-31</validity_period>
+      <attestation_hash>5161204fb93697401c6c5807f0e801826f06fd661e265cbe1839eab498a0f6ce</attestation_hash>
+      <auditor_signature>qDRqoFX3vDqd8V5ZenORGDhZ+NAI/DpGJcqQi1bIseg2/74WLBwxc0Btk99RyxdG2LAiJsULeAGUuqmHy+DYuvQyxSodM1dHVP5Ihm+dmMaUFkB2tbUpwio0FffxBqNOfGNyfwZ937NR2yqHECRPk4+3iVgQqpIVh7rR+pHttHFERQfs4WWj620mKDc0daFPWkq8kFamC2YDi5sxlvAENkNDx+SGR8omkmButRyjNaEeiQClR0h/wYkThzWw9Ec2eUSrM1/QiyQJn4jjOP9TWDctUYenoBFudfnyM4rGPGCSsibRNRuIMMojL88Ujwvjl39lQh1xlndUuuIbC+EWdp4zZnq9dZQ5Nr+fLtUgP90IbeN8oRX3mOuZ+kITzcCvCzTPpnwr3u5JyjFNpcQORfUseIOZAT5Ga7OILbgjuggRZHaM64ubr4WpChYFdsmDFUT9nzc15pBgvzSMosHtbUAplTfznokVazCYGkh9fa9BpQU7cxj5NPZE4BctHnvWusmI4IOsxGLI7vuIo79XCbbQSiAZZ2Ds7889K0iSTpkAIaCpsaw6wHIk9TzDUAJst+DTeoCpDw6toLk9vkwjWV4vtsGge9aPuzp4luUfd7DE8p1Zm3zjE1Vf2GWJBI+Giw0zDgJKaA7gKNIlsGhUdA+h+6uDsltRJs8SgBD/nk0=</auditor_signature>
+    </compliance_documentation_4>
+    <audit_trail_0>
+      <audit_id>AUDIT-E3163B02</audit_id>
+      <entry_id>EIB-LIQUID_FUNDS-6B65F93E</entry_id>
+      <timestamp>2025-10-07T12:02:23.399207+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-LIQUID_FUNDS-6B65F93E</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>33f4b1aa741917eb8d5a510cfeb4f855c57ba7b9abdf9ffb51cc57df279a561a</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_0>
+    <audit_trail_1>
+      <audit_id>AUDIT-B1D36CD5</audit_id>
+      <entry_id>EIB-LIQUID_FUNDS-6B65F93E</entry_id>
+      <timestamp>2025-10-07T12:02:23.399273+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-LIQUID_FUNDS-6B65F93E</change_description>
+      <previous_hash>33f4b1aa741917eb8d5a510cfeb4f855c57ba7b9abdf9ffb51cc57df279a561a</previous_hash>
+      <new_hash>a6ef39150583de6ebfd6fb4525bed1b041d10973732cdd94fff163051e34af37</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_1>
+    <audit_trail_2>
+      <audit_id>AUDIT-650DEAF4</audit_id>
+      <entry_id>EIB-LIQUID_FUNDS-6B65F93E</entry_id>
+      <timestamp>2025-10-07T12:02:23.399303+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-LIQUID_FUNDS-6B65F93E</change_description>
+      <previous_hash>a6ef39150583de6ebfd6fb4525bed1b041d10973732cdd94fff163051e34af37</previous_hash>
+      <new_hash>aefa5e52885d110bb09b99f8c054f6561739a0dfae1a3683ca13c9f85d6495ae</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_2>
+    <audit_trail_3>
+      <audit_id>AUDIT-31344DA2</audit_id>
+      <entry_id>EIB-LIQUID_FUNDS-7ACCF106</entry_id>
+      <timestamp>2025-10-07T12:02:23.399362+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-LIQUID_FUNDS-7ACCF106</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>50d712bcccf3bc6a265a3b9601bbdd332e620e00a953c245a72de2e504710e9f</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_3>
+    <audit_trail_4>
+      <audit_id>AUDIT-E9FD49D0</audit_id>
+      <entry_id>EIB-LIQUID_FUNDS-7ACCF106</entry_id>
+      <timestamp>2025-10-07T12:02:23.399472+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-LIQUID_FUNDS-7ACCF106</change_description>
+      <previous_hash>50d712bcccf3bc6a265a3b9601bbdd332e620e00a953c245a72de2e504710e9f</previous_hash>
+      <new_hash>884b5e43e3646c2e583e7d13299102650274edf931d70665853ac491d97940cb</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_4>
+    <audit_trail_5>
+      <audit_id>AUDIT-1C036B71</audit_id>
+      <entry_id>EIB-LIQUID_FUNDS-7ACCF106</entry_id>
+      <timestamp>2025-10-07T12:02:23.399521+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-LIQUID_FUNDS-7ACCF106</change_description>
+      <previous_hash>884b5e43e3646c2e583e7d13299102650274edf931d70665853ac491d97940cb</previous_hash>
+      <new_hash>33e4d0edc5ef42a16579a17d45eccc26240996453098481feab550623c9f8b88</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_5>
+    <audit_trail_6>
+      <audit_id>AUDIT-170D8E0B</audit_id>
+      <entry_id>EIB-ISLAMIC_SUKUK-C3E26EA4</entry_id>
+      <timestamp>2025-10-07T12:02:23.399576+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-ISLAMIC_SUKUK-C3E26EA4</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>90c4ad37211c72d42189668a4b7f8cc32bfbc2501b62fec460bc2561c12f0471</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_6>
+    <audit_trail_7>
+      <audit_id>AUDIT-19F13E7D</audit_id>
+      <entry_id>EIB-ISLAMIC_SUKUK-C3E26EA4</entry_id>
+      <timestamp>2025-10-07T12:02:23.399621+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-ISLAMIC_SUKUK-C3E26EA4</change_description>
+      <previous_hash>90c4ad37211c72d42189668a4b7f8cc32bfbc2501b62fec460bc2561c12f0471</previous_hash>
+      <new_hash>4bfb4a4e883baaf53a2fd70075ba8f38c9d5e0119d5f39345447b2efe07ab99a</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_7>
+    <audit_trail_8>
+      <audit_id>AUDIT-DF59161A</audit_id>
+      <entry_id>EIB-ISLAMIC_SUKUK-C3E26EA4</entry_id>
+      <timestamp>2025-10-07T12:02:23.399663+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-ISLAMIC_SUKUK-C3E26EA4</change_description>
+      <previous_hash>4bfb4a4e883baaf53a2fd70075ba8f38c9d5e0119d5f39345447b2efe07ab99a</previous_hash>
+      <new_hash>96653a3cb0c0c1afdc4e5094b5def9180c53ea0396da29285492ed8e911bb4df</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_8>
+    <audit_trail_9>
+      <audit_id>AUDIT-26A3A73B</audit_id>
+      <entry_id>EIB-INVESTMENT_SECURITIES-E267DD77</entry_id>
+      <timestamp>2025-10-07T12:02:23.399723+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-INVESTMENT_SECURITIES-E267DD77</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>7231dd9a36980ff31b4d613718deed3c71aa036a98f767cd18f04597144b2488</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_9>
+    <audit_trail_10>
+      <audit_id>AUDIT-3B54D3B4</audit_id>
+      <entry_id>EIB-INVESTMENT_SECURITIES-E267DD77</entry_id>
+      <timestamp>2025-10-07T12:02:23.399756+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-INVESTMENT_SECURITIES-E267DD77</change_description>
+      <previous_hash>7231dd9a36980ff31b4d613718deed3c71aa036a98f767cd18f04597144b2488</previous_hash>
+      <new_hash>b04ff070283d75fb211d7ff8f1524c0ac0669aee40f990a80bc6049a7df2ef40</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_10>
+    <audit_trail_11>
+      <audit_id>AUDIT-683099DA</audit_id>
+      <entry_id>EIB-INVESTMENT_SECURITIES-E267DD77</entry_id>
+      <timestamp>2025-10-07T12:02:23.399792+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-INVESTMENT_SECURITIES-E267DD77</change_description>
+      <previous_hash>b04ff070283d75fb211d7ff8f1524c0ac0669aee40f990a80bc6049a7df2ef40</previous_hash>
+      <new_hash>0184112d0d312cea36cbe544c272eb0b3f2b90fa77034c41dc4b0858088cc65b</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_11>
+    <audit_trail_12>
+      <audit_id>AUDIT-010F3DA7</audit_id>
+      <entry_id>EIB-MURABAHA_FACILITY-014CA744</entry_id>
+      <timestamp>2025-10-07T12:02:23.399835+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-MURABAHA_FACILITY-014CA744</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>7142223dba47686dfb0ac8487925041d86a59093673f844f059738cc2f5b0c52</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_12>
+    <audit_trail_13>
+      <audit_id>AUDIT-0E20D845</audit_id>
+      <entry_id>EIB-MURABAHA_FACILITY-014CA744</entry_id>
+      <timestamp>2025-10-07T12:02:23.399866+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-MURABAHA_FACILITY-014CA744</change_description>
+      <previous_hash>7142223dba47686dfb0ac8487925041d86a59093673f844f059738cc2f5b0c52</previous_hash>
+      <new_hash>0df5da3bbe81f951f29a63be495291c3426ce7eb7f56fab80682771da8a4a42e</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_13>
+    <audit_trail_14>
+      <audit_id>AUDIT-84175264</audit_id>
+      <entry_id>EIB-MURABAHA_FACILITY-014CA744</entry_id>
+      <timestamp>2025-10-07T12:02:23.402839+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-MURABAHA_FACILITY-014CA744</change_description>
+      <previous_hash>0df5da3bbe81f951f29a63be495291c3426ce7eb7f56fab80682771da8a4a42e</previous_hash>
+      <new_hash>ca76ae0f2df17d52285fd860615ca7f990b116511471369bbee4c2affbfc3408</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_14>
+    <audit_trail_15>
+      <audit_id>AUDIT-C1228C0F</audit_id>
+      <entry_id>EIB-IJARA_LEASE-A73A9BFE</entry_id>
+      <timestamp>2025-10-07T12:02:23.402968+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-IJARA_LEASE-A73A9BFE</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>f4d413bbec335440234b03d9a617814dfc8cbe002b4882a48d6d5c8684cfb90e</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_15>
+    <audit_trail_16>
+      <audit_id>AUDIT-4FA2BDE4</audit_id>
+      <entry_id>EIB-IJARA_LEASE-A73A9BFE</entry_id>
+      <timestamp>2025-10-07T12:02:23.403003+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-IJARA_LEASE-A73A9BFE</change_description>
+      <previous_hash>f4d413bbec335440234b03d9a617814dfc8cbe002b4882a48d6d5c8684cfb90e</previous_hash>
+      <new_hash>63d0a552b2b5511b4d053643164ff1b0e55c2e0b0dab8fbf4246f4eafe9483d4</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_16>
+    <audit_trail_17>
+      <audit_id>AUDIT-D59ABC63</audit_id>
+      <entry_id>EIB-IJARA_LEASE-A73A9BFE</entry_id>
+      <timestamp>2025-10-07T12:02:23.403056+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-IJARA_LEASE-A73A9BFE</change_description>
+      <previous_hash>63d0a552b2b5511b4d053643164ff1b0e55c2e0b0dab8fbf4246f4eafe9483d4</previous_hash>
+      <new_hash>d3c6edd066942c6c65d64f196c303f983612572fb1f5bf7405d1556ed08958ad</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_17>
+    <audit_trail_18>
+      <audit_id>AUDIT-53C46E7B</audit_id>
+      <entry_id>EIB-MUSHARAKA_PARTNERSHIP-44A81F32</entry_id>
+      <timestamp>2025-10-07T12:02:23.403139+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-MUSHARAKA_PARTNERSHIP-44A81F32</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>d89841e62b49cccab922eace4cfb664156e06e8e64b7f2b4ba8463a98c687c91</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_18>
+    <audit_trail_19>
+      <audit_id>AUDIT-E9E49B01</audit_id>
+      <entry_id>EIB-MUSHARAKA_PARTNERSHIP-44A81F32</entry_id>
+      <timestamp>2025-10-07T12:02:23.403174+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-MUSHARAKA_PARTNERSHIP-44A81F32</change_description>
+      <previous_hash>d89841e62b49cccab922eace4cfb664156e06e8e64b7f2b4ba8463a98c687c91</previous_hash>
+      <new_hash>41db9a6918af93e2593aeeba45a46f541993286b02b80f6841bee1df8ee8e1be</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_19>
+    <audit_trail_20>
+      <audit_id>AUDIT-7FC2EF8C</audit_id>
+      <entry_id>EIB-MUSHARAKA_PARTNERSHIP-44A81F32</entry_id>
+      <timestamp>2025-10-07T12:02:23.403204+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-MUSHARAKA_PARTNERSHIP-44A81F32</change_description>
+      <previous_hash>41db9a6918af93e2593aeeba45a46f541993286b02b80f6841bee1df8ee8e1be</previous_hash>
+      <new_hash>41933289190da5d70e12e348d98c769cb01daae62a31e9d65340183a0dc1978e</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_20>
+    <audit_trail_21>
+      <audit_id>AUDIT-92F8BE9E</audit_id>
+      <entry_id>EIB-REGULATORY_CAPITAL-3DED000C</entry_id>
+      <timestamp>2025-10-07T12:02:23.403244+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-REGULATORY_CAPITAL-3DED000C</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>b93387bd910ba998c7aa4f0e53db88abafd11cfa6208a97463adba780b3e6e53</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_21>
+    <audit_trail_22>
+      <audit_id>AUDIT-10EA1FCE</audit_id>
+      <entry_id>EIB-REGULATORY_CAPITAL-3DED000C</entry_id>
+      <timestamp>2025-10-07T12:02:23.403304+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-REGULATORY_CAPITAL-3DED000C</change_description>
+      <previous_hash>b93387bd910ba998c7aa4f0e53db88abafd11cfa6208a97463adba780b3e6e53</previous_hash>
+      <new_hash>ed5897ec2d93b9f191fceeb77fd64b2d3778c7569e4025dc07db984b1be93dc3</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_22>
+    <audit_trail_23>
+      <audit_id>AUDIT-F8B2E003</audit_id>
+      <entry_id>EIB-REGULATORY_CAPITAL-3DED000C</entry_id>
+      <timestamp>2025-10-07T12:02:23.403342+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-REGULATORY_CAPITAL-3DED000C</change_description>
+      <previous_hash>ed5897ec2d93b9f191fceeb77fd64b2d3778c7569e4025dc07db984b1be93dc3</previous_hash>
+      <new_hash>3c6dd352c362490794eaec0782291e4e10463e8278afa48bcb3326212f8fbe48</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_23>
+    <audit_trail_24>
+      <audit_id>AUDIT-552AB766</audit_id>
+      <entry_id>EIB-RESERVE_FUNDS-A8EE4321</entry_id>
+      <timestamp>2025-10-07T12:02:23.403381+00:00</timestamp>
+      <action>ENTRY_CREATED</action>
+      <user_id>SYSTEM_AUTO_GENERATION</user_id>
+      <ip_address>192.168.1.100</ip_address>
+      <change_description>Initial creation of ledger entry EIB-RESERVE_FUNDS-A8EE4321</change_description>
+      <previous_hash>GENESIS_HASH_9b4e806544c27657</previous_hash>
+      <new_hash>882695669cef05598181045bed2af241549d52260e9d1bfb6d43f4a54494767a</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_24>
+    <audit_trail_25>
+      <audit_id>AUDIT-6474AA77</audit_id>
+      <entry_id>EIB-RESERVE_FUNDS-A8EE4321</entry_id>
+      <timestamp>2025-10-07T12:02:23.403407+00:00</timestamp>
+      <action>VERIFICATION_COMPLETED</action>
+      <user_id>COMPLIANCE_OFFICER_001</user_id>
+      <ip_address>192.168.1.101</ip_address>
+      <change_description>Completed verification and validation of entry EIB-RESERVE_FUNDS-A8EE4321</change_description>
+      <previous_hash>882695669cef05598181045bed2af241549d52260e9d1bfb6d43f4a54494767a</previous_hash>
+      <new_hash>c476f2103c21b93944b011d71918bc9a0f8cfa5e6bca9755baa6843b59fcfbec</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_25>
+    <audit_trail_26>
+      <audit_id>AUDIT-C4F9C136</audit_id>
+      <entry_id>EIB-RESERVE_FUNDS-A8EE4321</entry_id>
+      <timestamp>2025-10-07T12:02:23.403431+00:00</timestamp>
+      <action>DIGITAL_SIGNATURE_APPLIED</action>
+      <user_id>AUTHORIZED_SIGNATORY_001</user_id>
+      <ip_address>192.168.1.102</ip_address>
+      <change_description>Applied digital signature to entry EIB-RESERVE_FUNDS-A8EE4321</change_description>
+      <previous_hash>c476f2103c21b93944b011d71918bc9a0f8cfa5e6bca9755baa6843b59fcfbec</previous_hash>
+      <new_hash>cdf87c7ff841b47e855c4f09c80e93ae4aba3fe0bdba52e9e66f97a18d94a757</new_hash>
+      <verification_status>VERIFIED</verification_status>
+    </audit_trail_26>
+    <verification_report>
+      <ledger_id>EIB-LEDGER-20251007-E430011A</ledger_id>
+      <verification_timestamp>2025-10-07T12:02:23.420364+00:00</verification_timestamp>
+      <total_entries>9</total_entries>
+      <total_value_usd>31000000000.00</total_value_usd>
+      <target_value_usd>40000000000.00</target_value_usd>
+      <value_match>False</value_match>
+      <hash_verification>True</hash_verification>
+      <signature_verification>True</signature_verification>
+      <compliance_verification>True</compliance_verification>
+      <sharia_compliance>True</sharia_compliance>
+      <regulatory_compliance>True</regulatory_compliance>
+      <audit_trail_complete>True</audit_trail_complete>
+      <verification_details_0>
+        <entry_id>EIB-LIQUID_FUNDS-6B65F93E</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>6000000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_0>
+      <verification_details_1>
+        <entry_id>EIB-LIQUID_FUNDS-7ACCF106</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>6000000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_1>
+      <verification_details_2>
+        <entry_id>EIB-ISLAMIC_SUKUK-C3E26EA4</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>10000000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_2>
+      <verification_details_3>
+        <entry_id>EIB-INVESTMENT_SECURITIES-E267DD77</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>3000000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_3>
+      <verification_details_4>
+        <entry_id>EIB-MURABAHA_FACILITY-014CA744</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>2000000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_4>
+      <verification_details_5>
+        <entry_id>EIB-IJARA_LEASE-A73A9BFE</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>1200000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_5>
+      <verification_details_6>
+        <entry_id>EIB-MUSHARAKA_PARTNERSHIP-44A81F32</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>800000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_6>
+      <verification_details_7>
+        <entry_id>EIB-REGULATORY_CAPITAL-3DED000C</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>1400000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_7>
+      <verification_details_8>
+        <entry_id>EIB-RESERVE_FUNDS-A8EE4321</entry_id>
+        <hash_valid>True</hash_valid>
+        <signature_valid>True</signature_valid>
+        <amount_usd>600000000.00</amount_usd>
+        <sharia_compliant>True</sharia_compliant>
+      </verification_details_8>
+      <compliance_records_count>5</compliance_records_count>
+      <audit_trail_entries>27</audit_trail_entries>
+    </verification_report>
+    <collateral_analysis>
+      <total_collateral_value>40000000000.00</total_collateral_value>
+      <haircut_adjustments>
+        <government_securities>0%</government_securities>
+        <investment_grade_corporate>5%</investment_grade_corporate>
+        <equity_securities>15%</equity_securities>
+        <real_estate>20%</real_estate>
+        <other_assets>25%</other_assets>
+      </haircut_adjustments>
+      <eligible_collateral_value>34000000000.0000</eligible_collateral_value>
+      <concentration_limits>Met - No single issuer &gt;10%</concentration_limits>
+      <liquidity_profile>High - 70% liquid assets</liquidity_profile>
+    </collateral_analysis>
+    <legal_documentation>
+      <governing_law>UAE Federal Law and DIFC Law</governing_law>
+      <jurisdiction>Dubai International Financial Centre</jurisdiction>
+      <pledge_agreement>Standard ISDA Credit Support Annex</pledge_agreement>
+      <custody_agreement>Multiple Global Custodians</custody_agreement>
+      <sharia_board_approval>Emirates Islamic Bank Sharia Board Resolution 2025-001</sharia_board_approval>
+    </legal_documentation>
+    <contact_information>
+      <bank_name>Emirates Islamic Bank PJSC</bank_name>
+      <swift_code>MEBLAEAD</swift_code>
+      <address>Level 26, Emirates Islamic Bank Building, Dubai International Financial Centre, Dubai, UAE</address>
+      <relationship_manager>Senior Vice President - Institutional Banking</relationship_manager>
+      <compliance_officer>Chief Compliance Officer</compliance_officer>
+      <phone>+971-4-316-0316</phone>
+      <email>institutional.banking@emiratesislamic.ae</email>
+    </contact_information>
+  </item>
+</emirates_islamic_bank_ledger>

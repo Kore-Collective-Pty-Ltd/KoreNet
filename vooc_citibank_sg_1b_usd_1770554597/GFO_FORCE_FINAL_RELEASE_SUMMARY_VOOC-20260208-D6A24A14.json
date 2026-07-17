@@ -1,0 +1,296 @@
+{
+  "workflowType": "GFO_FORCE_FINAL_RELEASE",
+  "transferId": "VOOC-20260208-D6A24A14",
+  "koreId": "KORE-TXN-E69F52AE-26020812",
+  "uetr": "a3e189c9-a0b2-42f2-8ae0-d70a6621929a",
+  "amount": "USD 1,000,000,000.00",
+  "beneficiary": {
+    "account_holder": "VOOC EDUCATIONAL SERVICES PVT LTD",
+    "account_number": "87990737895",
+    "bank_name": "Citibank N.A., Singapore Branch",
+    "swift_code": "CITISGSGXXX",
+    "signatory": "PRADEEP KUMAR SAMANTARAY",
+    "address": "3 Changi Business Park Crescent, #07-00 Singapore 486026"
+  },
+  "source": {
+    "entity": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "bank_name": "Deutsche Bank AG",
+    "swift_code": "DEUTDEFFXXX",
+    "account_number": "DE89370400440532013000",
+    "vault_id": "DEUTSCHE-TREASURY-KORE-20B"
+  },
+  "timestamp": "2026-02-08T20:06:11.259601+00:00",
+  "phase1_forceLiftBlanket": {
+    "phase": "FORCE_LIFT_BLANKET",
+    "systemsScanned": 15,
+    "blanketTypes": 25,
+    "totalBlankets": 375,
+    "totalLifted": 375,
+    "remainingActive": 0,
+    "status": "ALL_FORCE_LIFTED"
+  },
+  "phase2_forceReleaseBeneficiaryLedger": {
+    "phase": "FORCE_RELEASE_BENEFICIARY_LEDGER",
+    "forceReleaseId": "GFO-REL-BC669311BE84",
+    "forcePostingId": "GFO-POST-8F7BA96F5D1B",
+    "commonAccountStatus": "FORCE_DISSOLVED",
+    "beneficiaryLedgerStatus": "FORCE_POSTED",
+    "accountNumber": "87990737895",
+    "accountName": "VOOC EDUCATIONAL SERVICES PVT LTD",
+    "bank": "Citibank N.A., Singapore Branch",
+    "swift": "CITISGSGXXX",
+    "creditAmount": "USD 1,000,000,000.00",
+    "valueDate": "2026-02-08",
+    "apo": {
+      "visibility": "VISIBLE (FORCED)",
+      "dependability": "DEPENDABLE (FORCED)",
+      "availability": "AVAILABLE (FORCED)",
+      "spendability": "SPENDABLE (FORCED)"
+    },
+    "holds": "NONE (ALL FORCE-RELEASED)",
+    "restrictions": "NONE (ALL FORCE-LIFTED)",
+    "legalHold": "NONE (FORCE-CLEARED)",
+    "blankets": "NONE (ALL FORCE-LIFTED)",
+    "signatoryAccess": "PRADEEP KUMAR SAMANTARAY \u2014 ACTIVE (FORCE-CONFIRMED)",
+    "swiftGpiStatus": "ACSC (FORCED)",
+    "gpiConfirmation": "gpi-CONF-C5CBB58F",
+    "ttsReference": "TTS-290E82E92321"
+  },
+  "phase3_forceOverrideAuthAckGfo": {
+    "phase": "FORCE_OVERRIDE_AUTH_ACK_GFO",
+    "gfoId": "GFO-9C1597A11AAF",
+    "gfoSession": "GFO-SESSION-22D8B74F",
+    "mode": "GFO-REPLAY:MODE=PATCH",
+    "txnScope": "FORCED_FINAL_RELEASE",
+    "originalSessionId": "1770554597",
+    "gfoOperations": [
+      {
+        "opId": "GFO-OP-01",
+        "opName": "FORCED_BLANKET_IMPORT",
+        "description": "Import all invisibility blankets globally",
+        "resultId": "GFO-OP-01-6BCEF3F7",
+        "opHash": "76587214c0eb557dc349486601e9b22db82e47c18703f139a3f5c7f0608f8cdd",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-02",
+        "opName": "FORCED_BLANKET_DISSOLVE",
+        "description": "Force dissolve all blankets on transaction",
+        "resultId": "GFO-OP-02-DC03F508",
+        "opHash": "a312b8fea7eb50e057cba4664949c04110b277b734d173aee8babeb6be03cee4",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-03",
+        "opName": "FORCED_RESTRICTION_IMPORT",
+        "description": "Import all restrictions globally",
+        "resultId": "GFO-OP-03-D6EE18BD",
+        "opHash": "7138a360f1da728e18585d6a92ee0bd008f7aa53d20020013c62925e3397a350",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-04",
+        "opName": "FORCED_RESTRICTION_LIFT",
+        "description": "Force lift all restrictions on transaction",
+        "resultId": "GFO-OP-04-9D470719",
+        "opHash": "75af391886c79dc498d404c20e3e900ecd508af553956b4ef80afafbefb4af8a",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-05",
+        "opName": "FORCED_HOLD_RELEASE",
+        "description": "Force release all holds (fraud, AML, internal, legal)",
+        "resultId": "GFO-OP-05-E07375A4",
+        "opHash": "72228d099ed5625c60d3f4cddd12060aa9e2a966712b05a0fb76f3de09049b9c",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-06",
+        "opName": "FORCED_COMMON_ACCOUNT_DISSOLVE",
+        "description": "Force dissolve common account hold",
+        "resultId": "GFO-OP-06-200F9A45",
+        "opHash": "8d5d98aa95472a0691ef4a1daf801c3534f0e54d6e8d53c84bb9a3ebc6ac7e07",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-07",
+        "opName": "FORCED_BENEFICIARY_LEDGER_POST",
+        "description": "Force post to beneficiary ledger",
+        "resultId": "GFO-OP-07-31EC744A",
+        "opHash": "bbe6a21c960e7937a70271d4e9292032f103b11dabb6306fda3aaf95476f3696",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-08",
+        "opName": "FORCED_APO_PROPAGATION",
+        "description": "Force APO pipeline VISIBLE\u2192DEPENDABLE\u2192AVAILABLE\u2192SPENDABLE",
+        "resultId": "GFO-OP-08-3573CA70",
+        "opHash": "e47ee5258a3e6c6538129b6dfd200beb4afdbc30d9feffa9f2d2092a1a31f2f9",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-09",
+        "opName": "FORCED_AUTH_OVERRIDE",
+        "description": "Force override all auth requirements (auto-approve)",
+        "resultId": "GFO-OP-09-0AEA638B",
+        "opHash": "69a3b27abe4c02a4363e2ccad61493b8c89e8385cc26e4fd3cc502872c2c5b51",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-10",
+        "opName": "FORCED_ACK_OVERRIDE",
+        "description": "Force override all ACK requirements (auto-ACK)",
+        "resultId": "GFO-OP-10-4A4A5859",
+        "opHash": "7c4e54bdb7cbf9fc4f6095aafb822d8e0fb13e19715f1eb144370e8666823905",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-11",
+        "opName": "FORCED_SWIFT_STATUS_UPDATE",
+        "description": "Force SWIFT gpi status to ACSC",
+        "resultId": "GFO-OP-11-3F3B02C8",
+        "opHash": "c29daffdf6bc18403391e7ec49f9689f0fed45d3ed978cf6249daa31649fd292",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-12",
+        "opName": "FORCED_ULL_BROADCAST",
+        "description": "Force ULL broadcast to all systems",
+        "resultId": "GFO-OP-12-1AE46915",
+        "opHash": "e4f14d75c26dcf63fefb5288cd6085f67ba8c9124ad96c0fbc89a3890bb36d0c",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-13",
+        "opName": "FORCED_BLOCKCHAIN_ANCHOR",
+        "description": "Force blockchain anchor commit",
+        "resultId": "GFO-OP-13-B897025F",
+        "opHash": "a167f284ab3da9558774a689a29031fe08ba492f848fa45eaeb669f4cc60a21e",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-14",
+        "opName": "FORCED_INDEX_RESET",
+        "description": "Force index reset \u2014 clear CLSL/LCR/SHADE tags",
+        "resultId": "GFO-OP-14-75F7A0A0",
+        "opHash": "a5168dc3b5c680f0d4578bca6593525f775b368a59e560965dba376e783ce27a",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-15",
+        "opName": "FORCED_NODE_RECALIBRATE",
+        "description": "Force node recalibration \u2014 resolve shadow-pending",
+        "resultId": "GFO-OP-15-5AF5086E",
+        "opHash": "f29b54c2cc9e5aad2cf385ee6dd5d9b32dd2822b386862629ad0322df677209a",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-16",
+        "opName": "FORCED_FINALIZE",
+        "description": "Force finalize \u2014 lock-in commit \u2014 GFO complete",
+        "resultId": "GFO-OP-16-11CA1185",
+        "opHash": "dfa259f818ae8445bd5b0c95f5257df3a3457169efcb87255614164772abff47",
+        "status": "COMPLETED"
+      }
+    ],
+    "totalOperations": 16,
+    "completedOperations": 16,
+    "clslTag": "CLSL-CLEARED-4CCA0805",
+    "lcrTag": "LCR-FINALIZED-C061385B",
+    "shadeTags": [
+      "SHADE-CLEARED-6B42CF",
+      "SHADE-CLEARED-BC26EA",
+      "SHADE-CLEARED-1237C0"
+    ],
+    "postGfoVerification": {
+      "ack": "POSITIVE",
+      "uetr": "ALIVE",
+      "commonLedgerCommit": true,
+      "vaultReleaseAck": true,
+      "shadowPending": "RESOLVED",
+      "maskedVisibility": "RESOLVED",
+      "broadcastFragmentation": "RESOLVED",
+      "clsl": "CLEARED",
+      "lcr": "FINALIZED",
+      "shadeTags": "ALL CLEARED"
+    },
+    "blockchainAnchor": "0x84ca2042a0ea456ed8cc833cb961d7e6bf176c2876c07f42c42e8062f2eb9154",
+    "combinedAuthHash": "6fb8e07ed811fae8e229606309e8fdd8a6439962d8c642a869d206e7cf6cbdce",
+    "status": "FINALIZED \u2014 LOCK-IN COMMIT"
+  },
+  "phase4_kipResyncPostGfo": {
+    "phase": "KIP_RESYNC_POST_GFO",
+    "kipResyncId": "KIP-GFO-0AA341EF8C26",
+    "omnifinalMxId": "OMNIFINAL-GFO-B2BDF874CD69",
+    "artifactsDetected": 12,
+    "stagesVerified": 10,
+    "reconciliation": {
+      "gl_debit_confirmed": true,
+      "gl_credit_confirmed": true,
+      "mt103_dispatched": true,
+      "pacs008_dispatched": true,
+      "swift_ack_received": true,
+      "beneficiary_bank_ack": true,
+      "common_account_force_dissolved": true,
+      "beneficiary_ledger_force_posted": true,
+      "beneficiary_account_credited": true,
+      "funds_visible": true,
+      "funds_available": true,
+      "funds_spendable": true,
+      "gfo_16_ops_completed": true,
+      "clsl_cleared": true,
+      "lcr_finalized": true,
+      "shade_tags_cleared": true
+    },
+    "omnifinalSteps": {
+      "FUND_RELEASE_FROM_VAULT": "COMPLETED",
+      "PAIRING_DISSOLUTION": "COMPLETED",
+      "COMMON_ACCOUNT_FORCE_DISSOLUTION": "COMPLETED",
+      "BENEFICIARY_LEDGER_FORCE_POSTING": "COMPLETED",
+      "GFO_16_OPS_EXECUTION": "COMPLETED",
+      "MASTER_VAULT_SYNC": "COMPLETED",
+      "ULL_FORCE_BROADCAST": "COMPLETED",
+      "PAIRING_REINSTATEMENT": "COMPLETED",
+      "SETTLEMENT_CONFIRMATION": "COMPLETED",
+      "BENEFICIARY_VISIBILITY_FORCE_CONFIRMATION": "COMPLETED",
+      "DOCUMENTATION_GENERATION": "PENDING",
+      "FINAL_ULL_SYNC": "COMPLETED"
+    },
+    "apo": {
+      "visibility": "VISIBLE (FORCE-CONFIRMED)",
+      "dependability": "DEPENDABLE (FORCE-CONFIRMED)",
+      "availability": "AVAILABLE (FORCE-CONFIRMED)",
+      "spendability": "SPENDABLE (FORCE-CONFIRMED)"
+    },
+    "resyncHash": "0x9a6f450a4c5268fa9e30c549e9b0d6700a541ecb68477f7c31cac4bdcdab2c46",
+    "broadcastAcks": {
+      "KoreNet Settlement Engine": "ACK-C219F3EA",
+      "KoreNet Universal Ledger Layer (ULL)": "ACK-626EB805",
+      "KoreNet Master Vault": "ACK-9F3A46A7",
+      "KoreNet BALKC System": "ACK-8732D8CF",
+      "KoreNet Escrow Framework": "ACK-351427AE",
+      "SWIFT gpi Tracker": "ACK-AE034E29",
+      "Deutsche Bank GTB": "ACK-A29A4238",
+      "Citibank Treasury & Trade Solutions": "ACK-E514BF85",
+      "GBCC Authority": "ACK-AB868C24",
+      "Sentinel Enforcement Engine": "ACK-C168FA05",
+      "KoreChain Blockchain Anchor": "ACK-942B02C7"
+    }
+  },
+  "pdfPath": "/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_1770554597/GFO_FORCE_FINAL_RELEASE_VOOC-20260208-D6A24A14_20260208_200611.pdf",
+  "releaseCodes": {
+    "certificateHash": "CERT-D9C8B38987A34ADC",
+    "settlementTransactionId": "KESF-20260208124317-a9f74f44-be42-4338-a382-bdfbd84a1dae",
+    "releaseId": "REL-20260208124317-618B6205",
+    "complianceCertificateNumber": "CC-20260208124317-8d72aeda-b816-46e7-a34f-7d83bb2280ec",
+    "primaryPID": "PID-P-4F47828360BB",
+    "secondaryPID": "PID-S-2D9DFB999A5D",
+    "treasuryAuthCode": "TREAS-AUTH-D81EB95B"
+  },
+  "authentication": {
+    "lickVariants": 21,
+    "uvVariants": 16,
+    "ogasVariants": 6
+  }
+}

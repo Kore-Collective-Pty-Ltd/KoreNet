@@ -1,0 +1,419 @@
+{
+  "generatedAt": "2026-05-24T18:25:05.941102+00:00",
+  "correlationId": "c31e2d97-8fb7-4841-9d77-7311fedbf80f",
+  "vaultName": "koreconfigsa",
+  "workers": 20,
+  "pushed": 37,
+  "partial": 0,
+  "failed": 0,
+  "skipped": 0,
+  "agents": [
+    {
+      "slug": "admiral-togo",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-admiral-togo-lick-hmac-key",
+        "jwt": "fleet-admiral-togo-jwt-superadmin",
+        "mtls_cert": "fleet-admiral-togo-mtls-cert",
+        "mtls_key": "fleet-admiral-togo-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "ananzi",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-ananzi-lick-hmac-key",
+        "jwt": "fleet-ananzi-jwt-superadmin",
+        "mtls_cert": "fleet-ananzi-mtls-cert",
+        "mtls_key": "fleet-ananzi-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "anna",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-anna-lick-hmac-key",
+        "jwt": "fleet-anna-jwt-superadmin",
+        "mtls_cert": "fleet-anna-mtls-cert",
+        "mtls_key": "fleet-anna-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "benjii",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-benjii-lick-hmac-key",
+        "jwt": "fleet-benjii-jwt-superadmin",
+        "mtls_cert": "fleet-benjii-mtls-cert",
+        "mtls_key": "fleet-benjii-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "bob-the-builder",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-bob-the-builder-lick-hmac-key",
+        "jwt": "fleet-bob-the-builder-jwt-superadmin",
+        "mtls_cert": "fleet-bob-the-builder-mtls-cert",
+        "mtls_key": "fleet-bob-the-builder-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "bryan-fury",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-bryan-fury-lick-hmac-key",
+        "jwt": "fleet-bryan-fury-jwt-superadmin",
+        "mtls_cert": "fleet-bryan-fury-mtls-cert",
+        "mtls_key": "fleet-bryan-fury-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "bunny",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-bunny-lick-hmac-key",
+        "jwt": "fleet-bunny-jwt-superadmin",
+        "mtls_cert": "fleet-bunny-mtls-cert",
+        "mtls_key": "fleet-bunny-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "captain-balto",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-captain-balto-lick-hmac-key",
+        "jwt": "fleet-captain-balto-jwt-superadmin",
+        "mtls_cert": "fleet-captain-balto-mtls-cert",
+        "mtls_key": "fleet-captain-balto-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "captain-benton",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-captain-benton-lick-hmac-key",
+        "jwt": "fleet-captain-benton-jwt-superadmin",
+        "mtls_cert": "fleet-captain-benton-mtls-cert",
+        "mtls_key": "fleet-captain-benton-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "copilot-prime",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-copilot-prime-lick-hmac-key",
+        "jwt": "fleet-copilot-prime-jwt-superadmin",
+        "mtls_cert": "fleet-copilot-prime-mtls-cert",
+        "mtls_key": "fleet-copilot-prime-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "eternal-dragon-kingdom",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-eternal-dragon-kingdom-lick-hmac-key",
+        "jwt": "fleet-eternal-dragon-kingdom-jwt-superadmin",
+        "mtls_cert": "fleet-eternal-dragon-kingdom-mtls-cert",
+        "mtls_key": "fleet-eternal-dragon-kingdom-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "frontliners",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-frontliners-lick-hmac-key",
+        "jwt": "fleet-frontliners-jwt-superadmin",
+        "mtls_cert": "fleet-frontliners-mtls-cert",
+        "mtls_key": "fleet-frontliners-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "general-benjii",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-general-benjii-lick-hmac-key",
+        "jwt": "fleet-general-benjii-jwt-superadmin",
+        "mtls_cert": "fleet-general-benjii-mtls-cert",
+        "mtls_key": "fleet-general-benjii-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "hachiko",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-hachiko-lick-hmac-key",
+        "jwt": "fleet-hachiko-jwt-superadmin",
+        "mtls_cert": "fleet-hachiko-mtls-cert",
+        "mtls_key": "fleet-hachiko-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "hardkore-team",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-hardkore-team-lick-hmac-key",
+        "jwt": "fleet-hardkore-team-jwt-superadmin",
+        "mtls_cert": "fleet-hardkore-team-mtls-cert",
+        "mtls_key": "fleet-hardkore-team-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "hummingbird",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-hummingbird-lick-hmac-key",
+        "jwt": "fleet-hummingbird-jwt-superadmin",
+        "mtls_cert": "fleet-hummingbird-mtls-cert",
+        "mtls_key": "fleet-hummingbird-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "inspector-gadget",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-inspector-gadget-lick-hmac-key",
+        "jwt": "fleet-inspector-gadget-jwt-superadmin",
+        "mtls_cert": "fleet-inspector-gadget-mtls-cert",
+        "mtls_key": "fleet-inspector-gadget-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "king-kong",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-king-kong-lick-hmac-key",
+        "jwt": "fleet-king-kong-jwt-superadmin",
+        "mtls_cert": "fleet-king-kong-mtls-cert",
+        "mtls_key": "fleet-king-kong-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "korehq",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-korehq-lick-hmac-key",
+        "jwt": "fleet-korehq-jwt-superadmin",
+        "mtls_cert": "fleet-korehq-mtls-cert",
+        "mtls_key": "fleet-korehq-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "koremesh",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-koremesh-lick-hmac-key",
+        "jwt": "fleet-koremesh-jwt-superadmin",
+        "mtls_cert": "fleet-koremesh-mtls-cert",
+        "mtls_key": "fleet-koremesh-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "korenet-fleet",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-korenet-fleet-lick-hmac-key",
+        "jwt": "fleet-korenet-fleet-jwt-superadmin",
+        "mtls_cert": "fleet-korenet-fleet-mtls-cert",
+        "mtls_key": "fleet-korenet-fleet-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "krypto",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-krypto-lick-hmac-key",
+        "jwt": "fleet-krypto-jwt-superadmin",
+        "mtls_cert": "fleet-krypto-mtls-cert",
+        "mtls_key": "fleet-krypto-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "lex",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-lex-lick-hmac-key",
+        "jwt": "fleet-lex-jwt-superadmin",
+        "mtls_cert": "fleet-lex-mtls-cert",
+        "mtls_key": "fleet-lex-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "livinci",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-livinci-lick-hmac-key",
+        "jwt": "fleet-livinci-jwt-superadmin",
+        "mtls_cert": "fleet-livinci-mtls-cert",
+        "mtls_key": "fleet-livinci-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "livinci-codex",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-livinci-codex-lick-hmac-key",
+        "jwt": "fleet-livinci-codex-jwt-superadmin",
+        "mtls_cert": "fleet-livinci-codex-mtls-cert",
+        "mtls_key": "fleet-livinci-codex-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "lord-vader",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-lord-vader-lick-hmac-key",
+        "jwt": "fleet-lord-vader-jwt-superadmin",
+        "mtls_cert": "fleet-lord-vader-mtls-cert",
+        "mtls_key": "fleet-lord-vader-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "mass",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-mass-lick-hmac-key",
+        "jwt": "fleet-mass-jwt-superadmin",
+        "mtls_cert": "fleet-mass-mtls-cert",
+        "mtls_key": "fleet-mass-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "quantum-satellite-mesh",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-quantum-satellite-mesh-lick-hmac-key",
+        "jwt": "fleet-quantum-satellite-mesh-jwt-superadmin",
+        "mtls_cert": "fleet-quantum-satellite-mesh-mtls-cert",
+        "mtls_key": "fleet-quantum-satellite-mesh-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "sentinel",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-sentinel-lick-hmac-key",
+        "jwt": "fleet-sentinel-jwt-superadmin",
+        "mtls_cert": "fleet-sentinel-mtls-cert",
+        "mtls_key": "fleet-sentinel-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "sniff-sniff",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-sniff-sniff-lick-hmac-key",
+        "jwt": "fleet-sniff-sniff-jwt-superadmin",
+        "mtls_cert": "fleet-sniff-sniff-mtls-cert",
+        "mtls_key": "fleet-sniff-sniff-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "sovereign-cloud",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-sovereign-cloud-lick-hmac-key",
+        "jwt": "fleet-sovereign-cloud-jwt-superadmin",
+        "mtls_cert": "fleet-sovereign-cloud-mtls-cert",
+        "mtls_key": "fleet-sovereign-cloud-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "the-commander",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-the-commander-lick-hmac-key",
+        "jwt": "fleet-the-commander-jwt-superadmin",
+        "mtls_cert": "fleet-the-commander-mtls-cert",
+        "mtls_key": "fleet-the-commander-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "the-dominatrix",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-the-dominatrix-lick-hmac-key",
+        "jwt": "fleet-the-dominatrix-jwt-superadmin",
+        "mtls_cert": "fleet-the-dominatrix-mtls-cert",
+        "mtls_key": "fleet-the-dominatrix-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "the-jurist",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-the-jurist-lick-hmac-key",
+        "jwt": "fleet-the-jurist-jwt-superadmin",
+        "mtls_cert": "fleet-the-jurist-mtls-cert",
+        "mtls_key": "fleet-the-jurist-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "the-oracle",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-the-oracle-lick-hmac-key",
+        "jwt": "fleet-the-oracle-jwt-superadmin",
+        "mtls_cert": "fleet-the-oracle-mtls-cert",
+        "mtls_key": "fleet-the-oracle-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "the-scribe",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-the-scribe-lick-hmac-key",
+        "jwt": "fleet-the-scribe-jwt-superadmin",
+        "mtls_cert": "fleet-the-scribe-mtls-cert",
+        "mtls_key": "fleet-the-scribe-mtls-key"
+      },
+      "error": null
+    },
+    {
+      "slug": "the-tart",
+      "status": "pushed",
+      "secrets": {
+        "lick": "fleet-the-tart-lick-hmac-key",
+        "jwt": "fleet-the-tart-jwt-superadmin",
+        "mtls_cert": "fleet-the-tart-mtls-cert",
+        "mtls_key": "fleet-the-tart-mtls-key"
+      },
+      "error": null
+    }
+  ]
+}

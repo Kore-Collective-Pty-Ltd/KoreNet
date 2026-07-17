@@ -1,0 +1,112 @@
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/controlcenter-backend
+  pullPolicy: IfNotPresent
+  tag: "4.5.2"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+    add:
+    - NET_BIND_SERVICE
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: admin-backend.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - admin-backend.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://0.0.0.0:8080"
+  - name: VITE_API_URL
+    value: "https://admin.korenet.cloud"
+  - name: VITE_AUTH_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: controlcenter-auth-token
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: ConnectionStrings__DefaultConnection
+    value: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=bryanadmin;SslMode=Require"
+  - name: ConnectionStrings__ServiceBus
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__ServiceBus
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5

@@ -1,0 +1,101 @@
+
+================================================================================
+GBCC OPERATIONS ESCALATION - ABSA TREASURY OPERATIONS
+================================================================================
+
+TO: ABSA Treasury Operations
+FROM: Kore Collective Pty Ltd - GBCC Operations
+DATE: 2026-01-31 19:18:12 UTC
+PRIORITY: CRITICAL
+REFERENCE: GBCC-EVIDENCE-PACK-20260131_191812-JUKRUTI-4B-100M
+
+--------------------------------------------------------------------------------
+SUBJECT: URGENT - R4,100,000,000.00 Transfer Not Credited to Beneficiary
+--------------------------------------------------------------------------------
+
+Dear ABSA Treasury Operations,
+
+We are writing to urgently escalate an issue regarding two high-value transfers
+totaling R4,100,000,000.00 that were executed on 2026-01-13 but have not been
+credited to the beneficiary account.
+
+TRANSACTION DETAILS:
+================================================================================
+
+Transaction 1: R100,000,000.00
+- UETR: 3f9b8c0f-d3aa-46b2-a4cf-f8b6ea4c4955
+- KoreID: KORE-TXN-13012615/B330-845F
+- Execution Date: 2026-01-13T18:26:15+00:00
+
+Transaction 2: R4,000,000,000.00
+- UETR: cdbebaf2-1419-4786-a94a-4c0faebe9668
+- KoreID: KORE-TXN-13012615/5ADC-B31B
+- Execution Date: 2026-01-13T18:26:15+00:00
+
+BENEFICIARY DETAILS:
+================================================================================
+Name: JUKRUTI LOGISTICS PTY LTD
+Account Number: 4110362532
+Bank: ABSA Bank
+SWIFT: ABSAZAJJ
+Branch Code: 250655
+Company Registration: 2014/215965/07
+
+SOURCE DETAILS:
+================================================================================
+Vault: ABSA Sovereign Perpetual Vault
+Account: KC-ABSA-TREASURY-001
+Account Name: Kore Collective Pty Ltd - Commercial Treasury
+SWIFT: ABSAZAJJ
+
+ISSUE DESCRIPTION:
+================================================================================
+Our internal systems show both transfers completed successfully with SUCCESS
+status. However, the beneficiary's MT950 statement dated 2026-01-27 shows a
+closing balance of only R614,715.00, indicating the R4,100,000,000.00 has not
+been credited to the beneficiary account.
+
+DISCREPANCY:
+- Expected Balance: R4,100,614,715.00
+- Actual Balance: R614,715.00
+- Missing Amount: R4,100,000,000.00
+
+This represents an 18+ day delay from the execution date, significantly
+exceeding the 24-hour SLA for ABSA domestic transfers.
+
+REQUESTED ACTIONS:
+================================================================================
+1. IMMEDIATE: Confirm receipt of the two transfers with the provided UETRs
+2. IMMEDIATE: Advise current location of funds (suspense, treasury queue, etc.)
+3. HIGH: Explain the reason for the 18+ day posting delay
+4. HIGH: Provide expected timeline for crediting beneficiary account
+5. MEDIUM: Provide ABSA internal reference numbers for tracking
+
+ESCALATION NOTICE:
+================================================================================
+This matter has been escalated to GBCC Tier 2 Operations Escalation.
+
+If no response is received within 72 hours, this will be escalated to:
+- Tier 3: Formal Compliance Notice to ABSA Compliance
+- Tier 5: Regulatory Pack preparation for SARB/FSCA submission
+
+CONTACT INFORMATION:
+================================================================================
+Kore Collective Pty Ltd
+Registration: 2020/118214/07
+GBCC Operations: acbops@korenet.cloud
+Treasury: treasury@korenet.cloud
+
+We request your urgent attention to this matter.
+
+Regards,
+
+BW Maiden
+Governor
+Kore Collective Pty Ltd
+
+================================================================================
+DIGITALLY SIGNED AND NOTARIZED
+Signatories: BW Maiden (Governor), General Benjii (Security Authority),
+             Kore Society Sovereign DAO, Notary Public
+================================================================================

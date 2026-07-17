@@ -1,0 +1,58 @@
+{
+  "event_type": "UETR_MISMATCH_TRACER",
+  "event_id": "EVT-TRACER-ABSA-4B-UETR-20260216181418-06A2F630",
+  "priority": "CRITICAL",
+  "timestamp": "2026-02-16T18:14:18.998937+00:00",
+  "source": "GBCC_OPERATIONS",
+  "tracer_reference": "TRACER-ABSA-4B-UETR-20260216181418-06A2F630",
+  "target_bank": "ABSA",
+  "target_swift": "ABSAZAJJ",
+  "channels_dispatched": [
+    "MT199_SWIFT",
+    "EMAIL_TREASURY_OPS",
+    "EVENT_BUS_INTERNAL"
+  ],
+  "transaction": {
+    "payment_id": "T0-4B-281B31E0",
+    "kore_id": "KORE-TXN-13012615/5ADC-B31B",
+    "amount": "4000000000.00",
+    "currency": "ZAR",
+    "execution_date": "2026-01-13",
+    "beneficiary_name": "JUKRUTI LOGISTICS PTY LTD",
+    "beneficiary_account": "4110362532",
+    "beneficiary_bank": "ABSA Bank",
+    "beneficiary_branch": "250655"
+  },
+  "uetr_mismatch": {
+    "recorded_uetr": "cdbebaf2141947864a944c0faebe9668",
+    "issue": "UETR_RESOLVES_TO_DIFFERENT_TRANSACTION",
+    "root_cause": "LOCAL_UUID_GENERATION_NOT_ANCHORED_TO_SWIFT_BLOCK3",
+    "action_required": "TRACE_BY_ALTERNATIVE_IDENTIFIERS"
+  },
+  "companion_transaction": {
+    "payment_id": "RESEND-100M-5CC0D3BC",
+    "kore_id": "KORE-TXN-13012615/B330-845F",
+    "recorded_uetr": "3f9b8c0fd3aa46b2a4cff8b6ea4c4955",
+    "amount": "100000000.00",
+    "currency": "ZAR"
+  },
+  "sentinel_state": {
+    "current_state": "SETTLED_BUT_NOT_VISIBLE",
+    "escalation_tier": "TIER_2_OPERATIONS_ESCALATION",
+    "sla_breached": true,
+    "days_elapsed": 33
+  },
+  "mandatory_recipients": {
+    "internal": [
+      "acbops@korenet.cloud",
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud"
+    ],
+    "external": [
+      "treasury.operations@absa.co.za",
+      "swift.operations@absa.co.za"
+    ]
+  },
+  "audit_hash": "441523a827803feae824b3dbf83e8c46a78996a8b3c3853309b1c1afdd57c975"
+}

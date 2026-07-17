@@ -1,0 +1,15 @@
+# KoreNet staging environment — isolated namespace.
+#
+# Fully separated from production (`default` / `korenet` namespaces). Staging
+# runs the KoreNet FastAPI service (korenet_infrastructure/api/app.py) in
+# volatile in-memory mode — it never connects to the production PostgreSQL,
+# Service Bus, or Key Vault. Safe to tear down and recreate at any time.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet-staging
+  labels:
+    app.kubernetes.io/part-of: korenet
+    korenet.cloud/environment: staging
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

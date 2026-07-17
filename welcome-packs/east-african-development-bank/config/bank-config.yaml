@@ -1,0 +1,39 @@
+bank:
+  name: East African Development Bank
+  swiftCode: AFDEUGKA
+  branchCode: '000270'
+  country: UG
+  currency: UGX
+  jurisdiction: BOU
+  riskClass: MEDIUM_LOW
+  slaPostingMaxHours: 12
+  earlyEscalationEnabled: false
+integration:
+  apiEndpoint: https://api.korenet.cloud
+  vaultType: INSTITUTIONAL
+  complianceLevel: TIER_1_REGIONAL
+  weeklyLimit: 50000000000.0
+  dailyLimit: 10000000000.0
+  singleTransactionLimit: 2000000000.0
+  multiSigThreshold: 3
+paymentRails:
+- type: UNISS
+  enabled: true
+- type: EFT
+  enabled: true
+- type: RTGS
+  enabled: true
+- type: SWIFT
+  enabled: true
+- type: EAPS
+  enabled: true
+- type: PAPSS
+  enabled: true
+regulators:
+- BOU
+- FIA
+- URBRA
+- CMA
+branding:
+  primaryColorHex: '#FCDC04'
+  secondaryColorHex: '#000000'

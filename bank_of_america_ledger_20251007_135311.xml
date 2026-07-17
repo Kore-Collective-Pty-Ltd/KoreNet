@@ -1,0 +1,194 @@
+<?xml version='1.0' encoding='utf-8'?>
+<BankLedger xmlns="http://www.federalreserve.gov/reporting" version="1.0">
+  <LedgerMetadata>
+    <LedgerID>BAC-LEDGER-20251007-77B82526</LedgerID>
+    <BankIdentifier>BOFAUS3N</BankIdentifier>
+    <TotalValueUSD>2000000000.00</TotalValueUSD>
+    <CreationDate>2025-10-07T11:53:10.764643+00:00</CreationDate>
+  </LedgerMetadata>
+  <Holdings>
+    <Holding>
+      <EntryID>BAC-TREASURY_SECURITIES-5B274D24</EntryID>
+      <Description>US Treasury Securities and Government Bonds</Description>
+      <Amount>800000000.00</Amount>
+      <Currency>USD</Currency>
+      <RegulatoryClassification>Schedule RC-B - Securities</RegulatoryClassification>
+      <CCARClassification>Level 1 HQLA - US Treasury Securities</CCARClassification>
+      <Instruments>
+        <Instrument>
+          <InstrumentID>BAC-UST-001</InstrumentID>
+          <Type>US Treasury Note</Type>
+          <Issuer>US Department of Treasury</Issuer>
+          <FaceValue>300000000.00</FaceValue>
+          <MarketValue>298500000.00</MarketValue>
+          <CUSIP>912828XE0</CUSIP>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-UST-002</InstrumentID>
+          <Type>US Treasury Note</Type>
+          <Issuer>US Department of Treasury</Issuer>
+          <FaceValue>300000000.00</FaceValue>
+          <MarketValue>295000000.00</MarketValue>
+          <CUSIP>912828YF1</CUSIP>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-UST-003</InstrumentID>
+          <Type>US Treasury Bond</Type>
+          <Issuer>US Department of Treasury</Issuer>
+          <FaceValue>200000000.00</FaceValue>
+          <MarketValue>196500000.00</MarketValue>
+          <CUSIP>912810TM6</CUSIP>
+        </Instrument>
+      </Instruments>
+    </Holding>
+    <Holding>
+      <EntryID>BAC-CORPORATE_BONDS-8BF73D39</EntryID>
+      <Description>Investment Grade Corporate Bond Portfolio</Description>
+      <Amount>600000000.00</Amount>
+      <Currency>USD</Currency>
+      <RegulatoryClassification>Schedule RC-B - Securities</RegulatoryClassification>
+      <CCARClassification>Level 2A HQLA - Investment Grade Corporate</CCARClassification>
+      <Instruments>
+        <Instrument>
+          <InstrumentID>BAC-CORP-001</InstrumentID>
+          <Type>Corporate Bond</Type>
+          <Issuer>Apple Inc.</Issuer>
+          <FaceValue>150000000.00</FaceValue>
+          <MarketValue>148000000.00</MarketValue>
+          <CUSIP>037833CK6</CUSIP>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-CORP-002</InstrumentID>
+          <Type>Corporate Bond</Type>
+          <Issuer>Microsoft Corporation</Issuer>
+          <FaceValue>150000000.00</FaceValue>
+          <MarketValue>145000000.00</MarketValue>
+          <CUSIP>594918BW3</CUSIP>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-CORP-003</InstrumentID>
+          <Type>Corporate Bond</Type>
+          <Issuer>JPMorgan Chase &amp; Co.</Issuer>
+          <FaceValue>150000000.00</FaceValue>
+          <MarketValue>147000000.00</MarketValue>
+          <CUSIP>46647PBE5</CUSIP>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-CORP-004</InstrumentID>
+          <Type>Corporate Bond</Type>
+          <Issuer>Johnson &amp; Johnson</Issuer>
+          <FaceValue>150000000.00</FaceValue>
+          <MarketValue>145000000.00</MarketValue>
+          <CUSIP>478160CN0</CUSIP>
+        </Instrument>
+      </Instruments>
+    </Holding>
+    <Holding>
+      <EntryID>BAC-COMMERCIAL_LOANS-993482DF</EntryID>
+      <Description>Commercial Lending and Trade Finance Portfolio</Description>
+      <Amount>400000000.00</Amount>
+      <Currency>USD</Currency>
+      <RegulatoryClassification>Schedule RC-C - Loans and Leases</RegulatoryClassification>
+      <CCARClassification>Credit Risk Weighted Assets - Commercial</CCARClassification>
+      <Instruments>
+        <Instrument>
+          <InstrumentID>BAC-LOAN-001</InstrumentID>
+          <Type>Term Loan</Type>
+          <Issuer>Chevron Corporation</Issuer>
+          <FaceValue>150000000.00</FaceValue>
+          <MarketValue>148500000.00</MarketValue>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-LOAN-002</InstrumentID>
+          <Type>Credit Facility</Type>
+          <Issuer>General Electric Company</Issuer>
+          <FaceValue>125000000.00</FaceValue>
+          <MarketValue>123000000.00</MarketValue>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-TRADE-001</InstrumentID>
+          <Type>Trade Finance</Type>
+          <Issuer>Various Import/Export Companies</Issuer>
+          <FaceValue>125000000.00</FaceValue>
+          <MarketValue>124000000.00</MarketValue>
+        </Instrument>
+      </Instruments>
+    </Holding>
+    <Holding>
+      <EntryID>BAC-LIQUID_FUNDS-D2A0C22F</EntryID>
+      <Description>Cash and High-Quality Liquid Assets</Description>
+      <Amount>120000000.00</Amount>
+      <Currency>USD</Currency>
+      <RegulatoryClassification>Schedule RC - Cash and Balances</RegulatoryClassification>
+      <CCARClassification>Level 1 HQLA - Cash and Equivalents</CCARClassification>
+      <Instruments>
+        <Instrument>
+          <InstrumentID>BAC-CASH-001</InstrumentID>
+          <Type>Federal Reserve Deposit</Type>
+          <Issuer>Federal Reserve Bank of New York</Issuer>
+          <FaceValue>80000000.00</FaceValue>
+          <MarketValue>80000000.00</MarketValue>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-MM-001</InstrumentID>
+          <Type>Money Market Fund</Type>
+          <Issuer>Bank of America</Issuer>
+          <FaceValue>40000000.00</FaceValue>
+          <MarketValue>40000000.00</MarketValue>
+          <CUSIP>05961R894</CUSIP>
+        </Instrument>
+      </Instruments>
+    </Holding>
+    <Holding>
+      <EntryID>BAC-REGULATORY_CAPITAL-BCE992C8</EntryID>
+      <Description>Tier 1 Capital and CCAR Reserves</Description>
+      <Amount>80000000.00</Amount>
+      <Currency>USD</Currency>
+      <RegulatoryClassification>Schedule RC-R - Regulatory Capital</RegulatoryClassification>
+      <CCARClassification>Common Equity Tier 1 Capital</CCARClassification>
+      <Instruments>
+        <Instrument>
+          <InstrumentID>BAC-REG-001</InstrumentID>
+          <Type>Common Equity Tier 1</Type>
+          <Issuer>Bank of America Corporation</Issuer>
+          <FaceValue>50000000.00</FaceValue>
+          <MarketValue>50000000.00</MarketValue>
+        </Instrument>
+        <Instrument>
+          <InstrumentID>BAC-REG-002</InstrumentID>
+          <Type>CCAR Buffer</Type>
+          <Issuer>Bank of America Corporation</Issuer>
+          <FaceValue>30000000.00</FaceValue>
+          <MarketValue>30000000.00</MarketValue>
+        </Instrument>
+      </Instruments>
+    </Holding>
+  </Holdings>
+  <ComplianceRecords>
+    <ComplianceRecord>
+      <RegulationType>Federal Reserve Regulations</RegulationType>
+      <Certificate>FED-COMP-2025-BAC-001</Certificate>
+      <Authority>Board of Governors of the Federal Reserve System</Authority>
+    </ComplianceRecord>
+    <ComplianceRecord>
+      <RegulationType>CCAR Stress Testing</RegulationType>
+      <Certificate>CCAR-2025-BAC-002</Certificate>
+      <Authority>Federal Reserve Bank</Authority>
+    </ComplianceRecord>
+    <ComplianceRecord>
+      <RegulationType>Dodd-Frank Act</RegulationType>
+      <Certificate>DODD-FRANK-2025-BAC-003</Certificate>
+      <Authority>Financial Stability Oversight Council</Authority>
+    </ComplianceRecord>
+    <ComplianceRecord>
+      <RegulationType>Basel III US Implementation</RegulationType>
+      <Certificate>BASEL3-US-2025-BAC-004</Certificate>
+      <Authority>Federal Reserve, OCC, FDIC</Authority>
+    </ComplianceRecord>
+    <ComplianceRecord>
+      <RegulationType>Bank Secrecy Act / AML</RegulationType>
+      <Certificate>BSA-AML-2025-BAC-005</Certificate>
+      <Authority>Financial Crimes Enforcement Network</Authority>
+    </ComplianceRecord>
+  </ComplianceRecords>
+</BankLedger>

@@ -1,0 +1,392 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nvidia-ai-foundry
+  labels:
+    name: nvidia-ai-foundry
+    gpu-enabled: "true"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nvidia-ai-foundry
+  namespace: nvidia-ai-foundry
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nvidia-ai-config
+  namespace: nvidia-ai-foundry
+data:
+  models.json: |
+    {
+      "models": [
+        {
+          "name": "llama-3.3-70b-instruct",
+          "endpoint": "meta/llama-3.3-70b-instruct",
+          "use_case": "economic_modeling",
+          "context_window": 128000,
+          "max_tokens": 32768,
+          "temperature": 0.7
+        },
+        {
+          "name": "mistral-large-2411",
+          "endpoint": "mistralai/mistral-large-2411",
+          "use_case": "risk_assessment",
+          "context_window": 128000,
+          "max_tokens": 32768,
+          "temperature": 0.5
+        },
+        {
+          "name": "codestral-22b-instruct",
+          "endpoint": "mistralai/codestral-22b-instruct-v0.1",
+          "use_case": "smart_contract_analysis",
+          "context_window": 32768,
+          "max_tokens": 8192,
+          "temperature": 0.3
+        },
+        {
+          "name": "llama-3.1-nemotron-70b-instruct",
+          "endpoint": "nvidia/llama-3.1-nemotron-70b-instruct",
+          "use_case": "multi_domain_reasoning",
+          "context_window": 128000,
+          "max_tokens": 32768,
+          "temperature": 0.6
+        },
+        {
+          "name": "llama-3.1-nemotron-ultra-253b-v1",
+          "endpoint": "nvidia/llama-3.1-nemotron-ultra-253b-v1",
+          "use_case": "enterprise_orchestration",
+          "context_window": 128000,
+          "max_tokens": 32768,
+          "temperature": 0.7
+        },
+        {
+          "name": "llama-3.1-405b-instruct",
+          "endpoint": "meta/llama-3.1-405b-instruct",
+          "use_case": "critical_decisions",
+          "context_window": 128000,
+          "max_tokens": 32768,
+          "temperature": 0.4
+        },
+        {
+          "name": "deepseek-r1",
+          "endpoint": "deepseek-ai/deepseek-r1",
+          "use_case": "complex_reasoning",
+          "context_window": 128000,
+          "max_tokens": 32768,
+          "temperature": 0.3
+        },
+        {
+          "name": "qwen2.5-72b-instruct",
+          "endpoint": "qwen/qwen2.5-72b-instruct",
+          "use_case": "multilingual_analytics",
+          "context_window": 128000,
+          "max_tokens": 32768,
+          "temperature": 0.6
+        }
+      ]
+    }
+  inference_config.json: |
+    {
+      "inference_settings": {
+        "batch_size": 32,
+        "max_concurrent_requests": 100,
+        "timeout_seconds": 300,
+        "retry_attempts": 3,
+        "gpu_memory_fraction": 0.9,
+        "enable_tensor_parallelism": true,
+        "enable_pipeline_parallelism": true,
+        "quantization": "int8",
+        "kv_cache_dtype": "fp8"
+      },
+      "endpoints": {
+        "economic_engine": "/v1/economic/inference",
+        "risk_engine": "/v1/risk/inference",
+        "contract_analyzer": "/v1/contracts/analyze",
+        "multi_domain": "/v1/reasoning/inference",
+        "orchestration": "/v1/orchestration/inference",
+        "critical_decisions": "/v1/decisions/inference",
+        "complex_reasoning": "/v1/reasoning/deep",
+        "multilingual_analytics": "/v1/analytics/inference"
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nvidia-ai-foundry
+  namespace: nvidia-ai-foundry
+  labels:
+    app: nvidia-ai-foundry
+    version: "7.7.7"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: nvidia-ai-foundry
+  template:
+    metadata:
+      labels:
+        app: nvidia-ai-foundry
+        version: "7.7.7"
+        gpu-workload: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: nvidia-ai-foundry
+      nodeSelector:
+        workload-type: ai-ml
+        nvidia.com/gpu: "true"
+      tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: NoSchedule
+      containers:
+      - name: ai-foundry
+        image: korenetsacr.azurecr.io/nvidia-ai-foundry:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8000
+          protocol: TCP
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        env:
+        - name: NVIDIA_VISIBLE_DEVICES
+          value: "all"
+        - name: NVIDIA_DRIVER_CAPABILITIES
+          value: "compute,utility"
+        - name: CUDA_VISIBLE_DEVICES
+          value: "0,1"
+        - name: NCCL_DEBUG
+          value: "INFO"
+        - name: NCCL_SOCKET_IFNAME
+          value: "eth0"
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8000;http://+:50051"
+        - name: NVIDIA_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: nvidia-api-credentials
+              key: api-key
+        - name: AZURE_OPENAI_ENDPOINT
+          value: "https://korenation-openai.openai.azure.com/"
+        - name: AZURE_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: azure-openai-credentials
+              key: api-key
+        - name: MODEL_CACHE_DIR
+          value: "/models"
+        - name: INFERENCE_ENGINE
+          value: "triton"
+        - name: ENABLE_TENSOR_PARALLELISM
+          value: "true"
+        - name: ENABLE_PIPELINE_PARALLELISM
+          value: "true"
+        - name: GPU_MEMORY_FRACTION
+          value: "0.9"
+        - name: MAX_BATCH_SIZE
+          value: "32"
+        - name: MAX_CONCURRENT_REQUESTS
+          value: "100"
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+          readOnly: true
+        - name: model-cache
+          mountPath: /models
+        - name: shm
+          mountPath: /dev/shm
+        resources:
+          requests:
+            memory: "64Gi"
+            cpu: "16000m"
+            nvidia.com/gpu: "2"
+          limits:
+            memory: "128Gi"
+            cpu: "32000m"
+            nvidia.com/gpu: "2"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8000
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      volumes:
+      - name: config
+        configMap:
+          name: nvidia-ai-config
+      - name: model-cache
+        persistentVolumeClaim:
+          claimName: nvidia-model-cache
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 32Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nvidia-model-cache
+  namespace: nvidia-ai-foundry
+spec:
+  accessModes:
+  - ReadWriteMany
+  storageClassName: azurefile-premium
+  resources:
+    requests:
+      storage: 500Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nvidia-ai-foundry
+  namespace: nvidia-ai-foundry
+  labels:
+    app: nvidia-ai-foundry
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    protocol: TCP
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  selector:
+    app: nvidia-ai-foundry
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nvidia-ai-foundry-ingress
+  namespace: nvidia-ai-foundry
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - ai.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: ai.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nvidia-ai-foundry
+            port:
+              number: 8000
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: nvidia-api-credentials
+  namespace: nvidia-ai-foundry
+type: Opaque
+stringData:
+  api-key: "PLACEHOLDER_NVIDIA_API_KEY"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: azure-openai-credentials
+  namespace: nvidia-ai-foundry
+type: Opaque
+stringData:
+  api-key: "PLACEHOLDER_AZURE_OPENAI_API_KEY"
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: nvidia-ai-foundry
+  namespace: nvidia-ai-foundry
+  labels:
+    app: nvidia-ai-foundry
+spec:
+  selector:
+    matchLabels:
+      app: nvidia-ai-foundry
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: /metrics
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nvidia-ai-foundry-hpa
+  namespace: nvidia-ai-foundry
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nvidia-ai-foundry
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  - type: Pods
+    pods:
+      metric:
+        name: gpu_utilization
+      target:
+        type: AverageValue
+        averageValue: "75"

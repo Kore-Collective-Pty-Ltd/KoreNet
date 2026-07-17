@@ -1,0 +1,193 @@
+
+grafana:
+  enabled: true
+  adminPassword: "KoreNet2025Secure!"
+  persistence:
+    enabled: true
+    size: 10Gi
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - grafana.korenet.cloud
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - grafana.korenet.cloud
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          url: http://prometheus-server
+          access: proxy
+          isDefault: true
+        - name: Azure Monitor
+          type: grafana-azure-monitor-datasource
+          access: proxy
+          jsonData:
+            cloudName: azuremonitor
+            subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+        - name: Application Insights
+          type: grafana-azure-monitor-datasource
+          access: proxy
+          jsonData:
+            appInsightsAppId: "${APPINSIGHTS_APP_ID}"
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: 'korenet'
+          orgId: 1
+          folder: 'KoreNet'
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/korenet
+
+prometheus:
+  enabled: true
+  server:
+    global:
+      scrape_interval: 15s
+      scrape_timeout: 10s
+      evaluation_interval: 15s
+    persistentVolume:
+      enabled: true
+      size: 50Gi
+    ingress:
+      enabled: true
+      ingressClassName: nginx
+      annotations:
+        nginx.ingress.kubernetes.io/ssl-redirect: "true"
+        nginx.ingress.kubernetes.io/enable-http2: "true"
+      hosts:
+        - prometheus.korenet.cloud
+      tls:
+        - secretName: wildcardcloudcert-fullchain
+          hosts:
+            - prometheus.korenet.cloud
+    extraScrapeConfigs: |
+      - job_name: 'kubernetes-pods'
+        kubernetes_sd_configs:
+        - role: pod
+        relabel_configs:
+        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+          action: keep
+          regex: true
+        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+          action: replace
+          target_label: __metrics_path__
+          regex: (.+)
+        - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+          action: replace
+          regex: ([^:]+)(?::\d+)?;(\d+)
+          replacement: $1:$2
+          target_label: __address__
+        - action: labelmap
+          regex: __meta_kubernetes_pod_label_(.+)
+        - source_labels: [__meta_kubernetes_namespace]
+          action: replace
+          target_label: kubernetes_namespace
+        - source_labels: [__meta_kubernetes_pod_name]
+          action: replace
+          target_label: kubernetes_pod_name
+      - job_name: 'korenet-api'
+        static_configs:
+        - targets: ['korenet-api:8080']
+      - job_name: 'fabric-data'
+        static_configs:
+        - targets: ['fabric-data:50051']
+      - job_name: 'postgresql'
+        static_configs:
+        - targets: ['korenetprog.postgres.database.azure.com:5432']
+      - job_name: 'redis'
+        static_configs:
+        - targets: ['korenet-redis.redis.cache.windows.net:6380']
+  alertmanager:
+    enabled: true
+    persistentVolume:
+      enabled: true
+      size: 10Gi
+
+azure-monitor:
+  enabled: true
+  applicationInsights:
+    instrumentationKey: "${APPINSIGHTS_INSTRUMENTATION_KEY}"
+    connectionString: "${APPINSIGHTS_CONNECTION_STRING}"
+  logAnalytics:
+    workspaceId: "${LOG_ANALYTICS_WORKSPACE_ID}"
+    workspaceKey: "${LOG_ANALYTICS_WORKSPACE_KEY}"
+
+event-grid:
+  enabled: true
+  topicEndpoint: "${EVENT_GRID_TOPIC_ENDPOINT}"
+  topicKey: "${EVENT_GRID_TOPIC_KEY}"
+  subscriptions:
+    - name: payment-events
+      endpoint: https://api.korenet.cloud/events/payments
+      eventTypes:
+        - payment.created
+        - payment.completed
+        - payment.failed
+    - name: vault-events
+      endpoint: https://api.korenet.cloud/events/vaults
+      eventTypes:
+        - vault.created
+        - vault.updated
+        - vault.balance_changed
+    - name: blockchain-events
+      endpoint: https://api.korenet.cloud/events/blockchain
+      eventTypes:
+        - blockchain.transaction
+        - blockchain.confirmation
+        - bridge.transfer
+
+loki:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 50Gi
+  config:
+    server:
+      http_listen_port: 3100
+    ingester:
+      lifecycler:
+        ring:
+          kvstore:
+            store: inmemory
+          replication_factor: 1
+    schema_config:
+      configs:
+        - from: 2024-01-01
+          store: boltdb-shipper
+          object_store: filesystem
+          schema: v11
+          index:
+            prefix: index_
+            period: 24h
+
+jaeger:
+  enabled: true
+  storage:
+    type: elasticsearch
+  collector:
+    service:
+      type: LoadBalancer
+  query:
+    ingress:
+      enabled: true
+      ingressClassName: nginx
+      annotations:
+        nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      hosts:
+        - jaeger.korenet.cloud
+      tls:
+        - secretName: wildcardcloudcert-fullchain
+          hosts:
+            - jaeger.korenet.cloud

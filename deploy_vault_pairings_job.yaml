@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vault-pairing-sql
+  namespace: korenet
+data:
+  vault_pairings.sql: |
+    -- Create BankAccountPairings table if it doesn't exist
+    CREATE TABLE IF NOT EXISTS "BankAccountPairings" (
+        "Id" VARCHAR(34) PRIMARY KEY,
+        "VaultId" VARCHAR(34) NOT NULL,
+        "BankName" VARCHAR(255) NOT NULL,
+        "SwiftCode" VARCHAR(50),
+        "RoutingNumber" VARCHAR(50),
+        "IBAN" VARCHAR(50),
+        "AccountNumber" VARCHAR(50),
+        "AuthorizedSigners" TEXT,
+        "Jurisdiction" VARCHAR(50),
+        "IsActive" BOOLEAN DEFAULT TRUE,
+        "CreatedAt" TIMESTAMP NOT NULL,
+        "LastModified" TIMESTAMP NOT NULL,
+        "IsGlobalCollateralAccount" BOOLEAN DEFAULT FALSE,
+        "IsNostroAccount" BOOLEAN DEFAULT FALSE,
+        "IsInfinityAccount" BOOLEAN DEFAULT FALSE,
+        "CollateralAccountType" VARCHAR(100),
+        "NostroAccountReference" VARCHAR(100),
+        "EscrowEnabled" BOOLEAN DEFAULT TRUE,
+        "LedgerSyncEnabled" BOOLEAN DEFAULT TRUE,
+        "STPEnabled" BOOLEAN DEFAULT TRUE,
+        "MoneyCreationEnabled" BOOLEAN DEFAULT TRUE,
+        "GoldCertificatesEnabled" BOOLEAN DEFAULT TRUE
+    );
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: deploy-vault-pairings
+  namespace: korenet
+spec:
+  template:
+    spec:
+      containers:
+      - name: postgres-client
+        image: postgres:15-alpine
+        command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Connecting to PostgreSQL..."
+          export PGPASSWORD="${POSTGRES_PASSWORD}"
+          
+          psql -h postgresql -U korenet -d korenet_fabric -c "SELECT version();"
+          
+          if [ $? -ne 0 ]; then
+            echo "ERROR: Could not connect to PostgreSQL"
+            exit 1
+          fi
+          
+          echo "Connected successfully!"
+          echo "Creating BankAccountPairings table if not exists..."
+          
+          psql -h postgresql -U korenet -d korenet_fabric -f /sql/vault_pairings.sql
+          
+          echo "Executing vault pairing INSERT statements..."
+          psql -h postgresql -U korenet -d korenet_fabric -f /sql/inserts.sql
+          
+          echo "Verifying deployment..."
+          psql -h postgresql -U korenet -d korenet_fabric -c "SELECT COUNT(*) as total_pairings FROM \"BankAccountPairings\";"
+          
+          echo "Deployment complete!"
+        env:
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: korenet-enterprise-postgresql
+              key: postgres-password
+        volumeMounts:
+        - name: sql-scripts
+          mountPath: /sql
+      volumes:
+      - name: sql-scripts
+        configMap:
+          name: vault-pairing-sql
+      restartPolicy: Never
+  backoffLimit: 3

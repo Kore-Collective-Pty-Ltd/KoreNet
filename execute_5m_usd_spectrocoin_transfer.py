@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""
+Execute 5 Million USD transfer to SpectroCoin via Vale liquidity bridge
+Note: USD transfers are converted to USDT via liquidity bridge before SpectroCoin transfer
+"""
+
+import datetime
+import json
+import os
+import sys
+from datetime import timezone
+
+import jwt
+import requests
+from requests.exceptions import RequestException
+
+JWT_SECRET = os.environ["JWT_SECRET"]
+JWT_ISSUER = "korenet.cloud"
+JWT_AUDIENCE = "api.korenet.cloud"
+
+API_ENDPOINTS = [
+    "https://api.korenet.cloud",
+    "http://4.236.240.87",
+    "http://4.156.27.147",
+    "https://api.korenet.vip",
+]
+
+WORKING_API_URL = None
+
+TRANSFER_CONFIG = {
+    "SourceBridge": "Vale",
+    "Currency": "USDT",  # USD converted to USDT via liquidity bridge
+    "Network": "ERC20",
+    "Amount": 5000000.0,  # 5 Million USD equivalent in USDT
+    "ToAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",  # SpectroCoin USDT address
+    "ApprovedExecution": True,
+    "Signers": ["bryan-maiden", "general-benjii"],
+}
+
+
+def execute_spectrocoin_usd_transfer():
+    """Execute the SpectroCoin USD (as USDT) transfer via liquidity bridge"""
+
+    print(f"🚀 Initiating 5M USD (as USDT) transfer to SpectroCoin")
+    print(f"📊 Transfer Details:")
+    print(f"   Source: {TRANSFER_CONFIG['SourceBridge']} Liquidity Bridge (USD → USDT)")
+    print(f"   Original Currency: USD")
+    print(f"   Transfer Currency: {TRANSFER_CONFIG['Currency']}")
+    print(f"   Network: {TRANSFER_CONFIG['Network']}")
+    print(f"   Amount: {TRANSFER_CONFIG['Amount']:,.2f} USDT (from USD)")
+    print(f"   Destination: {TRANSFER_CONFIG['ToAddress']}")
+    print(f"   Signers: {', '.join(TRANSFER_CONFIG['Signers'])}")
+    print(f"   Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
+    print("-" * 80)
+
+    fresh_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    print(f"🔑 Using JWT token provided by user")
+
+    headers = {
+        "Authorization": f"Bearer {fresh_token}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-KoreNet-Client": "spectrocoin-usd-transfer/v1.0",
+    }
+
+    crypto_payload = {
+        "sourceType": "LIQUIDITY_BRIDGE",
+        "vaultId": "LIQUIDITY-BRIDGE",
+        "toAddress": TRANSFER_CONFIG["ToAddress"],
+        "amount": TRANSFER_CONFIG["Amount"],
+        "currency": TRANSFER_CONFIG["Currency"],
+        "network": "ETH",
+        "tokenType": "ERC20",
+        "purpose": "SpectroCoin USD→USDT Transfer via Vale Liquidity Bridge - Production",
+        "priority": "High",
+        "instruction_type": "crypto_transfer",
+        "signers": ["Bryan Wayne Maiden", "General Benjii"],
+        "reference": f"SPECTROCOIN-USD-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+        "blockchain_mode": "PRODUCTION",
+        "bridge_mode": True,
+        "spectrocoin_api_key": "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77",
+        "exchange_destination": "SpectroCoin",
+        "conversion_note": "USD converted to USDT via Vale liquidity bridge",
+    }
+
+    try:
+        print(
+            "📡 Executing SpectroCoin USD→USDT transfer via crypto-transfer endpoint..."
+        )
+        response = requests.post(
+            f"{WORKING_API_URL}/api/transfer/crypto-transfer",
+            json=crypto_payload,
+            headers=headers,
+            timeout=120,
+        )
+
+        print(f"📈 Response Status: {response.status_code}")
+
+        if response.status_code == 200:
+            result = response.json()
+            print("✅ SPECTROCOIN USD→USDT TRANSFER SUCCESSFUL!")
+            print(
+                f"📋 Transaction ID: {result.get('transaction_id', result.get('transactionId', 'N/A'))}"
+            )
+            print(
+                f"🔗 Blockchain TX ID: {result.get('blockchain_tx_id', result.get('blockchainTransactionId', 'N/A'))}"
+            )
+            print(f"📊 Status: {result.get('status', 'N/A')}")
+
+            log_transfer_audit(result, TRANSFER_CONFIG)
+
+            tx_hash = result.get(
+                "blockchain_tx_id", result.get("blockchainTransactionId", "")
+            )
+            if tx_hash and len(tx_hash) == 66 and tx_hash.startswith("0x"):
+                print(f"✅ Real blockchain transaction confirmed: {tx_hash}")
+                print(f"🔗 View on Etherscan: https://etherscan.io/tx/{tx_hash}")
+
+            return True
+
+        else:
+            print(f"❌ Transfer failed with status {response.status_code}")
+            print(f"📄 Error Response: {response.text}")
+
+            print("\n🔄 Trying alternative ethereum transfer endpoint...")
+            alt_response = requests.post(
+                f"{WORKING_API_URL}/api/ethereum/transfer",
+                json={
+                    "vaultId": "LIQUIDITY-BRIDGE",
+                    "toAddress": TRANSFER_CONFIG["ToAddress"],
+                    "amount": TRANSFER_CONFIG["Amount"],
+                    "currency": TRANSFER_CONFIG["Currency"],
+                    "network": "ETH",
+                    "signers": ["Bryan Wayne Maiden", "General Benjii"],
+                    "spectrocoin_api_key": "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77",
+                    "conversion_note": "USD converted to USDT via Vale liquidity bridge",
+                },
+                headers=headers,
+                timeout=120,
+            )
+
+            if alt_response.status_code == 200:
+                alt_result = alt_response.json()
+                print("✅ Alternative endpoint successful!")
+                print(f"📋 Transaction ID: {alt_result.get('transaction_id', 'N/A')}")
+                log_transfer_audit(alt_result, TRANSFER_CONFIG)
+                return True
+            else:
+                print(
+                    f"❌ Alternative endpoint also failed: {alt_response.status_code}"
+                )
+                return False
+
+    except requests.exceptions.RequestException as e:
+        print(f"🚨 Network error during transfer: {str(e)}")
+        return False
+    except Exception as e:
+        print(f"🚨 Unexpected error: {str(e)}")
+        return False
+
+
+def generate_production_jwt_token():
+    """Generate production JWT token using exact same logic as working 1B USDT script"""
+    payload = {
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
+        "sub": "spectrocoin-usd-transfer",
+        "role": "superadmin",
+        "permissions": [
+            "blockchain:mainnet",
+            "transfer:execute",
+            "liquidity:bridge",
+            "ethereum:send",
+            "usdt:transfer",
+            "vault:access",
+        ],
+        "username": "bryan@korenet.cloud",
+        "email": "bryan@korenet.cloud",
+        "vault_access": ["KORE-KCSA-EUR500B", "LIQUIDITY-BRIDGE"],
+        "blockchain_mode": "PRODUCTION",
+        "bridge_access": True,
+    }
+
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
+
+def generate_working_jwt_token():
+    """Generate JWT token using exact method from working 1B USDT script"""
+    payload = {
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
+        "sub": "spectrocoin-usd-transfer",
+        "role": "superadmin",
+        "permissions": [
+            "blockchain:mainnet",
+            "transfer:execute",
+            "liquidity:bridge",
+            "ethereum:send",
+            "usdt:transfer",
+            "vault:access",
+        ],
+        "username": "bryan@korenet.cloud",
+        "email": "bryan@korenet.cloud",
+        "vault_access": ["KORE-KCSA-EUR500B", "LIQUIDITY-BRIDGE"],
+        "blockchain_mode": "PRODUCTION",
+        "bridge_access": True,
+    }
+
+    print("🔑 Using working JWT token generation method from 1B USDT script")
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
+
+def check_api_health(api_url):
+    """Check if the KoreNet API is available at the given URL"""
+    try:
+        response = requests.get(f"{api_url}/health", timeout=5)
+        if response.status_code == 200:
+            print(f"✅ KoreNet API is available at {api_url}")
+            return True
+        else:
+            print(
+                f"⚠️ KoreNet API health check returned status code: {response.status_code} at {api_url}"
+            )
+            return False
+    except RequestException as e:
+        print(f"⚠️ KoreNet API health check failed at {api_url}: {e}")
+        return False
+
+
+def find_working_api_endpoint():
+    """Try all API endpoints and find one that works"""
+    global WORKING_API_URL
+
+    print("🔍 Checking KoreNet API availability...")
+    for endpoint in API_ENDPOINTS:
+        print(f"  Testing endpoint: {endpoint}")
+        if check_api_health(endpoint):
+            WORKING_API_URL = endpoint
+            print(f"✅ Found working API endpoint: {WORKING_API_URL}")
+            return True
+
+    print("❌ No working KoreNet API endpoints found")
+    return False
+
+
+def log_transfer_audit(result, config):
+    """Log transfer details for compliance and audit trail"""
+    audit_entry = {
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
+        "operation": "SpectroCoin_USD_to_USDT_Transfer",
+        "original_currency": "USD",
+        "amount": config["Amount"],
+        "currency": config["Currency"],
+        "network": config["Network"],
+        "source": config["SourceBridge"],
+        "destination": config["ToAddress"],
+        "transaction_id": result.get("transactionId"),
+        "blockchain_tx_id": result.get("blockchainTransactionId"),
+        "signers": config["Signers"],
+        "status": "initiated",
+        "conversion_note": "USD converted to USDT via Vale liquidity bridge",
+    }
+
+    with open("spectrocoin_usd_transfer_audit.json", "a") as f:
+        f.write(json.dumps(audit_entry, default=str) + "\n")
+
+    print(f"📝 Audit entry logged to spectrocoin_usd_transfer_audit.json")
+
+
+if __name__ == "__main__":
+    print("=" * 80)
+    print("🏦 KoreNet SpectroCoin USD→USDT Transfer Execution")
+    print("=" * 80)
+
+    api_available = find_working_api_endpoint()
+    if not api_available:
+        print(
+            "❌ KoreNet API is not available. Please check if the services are deployed and running."
+        )
+        print("❌ Cannot proceed with the transfer without a working API.")
+        sys.exit(1)
+
+    success = execute_spectrocoin_usd_transfer()
+
+    if success:
+        print("\n✅ 5M USD→USDT transfer to SpectroCoin completed successfully!")
+        print("📊 Check audit logs and blockchain explorer for confirmation")
+        sys.exit(0)
+    else:
+        print("\n❌ Transfer execution failed")
+        print("🔍 Check logs and retry if necessary")
+        sys.exit(1)

@@ -1,0 +1,42 @@
+{{- if .Values.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jpm-config
+  labels:
+    app.kubernetes.io/name: jpm
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+    app.kubernetes.io/component: banking-integration
+    app.kubernetes.io/part-of: korenet
+data:
+  {{- range $key, $value := .Values.configMap }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  # Integration endpoints
+  FABRIC_DATA_HOST: {{ .Values.integrations.fabricData.host | quote }}
+  FABRIC_DATA_PORT: {{ .Values.integrations.fabricData.port | quote }}
+  KORENET_API_HOST: {{ .Values.integrations.korenetApi.host | quote }}
+  KORENET_API_PORT: {{ .Values.integrations.korenetApi.port | quote }}
+  KOREVAULT_HOST: {{ .Values.integrations.koreVault.host | quote }}
+  KOREVAULT_PORT: {{ .Values.integrations.koreVault.port | quote }}
+  KORELEDGER_HOST: {{ .Values.integrations.koreLedger.host | quote }}
+  KORELEDGER_PORT: {{ .Values.integrations.koreLedger.port | quote }}
+  SENTINEL_HOST: {{ .Values.integrations.sentinel.host | quote }}
+  SENTINEL_PORT: {{ .Values.integrations.sentinel.port | quote }}
+  OMNIVIEW_HOST: {{ .Values.integrations.omniView.host | quote }}
+  OMNIVIEW_PORT: {{ .Values.integrations.omniView.port | quote }}
+  # Feature flags
+  FEATURE_PACS008_GENERATION: {{ .Values.features.pacs008Generation | quote }}
+  FEATURE_SANDBOX_SIMULATION: {{ .Values.features.sandboxSimulation | quote }}
+  FEATURE_NOSTRO_VOSTRO_MIRROR: {{ .Values.features.nostroVostroMirror | quote }}
+  FEATURE_STUCK_LEDGER_DIAGNOSTICS: {{ .Values.features.stuckLedgerDiagnostics | quote }}
+  FEATURE_FORCED_RELEASE: {{ .Values.features.forcedRelease | quote }}
+  FEATURE_CALLBACK_NOTIFICATIONS: {{ .Values.features.callbackNotifications | quote }}
+  FEATURE_TRACE_LOGGING: {{ .Values.features.traceLogging | quote }}
+  FEATURE_COMPLIANCE_CHECKS: {{ .Values.features.complianceChecks | quote }}
+  FEATURE_OMNIVIEW_INTEGRATION: {{ .Values.features.omniViewIntegration | quote }}
+  FEATURE_UV_LICK_INTEGRATION: {{ .Values.features.uvLickIntegration | quote }}
+  FEATURE_ULL_BROADCAST: {{ .Values.features.ullBroadcast | quote }}
+  FEATURE_ESCROW_PROTECTION: {{ .Values.features.escrowProtection | quote }}
+{{- end }}

@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_PID-ABSA-133M-MARJORIE-BINGHAM-4C7DE475_20251002_235716",
+    "timestamp": "2025-10-02T23:57:16.814109Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "PID-ABSA-133M-MARJORIE-BINGHAM-4C7DE475",
+    "uetr": "51478f45-b833-40c7-8d19-d7d0e810067a",
+    "trn": "TRN-20251002235716",
+    "amount": "ZAR 133,000,000.00",
+    "beneficiary": "MARJORIE BINGHAM ATTORNEYS",
+    "beneficiary_account": "4073903162",
+    "risk_classification": "domestic"
+  },
+  "messaging": {
+    "mt103": ":20:TRN-20251002235716\n:23B:CRED\n:32A:260625ZAR133000000.00\n:50K:KORE COLLECTIVE PTY LTD\n:52A:ABSAZAJJ\n:57A:ABSAZAJJ\n:59:/4073903162\nMARJORIE BINGHAM ATTORNEYS\n:70:/KORE/KORE-TXN-AE8F8147-171F\n/UETR/51478f45-b833-40c7-8d19-d7d0e810067a\n/PID/PID-ABSA-133M-MARJORIE-BINGHAM-4C7DE475\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:51478f45-b833-40c7-8d19-d7d0e810067a\n:86:/KORE/TRN-20251002235716/VAL/260625/CHGS/OUR/RMT//KORE/KORE-TXN-AE8F8147-171F\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20251002-020E70",
+    "settlement_tx_id": "KESF-20251002-726ADBFE"
+  },
+  "compliance": {
+    "certificate": "CC-20251002-020E70",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "51478f45-b833-40c7-8d19-d7d0e810067a",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "zar"
+    ],
+    "generated_at": "2025-10-02T23:57:16.813992Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-TXN-AE8F8147-171F"
+  },
+  "assurance": {
+    "release_id": "REL-20251002235716",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

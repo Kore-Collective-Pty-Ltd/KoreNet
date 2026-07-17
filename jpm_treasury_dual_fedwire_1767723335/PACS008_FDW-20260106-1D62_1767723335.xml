@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>FDW-20260106-1D62</MsgId>
+      <CreDtTm>2026-01-06T18:15:35.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys><Cd>FDW</Cd></ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>FDW-20260106-1D62</InstrId>
+        <EndToEndId>KORE-TXN-007967DA-26010618</EndToEndId>
+        <UETR>CEE489C3-B095-44E9-AFC7-A5C2042EB5A2</UETR>
+        <TxId>FDW-20260106-1D62</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl><Cd>URGP</Cd></SvcLvl>
+        <LclInstrm><Cd>FDWI</Cd></LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">5000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <InstdAmt Ccy="USD">5000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>CHASUS33</BICFI>
+          <ClrSysMmbId><ClrSysId><Cd>USABA</Cd></ClrSysId><MmbId>021000021</MmbId></ClrSysMmbId>
+          <Nm>JP Morgan Chase Bank N.A.</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>CHASUS33</BICFI>
+          <ClrSysMmbId><ClrSysId><Cd>USABA</Cd></ClrSysId><MmbId>021000021</MmbId></ClrSysMmbId>
+          <Nm>JP Morgan Chase Bank, N.A.</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>JPM Treasury Account</Nm>
+        <PstlAdr><AdrLine>383 Madison Avenue, New York, NY 10179, USA</AdrLine><Ctry>US</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>JPM-TREASURY-ACCOUNT</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>CHASUS33</BICFI><Nm>JP Morgan Chase Bank N.A.</Nm></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>CHASUS33</BICFI><Nm>JP Morgan Chase Bank, N.A.</Nm></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>Groth Law Firm, Ltd.</Nm>
+        <PstlAdr><AdrLine>Suite 304, 8525 Edinbrook Crossing, Brooklyn Park, MN 55443</AdrLine><Ctry>US</Ctry></PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>755201590</Id></Othr></Id></CdtrAcct>
+      <UltmtCdtr>
+        <Nm>Urbyasa - Mr. Jesus Mercado</Nm>
+      </UltmtCdtr>
+      <Purp><Cd>OTHR</Cd></Purp>
+      <RmtInf>
+        <Ustrd>GROTH LAW FIRM ESCROW FBO URBYASA</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-007967DA-26010618</Ustrd>
+        <Ustrd>Escrow Attorney Settlement FBO Urbyasa/Mr. Jesus Mercado</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

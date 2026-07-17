@@ -1,0 +1,154 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-lock-script
+  namespace: korenet
+data:
+  apply_security_locks.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    
+    log_info() {
+        echo "[$(date '+%Y-%m-%d %H:%M:%S')] INFO: $*"
+    }
+    
+    log_error() {
+        echo "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: $*"
+    }
+    
+    log_info "Starting security lock application for payment services"
+    
+    PAYMENT_CONFIG=$(kubectl get configmap -n korenet -l app=korenet-api -o name 2>/dev/null || echo "")
+    
+    if [ -n "$PAYMENT_CONFIG" ]; then
+        log_info "Found payment configuration: $PAYMENT_CONFIG"
+        
+        for cm in $PAYMENT_CONFIG; do
+            kubectl label $cm -n korenet security-locked=true --overwrite 2>/dev/null || true
+            log_info "Applied security-locked label to $cm"
+        done
+    fi
+    
+    log_info "Verifying RBAC policies for payment operations"
+    
+    POLICIES=$(kubectl get clusterrolebinding -o name | grep -i payment || echo "")
+    if [ -z "$POLICIES" ]; then
+        log_info "No payment-specific ClusterRoleBindings found (expected for namespace-scoped RBAC)"
+    fi
+    
+    log_info "Checking NetworkPolicies for payment namespace"
+    NETPOL=$(kubectl get networkpolicy -n korenet -o name 2>/dev/null || echo "")
+    if [ -z "$NETPOL" ]; then
+        log_info "WARNING: No NetworkPolicies found in korenet namespace"
+    else
+        log_info "Found NetworkPolicies: $NETPOL"
+    fi
+    
+    log_info "Generating configuration checksums"
+    
+    kubectl get configmap -n korenet -o yaml | sha256sum > /tmp/config_checksum.txt
+    log_info "Configuration checksum: $(cat /tmp/config_checksum.txt)"
+    
+    kubectl annotate namespace korenet \
+        payment-config-checksum="$(cat /tmp/config_checksum.txt | cut -d' ' -f1)" \
+        --overwrite 2>/dev/null || true
+    
+    log_info "Security locks applied successfully"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: payment-security-lock-init
+  namespace: korenet
+  labels:
+    app: payment-security
+    component: initialization
+spec:
+  template:
+    metadata:
+      labels:
+        app: payment-security
+        component: initialization
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: payment-security-sa
+      containers:
+      - name: security-lock
+        image: bitnami/kubectl:7.7.7
+        command:
+        - /bin/bash
+        - /scripts/apply_security_locks.sh
+        volumeMounts:
+        - name: scripts
+          mountPath: /scripts
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      volumes:
+      - name: scripts
+        configMap:
+          name: security-lock-script
+          defaultMode: 0755
+  backoffLimit: 3
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payment-security-sa
+  namespace: korenet
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: payment-security-role
+  namespace: korenet
+rules:
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list", "patch", "update"]
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["get", "patch"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["networkpolicies"]
+  verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: payment-security-binding
+  namespace: korenet
+subjects:
+- kind: ServiceAccount
+  name: payment-security-sa
+  namespace: korenet
+roleRef:
+  kind: Role
+  name: payment-security-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: payment-security-cluster-role
+rules:
+- apiGroups: ["rbac.authorization.k8s.io"]
+  resources: ["clusterrolebindings"]
+  verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: payment-security-cluster-binding
+subjects:
+- kind: ServiceAccount
+  name: payment-security-sa
+  namespace: korenet
+roleRef:
+  kind: ClusterRole
+  name: payment-security-cluster-role
+  apiGroup: rbac.authorization.k8s.io

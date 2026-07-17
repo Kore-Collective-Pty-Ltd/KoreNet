@@ -1,0 +1,441 @@
+{
+  "executionId": "EXEC-20260122173817-04CA3A",
+  "executionTimestamp": "2026-01-22T17:38:17.159175+00:00",
+  "status": "SETTLED_CREDITED_SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/0F148674-834C-06B8-48D3-2DB0",
+    "uetr": "6EF43AAC3CB14541A3C3A8C36AF5F7C5",
+    "trn": "EFT-DOM-20260122-FC7D",
+    "amount": 25000.0,
+    "currency": "ZAR",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "DOMESTIC_EFT",
+    "riskClassification": "DOMESTIC",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "Standard Bank Treasury",
+      "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "branchName": "Standard Bank Head Office",
+      "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "accountType": "Treasury Account",
+      "vaultId": "VAULT-SBZA-TREASURY-ZAR-001",
+      "country": "South Africa"
+    },
+    "beneficiaryAccount": {
+      "accountName": "BW Maiden",
+      "accountNumber": "62843765194",
+      "bankName": "First National Bank",
+      "swiftCode": "FIRNZAJJ",
+      "branchCode": "250655",
+      "branchName": "FNB Private Clients",
+      "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+      "accountType": "Personal Cheque Account",
+      "country": "South Africa"
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-EFT-20260122-8645BD34",
+    "escrowAddress": "0x2fc050b9d15f862c3de83bc6ad82cd3443cc1170",
+    "releaseCodes": {
+      "certificateHash": "E2B80E4CEB1A0F295EE6C79B33C54F67",
+      "settlementTxId": "KESF-20260122-95473a71",
+      "releaseId": "REL-20260122173817-FFBBD1",
+      "complianceCertNo": "CC-20260122-FC9B380F",
+      "primaryPidCode": "PID-P-142CCFD5",
+      "secondaryPidCode": "PID-S-70D91C34",
+      "verificationHash": "7976736111D5A6AB3ED41554E5898B70"
+    }
+  },
+  "gbccConfig": {
+    "bank": "FNB",
+    "riskClass": "LOW",
+    "slaPostingMax": "4h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "Ops + Sentinel monitor",
+      "t_plus_2h": "GBCC_ALERT",
+      "t_plus_4h": "ROUTE_DOWNGRADE(FIRNZAJJ)",
+      "t_plus_6h": "GENERATE_REGULATOR_PACK(SARB)"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122173817-C2F895",
+      "monitoringTimestamp": "2026-01-22T17:38:17.159175+00:00",
+      "koreId": "22012601/0F148674-834C-06B8-48D3-2DB0",
+      "uetr": "6EF43AAC3CB14541A3C3A8C36AF5F7C5",
+      "transactionAmount": 25000.0,
+      "currency": "ZAR",
+      "beneficiaryAccount": "62843765194",
+      "beneficiaryName": "BW Maiden",
+      "currentEscalationLevel": "T+0",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "sentinelIntegration": {
+        "sentinelTraceId": "87a02d0e-c3ec-4abd-a84c-3939962f70bf",
+        "opsNotified": true,
+        "monitoringActive": true
+      },
+      "diversionEmphasis": "NO_DIVERSION_DETECTED",
+      "defaultAction": "MONITOR_ONLY",
+      "status": "MONITORING_ACTIVE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122173817-EEDBA5",
+      "monitoringTimestamp": "2026-01-22T17:38:17.159175+00:00",
+      "sentinelTraceId": "92e6cb0f-1dea-4294-aec8-2e540dcf4ecd",
+      "uetr": "6EF43AAC3CB14541A3C3A8C36AF5F7C5",
+      "koreId": "22012601/0F148674-834C-06B8-48D3-2DB0",
+      "transactionState": "SETTLED",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T17:38:17.159175+00:00"
+      },
+      "traces": {
+        "deepLedgerTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "hops": [
+            {
+              "hop": 1,
+              "entity": "Standard Bank Treasury",
+              "status": "DEBITED",
+              "timestamp": "2026-01-22T17:38:17.159175+00:00"
+            },
+            {
+              "hop": 2,
+              "entity": "SARB RTGS",
+              "status": "CLEARED",
+              "timestamp": "2026-01-22T17:38:17.159175+00:00"
+            },
+            {
+              "hop": 3,
+              "entity": "FNB Clearing",
+              "status": "RECEIVED",
+              "timestamp": "2026-01-22T17:38:17.159175+00:00"
+            },
+            {
+              "hop": 4,
+              "entity": "FNB Private Clients",
+              "status": "CREDITED",
+              "timestamp": "2026-01-22T17:38:17.159175+00:00"
+            },
+            {
+              "hop": 5,
+              "entity": "BW Maiden",
+              "status": "CREDITED",
+              "timestamp": "2026-01-22T17:38:17.159175+00:00"
+            }
+          ]
+        },
+        "hummingbirdTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "behavioralAnalysis": "NORMAL"
+        },
+        "sniffSniffTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "fraudScore": 0.01,
+          "anomalyDetected": false
+        },
+        "deepRootTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "rootAnalysis": "VERIFIED"
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "NR-20260122173817-D94B52",
+      "reconciliationTimestamp": "2026-01-22T17:38:17.159175+00:00",
+      "nostroAccount": "SBZA-ZAR-NOSTRO-001",
+      "vaultId": "VAULT-SBZA-TREASURY-ZAR-001",
+      "koreId": "22012601/0F148674-834C-06B8-48D3-2DB0",
+      "uetr": "6EF43AAC3CB14541A3C3A8C36AF5F7C5",
+      "debitReconciliation": {
+        "expectedDebit": 25000.0,
+        "actualDebit": 25000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 25000.0,
+        "actualCredit": 25000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 5000000000.0,
+        "after": 4999975000.0,
+        "movement": -25000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED",
+        "syncTimestamp": "2026-01-22T17:38:17.159175+00:00"
+      },
+      "status": "RECONCILED"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122173817-F1730A",
+      "koreId": "22012601/0F148674-834C-06B8-48D3-2DB0",
+      "uetr": "6EF43AAC3CB14541A3C3A8C36AF5F7C5",
+      "approvalTimestamp": "2026-01-22T17:38:17.159175+00:00",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "LOW",
+      "riskScore": 5,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEAR",
+        "eu": "CLEAR",
+        "un": "CLEAR",
+        "local": "CLEAR"
+      },
+      "regulatoryCompliance": {
+        "sarb": "COMPLIANT",
+        "fic": "COMPLIANT",
+        "fatf": "COMPLIANT"
+      },
+      "digitalSignature": "a05c8815a19f1dc718bb2a9efabaa4c8c8559dd961f714e19bc2ffb838f6153b"
+    },
+    "debit_advice": {
+      "adviceId": "DA-20260122173817-ED2DAA",
+      "adviceType": "DEBIT",
+      "koreId": "22012601/0F148674-834C-06B8-48D3-2DB0",
+      "uetr": "6EF43AAC3CB14541A3C3A8C36AF5F7C5",
+      "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+      "accountName": "Standard Bank Treasury",
+      "bankName": "Standard Bank of South Africa Limited",
+      "amount": 25000.0,
+      "currency": "ZAR",
+      "balanceBefore": 5000000000.0,
+      "balanceAfter": 4999975000.0,
+      "valueDate": "2026-01-22",
+      "narrative": "DOMESTIC EFT TO BW Maiden - EFT-DOM-20260122-FC7D",
+      "generatedAt": "2026-01-22T17:38:17.159175+00:00"
+    },
+    "credit_advice": {
+      "adviceId": "CA-20260122173817-1D2026",
+      "adviceType": "CREDIT",
+      "koreId": "22012601/0F148674-834C-06B8-48D3-2DB0",
+      "uetr": "6EF43AAC3CB14541A3C3A8C36AF5F7C5",
+      "accountNumber": "62843765194",
+      "accountName": "BW Maiden",
+      "bankName": "First National Bank",
+      "amount": 25000.0,
+      "currency": "ZAR",
+      "balanceBefore": 0.0,
+      "balanceAfter": 25000.0,
+      "valueDate": "2026-01-22",
+      "narrative": "DOMESTIC EFT FROM Standard Bank Treasury - EFT-DOM-20260122-FC7D",
+      "generatedAt": "2026-01-22T17:38:17.159175+00:00"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122173817-FFBBD1",
+      "releaseTimestamp": "2026-01-22T17:38:17.159175+00:00",
+      "escrowId": "ESC-EFT-20260122-8645BD34",
+      "koreId": "22012601/0F148674-834C-06B8-48D3-2DB0",
+      "uetr": "6EF43AAC3CB14541A3C3A8C36AF5F7C5",
+      "releaseCodes": {
+        "certificateHash": "E2B80E4CEB1A0F295EE6C79B33C54F67",
+        "settlementTxId": "KESF-20260122-95473a71",
+        "releaseId": "REL-20260122173817-FFBBD1",
+        "complianceCertNo": "CC-20260122-FC9B380F",
+        "primaryPidCode": "PID-P-142CCFD5",
+        "secondaryPidCode": "PID-S-70D91C34",
+        "verificationHash": "7976736111D5A6AB3ED41554E5898B70"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "FUND_RELEASE_FROM_VAULT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "DISSOLVE_VAULT_PAIRINGS",
+          "status": "COMPLETED",
+          "preservedAccounts": [
+            "Vault_BOC_Institutional",
+            "Investec Nostro Account 50023258486"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "PAIRING_REINSTATEMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "SETTLEMENT_CONFIRMATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "DOCUMENTATION_GENERATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "FINAL_ULL_SYNC",
+          "status": "COMPLETED"
+        }
+      ],
+      "digitalNotarization": {
+        "notarizedBy": [
+          "BW Maiden Governor",
+          "General Benjii",
+          "Kore Society Sovereign DAO Cooperative",
+          "Notary Public"
+        ],
+        "notarizationTimestamp": "2026-01-22T17:38:17.159175+00:00",
+        "notarizationHash": "b8325c4657091995c8b2072b887273af89099fa44177ce61cd0f5ebcee80b3c1"
+      },
+      "status": "RELEASED"
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122173817-56405B",
+      "broadcastTimestamp": "2026-01-22T17:38:17.159175+00:00",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "broadcastResults": {
+        "KoreNetwork": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KN-cd4572ee"
+        },
+        "KorePulse": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KP-c3a8f5f0"
+        },
+        "KoreGuard": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KG-c1e5dacb"
+        },
+        "KoreRouter": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KR-ad0a3948"
+        },
+        "KoreSettlement": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KS-7714274c"
+        },
+        "MasterVault": {
+          "status": "RECEIVED",
+          "ackId": "ACK-MV-ba468b6a"
+        },
+        "BALKC": {
+          "status": "RECEIVED",
+          "ackId": "ACK-BK-87b9c845"
+        },
+        "KoreChain.Validators": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KCV-139508c2"
+        },
+        "EscrowRegistry": {
+          "status": "RECEIVED",
+          "ackId": "ACK-ER-164a69ae"
+        },
+        "ComplianceEngine": {
+          "status": "RECEIVED",
+          "ackId": "ACK-CE-e76f92b7"
+        }
+      },
+      "status": "BROADCAST_COMPLETE"
+    }
+  },
+  "balanceSnapshots": {
+    "treasury_before": {
+      "availableBalance": 5000000000.0,
+      "ledgerBalance": 5000000000.0,
+      "currency": "ZAR"
+    },
+    "treasury_after": {
+      "availableBalance": 4999975000.0,
+      "ledgerBalance": 4999975000.0,
+      "currency": "ZAR"
+    },
+    "beneficiary_before": {
+      "availableBalance": 0.0,
+      "ledgerBalance": 0.0,
+      "currency": "ZAR"
+    },
+    "beneficiary_after": {
+      "availableBalance": 25000.0,
+      "ledgerBalance": 25000.0,
+      "currency": "ZAR"
+    }
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.231841+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.585206+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.109753+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.585206+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.585206+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.585206+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.585206+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

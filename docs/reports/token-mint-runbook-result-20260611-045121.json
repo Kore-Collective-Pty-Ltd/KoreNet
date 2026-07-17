@@ -1,0 +1,25 @@
+{
+  "runbook": "RB-TOKEN-MINT-SUPPLY-UPLIFT-001",
+  "timestamp": "2026-06-11T04:51:21.853459+00:00",
+  "rpc": "https://rpc.korenet.cloud",
+  "chainId": 7777,
+  "executor": "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524",
+  "recipient": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+  "target": 1000000000,
+  "minTarget": 10000000,
+  "tokenFilter": [
+    "KORE"
+  ],
+  "tokens": [
+    {
+      "symbol": "KORE",
+      "address": "0x82e01223d51Eb87e16A03E24687EDF0F294da6f1",
+      "decimals": 18,
+      "current": "100010000",
+      "status": "FAILED_NO_MINT_PATH",
+      "minted": "0",
+      "errorSimple": "{'code': -32009, 'message': 'Gas price below configured minimum gas price'}",
+      "errorReason": "{'code': -32009, 'message': 'Gas price below configured minimum gas price'}"
+    }
+  ]
+}

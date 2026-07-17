@@ -1,0 +1,164 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invisible-hand
+  labels:
+    app: livinci
+    component: economic-engine
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: livinci
+      component: economic-engine
+  template:
+    metadata:
+      labels:
+        app: livinci
+        component: economic-engine
+    spec:
+      serviceAccountName: livinci-sa
+      containers:
+      - name: economic-engine
+        image: korenetsacr.azurecr.io/korenet/invisible-hand:7.7.7
+        ports:
+        - containerPort: 8080
+        - containerPort: 9090
+        env:
+        - name: KORECHAIN_RPC_URL
+          value: "http://korechain-rpc:26657"
+        - name: KOREVAULT_URL
+          value: "http://korevault:8080"
+        - name: PREDICTION_MODEL_URL
+          value: "http://livinci-predictor:8080"
+        - name: POLICY_ENFORCEMENT_URL
+          value: "http://livinci-policy:8080"
+        - name: ECONOMIC_MODEL_CONFIG
+          value: "/etc/invisible-hand/config.yaml"
+        resources:
+          requests:
+            memory: "16Gi"
+            cpu: "8"
+          limits:
+            memory: "32Gi"
+            cpu: "16"
+        volumeMounts:
+        - name: config
+          mountPath: /etc/invisible-hand
+        - name: economic-data
+          mountPath: /var/data/economic
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+      volumes:
+      - name: config
+        configMap:
+          name: invisible-hand-config
+      - name: economic-data
+        persistentVolumeClaim:
+          claimName: economic-data-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: invisible-hand
+  labels:
+    app: livinci
+    component: economic-engine
+spec:
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  selector:
+    app: livinci
+    component: economic-engine
+  type: ClusterIP
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: invisible-hand-config
+data:
+  config.yaml: |
+    economic_models:
+      liquidity_forecasting:
+        model: "transformer-lstm-v3"
+        retrain_interval: "24h"
+        confidence_threshold: 0.95
+      market_stability:
+        monitoring_interval: "5m"
+        volatility_threshold: 0.15
+        intervention_triggers:
+          - high_volatility
+          - liquidity_crunch
+          - settlement_failure
+      policy_enforcement:
+        webhook_timeout: "30s"
+        max_retries: 3
+        fallback_policy: "conservative"
+    
+    risk_parameters:
+      max_settlement_delay: "2h"
+      min_liquidity_ratio: 0.85
+      max_position_concentration: 0.25
+      stress_test_interval: "6h"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: economic-data-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Ti
+  storageClassName: fast-ssd
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: invisible-hand-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - invisiblehand.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: invisiblehand.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: invisible-hand
+            port:
+              number: 9090

@@ -1,0 +1,24 @@
+{
+  "agentSlug": "krypto",
+  "botId": "dc26128c-8652-449b-8ae0-c8a96da59f10",
+  "displayName": "Krypto",
+  "correlationId": "6c1bac5f-17a3-41c6-8ac2-80a92a237202",
+  "provisionedAt": "2026-05-24T18:01:20.701494+00:00",
+  "lickSignerId": "krypto",
+  "lickHmacKeyRef": "agents/krypto/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-krypto",
+  "mtlsFingerprintSha256": "2A76EF2A18623D1B958C7EB3D4230297E32ECE9C2EB876820D03E0D8A0B70CF9",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

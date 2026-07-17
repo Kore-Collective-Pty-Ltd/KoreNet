@@ -1,0 +1,21 @@
+{
+  "transaction_id": "KID-TXN-7b3eb8d8-569e-48e3-9c21-90f184a9ae90",
+  "uetr": "30ddc1f4-e8ff-4160-a5ff-17b8885a4919",
+  "sender": {
+    "name": "BW Maiden",
+    "bank": "Standard Bank of South Africa Limited",
+    "bic": "SBZAZAJJ"
+  },
+  "beneficiary": {
+    "name": "Clark Laing Inc",
+    "bank": "Nedbank Ltd",
+    "account": "1057234249"
+  },
+  "amount": 814992.75,
+  "currency": "ZAR",
+  "reference": "CHEN/BUSHULA",
+  "settlement_type": "T+0 RTGS",
+  "clearing_rail": "SAMOS_RTGS",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "executed_at": "2026-03-25T12:14:36.701861+00:00"
+}

@@ -1,0 +1,47 @@
+# Sensitive PII / credentials that must never be committed.
+# README files and obvious templates are explicitly re-included below.
+
+# Block all binary document formats by default in this subtree.
+*.pdf
+*.pfx
+*.p12
+# *.pem is blocked on purpose: PEM is just an encoding and a misnamed file
+# can wrap a private key (-----BEGIN PRIVATE KEY-----). If you need to
+# commit a public CSR, save it with the .csr extension (see
+# 07_CitiConnect/README.md "May commit"). Do not re-include *.pem here.
+*.pem
+*.key
+*.crt
+*.cer
+*.jks
+*.gpg
+*.asc
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.heic
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# Block Office documents (likely to contain PII / financials).
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+
+# Block .env-style files just in case.
+.env
+.env.*
+
+# Re-include README files and explicit template files.
+!README.md
+!**/README.md
+!**/TEMPLATE.md
+!**/*.template.md

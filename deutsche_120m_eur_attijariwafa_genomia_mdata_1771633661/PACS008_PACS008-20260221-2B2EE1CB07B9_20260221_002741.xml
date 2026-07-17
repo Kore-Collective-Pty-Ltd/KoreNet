@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20260221-2B2EE1CB07B9</MsgId>
+      <CreDtTm>2026-02-21T00:27:41.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20260221-2194</InstrId>
+        <EndToEndId>KORE-TXN-21022642/1875-95c2-34d6-4343</EndToEndId>
+        <UETR>C52CA4E743A54FC8A4C9270E3B941B3DC52C</UETR>
+      </PmtId>
+      <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
+      <IntrBkSttlmAmt Ccy="EUR">120000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>Deutsche Bank AG Treasury</Nm>
+        <PstlAdr><Ctry>DE</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAgt><FinInstnId><BICFI>DEUTDEFF</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>BCMAMAMCXXX</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>GENOMIA MDATA A/ ENGINEERING SUPPORT & SERVICES</Nm>
+        <PstlAdr><Ctry>MA</Ctry></PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><IBAN>MA64007780001532400000012586</IBAN></Id></CdtrAcct>
+      <RmtInf><Ustrd>INVESTMENT /KORE/KORE-TXN-21022642/1875-95c2-34d6-4343</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

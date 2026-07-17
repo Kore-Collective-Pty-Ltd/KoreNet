@@ -1,0 +1,764 @@
+syntax = "proto3";
+
+option csharp_namespace = "Fabric.Data.Protos";
+
+package fabricdata;
+
+service FabricData {
+  rpc GetVault(GetVaultRequest) returns (GetVaultResponse);
+  rpc UpdateVault(UpdateVaultRequest) returns (UpdateVaultResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc SetValue(SetValueRequest) returns (SetValueResponse);
+  rpc GetValue(GetValueRequest) returns (GetValueResponse);
+  rpc NextSeq(NextSeqRequest) returns (NextSeqResponse);
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
+  rpc CreatePayLockXVault(CreatePayLockXVaultRequest) returns (CreatePayLockXVaultResponse);
+  rpc GetAllVaults(GetAllVaultsRequest) returns (GetAllVaultsResponse);
+  rpc ValidateMultiSig(ValidateMultiSigRequest) returns (ValidateMultiSigResponse);
+  rpc GetVaultBalance(GetVaultBalanceRequest) returns (GetVaultBalanceResponse);
+  rpc GetPairedWalletBalances(GetPairedWalletBalancesRequest) returns (GetPairedWalletBalancesResponse);
+  rpc GetAggregatedVaultBalance(GetAggregatedVaultBalanceRequest) returns (GetAggregatedVaultBalanceResponse);
+  rpc LockVault(LockVaultRequest) returns (LockVaultResponse);
+  rpc UnlockVault(UnlockVaultRequest) returns (UnlockVaultResponse);
+  
+  // Bank Integration
+  rpc CreateInstitutionalVault(CreateInstitutionalVaultRequest) returns (CreateInstitutionalVaultResponse);
+  rpc CreateSovereignVault(CreateSovereignVaultRequest) returns (CreateSovereignVaultResponse);
+  rpc RegisterBankAccount(RegisterBankAccountRequest) returns (RegisterBankAccountResponse);
+  rpc ValidateJurisdictionCompliance(ValidateJurisdictionComplianceRequest) returns (ValidateJurisdictionComplianceResponse);
+  rpc GenerateCallableInsuranceBond(GenerateCallableInsuranceBondRequest) returns (GenerateCallableInsuranceBondResponse);
+  rpc GetAllVaultsByType(GetAllVaultsByTypeRequest) returns (GetAllVaultsByTypeResponse);
+  rpc GetVaultAuditTrail(GetVaultAuditTrailRequest) returns (GetVaultAuditTrailResponse);
+  
+  // Nostro Account Management
+  rpc ValidateNostroAccount(ValidateNostroAccountRequest) returns (ValidateNostroAccountResponse);
+  rpc AssignNostroAccount(AssignNostroAccountRequest) returns (AssignNostroAccountResponse);
+  rpc GetNostroAccountStatus(GetNostroAccountStatusRequest) returns (GetNostroAccountStatusResponse);
+  rpc ExecuteNostroFundingDeposit(ExecuteNostroFundingDepositRequest) returns (ExecuteNostroFundingDepositResponse);
+  rpc ActivatePaymentAuthorization(ActivatePaymentAuthorizationRequest) returns (ActivatePaymentAuthorizationResponse);
+  
+  // Universal Liquidity Ledger (ULL) Operations
+  rpc SyncLedger(SyncLedgerRequest) returns (SyncLedgerResponse);
+  rpc MergeLedger(MergeLedgerRequest) returns (MergeLedgerResponse);
+  rpc AnchorToBlockchain(AnchorToBlockchainRequest) returns (AnchorToBlockchainResponse);
+  rpc OverrideAuthAck(OverrideAuthAckRequest) returns (OverrideAuthAckResponse);
+  rpc CreditAccount(CreditAccountRequest) returns (CreditAccountResponse);
+  rpc ReconcileSettlement(ReconcileSettlementRequest) returns (ReconcileSettlementResponse);
+  rpc SyncToSmartContract(SyncToSmartContractRequest) returns (SyncToSmartContractResponse);
+  rpc RecordInGovernanceLedger(RecordInGovernanceLedgerRequest) returns (RecordInGovernanceLedgerResponse);
+  rpc RecordInComplianceLedger(RecordInComplianceLedgerRequest) returns (RecordInComplianceLedgerResponse);
+  rpc GetAvailableBalance(GetAvailableBalanceRequest) returns (GetAvailableBalanceResponse);
+  rpc SyncAllAccounts(SyncAllAccountsRequest) returns (SyncAllAccountsResponse);
+  rpc ExecuteFinalSync(ExecuteFinalSyncRequest) returns (ExecuteFinalSyncResponse);
+}
+
+message GetVaultRequest {
+  string vault_id = 1;
+}
+
+message GetVaultResponse {
+  bool found = 1;
+  string vault_id = 2;
+  double balance = 3;
+  string currency = 4;
+  string owner_id = 5;
+  repeated string issued_cards = 6;
+  repeated string paired_wallets = 7;
+  string error = 8;
+}
+
+message UpdateVaultRequest {
+  string vault_id = 1;
+  double delta = 2;
+}
+
+message UpdateVaultResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message CreateUserRequest {
+  string username = 1;
+  string email = 2;
+  string password_hash = 3;
+}
+
+message CreateUserResponse {
+  bool success = 1;
+  string user_id = 2;
+  string error = 3;
+  int32 display_number = 4;
+}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  bool found = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  string error = 5;
+  int32 display_number = 6;
+}
+
+message SetValueRequest {
+  string key = 1;
+  string value = 2;
+  string owner = 3;
+}
+
+message SetValueResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message GetValueRequest {
+  string key = 1;
+  string owner = 2;
+}
+
+message GetValueResponse {
+  bool found = 1;
+  string value = 2;
+  string error = 3;
+}
+
+message NextSeqRequest {
+  string sequence_name = 1;
+}
+
+message NextSeqResponse {
+  int64 next_value = 1;
+  string error = 2;
+}
+
+message GetUserByUsernameRequest {
+  string username = 1;
+}
+
+message GetUserByUsernameResponse {
+  bool found = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  string error = 5;
+}
+
+message CreatePayLockXVaultRequest {
+  string owner_id = 1;
+  double initial_balance = 2;
+  string currency = 3;
+  string vault_name = 4;
+  int32 multi_sig_threshold = 5;
+  repeated string authorized_signers = 6;
+}
+
+message CreatePayLockXVaultResponse {
+  bool success = 1;
+  string vault_id = 2;
+  string error = 3;
+}
+
+message GetAllVaultsRequest {
+  string owner_filter = 1;
+  bool include_locked = 2;
+}
+
+message GetAllVaultsResponse {
+  bool success = 1;
+  repeated VaultSummaryProto vaults = 2;
+  string error = 3;
+}
+
+message VaultSummaryProto {
+  string vault_id = 1;
+  string vault_name = 2;
+  double balance = 3;
+  string currency = 4;
+  string owner_id = 5;
+  repeated string issued_cards = 6;
+  repeated string paired_wallets = 7;
+  string created_at = 8;
+}
+
+message ValidateMultiSigRequest {
+  string vault_id = 1;
+  repeated string signers = 2;
+  int32 threshold = 3;
+}
+
+message ValidateMultiSigResponse {
+  bool is_valid = 1;
+  string error = 2;
+}
+
+message GetVaultBalanceRequest {
+  string vault_id = 1;
+}
+
+message GetVaultBalanceResponse {
+  bool success = 1;
+  double balance = 2;
+  string currency = 3;
+  string error = 4;
+}
+
+message LockVaultRequest {
+  string vault_id = 1;
+  string reason = 2;
+}
+
+message LockVaultResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message UnlockVaultRequest {
+  string vault_id = 1;
+  string reason = 2;
+}
+
+message UnlockVaultResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message CreateInstitutionalVaultRequest {
+  string owner_id = 1;
+  double initial_balance = 2;
+  int32 multi_sig_threshold = 3;
+  repeated string authorized_signers = 4;
+  string vault_type = 5;
+  string jurisdiction = 6;
+  double weekly_limit = 7;
+  string regulatory_compliance_level = 8;
+}
+
+message CreateInstitutionalVaultResponse {
+  bool success = 1;
+  string vault_id = 2;
+  string error = 3;
+}
+
+message CreateSovereignVaultRequest {
+  string owner_id = 1;
+  double initial_balance = 2;
+  int32 multi_sig_threshold = 3;
+  repeated string authorized_signers = 4;
+  string jurisdiction = 5;
+  double weekly_limit = 6;
+  bool generate_callable_bond = 7;
+  string organization_type = 8;
+  bool enable_infinity_features = 9;
+  bool enable_drawdown_management = 10;
+  bool enable_immediate_settlement = 11;
+  string custodian = 12;
+  repeated string integration_tags = 13;
+  string vault_name = 14;
+  string currency = 15;
+  bool is_perpetual = 16;
+  bool is_callable = 17;
+}
+
+message CreateSovereignVaultResponse {
+  bool success = 1;
+  string vault_id = 2;
+  string callable_insurance_bond_id = 3;
+  string error = 4;
+}
+
+message RegisterBankAccountRequest {
+  string vault_id = 1;
+  string bank_name = 2;
+  string swift_code = 3;
+  string routing_number = 4;
+  string iban = 5;
+  string account_number = 6;
+  repeated string authorized_signers = 7;
+  string jurisdiction = 8;
+}
+
+message RegisterBankAccountResponse {
+  bool success = 1;
+  string pairing_id = 2;
+  string error = 3;
+}
+
+message ValidateJurisdictionComplianceRequest {
+  string vault_id = 1;
+  string jurisdiction = 2;
+  string operation_type = 3;
+  double amount = 4;
+}
+
+message ValidateJurisdictionComplianceResponse {
+  bool is_compliant = 1;
+  repeated string compliance_issues = 2;
+  string error = 3;
+}
+
+message GenerateCallableInsuranceBondRequest {
+  string vault_id = 1;
+  string jurisdiction = 2;
+  double vault_balance = 3;
+}
+
+message GenerateCallableInsuranceBondResponse {
+  bool success = 1;
+  string bond_id = 2;
+  string bond_certificate = 3;
+  string error = 4;
+}
+
+message GetAllVaultsByTypeRequest {
+  string owner_id = 1;
+}
+
+message VaultTypeGroup {
+  string vault_type = 1;
+  int32 count = 2;
+  repeated VaultInfo vaults = 3;
+}
+
+message VaultInfo {
+  string vault_id = 1;
+  double balance = 2;
+  string vault_type = 3;
+  int32 multi_sig_threshold = 4;
+  repeated string authorized_signers = 5;
+  string jurisdiction = 6;
+  double weekly_limit = 7;
+  bool is_locked = 8;
+  string created_at = 9;
+}
+
+message GetAllVaultsByTypeResponse {
+  bool success = 1;
+  repeated VaultTypeGroup vault_groups = 2;
+  string error = 3;
+}
+
+message GetVaultAuditTrailRequest {
+  string vault_id = 1;
+  int32 limit = 2;
+}
+
+message GetVaultAuditTrailResponse {
+  bool success = 1;
+  repeated AuditEntry entries = 2;
+  string error = 3;
+}
+
+message AuditEntry {
+  string timestamp = 1;
+  string action = 2;
+  string user_id = 3;
+  string details = 4;
+}
+
+message GetPairedWalletBalancesRequest {
+  string vault_id = 1;
+  repeated string wallet_addresses = 2;
+}
+
+message WalletBalanceInfo {
+  string wallet_address = 1;
+  string wallet_type = 2;
+  double balance = 3;
+  string currency = 4;
+  double usd_value = 5;
+  bool is_available = 6;
+  string error_message = 7;
+}
+
+message GetPairedWalletBalancesResponse {
+  bool success = 1;
+  string vault_id = 2;
+  map<string, WalletBalanceInfo> wallet_balances = 3;
+  double total_paired_balance_usd = 4;
+  string error = 5;
+  int64 last_update_timestamp = 6;
+}
+
+message GetAggregatedVaultBalanceRequest {
+  string vault_id = 1;
+  bool include_paired_wallets = 2;
+  bool include_pending = 3;
+}
+
+message GetAggregatedVaultBalanceResponse {
+  bool success = 1;
+  string vault_id = 2;
+  map<string, double> vault_balances = 3;
+  map<string, double> pending_balances = 4;
+  map<string, WalletBalanceInfo> paired_wallet_balances = 5;
+  double total_vault_balance_usd = 6;
+  double total_paired_wallet_balance_usd = 7;
+  double total_aggregated_balance_usd = 8;
+  string error = 9;
+  int64 last_update_timestamp = 10;
+  string balance_hash = 11;
+}
+
+message ValidateNostroAccountRequest {
+  string vault_id = 1;
+  string bank_name = 2;
+  string swift_code = 3;
+  string account_number = 4;
+  string currency = 5;
+  string jurisdiction = 6;
+  double minimum_balance = 7;
+  double maximum_balance = 8;
+}
+
+message ValidateNostroAccountResponse {
+  bool is_valid = 1;
+  bool is_compliant = 2;
+  repeated string validation_issues = 3;
+  repeated string compliance_issues = 4;
+  string nostro_account_id = 5;
+  string message = 6;
+  string error = 7;
+}
+
+message AssignNostroAccountRequest {
+  string vault_id = 1;
+  string bank_name = 2;
+  string swift_code = 3;
+  string account_number = 4;
+  string currency = 5;
+  string jurisdiction = 6;
+  double initial_balance = 7;
+  double minimum_balance = 8;
+  double maximum_balance = 9;
+  repeated string authorized_signers = 10;
+  string intermediary_bank = 11;
+  string intermediary_swift = 12;
+  bool enable_auto_reconciliation = 13;
+  bool enable_real_time_settlement = 14;
+}
+
+message AssignNostroAccountResponse {
+  bool success = 1;
+  string nostro_account_id = 2;
+  string vault_id = 3;
+  string bank_name = 4;
+  string swift_code = 5;
+  string account_number = 6;
+  string currency = 7;
+  double initial_balance = 8;
+  string status = 9;
+  string message = 10;
+  string assigned_at = 11;
+  string error = 12;
+}
+
+message GetNostroAccountStatusRequest {
+  string vault_id = 1;
+  string nostro_account_id = 2;
+}
+
+message GetNostroAccountStatusResponse {
+  bool success = 1;
+  string nostro_account_id = 2;
+  string vault_id = 3;
+  string bank_name = 4;
+  string swift_code = 5;
+  string account_number = 6;
+  string currency = 7;
+  double current_balance = 8;
+  double minimum_balance = 9;
+  double maximum_balance = 10;
+  string status = 11;
+  bool is_active = 12;
+  bool is_reconciled = 13;
+  string last_reconciliation_date = 14;
+  string last_transaction_date = 15;
+  int32 pending_transactions = 16;
+  double pending_amount = 17;
+  repeated string authorized_signers = 18;
+  string message = 19;
+  string error = 20;
+}
+
+message ExecuteNostroFundingDepositRequest {
+  string source_vault_id = 1;
+  string target_nostro_account_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string payment_reference = 5;
+  string payment_purpose = 6;
+  bool generate_swift_mt103 = 7;
+  bool generate_pacs008 = 8;
+  bool enable_t0_settlement = 9;
+  repeated string signers = 10;
+}
+
+message ExecuteNostroFundingDepositResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string payment_id = 3;
+  string uetr = 4;
+  string source_vault_id = 5;
+  string target_nostro_account_id = 6;
+  double amount = 7;
+  string currency = 8;
+  string status = 9;
+  string swift_mt103 = 10;
+  string pacs008_message = 11;
+  string comprehensive_pdf_path = 12;
+  string executed_at = 13;
+  string settlement_date = 14;
+  string message = 15;
+  string error = 16;
+  string beneficiary_account_name = 17;
+  string beneficiary_account_number = 18;
+}
+
+message ActivatePaymentAuthorizationRequest {
+  string vault_id = 1;
+  string nostro_account_id = 2;
+  string payment_type = 3;
+  double daily_limit = 4;
+  double transaction_limit = 5;
+  repeated string allowed_currencies = 6;
+  repeated string allowed_rails = 7;
+  bool require_multi_signature = 8;
+  int32 multi_signature_threshold = 9;
+  repeated string authorized_signers = 10;
+  bool enable_auto_approval = 11;
+  bool enable_compliance_checks = 12;
+}
+
+message ActivatePaymentAuthorizationResponse {
+  bool success = 1;
+  string authorization_id = 2;
+  string vault_id = 3;
+  string nostro_account_id = 4;
+  string payment_type = 5;
+  double daily_limit = 6;
+  double transaction_limit = 7;
+  repeated string allowed_currencies = 8;
+  repeated string allowed_rails = 9;
+  string status = 10;
+  bool is_active = 11;
+  string activated_at = 12;
+  string expires_at = 13;
+  string message = 14;
+  string error = 15;
+}
+
+// Universal Liquidity Ledger (ULL) Messages
+
+message SyncLedgerRequest {
+  string ledger_id = 1;
+  string sync_mode = 2;
+  bool force_sync = 3;
+  string requested_by = 4;
+}
+
+message SyncLedgerResponse {
+  bool success = 1;
+  string ledger_id = 2;
+  string synced_at = 3;
+  string message = 4;
+  int32 entries_synced = 5;
+  string sync_hash = 6;
+  string error = 7;
+}
+
+message MergeLedgerRequest {
+  string source_ledger_id = 1;
+  string target_ledger_id = 2;
+  string merge_strategy = 3;
+  bool validate_before_merge = 4;
+  string requested_by = 5;
+}
+
+message MergeLedgerResponse {
+  bool success = 1;
+  string source_ledger_id = 2;
+  string target_ledger_id = 3;
+  string merged_at = 4;
+  string message = 5;
+  int32 entries_merged = 6;
+  string merge_hash = 7;
+  string error = 8;
+}
+
+message AnchorToBlockchainRequest {
+  string operation_id = 1;
+  string chain_id = 2;
+  string data_hash = 3;
+  string anchor_type = 4;
+  string requested_by = 5;
+}
+
+message AnchorToBlockchainResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string transaction_hash = 3;
+  string block_number = 4;
+  string anchored_at = 5;
+  string chain_id = 6;
+  string message = 7;
+  string error = 8;
+}
+
+message OverrideAuthAckRequest {
+  string operation_id = 1;
+  string override_reason = 2;
+  string authorized_by = 3;
+  repeated string signers = 4;
+}
+
+message OverrideAuthAckResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string acknowledged_at = 3;
+  string message = 4;
+  string override_id = 5;
+  string error = 6;
+}
+
+message CreditAccountRequest {
+  string account_id = 1;
+  double amount = 2;
+  string currency = 3;
+  string reference = 4;
+  string source = 5;
+  string requested_by = 6;
+}
+
+message CreditAccountResponse {
+  bool success = 1;
+  string account_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string credited_at = 5;
+  string transaction_id = 6;
+  double new_balance = 7;
+  string message = 8;
+  string error = 9;
+}
+
+message ReconcileSettlementRequest {
+  string release_id = 1;
+  double amount = 2;
+  string currency = 3;
+  string settlement_type = 4;
+  string requested_by = 5;
+}
+
+message ReconcileSettlementResponse {
+  bool success = 1;
+  string release_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string reconciled_at = 5;
+  string reconciliation_id = 6;
+  bool is_matched = 7;
+  double variance = 8;
+  string message = 9;
+  string error = 10;
+}
+
+message SyncToSmartContractRequest {
+  string contract_address = 1;
+  string chain_id = 2;
+  string sync_data = 3;
+  string requested_by = 4;
+}
+
+message SyncToSmartContractResponse {
+  bool success = 1;
+  string contract_address = 2;
+  string synced_at = 3;
+  string transaction_hash = 4;
+  string message = 5;
+  string error = 6;
+}
+
+message RecordInGovernanceLedgerRequest {
+  string operation_id = 1;
+  string operation_type = 2;
+  string data_json = 3;
+  string requested_by = 4;
+}
+
+message RecordInGovernanceLedgerResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string recorded_at = 3;
+  string ledger_entry_id = 4;
+  string message = 5;
+  string error = 6;
+}
+
+message RecordInComplianceLedgerRequest {
+  string operation_id = 1;
+  string compliance_type = 2;
+  string data_json = 3;
+  string requested_by = 4;
+}
+
+message RecordInComplianceLedgerResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string recorded_at = 3;
+  string ledger_entry_id = 4;
+  string message = 5;
+  string error = 6;
+}
+
+message GetAvailableBalanceRequest {
+  string account_id = 1;
+  string currency = 2;
+}
+
+message GetAvailableBalanceResponse {
+  bool success = 1;
+  string account_id = 2;
+  string currency = 3;
+  double available_balance = 4;
+  double pending_balance = 5;
+  double total_balance = 6;
+  string as_of = 7;
+  string error = 8;
+}
+
+message SyncAllAccountsRequest {
+  string sync_scope = 1;
+  bool force_sync = 2;
+  string requested_by = 3;
+}
+
+message SyncAllAccountsResponse {
+  bool success = 1;
+  int32 accounts_synced = 2;
+  int32 accounts_failed = 3;
+  string synced_at = 4;
+  string sync_hash = 5;
+  string message = 6;
+  string error = 7;
+}
+
+message ExecuteFinalSyncRequest {
+  string operation_id = 1;
+  string sync_type = 2;
+  bool include_blockchain_anchor = 3;
+  string requested_by = 4;
+}
+
+message ExecuteFinalSyncResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string finalized_at = 3;
+  string final_sync_hash = 4;
+  string blockchain_anchor_hash = 5;
+  string message = 6;
+  string error = 7;
+}

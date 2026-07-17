@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>BLACKSTONE-ATREIDES-50M-20260110062758-25163662</MsgId>
+      <CreDtTm>2026-01-10T06:27:58.075759+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+      <InstgAgt><FinInstnId><BICFI>TRWIBEB1XXX</BICFI><Nm>Wise Europe SA</Nm></FinInstnId></InstgAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>BLACKSTONE-ATREIDES-50M-20260110062758-25163662</InstrId>
+        <EndToEndId>2d6fb299-c0fd-4b61-94bc-4551fefc6c86</EndToEndId>
+        <UETR>2d6fb299-c0fd-4b61-94bc-4551fefc6c86</UETR>
+        <TxId>TRN20260110062758CA7C25</TxId>
+      </PmtId>
+      <PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl><LclInstrm><Cd>INST</Cd></LclInstrm></PmtTpInf>
+      <IntrBkSttlmAmt Ccy="EUR">50000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr><Nm>Blackstone UK Investments Limited</Nm><PstlAdr><StrtNm>40 Berkeley Square</StrtNm><TwnNm>London</TwnNm><Ctry>GB</Ctry></PstlAdr></Dbtr>
+      <DbtrAgt><FinInstnId><BICFI>TRWIBEB1XXX</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>ICDRMTMTXXX</BICFI><Nm>Icard AD Malta Branch</Nm></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>ATREIDES PTE. LTD.</Nm><PstlAdr><Ctry>MT</Ctry></PstlAdr></Cdtr>
+      <CdtrAcct><Id><IBAN>MT42ICDR38874000597803970129047</IBAN></Id></CdtrAcct>
+      <RmtInf><Ustrd>ATREIDES Investment Transfer | KoreID: 01100627/c10cbe6e-017c-481e-b175-8d3c2fa4fe8d</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

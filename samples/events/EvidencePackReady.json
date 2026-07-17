@@ -1,0 +1,42 @@
+{
+  "eventId": "evt-sample-evidence-ready-001",
+  "eventType": "EvidencePackReady",
+  "eventVersion": "1.0",
+  "timestampUtc": "2026-01-05T15:05:00.000Z",
+  "source": "evidence-pack-builder",
+  "severity": "INFO",
+  "koreId": "050126TX/33333333-3333-3333-3333-333333333333",
+  "correlationId": "corr-sample-003",
+  "stateHint": null,
+  "payload": {
+    "packId": "pack-sample-001",
+    "packType": "FREEZE_RESOLUTION",
+    "contentHash": "sha256:fedcba987654321098765432109876543210987654321098765432109876",
+    "blobPath": "/evidence-packs/050126TX/33333333-3333-3333-3333-333333333333/pack-sample-001.json",
+    "itemCount": 5,
+    "items": [
+      {
+        "type": "TRANSACTION_STATE",
+        "fetchedAt": "2026-01-05T15:04:50.000Z"
+      },
+      {
+        "type": "STATE_TIMELINE",
+        "fetchedAt": "2026-01-05T15:04:51.000Z"
+      },
+      {
+        "type": "EVENT_LOG",
+        "fetchedAt": "2026-01-05T15:04:52.000Z"
+      },
+      {
+        "type": "APPROVAL_CHAIN",
+        "fetchedAt": "2026-01-05T15:04:53.000Z"
+      },
+      {
+        "type": "ESCALATION_HISTORY",
+        "fetchedAt": "2026-01-05T15:04:54.000Z"
+      }
+    ],
+    "createdAt": "2026-01-05T15:05:00.000Z",
+    "requestedBy": "sentinel-worker"
+  }
+}

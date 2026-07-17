@@ -1,0 +1,135 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-graph
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-graph
+    app.kubernetes.io/version: "1.1.1"
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-graph
+  template:
+    metadata:
+      labels:
+        app: mcp-graph
+        app.kubernetes.io/name: mcp-graph
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-graph-sa
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: mcp-graph
+          image: "korenetsacr.azurecr.io/mcp/graph:1.1.1"
+          imagePullPolicy: Always
+
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: mcp-common-config
+
+          env:
+            # Teams team/channel IDs from ConfigMap or override here
+            - name: TEAMS_TEAM_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-graph-config
+                  key: TEAMS_TEAM_ID
+                  optional: false
+            - name: TEAMS_CHANNEL_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-graph-config
+                  key: TEAMS_CHANNEL_ID
+                  optional: false
+            # Service Bus + Graph webhook config for Slice B (2-way Graph subscriptions).
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-common-config
+                  key: SERVICE_BUS_NAMESPACE_FQDN
+                  optional: false
+            - name: GRAPH_NOTIFICATION_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-graph-config
+                  key: GRAPH_NOTIFICATION_URL
+                  optional: false
+            # Pre-shared secret echoed back by Microsoft Graph in every webhook
+            # payload — used to authenticate inbound notifications. Sourced from
+            # Key Vault `koreconfigsa` via CSI; never a plaintext default.
+            - name: GRAPH_CLIENT_STATE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-graph-secrets
+                  key: GRAPH_CLIENT_STATE_SECRET
+                  optional: false
+            # Ops mailbox Graph subscriptions use the same app-only Graph credentials.
+            # Mail.ReadWrite is admin-consented for KoreNet-Deploy; notifications are
+            # delivered to the same webhook and republished to korenet-graph-events.
+            - name: OPS_MAILBOX_UPN
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-graph-config
+                  key: OPS_MAILBOX_UPN
+                  optional: false
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: mcp-graph

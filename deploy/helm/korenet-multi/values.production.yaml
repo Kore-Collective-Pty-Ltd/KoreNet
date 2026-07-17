@@ -1,0 +1,8 @@
+# KoreNet Production Overrides
+# Forces :7.7.7 image tag — NEVER :prod, NEVER :77.7.11-ps-real
+# Always applied last in the -f chain so it wins over any other tag.
+
+global:
+  registry: korenetsaacr.azurecr.io
+  imageTag: "7.7.7"
+  imagePullPolicy: IfNotPresent

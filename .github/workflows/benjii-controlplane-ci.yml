@@ -1,0 +1,41 @@
+name: Benjii control-plane SDK CI
+
+# Builds, typechecks, and tests the Benjii Prime control-plane SDK. Runs on a
+# self-hosted runner per the control-plane self-hosted-only posture
+# (config/fleet/benjii-prime-control-plane-integration.option3.yaml).
+
+on:
+  pull_request:
+    paths:
+      - "Tools/benjii-controlplane/**"
+      - ".github/workflows/benjii-controlplane-ci.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benjii-controlplane-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Tools/benjii-controlplane
+
+jobs:
+  build-test:
+    name: Typecheck + lint + test
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install (clean, from lockfile if present)
+        run: npm ci || npm install --no-audit --no-fund
+      - name: Typecheck (strict)
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test

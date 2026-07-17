@@ -1,0 +1,447 @@
+{
+  "payment_number": 8,
+  "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+  "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+  "kore_id": "12112501/313268e7-7995-4d3d-8a17-02fb48242b3a",
+  "uetr": "c5475eea-0485-4b1a-9aac-652f79f4e433",
+  "config": {
+    "payment_number": 8,
+    "amount": 1000000000.0,
+    "currency": "USD",
+    "purpose": "International Commodities Trading - ASTRADE LOC",
+    "reference": "ASTRADE LOC",
+    "value_date": "T+0",
+    "source_vault": {
+      "vault_id": "ABSA-SOVEREIGN-VAULT",
+      "vault_name": "ABSA Sovereign Vault - Kore Collective",
+      "bank_name": "ABSA Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "account": "41-1296-4083",
+      "branch_code": "632005"
+    },
+    "beneficiary": {
+      "account_name": "Harishri Precious DMCC",
+      "account_number": "19081910",
+      "bank_name": "Abu Dhabi Islamic Bank",
+      "swift_code": "ABDIAEADXXX",
+      "account_type": "Business Account",
+      "country": "United Arab Emirates"
+    },
+    "signers": [
+      "BW Maiden",
+      "General Benjii",
+      "settlement.executor@korenet.vip"
+    ]
+  },
+  "results": {
+    "pre_execution_validation": {
+      "kyc_aml_clearance": {
+        "status": "CLEARED",
+        "entity": "Harishri Precious DMCC",
+        "doc_id": "KYC-E04B1110",
+        "verified_by": "compliance@korenet.cloud",
+        "checks": [
+          "Identity Verification",
+          "Business Registration",
+          "Beneficial Ownership"
+        ],
+        "timestamp": "2025-11-12T10:08:35.583132+00:00"
+      },
+      "sanctions_screening": {
+        "status": "CLEARED",
+        "lists_checked": [
+          "OFAC",
+          "UN",
+          "EU",
+          "FATF",
+          "SARB"
+        ],
+        "entity": "Harishri Precious DMCC",
+        "account": "19081910",
+        "timestamp": "2025-11-12T10:08:35.583132+00:00"
+      },
+      "source_of_funds": {
+        "status": "VERIFIED",
+        "source": "ABSA-SOVEREIGN-VAULT",
+        "doc_id": "SOF-1435C2DC",
+        "verified_by": "treasury@korenet.cloud",
+        "timestamp": "2025-11-12T10:08:35.583132+00:00"
+      },
+      "treasury_balance": {
+        "available": true,
+        "vault_balance": 500000000000.0,
+        "requested": 1000000000.0,
+        "sufficient": true,
+        "timestamp": "2025-11-12T10:08:35.583132+00:00"
+      },
+      "board_sign_off": {
+        "status": "APPROVED",
+        "approvers": [
+          "BW Maiden",
+          "General Benjii",
+          "settlement.executor@korenet.vip"
+        ],
+        "approval_id": "BOARD-0EC4DBC9",
+        "timestamp": "2025-11-12T10:08:35.583132+00:00"
+      },
+      "correspondent_bank_confirmation": {
+        "status": "CONFIRMED",
+        "bank": "Abu Dhabi Islamic Bank",
+        "swift": "ABDIAEADXXX",
+        "same_day_credit": true,
+        "timestamp": "2025-11-12T10:08:35.583132+00:00"
+      }
+    },
+    "escrow_contract": {
+      "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "escrow_address": "0xcc296bc11f4244809c87f66146111859",
+      "contract_hash": "97defc83ae875bb1cc8f53486129e89356798f5e7b959b3c5a60ecef67151868",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+      "chain": "ethereum",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "source_vault": "ABSA-SOVEREIGN-VAULT",
+      "beneficiary_account": "19081910",
+      "beneficiary_name": "Harishri Precious DMCC",
+      "currency_handling": "fiat-rail with on-chain stablecoin mirror",
+      "settlement_policy": "T+0 subject to bank confirmation",
+      "required_signers": 3,
+      "signers": [
+        "BW Maiden",
+        "General Benjii",
+        "settlement.executor@korenet.vip"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "client_portal_visibility_flag_set"
+      ],
+      "dispute_window": "24 hours",
+      "audit_trail": "always-on, immutable, LICK signature",
+      "created_at": "2025-11-12T10:08:35.583132+00:00",
+      "blockchain_anchor": "0xeb523d9cd1a34e0ab31845643432b255"
+    },
+    "treasury_reservation": {
+      "treasury_hold_id": "HOLD-4E4B33070C57",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "source_vault": "ABSA-SOVEREIGN-VAULT",
+      "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "status": "Escrow-Pending",
+      "hold_type": "PAYMENT_ESCROW",
+      "ledger_entry": "LEDGER-6429CC8F3E6E",
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    },
+    "payment_instruction": {
+      "instruction_id": "INST-B14BA2F81E68",
+      "payment_type": "SWIFT",
+      "payment_rail": "SWIFT_MT103",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "value_date": "2025-11-12",
+      "uetr": "c5475eea-0485-4b1a-9aac-652f79f4e433",
+      "transaction_reference": "PAY-20251112-30F4",
+      "kore_id": "12112501/313268e7-7995-4d3d-8a17-02fb48242b3a",
+      "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "ordering_customer": {
+        "name": "ABSA Sovereign Vault - Kore Collective",
+        "account": "41-1296-4083",
+        "bank": "ABSA Bank Limited",
+        "swift": "ABSAZAJJ",
+        "branch_code": "632005"
+      },
+      "beneficiary": {
+        "account_name": "Harishri Precious DMCC",
+        "account_number": "19081910",
+        "bank_name": "Abu Dhabi Islamic Bank",
+        "swift_code": "ABDIAEADXXX",
+        "account_type": "Business Account",
+        "country": "United Arab Emirates"
+      },
+      "remittance_info": [
+        "International Commodities Trading - ASTRADE LOC",
+        "KoreID: 12112501/313268e7-7995-4d3d-8a17-02fb48242b3a",
+        "Escrow: ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+        "Ref: ASTRADE LOC"
+      ],
+      "charge_details": "OUR",
+      "priority": "URGENT",
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    },
+    "korerouter_routing": {
+      "router_id": "ROUTE-A327D2DE",
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "source": "ABSA Bank Limited",
+      "destination": "Abu Dhabi Islamic Bank",
+      "available_rails": [
+        "SWIFT",
+        "SEPA",
+        "FEDWIRE"
+      ],
+      "selected_rail": "SWIFT",
+      "selection_criteria": {
+        "cost": 50.0,
+        "speed": "T+1",
+        "reliability": "99.9%",
+        "compliance": "SWIFT_COMPLIANT"
+      },
+      "routing_path": [
+        {
+          "hop": 1,
+          "node": "ABSA Bank",
+          "swift": "ABSAZAJJ"
+        },
+        {
+          "hop": 2,
+          "node": "SWIFT Network",
+          "swift": "SWIFT"
+        },
+        {
+          "hop": 3,
+          "node": "Abu Dhabi Islamic Bank",
+          "swift": "ABDIAEADXXX"
+        }
+      ],
+      "estimated_settlement_time": "< 24 hours",
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    },
+    "koreorchestrator_workflow": {
+      "orchestration_id": "ORCH-84D7D40B",
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "workflow_type": "E2E_PAYMENT_WITH_ESCROW",
+      "phases": {
+        "phase_1_routing": {
+          "status": "COMPLETED",
+          "router_result": "OPTIMAL_ROUTE_SELECTED",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "phase_2_symbolic": {
+          "status": "COMPLETED",
+          "universal_symbolic": "SEMANTIC_MAPPING_COMPLETE",
+          "passport_one": "IDENTITY_VERIFIED",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "phase_3_korenow": {
+          "status": "COMPLETED",
+          "real_time_processing": "ACTIVE",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "phase_4_e2e_workflow": {
+          "status": "COMPLETED",
+          "steps": [
+            "INITIATE",
+            "VALIDATE",
+            "AUTHORIZE",
+            "EXECUTE"
+          ],
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "phase_5_escrow": {
+          "status": "COMPLETED",
+          "contract_deployed": true,
+          "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "phase_6_ml_ai": {
+          "status": "COMPLETED",
+          "fraud_detection": "PASSED",
+          "risk_assessment": "LOW_RISK",
+          "ai_personas": [
+            "diagnostic",
+            "compliance",
+            "settlement"
+          ],
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "phase_7_settlement": {
+          "status": "IN_PROGRESS",
+          "mode": "T+0",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "phase_8_validation": {
+          "status": "PENDING",
+          "modules": [
+            "KorePulse",
+            "KoreLedger",
+            "KoreVault",
+            "Compliance"
+          ],
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        }
+      },
+      "overall_status": "IN_PROGRESS",
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    },
+    "treasury_dispatch": {
+      "dispatch_id": "DISP-0AD0B943",
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "queue": "treasury_operator_queue",
+      "priority": "HIGH",
+      "dual_sign_off": {
+        "treasury_signer": {
+          "name": "BW Maiden",
+          "signed": true,
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "legal_signer": {
+          "name": "General Benjii",
+          "signed": true,
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        }
+      },
+      "swift_dispatch": {
+        "status": "DISPATCHED",
+        "message_type": "MT103",
+        "uetr": "c5475eea-0485-4b1a-9aac-652f79f4e433",
+        "timestamp": "2025-11-12T10:08:35.583132+00:00"
+      },
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    },
+    "audit_update": {
+      "audit_id": "AUDIT-D3692714",
+      "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "uetr": "c5475eea-0485-4b1a-9aac-652f79f4e433",
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "lick_signature": "a8dbd1312cb8226c03bf791788d8ae03aa8b3134429ea0555aa505a9dd957408",
+      "blockchain_anchor": "0xc04795f512654586b746251228db2e4c",
+      "audit_trail": {
+        "action": "UETR_ATTACHED",
+        "timestamp": "2025-11-12T10:08:35.583132+00:00",
+        "operator": "system"
+      },
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    },
+    "bank_confirmation": {
+      "confirmation_id": "CONF-13A63C00",
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "uetr": "c5475eea-0485-4b1a-9aac-652f79f4e433",
+      "status": "CONFIRMED",
+      "bank": "Abu Dhabi Islamic Bank",
+      "account": "19081910",
+      "confirmation_time_minutes": 35,
+      "credit_posted": true,
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    },
+    "multisig_release": {
+      "release_id": "REL-02E9D859",
+      "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "required_signatures": 3,
+      "signatures_collected": 3,
+      "signatures": [
+        {
+          "signer": "BW Maiden",
+          "signature": "5a84014e54ee65351897a40f907c261b9689ad4d0717bb77195c804a7ed2ea16",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        {
+          "signer": "General Benjii",
+          "signature": "3fb6e0e0ef9c37ff244d9a0a31b58d9573eade45c85bba97f59f93c596d8cdef",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        {
+          "signer": "settlement.executor@korenet.vip",
+          "signature": "7b273c2599672fb88ab71c48ef229223efa13944a9a479ccb5a1a57645ddede4",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        }
+      ],
+      "release_status": "APPROVED",
+      "funds_visible": true,
+      "funds_spendable": true,
+      "client_portal_updated": true,
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    },
+    "release_workflow": {
+      "workflow_id": "RELWF-66DD1C9C",
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "escrow_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "steps": {
+        "step_1_fund_release": {
+          "status": "COMPLETED",
+          "vault": "ABSA-SOVEREIGN-VAULT",
+          "amount": 1000000000.0,
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "step_2_pairing_dissolution": {
+          "status": "COMPLETED",
+          "preserved_accounts": [
+            "INVESTEC-NOSTRO-MARJORIE-20B",
+            "BOC-ESCROW-20B-USD"
+          ],
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "step_3_master_vault_sync": {
+          "status": "COMPLETED",
+          "sync_targets": [
+            "KoreVault",
+            "KoreLedger",
+            "KorePulse"
+          ],
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "step_4_ull_broadcast": {
+          "status": "COMPLETED",
+          "broadcast_targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement"
+          ],
+          "transaction_hash": "0x7487dd343a364400ac5de551df0a2c6c",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "step_5_pairing_reinstatement": {
+          "status": "COMPLETED",
+          "reinstated_pairings": "ALL",
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        },
+        "step_6_final_ull_sync": {
+          "status": "COMPLETED",
+          "sync_complete": true,
+          "timestamp": "2025-11-12T10:08:35.583132+00:00"
+        }
+      },
+      "overall_status": "COMPLETED",
+      "timestamp": "2025-11-12T10:08:35.583132+00:00"
+    }
+  },
+  "timestamp": "2025-11-12T10:08:35.583132+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.609174+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.916835+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.609174+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.609174+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.609174+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.609174+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

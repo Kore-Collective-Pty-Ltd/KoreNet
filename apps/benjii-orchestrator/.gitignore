@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.log
+.env
+.env.*
+
+# Generated MCP server bundles (~55MB) — regenerate with `npm run bundle:mcp`
+resources/mcp-servers/*.cjs
+resources/mcp-servers/manifest.json

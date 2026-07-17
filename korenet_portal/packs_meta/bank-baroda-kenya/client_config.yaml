@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Bank Of Baroda (Kenya) Ltd
+# Subdomain: bank-baroda-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: bank-baroda-kenya
+  name: "Bank Of Baroda (Kenya) Ltd"
+  type: "Commercial Bank"
+  subdomain: bank-baroda-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        BARBKENA
+  branch_code:       "000060"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://bank-baroda-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ba_1c811a15c565bf772876209e8dea2b75"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://bank-baroda-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/bank-baroda-kenya-client.crt
+  client_key:         certificates/bank-baroda-kenya-client.key
+  client_bundle_pem:  certificates/bank-baroda-kenya-client.pem
+  client_bundle_pfx:  certificates/bank-baroda-kenya-client.pfx
+  client_fullchain:   certificates/bank-baroda-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "B4:29:DA:A5:8C:F5:D5:2A:0C:D1:AA:FF:A8:AC:99:8E:A4:57:AB:E7:75:C8:62:9D:0E:4F:CD:68:88:A4:BE:0D"
+  sha1_fingerprint:   "E7:61:5F:86:57:49:08:44:62:2B:66:F1:A4:2D:1B:37:21:0E:CB:FE"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Bank Of Baroda (Kenya) Ltd, CN = bank-baroda-kenya.korenet.cloud, emailAddress = ops@bank-baroda-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: BANK_BARODA_KENYA_JWT_SECRET
+  bearer_token_env: BANK_BARODA_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

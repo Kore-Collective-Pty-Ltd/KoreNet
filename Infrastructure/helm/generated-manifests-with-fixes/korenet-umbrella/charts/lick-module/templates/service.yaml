@@ -1,0 +1,22 @@
+---
+# Source: korenet-umbrella/charts/lick/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-lick
+  labels:
+    helm.sh/chart: lick-1.0.0
+    app.kubernetes.io/name: lick
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5004
+      targetPort: 5004
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: lick
+    app.kubernetes.io/instance: korenet

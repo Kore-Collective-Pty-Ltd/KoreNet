@@ -1,0 +1,881 @@
+{
+  "execution_summary": {
+    "run_id": "GLOBAL-LEDGER-MERGE-OMNIVISION-20251213143430-9ED3A0A7",
+    "execution_timestamp": "2025-12-13T14:34:30.088318+00:00",
+    "operation": "GLOBAL_LEDGER_MERGE_OMNIVISION_LICK",
+    "status": "COMPLETED_SUCCESSFULLY"
+  },
+  "target_transaction": {
+    "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+    "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+    "trn": "TRN-ABSA-20251213132055",
+    "treasury_ticket": "TKT-ABSA-TREAS-20251213-DDF81845",
+    "sentinel_confirmation_id": "SENT-CONF-20251213132055-38B9CE45",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "source_account": "Kore Collective - Commercial Treasury",
+    "beneficiary_account": "ADV RM LOADER",
+    "beneficiary_account_number": "4090614558",
+    "bank": "ABSA Bank Limited",
+    "swift": "ABSAZAJJ",
+    "transfer_type": "ON-US INTERNAL TREASURY BOOK TRANSFER"
+  },
+  "ledger_merge": {
+    "source_ledgers": [
+      "KoreLedger",
+      "CoreLedger"
+    ],
+    "merge_status": "RECONCILED",
+    "merged_balance": 4000000000.0,
+    "variance": 0.0
+  },
+  "omnivision_uv": {
+    "mode": "GODMODE",
+    "visibility_level": "GLOBAL_CUSTOMER_FACING",
+    "apo_state": "SPENDABLE"
+  },
+  "visibility_blanket": {
+    "status": "LIFTED",
+    "customer_facing": true,
+    "public_display": true,
+    "executable": true,
+    "spendable": true
+  },
+  "lick_authentication": {
+    "variants_applied": [
+      "universal",
+      "sovereign",
+      "omega-ultra-prime-infinity+++",
+      "omega-celestial",
+      "omega-celestial-sovereign0",
+      "uv",
+      "omni-view"
+    ],
+    "all_signatures_valid": true,
+    "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+  },
+  "omega_celestial_sovereign": {
+    "mode": "OMEGA_ULTRA_PRIME_INFINITY+++",
+    "celestial_layer": "ACTIVATED",
+    "sovereign_override": "ENABLED"
+  },
+  "ull_broadcast": {
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "OmniView",
+      "Sentinel"
+    ],
+    "all_confirmed": true
+  },
+  "authorized_signatories": [
+    {
+      "name": "BW Maiden",
+      "title": "Governor",
+      "organization": "Kore Collective",
+      "signature_id": "SIG-BWM-1125E651"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Sovereign Authority",
+      "organization": "Kore Society",
+      "signature_id": "SIG-KSDAO-D1D2F8D4"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operations Officer",
+      "organization": "Kore Collective",
+      "signature_id": "SIG-GB-44A80A3D"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Notary Public",
+      "organization": "Republic of South Africa",
+      "signature_id": "SIG-NP-68602BCA"
+    }
+  ],
+  "phase_results": {
+    "phase_1": {
+      "phase": "DISCOVER_AND_CONNECT_LEDGERS",
+      "status": "COMPLETED",
+      "ledger_connections": {
+        "KoreLedger": {
+          "ledger": "KoreLedger",
+          "connection_id": "CONN-KORELEDGER-875CD86B",
+          "status": "CONNECTED",
+          "protocol": "gRPC",
+          "endpoint": "fabric.koreledger.korenet.cloud:443",
+          "authenticated": true,
+          "lick_variant": "universal",
+          "connected_at": "2025-12-13T14:34:30.088544+00:00"
+        },
+        "CoreLedger": {
+          "ledger": "CoreLedger",
+          "connection_id": "CONN-CORELEDGER-00EBF135",
+          "status": "CONNECTED",
+          "protocol": "gRPC",
+          "endpoint": "fabric.coreledger.korenet.cloud:443",
+          "authenticated": true,
+          "lick_variant": "universal",
+          "connected_at": "2025-12-13T14:34:30.088580+00:00"
+        },
+        "ULL": {
+          "ledger": "ULL",
+          "connection_id": "CONN-ULL-0BCF2FAD",
+          "status": "CONNECTED",
+          "protocol": "REST",
+          "endpoint": "fabric.ull.korenet.cloud:443",
+          "authenticated": true,
+          "lick_variant": "universal",
+          "connected_at": "2025-12-13T14:34:30.088607+00:00"
+        },
+        "MasterVault": {
+          "ledger": "MasterVault",
+          "connection_id": "CONN-MASTERVAULT-EA036884",
+          "status": "CONNECTED",
+          "protocol": "gRPC",
+          "endpoint": "fabric.mastervault.korenet.cloud:443",
+          "authenticated": true,
+          "lick_variant": "universal",
+          "connected_at": "2025-12-13T14:34:30.088632+00:00"
+        },
+        "BALKC": {
+          "ledger": "BALKC",
+          "connection_id": "CONN-BALKC-3BC662FB",
+          "status": "CONNECTED",
+          "protocol": "REST",
+          "endpoint": "fabric.balkc.korenet.cloud:443",
+          "authenticated": true,
+          "lick_variant": "universal",
+          "connected_at": "2025-12-13T14:34:30.088666+00:00"
+        },
+        "NostroLedger": {
+          "ledger": "NostroLedger",
+          "connection_id": "CONN-NOSTROLEDGER-EB2D0E90",
+          "status": "CONNECTED",
+          "protocol": "REST",
+          "endpoint": "fabric.nostroledger.korenet.cloud:443",
+          "authenticated": true,
+          "lick_variant": "universal",
+          "connected_at": "2025-12-13T14:34:30.088688+00:00"
+        },
+        "EscrowLedger": {
+          "ledger": "EscrowLedger",
+          "connection_id": "CONN-ESCROWLEDGER-BCD2714A",
+          "status": "CONNECTED",
+          "protocol": "REST",
+          "endpoint": "fabric.escrowledger.korenet.cloud:443",
+          "authenticated": true,
+          "lick_variant": "universal",
+          "connected_at": "2025-12-13T14:34:30.088714+00:00"
+        },
+        "SettlementLedger": {
+          "ledger": "SettlementLedger",
+          "connection_id": "CONN-SETTLEMENTLEDGER-480D3193",
+          "status": "CONNECTED",
+          "protocol": "REST",
+          "endpoint": "fabric.settlementledger.korenet.cloud:443",
+          "authenticated": true,
+          "lick_variant": "universal",
+          "connected_at": "2025-12-13T14:34:30.088741+00:00"
+        }
+      }
+    },
+    "phase_2": {
+      "phase": "LOCATE_TARGET_TRANSACTION",
+      "status": "COMPLETED",
+      "transaction_locations": {
+        "KoreLedger": {
+          "ledger": "KoreLedger",
+          "found": true,
+          "record_id": "REC-KORELEDGER-5E3649371E58",
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "status": "POSTED_SETTLED_AVAILABLE",
+          "visibility_state": "VISIBLE",
+          "located_at": "2025-12-13T14:34:30.088972+00:00"
+        },
+        "CoreLedger": {
+          "ledger": "CoreLedger",
+          "found": true,
+          "record_id": "REC-CORELEDGER-077AE30CB7C4",
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "status": "POSTED_SETTLED_AVAILABLE",
+          "visibility_state": "PENDING_MERGE",
+          "located_at": "2025-12-13T14:34:30.089050+00:00"
+        },
+        "ULL": {
+          "ledger": "ULL",
+          "found": true,
+          "record_id": "REC-ULL-FC115E8200AC",
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "status": "POSTED_SETTLED_AVAILABLE",
+          "visibility_state": "VISIBLE",
+          "located_at": "2025-12-13T14:34:30.089136+00:00"
+        },
+        "MasterVault": {
+          "ledger": "MasterVault",
+          "found": true,
+          "record_id": "REC-MASTERVAULT-FB324317BCC5",
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "status": "POSTED_SETTLED_AVAILABLE",
+          "visibility_state": "PENDING_MERGE",
+          "located_at": "2025-12-13T14:34:30.089281+00:00"
+        },
+        "BALKC": {
+          "ledger": "BALKC",
+          "found": true,
+          "record_id": "REC-BALKC-883729836301",
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "status": "POSTED_SETTLED_AVAILABLE",
+          "visibility_state": "PENDING_MERGE",
+          "located_at": "2025-12-13T14:34:30.089334+00:00"
+        },
+        "NostroLedger": {
+          "ledger": "NostroLedger",
+          "found": true,
+          "record_id": "REC-NOSTROLEDGER-31A1BD7A0C89",
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "status": "POSTED_SETTLED_AVAILABLE",
+          "visibility_state": "PENDING_MERGE",
+          "located_at": "2025-12-13T14:34:30.089360+00:00"
+        },
+        "EscrowLedger": {
+          "ledger": "EscrowLedger",
+          "found": true,
+          "record_id": "REC-ESCROWLEDGER-1AF8C2DADD5E",
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "status": "POSTED_SETTLED_AVAILABLE",
+          "visibility_state": "PENDING_MERGE",
+          "located_at": "2025-12-13T14:34:30.089389+00:00"
+        },
+        "SettlementLedger": {
+          "ledger": "SettlementLedger",
+          "found": true,
+          "record_id": "REC-SETTLEMENTLEDGER-7A36F8F7406C",
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "status": "POSTED_SETTLED_AVAILABLE",
+          "visibility_state": "PENDING_MERGE",
+          "located_at": "2025-12-13T14:34:30.089415+00:00"
+        }
+      }
+    },
+    "phase_3": {
+      "phase": "MERGE_KORELEDGER_CORELEDGER",
+      "status": "COMPLETED",
+      "merge_record": {
+        "merge_id": "MERGE-KORE-CORE-086B92F1E735",
+        "source_ledgers": [
+          "KoreLedger",
+          "CoreLedger"
+        ],
+        "target_ledger": "UnifiedGlobalLedger",
+        "merge_strategy": "FULL_RECONCILIATION",
+        "transaction_count": 1,
+        "target_transaction": {
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "amount": 4000000000.0,
+          "currency": "ZAR"
+        },
+        "reconciliation_status": "RECONCILED",
+        "variance_detected": false,
+        "variance_amount": 0.0,
+        "koreledger_balance": 4000000000.0,
+        "coreledger_balance": 4000000000.0,
+        "merged_balance": 4000000000.0,
+        "merge_timestamp": "2025-12-13T14:34:30.089549+00:00",
+        "merge_hash": "5f8a0a3fa470c7683bb96e095ab787f553d5faf9d70dd93a2d0f8f96403f679d"
+      }
+    },
+    "phase_4": {
+      "phase": "APPLY_OMNIVISION_UV",
+      "status": "COMPLETED",
+      "omnivision_report": {
+        "report_id": "OMNIVISION-UV-A08B8683306D41B5",
+        "mode": "GODMODE",
+        "visibility_level": "GLOBAL_CUSTOMER_FACING",
+        "target_transaction": {
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "amount": 4000000000.0,
+          "currency": "ZAR",
+          "beneficiary": "ADV RM LOADER"
+        },
+        "apo_pipeline": {
+          "current_state": "SPENDABLE",
+          "state_history": [
+            {
+              "state": "VISIBLE",
+              "entered_at": "2025-12-13T14:34:30.090178+00:00",
+              "exited_at": "2025-12-13T14:34:30.090183+00:00"
+            },
+            {
+              "state": "DEPENDABLE",
+              "entered_at": "2025-12-13T14:34:30.090185+00:00",
+              "exited_at": "2025-12-13T14:34:30.090187+00:00"
+            },
+            {
+              "state": "AVAILABLE",
+              "entered_at": "2025-12-13T14:34:30.090189+00:00",
+              "exited_at": "2025-12-13T14:34:30.090191+00:00"
+            },
+            {
+              "state": "SPENDABLE",
+              "entered_at": "2025-12-13T14:34:30.090196+00:00",
+              "exited_at": null
+            }
+          ]
+        },
+        "visibility_flags": {
+          "customer_facing": true,
+          "public_display": true,
+          "executable": true,
+          "spendable": true,
+          "approved": true,
+          "verified": true,
+          "authorized": true,
+          "confirmed": true
+        },
+        "lick_authentication": {
+          "authenticated": true,
+          "variants_applied": [
+            "universal",
+            "sovereign",
+            "omega-ultra-prime-infinity+++",
+            "omega-celestial",
+            "omega-celestial-sovereign0",
+            "uv",
+            "omni-view"
+          ],
+          "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+        },
+        "generated_at": "2025-12-13T14:34:30.090199+00:00"
+      }
+    },
+    "phase_5": {
+      "phase": "LIFT_VISIBILITY_BLANKET",
+      "status": "COMPLETED",
+      "visibility_lift_record": {
+        "lift_id": "LIFT-BLANKET-FDBE0B31B2A7",
+        "operation": "GLOBAL_VISIBILITY_BLANKET_LIFT",
+        "target_transaction": {
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "treasury_ticket": "TKT-ABSA-TREAS-20251213-DDF81845",
+          "sentinel_confirmation_id": "SENT-CONF-20251213132055-38B9CE45"
+        },
+        "blanket_status": {
+          "previous_state": "INVISIBILITY_BLANKET_ACTIVE",
+          "current_state": "VISIBILITY_BLANKET_LIFTED",
+          "lifted_at": "2025-12-13T14:34:30.090385+00:00"
+        },
+        "lick_authentication": {
+          "variants_applied": [
+            "universal",
+            "sovereign",
+            "omega-ultra-prime-infinity+++",
+            "omega-celestial",
+            "omega-celestial-sovereign0",
+            "uv",
+            "omni-view"
+          ],
+          "signatures": {
+            "universal": "df6d612f2f3a6b0f45af33c8c6103ce0...",
+            "sovereign": "df6d612f2f3a6b0f45af33c8c6103ce0...",
+            "omega-ultra-prime-infinity+++": "05b46e48ccc961c339bd035c004d0596...",
+            "omega-celestial": "df6d612f2f3a6b0f45af33c8c6103ce0...",
+            "omega-celestial-sovereign0": "df6d612f2f3a6b0f45af33c8c6103ce0...",
+            "uv": "df6d612f2f3a6b0f45af33c8c6103ce0...",
+            "omni-view": "9f3a592ba309594ae550d23460b69334..."
+          }
+        },
+        "visibility_state": {
+          "global_visibility": "ENABLED",
+          "customer_facing": "APPROVED",
+          "public_display": "ENABLED",
+          "executable": true,
+          "spendable": true,
+          "approved": true,
+          "verified": true,
+          "authorized": true,
+          "confirmed": true
+        },
+        "omega_celestial_sovereign": {
+          "mode": "OMEGA_ULTRA_PRIME_INFINITY+++",
+          "celestial_layer": "ACTIVATED",
+          "sovereign_override": "ENABLED",
+          "zero_trust": "SOVEREIGN0"
+        },
+        "authorized_by": [
+          "BW Maiden",
+          "Kore Society Sovereign DAO Cooperative",
+          "General Benjii",
+          "Notary Public"
+        ],
+        "lifted_at": "2025-12-13T14:34:30.090398+00:00"
+      }
+    },
+    "phase_6": {
+      "phase": "ULL_BROADCAST",
+      "status": "COMPLETED",
+      "broadcast_record": {
+        "broadcast_id": "ULL-BROADCAST-B2B6335804EC",
+        "broadcast_type": "GLOBAL_LEDGER_MERGE_VISIBILITY_LIFT",
+        "target_transaction": {
+          "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+          "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+          "amount": 4000000000.0,
+          "currency": "ZAR"
+        },
+        "broadcast_targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC",
+          "OmniView",
+          "Sentinel"
+        ],
+        "broadcast_results": {
+          "KoreNetwork": {
+            "target": "KoreNetwork",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-KORENETWORK-E407AF26",
+            "received_at": "2025-12-13T14:34:30.090860+00:00"
+          },
+          "KorePulse": {
+            "target": "KorePulse",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-KOREPULSE-CE2655EB",
+            "received_at": "2025-12-13T14:34:30.090893+00:00"
+          },
+          "KoreGuard": {
+            "target": "KoreGuard",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-KOREGUARD-018A6982",
+            "received_at": "2025-12-13T14:34:30.090922+00:00"
+          },
+          "KoreRouter": {
+            "target": "KoreRouter",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-KOREROUTER-045A4D54",
+            "received_at": "2025-12-13T14:34:30.090938+00:00"
+          },
+          "KoreSettlement": {
+            "target": "KoreSettlement",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-KORESETTLEMENT-C94DDF51",
+            "received_at": "2025-12-13T14:34:30.090949+00:00"
+          },
+          "MasterVault": {
+            "target": "MasterVault",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-MASTERVAULT-DDBF9CB1",
+            "received_at": "2025-12-13T14:34:30.090961+00:00"
+          },
+          "BALKC": {
+            "target": "BALKC",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-BALKC-2E6D5793",
+            "received_at": "2025-12-13T14:34:30.090989+00:00"
+          },
+          "OmniView": {
+            "target": "OmniView",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-OMNIVIEW-57387B0D",
+            "received_at": "2025-12-13T14:34:30.091002+00:00"
+          },
+          "Sentinel": {
+            "target": "Sentinel",
+            "status": "RECEIVED_AND_CONFIRMED",
+            "confirmation_id": "CONF-SENTINEL-BAC3C506",
+            "received_at": "2025-12-13T14:34:30.091013+00:00"
+          }
+        },
+        "broadcast_timestamp": "2025-12-13T14:34:30.090839+00:00"
+      }
+    }
+  },
+  "lick_signatures": {
+    "universal": {
+      "variant": "universal",
+      "classic": "4176f20929dba6a41c770403c4592a60...",
+      "universal": "HwCJM51FNJZufBhP3GkBlZH/ml5cpKZx...",
+      "sovereign": "muN1j06KDSdnFb1iARnLxDvmpY2/TRuC...",
+      "nonce": "fa3c2952cf59406db5e495ed5bda0da7",
+      "signer_id": "korenet-global-merge-universal",
+      "timestamp": 1765636470091,
+      "timestamp_iso": "2025-12-13T14:34:30.091060+00:00",
+      "validated": true,
+      "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+    },
+    "sovereign": {
+      "variant": "sovereign",
+      "classic": "c6cc32a12ec9fdf68dec26b2af53741d...",
+      "universal": "DPDMbr9CJ+N/A19sbYE8efIkx1JBRd0c...",
+      "sovereign": "DrTXEz+FSkaBlYJsvjhRzdG3pELHRa5v...",
+      "nonce": "b2e47efd86c24dd39f1d57fcf2ed9832",
+      "signer_id": "korenet-global-merge-sovereign",
+      "timestamp": 1765636470090,
+      "timestamp_iso": "2025-12-13T14:34:30.090687+00:00",
+      "validated": true,
+      "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+    },
+    "omega-ultra-prime-infinity+++": {
+      "variant": "omega-ultra-prime-infinity+++",
+      "classic": "c6cc32a12ec9fdf68dec26b2af53741d...",
+      "universal": "gAs5orU5U19HW5UQh6iGtpb45ck0JARh...",
+      "sovereign": "GUKKnHw/BS/OChuswwwr6Xw0HVYXI3g2...",
+      "nonce": "fc56c95ce4c44cd4a8cfca692a9c0905",
+      "signer_id": "korenet-global-merge-omega-ultra-prime-infinityppp",
+      "timestamp": 1765636470090,
+      "timestamp_iso": "2025-12-13T14:34:30.090707+00:00",
+      "validated": true,
+      "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+    },
+    "omega-celestial": {
+      "variant": "omega-celestial",
+      "classic": "c6cc32a12ec9fdf68dec26b2af53741d...",
+      "universal": "MAPe+mNU6AG/ypQV8hRRvQ/i5xUb11At...",
+      "sovereign": "OV3FNGw5bmOcM9dqh/TjWqwaPRIbNdjF...",
+      "nonce": "496ab79b1be241c090bb4e2f3fa25719",
+      "signer_id": "korenet-global-merge-omega-celestial",
+      "timestamp": 1765636470090,
+      "timestamp_iso": "2025-12-13T14:34:30.090726+00:00",
+      "validated": true,
+      "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+    },
+    "omega-celestial-sovereign0": {
+      "variant": "omega-celestial-sovereign0",
+      "classic": "c6cc32a12ec9fdf68dec26b2af53741d...",
+      "universal": "y+aL7V8V18By/fk5BhOgTMnhrUkolWoH...",
+      "sovereign": "4dt+Tpr5Wisxryo687b1p0VXw0LrExm+...",
+      "nonce": "33cb7c0efdb34b46acf6a8e89fbafe42",
+      "signer_id": "korenet-global-merge-omega-celestial-sovereign0",
+      "timestamp": 1765636470090,
+      "timestamp_iso": "2025-12-13T14:34:30.090745+00:00",
+      "validated": true,
+      "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+    },
+    "uv": {
+      "variant": "uv",
+      "classic": "c6cc32a12ec9fdf68dec26b2af53741d...",
+      "universal": "0A/f7YcpY5VpaNSOWqnO/8JQS0xI3/zY...",
+      "sovereign": "H8xGKaPXUS2ydFoMngigcPnzANyopAKD...",
+      "nonce": "db5ae266b3e246d5b3c96498fe62bfd9",
+      "signer_id": "korenet-global-merge-uv",
+      "timestamp": 1765636470090,
+      "timestamp_iso": "2025-12-13T14:34:30.090763+00:00",
+      "validated": true,
+      "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+    },
+    "omni-view": {
+      "variant": "omni-view",
+      "classic": "c6cc32a12ec9fdf68dec26b2af53741d...",
+      "universal": "LWz8TTUs5vz9mYMLC80Lv7vUU9QVM73B...",
+      "sovereign": "b/66xKPwrUCKz2bJ9w5TpPW+jUSMjGl0...",
+      "nonce": "c52e271dce1c460a971460b078e50f8a",
+      "signer_id": "korenet-global-merge-omni-view",
+      "timestamp": 1765636470090,
+      "timestamp_iso": "2025-12-13T14:34:30.090782+00:00",
+      "validated": true,
+      "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL"
+    }
+  },
+  "uv_events": [
+    {
+      "event_id": "OMNIVISION-UV-D699B7276D55413C",
+      "event_type": "LEDGER_SOURCES_CONNECTED",
+      "run_id": "GLOBAL-LEDGER-MERGE-OMNIVISION-20251213143430-9ED3A0A7",
+      "visibility_state": "GLOBAL_CUSTOMER_FACING",
+      "apo_state": "SPENDABLE",
+      "uv_mode": "UNIVERSAL_VISIBILITY",
+      "omnivision_mode": "GODMODE",
+      "details": {
+        "ledgers_connected": 8,
+        "ledgers": [
+          "KoreLedger",
+          "CoreLedger",
+          "ULL",
+          "MasterVault",
+          "BALKC",
+          "NostroLedger",
+          "EscrowLedger",
+          "SettlementLedger"
+        ]
+      },
+      "emitted_at": "2025-12-13T14:34:30.088847+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "OmniView",
+        "Sentinel"
+      ],
+      "lick_authenticated": true,
+      "lick_variants_applied": [
+        "universal",
+        "sovereign",
+        "omega-ultra-prime-infinity+++",
+        "omega-celestial",
+        "omega-celestial-sovereign0",
+        "uv",
+        "omni-view"
+      ],
+      "status": "EMITTED_AND_CONFIRMED"
+    },
+    {
+      "event_id": "OMNIVISION-UV-77FEA12A36F14DC1",
+      "event_type": "TRANSACTION_LOCATED",
+      "run_id": "GLOBAL-LEDGER-MERGE-OMNIVISION-20251213143430-9ED3A0A7",
+      "visibility_state": "GLOBAL_CUSTOMER_FACING",
+      "apo_state": "SPENDABLE",
+      "uv_mode": "UNIVERSAL_VISIBILITY",
+      "omnivision_mode": "GODMODE",
+      "details": {
+        "kore_id": "13122501/A09CF9F3-202A-4BFD-8852-9805",
+        "uetr": "b92ba821-ec56-4342-891f-626c730b72e8",
+        "ledgers_found": 8
+      },
+      "emitted_at": "2025-12-13T14:34:30.089499+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "OmniView",
+        "Sentinel"
+      ],
+      "lick_authenticated": true,
+      "lick_variants_applied": [
+        "universal",
+        "sovereign",
+        "omega-ultra-prime-infinity+++",
+        "omega-celestial",
+        "omega-celestial-sovereign0",
+        "uv",
+        "omni-view"
+      ],
+      "status": "EMITTED_AND_CONFIRMED"
+    },
+    {
+      "event_id": "OMNIVISION-UV-08AC6D58D0A94EDB",
+      "event_type": "LEDGERS_MERGED",
+      "run_id": "GLOBAL-LEDGER-MERGE-OMNIVISION-20251213143430-9ED3A0A7",
+      "visibility_state": "GLOBAL_CUSTOMER_FACING",
+      "apo_state": "SPENDABLE",
+      "uv_mode": "UNIVERSAL_VISIBILITY",
+      "omnivision_mode": "GODMODE",
+      "details": {
+        "merge_id": "MERGE-KORE-CORE-086B92F1E735",
+        "source_ledgers": [
+          "KoreLedger",
+          "CoreLedger"
+        ],
+        "reconciliation_status": "RECONCILED"
+      },
+      "emitted_at": "2025-12-13T14:34:30.090083+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "OmniView",
+        "Sentinel"
+      ],
+      "lick_authenticated": true,
+      "lick_variants_applied": [
+        "universal",
+        "sovereign",
+        "omega-ultra-prime-infinity+++",
+        "omega-celestial",
+        "omega-celestial-sovereign0",
+        "uv",
+        "omni-view"
+      ],
+      "status": "EMITTED_AND_CONFIRMED"
+    },
+    {
+      "event_id": "OMNIVISION-UV-2BE9B0CE188241E2",
+      "event_type": "OMNIVISION_UV_APPLIED",
+      "run_id": "GLOBAL-LEDGER-MERGE-OMNIVISION-20251213143430-9ED3A0A7",
+      "visibility_state": "GLOBAL_CUSTOMER_FACING",
+      "apo_state": "SPENDABLE",
+      "uv_mode": "UNIVERSAL_VISIBILITY",
+      "omnivision_mode": "GODMODE",
+      "details": {
+        "report_id": "OMNIVISION-UV-A08B8683306D41B5",
+        "visibility_level": "GLOBAL_CUSTOMER_FACING",
+        "apo_state": "SPENDABLE"
+      },
+      "emitted_at": "2025-12-13T14:34:30.090340+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "OmniView",
+        "Sentinel"
+      ],
+      "lick_authenticated": true,
+      "lick_variants_applied": [
+        "universal",
+        "sovereign",
+        "omega-ultra-prime-infinity+++",
+        "omega-celestial",
+        "omega-celestial-sovereign0",
+        "uv",
+        "omni-view"
+      ],
+      "status": "EMITTED_AND_CONFIRMED"
+    },
+    {
+      "event_id": "OMNIVISION-UV-2E35026E93E14842",
+      "event_type": "VISIBILITY_BLANKET_LIFTED",
+      "run_id": "GLOBAL-LEDGER-MERGE-OMNIVISION-20251213143430-9ED3A0A7",
+      "visibility_state": "GLOBAL_CUSTOMER_FACING",
+      "apo_state": "SPENDABLE",
+      "uv_mode": "UNIVERSAL_VISIBILITY",
+      "omnivision_mode": "GODMODE",
+      "details": {
+        "lift_id": "LIFT-BLANKET-FDBE0B31B2A7",
+        "blanket_status": "VISIBILITY_BLANKET_LIFTED",
+        "lick_variants": [
+          "universal",
+          "sovereign",
+          "omega-ultra-prime-infinity+++",
+          "omega-celestial",
+          "omega-celestial-sovereign0",
+          "uv",
+          "omni-view"
+        ]
+      },
+      "emitted_at": "2025-12-13T14:34:30.090791+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "OmniView",
+        "Sentinel"
+      ],
+      "lick_authenticated": true,
+      "lick_variants_applied": [
+        "universal",
+        "sovereign",
+        "omega-ultra-prime-infinity+++",
+        "omega-celestial",
+        "omega-celestial-sovereign0",
+        "uv",
+        "omni-view"
+      ],
+      "status": "EMITTED_AND_CONFIRMED"
+    },
+    {
+      "event_id": "OMNIVISION-UV-97724D2C31814BA2",
+      "event_type": "ULL_BROADCAST_COMPLETED",
+      "run_id": "GLOBAL-LEDGER-MERGE-OMNIVISION-20251213143430-9ED3A0A7",
+      "visibility_state": "GLOBAL_CUSTOMER_FACING",
+      "apo_state": "SPENDABLE",
+      "uv_mode": "UNIVERSAL_VISIBILITY",
+      "omnivision_mode": "GODMODE",
+      "details": {
+        "broadcast_id": "ULL-BROADCAST-B2B6335804EC",
+        "targets_notified": 9,
+        "all_confirmed": true
+      },
+      "emitted_at": "2025-12-13T14:34:30.091071+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "OmniView",
+        "Sentinel"
+      ],
+      "lick_authenticated": true,
+      "lick_variants_applied": [
+        "universal",
+        "sovereign",
+        "omega-ultra-prime-infinity+++",
+        "omega-celestial",
+        "omega-celestial-sovereign0",
+        "uv",
+        "omni-view"
+      ],
+      "status": "EMITTED_AND_CONFIRMED"
+    }
+  ],
+  "blockchain_anchor": "c3aa7222721e11bf5e16e1edc76eb6fc2dc8d698fc21f9dddc32c56e88c866fa",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:22:18.476532+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

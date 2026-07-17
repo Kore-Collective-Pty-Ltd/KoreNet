@@ -1,0 +1,575 @@
+# KoreNet v7.7.7 Backup and Disaster Recovery
+# Implements comprehensive backup strategy with Azure Backup
+# Ensures RTO < 4 hours and RPO < 1 hour for financial services compliance
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-backup-config
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: backup
+    version: v7.7.7
+data:
+  # Backup Configuration
+  BACKUP_ENABLED: "true"
+  BACKUP_RETENTION_DAYS: "2555"  # 7 years for financial compliance
+  BACKUP_FREQUENCY: "hourly"
+  INCREMENTAL_BACKUP: "enabled"
+  COMPRESSION_ENABLED: "true"
+  ENCRYPTION_ENABLED: "true"
+  
+  # Cross-Region Replication
+  PRIMARY_REGION: "australiaeast"
+  DR_REGION: "australiasoutheast"
+  GEO_REDUNDANCY: "enabled"
+  CROSS_REGION_RESTORE: "enabled"
+  
+  # Recovery Objectives
+  RTO_TARGET_HOURS: "4"
+  RPO_TARGET_MINUTES: "60"
+  BACKUP_VERIFICATION: "automated"
+  RESTORE_TESTING: "monthly"
+  
+  # Azure Backup Services
+  BACKUP_VAULT_NAME: "korenet-backup-vault-prod"
+  RECOVERY_SERVICES_VAULT: "korenet-recovery-vault-prod"
+  SITE_RECOVERY_ENABLED: "true"
+  
+  # Database Backup
+  DATABASE_BACKUP_TYPE: "full-differential-log"
+  DATABASE_BACKUP_SCHEDULE: "full=weekly,diff=daily,log=15min"
+  POINT_IN_TIME_RECOVERY: "enabled"
+  LONG_TERM_RETENTION: "7years"
+
+---
+# Azure Backup and Recovery Services Setup
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-backup-setup
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: backup
+    type: setup
+spec:
+  template:
+    metadata:
+      labels:
+        app: korenet-backup-setup
+    spec:
+      serviceAccountName: korenet-workload-identity
+      restartPolicy: OnFailure
+      containers:
+      - name: backup-setup
+        image: mcr.microsoft.com/azure-cli:7.7.7
+        command: ["/bin/bash"]
+        args:
+        - -c
+        - |
+          set -e
+          echo "Setting up Azure Backup and Disaster Recovery for KoreNet v7.7.7..."
+          
+          # Login using managed identity
+          az login --identity --username $AZURE_CLIENT_ID
+          az account set --subscription $AZURE_SUBSCRIPTION_ID
+          
+          # Create Recovery Services Vault
+          echo "Creating Recovery Services Vault..."
+          az backup vault create \
+            --resource-group korenet-production-rg \
+            --name korenet-recovery-vault-prod \
+            --location australiaeast \
+            --storage-model-type GeoRedundant \
+            --cross-region-restore-flag true \
+            --soft-delete-feature-state Enabled \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" "Compliance=PCI-DSS" \
+            || echo "Recovery Services Vault already exists"
+          
+          # Enable enhanced security features
+          echo "Enabling enhanced security features..."
+          az backup vault backup-properties set \
+            --name korenet-recovery-vault-prod \
+            --resource-group korenet-production-rg \
+            --soft-delete-feature-state Enabled \
+            --encryption-key-id "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.KeyVault/vaults/korenet-keyvault-prod/keys/backup-encryption-key" \
+            || echo "Security features already configured"
+          
+          # Create Backup Policy for AKS
+          echo "Creating Backup Policy for AKS..."
+          az backup policy create \
+            --resource-group korenet-production-rg \
+            --vault-name korenet-recovery-vault-prod \
+            --name korenet-aks-backup-policy \
+            --policy '{
+              "name": "korenet-aks-backup-policy",
+              "properties": {
+                "backupManagementType": "AzureKubernetesService",
+                "schedulePolicy": {
+                  "schedulePolicyType": "SimpleSchedulePolicy",
+                  "scheduleRunFrequency": "Daily",
+                  "scheduleRunTimes": ["2023-01-01T02:00:00.000Z"],
+                  "scheduleWeeklyFrequency": 0
+                },
+                "retentionPolicy": {
+                  "retentionPolicyType": "LongTermRetentionPolicy",
+                  "dailySchedule": {
+                    "retentionTimes": ["2023-01-01T02:00:00.000Z"],
+                    "retentionDuration": {
+                      "count": 90,
+                      "durationType": "Days"
+                    }
+                  },
+                  "weeklySchedule": {
+                    "daysOfTheWeek": ["Sunday"],
+                    "retentionTimes": ["2023-01-01T02:00:00.000Z"],
+                    "retentionDuration": {
+                      "count": 52,
+                      "durationType": "Weeks"
+                    }
+                  },
+                  "monthlySchedule": {
+                    "retentionScheduleFormatType": "Weekly",
+                    "retentionScheduleWeekly": {
+                      "daysOfTheWeek": ["Sunday"],
+                      "weeksOfTheMonth": ["First"]
+                    },
+                    "retentionTimes": ["2023-01-01T02:00:00.000Z"],
+                    "retentionDuration": {
+                      "count": 84,
+                      "durationType": "Months"
+                    }
+                  },
+                  "yearlySchedule": {
+                    "retentionScheduleFormatType": "Weekly",
+                    "monthsOfYear": ["January"],
+                    "retentionScheduleWeekly": {
+                      "daysOfTheWeek": ["Sunday"],
+                      "weeksOfTheMonth": ["First"]
+                    },
+                    "retentionTimes": ["2023-01-01T02:00:00.000Z"],
+                    "retentionDuration": {
+                      "count": 7,
+                      "durationType": "Years"
+                    }
+                  }
+                }
+              }
+            }' \
+            || echo "AKS backup policy already exists"
+          
+          # Configure Azure Site Recovery for DR
+          echo "Setting up Azure Site Recovery..."
+          az site-recovery vault create \
+            --resource-group korenet-production-rg \
+            --name korenet-site-recovery-vault \
+            --location australiaeast \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
+            || echo "Site Recovery vault already exists"
+          
+          # Create disaster recovery resource group in secondary region
+          echo "Creating DR resource group..."
+          az group create \
+            --name korenet-dr-rg \
+            --location australiasoutheast \
+            --tags "Environment=DR" "Version=7.7.7" "Application=KoreNet" \
+            || echo "DR resource group already exists"
+          
+          # Set up Storage Account for backup data
+          echo "Creating backup storage account..."
+          az storage account create \
+            --resource-group korenet-production-rg \
+            --name korenetbackupprod777 \
+            --location australiaeast \
+            --sku Standard_GRS \
+            --kind StorageV2 \
+            --access-tier Hot \
+            --https-only true \
+            --min-tls-version TLS1_2 \
+            --allow-blob-public-access false \
+            --default-action Deny \
+            --bypass AzureServices \
+            --tags "Environment=Production" "Purpose=Backup" "Version=7.7.7" \
+            || echo "Backup storage account already exists"
+          
+          # Create containers for different backup types
+          echo "Creating backup containers..."
+          az storage container create \
+            --account-name korenetbackupprod777 \
+            --name database-backups \
+            --auth-mode login \
+            || echo "Database backup container already exists"
+          
+          az storage container create \
+            --account-name korenetbackupprod777 \
+            --name kubernetes-backups \
+            --auth-mode login \
+            || echo "Kubernetes backup container already exists"
+          
+          az storage container create \
+            --account-name korenetbackupprod777 \
+            --name configuration-backups \
+            --auth-mode login \
+            || echo "Configuration backup container already exists"
+          
+          # Configure immutable blob storage for compliance
+          echo "Configuring immutable storage policy..."
+          az storage container immutability-policy create \
+            --account-name korenetbackupprod777 \
+            --container-name database-backups \
+            --period 2555 \
+            --auth-mode login \
+            || echo "Immutability policy already configured"
+          
+          echo "Backup and Disaster Recovery setup completed!"
+        env:
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_CLIENT_ID
+        - name: AZURE_SUBSCRIPTION_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_SUBSCRIPTION_ID
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+  backoffLimit: 3
+
+---
+# Velero for Kubernetes Backup
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: velero
+  labels:
+    name: velero
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: velero
+  namespace: velero
+  labels:
+    app: velero
+    component: backup
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: velero
+  template:
+    metadata:
+      labels:
+        app: velero
+        version: v7.7.7
+    spec:
+      serviceAccountName: velero
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+      containers:
+      - name: velero
+        image: velero/velero:v1.12.1
+        imagePullPolicy: Always
+        command:
+        - /velero
+        args:
+        - server
+        - --uploader-type=restic
+        - --default-backup-storage-location=azure
+        - --default-volume-snapshot-locations=azure
+        - --backup-sync-period=60m
+        - --fs-backup-timeout=240m
+        - --default-backup-ttl=2160h  # 90 days
+        - --restore-resource-priorities=namespaces,storageClasses,customResourceDefinitions,mutatingWebhookConfigurations,validatingWebhookConfigurations,secrets,configMaps,persistentVolumes,persistentVolumeClaims,serviceAccounts,clusterRoles,clusterRoleBindings,roles,roleBindings,deployments,replicaSets,daemonSets,statefulSets,services,ingresses
+        env:
+        - name: AZURE_SUBSCRIPTION_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_SUBSCRIPTION_ID
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_TENANT_ID
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_CLIENT_ID
+        - name: AZURE_RESOURCE_GROUP
+          value: korenet-production-rg
+        - name: AZURE_STORAGE_ACCOUNT_ID
+          value: korenetbackupprod777
+        - name: AZURE_STORAGE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backup-secrets
+              key: AZURE_STORAGE_KEY
+        ports:
+        - containerPort: 8085
+          name: http
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 8085
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 8085
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: plugins
+          mountPath: /plugins
+        - name: scratch
+          mountPath: /scratch
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: plugins
+        emptyDir: {}
+      - name: scratch
+        emptyDir: {}
+      - name: tmp
+        emptyDir: {}
+
+---
+# Backup Schedule Configuration
+apiVersion: velero.io/v1
+kind: BackupStorageLocation
+metadata:
+  name: azure
+  namespace: velero
+  labels:
+    app: velero
+spec:
+  provider: azure
+  objectStorage:
+    bucket: kubernetes-backups
+  config:
+    resourceGroup: korenet-production-rg
+    storageAccount: korenetbackupprod777
+    subscriptionId: your-subscription-id
+    storageAccountKeyEnvVar: AZURE_STORAGE_KEY
+
+---
+apiVersion: velero.io/v1
+kind: VolumeSnapshotLocation
+metadata:
+  name: azure
+  namespace: velero
+  labels:
+    app: velero
+spec:
+  provider: azure
+  config:
+    apiTimeout: 5m
+    resourceGroup: korenet-production-rg
+    subscriptionId: your-subscription-id
+
+---
+# Daily backup schedule for production namespace
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: korenet-daily-backup
+  namespace: velero
+  labels:
+    app: velero
+    schedule: daily
+spec:
+  schedule: "0 2 * * *"  # Daily at 2 AM
+  template:
+    includedNamespaces:
+    - korenet-production
+    excludedResources:
+    - events
+    - events.events.k8s.io
+    - backups.velero.io
+    - restores.velero.io
+    storageLocation: azure
+    volumeSnapshotLocations:
+    - azure
+    defaultVolumesToRestic: true
+    ttl: 2160h0m0s  # 90 days
+    metadata:
+      labels:
+        backup-type: daily
+        environment: production
+        version: v7.7.7
+
+---
+# Weekly full backup schedule
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: korenet-weekly-backup
+  namespace: velero
+  labels:
+    app: velero
+    schedule: weekly
+spec:
+  schedule: "0 1 * * 0"  # Weekly on Sunday at 1 AM
+  template:
+    includedNamespaces:
+    - korenet-production
+    - monitoring
+    - velero
+    - ingress-nginx
+    - cert-manager
+    storageLocation: azure
+    volumeSnapshotLocations:
+    - azure
+    defaultVolumesToRestic: true
+    ttl: 8760h0m0s  # 1 year
+    metadata:
+      labels:
+        backup-type: weekly
+        environment: production
+        version: v7.7.7
+
+---
+# Backup Monitoring and Alerting
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: korenet-backup-monitor
+  namespace: korenet-production
+  labels:
+    app: korenet-backup-monitor
+    component: backup
+spec:
+  schedule: "30 3 * * *"  # Daily at 3:30 AM
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: korenet-backup-monitor
+        spec:
+          serviceAccountName: korenet-workload-identity
+          restartPolicy: OnFailure
+          containers:
+          - name: backup-monitor
+            image: korenetsacrv7.azurecr.io/korenet/backup-monitor:v7.7.7
+            command: ["/bin/bash"]
+            args:
+            - -c
+            - |
+              set -e
+              echo "Monitoring backup status for KoreNet v7.7.7..."
+              
+              # Check Velero backup status
+              kubectl get backups -n velero --sort-by=.metadata.creationTimestamp | tail -5
+              
+              # Verify latest backup completion
+              LATEST_BACKUP=$(kubectl get backups -n velero --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}')
+              BACKUP_STATUS=$(kubectl get backup $LATEST_BACKUP -n velero -o jsonpath='{.status.phase}')
+              BACKUP_TIME=$(kubectl get backup $LATEST_BACKUP -n velero -o jsonpath='{.status.completionTimestamp}')
+              
+              echo "Latest backup: $LATEST_BACKUP"
+              echo "Status: $BACKUP_STATUS"
+              echo "Completion time: $BACKUP_TIME"
+              
+              # Check if backup completed successfully
+              if [ "$BACKUP_STATUS" != "Completed" ]; then
+                echo "ERROR: Latest backup failed with status: $BACKUP_STATUS"
+                curl -X POST "https://korenet-functions-prod.azurewebsites.net/api/BackupAlert" \
+                  -H "Content-Type: application/json" \
+                  -d "{\"type\":\"backup_failed\",\"backup\":\"$LATEST_BACKUP\",\"status\":\"$BACKUP_STATUS\"}"
+                exit 1
+              fi
+              
+              # Check backup age (should be within last 26 hours for daily backups)
+              BACKUP_AGE_HOURS=$(( ($(date +%s) - $(date -d "$BACKUP_TIME" +%s)) / 3600 ))
+              if [ $BACKUP_AGE_HOURS -gt 26 ]; then
+                echo "WARNING: Latest backup is $BACKUP_AGE_HOURS hours old"
+                curl -X POST "https://korenet-functions-prod.azurewebsites.net/api/BackupAlert" \
+                  -H "Content-Type: application/json" \
+                  -d "{\"type\":\"backup_old\",\"backup\":\"$LATEST_BACKUP\",\"age_hours\":$BACKUP_AGE_HOURS}"
+              fi
+              
+              # Verify storage account accessibility
+              az login --identity --username $AZURE_CLIENT_ID
+              az storage blob list \
+                --account-name korenetbackupprod777 \
+                --container-name kubernetes-backups \
+                --num-results 5 \
+                --auth-mode login \
+                > /dev/null
+              
+              echo "Backup monitoring completed successfully!"
+            env:
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-azure-config
+                  key: AZURE_CLIENT_ID
+            securityContext:
+              allowPrivilegeEscalation: false
+              runAsNonRoot: true
+              runAsUser: 1001
+              runAsGroup: 1001
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                memory: "128Mi"
+                cpu: "50m"
+              limits:
+                memory: "256Mi"
+                cpu: "200m"
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          volumes:
+          - name: tmp
+            emptyDir: {}
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 3

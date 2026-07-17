@@ -1,0 +1,170 @@
+name: Sentinel Mobile Build
+
+on:
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main, develop ]
+#    paths:
+#      - 'SentinelMobileApp/**'
+#      - 'Shared/**'
+#      - '.github/workflows/sentinel-mobile-build.yml'
+#  pull_request:
+#    branches: [ main ]
+#    paths:
+#      - 'SentinelMobileApp/**'
+#      - 'Shared/**'
+#      - '.github/workflows/sentinel-mobile-build.yml'
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  JAVA_VERSION: '17'
+  ANDROID_API_LEVEL: '34'
+  BUILD_TOOLS_VERSION: '34.0.0'
+
+jobs:
+  build-android:
+    runs-on: self-hosted
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Release, FullBuild, RestrictedBuild, SuperAdmin, InspectorGadget]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+        
+    - name: Verify .NET SDK version
+      run: |
+        echo "Installed .NET SDKs:"
+        dotnet --list-sdks
+        echo "Active .NET SDK version:"
+        dotnet --version
+        
+    - name: Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'microsoft'
+        java-version: ${{ env.JAVA_VERSION }}
+        
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+      with:
+        packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+        
+    - name: Accept Android SDK licenses
+      run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+        
+    - name: Install MAUI workloads
+      working-directory: SentinelMobileApp
+      run: |
+        dotnet workload restore
+        dotnet workload list
+        
+    - name: Restore dependencies
+      run: dotnet restore SentinelMobileApp/SentinelMobileApp.csproj
+      
+    - name: Build Android project (${{ matrix.configuration }})
+      run: dotnet build SentinelMobileApp/SentinelMobileApp.csproj -c ${{ matrix.configuration }} -f net10.0-android --no-restore
+      
+    - name: Generate keystore for signing
+      run: |
+        mkdir -p ~/.android
+        if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+          echo "Using repository keystore secrets"
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/sentinel.keystore
+          echo "ANDROID_KEYSTORE_PASS=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> $GITHUB_ENV
+          echo "ANDROID_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> $GITHUB_ENV
+          echo "ANDROID_KEY_PASS=${{ secrets.ANDROID_KEY_PASSWORD }}" >> $GITHUB_ENV
+        else
+          echo "Generating temporary keystore for CI build"
+          keytool -genkey -v -keystore ~/.android/sentinel.keystore -alias sentinel -keyalg RSA -keysize 2048 -validity 10000 -storepass sentinel123 -keypass sentinel123 -dname "CN=Sentinel CI, OU=Development, O=KoreNet, L=Sydney, S=NSW, C=AU"
+          echo "ANDROID_KEYSTORE_PASS=sentinel123" >> $GITHUB_ENV
+          echo "ANDROID_KEY_ALIAS=sentinel" >> $GITHUB_ENV
+          echo "ANDROID_KEY_PASS=sentinel123" >> $GITHUB_ENV
+        fi
+        echo "ANDROID_KEYSTORE_PATH=$HOME/.android/sentinel.keystore" >> $GITHUB_ENV
+        
+    - name: Build signed APK (${{ matrix.configuration }})
+      run: |
+        dotnet publish SentinelMobileApp/SentinelMobileApp.csproj \
+          -c ${{ matrix.configuration }} \
+          -f net10.0-android \
+          --no-restore \
+          -p:AndroidKeyStore=true \
+          -p:AndroidSigningKeyStore=${{ env.ANDROID_KEYSTORE_PATH }} \
+          -p:AndroidSigningKeyAlias=${{ env.ANDROID_KEY_ALIAS }} \
+          -p:AndroidSigningKeyPass=${{ env.ANDROID_KEY_PASS }} \
+          -p:AndroidSigningStorePass=${{ env.ANDROID_KEYSTORE_PASS }} \
+          -p:AndroidPackageFormat=apk \
+          -o ./artifacts/
+          
+    - name: Find and rename APK (${{ matrix.configuration }})
+      run: |
+        find ./artifacts -name "*.apk" -type f
+        APK_FILE=$(find ./artifacts -name "*-Signed.apk" -type f | head -1)
+        if [ -f "$APK_FILE" ]; then
+          TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+          NEW_NAME="SentinelMobile-${{ matrix.configuration }}-${TIMESTAMP}.apk"
+          cp "$APK_FILE" "./artifacts/${NEW_NAME}"
+          echo "APK_PATH=./artifacts/${NEW_NAME}" >> $GITHUB_ENV
+        else
+          echo "❌ Signed APK not found"
+          exit 1
+        fi
+        
+    - name: Verify APK signature
+      run: |
+        if [ -f "${{ env.APK_PATH }}" ]; then
+          echo "✅ APK file exists: ${{ env.APK_PATH }}"
+          ls -la "${{ env.APK_PATH }}"
+          file "${{ env.APK_PATH }}"
+        else
+          echo "❌ APK file not found"
+          exit 1
+        fi
+        
+    - name: Upload signed APK (${{ matrix.configuration }})
+      uses: actions/upload-artifact@v4
+      with:
+        name: sentinel-mobile-${{ matrix.configuration }}-apk
+        path: ${{ env.APK_PATH }}
+        retention-days: 90
+        
+    - name: Create release notes
+      run: |
+        echo "# Sentinel Mobile APK Build" > release-notes.md
+        echo "**Build Date:** $(date)" >> release-notes.md
+        echo "**Commit:** ${{ github.sha }}" >> release-notes.md
+        echo "**Branch:** ${{ github.ref_name }}" >> release-notes.md
+        echo "**APK Size:** $(du -h ${{ env.APK_PATH }} | cut -f1)" >> release-notes.md
+        echo "" >> release-notes.md
+        echo "## Installation Instructions" >> release-notes.md
+        echo "1. Download the APK file" >> release-notes.md
+        echo "2. Enable 'Unknown Sources' in Android settings" >> release-notes.md
+        echo "3. Install the APK file" >> release-notes.md
+        
+    - name: Upload release notes
+      uses: actions/upload-artifact@v4
+      with:
+        name: sentinel-mobile-${{ matrix.configuration }}-release-notes
+        path: release-notes.md
+        retention-days: 90
+        
+    - name: Notify build success
+      if: success()
+      run: |
+        echo "✅ Sentinel Mobile APK build completed successfully"
+        echo "📱 Signed APK: ${{ env.APK_PATH }}"
+        
+    - name: Notify build failure
+      if: failure()
+      run: |
+        echo "❌ Sentinel Mobile APK build failed"
+        exit 1

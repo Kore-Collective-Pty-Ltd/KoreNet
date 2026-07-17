@@ -1,0 +1,16 @@
+{
+  "entity": "Cornelius Hlatswayo",
+  "account_number": "1065964873",
+  "region": "ZA",
+  "uetr": "698599d3-b9ad-419a-9822-7f34bf019cdb",
+  "trn": "PAY-20251118-4873",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T02:06:57.101273"
+}

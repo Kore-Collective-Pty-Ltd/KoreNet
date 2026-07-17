@@ -1,0 +1,68 @@
+{
+  "document_id": "KC-OLC-20260220_201225-9C374B53",
+  "document_type": "Outstanding Ledger Cascading - Rectification Report",
+  "generated_at": "2026-02-20T20:12:25.671826+00:00",
+  "reference_transaction": "EUR 500,000,000,000.00 Sasfin Treasury Dissolution",
+  "outstanding_items": [
+    {
+      "id": "OLC-001",
+      "component": "PASA Rail Node Desk Crossing",
+      "priority": "CRITICAL",
+      "status": "OUTSTANDING",
+      "description": "PASA EFT rail NODE_DESK_CROSSED event not received for ABSA leg",
+      "remediation": "Submit RTGS override confirmation to PASA confirmation service",
+      "eta": "2 hours"
+    },
+    {
+      "id": "OLC-002",
+      "component": "BALKC Cascading",
+      "priority": "HIGH",
+      "status": "OUTSTANDING",
+      "description": "2 of 6 BALKC nodes in PENDING state (KoreRouter, KoreSettlement)",
+      "remediation": "Resolve ULL Hub 4 then trigger BALKC resync",
+      "eta": "1 hour"
+    },
+    {
+      "id": "OLC-003",
+      "component": "KoreLedger Anchoring",
+      "priority": "HIGH",
+      "status": "OUTSTANDING",
+      "description": "LEG 7 KoreLedger stuck at SYNCED, not progressed to ANCHORED/VERIFIED",
+      "remediation": "GFO-REPLAY:MODE=PATCH with TXN_SCOPE=FAILED_ONLY",
+      "eta": "1 hour"
+    },
+    {
+      "id": "OLC-004",
+      "component": "TreasuryLedger Timing",
+      "priority": "MEDIUM",
+      "status": "NEEDS REVIEW",
+      "description": "47-second timing discrepancy between treasury debit and CoreLedger ACK",
+      "remediation": "Manual reconciliation sign-off by authorized officer",
+      "eta": "1 hour"
+    },
+    {
+      "id": "OLC-005",
+      "component": "ULL Hub 4 (KoreRouter)",
+      "priority": "MEDIUM",
+      "status": "OUTSTANDING",
+      "description": "ACK_PENDING from KoreRouter hub, all other 5 hubs confirmed",
+      "remediation": "Execute BROADCAST_VERIFY:ULL=ALL",
+      "eta": "30 minutes"
+    },
+    {
+      "id": "OLC-006",
+      "component": "APO Pipeline",
+      "priority": "CRITICAL",
+      "status": "BLOCKED",
+      "description": "ABSA Vault APO at DEPENDABLE, not AVAILABLE/SPENDABLE",
+      "remediation": "Automatic advancement once items 1-4 complete",
+      "eta": "Auto after critical items resolved"
+    }
+  ],
+  "total_outstanding": 6,
+  "critical_count": 2,
+  "high_count": 2,
+  "medium_count": 2,
+  "estimated_rectification_time": "2-4 hours",
+  "pdf_path": "/home/ubuntu/repos/KoreNet/outstanding_ledger_cascading_20260220_201225/Outstanding_Ledger_Cascading_20260220_201225.pdf"
+}

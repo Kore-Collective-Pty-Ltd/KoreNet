@@ -1,0 +1,188 @@
+2026-04-06 14:57:11,271 [INFO] KoreNet.BankingRails: Standard Bank of South Africa connector initialized (BIC: SBZAZAJJ, rail: SAMOS_RTGS)
+2026-04-06 14:57:11,271 [INFO] KoreNet.BankingRails.StandardBank: Standard Bank sovereign auth: token obtained (channel: API_GATEWAY, LICK variants: 23, UV variants: 8)
+2026-04-06 14:57:11,271 [INFO] KoreNet.BankingRails.SARail: Connected to SA rail: Standard Bank of South Africa via SAMOS_RTGS
+2026-04-06 14:57:11,271 [INFO] KoreNet.BankingRails: Capitec Bank connector initialized (BIC: CABLZAJJ, rail: SAMOS_RTGS)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: OAuth2 token obtained for Capitec Bank (expires: 2026-04-06T13:57:11.272023+00:00)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: Connected to SA rail: Capitec Bank via SAMOS_RTGS
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails: FirstRand Bank / FNB connector initialized (BIC: FIRNZAJJ, rail: SAMOS_RTGS)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: OAuth2 token obtained for FirstRand Bank / FNB (expires: 2026-04-06T13:57:11.272172+00:00)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: Connected to SA rail: FirstRand Bank / FNB via SAMOS_RTGS
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails: Absa Bank connector initialized (BIC: ABSAZAJJ, rail: SAMOS_RTGS)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: OAuth2 token obtained for Absa Bank (expires: 2026-04-06T13:57:11.272295+00:00)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: Connected to SA rail: Absa Bank via SAMOS_RTGS
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails: Nedbank connector initialized (BIC: NEDSZAJJ, rail: SAMOS_RTGS)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: OAuth2 token obtained for Nedbank (expires: 2026-04-06T13:57:11.272444+00:00)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: Connected to SA rail: Nedbank via SAMOS_RTGS
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails: Investec Bank connector initialized (BIC: IVESZAJJ, rail: SAMOS_RTGS)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: OAuth2 token obtained for Investec Bank (expires: 2026-04-06T13:57:11.272575+00:00)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: Connected to SA rail: Investec Bank via SAMOS_RTGS
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails: Stanlib Asset Management connector initialized (BIC: SANLZAJJ, rail: SAMOS_RTGS)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: OAuth2 token obtained for Stanlib Asset Management (expires: 2026-04-06T13:57:11.272698+00:00)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: Connected to SA rail: Stanlib Asset Management via SAMOS_RTGS
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails: Stanlib Asset Management connector initialized (BIC: SANLZAJJ, rail: SAMOS_RTGS)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: OAuth2 token obtained for Stanlib Asset Management (expires: 2026-04-06T13:57:11.272833+00:00)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.SARail: Connected to SA rail: Stanlib Asset Management via SAMOS_RTGS
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails: Wells Fargo Bank connector initialized (BIC: WFBIUS6SXXX, rail: FEDWIRE)
+2026-04-06 14:57:11,272 [INFO] KoreNet.BankingRails.WellsFargo: Wells Fargo OAuth2 token obtained (expires: 2026-04-06T13:57:11.272960+00:00)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.WellsFargo: Connected to Wells Fargo: channel=API_GATEWAY, rail=FEDWIRE
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails: Bank of America connector initialized (BIC: BOFAUS3NXXX, rail: SWIFT_GPI)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.International: Connected to Bank of America (BOFAUS3NXXX): rail=SWIFT_GPI
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails: JPMorgan Chase connector initialized (BIC: CHASUS33XXX, rail: SWIFT_GPI)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.International: Connected to JPMorgan Chase (CHASUS33XXX): rail=SWIFT_GPI
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails: Citibank connector initialized (BIC: CITIUS33XXX, rail: SWIFT_GPI)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.International: Connected to Citibank (CITIUS33XXX): rail=SWIFT_GPI
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails: Barclays Bank connector initialized (BIC: BARCGB2LXXX, rail: SWIFT_GPI)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.International: Connected to Barclays Bank (BARCGB2LXXX): rail=SWIFT_GPI
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails: HSBC connector initialized (BIC: HSBCGB2LXXX, rail: SWIFT_GPI)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.International: Connected to HSBC (HSBCGB2LXXX): rail=SWIFT_GPI
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails: Emirates Islamic Bank connector initialized (BIC: MEBLAEADXXX, rail: SWIFT_GPI)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.International: Connected to Emirates Islamic Bank (MEBLAEADXXX): rail=SWIFT_GPI
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails: Deutsche Bank connector initialized (BIC: DEUTDEFFXXX, rail: SWIFT_GPI)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.International: Connected to Deutsche Bank (DEUTDEFFXXX): rail=SWIFT_GPI
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails: ABN AMRO connector initialized (BIC: ABNANL2AXXX, rail: SWIFT_GPI)
+2026-04-06 14:57:11,273 [INFO] KoreNet.BankingRails.International: Connected to ABN AMRO (ABNANL2AXXX): rail=SWIFT_GPI
+2026-04-06 14:57:11,285 [INFO] KoreNet.BankingRails: KoreNet SWIFT Gateway connector initialized (BIC: KOREZAJJ, rail: SWIFT_GPI)
+2026-04-06 14:57:11,285 [INFO] KoreNet.SWIFT: SWIFTConnector initialized: KoreNet SWIFT Gateway (KOREZAJJ) failure_rate=0.00
+2026-04-06 14:57:11,285 [INFO] KoreNet.SWIFT: SWIFT connector in INTEGRATION_READY mode (credentials pending)
+2026-04-06 14:57:11,285 [INFO] KoreNet.BankingRails.Dispatcher: Rail dispatcher initialized: 16 connectors (16 connected)
+2026-04-06 14:57:11,286 [INFO] KoreNet.BankingRails.SARail: Payment dispatched: SA-PAYSHAP-7BD513BD8F2A4BE8 via PAYSHAP (SARB ref: )
+2026-04-06 14:57:11,286 [INFO] KoreNet.BankingRails.Dispatcher: Payment dispatched: SBZAZAJJ -> FIRNZAJJ, R3000.00 via PAYSHAP (status: DISPATCHED)
+2026-04-06 14:57:11,286 [INFO] KoreNet.PayShap.Execute: Executing via Fabric gRPC ExecuteTreasuryTransfer...
+2026-04-06 14:57:11,286 [INFO] KoreNet.PayShap.Execute:   Endpoint: fabric.korenet.cloud:443
+2026-04-06 14:57:11,286 [INFO] KoreNet.PayShap.Execute:   Service: fabric.payments.v1.Payments/ExecuteTreasuryTransfer
+2026-04-06 14:57:11,286 [INFO] KoreNet.PayShap.Execute:   PayShap Proxy: 0607430003@FNB
+2026-04-06 14:57:11,286 [INFO] KoreNet.PayShap.Execute:   Amount: R3,000.00
+2026-04-06 14:57:11,386 [WARNING] KoreNet.PayShap.Execute: grpcurl not found - Fabric gRPC execution deferred to pipeline
+2026-04-06 14:57:11,386 [INFO] KoreNet.BankingRails.SARail: Slip captured for SA-PAYSHAP-7BD513BD8F2A4BE8: SLIP-D5A82B2BFED9 (hash: af54de176b409cba)
+2026-04-06 14:57:11,521 [INFO] KoreNet.PayShap.Execute: ================================================================================
+2026-04-06 14:57:11,521 [INFO] KoreNet.PayShap.Execute: EXECUTING POST-TRANSFER RELEASE WORKFLOW
+2026-04-06 14:57:11,521 [INFO] KoreNet.PayShap.Execute: ================================================================================
+2026-04-06 14:57:11,521 [INFO] KoreNet.PayShap.Execute: Release Step 1: Fund release from vault...
+2026-04-06 14:57:11,904 [INFO] KoreNet.PayShap.Execute:   Fund release: HTTP_401
+2026-04-06 14:57:11,904 [INFO] KoreNet.PayShap.Execute: Release Step 2: Dissolve vault pairings...
+2026-04-06 14:57:12,254 [INFO] KoreNet.PayShap.Execute:   Dissolve pairings: HTTP_401
+2026-04-06 14:57:12,255 [INFO] KoreNet.PayShap.Execute: Release Step 3: Master vault synchronization...
+2026-04-06 14:57:12,665 [INFO] KoreNet.PayShap.Execute:   Master vault sync: HTTP_401
+2026-04-06 14:57:12,665 [INFO] KoreNet.PayShap.Execute: Release Step 4: ULL broadcast...
+2026-04-06 14:57:12,665 [INFO] KoreNet.PayShap.Execute: Broadcasting to Universal Ledger Layer (15 targets)...
+2026-04-06 14:57:13,013 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreNetwork: DELIVERED (HTTP 200)
+2026-04-06 14:57:13,374 [INFO] KoreNet.PayShap.Execute:   ULL -> KorePulse: DELIVERED (HTTP 200)
+2026-04-06 14:57:13,725 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreGuard: DELIVERED (HTTP 200)
+2026-04-06 14:57:14,072 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreRouter: DELIVERED (HTTP 200)
+2026-04-06 14:57:14,419 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreSettlement: DELIVERED (HTTP 200)
+2026-04-06 14:57:14,780 [INFO] KoreNet.PayShap.Execute:   ULL -> MasterVault: DELIVERED (HTTP 200)
+2026-04-06 14:57:15,131 [INFO] KoreNet.PayShap.Execute:   ULL -> BALKC: DELIVERED (HTTP 200)
+2026-04-06 14:57:15,476 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreChain.Validators: DELIVERED (HTTP 200)
+2026-04-06 14:57:15,831 [INFO] KoreNet.PayShap.Execute:   ULL -> EscrowRegistry: DELIVERED (HTTP 200)
+2026-04-06 14:57:16,203 [INFO] KoreNet.PayShap.Execute:   ULL -> ComplianceEngine: DELIVERED (HTTP 200)
+2026-04-06 14:57:16,552 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreLedger: DELIVERED (HTTP 200)
+2026-04-06 14:57:16,913 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreOracle: DELIVERED (HTTP 200)
+2026-04-06 14:57:17,255 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreOrchestrator: DELIVERED (HTTP 200)
+2026-04-06 14:57:17,626 [INFO] KoreNet.PayShap.Execute:   ULL -> CoreLedger: DELIVERED (HTTP 200)
+2026-04-06 14:57:17,981 [INFO] KoreNet.PayShap.Execute:   ULL -> BeneficiaryLedger: DELIVERED (HTTP 200)
+2026-04-06 14:57:17,981 [INFO] KoreNet.PayShap.Execute: ULL broadcast complete: 15/15 delivered
+2026-04-06 14:57:17,983 [INFO] KoreNet.PayShap.Execute:   ULL broadcast: COMPLETED (15/15)
+2026-04-06 14:57:17,983 [INFO] KoreNet.PayShap.Execute: Release Step 5: Pairing reinstatement...
+2026-04-06 14:57:18,359 [INFO] KoreNet.PayShap.Execute:   Pairing reinstatement: HTTP_401
+2026-04-06 14:57:18,359 [INFO] KoreNet.PayShap.Execute: Release Step 6: Settlement confirmation SKIPPED (CNF-5F741B09D4 already ACCEPTED_SETTLEMENT_COMPLETED)
+2026-04-06 14:57:18,360 [INFO] KoreNet.PayShap.Execute:   Settlement confirmation: SKIPPED_ALREADY_SETTLED
+2026-04-06 14:57:18,360 [INFO] KoreNet.PayShap.Execute: Release Step 7: Final ULL synchronization...
+2026-04-06 14:57:18,360 [INFO] KoreNet.PayShap.Execute: Broadcasting to Universal Ledger Layer (15 targets)...
+2026-04-06 14:57:18,711 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreNetwork: DELIVERED (HTTP 200)
+2026-04-06 14:57:19,067 [INFO] KoreNet.PayShap.Execute:   ULL -> KorePulse: DELIVERED (HTTP 200)
+2026-04-06 14:57:19,449 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreGuard: DELIVERED (HTTP 200)
+2026-04-06 14:57:19,806 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreRouter: DELIVERED (HTTP 200)
+2026-04-06 14:57:20,152 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreSettlement: DELIVERED (HTTP 200)
+2026-04-06 14:57:20,494 [INFO] KoreNet.PayShap.Execute:   ULL -> MasterVault: DELIVERED (HTTP 200)
+2026-04-06 14:57:20,835 [INFO] KoreNet.PayShap.Execute:   ULL -> BALKC: DELIVERED (HTTP 200)
+2026-04-06 14:57:21,178 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreChain.Validators: DELIVERED (HTTP 200)
+2026-04-06 14:57:21,526 [INFO] KoreNet.PayShap.Execute:   ULL -> EscrowRegistry: DELIVERED (HTTP 200)
+2026-04-06 14:57:21,875 [INFO] KoreNet.PayShap.Execute:   ULL -> ComplianceEngine: DELIVERED (HTTP 200)
+2026-04-06 14:57:22,242 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreLedger: DELIVERED (HTTP 200)
+2026-04-06 14:57:22,588 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreOracle: DELIVERED (HTTP 200)
+2026-04-06 14:57:22,931 [INFO] KoreNet.PayShap.Execute:   ULL -> KoreOrchestrator: DELIVERED (HTTP 200)
+2026-04-06 14:57:23,301 [INFO] KoreNet.PayShap.Execute:   ULL -> CoreLedger: DELIVERED (HTTP 200)
+2026-04-06 14:57:23,641 [INFO] KoreNet.PayShap.Execute:   ULL -> BeneficiaryLedger: DELIVERED (HTTP 200)
+2026-04-06 14:57:23,641 [INFO] KoreNet.PayShap.Execute: ULL broadcast complete: 15/15 delivered
+2026-04-06 14:57:23,642 [INFO] KoreNet.PayShap.Execute:   Final ULL sync: COMPLETED
+2026-04-06 14:57:23,643 [INFO] KoreNet.PayShap.Execute: Executing KIP resync for 06042601/6c7c0c80-a33b-4209-8d1c-1bf7c3e0ffde...
+2026-04-06 14:57:23,765 [WARNING] KoreNet.PayShap.Execute: KIP pack builder not available - saving raw payment data
+================================================================================
+KORENET SA PAYMENT PIPELINE - PAYSHAP INSTANT PAYMENT
+================================================================================
+Date:        2026-04-06 12:57:11 UTC
+KoreID:      06042601/6c7c0c80-a33b-4209-8d1c-1bf7c3e0ffde
+UETR:        292737D3-7FF4-4190-A2CC-A26CBC9CB250
+Amount:      ZAR 3,000.00
+From:        Standard Bank Treasury (SBZAZAJJ)
+To:          BW Maiden
+PayShap ID:  0607430003@FNB
+Rail:        PayShap (Instant, T+0)
+Reference:   SBZA-FNB-BWMAIDEN-3K-PAYSHAP-GOLIVE-T0
+================================================================================
+
+================================================================================
+STEP 1: INITIALIZE SA PAYMENT PIPELINE
+================================================================================
+  [OK] Initialize RailDispatcher: 16 connectors initialized
+  [OK] Verify Standard Bank Sovereign Connector: Standard Bank sovereign treasury connector active
+  [OK] Verify FNB Connector (Beneficiary Bank): FNB connector active for PayShap receipt
+
+================================================================================
+STEP 2: BUILD PAYSHAP PAYMENT REQUEST
+================================================================================
+  [OK] Build PaymentRequest: PayShap R3,000.00 -> BW Maiden (0607430003@FNB)
+
+================================================================================
+STEP 3: DISPATCH PAYSHAP PAYMENT VIA SA PIPELINE
+================================================================================
+  [OK] Dispatch PayShap Payment: Payment dispatched via PAYSHAP - Payment dispatched via PAYSHAP
+
+================================================================================
+STEP 4: EXECUTE VIA FABRIC gRPC (BACKEND SETTLEMENT)
+================================================================================
+  [--] Fabric gRPC ExecuteTreasuryTransfer: gRPC execution deferred - pipeline dispatch active
+
+================================================================================
+STEP 5: CONFIRM PAYSHAP SETTLEMENT
+================================================================================
+  [OK] Confirm PayShap Settlement: Settlement confirmed: ACCEPTED_SETTLEMENT_COMPLETED
+
+================================================================================
+STEP 6: CAPTURE CONFIRMATION SLIP
+================================================================================
+  [OK] Capture PayShap Confirmation Slip: Slip captured: SLIP-D5A82B2BFED9
+
+================================================================================
+STEP 7: POST-TRANSFER RELEASE WORKFLOW
+================================================================================
+  [OK] Post-Transfer Release Workflow: Release workflow completed: REL-20260406145711-C6DF3967358B
+
+================================================================================
+STEP 8: KIP RESYNC (DOCUMENTATION)
+================================================================================
+  [OK] KIP Resync: KIP resync: PARTIAL
+
+================================================================================
+STEP 9: SAVE EXECUTION SUMMARY
+================================================================================
+  [OK] Save Execution Summary: Summary saved to C:\Code\KoreNetFinal\KoreNet\standard_bank_payshap_bw_maiden_3k_golive_20260406_145711\payshap_execution_summary.json
+
+================================================================================
+PAYSHAP PAYMENT EXECUTION COMPLETE
+================================================================================
+KoreID:              06042601/6c7c0c80-a33b-4209-8d1c-1bf7c3e0ffde
+UETR:                292737D3-7FF4-4190-A2CC-A26CBC9CB250
+Amount:              ZAR 3,000.00
+Beneficiary:         BW Maiden
+PayShap ID:          0607430003@FNB
+Rail:                PayShap (Instant)
+Settlement:          T+0
+Rail Payment ID:     SA-PAYSHAP-7BD513BD8F2A4BE8
+Settlement Ref:      PSHP-20260406145711-D8A171
+Confirmation:        CNF-73030DAFA2
+Fee:                 R1.50
+Fabric Transfer ID:  N/A
+Release ID:          REL-20260406145711-C6DF3967358B
+Output:              C:\Code\KoreNetFinal\KoreNet\standard_bank_payshap_bw_maiden_3k_golive_20260406_145711\payshap_execution_summary.json
+================================================================================

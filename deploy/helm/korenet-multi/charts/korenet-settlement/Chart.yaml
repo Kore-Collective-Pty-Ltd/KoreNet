@@ -1,0 +1,6 @@
+apiVersion: v2
+name: korenet-settlement
+description: KoreNet Settlement — pinned to akskoreneet-westeurope
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

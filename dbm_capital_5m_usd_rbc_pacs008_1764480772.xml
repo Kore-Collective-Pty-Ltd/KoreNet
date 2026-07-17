@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>TRN20251130053250CA8914</MsgId>
+      <CreDtTm>2025-11-30T05:32:52.211975+00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>TRN20251130053250CA8914</InstrId>
+        <EndToEndId>KORE-TXN-47C5BA20-809A</EndToEndId>
+        <TxId>e4219cee-e352-4019-970f-a5961fb4e9c1</TxId>
+        <UETR>e4219cee-e352-4019-970f-a5961fb4e9c1</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">5000000.0</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+          <Nm>KoreNet Infrastructure</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>ROYCATT2</BICFI>
+          <Nm>Royal Bank of Canada</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>CHASUS33</BICFI>
+          <Nm>JP Morgan Chase</Nm>
+        </FinInstnId>
+      </IntrmyAgt1>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr>
+          <StrtNm>KoreNet Primary Settlement Node</StrtNm>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>INVESTEC-NOSTRO-MARJORIE-20B</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>IABOROZAXXX</BICFI>
+          <Nm>Investec Bank Limited</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>ROYCATT2</BICFI>
+          <Nm>Royal Bank of Canada</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>DBM Capital Corp.</Nm>
+        <PstlAdr>
+          <StrtNm>1415 Pound Avenue, Fort Erie, Ontario, Canada L2 5P9</StrtNm>
+          <Ctry>CA</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>4001111</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <Purp>
+        <Cd>OTHR</Cd>
+      </Purp>
+      <RmtInf>
+        <Ustrd>KORENET-DBM-CAPITAL-5M-USD-ESCROW//KORE-TXN-47C5BA20-809A</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

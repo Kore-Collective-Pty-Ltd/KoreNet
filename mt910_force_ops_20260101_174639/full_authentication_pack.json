@@ -1,0 +1,71 @@
+{
+  "lick_signatures": {
+    "LICK_STANDARD": "db3c0fa33d1dfbef5154a631d3939a6046e13deb5c4183d40e62d7acc2546806275a80bc143fe165f5ca13a14c0d99c5077996a88caa47b5b0bf09012158ba20",
+    "LICK_ENHANCED": "eb835c39089326a8a11bfd95ce9a77e0604b1ab6e22fe20e036c13feb80c861a8b02c1f02d871ee7ed1ca142cbef7a9318f114ec91a0c943e1316a045ac77d80",
+    "LICK_SOVEREIGN": "1de0dfb51dcbed56b4e5682fab7c500d4daf99f96dc62e5e86056a8ef4af20a214b469d74361e4bc87b0fe3bc7b1f25e125cb0eeb4a5fbf0419fbaddf7453fb1",
+    "LICK_UNIVERSAL": "0f6c8cd4c9f695ef92144a88434599f32f6fb11b8d82dce3b45afb31d7b1400cf41c4e9d1a13c4404aa8000140e276757f9c663f61dd633f6138692bad8042e6",
+    "LICK_GENESIS": "bc8825606e7bffc4f1f4f8bf7cf510e3ca07e8052fde0bb2943f40b42b5c227843959416bca73674e7d7ea09ecd7816e8d3f2145d62f96b273220b0498ef4805",
+    "LICK_PRIMEVAL": "178f27c0740a1fb7255ab6b1c9ae6ba02fc37b865c15c82daf2645e847cb5299b12f9bce424ea2af85d2961c177c1a89ee4788531bae4887f83c8f0f7e21bffe",
+    "LICK_GRANDMASTER": "bd344ae9874ff758cefa1e5e117453ea5cc56b7e46a23c0822385794d2f02db54e2668e5471c38ae1de704394e1551501f8e5067c5a66795a93c1a9d3d8a1f51",
+    "LICK_OMNISCIENT": "6d4abab61c27e9f81b6a2502415332ca0564a7ff83540aaed0f7c25990bd8078825ebf4fb0bd79966110df7dcd1ef0d112cd072dc24fd4e3f0764386172e10a5",
+    "LICK_TRANSCENDENT": "c7a2c8832c003c2c75b2107f231a112a54b8a24ce43d8231fa55e4cc0c857a2c16724aa3d5a2877510c476dcac7e21b4fec4a9d49b892eaa6a81f3cf4ef1d697",
+    "LICK_ABSOLUTE": "af28410b6fcc75e785c933028bf2b6c5da7afacf66cea2ff7b48d532737b7f3887d5c735beff63f11e0e41bf1e607329a6cd67f55d38ebfbc8e6762c83f8e09f",
+    "LICK_INFINITE": "39cb5062e21b35d063a843c1ccc37f0dd3e57ff663010d4576efb61101c63f81f2415fe1c188910d7bada822ef38a9e56aa5ac0c51e3b40f5c6b9b83f1d54ecb"
+  },
+  "uv_acks": {
+    "UV_STANDARD": {
+      "variant": "UV_STANDARD",
+      "uetr": "73d2f1bb-8add-44c4-a68b-3185fb878ce8",
+      "timestamp": "2026-01-01T17:46:39Z",
+      "ack_hash": "dfb83f2b416e81e62178b460939d45a1e488a1d616e2a384b551a86d204f9062",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_ENHANCED": {
+      "variant": "UV_ENHANCED",
+      "uetr": "73d2f1bb-8add-44c4-a68b-3185fb878ce8",
+      "timestamp": "2026-01-01T17:46:39Z",
+      "ack_hash": "d5aab5fb91cc7cd48df48d31fdb74e8482182f5cb97a3f9f744df721587d5dd7",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_SOVEREIGN": {
+      "variant": "UV_SOVEREIGN",
+      "uetr": "73d2f1bb-8add-44c4-a68b-3185fb878ce8",
+      "timestamp": "2026-01-01T17:46:39Z",
+      "ack_hash": "89ba3e596a0d22e8b5c2772c95fe6abff61dd1e9ba0ed7c8358653a559058647",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_UNIVERSAL": {
+      "variant": "UV_UNIVERSAL",
+      "uetr": "73d2f1bb-8add-44c4-a68b-3185fb878ce8",
+      "timestamp": "2026-01-01T17:46:39Z",
+      "ack_hash": "81eb990a369309799fedc6b74e27ac97518f9c4bb759a1c0e9879bb1890fb68c",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_GENESIS": {
+      "variant": "UV_GENESIS",
+      "uetr": "73d2f1bb-8add-44c4-a68b-3185fb878ce8",
+      "timestamp": "2026-01-01T17:46:39Z",
+      "ack_hash": "922db69c2c6506f539a559b454e8512f4baf164ce7edbaea41fbc3da19d6c5b5",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_PRIMEVAL": {
+      "variant": "UV_PRIMEVAL",
+      "uetr": "73d2f1bb-8add-44c4-a68b-3185fb878ce8",
+      "timestamp": "2026-01-01T17:46:39Z",
+      "ack_hash": "155f39c52c4386184706a944b001d683a82ad07e28ff157cd1692d58ac297cab",
+      "status": "ACKNOWLEDGED"
+    }
+  },
+  "omnivision": {
+    "type": "OMNIVISION",
+    "scope": "FULL_VISIBILITY",
+    "hash": "d2de73f7ea3778584f5629c890c0a741f90fc3ab9ceb8e922933120375e240746b2e71d0a325ecbcc759399d557f088064618c27eb7593bf65accf2f2737935c",
+    "status": "ACTIVE"
+  },
+  "genesis": {
+    "type": "GENESIS",
+    "authority": "PRIMEVAL_GRANDMASTER",
+    "hash": "26802e160b4a6c155b42898a27067010bd5609de5821b5a38e5035b737ae58c17b44c17ebf4d256c5acf511535a5a93ded0cd83bb2ac4559b5fba95fdd0ef114",
+    "status": "AUTHORIZED"
+  }
+}

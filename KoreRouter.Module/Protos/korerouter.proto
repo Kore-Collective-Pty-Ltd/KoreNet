@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreRouter.Module.Protos";
+
+package korerouter;
+
+service KoreRouterService {
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+  rpc FindOptimalRoute (RouteRequest) returns (RouteResponse);
+  rpc CalculateTransactionCost (CostRequest) returns (CostResponse);
+  rpc GetAvailableRoutes (AvailableRoutesRequest) returns (AvailableRoutesResponse);
+  rpc ValidateRoute (ValidateRouteRequest) returns (ValidateRouteResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+}
+
+message RouteRequest {
+  string kore_id = 1;
+  double amount = 2;
+  string source_currency = 3;
+  string target_currency = 4;
+  string priority = 5;
+  repeated string preferred_rails = 6;
+}
+
+message RouteResponse {
+  string kore_id = 1;
+  string selected_rail = 2;
+  double total_cost = 3;
+  double estimated_time_seconds = 4;
+  string optimization_reason = 5;
+  repeated RouteStep steps = 6;
+}
+
+message RouteStep {
+  string kore_id = 1;
+  string rail_type = 2;
+  string provider = 3;
+  double cost = 4;
+  double time_seconds = 5;
+  string description = 6;
+}
+
+message CostRequest {
+  double amount = 1;
+  string currency = 2;
+  string rail_type = 3;
+  string provider = 4;
+}
+
+message CostResponse {
+  double fixed_fee = 1;
+  double liquidity_cost = 2;
+  double regulatory_cost = 3;
+  double total_cost = 4;
+}
+
+message AvailableRoutesRequest {
+  double amount = 1;
+  string source_currency = 2;
+  string target_currency = 3;
+}
+
+message AvailableRoutesResponse {
+  repeated RouteOption routes = 1;
+}
+
+message RouteOption {
+  string rail_type = 1;
+  string provider = 2;
+  double cost = 3;
+  double time_seconds = 4;
+  bool available = 5;
+}
+
+message ValidateRouteRequest {
+  string kore_id = 1;
+  double amount = 2;
+  string rail_type = 3;
+}
+
+message ValidateRouteResponse {
+  bool is_valid = 1;
+  string validation_message = 2;
+  repeated string compliance_checks = 3;
+}

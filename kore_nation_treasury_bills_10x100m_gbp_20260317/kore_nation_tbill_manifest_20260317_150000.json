@@ -1,0 +1,78 @@
+{
+  "manifest": {
+    "document_type": "TREASURY_BILL_BATCH_MANIFEST",
+    "batch_id": "KORE-TBILL-BATCH-20260317-10x100M",
+    "isin": "ZAKN1TBILL40",
+    "cusip": "KN1TBILL4",
+    "issuer": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "total_bills": 10,
+    "denomination": 100000000,
+    "total_value": 1000000000,
+    "coupon": "7.5%",
+    "currency": "GBP",
+    "issue_date": "2026-03-17",
+    "maturity_date": "2031-03-16",
+    "created_at": "2026-03-17T15:00:00.000000+00:00",
+    "status": "FINAL"
+  },
+  "files": [
+    "kore_nation_tbill_batch_certificate_20260317_150000.json",
+    "kore_nation_tbill_isin_registration_20260317_150000.json",
+    "kore_nation_tbill_depository_registration_20260317_150000.json",
+    "kore_nation_tbill_global_searchability_20260317_150000.json",
+    "kore_nation_tbill_prospectus_20260317_150000.json",
+    "kore_nation_tbill_blackscreen_20260317_150000.txt",
+    "kore_nation_tbill_blackscreen_20260317_150000.png",
+    "Kore_Nation_Treasury_Bills_Final_Pack_20260317_150000.pdf",
+    "kore_nation_tbill_001_certificate_20260317_150000.json",
+    "kore_nation_tbill_001_ownership_20260317_150000.json",
+    "kore_nation_tbill_002_certificate_20260317_150000.json",
+    "kore_nation_tbill_002_ownership_20260317_150000.json",
+    "kore_nation_tbill_003_certificate_20260317_150000.json",
+    "kore_nation_tbill_003_ownership_20260317_150000.json",
+    "kore_nation_tbill_004_certificate_20260317_150000.json",
+    "kore_nation_tbill_004_ownership_20260317_150000.json",
+    "kore_nation_tbill_005_certificate_20260317_150000.json",
+    "kore_nation_tbill_005_ownership_20260317_150000.json",
+    "kore_nation_tbill_006_certificate_20260317_150000.json",
+    "kore_nation_tbill_006_ownership_20260317_150000.json",
+    "kore_nation_tbill_007_certificate_20260317_150000.json",
+    "kore_nation_tbill_007_ownership_20260317_150000.json",
+    "kore_nation_tbill_008_certificate_20260317_150000.json",
+    "kore_nation_tbill_008_ownership_20260317_150000.json",
+    "kore_nation_tbill_009_certificate_20260317_150000.json",
+    "kore_nation_tbill_009_ownership_20260317_150000.json",
+    "kore_nation_tbill_010_certificate_20260317_150000.json",
+    "kore_nation_tbill_010_ownership_20260317_150000.json"
+  ],
+  "total_files": 28,
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED",
+      "date": "2026-03-17"
+    }
+  ],
+  "blockchain_anchor": "73d55bb80db674c2a86c94b485f4dc53186cfc32965daa5c83e2d739c729626c",
+  "batch_uetr": "f9cc1f8c-dac3-5ff9-96f4-8ca1cfd1a4fe"
+}

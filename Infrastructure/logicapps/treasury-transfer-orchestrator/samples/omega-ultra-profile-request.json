@@ -1,0 +1,79 @@
+{
+  "$schema": "https://korenet.cloud/schemas/treasury-transfer-request.json",
+  "description": "Sample OMEGA_ULTRA profile treasury transfer request - Strict validations with dual-control approval",
+  "version": "7.7.7",
+  "request": {
+    "issuingBankName": "ABSA Bank",
+    "issuingBankCountry": "ZA",
+    "issuingBankTreasuryAccountRef": "TREASURY-USD-ABSA-001",
+    "railPreference": "SWIFT",
+    "amount": 10000000.00,
+    "currency": "USD",
+    "valueDate": "2025-12-18",
+    "beneficiary": {
+      "name": "Kore Collective International Ltd",
+      "bankName": "HSBC",
+      "accountType": "Current",
+      "accountNumberOrIban": "GB82WEST12345698765432",
+      "branchCodeOrSortCodeOrRouting": "400515",
+      "branchName": "Canary Wharf",
+      "bankBicSwift": "HSBCGB2L",
+      "beneficiaryCountry": "GB",
+      "beneficiaryAddress": "8 Canada Square, Canary Wharf, London E14 5HQ, United Kingdom"
+    },
+    "referenceLine": "Treasury Transfer - OMEGA_ULTRA Profile - High Value Settlement HVS-2025-001",
+    "suspensiveConditions": {
+      "requireAccountConfirmation": true,
+      "requireNameMatch": true,
+      "allowPartial": false,
+      "maxRetries": 5
+    },
+    "approvals": {
+      "requiredApprovers": 3,
+      "approverIds": [
+        "general-benjii",
+        "bw-maiden",
+        "treasury-manager-001"
+      ]
+    },
+    "complianceTags": {
+      "purposeOfPayment": "High Value Settlement - Cross-Border Treasury Transfer",
+      "invoiceOrCaseId": "HVS-2025-001",
+      "kycReference": "KYC-KORE-INTL-2024-001",
+      "amlScreeningRequired": true
+    },
+    "executionProfile": "OMEGA_ULTRA",
+    "correlationId": "CORR-OMEGA-20251218-001",
+    "requestedBy": "treasury.executive@korenet.vip",
+    "metadata": {
+      "source": "KoreNet.API",
+      "department": "Treasury",
+      "costCenter": "CC-TREASURY-HV-001",
+      "riskCategory": "HIGH_VALUE",
+      "approvalChain": "DUAL_CONTROL"
+    }
+  },
+  "expectedBehavior": {
+    "railDetermination": "SWIFT (cross-border ZA -> GB)",
+    "validationSteps": [
+      "S0: Parameter validation + strict schema validation",
+      "S1: Beneficiary confirmation (mandatory)",
+      "S2: Compliance checks (KYC/AML/Sanctions - enhanced)",
+      "S3: LICK signing with multi-signature validation (3 signers)",
+      "S4: UV + OmniVision pre-check (mandatory snapshot)",
+      "S5: Bank execution via SWIFT MT103",
+      "S6: Acknowledgement receipt with UETR tracking",
+      "S7: Ledger write with forced merge",
+      "S8: OmniVision post-check (mandatory snapshot)",
+      "S9: Ledger merge & sync (CoreLedger + KoreData + Cosmos)",
+      "S10: Audit pack generation (maximum verbosity)"
+    ],
+    "auditVerbosity": "Maximum",
+    "multiSignatureRequired": true,
+    "multiSignatureThreshold": 3,
+    "globalBroadcast": false,
+    "forcedLedgerMerge": true,
+    "retriesWithEscalation": true,
+    "prePostSnapshotsMandatory": true
+  }
+}

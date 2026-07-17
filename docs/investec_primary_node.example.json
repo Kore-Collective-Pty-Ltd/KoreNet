@@ -1,0 +1,128 @@
+{
+  "branding": "#NotOnMyF!@kingContinent (#NOMFC)",
+  "registeredName": "The 4one7 Movement NPO",
+  "currencies": ["EUR","USD","ZAR","USDT","USDC","BTC","ETH","BNB","SOL"],
+  "sovereign": {
+    "role": "SovereignInfinity",
+    "bankName": "Investec Bank Limited",
+    "swiftBic": "IVESZAJJ",
+    "sovereignAccountNumber": "77762534AM-519",
+    "currency": "USD",
+    "authorizedSigners": ["TBD"],
+    "multiSigThreshold": 3,
+    "custodianId": "julius-divinigracia-4one7-movement@korenet.vip",
+    "ownerName": "Julius Divinigracia & NOMFC [registered: The 4one7 Movement NPO]",
+    "enableInfinityFeatures": true
+  },
+  "operational": {
+    "role": "Operational",
+    "bankName": "Capitec",
+    "swiftBic": "CABLZAJJ",
+    "accountNumber": "1560706447",
+    "branchCode": "470010",
+    "ownerName": "BW Maiden",
+    "currency": "ZAR",
+    "custodianId": "TBD",
+    "signers": ["TBD"],
+    "multiSigThreshold": 2,
+    "weeklyLimit": 1000000,
+    "dailyLimit": 100000,
+    "balance": 0,
+    "reference": "TBD"
+  },
+  "treasury": {
+    "role": "Treasury",
+    "bankName": "Capitec Business",
+    "swiftBic": "CABLZAJJ",
+    "accountNumber": "4001262282",
+    "ownerName": "Lance Wilfred Brogden",
+    "currency": "ZAR",
+    "custodianId": "TBD",
+    "signers": ["TBD"],
+    "multiSigThreshold": 2,
+    "weeklyLimit": 1000000,
+    "dailyLimit": 100000,
+    "balance": 0,
+    "reference": "TBD"
+  },
+  "collateral": {
+    "role": "Collateral",
+    "bankName": "First National Bank",
+    "swiftBic": "FIRNZAJJ",
+    "accountNumber": "6304 2640 359",
+    "accountName": "Dixon Attorneys",
+    "reference": "Kore",
+    "currency": "ZAR",
+    "custodianId": "TBD",
+    "signers": ["TBD"],
+    "multiSigThreshold": 2,
+    "weeklyLimit": 1000000,
+    "dailyLimit": 100000,
+    "balance": 0
+  },
+  "compliance": {
+    "role": "Compliance",
+    "bankName": "TBD",
+    "swiftBic": "TBD",
+    "accountNumber": "TBD",
+    "currency": "USD",
+    "custodianId": "TBD",
+    "signers": ["TBD"],
+    "multiSigThreshold": 2
+  },
+  "escrow": {
+    "role": "Escrow",
+    "bankName": "Media Law Group IOLTA / Bank of America",
+    "swiftBic": "BOFAUS3N",
+    "accountNumber": "138135116634",
+    "achRoutingNumber": "125000024",
+    "wireRoutingNumber": "026009593",
+    "currency": "USD",
+    "custodianId": "Lara@medialawgroup.net",
+    "accountHolder": "Laura Ann Lavi, Esq.",
+    "officeAddress": "999 N Northlake Way, Suite 207, Seattle, WA 98103",
+    "contactPhone": "206.551.9847",
+    "contactEmail": "Lara@medialawgroup.net",
+    "escrowType": "MULTI_PARTY_JOINT_ESCROW",
+    "escrowParties": [
+      "Julius Divinigracia",
+      "The 4one7 Movement NPO",
+      "Moses Ediomu (Beneficiary)",
+      "NCBA Bank Uganda Limited"
+    ],
+    "releaseConditions": [
+      "MULTI_SIGNATURE_APPROVAL",
+      "BENEFICIARY_CONFIRMATION",
+      "BANK_VERIFICATION",
+      "COMPLIANCE_CHECK"
+    ],
+    "escrowThreshold": 100000.0,
+    "autoReleaseEnabled": true,
+    "timeoutHours": 72
+  },
+  "flashline": {
+    "partners": [
+      { "type": "Exchange", "name": "OVEX", "endpoint": "https://api.ovex.io/v2", "authMode": "Bearer", "enabled": true }
+    ]
+  },
+  "mirror": {
+    "alphaOmegaEnabled": true,
+    "timelineEnabled": true
+  },
+  "governance": {
+    "killSwitchEnabled": true,
+    "quarantineEnabled": true,
+    "amountCeilings": [
+      { "currency": "USD", "daily": 1000000, "perTx": 100000 },
+      { "currency": "ZAR", "daily": 15000000, "perTx": 1500000 }
+    ],
+    "velocityRules": [],
+    "geofencing": [],
+    "aiRiskGates": true
+  },
+  "optionalFeatures": {
+    "esgEnabled": true,
+    "tokenizedAssetsEnabled": true,
+    "aiDashboardsEnabled": true
+  }
+}

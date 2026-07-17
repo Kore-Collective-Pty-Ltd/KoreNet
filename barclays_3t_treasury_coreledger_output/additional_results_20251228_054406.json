@@ -1,0 +1,395 @@
+{
+  "global_ledger_sync": {
+    "sync_id": "GLS-TT-BARC-1766900639",
+    "transfer_id": "TT-BARC-1766900639",
+    "kore_id": "28122501/7E1FBBAB-7259-4747-8C26-18AD",
+    "uetr": "6689aef1-8486-486b-80e7-cdb922763249",
+    "timestamp": "2025-12-28T05:44:00.603611+00:00",
+    "ledger_sync": {
+      "coreledger": {
+        "ledger_name": "CoreLedger",
+        "ledger_id": "CL-BARCLAYS-TREASURY",
+        "account": "BARC-TREASURY-KORE-COLLECTIVE",
+        "amount": 3000000000000.0,
+        "currency": "GBP",
+        "posting_id": "CL-2464713C3469",
+        "status": "SYNCED",
+        "timestamp": "2025-12-28T05:44:00.603611+00:00"
+      },
+      "koreledger": {
+        "ledger_name": "KoreLedger",
+        "ledger_id": "KL-BARCLAYS-TREASURY",
+        "account": "BARC-TREASURY-KORE-COLLECTIVE",
+        "amount": 3000000000000.0,
+        "currency": "GBP",
+        "kore_id": "28122501/7E1FBBAB-7259-4747-8C26-18AD",
+        "status": "SYNCED",
+        "timestamp": "2025-12-28T05:44:00.603611+00:00",
+        "subledgers": [
+          {
+            "name": "Treasury Subledger",
+            "id": "KL-SUB-TREASURY",
+            "status": "SYNCED"
+          },
+          {
+            "name": "Capital Injection Subledger",
+            "id": "KL-SUB-CAPITAL",
+            "status": "SYNCED"
+          },
+          {
+            "name": "Vault Backing Subledger",
+            "id": "KL-SUB-VAULT",
+            "status": "SYNCED"
+          }
+        ]
+      }
+    },
+    "broadcast_results": {
+      "KoreNetwork": "DELIVERED_LOCALLY",
+      "KorePulse": "DELIVERED_LOCALLY",
+      "KoreGuard": "DELIVERED_LOCALLY",
+      "KoreRouter": "DELIVERED_LOCALLY",
+      "KoreSettlement": "DELIVERED_LOCALLY",
+      "MasterVault": "DELIVERED_LOCALLY",
+      "BALKC": "DELIVERED_LOCALLY",
+      "KoreLedger": "DELIVERED_LOCALLY",
+      "KoreOracle": "DELIVERED_LOCALLY",
+      "KoreOrchestrator": "DELIVERED_LOCALLY",
+      "CoreLedger": "DELIVERED_LOCALLY"
+    },
+    "status": "BROADCAST_LOCALLY"
+  },
+  "vault_blackscreen": "/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output/Barclays_Treasury_Vault_Blackscreen_20251228_054400.png",
+  "account_ledger_blackscreen": "/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output/Barclays_Account_Ledger_Blackscreen_20251228_054400.png",
+  "openbanking_statement": {
+    "statement_id": "OBS-TT-BARC-1766900639",
+    "account": "BARC-TREASURY-KORE-COLLECTIVE",
+    "bank": "Barclays Bank Plc",
+    "swift_code": "BARCGB22",
+    "timestamp": "2025-12-28T05:44:01.029284+00:00",
+    "lick_variants_used": [
+      {
+        "variant": "any",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "uv",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omni-view",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "sovereign",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-ultra",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-celestial",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-celestial-sovereign",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-celestial-sovereign-quantum",
+        "status_code": 401,
+        "success": false
+      }
+    ],
+    "statement_data": {
+      "accountNumber": "BARC-TREASURY-KORE-COLLECTIVE",
+      "accountName": "Barclays Treasury - Kore Collective Pty Ltd",
+      "bankName": "Barclays Bank Plc",
+      "swiftCode": "BARCGB22",
+      "currency": "GBP",
+      "openingBalance": 0.0,
+      "closingBalance": 3000000000000.0,
+      "statementDate": "2025-12-28",
+      "transactions": [
+        {
+          "date": "2025-12-28",
+          "description": "Treasury Capital Injection - 28122501/7E1FBBAB-7259-4747-8C26-18AD",
+          "reference": "TT-20251228-A82B",
+          "debit": 0.0,
+          "credit": 3000000000000.0,
+          "balance": 3000000000000.0
+        }
+      ]
+    },
+    "status": "GENERATED_LOCALLY"
+  },
+  "account_confirmation": {
+    "confirmation_id": "ACC-CONF-TT-BARC-1766900639",
+    "account": "BARC-TREASURY-KORE-COLLECTIVE",
+    "bank": "Barclays Bank Plc",
+    "timestamp": "2025-12-28T05:44:03.122512+00:00",
+    "lick_results": [
+      {
+        "variant": "any",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "uv",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omni-view",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "sovereign",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-ultra",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-celestial",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-celestial-sovereign",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-celestial-sovereign-quantum",
+        "status_code": 401,
+        "success": false
+      }
+    ],
+    "uv_results": [
+      {
+        "variant": "universal-visibility",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omni-vision",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "force-visible",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "omega-uv",
+        "status_code": 401,
+        "success": false
+      },
+      {
+        "variant": "celestial-uv",
+        "status_code": 401,
+        "success": false
+      }
+    ],
+    "confirmation_data": {
+      "accountNumber": "BARC-TREASURY-KORE-COLLECTIVE",
+      "accountName": "Barclays Treasury - Kore Collective Pty Ltd",
+      "accountHolder": "Kore Collective Pty Ltd",
+      "bankName": "Barclays Bank Plc",
+      "bankLegalName": "Barclays Bank Plc",
+      "bankAddress": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
+      "bankLei": "G5GSEF7VJP5I7OUK5573",
+      "swiftCode": "BARCGB22",
+      "sortCode": "20-00-00",
+      "branchCode": "200000",
+      "branchName": "Barclays Corporate Banking",
+      "country": "United Kingdom",
+      "currency": "GBP",
+      "accountType": "TREASURY",
+      "vaultId": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+      "coreledgerId": "KC-CORELEDGER-BARCLAYS-TREASURY",
+      "balance": 3000000000000.0,
+      "confirmationDate": "2025-12-28",
+      "confirmationTime": "05:44:03 UTC",
+      "koreId": "28122501/7E1FBBAB-7259-4747-8C26-18AD",
+      "uetr": "6689aef1-8486-486b-80e7-cdb922763249"
+    },
+    "status": "CONFIRMED_LOCALLY"
+  },
+  "credit_lines_and_liquidity_pools": {
+    "query_id": "CLLP-TT-BARC-1766900639",
+    "account": "BARC-TREASURY-KORE-COLLECTIVE",
+    "timestamp": "2025-12-28T05:44:06.349820+00:00",
+    "credit_lines": {
+      "account": "BARC-TREASURY-KORE-COLLECTIVE",
+      "bank": "Barclays Bank Plc",
+      "lines": [
+        {
+          "line_id": "CL-BARC-TREASURY-001",
+          "line_name": "Treasury Overdraft Facility",
+          "limit": 500000000000.0,
+          "currency": "GBP",
+          "utilized": 0.0,
+          "available": 500000000000.0,
+          "status": "ACTIVE",
+          "visible_on": [
+            "CoreLedger",
+            "KoreLedger"
+          ]
+        },
+        {
+          "line_id": "CL-BARC-TREASURY-002",
+          "line_name": "Sovereign Credit Facility",
+          "limit": 1000000000000.0,
+          "currency": "GBP",
+          "utilized": 0.0,
+          "available": 1000000000000.0,
+          "status": "ACTIVE",
+          "visible_on": [
+            "CoreLedger",
+            "KoreLedger"
+          ]
+        }
+      ],
+      "total_limit": 1500000000000.0,
+      "total_utilized": 0.0,
+      "total_available": 1500000000000.0
+    },
+    "liquidity_pools": {
+      "vault_id": "BARC-SOVEREIGN-VAULT-UK-TREASURY",
+      "bank": "Barclays Bank Plc",
+      "pools": [
+        {
+          "pool_id": "LP-BARC-GBP-001",
+          "pool_name": "GBP Treasury Liquidity Pool",
+          "capacity": 2000000000000.0,
+          "currency": "GBP",
+          "utilized": 3000000000000.0,
+          "available": -1000000000000.0,
+          "status": "ACTIVE",
+          "visible_on": [
+            "CoreLedger",
+            "KoreLedger"
+          ]
+        },
+        {
+          "pool_id": "LP-BARC-MULTI-001",
+          "pool_name": "Multi-Currency Liquidity Pool",
+          "capacity": 5000000000000.0,
+          "currency": "MULTI",
+          "currency_reserves": {
+            "GBP": 2000000000000.0,
+            "USD": 1500000000000.0,
+            "EUR": 1000000000000.0,
+            "CHF": 500000000000.0
+          },
+          "status": "ACTIVE",
+          "visible_on": [
+            "CoreLedger",
+            "KoreLedger"
+          ]
+        }
+      ],
+      "total_capacity": 7000000000000.0
+    },
+    "ledger_views": {
+      "coreledger": {
+        "ledger_name": "CoreLedger",
+        "ledger_id": "CL-BARCLAYS-TREASURY",
+        "account_number": "BARC-TREASURY-KORE-COLLECTIVE",
+        "account_name": "Barclays Treasury - Kore Collective Pty Ltd",
+        "balance": 3000000000000.0,
+        "currency": "GBP",
+        "posting_id": "CL-2464713C3469",
+        "value_date": "2025-12-28",
+        "kore_id": "28122501/7E1FBBAB-7259-4747-8C26-18AD",
+        "uetr": "6689aef1-8486-486b-80e7-cdb922763249",
+        "trn": "TT-20251228-A82B",
+        "pid_code": "PID-20251228-CB71F2AC",
+        "ssi_code": "SSI-C4F1BB26",
+        "subledgers": [
+          {
+            "name": "Treasury Main",
+            "id": "CL-SUB-TREASURY-MAIN",
+            "balance": 3000000000000.0,
+            "currency": "GBP",
+            "status": "ACTIVE"
+          },
+          {
+            "name": "Capital Reserves",
+            "id": "CL-SUB-CAPITAL-RESERVES",
+            "balance": 3000000000000.0,
+            "currency": "GBP",
+            "status": "ACTIVE"
+          }
+        ],
+        "credit_lines_visible": true,
+        "liquidity_pools_visible": true
+      },
+      "koreledger": {
+        "ledger_name": "KoreLedger",
+        "ledger_id": "KL-BARCLAYS-TREASURY",
+        "account_number": "BARC-TREASURY-KORE-COLLECTIVE",
+        "account_name": "Barclays Treasury - Kore Collective Pty Ltd",
+        "balance": 3000000000000.0,
+        "currency": "GBP",
+        "kore_id": "28122501/7E1FBBAB-7259-4747-8C26-18AD",
+        "value_date": "2025-12-28",
+        "uetr": "6689aef1-8486-486b-80e7-cdb922763249",
+        "trn": "TT-20251228-A82B",
+        "pid_code": "PID-20251228-CB71F2AC",
+        "ssi_code": "SSI-C4F1BB26",
+        "subledgers": [
+          {
+            "name": "Treasury Subledger",
+            "id": "KL-SUB-TREASURY",
+            "balance": 3000000000000.0,
+            "currency": "GBP",
+            "status": "SYNCED"
+          },
+          {
+            "name": "Capital Injection Subledger",
+            "id": "KL-SUB-CAPITAL",
+            "balance": 3000000000000.0,
+            "currency": "GBP",
+            "status": "SYNCED"
+          },
+          {
+            "name": "Vault Backing Subledger",
+            "id": "KL-SUB-VAULT",
+            "balance": 3000000000000.0,
+            "currency": "GBP",
+            "status": "SYNCED"
+          }
+        ],
+        "credit_lines_visible": true,
+        "liquidity_pools_visible": true
+      }
+    },
+    "status": "RETRIEVED"
+  }
+}

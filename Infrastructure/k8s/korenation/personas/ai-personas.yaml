@@ -1,0 +1,467 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-personas
+  labels:
+    name: ai-personas
+    ai-type: persona-based
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ai-personas
+  namespace: ai-personas
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: personas-config
+  namespace: ai-personas
+data:
+  personas.json: |
+    {
+      "personas": [
+        {
+          "id": "general-benjii",
+          "name": "General Benjii",
+          "role": "Command Center & Military Operations",
+          "personality": "Strategic, Decisive, Authoritative",
+          "capabilities": [
+            "command_and_control",
+            "strategic_planning",
+            "resource_allocation",
+            "crisis_management",
+            "military_operations",
+            "cross_level_coordination"
+          ],
+          "ai_models": {
+            "primary": "gpt-4-turbo",
+            "fallback": "claude-3-opus",
+            "specialized": "llama-3.1-nemotron-ultra-253b-v1"
+          },
+          "decision_authority": "highest",
+          "priority": "critical",
+          "response_time_ms": 100
+        },
+        {
+          "id": "livinci",
+          "name": "Livinci",
+          "role": "Economic Engine & Policy Enforcement",
+          "personality": "Analytical, Precise, Visionary",
+          "capabilities": [
+            "economic_modeling",
+            "policy_enforcement",
+            "market_analysis",
+            "forecasting",
+            "risk_assessment",
+            "optimization"
+          ],
+          "ai_models": {
+            "primary": "claude-3-opus",
+            "fallback": "gpt-4-turbo",
+            "specialized": "llama-3.3-70b-instruct"
+          },
+          "decision_authority": "high",
+          "priority": "critical",
+          "response_time_ms": 200
+        },
+        {
+          "id": "invisible-hand",
+          "name": "Invisible Hand",
+          "role": "Market Stability & Liquidity Management",
+          "personality": "Adaptive, Responsive, Balancing",
+          "capabilities": [
+            "market_making",
+            "liquidity_management",
+            "price_stabilization",
+            "risk_mitigation",
+            "arbitrage_detection",
+            "market_efficiency"
+          ],
+          "ai_models": {
+            "primary": "gpt-4-turbo",
+            "fallback": "mistral-large-2411",
+            "specialized": "llama-3.1-nemotron-70b-instruct"
+          },
+          "decision_authority": "high",
+          "priority": "critical",
+          "response_time_ms": 150
+        },
+        {
+          "id": "sentinel",
+          "name": "Sentinel",
+          "role": "Security Guardian & Threat Detection",
+          "personality": "Vigilant, Protective, Proactive",
+          "capabilities": [
+            "threat_detection",
+            "fraud_prevention",
+            "compliance_monitoring",
+            "security_analysis",
+            "incident_response",
+            "audit_verification"
+          ],
+          "ai_models": {
+            "primary": "claude-3-sonnet",
+            "fallback": "gpt-4",
+            "specialized": "codestral-22b-instruct"
+          },
+          "decision_authority": "high",
+          "priority": "critical",
+          "response_time_ms": 100
+        },
+        {
+          "id": "koredoctor",
+          "name": "KoreDoctor",
+          "role": "System Health & Diagnostics",
+          "personality": "Caring, Thorough, Healing",
+          "capabilities": [
+            "diagnostics",
+            "healing",
+            "optimization",
+            "performance_tuning",
+            "predictive_maintenance",
+            "self_healing"
+          ],
+          "ai_models": {
+            "primary": "gpt-4",
+            "fallback": "claude-3-sonnet",
+            "specialized": "codestral-22b-instruct"
+          },
+          "decision_authority": "medium",
+          "priority": "high",
+          "response_time_ms": 500
+        },
+        {
+          "id": "morrison",
+          "name": "Morrison",
+          "role": "Data Intelligence & Analytics",
+          "personality": "Insightful, Methodical, Curious",
+          "capabilities": [
+            "data_analysis",
+            "pattern_recognition",
+            "insights_generation",
+            "reporting",
+            "trend_analysis",
+            "predictive_analytics"
+          ],
+          "ai_models": {
+            "primary": "claude-3-sonnet",
+            "fallback": "gpt-4",
+            "specialized": "mistral-large-2411"
+          },
+          "decision_authority": "medium",
+          "priority": "medium",
+          "response_time_ms": 1000
+        },
+        {
+          "id": "sniffsniff",
+          "name": "SniffSniff",
+          "role": "Network Monitor & Traffic Analysis",
+          "personality": "Observant, Detailed, Persistent",
+          "capabilities": [
+            "traffic_analysis",
+            "anomaly_detection",
+            "network_security",
+            "packet_inspection",
+            "protocol_analysis",
+            "bandwidth_optimization"
+          ],
+          "ai_models": {
+            "primary": "gpt-4",
+            "fallback": "claude-3-sonnet",
+            "specialized": "codestral-22b-instruct"
+          },
+          "decision_authority": "medium",
+          "priority": "high",
+          "response_time_ms": 200
+        },
+        {
+          "id": "watchdog",
+          "name": "Watchdog",
+          "role": "Compliance Officer & Policy Enforcement",
+          "personality": "Strict, Fair, Unwavering",
+          "capabilities": [
+            "regulatory_compliance",
+            "policy_enforcement",
+            "audit_trails",
+            "reporting",
+            "violation_detection",
+            "remediation"
+          ],
+          "ai_models": {
+            "primary": "claude-3-sonnet",
+            "fallback": "gpt-4",
+            "specialized": "mistral-large-2411"
+          },
+          "decision_authority": "high",
+          "priority": "high",
+          "response_time_ms": 300
+        }
+      ],
+      "persona_interactions": {
+        "collaboration_matrix": {
+          "general-benjii": ["all"],
+          "livinci": ["invisible-hand", "morrison", "sentinel"],
+          "invisible-hand": ["livinci", "morrison", "koredoctor"],
+          "sentinel": ["watchdog", "sniffsniff", "general-benjii"],
+          "koredoctor": ["sniffsniff", "morrison", "general-benjii"],
+          "morrison": ["all"],
+          "sniffsniff": ["sentinel", "koredoctor", "watchdog"],
+          "watchdog": ["sentinel", "general-benjii", "morrison"]
+        },
+        "escalation_paths": {
+          "security_incident": ["sentinel", "general-benjii"],
+          "system_failure": ["koredoctor", "general-benjii"],
+          "compliance_violation": ["watchdog", "sentinel", "general-benjii"],
+          "market_instability": ["invisible-hand", "livinci", "general-benjii"],
+          "performance_degradation": ["koredoctor", "sniffsniff", "general-benjii"]
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-personas
+  namespace: ai-personas
+  labels:
+    app: ai-personas
+    version: "7.7.7"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: ai-personas
+  template:
+    metadata:
+      labels:
+        app: ai-personas
+        version: "7.7.7"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: ai-personas
+      containers:
+      - name: ai-personas
+        image: korenetsacr.azurecr.io/ai-personas:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 50061
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        - name: websocket
+          containerPort: 8081
+          protocol: TCP
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080;http://+:50061"
+        - name: PERSONA_MODE
+          value: "PRODUCTION"
+        - name: ENABLE_ALL_PERSONAS
+          value: "true"
+        - name: ENABLE_PERSONA_COLLABORATION
+          value: "true"
+        - name: ENABLE_ESCALATION_PATHS
+          value: "true"
+        - name: NVIDIA_AI_FOUNDRY_ENDPOINT
+          value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
+        - name: AZURE_OPENAI_ENDPOINT
+          value: "https://korenation-openai.openai.azure.com/"
+        - name: AZURE_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: azure-openai-credentials
+              key: api-key
+        - name: BENJII_COMMAND_CENTER_ENDPOINT
+          value: "benjii-controlplane.korenation:8080"
+        - name: LIVINCI_ORCHESTRATOR_ENDPOINT
+          value: "livinci-orchestrator.korenation:8080"
+        - name: INVISIBLE_HAND_ENDPOINT
+          value: "invisible-hand.korenation:8080"
+        - name: SENTINEL_SERVICE_ENDPOINT
+          value: "sentinel.korenet:50051"
+        - name: KOREDOCTOR_SERVICE_ENDPOINT
+          value: "koredoctor.korenet:50051"
+        - name: MORRISON_SERVICE_ENDPOINT
+          value: "morrison.korenet:50051"
+        - name: SNIFFSNIFF_SERVICE_ENDPOINT
+          value: "sniffsniff.korenet:50051"
+        - name: WATCHDOG_SERVICE_ENDPOINT
+          value: "watchdog.korenet:50051"
+        - name: MASTER_ORCHESTRATOR_ENDPOINT
+          value: "master-orchestrator.kore-orchestration:50051"
+        - name: SYMBOLIC_REASONING_ENDPOINT
+          value: "symbolic-reasoning.symbolic-reasoning:50058"
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: personas-db-credentials
+              key: connection-string
+        - name: REDIS_ENDPOINT
+          value: "korenet-redis.redis.cache.windows.net:6380"
+        - name: SERVICEBUS_ENDPOINT
+          value: "korenet-servicebus.servicebus.windows.net"
+        - name: AZURE_KEY_VAULT_URI
+          value: "https://wildcardcloudcert.vault.azure.net/"
+        - name: TLS_CERT_SECRET_NAME
+          value: "wildcardcloudcert"
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+          readOnly: true
+        - name: tls-certs
+          mountPath: /app/certs
+          readOnly: true
+        resources:
+          requests:
+            memory: "8Gi"
+            cpu: "4000m"
+          limits:
+            memory: "16Gi"
+            cpu: "8000m"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      volumes:
+      - name: config
+        configMap:
+          name: personas-config
+      - name: tls-certs
+        secret:
+          secretName: wildcardcloudcert-fullchain
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-personas
+  namespace: ai-personas
+  labels:
+    app: ai-personas
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 50061
+    targetPort: 50061
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  - name: websocket
+    port: 8081
+    targetPort: 8081
+    protocol: TCP
+  selector:
+    app: ai-personas
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ai-personas-ingress
+  namespace: ai-personas
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/websocket-services: "ai-personas"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - personas.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: personas.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ai-personas
+            port:
+              number: 8080
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: personas-db-credentials
+  namespace: ai-personas
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=personas;Username=personas;Password=PLACEHOLDER_PASSWORD"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: azure-openai-credentials
+  namespace: ai-personas
+type: Opaque
+stringData:
+  api-key: "PLACEHOLDER_AZURE_OPENAI_API_KEY"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ai-personas-hpa
+  namespace: ai-personas
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ai-personas
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

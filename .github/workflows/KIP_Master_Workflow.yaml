@@ -1,0 +1,9 @@
+name: KIP_Master_Workflow (documentation placeholder)
+on:
+  workflow_dispatch:
+
+jobs:
+  noop:
+    runs-on: self-hosted
+    steps:
+      - run: echo "This file serves as documentation and is intentionally a no-op workflow."

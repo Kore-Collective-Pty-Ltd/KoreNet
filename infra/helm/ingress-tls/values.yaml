@@ -1,0 +1,186 @@
+global:
+  namespace: "korenet"
+  tlsSecretName: "wildcardcloudcert-fullchain"
+  tlsVipSecretName: "wildcardvipcert"
+  # Backend service that all module subdomains route to (the API gateway).
+  # Override per-environment if needed.
+  backendServiceName: "korenet-api"
+  backendServicePort: 8080
+
+ingress-nginx:
+  enabled: true
+  controller:
+    replicaCount: 1
+    # Required for configuration-snippet annotations (disabled by default since
+    # ingress-nginx 1.9.0 / CVE-2021-25742).  Without this the security headers
+    # in module-ingress.yaml are silently dropped.
+    allowSnippetAnnotations: true
+    service:
+      type: LoadBalancer
+      annotations:
+        service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
+    config:
+      enable-http2: "true"
+      use-gzip: "true"
+      ssl-redirect: "true"
+      hsts: "true"
+      hsts-max-age: "31536000"
+      proxy-body-size: "50m"
+      proxy-read-timeout: "300"
+      proxy-send-timeout: "300"
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 1000m
+        memory: 1Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 10
+      targetCPUUtilizationPercentage: 70
+
+clusterIssuer:
+  name: "akv-issuer"
+  email: "ssl@korenet.cloud"
+  server: "https://acme-v02.api.letsencrypt.org/directory"
+  privateKeySecretRef: "letsencrypt-prod"
+  ingressClass: "nginx"
+
+# Module subdomains that get TLS-terminated Ingress rules via module-ingress.yaml.
+# Routes through the API gateway (korenet-api:8080) with /health responding to probes.
+#
+# EXCLUDED — these have dedicated Ingress definitions in korenet-core/templates/ingress.yaml
+# with their own backend services (some use gRPC).  Adding them here would create
+# overlapping Ingress rules with undefined merge behaviour:
+#   activation.korenet.cloud  → activation:8080
+#   api.korenet.cloud         → korenet-api:8080 (GRPC)
+#   artifacts.korenet.cloud   → artifacts:8080
+#   compliance.korenet.cloud  → compliance:8080
+#   fabric.korenet.cloud      → fabric-data:50051 (GRPC)
+#   forensics.korenet.cloud   → forensics:8080
+#   genesis.korenet.cloud     → genesis:8080 (GRPC)
+#   governance.korenet.cloud  → governance:8080
+#   hooks.korenet.cloud       → korenet-api:8080 (GRPC)
+#   koretreasury.korenet.cloud → treasury:8080
+#   openbanking.korenet.cloud → korenet-api:8080 (GRPC)
+#   treasury.korenet.cloud    → treasury:8080 (also ops/ingress/ & umbrella chart)
+#   posting.korenet.cloud     → posting:8080
+#   recognition.korenet.cloud → recognition:8080
+#   sentinel.korenet.cloud    → sentinel:8080
+#   sentinelapi.korenet.cloud → sentinel:8080
+#   settlement.korenet.cloud  → korenet-api:8080 (GRPC)
+domains:
+  korenetCloud:
+    - acribe.korenet.cloud
+    - admin.korenet.cloud
+    - africommoditynexus.korenet.cloud
+    - ai.korenet.cloud
+    - atomicswap.korenet.cloud
+    - audit.korenet.cloud
+    - auth.korenet.cloud
+    - basf.korenet.cloud
+    - benjii.korenet.cloud
+    - bitcoin.korenet.cloud
+    - blockchainmonitor.korenet.cloud
+    - bond.korenet.cloud
+    - bridge.korenet.cloud
+    - bryanfury.korenet.cloud
+    - btc.korenet.cloud
+    - card.korenet.cloud
+    - cardcorrespondence.korenet.cloud
+    - cardgateway.korenet.cloud
+    - cardorchestrator.korenet.cloud
+    - cardprocessor.korenet.cloud
+    - cardtokenvault.korenet.cloud
+    - chain.korenet.cloud
+    - charts.korenet.cloud
+    - command.korenet.cloud
+    - control.korenet.cloud
+    - cryptohost.korenet.cloud
+    - devin.korenet.cloud
+    - docs.korenet.cloud
+    - doctor.korenet.cloud
+    - escrow.korenet.cloud
+    - eventgrid.korenet.cloud
+    - explorer.korenet.cloud
+    - flashloan.korenet.cloud
+    - flashmint.korenet.cloud
+    - fx.korenet.cloud
+    - getback.korenet.cloud
+    - globalmesh.korenet.cloud
+    - guard.korenet.cloud
+    - hummingbird.korenet.cloud
+    - id.korenet.cloud
+    - ids.korenet.cloud
+    - inspectorgadget.korenet.cloud
+    - integrations.korenet.cloud
+    - isdo.korenet.cloud
+    - iso20022.korenet.cloud
+    - jpm.korenet.cloud
+    - jpmprimeval.korenet.cloud
+    - kcsa.korenet.cloud
+    - kesf.korenet.cloud
+    - keymanager.korenet.cloud
+    - korechain.korenet.cloud
+    - korehq.korenet.cloud
+    - koreid.korenet.cloud
+    - korenation.korenet.cloud
+    - korenow.korenet.cloud
+    - koresafe.korenet.cloud
+    - ledger.korenet.cloud
+    - lick.korenet.cloud
+    - liquiditycard.korenet.cloud
+    - mass.korenet.cloud
+    - mesh.korenet.cloud
+    - monitor.korenet.cloud
+    - monitoring.korenet.cloud
+    - morrison.korenet.cloud
+    - nvidia.korenet.cloud
+    - omniview.korenet.cloud
+    - onboarding.korenet.cloud
+    - one.korenet.cloud
+    - onofframp.korenet.cloud
+    - oracle.korenet.cloud
+    - orch.korenet.cloud
+    - orchestrator.korenet.cloud
+    - pay.korenet.cloud
+    - payments.korenet.cloud
+    - pulse.korenet.cloud
+    - quantum.korenet.cloud
+    - quest.korenet.cloud
+    - router.korenet.cloud
+    - rrr.korenet.cloud
+    - s2siban.korenet.cloud
+    - sahara.korenet.cloud
+    - saharasands.korenet.cloud
+    - security.korenet.cloud
+    - sentinel-persona.korenet.cloud
+    - sentinelmobile.korenet.cloud
+    - smartcontract.korenet.cloud
+    - sniffsniff.korenet.cloud
+    - sovereign.korenet.cloud
+    - stablecoin.korenet.cloud
+    - swiftnet.korenet.cloud
+    - tokenization.korenet.cloud
+    - tunnel.korenet.cloud
+    - ucc.korenet.cloud
+    - ull.korenet.cloud
+    - unify.korenet.cloud
+    - validation.korenet.cloud
+    - values.korenet.cloud
+    - vault.korenet.cloud
+    - vaultdao.korenet.cloud
+    - verify.korenet.cloud
+    - virtualcard.korenet.cloud
+    - watchdog.korenet.cloud
+
+  korenetVip:
+    - api.korenet.vip
+    - admin.korenet.vip
+    - portal.korenet.vip

@@ -1,0 +1,77 @@
+# One-shot in-cluster execution for RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612
+# Uses cluster-internal KoreNet API routes (not reachable from operator laptop).
+#
+# Apply script bundle first:
+#   kubectl -n korenet create configmap koresafe-kusd-runbook-script \
+#     --from-file=RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py=../../../runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py \
+#     --dry-run=client -o yaml | kubectl apply -f -
+#
+# Execute (operator must supply confirmation phrase env):
+#   kubectl -n korenet apply -f deploy/k8s/jobs/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612-job.yaml
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rb-koresafe-kusd10k-eth-swap-t0
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: koresafe-kusd-runbook
+    app.kubernetes.io/part-of: korenet-runbooks
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: koresafe-kusd-runbook
+    spec:
+      restartPolicy: Never
+      serviceAccountName: korenet-akskoreneet-korenet-api
+      containers:
+        - name: runbook
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir PyJWT >/dev/null 2>&1 || true
+              exec python /scripts/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py \
+                "CONFIRM RUNBOOK EXECUTION: RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612"
+          env:
+            - name: KORENET_USE_CLUSTER_INTERNAL
+              value: "true"
+            - name: KORENET_API_INTERNAL_URL
+              value: "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
+            - name: KOREBRIDGE_URL
+              value: "http://korebridge.default.svc.cluster.local"
+            - name: PNR_PREFLIGHT_URL
+              value: "https://pnr.korenet.cloud"
+            - name: KORENET_RUNBOOK_PARAMETERS
+              value: '{"swap_target":"ETH"}'
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: JWT_BEARER
+                  optional: true
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+                  optional: true
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: script
+          configMap:
+            name: koresafe-kusd-runbook-script

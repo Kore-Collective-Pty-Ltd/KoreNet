@@ -1,0 +1,48 @@
+===============================================================================
+                        SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
+                              BANK-ISSUED CUSTOMER COPY
+===============================================================================
+
+{1:F01IVESZAJJAXXX0000000000}
+{2:O1031253260410TYMEZAJJAXXX000000000012002604101200N}
+{3:{108:255b5cd3-e129-492e-b8a5-4119d7fe9a3b}}
+{4:
+:20:KORE-TXN-D3488C0C-76A1
+:23B:CRED
+:26T:K90
+:32A:260625ZAR700000.00
+:33B:ZAR700000.00
+:50K:/50023258486
+KORE COLLECTIVE PTY LTD
+100 Grayston Drive, Sandown, Sandton, 2196, South Africa
+:52A:IVESZAJJ
+:53A:IVESZAJJ
+:56A:TYMEZAJJ
+:57A:TYMEZAJJ
+:59:/51025694830
+KMS Mogomotsi
+Sandton, Johannesburg, South Africa
+:70:Treasury Settlement - Infinity Fund
+KOREID: KORE-TXN-D3488C0C-76A1
+UETR: 255b5cd3-e129-492e-b8a5-4119d7fe9a3b
+:71A:OUR
+:72:/ACC/KORE-TXN-D3488C0C-76A1
+/REC/OMNIFINAL-MX-T0
+/INS/GODMODE-SOVEREIGN
+:86:/KORE/KORE-TXN-D3488C0C-76A1/VAL/260625/CHGS/OUR/RMT/TREASURY SETTLEMENT - INFINITY FUND
+-}
+{5:{MAC:00000000}{CHK:F0AB89D05055}}
+
+===============================================================================
+UETR: 255b5cd3-e129-492e-b8a5-4119d7fe9a3b  (OPEN / VISIBLE / SEARCHABLE BY RECEIVER)
+KoreID: KORE-TXN-D3488C0C-76A1
+TRN: MX-20260410-MOGOMOTSI700K
+Message ID: PACS008-20260410-591D8D2E
+Settlement: T+0 RTC (BankservAfrica)
+Generated: 2026-04-10 12:53:58 UTC
+Status: ACCEPTED / SETTLED / CREDITED
+===============================================================================
+BANK CERTIFICATION: This MT103 message has been generated and transmitted by
+INVESTEC BANK LIMITED (SWIFT: IVESZAJJ) through the SWIFT network.
+This document is an official bank-issued customer copy for record-keeping.
+===============================================================================

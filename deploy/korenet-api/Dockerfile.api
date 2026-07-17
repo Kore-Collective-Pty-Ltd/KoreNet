@@ -1,0 +1,32 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    BANK_DOCS_OUTPUT_DIR=/app/bank_docs_output
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpq-dev gcc curl libfreetype6-dev libjpeg-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.api.txt /app/requirements.api.txt
+RUN pip install --no-cache-dir -r requirements.api.txt
+
+COPY korenet_infrastructure/ /app/korenet_infrastructure/
+COPY scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
+COPY assets/ /app/assets/
+COPY pyproject.toml /app/pyproject.toml
+
+RUN mkdir -p /app/bank_docs_output /app/Scripts /app/assets && \
+    groupadd -r korenet && useradd -r -g korenet -d /app -s /sbin/nologin korenet && \
+    chown -R korenet:korenet /app
+
+USER korenet
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl -f http://localhost:8000/api/bank-documentation/health || exit 1
+
+CMD ["uvicorn", "korenet_infrastructure.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--log-level", "info"]

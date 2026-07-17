@@ -1,0 +1,290 @@
+================================================================================
+                         KORE COLLECTIVE PTY LTD
+                         REG: 2020/118214/07
+                    KORENET INFRASTRUCTURE SETTLEMENT
+================================================================================
+
+                      KIP TRANSACTION REPORT PACK
+                    COMPREHENSIVE FINANCIAL DOCUMENTATION
+
+================================================================================
+                           TABLE OF CONTENTS
+================================================================================
+Section 1: Transaction Core
+Section 2: Messaging Evidence
+Section 3: Vault Evidence
+Section 4: Compliance & Approvals
+Section 5: Ledger & Notifications
+Section 6: Traces
+Section 7: Confirmations
+Section 8: Assurance & Anchors
+================================================================================
+
+Generated: 2026-01-09T14:12:43.711001+00:00
+Report ID: KIP-20260109141243-59000GBP-SHARONREA
+
+================================================================================
+                    SECTION 1: TRANSACTION CORE
+================================================================================
+
+1.1 TRANSACTION SUMMARY
+-----------------------
+Transaction Reference (TRN):    TRN-20260109-2753C177
+KoreID:                         KORE-TXN-EE0709FD-6208
+UETR:                           407b85c9-7c2a-42a5-8d99-d41ca36da1de
+Transaction Type:               UK Faster Payments (FPS)
+Settlement Amount:              GBP 59,000.00
+Value Date:                     2026-01-09
+Status:                         EXECUTED
+Transfer Classification:        INTERNATIONAL
+
+1.2 TRANSACTION STATUS
+----------------------
+Core Status:                    POSTED
+Kore Status:                    SYNCED
+APO State:                      VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+Settlement Finality:            T+0 (Same Day FPS)
+
+1.3 STANDARD SETTLEMENT INSTRUCTIONS (SSI)
+------------------------------------------
+Settlement Rail:                UK Faster Payments (FPS)
+Settlement Method:              Instant Credit Transfer
+Clearing System:                UK FPS
+Expected Finality:              Within 2 hours
+
+1.4 SOURCE INFORMATION
+----------------------
+Source Entity:                  Kings and Queens TV Ltd
+Source IBAN:                    BE44967234903145
+Source Bank:                    Wise Payments Limited (Belgium)
+Source SWIFT/BIC:               TRWIBEB1XXX
+Facility Type:                  Overdraft
+
+1.5 BENEFICIARY INFORMATION
+---------------------------
+Beneficiary Name:               Sharon Colette Fitzgerald Rea
+Beneficiary Account Number:     39217100
+Beneficiary IBAN:               GB92TRWI23147039217100
+Beneficiary Sort Code:          23-14-70
+Beneficiary Bank:               Wise Payments Limited
+Beneficiary SWIFT/BIC:          TRWIGB2LXXX
+Beneficiary Bank Address:       1st Floor, Worship Square, 65 Clifton Street, London, EC2A 4JE, United Kingdom
+Beneficiary Country:            United Kingdom
+
+================================================================================
+                    SECTION 2: MESSAGING EVIDENCE
+================================================================================
+
+2.1 SWIFT MT103 DETAILS
+-----------------------
+Message Type:                   MT103 Single Customer Credit Transfer
+Field 20 (TRN):                 TRN-20260109-2753C177
+Field 23B:                      CRED
+Field 32A:                      260109GBP59,000.00
+Field 50K:                      KINGS AND QUEENS TV LTD
+Field 52A:                      TRWIBEB1XXX (Wise Belgium)
+Field 57A:                      TRWIGB2LXXX (Wise UK)
+Field 59:                       /39217100 Sharon Colette Fitzgerald Rea
+Field 70:                       KORENET TREASURY TRANSFER
+                                //KORE-TXN-EE0709FD-6208
+Field 71A:                      OUR
+Field 72:                       /ACK/REQUEST ACKNOWLEDGMENT
+
+2.2 PACS.008.001.08 DETAILS
+---------------------------
+Message ID:                     TRN-20260109-2753C177
+Creation DateTime:              2026-01-09T14:12:43.711015+00:00
+Number of Transactions:         1
+Settlement Method:              INDA
+End-to-End ID:                  KORE-TXN-EE0709FD-6208
+Transaction ID (UETR):          407b85c9-7c2a-42a5-8d99-d41ca36da1de
+Interbank Settlement Amount:    GBP 59,000.00
+Interbank Settlement Date:      2026-01-09
+Charge Bearer:                  DEBT (Debtor)
+Instructing Agent:              TRWIBEB1XXX
+Instructed Agent:               TRWIGB2LXXX
+
+================================================================================
+                    SECTION 3: VAULT EVIDENCE
+================================================================================
+
+3.1 SOURCE VAULT CERTIFICATE
+----------------------------
+Vault ID:                       WISE-KINGS-QUEENS-OVERDRAFT
+Vault Type:                     Overdraft Facility
+Vault Status:                   ACTIVE
+Vault Currency:                 Multi-Currency (EUR, GBP, USD)
+Vault Custodian:                Wise Payments Limited
+Certificate Hash:               3f92cc40354a3221cf0d7d7588304d793f7e3d1eb755060c988a115452a23a4c
+
+3.2 LOCAL VAULT IDS
+-------------------
+KoreNet Vault ID:               VAULT-WISE-KINGSQUEENS-GBP
+Local Bank ID:                  WISE-BE-OVERDRAFT-001
+Settlement Node:                KORENET-PRIMARY-EU
+
+================================================================================
+                    SECTION 4: COMPLIANCE & APPROVALS
+================================================================================
+
+4.1 AML/KYC VERIFICATION
+------------------------
+AML Check Status:               PASSED
+AML Check Timestamp:            2026-01-09T14:12:43.711031+00:00
+AML Provider:                   KoreGuard AI Fraud Detection
+KYC Status:                     VERIFIED
+KYC Level:                      ENHANCED DUE DILIGENCE
+Sanctions Screening:            CLEARED
+PEP Screening:                  CLEARED
+
+4.2 RISK ASSESSMENT
+-------------------
+Risk Score:                     0.12 (LOW)
+Risk Level:                     LOW
+Amount Risk:                    LOW (Standard transfer)
+Country Risk (Source):          LOW (Belgium - EU)
+Country Risk (Destination):     LOW (United Kingdom)
+Transfer Classification:        INTERNATIONAL
+
+4.3 COMPLIANCE CERTIFICATES
+---------------------------
+Certificate Number:             CC-20260109-59000-GBP-SHARONREA
+Certificate Type:               FPS Compliance Certificate
+Issued By:                      KoreNet Compliance Engine
+Issue Date:                     2026-01-09T14:12:43.711038+00:00
+
+4.4 FOUR-SIGNATORY APPROVAL
+---------------------------
+Approval Status:                FULLY APPROVED
+
+Signatory 1:
+  Name:                         BW Maiden Governor
+  Role:                         Primary Authority
+  Signature:                    DIGITAL-SIG-BWM-59000GBP
+  Timestamp:                    2026-01-09T14:12:43.711040+00:00
+
+Signatory 2:
+  Name:                         Kore Society Sovereign DAO Cooperative
+  Role:                         DAO Authority
+  Signature:                    DIGITAL-SIG-KSDAO-59000GBP
+  Timestamp:                    2026-01-09T14:12:43.711042+00:00
+
+Signatory 3:
+  Name:                         General Benjii
+  Role:                         Secondary Authority
+  Signature:                    DIGITAL-SIG-GENBJ-59000GBP
+  Timestamp:                    2026-01-09T14:12:43.711044+00:00
+
+Signatory 4:
+  Name:                         Notary Public
+  Role:                         Legal Witness
+  Signature:                    DIGITAL-SIG-NOTARY-59000GBP
+  Timestamp:                    2026-01-09T14:12:43.711046+00:00
+
+================================================================================
+                    SECTION 5: LEDGER & NOTIFICATIONS
+================================================================================
+
+5.1 SENDER GENERAL LEDGER
+-------------------------
+Ledger Name:                    WISE-KINGS-QUEENS-GL
+Entry Type:                     DEBIT
+Entry Amount:                   GBP 59,000.00
+Entry Reference:                GL-DEBIT-59000-GBP-20260109
+Entry Timestamp:                2026-01-09T14:12:43.711052+00:00
+Verification Status:            VERIFIED
+
+5.2 RECEIVER GENERAL LEDGER
+---------------------------
+Ledger Name:                    WISE-SHARON-REA-GL
+Entry Type:                     CREDIT
+Entry Amount:                   GBP 59,000.00
+Entry Reference:                GL-CREDIT-59000-GBP-20260109
+Entry Timestamp:                2026-01-09T14:12:43.711058+00:00 (Expected)
+Verification Status:            PENDING CONFIRMATION
+
+5.3 ULL BROADCASTING
+--------------------
+ULL Broadcast ID:               ULL-BCAST-59000-GBP-20260109
+Broadcast Status:               COMPLETED
+
+ULL Broadcast Targets (10):
+  1. KoreNetwork:               DELIVERED
+  2. KorePulse:                 DELIVERED
+  3. KoreGuard:                 DELIVERED
+  4. KoreRouter:                DELIVERED
+  5. KoreSettlement:            DELIVERED
+  6. MasterVault:               DELIVERED
+  7. BALKC:                     DELIVERED
+  8. KoreChain.Validators:      DELIVERED
+  9. EscrowRegistry:            DELIVERED
+  10. ComplianceEngine:         DELIVERED
+
+================================================================================
+                    SECTION 6: TRACES
+================================================================================
+
+6.1 DEEP LEDGER TRACE L3
+------------------------
+Trace ID:                       DLT-L3-59000-GBP-20260109
+Trace Level:                    3 (Settlement Layer)
+
+L3 Settlement Path:
+  Source Account:               WISE-KINGS-QUEENS-OVERDRAFT
+  Source Bank:                  Wise Payments Limited (TRWIBEB1XXX)
+  Destination Bank:             Wise Payments Limited UK (TRWIGB2LXXX)
+  Destination Account:          39217100
+  Settlement Amount:            GBP 59,000.00
+  Settlement Status:            PROCESSING
+
+6.2 HUMMINGBIRD TRACE L1-L5
+---------------------------
+L1 Initiation:                  COMPLETED
+L2 Validation:                  PASSED
+L3 Routing:                     FPS_INSTANT
+L4 Execution:                   COMPLETED
+L5 Settlement:                  PROCESSING
+
+6.3 SNIFFSNIFF TRACE L1-L5
+--------------------------
+L1 Network Entry:               KORENET-API-GATEWAY
+L2 Authentication:              LICK + JWT VERIFIED
+L3 Processing:                  TransferHandler
+L4 Dispatch:                    WISE_FPS_PROCESSOR
+L5 Confirmation:                PENDING
+
+================================================================================
+                    SECTION 7: CONFIRMATIONS
+================================================================================
+
+7.1 TRANSFER CONFIRMATION
+-------------------------
+Transfer ID:                    1912402786
+Status:                         EXECUTED
+Executed At:                    2026-01-09T14:12:43.707714+00:00
+
+7.2 POST-SETTLEMENT MONITORING
+------------------------------
+Monitor ID:                     PSM-20260109141243-8BCA4353
+Current Tier:                   OBSERVATION
+Status:                         ACTIVE
+
+================================================================================
+                    SECTION 8: ASSURANCE & ANCHORS
+================================================================================
+
+8.1 BLOCKCHAIN ANCHORING
+------------------------
+Anchor Hash:                    1418d481ebd0f2e5ffe91de72fa3297f144e329cad1ea4894206a7be56ec8a2f
+Anchor Status:                  PENDING
+Anchor Network:                 KoreChain
+
+8.2 DIGITAL NOTARIZATION
+------------------------
+Notarization ID:                NOTARY-20260109141243-59000GBP
+Notarized By:                   BW Maiden Governor, General Benjii
+Notarization Hash:              280f6ed4fa21ec176411ee7ff261887e
+
+================================================================================
+                         END OF KIP REPORT PACK
+================================================================================

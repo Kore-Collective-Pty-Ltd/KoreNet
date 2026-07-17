@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: international-receptors
+  labels:
+    app: international-receptors
+    app.kubernetes.io/name: international-receptors
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: http
+      port: {{ .Values.service.http.port }}
+      targetPort: {{ .Values.service.http.targetPort }}
+      protocol: TCP
+    - name: grpc
+      port: {{ .Values.service.grpc.port }}
+      targetPort: {{ .Values.service.grpc.targetPort }}
+      protocol: TCP
+  selector:
+    app: international-receptors

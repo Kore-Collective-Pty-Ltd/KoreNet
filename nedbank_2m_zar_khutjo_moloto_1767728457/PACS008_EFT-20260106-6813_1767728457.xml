@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>EFT-20260106-6813</MsgId>
+      <CreDtTm>2026-01-06T19:40:57.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys><Cd>ZAE</Cd></ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>EFT-20260106-6813</InstrId>
+        <EndToEndId>KORE-TXN-AD4C45D5-26010619</EndToEndId>
+        <UETR>EC6F676F-D1AC-4951-AC88-D1F8E07AD75E</UETR>
+        <TxId>EFT-20260106-6813</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl><Cd>URGP</Cd></SvcLvl>
+        <LclInstrm><Cd>EFT</Cd></LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="ZAR">2000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <InstdAmt Ccy="ZAR">2000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>ABORJJXXX</BICFI>
+          <ClrSysMmbId><ClrSysId><Cd>ZAEFT</Cd></ClrSysId><MmbId>198765</MmbId></ClrSysMmbId>
+          <Nm>Nedbank Limited</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>NEDSZAJJ</BICFI>
+          <ClrSysMmbId><ClrSysId><Cd>ZAEFT</Cd></ClrSysId><MmbId>198765</MmbId></ClrSysMmbId>
+          <Nm>Nedbank Limited</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Nedbank Treasury Account</Nm>
+        <PstlAdr><AdrLine>135 Rivonia Road, Sandown, Sandton, 2196, South Africa</AdrLine><Ctry>ZA</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>NEDBANK-TREASURY-ACCOUNT</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>ABORJJXXX</BICFI><Nm>Nedbank Limited</Nm></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>NEDSZAJJ</BICFI><Nm>Nedbank Limited</Nm></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>Khutjo Moloto</Nm>
+        <PstlAdr><AdrLine>South Africa</AdrLine><Ctry>ZA</Ctry></PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>1325582352</Id></Othr></Id></CdtrAcct>
+      <Purp><Cd>OTHR</Cd></Purp>
+      <RmtInf>
+        <Ustrd>TREASURY TRANSFER TO KHUTJO MOLOTO</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-AD4C45D5-26010619</Ustrd>
+        <Ustrd>Treasury Settlement - T+0</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

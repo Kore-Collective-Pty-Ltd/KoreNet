@@ -1,0 +1,189 @@
+{
+  "status": "completed",
+  "payment_id": "VT-012-FOUCHE",
+  "kore_id": "KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+  "transaction_id": "INV-FNB-20251017_075451",
+  "timestamp": "2025-10-17T07:54:51.709928+00:00",
+  "execution_time": "T+0",
+  "settlement_type": "REAL_TIME_GROSS_SETTLEMENT",
+  "source": {
+    "vault_id": "KORE-INVESTEC-MARJORIE-20B-ZAR",
+    "bank": "Investec Bank Limited",
+    "account_number": "50023258486",
+    "account_name": "Investec Nostro Marjorie 20B",
+    "branch_code": "580105",
+    "swift_code": "IVESZAJJ",
+    "balance_before": 20000000000.0,
+    "balance_after": 19989200010.0
+  },
+  "beneficiary": {
+    "name": "FOUCHE MOTORS",
+    "bank": "First National Bank",
+    "account_number": "62389128143",
+    "branch_code": "250237",
+    "swift_code": "FIRNZAJJ",
+    "reference": "VanTonderTrust",
+    "email": "info@fouchemotors.co.za"
+  },
+  "transaction": {
+    "amount": 10799990.0,
+    "currency": "ZAR",
+    "payment_type": "DOMESTIC_TRANSFER",
+    "risk_assessment": "DOMESTIC",
+    "purpose": "Vehicle Purchase - Van Tonder Trust",
+    "value_date": "20251017"
+  },
+  "swift_mt103": {
+    "sender_reference": ":20:INV-FNB-20251017_075451",
+    "bank_operation_code": ":23B:CRED",
+    "value_date_amount": ":32A:251017ZAR10799990.00",
+    "ordering_customer": ":50K:/50023258486\nInvestec Nostro Marjorie 20B\nInvestec Bank Limited",
+    "ordering_institution": ":52A:IVESZAJJ\nInvestec Bank Limited",
+    "beneficiary_bank": ":57A:FIRNZAJJ\nFirst National Bank",
+    "beneficiary": ":59:/62389128143\nFOUCHE MOTORS",
+    "remittance_info": ":70:VanTonderTrust\nKoreID: KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+    "details_of_charges": ":71A:SHA"
+  },
+  "korenet_infrastructure": {
+    "ai_monitoring": {
+      "sniffsniff": {
+        "status": "CLEARED",
+        "risk_score": 0.05,
+        "threat_level": "MINIMAL",
+        "analysis_levels": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6"
+        ]
+      },
+      "hummingbird": {
+        "status": "VERIFIED",
+        "behavioral_score": 98.7,
+        "pattern_match": "LEGITIMATE_BUSINESS",
+        "trace_levels": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6"
+        ]
+      }
+    },
+    "blockchain_anchoring": {
+      "blockchain": "KoreChain",
+      "block_height": 7893421,
+      "transaction_hash": "0xa11e1af2827647188fe0bbff16f52cbe",
+      "merkle_root": "0x11ec9893d44b470ca585cabcbc5bbfcb",
+      "anchored_at": "2025-10-17T07:54:51.709977+00:00"
+    },
+    "compliance": {
+      "sarb_approval": "SARB-APPROVED-A008DE7A",
+      "fic_compliance": "FIC-COMPLIANT-FA9140A0",
+      "regulatory_certificates": [
+        "SARB-APPROVED-A008DE7A",
+        "FIC-COMPLIANT-FA9140A0"
+      ],
+      "approving_officer": "DR. LESETJA KGANYAGO (SARB Governor)"
+    },
+    "multi_signature": {
+      "required_signatures": 2,
+      "collected_signatures": 2,
+      "signatories": [
+        {
+          "name": "Bryan Maiden",
+          "role": "Authorized Signatory",
+          "timestamp": "2025-10-17T07:54:51.709982+00:00"
+        },
+        {
+          "name": "General Benjii",
+          "role": "Compliance Officer",
+          "timestamp": "2025-10-17T07:54:51.709984+00:00"
+        }
+      ],
+      "authorization_hash": "0xc5046272865f4aa88bddfa6c330393b2"
+    }
+  },
+  "settlement": {
+    "method": "RTGS",
+    "clearing_system": "SAMOS",
+    "settlement_date": "2025-10-17",
+    "settlement_time": "07:54:51",
+    "confirmation_code": "CONF-454CEF3DDD064D79",
+    "release_code": "REL-F5B650033F6F"
+  },
+  "insurance": {
+    "provider": "Lloyd's of London",
+    "policy_number": "LLOYDS-C9D21160777F",
+    "coverage_amount": 11879989.000000002,
+    "coverage_currency": "ZAR",
+    "quantum_secured": true
+  },
+  "notarization": {
+    "signatories": [
+      {
+        "name": "Bryan Maiden",
+        "role": "Primary Authorizer"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Secondary Authorizer"
+      },
+      {
+        "name": "LICK Notary",
+        "role": "Digital Notary"
+      },
+      {
+        "name": "Benjii Blockchain Notary",
+        "role": "Blockchain Witness"
+      }
+    ],
+    "notarization_timestamp": "2025-10-17T07:54:51.710016+00:00",
+    "digital_seal": "SEAL-5AB71E7B998A4965"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:35.032110+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:35.032110+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:35.032119+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:35.032122+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:35.032125+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:35.032125+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:35.032125+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:35.032125+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:35.032125+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:35.032125+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:35.032125+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

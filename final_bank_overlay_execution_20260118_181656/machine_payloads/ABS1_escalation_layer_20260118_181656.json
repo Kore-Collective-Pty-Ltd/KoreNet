@@ -1,0 +1,62 @@
+{
+  "document_id": "ESC-ABS1-20260118_181656-1D19B769",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABS1",
+    "name": "ABAY BANK S.C.",
+    "swift": "ABAYETAA",
+    "region": "AFRICA_SOUTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "ABAY BANK S.C. Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ABAY BANK S.C. Treasury",
+    "compliance": "ABAY BANK S.C. Compliance",
+    "operations": "ABAY BANK S.C. Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "SARB",
+    "FSCA"
+  ],
+  "lick_signature": "LICK-366BA847200D560F8CD8AC55422EAFDB",
+  "confirmation_hash": "dedee36dcb57a019bc12b220335b0f62f1e26ce235edc2c0c938e2fd526a338e"
+}

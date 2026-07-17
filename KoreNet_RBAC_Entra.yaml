@@ -1,0 +1,142 @@
+# KoreNet RBAC and Microsoft Entra ID Integration
+# This manifest creates Roles and RoleBindings for users, developers, and admins
+# Each user is mapped to their Microsoft Entra ID (Azure AD) object ID or UPN
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: korenet-prod
+  name: korenet-users
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "ingresses"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: korenet-prod
+  name: korenet-developers
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "ingresses", "configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: korenet-prod
+  name: korenet-bank-access
+rules:
+- apiGroups: [""]
+  resources: ["secrets", "configmaps"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: korenet-prod
+  name: korenet-superadmin
+rules:
+- apiGroups: ["*", "rbac.authorization.k8s.io"]
+  resources: ["*"]
+  verbs: ["*"]
+---
+# RoleBindings for users
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-users-binding
+  namespace: korenet-prod
+subjects:
+- kind: User
+  name: thabiso.mokoena@entra.microsoft.com
+- kind: User
+  name: corne.kotze@entra.microsoft.com
+- kind: User
+  name: corne.vantonder@entra.microsoft.com
+- kind: User
+  name: steve@entra.microsoft.com
+- kind: User
+  name: zaheer@entra.microsoft.com
+- kind: User
+  name: luke@entra.microsoft.com
+- kind: User
+  name: benjii@entra.microsoft.com
+- kind: User
+  name: sarah@entra.microsoft.com
+- kind: User
+  name: kris@entra.microsoft.com
+- kind: User
+  name: lara@entra.microsoft.com
+- kind: User
+  name: guy@entra.microsoft.com
+- kind: User
+  name: robert@entra.microsoft.com
+- kind: User
+  name: greenmamba@entra.microsoft.com
+- kind: User
+  name: shoes@entra.microsoft.com
+- kind: User
+  name: lesley@entra.microsoft.com
+- kind: User
+  name: michael@entra.microsoft.com
+- kind: User
+  name: jesse.brookes@entra.microsoft.com
+- kind: User
+  name: deon@entra.microsoft.com
+- kind: User
+  name: buddy@entra.microsoft.com
+roleRef:
+  kind: Role
+  name: korenet-users
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-developers-binding
+  namespace: korenet-prod
+subjects:
+- kind: User
+  name: corne.kotze@entra.microsoft.com
+- kind: User
+  name: aiman@entra.microsoft.com
+- kind: User
+  name: steve@entra.microsoft.com
+- kind: User
+  name: thabiso.mokoena@entra.microsoft.com
+roleRef:
+  kind: Role
+  name: korenet-developers
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-bank-access-binding
+  namespace: korenet-prod
+subjects:
+- kind: User
+  name: thabiso.mokoena@entra.microsoft.com
+- kind: User
+  name: steve@entra.microsoft.com
+roleRef:
+  kind: Role
+  name: korenet-bank-access
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-superadmin-binding
+  namespace: korenet-prod
+subjects:
+- kind: User
+  name: dan@entra.microsoft.com
+- kind: User
+  name: bryan@entra.microsoft.com
+roleRef:
+  kind: Role
+  name: korenet-superadmin
+  apiGroup: rbac.authorization.k8s.io

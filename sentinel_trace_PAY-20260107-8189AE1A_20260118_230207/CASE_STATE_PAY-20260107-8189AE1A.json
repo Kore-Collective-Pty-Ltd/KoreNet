@@ -1,0 +1,25 @@
+{
+  "case_id": "CASE-2C6CF3013D8E4E25",
+  "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+  "transaction_reference": "PAY-20260107-8189AE1A",
+  "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+  "current_state": "TIER_5_REGULATORY_READY_DRAFT",
+  "current_condition": "REGULATORY_READY",
+  "current_tier": 5,
+  "created_at": "2026-01-18T23:02:07.517434+00:00",
+  "updated_at": "2026-01-18T23:02:08.722211+00:00",
+  "sla_deadline": "2026-01-19T23:02:08.490567+00:00",
+  "documents": [
+    "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/MT199_TRACE_PAY-20260107-8189AE1A.json",
+    "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/MT199_TRACE_PAY-20260107-8189AE1A.fin",
+    "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/OPS_FOLLOWUP_PAY-20260107-8189AE1A.json",
+    "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/FORENSIC_SUMMARY_PAY-20260107-8189AE1A.json",
+    "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/COMPLIANCE_ESCALATION_PAY-20260107-8189AE1A.json",
+    "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/REGULATORY_READY_PAY-20260107-8189AE1A.json"
+  ],
+  "beneficiary_posted": false,
+  "beneficiary_available": false,
+  "beneficiary_spendable": false,
+  "is_terminal": false,
+  "closure_reason": null
+}

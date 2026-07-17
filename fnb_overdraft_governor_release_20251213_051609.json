@@ -1,0 +1,238 @@
+{
+  "run_id": "OVERDRAFT-RELEASE-20251213051609-8642D6F4",
+  "timestamp": "2025-12-13T05:16:09.932674+00:00",
+  "target": {
+    "treasury_account_id": "FNB-TREASURY-ZAR-001",
+    "vault_id": "FNB-ZAR-VAULT-SOVEREIGN",
+    "kore_id_display": "FNB-ZAR-SOVEREIGN-001",
+    "kore_id_guid": "bcb832b4-c89e-472d-ae3c-801eddd9b9b0",
+    "currency": "ZAR",
+    "configured_limit": "25000000000.00",
+    "bank_name": "First National Bank of Southern Africa Limited",
+    "swift_code": "FIRNZAJJ"
+  },
+  "steps": {
+    "identify_target": {
+      "status": "COMPLETED",
+      "verified": true,
+      "treasury_account_id": "FNB-TREASURY-ZAR-001",
+      "vault_id": "FNB-ZAR-VAULT-SOVEREIGN",
+      "kore_id_display": "FNB-ZAR-SOVEREIGN-001",
+      "kore_id_guid": "bcb832b4-c89e-472d-ae3c-801eddd9b9b0",
+      "currency": "ZAR",
+      "overdraft_limit": "25000000000.00",
+      "overdraft_status_before": "GOVERNOR_LOCKED",
+      "reason_codes": [
+        "SETTLEMENT_PENDING",
+        "LEDGER_RECONCILIATION_REQUIRED"
+      ],
+      "lick_signature": "d922db4c4c3a48a9b64faf5995e646a1...",
+      "uv_event_id": "UV-EF532028",
+      "timestamp": "2025-12-13T05:16:09.932910+00:00"
+    },
+    "ledger_reconciliation": {
+      "status": "COMPLETED",
+      "verified": true,
+      "settlement_flag": true,
+      "bank_mirror_ack": "RECEIVED",
+      "promoted_entries": 3,
+      "debit_total": "15000000000.00",
+      "credit_total": "15000000000.00",
+      "debit_credit_symmetry": true,
+      "ledger_settlement_hash": "7233600f2b6fedb85f4de3c8bed5664e356fbd2868f3ec1c2d835a7d47c7b787",
+      "coreledger_synced": true,
+      "koreledger_synced": true,
+      "lick_signature": "e91b6c57c1687f97234c1f985de1fb3b...",
+      "uv_event_id": "UV-4165D9B5",
+      "timestamp": "2025-12-13T05:16:09.933040+00:00"
+    },
+    "identity_pairing": {
+      "status": "COMPLETED",
+      "verified": true,
+      "kore_id_display": "FNB-ZAR-SOVEREIGN-001",
+      "kore_id_guid": "bcb832b4-c89e-472d-ae3c-801eddd9b9b0",
+      "bindings": {
+        "kore_id_to_treasury": "VALID",
+        "treasury_to_vault": "VALID",
+        "vault_to_overdraft": "VALID",
+        "vault_hierarchy": "VALID",
+        "orphan_check": "NONE_FOUND"
+      },
+      "all_bindings_valid": true,
+      "vault_hierarchy_valid": true,
+      "no_orphaned_nodes": true,
+      "lick_signature": "dd4c7c4f845a68af460071f4d5eed36e...",
+      "uv_event_id": "UV-9C8D600F",
+      "timestamp": "2025-12-13T05:16:09.933228+00:00"
+    },
+    "sentinel_governor_release": {
+      "status": "COMPLETED",
+      "verified": true,
+      "sentinel_release_id": "GOV-REL-322E63E711F3",
+      "scope": "OVERDRAFT",
+      "target": "FNB-TREASURY-ZAR-001",
+      "mode": "CONTROLLED_RELEASE",
+      "justification": "Ledger settled, identity verified, bank mirror acknowledged",
+      "frontliners_flags": [],
+      "frontliners_clear": true,
+      "krpt_blocks": [],
+      "krpt_clear": true,
+      "lick_signature": "a88e3226e1c911920a7533c8f21fa570...",
+      "uv_event_id": "UV-FC92798C",
+      "timestamp": "2025-12-13T05:16:09.933358+00:00"
+    },
+    "overdraft_rearm": {
+      "status": "COMPLETED",
+      "verified": true,
+      "overdraft_status_after": "ACTIVE",
+      "available_limit": "25000000000.00",
+      "drawdown_enabled": true,
+      "test_draw": {
+        "amount": "1.00",
+        "currency": "ZAR",
+        "transaction_id": "TEST-DRAW-96BF4CDD",
+        "posted": true,
+        "overdraft_balance_updated": true,
+        "reclamp_occurred": false
+      },
+      "lick_signature": "53ce78a6c9d7573f2c14449e3d302224...",
+      "uv_event_id": "UV-7EA6F79E",
+      "timestamp": "2025-12-13T05:16:09.933491+00:00"
+    },
+    "audit_archive": {
+      "status": "COMPLETED",
+      "verified": true,
+      "ops_log_id": "OPS-LOG-70690D7C",
+      "sentinel_log_id": "SENTINEL-LOG-2D697AF9",
+      "compliance_archive_id": "COMPLIANCE-4C144FEE",
+      "archived_to": [
+        "Treasury Ops",
+        "Sentinel Logs",
+        "Compliance Archive"
+      ],
+      "lick_signature": "04677593e654dad82edbb2f0c1c79259...",
+      "uv_event_id": "UV-A4B4E294",
+      "timestamp": "2025-12-13T05:16:09.933591+00:00"
+    }
+  },
+  "uv_events": [
+    {
+      "event_id": "UV-EF532028",
+      "event_type": "OVERDRAFT_TARGET_IDENTIFIED",
+      "target_id": "FNB-ZAR-VAULT-SOVEREIGN",
+      "timestamp": "2025-12-13T05:16:09.932901+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "treasury_account_id": "FNB-TREASURY-ZAR-001",
+        "kore_id": "FNB-ZAR-SOVEREIGN-001",
+        "currency": "ZAR",
+        "overdraft_limit": "25000000000.00"
+      }
+    },
+    {
+      "event_id": "UV-4165D9B5",
+      "event_type": "LEDGER_RECONCILIATION_COMPLETED",
+      "target_id": "FNB-ZAR-VAULT-SOVEREIGN",
+      "timestamp": "2025-12-13T05:16:09.933034+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "settlement_hash": "7233600f2b6fedb85f4de3c8bed5664e356fbd2868f3ec1c2d835a7d47c7b787",
+        "promoted_entries": 3,
+        "debit_total": "15000000000.00",
+        "credit_total": "15000000000.00",
+        "balanced": true
+      }
+    },
+    {
+      "event_id": "UV-9C8D600F",
+      "event_type": "IDENTITY_PAIRING_REASSERTED",
+      "target_id": "FNB-ZAR-VAULT-SOVEREIGN",
+      "timestamp": "2025-12-13T05:16:09.933221+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "kore_id": "FNB-ZAR-SOVEREIGN-001",
+        "bindings": {
+          "kore_id_to_treasury": "VALID",
+          "treasury_to_vault": "VALID",
+          "vault_to_overdraft": "VALID",
+          "vault_hierarchy": "VALID",
+          "orphan_check": "NONE_FOUND"
+        },
+        "all_valid": true
+      }
+    },
+    {
+      "event_id": "UV-FC92798C",
+      "event_type": "SENTINEL_GOVERNOR_RELEASED",
+      "target_id": "FNB-ZAR-VAULT-SOVEREIGN",
+      "timestamp": "2025-12-13T05:16:09.933351+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "sentinel_release_id": "GOV-REL-322E63E711F3",
+        "mode": "CONTROLLED_RELEASE",
+        "scope": "OVERDRAFT",
+        "frontliners_clear": true,
+        "krpt_clear": true
+      }
+    },
+    {
+      "event_id": "UV-7EA6F79E",
+      "event_type": "OVERDRAFT_REARMED",
+      "target_id": "FNB-ZAR-VAULT-SOVEREIGN",
+      "timestamp": "2025-12-13T05:16:09.933484+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "overdraft_status": "ACTIVE",
+        "available_limit": "25000000000.00",
+        "test_draw_amount": "1.00",
+        "test_draw_txn_id": "TEST-DRAW-96BF4CDD",
+        "test_draw_success": true
+      }
+    },
+    {
+      "event_id": "UV-A4B4E294",
+      "event_type": "AUDIT_ARCHIVED",
+      "target_id": "FNB-ZAR-VAULT-SOVEREIGN",
+      "timestamp": "2025-12-13T05:16:09.933585+00:00",
+      "visibility_level": "OMEGA",
+      "force_visible": true,
+      "omnivision": "OMEGA",
+      "celestial_ultra_prime": true,
+      "sovereign": "INFINITY+++",
+      "details": {
+        "ops_log_id": "OPS-LOG-70690D7C",
+        "sentinel_log_id": "SENTINEL-LOG-2D697AF9",
+        "compliance_archive_id": "COMPLIANCE-4C144FEE",
+        "run_id": "OVERDRAFT-RELEASE-20251213051609-8642D6F4"
+      }
+    }
+  ],
+  "lick_signatures_count": 6,
+  "final_status": "COMPLETED",
+  "output": {
+    "overdraft_status": "ACTIVE",
+    "available_overdraft_limit": "25000000000.00",
+    "sentinel_release_id": "GOV-REL-322E63E711F3",
+    "ledger_settlement_hash": "7233600f2b6fedb85f4de3c8bed5664e356fbd2868f3ec1c2d835a7d47c7b787"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "execution_timestamp": "2026-01-08T11:39:23.879243+00:00",
+  "executor": "Blackstone UK Investments Limited Treasury",
+  "total_payments": 2,
+  "payments": [
+    {
+      "id": "HMK-NOTARIES",
+      "beneficiary": "Holdinga Matthijssen Kraak B.V.",
+      "iban": "NL37RABO0172971535",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "ATREIDES-50M",
+      "beneficiary": "ATREIDES PTE. LTD.",
+      "amount": "50,000,000.00 EUR",
+      "iban": "MT42ICDR38874000597803970129047",
+      "status": "DOCUMENTED"
+    }
+  ],
+  "operations_log": [
+    {
+      "operation": "SEPA_TRANSFER_HMK-NOTARIES",
+      "status": "COMPLETED",
+      "details": {
+        "payment_id": "HMK-NOTARIES",
+        "beneficiary": "Holdinga Matthijssen Kraak B.V.",
+        "amount": 1000000,
+        "currency": "EUR",
+        "uetr": "513f6bd9-b03b-4089-9370-26f0bcd27f80",
+        "pdf_generated": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_sepa/HMK-NOTARIES_comprehensive_pack_20260108_113923.pdf"
+      },
+      "timestamp": "2026-01-08T11:39:26.454590+00:00",
+      "executor": "Blackstone UK Investments Limited Treasury"
+    },
+    {
+      "operation": "SEPA_TRANSFER_ATREIDES-50M",
+      "status": "DOCUMENTED",
+      "details": {
+        "payment_id": "ATREIDES-50M",
+        "beneficiary": "ATREIDES PTE. LTD.",
+        "amount": 50000000.0,
+        "currency": "EUR",
+        "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+        "pdf_generated": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_sepa/ATREIDES-50M_comprehensive_pack_20260108_113923.pdf"
+      },
+      "timestamp": "2026-01-08T11:39:28.221385+00:00",
+      "executor": "Blackstone UK Investments Limited Treasury"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:33.791811+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:33.791820+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:33.791824+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:33.791827+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:33.791827+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:33.791827+00:00",
+  "resync_version": "77.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing"
+}

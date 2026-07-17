@@ -1,0 +1,881 @@
+{
+  "info": {
+    "name": "Bitcoin-Bank-Bridge Master Collection",
+    "_postman_id": "bridge-master-001",
+    "description": "Complete E2E bridge: on-chain TX, off-chain payment, KYC, dual validation, audit proof, and verification runner. Includes pre-request automation for bridge_reference, timestamp, txid, and uetr.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": {
+      "major": "2",
+      "minor": "0",
+      "patch": "1"
+    }
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.korenet.cloud/v1",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "your-api-key-here",
+      "type": "secret"
+    },
+    {
+      "key": "default_currency",
+      "value": "BTC",
+      "type": "string"
+    },
+    {
+      "key": "timeout_ms",
+      "value": "30000",
+      "type": "number"
+    },
+    {
+      "key": "max_retries",
+      "value": "3",
+      "type": "number"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Enhanced Pre-request Script with Crypto Security",
+          "function generateSecureUUID() {",
+          "    const crypto = require('crypto');",
+          "    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {",
+          "        const r = crypto.randomBytes(1)[0] % 16 | 0;",
+          "        const v = c == 'x' ? r : (r & 0x3 | 0x8);",
+          "        return v.toString(16);",
+          "    });",
+          "}",
+          "",
+          "// Generate Bitcoin-like TXID for testing",
+          "function generateMockTXID() {",
+          "    const crypto = require('crypto');",
+          "    return 'mock_tx_' + crypto.randomBytes(8).toString('hex');",
+          "}",
+          "",
+          "// Generate KoreID format (34-char)",
+          "function generateKoreID() {",
+          "    const now = new Date();",
+          "    const dd = String(now.getDate()).padStart(2, '0');",
+          "    const MM = String(now.getMonth() + 1).padStart(2, '0');",
+          "    const yy = String(now.getFullYear()).slice(-2);",
+          "    const crypto = require('crypto');",
+          "    const random = crypto.randomBytes(16).toString('hex');",
+          "    return `${dd}${MM}${yy}01/${random.slice(0,8)}-${random.slice(8,12)}-${random.slice(12,16)}-${random.slice(16,20)}-${random.slice(20,32)}`;",
+          "}",
+          "",
+          "// Set environment variables with validation",
+          "const bridgeRef = \"BRIDGE-\" + generateSecureUUID();",
+          "pm.environment.set(\"bridge_reference\", bridgeRef);",
+          "pm.environment.set(\"timestamp\", new Date().toISOString());",
+          "pm.environment.set(\"request_id\", \"REQ-\" + Date.now());",
+          "",
+          "// Only generate if not provided",
+          "if(!pm.environment.get(\"txid\") || pm.environment.get(\"txid\") === \"\") {",
+          "    pm.environment.set(\"txid\", generateMockTXID());",
+          "}",
+          "if(!pm.environment.get(\"uetr\") || pm.environment.get(\"uetr\") === \"\") {",
+          "    pm.environment.set(\"uetr\", generateSecureUUID());",
+          "}",
+          "if(!pm.environment.get(\"kore_id\") || pm.environment.get(\"kore_id\") === \"\") {",
+          "    pm.environment.set(\"kore_id\", generateKoreID());",
+          "}",
+          "",
+          "// Initialize workflow state",
+          "pm.collectionVariables.set(\"workflow_status\", \"initialized\");",
+          "pm.collectionVariables.set(\"current_step\", 0);",
+          "",
+          "console.log(\"Bridge Reference:\", bridgeRef);",
+          "console.log(\"Generated TXID:\", pm.environment.get(\"txid\"));",
+          "console.log(\"Generated UETR:\", pm.environment.get(\"uetr\"));",
+          "console.log(\"Generated KoreID:\", pm.environment.get(\"kore_id\"));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "🔍 Bridge Health & Monitoring",
+      "item": [
+        {
+          "name": "Health Check - All Services",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/system/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "system",
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Health check - Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All services healthy\", () => {",
+                  "    const health = pm.response.json();",
+                  "    Object.values(health.services).forEach(service => {",
+                  "        pm.expect(service.status).to.eql(\"healthy\");",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is acceptable\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "console.log(\"Health Status:\", JSON.stringify(pm.response.json(), null, 2));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🏁 Complete Bridge Workflow",
+      "item": [
+        {
+          "name": "1. Bridge Onchain - TX Link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              },
+              {
+                "key": "X-Workflow-ID",
+                "value": "{{bridge_reference}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txid\": \"{{txid}}\",\n  \"sender_account\": \"{{sender_account}}\",\n  \"receiver_account\": \"{{receiver_account}}\",\n  \"amount\": \"{{amount}}\",\n  \"currency\": \"{{currency}}\",\n  \"bridge_reference\": \"{{bridge_reference}}\",\n  \"kore_id\": \"{{kore_id}}\",\n  \"timestamp\": \"{{timestamp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bridge/onchain/tx",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "onchain",
+                "tx"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Onchain TX - Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Onchain TX has valid response structure\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.bridge_reference).to.eql(pm.environment.get(\"bridge_reference\"));",
+                  "    pm.expect(res.status).to.be.a(\"string\");",
+                  "    pm.expect(res.txid).to.eql(pm.environment.get(\"txid\"));",
+                  "});",
+                  "",
+                  "pm.environment.set(\"onchain_id\", pm.response.json().bridge_reference);",
+                  "pm.collectionVariables.set(\"current_step\", 1);",
+                  "pm.collectionVariables.set(\"onchain_status\", pm.response.json().status);",
+                  "",
+                  "console.log(\"Bridge Onchain ID:\", pm.response.json().bridge_reference);",
+                  "console.log(\"Onchain Status:\", pm.response.json().status);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Bridge Identity - Verify KYC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender_kyc_ref\": \"{{sender_kyc_ref}}\",\n  \"receiver_kyc_ref\": \"{{receiver_kyc_ref}}\",\n  \"bridge_reference\": \"{{bridge_reference}}\",\n  \"txid\": \"{{txid}}\",\n  \"kore_id\": \"{{kore_id}}\",\n  \"timestamp\": \"{{timestamp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bridge/identity/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "identity",
+                "verify"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"KYC Verification - Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"KYC verification successful\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.status).to.oneOf([\"verified\", \"pending\"]);",
+                  "    pm.expect(res.kyc_level).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.environment.set(\"kyc_status\", pm.response.json().status);",
+                  "pm.collectionVariables.set(\"current_step\", 2);",
+                  "pm.collectionVariables.set(\"kyc_level\", pm.response.json().kyc_level);",
+                  "",
+                  "console.log(\"KYC Status:\", pm.response.json().status);",
+                  "console.log(\"KYC Level:\", pm.response.json().kyc_level);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Bridge Offchain - Payment Mirror",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txid\": \"{{txid}}\",\n  \"uetr\": \"{{uetr}}\",\n  \"amount\": \"{{amount}}\",\n  \"currency\": \"{{currency}}\",\n  \"bridge_reference\": \"{{bridge_reference}}\",\n  \"kore_id\": \"{{kore_id}}\",\n  \"kyc_status\": \"{{kyc_status}}\",\n  \"timestamp\": \"{{timestamp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bridge/offchain/payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "offchain",
+                "payment"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Offchain Payment - Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Offchain payment initiated successfully\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.uetr).to.eql(pm.environment.get(\"uetr\"));",
+                  "    pm.expect(res.payment_status).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.environment.set(\"offchain_id\", pm.response.json().bridge_reference);",
+                  "pm.collectionVariables.set(\"current_step\", 3);",
+                  "pm.collectionVariables.set(\"payment_status\", pm.response.json().payment_status);",
+                  "",
+                  "console.log(\"Bridge Offchain ID:\", pm.response.json().bridge_reference);",
+                  "console.log(\"Payment Status:\", pm.response.json().payment_status);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Bridge Validation - Confirm Linkage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txid\": \"{{txid}}\",\n  \"uetr\": \"{{uetr}}\",\n  \"block_confirmations\": \"{{block_confirmations}}\",\n  \"bank_status\": \"{{bank_status}}\",\n  \"bridge_reference\": \"{{bridge_reference}}\",\n  \"kore_id\": \"{{kore_id}}\",\n  \"onchain_status\": \"{{onchain_status}}\",\n  \"payment_status\": \"{{payment_status}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bridge/validation/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "validation",
+                "confirm"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Validation - Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Dual validation confirmed\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.state).to.oneOf([\"linked\", \"pending\", \"confirmed\"]);",
+                  "    pm.expect(res.validation_score).to.be.a(\"number\");",
+                  "    pm.expect(res.validation_score).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.environment.set(\"validation_status\", pm.response.json().state);",
+                  "pm.collectionVariables.set(\"current_step\", 4);",
+                  "pm.collectionVariables.set(\"validation_score\", pm.response.json().validation_score);",
+                  "",
+                  "console.log(\"Validation State:\", pm.response.json().state);",
+                  "console.log(\"Validation Score:\", pm.response.json().validation_score);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Bridge Audit - Unified Settlement Proof",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txid\": \"{{txid}}\",\n  \"uetr\": \"{{uetr}}\",\n  \"amount\": \"{{amount}}\",\n  \"currency\": \"{{currency}}\",\n  \"timestamp\": \"{{timestamp}}\",\n  \"bridge_reference\": \"{{bridge_reference}}\",\n  \"kore_id\": \"{{kore_id}}\",\n  \"onchain_status\": \"{{onchain_status}}\",\n  \"payment_status\": \"{{payment_status}}\",\n  \"validation_state\": \"{{validation_status}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bridge/audit/proof",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "audit",
+                "proof"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Audit Proof - Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Hash proof returned and valid\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.audit_hash).to.be.a(\"string\");",
+                  "    pm.expect(res.audit_hash.length).to.eql(64); // SHA-256",
+                  "    pm.expect(res.proof_state).to.oneOf([\"confirmed_both\", \"pending\", \"partial\"]);",
+                  "    pm.expect(res.merkle_root).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.environment.set(\"audit_hash\", pm.response.json().audit_hash);",
+                  "pm.collectionVariables.set(\"current_step\", 5);",
+                  "pm.collectionVariables.set(\"proof_state\", pm.response.json().proof_state);",
+                  "pm.collectionVariables.set(\"merkle_root\", pm.response.json().merkle_root);",
+                  "",
+                  "console.log(\"Unified Audit Hash:\", pm.response.json().audit_hash);",
+                  "console.log(\"Proof State:\", pm.response.json().proof_state);",
+                  "console.log(\"Merkle Root:\", pm.response.json().merkle_root);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "✅ Enhanced Verification Suite",
+      "item": [
+        {
+          "name": "Step 1: Confirm TXID ↔ UETR Mapping",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/bridge/mapping/{{txid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "mapping",
+                "{{txid}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TXID ↔ UETR mapping exists\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.mapped).to.eql(true);",
+                  "    pm.expect(res.txid).to.eql(pm.environment.get(\"txid\"));",
+                  "    pm.expect(res.uetr).to.eql(pm.environment.get(\"uetr\"));",
+                  "    pm.expect(res.bridge_reference).to.eql(pm.environment.get(\"bridge_reference\"));",
+                  "});",
+                  "",
+                  "console.log(\"TXID ↔ UETR mapping confirmed for\", pm.environment.get(\"txid\"));",
+                  "console.log(\"Mapped UETR:\", pm.environment.get(\"uetr\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 2: Comprehensive Bridge Status Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/bridge/status/{{bridge_reference}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "status",
+                "{{bridge_reference}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Bridge status check successful\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"All bridge components completed successfully\", () => {",
+                  "    const status = pm.response.json();",
+                  "    pm.expect(status.onchain.status).to.eql(\"confirmed\");",
+                  "    pm.expect(status.offchain.status).to.eql(\"settled\");",
+                  "    pm.expect(status.validation.state).to.eql(\"linked\");",
+                  "    pm.expect(status.audit.proof_state).to.eql(\"confirmed_both\");",
+                  "});",
+                  "",
+                  "pm.test(\"Bridge reference matches\", () => {",
+                  "    const status = pm.response.json();",
+                  "    pm.expect(status.bridge_reference).to.eql(pm.environment.get(\"bridge_reference\"));",
+                  "});",
+                  "",
+                  "console.log(\"Bridge Status:\", JSON.stringify(pm.response.json(), null, 2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 3: Verify Settlement Finality",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/bridge/settlement/finality/{{uetr}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "settlement",
+                "finality",
+                "{{uetr}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Settlement finality check successful\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Settlement is final\", () => {",
+                  "    const finality = pm.response.json();",
+                  "    pm.expect(finality.is_final).to.eql(true);",
+                  "    pm.expect(finality.finality_time).to.be.a(\"number\");",
+                  "    pm.expect(finality.confirmations).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"UETR matches\", () => {",
+                  "    const finality = pm.response.json();",
+                  "    pm.expect(finality.uetr).to.eql(pm.environment.get(\"uetr\"));",
+                  "});",
+                  "",
+                  "console.log(\"Settlement Finality:\", JSON.stringify(pm.response.json(), null, 2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 4: Generate Comprehensive Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bridge_reference\": \"{{bridge_reference}}\",\n  \"txid\": \"{{txid}}\",\n  \"uetr\": \"{{uetr}}\",\n  \"kore_id\": \"{{kore_id}}\",\n  \"include_traces\": true,\n  \"include_compliance\": true,\n  \"include_audit_trail\": true,\n  \"report_format\": \"pdf\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bridge/report/comprehensive",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bridge",
+                "report",
+                "comprehensive"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Report generation successful\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Report contains all required sections\", () => {",
+                  "    const report = pm.response.json();",
+                  "    pm.expect(report.report_id).to.be.a(\"string\");",
+                  "    pm.expect(report.sections).to.include.members([",
+                  "        \"onchain_details\",",
+                  "        \"offchain_details\",",
+                  "        \"kyc_verification\",",
+                  "        \"validation_results\",",
+                  "        \"audit_proof\",",
+                  "        \"compliance_certificate\"",
+                  "    ]);",
+                  "});",
+                  "",
+                  "pm.test(\"Report includes KoreID\", () => {",
+                  "    const report = pm.response.json();",
+                  "    pm.expect(report.kore_id).to.eql(pm.environment.get(\"kore_id\"));",
+                  "});",
+                  "",
+                  "pm.environment.set(\"report_id\", pm.response.json().report_id);",
+                  "pm.environment.set(\"report_url\", pm.response.json().download_url);",
+                  "",
+                  "console.log(\"Report ID:\", pm.response.json().report_id);",
+                  "console.log(\"Download URL:\", pm.response.json().download_url);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🔐 KoreNet Integration Endpoints",
+      "item": [
+        {
+          "name": "Create Vault with Bridge Support",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vault_name\": \"{{vault_name}}\",\n  \"currency\": \"{{currency}}\",\n  \"initial_balance\": \"{{initial_balance}}\",\n  \"multi_signature_threshold\": 2,\n  \"authorized_signers\": [\"{{signer1}}\", \"{{signer2}}\", \"{{signer3}}\"],\n  \"bridge_enabled\": true,\n  \"supported_chains\": [\"BTC\", \"ETH\", \"TRON\"],\n  \"kore_id\": \"{{kore_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/vault/create",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "vault",
+                "create"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Vault creation successful\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Vault has valid KoreID\", () => {",
+                  "    const vault = pm.response.json();",
+                  "    pm.expect(vault.vault_id).to.be.a(\"string\");",
+                  "    pm.expect(vault.kore_id).to.match(/^\\d{6}\\d{2}\\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{24}$/);",
+                  "});",
+                  "",
+                  "pm.environment.set(\"vault_id\", pm.response.json().vault_id);",
+                  "console.log(\"Created Vault ID:\", pm.response.json().vault_id);",
+                  "console.log(\"Vault KoreID:\", pm.response.json().kore_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute Bridge Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_vault_id\": \"{{from_vault_id}}\",\n  \"to_address\": \"{{to_address}}\",\n  \"amount\": \"{{amount}}\",\n  \"currency\": \"{{currency}}\",\n  \"chain\": \"{{chain}}\",\n  \"bridge_reference\": \"{{bridge_reference}}\",\n  \"kore_id\": \"{{kore_id}}\",\n  \"signers\": [\"{{signer1}}\", \"{{signer2}}\"],\n  \"generate_uetr\": true,\n  \"compliance_check\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transfer/bridge",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transfer",
+                "bridge"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Bridge transfer initiated\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Transfer has TXID and UETR\", () => {",
+                  "    const transfer = pm.response.json();",
+                  "    pm.expect(transfer.txid).to.be.a(\"string\");",
+                  "    pm.expect(transfer.uetr).to.be.a(\"string\");",
+                  "    pm.expect(transfer.bridge_reference).to.eql(pm.environment.get(\"bridge_reference\"));",
+                  "});",
+                  "",
+                  "pm.environment.set(\"txid\", pm.response.json().txid);",
+                  "pm.environment.set(\"uetr\", pm.response.json().uetr);",
+                  "",
+                  "console.log(\"Transfer TXID:\", pm.response.json().txid);",
+                  "console.log(\"Transfer UETR:\", pm.response.json().uetr);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Query Settlement Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "{{request_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/settlement/status?uetr={{uetr}}&txid={{txid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "settlement",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "uetr",
+                  "value": "{{uetr}}"
+                },
+                {
+                  "key": "txid",
+                  "value": "{{txid}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Settlement status retrieved\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Settlement has valid state\", () => {",
+                  "    const settlement = pm.response.json();",
+                  "    pm.expect(settlement.status).to.oneOf([\"pending\", \"processing\", \"settled\", \"failed\"]);",
+                  "    pm.expect(settlement.uetr).to.eql(pm.environment.get(\"uetr\"));",
+                  "    pm.expect(settlement.txid).to.eql(pm.environment.get(\"txid\"));",
+                  "});",
+                  "",
+                  "console.log(\"Settlement Status:\", JSON.stringify(pm.response.json(), null, 2));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

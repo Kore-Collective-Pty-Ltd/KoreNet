@@ -1,0 +1,251 @@
+{
+  "report_id": "KIP-REDIRECT-20251027_002418-4",
+  "generated_at": "2025-10-27T00:24:18.529069+00:00",
+  "transaction_core": {
+    "payment_number": 4,
+    "transaction_reference": "PAY-20251015_192807-0004",
+    "amount": 99009999.0,
+    "currency": "USD",
+    "value_date": "2025-10-15",
+    "original_beneficiary": "LINGLAN GROUP LIMITED",
+    "original_account": "124410986838",
+    "new_beneficiary": "XINHAO TECHNOLOGY (HONG KONG) LIMITED",
+    "new_account": "168427680838",
+    "bank": "The Hongkong and Shanghai Banking Corporation Limited",
+    "swift_code": "HSBCHKHHHKH",
+    "status": "SETTLED_AND_RELEASED"
+  },
+  "messaging_evidence": {
+    "mt103": {
+      "payment_method": "SWIFT_MT103",
+      "beneficiary_name": "XINHAO TECHNOLOGY (HONG KONG) LIMITED",
+      "beneficiary_account": "168427680838",
+      "beneficiary_bank": "The Hongkong and Shanghai Banking Corporation Limited",
+      "swift_code": "HSBCHKHHHKH",
+      "amount": 99009999.0,
+      "currency": "USD",
+      "execution_timestamp": "2025-10-27T00:24:18.526820+00:00",
+      "execution_status": "COMPLETED",
+      "mt103_reference": "MT103-20251027002418",
+      "uetr": "d7b4dd53-ebbc-4587-aead-0cb3b22cfd0c"
+    },
+    "pacs008": {
+      "message_id": "MSG-20251027002418",
+      "creation_datetime": "2025-10-27T00:24:18.529080+00:00",
+      "settlement_method": "CLRG",
+      "payment_type": "URGP"
+    }
+  },
+  "vault_evidence": {
+    "vault_id": "KCSA-VAULT-550e8400-e29b-41d4-a716-446655440000",
+    "vault_type": "KoreNet INF-01-SOV Vault Custody",
+    "authorization": "Multi-signature (bryan-maiden, general-benjii)",
+    "amount_released": 99009999.0,
+    "release_status": "COMPLETED"
+  },
+  "compliance_approvals": {
+    "aml_screening": "PASSED",
+    "sanctions_check": "CLEAR",
+    "kyc_verification": "VERIFIED",
+    "risk_score": "LOW",
+    "compliance_certificate": "CERT-20251027002418"
+  },
+  "ledger_notifications": {
+    "gl_posting": {
+      "debit_account": "KoreNet Vault Custody",
+      "debit_amount": 99009999.0,
+      "credit_account": "168427680838",
+      "credit_amount": 99009999.0,
+      "currency": "USD",
+      "posting_timestamp": "2025-10-27T00:24:18.526520+00:00",
+      "posting_reference": "GL-20251027002418",
+      "verification_hash": "15dc20024a29dc13c58690aab04ac479862483e56e49c8ef3b92199c50a256d5",
+      "status": "POSTED"
+    },
+    "customer_facing": {
+      "account_number": "168427680838",
+      "account_name": "XINHAO TECHNOLOGY (HONG KONG) LIMITED",
+      "visible_balance": 99009999.0,
+      "currency": "USD",
+      "spendable": true,
+      "visibility_timestamp": "2025-10-27T00:24:18.527121+00:00",
+      "visibility_status": "ACTIVE"
+    },
+    "cif_update": {
+      "cif_id": "CIF-1058263",
+      "customer_name": "XINHAO TECHNOLOGY (HONG KONG) LIMITED",
+      "account_number": "168427680838",
+      "ceo": "LIANG GUOHAO",
+      "registration_number": "1058263",
+      "address": "FLAT/RM 805 8/F GOLDEN GATE COMMERICAL BLDG, 136-138 AUSTIN RD, TSIMSHATSUI, KL, HONG KONG",
+      "country": "HONG KONG",
+      "account_balance": 99009999.0,
+      "currency": "USD",
+      "last_updated": "2025-10-27T00:24:18.527243+00:00",
+      "update_status": "COMPLETED"
+    }
+  },
+  "traces": {
+    "hummingbird_traces": {
+      "level_1": "Transaction initiation and escrow creation",
+      "level_2": "Behavioral analysis: Beneficiary redirection with escrow protection",
+      "level_3": "Risk assessment: LOW - Verified new beneficiary with compliance checks",
+      "level_4": "Network routing: KoreNet -> Escrow -> SWIFT -> HSBC Hong Kong",
+      "level_5": "Settlement confirmation: T+0 immediate processing with full escrow release"
+    },
+    "sniffsniff_traces": {
+      "level_1": "Initial transaction capture and escrow logging",
+      "level_2": "Transaction monitoring: Clean - Escrow-protected beneficiary change",
+      "level_3": "AML screening: PASSED - New beneficiary verified",
+      "level_4": "Compliance verification: HKMA regulations compliant",
+      "level_5": "Final settlement: Confirmed at HSBC Hong Kong with escrow release"
+    },
+    "deep_ledger_traces": {
+      "level_3": "Vault debit: 99009999.0 USD from KoreNet custody via escrow",
+      "level_4": "Intermediary processing: SWIFT/RTGS clearing with escrow smart contract coordination"
+    }
+  },
+  "confirmations": {
+    "payment_slip": "PS-20251027002418",
+    "deposit_slip": "DS-20251027002418",
+    "authorization_code": "AUTH-20251027002418"
+  },
+  "assurance_anchors": {
+    "blockchain_anchor": "d62d2a41d8cb32ae88c2861de33d1e715f32b600a93e1609265690891ebd3b10",
+    "ull_anchor": "4bcf1353d222eae33579782d909c2874ed37b1850e34b0128c51023e40d3ad08",
+    "notarization": "BW Maiden, General Benjii, Governor, Kore Society Sovereign DAO Cooperative",
+    "lloyds_wrap_reference": "LW-20251027002418-4",
+    "qr_verification": "https://verify.korenet.cloud/REDIRECT-4"
+  },
+  "escrow_smart_contract": {
+    "escrow_id": "ESC-20251027002418-ae355f87",
+    "escrow_type": "BENEFICIARY_REDIRECTION",
+    "status": "RELEASED",
+    "layers": {
+      "account_validation": {
+        "status": "COMPLETED",
+        "contract": "AccountValidationEscrow.sol",
+        "result": {
+          "account_number": "168427680838",
+          "account_name": "XINHAO TECHNOLOGY (HONG KONG) LIMITED",
+          "bank": "The Hongkong and Shanghai Banking Corporation Limited",
+          "swift": "HSBCHKHHHKH",
+          "status": "ACTIVE",
+          "validated": true,
+          "validation_timestamp": "2025-10-27T00:24:18.526222+00:00"
+        }
+      },
+      "settlement_posting": {
+        "status": "COMPLETED",
+        "contract": "SARBSettlementEscrow.sol",
+        "result": {
+          "settlement_method": "SWIFT/RTGS",
+          "settlement_amount": 99009999.0,
+          "settlement_currency": "USD",
+          "settlement_timestamp": "2025-10-27T00:24:18.526371+00:00",
+          "settlement_status": "COMPLETED",
+          "clearing_system": "HKMA_RTGS",
+          "settlement_reference": "SETT-20251027002418"
+        }
+      },
+      "ledger_posting": {
+        "status": "COMPLETED",
+        "contract": "LedgerPostingEscrow.sol",
+        "result": {
+          "debit_account": "KoreNet Vault Custody",
+          "debit_amount": 99009999.0,
+          "credit_account": "168427680838",
+          "credit_amount": 99009999.0,
+          "currency": "USD",
+          "posting_timestamp": "2025-10-27T00:24:18.526520+00:00",
+          "posting_reference": "GL-20251027002418",
+          "verification_hash": "15dc20024a29dc13c58690aab04ac479862483e56e49c8ef3b92199c50a256d5",
+          "status": "POSTED"
+        }
+      },
+      "reconciliation": {
+        "status": "COMPLETED",
+        "contract": "ReconciliationEscrow.sol",
+        "result": {
+          "sender_balance_before": 20000000000.0,
+          "sender_balance_after": 19900990001.0,
+          "receiver_balance_before": 0.0,
+          "receiver_balance_after": 99009999.0,
+          "reconciliation_status": "MATCHED",
+          "reconciliation_timestamp": "2025-10-27T00:24:18.526683+00:00",
+          "reconciliation_hash": "d62d2a41d8cb32ae88c2861de33d1e715f32b600a93e1609265690891ebd3b10"
+        }
+      },
+      "payment_execution": {
+        "status": "COMPLETED",
+        "contract": "PaymentExecutionEscrow.sol",
+        "result": {
+          "payment_method": "SWIFT_MT103",
+          "beneficiary_name": "XINHAO TECHNOLOGY (HONG KONG) LIMITED",
+          "beneficiary_account": "168427680838",
+          "beneficiary_bank": "The Hongkong and Shanghai Banking Corporation Limited",
+          "swift_code": "HSBCHKHHHKH",
+          "amount": 99009999.0,
+          "currency": "USD",
+          "execution_timestamp": "2025-10-27T00:24:18.526820+00:00",
+          "execution_status": "COMPLETED",
+          "mt103_reference": "MT103-20251027002418",
+          "uetr": "d7b4dd53-ebbc-4587-aead-0cb3b22cfd0c"
+        }
+      },
+      "product_sync": {
+        "status": "COMPLETED",
+        "contract": "ProductSyncEscrow.sol",
+        "result": {
+          "systems_synced": [
+            "KoreVault",
+            "KoreNet",
+            "KoreLedger",
+            "KoreRouter",
+            "KoreSettlement",
+            "KorePulse",
+            "KoreGuard",
+            "KoreOracle"
+          ],
+          "sync_timestamp": "2025-10-27T00:24:18.526990+00:00",
+          "sync_status": "COMPLETED",
+          "sync_hash": "c3f88fd7d2c48c2d2e5dd587913ad22f5e01b5f96dce9dfcdbd952123bbf8b19"
+        }
+      }
+    },
+    "release_hash": "072a3305feaa0a5dbd884450caf4dc69132a72a07f9a3f36da5b801aee6072ea"
+  },
+  "ull_broadcast": {
+    "ull_anchor": "4bcf1353d222eae33579782d909c2874ed37b1850e34b0128c51023e40d3ad08",
+    "broadcast_systems": [
+      "KoreLedger_ULL",
+      "KoreRouter",
+      "KoreOracle",
+      "Bank_Interface",
+      "KoreNet_Interface",
+      "KoreSettlement",
+      "KorePulse",
+      "KoreGuard"
+    ],
+    "broadcast_timestamp": "2025-10-27T00:24:18.527396+00:00",
+    "broadcast_status": "COMPLETED",
+    "sync_confirmation": "ALL_SYSTEMS_SYNCHRONIZED"
+  },
+  "ledger_sync": {
+    "sender_side": {
+      "vault_ledger": "SYNCHRONIZED",
+      "custody_ledger": "SYNCHRONIZED",
+      "settlement_ledger": "SYNCHRONIZED",
+      "audit_ledger": "SYNCHRONIZED"
+    },
+    "receiver_side": {
+      "account_ledger": "SYNCHRONIZED",
+      "customer_ledger": "SYNCHRONIZED",
+      "bank_ledger": "SYNCHRONIZED",
+      "regulatory_ledger": "SYNCHRONIZED"
+    },
+    "sync_timestamp": "2025-10-27T00:24:18.527523+00:00",
+    "sync_status": "COMPLETED",
+    "sync_hash": "7c6e199c7d9e7668ef03f8dbd08e2f40ac2bd387655f537884f1343a6805d6d2"
+  }
+}

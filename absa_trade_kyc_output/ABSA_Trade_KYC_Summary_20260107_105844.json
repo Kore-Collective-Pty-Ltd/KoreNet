@@ -1,0 +1,278 @@
+{
+  "document_id": "KC-ABSA-KYC-20260107105844-64D0DCE5",
+  "timestamp": "2026-01-07T10:58:44.469863+00:00",
+  "entity": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Collective",
+    "registration_number": "2020/118214/07",
+    "incorporation_date": "09/03/2020",
+    "jurisdiction": "South Africa",
+    "entity_type": "Private Company (Pty Ltd)",
+    "enterprise_status": "In Business",
+    "tax_number": "9043142281",
+    "financial_year_end": "February",
+    "registered_address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685",
+    "postal_address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685",
+    "email": "bryan@korecollective.co.za",
+    "phone": "+27 73 8555959",
+    "business_activity": "Sovereign Financial Infrastructure & Treasury Operations",
+    "industry_sector": "Financial Services / Fintech"
+  },
+  "bank_account": {
+    "bank_name": "ABSA Bank Limited",
+    "bank_legal_name": "ABSA Bank Limited",
+    "bank_registration": "1986/004794/06",
+    "bank_address": "ABSA Towers West, 15 Troye Street, Johannesburg, 2001, South Africa",
+    "swift_code": "ABSAZAJJ",
+    "branch_code": "632005",
+    "branch_name": "ABSA Corporate Banking Centre",
+    "account_number": "4121267084",
+    "account_name": "Kore Collective Pty Ltd",
+    "account_type": "Corporate Treasury",
+    "currency": "ZAR",
+    "fsp_license": "9567",
+    "sarb_registration": "Registered"
+  },
+  "directors": [
+    {
+      "full_name": "Bryan Wayne Maiden",
+      "title": "Chief Executive Officer / Director",
+      "id_number": "7506255091083",
+      "passport_number": "A10475783",
+      "citizenship": "South Africa",
+      "date_of_birth": "25 June 1975",
+      "appointment_date": "09/03/2020",
+      "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685",
+      "authorization_level": "Full Trading Authority",
+      "signatory_type": "Primary Signatory",
+      "pep_status": "Not a Politically Exposed Person",
+      "sanctions_status": "CLEAR - No matches found"
+    },
+    {
+      "full_name": "Francis Hendrika van Heerden",
+      "title": "Chief Operating Officer / Director",
+      "id_number": "8202060151085",
+      "citizenship": "South Africa",
+      "appointment_date": "09/03/2020",
+      "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685",
+      "authorization_level": "Full Trading Authority",
+      "signatory_type": "Secondary Signatory",
+      "pep_status": "Not a Politically Exposed Person",
+      "sanctions_status": "CLEAR - No matches found"
+    }
+  ],
+  "lick_uv_refresh": {
+    "refresh_id": "LICK-UV-REFRESH-1767783524",
+    "timestamp": 1767783524,
+    "lick_variants": [
+      {
+        "variant": "any",
+        "timestamp": 1767783524,
+        "signature": "806ac00919a3e57dda3dd6b0470586ca...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470111+00:00"
+      },
+      {
+        "variant": "uv",
+        "timestamp": 1767783524,
+        "signature": "2365c0a60fcd39ce8991c4b08429d0e8...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470152+00:00"
+      },
+      {
+        "variant": "omni-view",
+        "timestamp": 1767783524,
+        "signature": "78c64802ee2db5121afd1e5684348399...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470175+00:00"
+      },
+      {
+        "variant": "sovereign",
+        "timestamp": 1767783524,
+        "signature": "49b5ff6ec3016c76f99e5120d073c6f1...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470193+00:00"
+      },
+      {
+        "variant": "omega",
+        "timestamp": 1767783524,
+        "signature": "6a902696cabebddd08f568f333ed7fef...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470211+00:00"
+      },
+      {
+        "variant": "omega-ultra",
+        "timestamp": 1767783524,
+        "signature": "8ba03c2b2cc4e60a4b0ca23dad02cc06...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470228+00:00"
+      },
+      {
+        "variant": "omega-celestial",
+        "timestamp": 1767783524,
+        "signature": "3bf0926dd3eae45130b72ac9a602d5c5...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470244+00:00"
+      },
+      {
+        "variant": "omega-celestial-sovereign",
+        "timestamp": 1767783524,
+        "signature": "8f67b6bd990b0c326212c6950608e1fb...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470259+00:00"
+      },
+      {
+        "variant": "omega-celestial-sovereign-quantum",
+        "timestamp": 1767783524,
+        "signature": "e9a2986fe2b9cbcfefbffd98396d1bf3...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470275+00:00"
+      },
+      {
+        "variant": "omega-ultra-sovereign-universal",
+        "timestamp": 1767783524,
+        "signature": "2888ce2ddc3741884522d50039246e4c...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470291+00:00"
+      },
+      {
+        "variant": "omega-ultra-prime-infinity+++",
+        "timestamp": 1767783524,
+        "signature": "a5d720c077932796dc421f2b70ef27fe...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470306+00:00"
+      },
+      {
+        "variant": "primeval-grandmaster",
+        "timestamp": 1767783524,
+        "signature": "3ba1d0514902d8b3f87cd32a43c7ba67...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470322+00:00"
+      },
+      {
+        "variant": "genesis",
+        "timestamp": 1767783524,
+        "signature": "8c0ed9fe4b1338dc2fc5aeea0f593131...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470337+00:00"
+      },
+      {
+        "variant": "celestial-sovereign-quantum",
+        "timestamp": 1767783524,
+        "signature": "b557f3e263517073a15c2e35307023b3...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470356+00:00"
+      },
+      {
+        "variant": "totallity-imax-global-audit-korenation-koreiso",
+        "timestamp": 1767783524,
+        "signature": "e7aaa54f0843f1ab54a57dd9d8e90814...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470371+00:00"
+      }
+    ],
+    "uv_variants": [
+      {
+        "variant": "universal-visibility",
+        "timestamp": 1767783524,
+        "signature": "bc1736a55795c47367579f6fad870a10...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470389+00:00"
+      },
+      {
+        "variant": "omni-vision",
+        "timestamp": 1767783524,
+        "signature": "c2875e51fd9d7e08def1a6cf93d16d3a...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470407+00:00"
+      },
+      {
+        "variant": "force-visible",
+        "timestamp": 1767783524,
+        "signature": "c7d5a90eb7baf858f0a11b880a27d9b9...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470423+00:00"
+      },
+      {
+        "variant": "omega-uv",
+        "timestamp": 1767783524,
+        "signature": "0c6cf5688a59c2f71db5e9210f01e03d...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470471+00:00"
+      },
+      {
+        "variant": "celestial-uv",
+        "timestamp": 1767783524,
+        "signature": "5380bbfefb02e01a0a16aacf234f55a1...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470499+00:00"
+      },
+      {
+        "variant": "novision",
+        "timestamp": 1767783524,
+        "signature": "ec26380133751d5810efd961597c5a2f...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470516+00:00"
+      },
+      {
+        "variant": "celestial-sovereign-quantum",
+        "timestamp": 1767783524,
+        "signature": "0ba30aefa2cf1afcb1a471501b5d724c...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470531+00:00"
+      },
+      {
+        "variant": "prime-infinity+++",
+        "timestamp": 1767783524,
+        "signature": "66641b9581079325c8f0096405fc2b2d...",
+        "status": "REFRESHED",
+        "refresh_time": "2026-01-07T10:58:44.470545+00:00"
+      }
+    ],
+    "total_lick_refreshed": 15,
+    "total_uv_refreshed": 8,
+    "universal_signature": "07104874af4888b9c9d7b0fa986effd83f424fcc6f571bbadad42a82b302e356"
+  },
+  "ledger_transactions": [
+    {
+      "date": "2026-01-05",
+      "reference": "TXN-ABSA-001",
+      "description": "Treasury Capital Injection",
+      "debit": 0,
+      "credit": 500000000.0,
+      "balance": 500000000.0,
+      "status": "SETTLED",
+      "uetr": "03A91A9A-7C32-4DF7-BB31-A7570C673FAC"
+    },
+    {
+      "date": "2026-01-06",
+      "reference": "TXN-ABSA-002",
+      "description": "Sovereign Vault Funding",
+      "debit": 0,
+      "credit": 250000000.0,
+      "balance": 750000000.0,
+      "status": "SETTLED",
+      "uetr": "3D297CF2-F8AB-4580-A3DE-D41F834441C4"
+    },
+    {
+      "date": "2026-01-07",
+      "reference": "TXN-ABSA-003",
+      "description": "Credit Line Activation",
+      "debit": 0,
+      "credit": 250000000.0,
+      "balance": 1000000000.0,
+      "status": "SETTLED",
+      "uetr": "0517D73E-13F2-4069-ADFB-885C7905A18F"
+    }
+  ],
+  "output_files": {
+    "pdf": "/home/ubuntu/repos/KoreNet/absa_trade_kyc_output/ABSA_Trade_KYC_2020_118214_07_20260107_105844.pdf",
+    "blackscreen": "/home/ubuntu/repos/KoreNet/absa_trade_kyc_output/ABSA_Blackscreen_20260107_105844.txt",
+    "ledger": "/home/ubuntu/repos/KoreNet/absa_trade_kyc_output/ABSA_Verifiable_Ledger_20260107_105844.txt"
+  },
+  "verification": {
+    "document_hash": "C897E71008F0661A1AA455C2DF7A24674A36B784424A1BDCAD3B691D6EA5EE4A",
+    "blockchain_anchor": "ETH-BLOCK-67783524",
+    "verification_url": "https://verify.korenet.cloud/KC-ABSA-KYC-20260107105844-64D0DCE5"
+  }
+}

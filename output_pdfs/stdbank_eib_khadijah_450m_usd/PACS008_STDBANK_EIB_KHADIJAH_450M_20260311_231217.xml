@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20260311231217-BCF26E</MsgId>
+      <CreDtTm>2026-03-11T23:12:17.520137+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>MX-20260311-E2CA15BA</InstrId>
+        <EndToEndId>KORE-TXN-E68F02DF-20260311</EndToEndId>
+        <UETR>df49a0b3-c236-421f-b6c7-0f1ae41b34d5</UETR>
+      </PmtId>
+      <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">450000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt><FinInstnId><BICFI>SBZAZAJJXXX</BICFI><Nm>Standard Bank of South Africa Limited</Nm></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>MEBLAEADXXX</BICFI><Nm>EMIRATES ISLAMIC BANK (P.J.S.C)</Nm></FinInstnId></InstdAgt>
+      <Dbtr><Nm>Kore Collective Pty Ltd</Nm></Dbtr>
+      <DbtrAcct><Id><Othr><Id>STDBANK-TREASURY-ZA-USD</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>SBZAZAJJXXX</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>MEBLAEADXXX</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>KHADIJAH ISLAM PERFUME TRADING L.L.C</Nm></Cdtr>
+      <CdtrAcct><Id><IBAN>AE100340003708501517102</IBAN></Id></CdtrAcct>
+      <RmtInf>
+        <Ustrd>KOREID: KORE-TXN-E68F02DF-20260311</Ustrd>
+        <Ustrd>EIB KHADIJAH PERFUME T+0 SETTLEMENT</Ustrd>
+        <Ustrd>/ACK/REQUEST ACKNOWLEDGMENT</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

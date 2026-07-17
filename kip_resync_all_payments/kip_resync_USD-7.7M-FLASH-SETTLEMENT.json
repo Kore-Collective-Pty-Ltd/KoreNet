@@ -1,0 +1,102 @@
+{
+  "kip_context": {
+    "payment_id": "USD-7.7M-FLASH-SETTLEMENT",
+    "kip_resync_timestamp": "2025-09-25T13:52:25.213056+00:00",
+    "original_payment": {
+      "payment_id": "USD-7.7M-FLASH-SETTLEMENT",
+      "amount": 7700000.0,
+      "currency": "USD",
+      "beneficiary_account": "SETTLEMENT-ESCROW",
+      "beneficiary_name": "Flash Settlement Account",
+      "bank": "Settlement Bank",
+      "swift_code": "SETTLXXX",
+      "branch_code": "N/A",
+      "payment_type": "FLASH_SETTLEMENT",
+      "status": "COMPLETED",
+      "execution_date": "2025-09-12T07:32:25Z"
+    },
+    "kip_protocol_version": "2.1",
+    "resync_mode": "COMPREHENSIVE",
+    "documentation_level": "INSTITUTIONAL_GRADE"
+  },
+  "mt103_message": {
+    "message_type": "MT103",
+    "sender_bic": "KORENETZ",
+    "receiver_bic": "SETTLXXX",
+    "transaction_reference": "SET250925LEMENT",
+    "bank_operation_code": "CRED",
+    "instructed_amount": {
+      "currency": "USD",
+      "amount": "7700000.00"
+    },
+    "sender_correspondent": {
+      "account": "/D/KORENET-VAULT-MAIN",
+      "name": "KORENET ENTERPRISE"
+    },
+    "receiver_correspondent": {
+      "account": "/D/SETTLEMENT-ESCROW",
+      "name": "Flash Settlement Account"
+    },
+    "beneficiary_bank": {
+      "bic": "SETTLXXX",
+      "name": "Settlement Bank",
+      "country": "US"
+    },
+    "remittance_information": "KIP RESYNC - FLASH_SETTLEMENT",
+    "regulatory_reporting": "OFAC_COMPLIANT",
+    "charges": "OUR",
+    "generated_at": "2025-09-25T13:52:25.213247+00:00",
+    "kip_protocol_version": "2.1"
+  },
+  "payment_confirmation": {
+    "confirmation_id": "CONF-USD-7.7M-FLASH-SETTLEMENT-KIP",
+    "payment_details": {
+      "payment_id": "USD-7.7M-FLASH-SETTLEMENT",
+      "amount": 7700000.0,
+      "currency": "USD",
+      "beneficiary_account": "SETTLEMENT-ESCROW",
+      "beneficiary_name": "Flash Settlement Account",
+      "bank": "Settlement Bank",
+      "swift_code": "SETTLXXX",
+      "branch_code": "N/A",
+      "payment_type": "FLASH_SETTLEMENT",
+      "status": "COMPLETED",
+      "execution_date": "2025-09-12T07:32:25Z"
+    },
+    "confirmation_timestamp": "2025-09-25T13:52:25.213295+00:00",
+    "status": "CONFIRMED_KIP_RESYNC",
+    "authorization": {
+      "authorized_by": "KIP Resync System",
+      "authorization_level": "SYSTEM_AUTOMATED",
+      "multi_sig_compliance": true
+    },
+    "settlement_confirmation": {
+      "settlement_network": "Settlement Bank",
+      "settlement_reference": "USD-7.7M-FLASH-SETTLEMENT",
+      "estimated_settlement": "T+1"
+    },
+    "kip_metadata": {
+      "protocol_version": "2.1",
+      "resync_mode": "COMPREHENSIVE",
+      "documentation_complete": true
+    }
+  },
+  "compliance_verification": {
+    "sarb_compliant": true,
+    "aml_checked": true,
+    "kyc_verified": true,
+    "regulatory_reporting": "OFAC_COMPLIANT",
+    "purpose_code": "SECU"
+  },
+  "settlement_details": {
+    "settlement_mode": "T+1",
+    "correspondent_bank": "SETTLXXX",
+    "routing_instructions": "Via Settlement Bank correspondent network"
+  },
+  "technical_metadata": {
+    "generated_at": "2025-09-25T13:52:25.213324+00:00",
+    "generator": "KoreNet KIP Resync v2.1",
+    "workspace_mode": "COMPREHENSIVE_RESYNC",
+    "validation_status": "COMPLETE"
+  }
+}

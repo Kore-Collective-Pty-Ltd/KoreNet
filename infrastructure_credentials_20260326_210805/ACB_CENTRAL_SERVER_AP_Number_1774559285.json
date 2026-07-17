@@ -1,0 +1,19 @@
+{
+  "asn": 400007,
+  "entity_id": "ACB_CENTRAL_SERVER",
+  "entity_name": "African Central Bank Server",
+  "entity_legal_name": "African Central Bank Infrastructure",
+  "entity_type": "CENTRAL_BANK_SERVER",
+  "location": "Nairobi, Kenya",
+  "country_code": "KE",
+  "ipv4_range": "196.45.0.0/16",
+  "ipv6_range": "2001:43f8:5::/48",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-26T21:08:05.005367+00:00",
+  "effective_date": "2026-03-26T21:08:05.005367+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-6F4011515A60E025A5BDCECACAF3C45C84A3C735805F2B7427AEB4426DBA37D5",
+  "iana_reference": "IANA/ASN/2026/FFAA48184989",
+  "afrinic_reference": "AFRINIC/ASN/2026/CD9A476AFDF9"
+}

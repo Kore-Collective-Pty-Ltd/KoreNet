@@ -1,0 +1,25 @@
+{
+  "requestedAt": "2026-06-10T21:56:00Z",
+  "requestSource": "copilot-chat",
+  "runbook": {
+    "runbookId": "RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001",
+    "title": "Stripe Service + Card Issuing + KoreOne Settlement Rail Activation",
+    "provider": "Stripe",
+    "product": "KoreOne",
+    "rail": "BaaS settlement",
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001",
+    "parameters": {
+      "tenant": "korenet-global",
+      "product": "koreone",
+      "provider": "stripe",
+      "enableStripeService": true,
+      "enableStripeCardIssuing": true,
+      "enableSettlementRail": true,
+      "approvedExecution": true
+    },
+    "notes": [
+      "Execution requires runbook-executor endpoint authorization.",
+      "Execution remains gated by PNR preflight and confirmation phrase validation."
+    ]
+  }
+}

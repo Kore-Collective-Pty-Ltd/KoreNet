@@ -1,0 +1,25 @@
+{
+  "agentSlug": "the-oracle",
+  "botId": "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
+  "displayName": "The Oracle",
+  "correlationId": "2de060de-fc71-4de2-92cf-58ca56d73bef",
+  "provisionedAt": "2026-05-24T18:01:20.713420+00:00",
+  "lickSignerId": "the-oracle",
+  "lickHmacKeyRef": "agents/the-oracle/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-the-oracle",
+  "mtlsFingerprintSha256": "D0FBAB68A899171D7EFB10FCD2CEAC2709E4CC6409CE52C5871159DE24D39374",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-payment-errors"
+  ],
+  "domainTopics": [
+    "liquidity.snapshot.published"
+  ]
+}

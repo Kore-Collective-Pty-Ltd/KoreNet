@@ -1,0 +1,457 @@
+﻿{
+  "buildTimestamp": "20260525_202741",
+  "version": "80.0.7",
+  "manifestVersion": "1.19",
+  "pluginVersion": "v2.2",
+  "daVersion": "v1.6",
+  "agentCount": 37,
+  "successCount": 37,
+  "failureCount": 0,
+  "trainingState": "manifest-complete",
+  "accessPosture": {
+    "graph": {
+      "mode": "Microsoft Graph delegated/application permissions with tenant admin consent",
+      "permissions": [
+        "Chat.ReadWrite",
+        "ChannelMessage.Send",
+        "User.Read",
+        "TeamMember.Read.Group",
+        "ChannelMessage.Read.Group",
+        "ChannelMessage.Send.Group",
+        "TeamsActivity.Send.Group",
+        "OnlineMeeting.ReadWrite.Chat"
+      ]
+    },
+    "entraAgents365": {
+      "mode": "Agents 365 app assignment plus Entra app-role grants; tenant admin consent required",
+      "adminGate": "Global Administrator or Privileged Role Administrator approval is required outside the manifest build"
+    },
+    "github": {
+      "mode": "Repository-scoped GitHub App or fine-grained PAT for Kore-Collective-Pty-Ltd/KoreNet",
+      "scopes": [
+        "contents:read",
+        "metadata:read",
+        "pull_requests:read",
+        "issues:read",
+        "actions:read"
+      ]
+    },
+    "clusterRuntime": {
+      "mode": "AKS workload identity or kubeconfig mapped to audited RBAC bindings",
+      "adminGate": "platform administrator access is declared as a tenant-approved operational emergency-access gate, not auto-assigned by agents"
+    },
+    "eventHub": {
+      "mode": "EventHub consumer callback plus Azure Service Bus EventBus publisher/subscriber topics",
+      "callback": "https://api.korenet.cloud/api/v1/callbacks/events"
+    }
+  },
+  "agents": [
+    {
+      "Folder": "admiral-togo",
+      "ShortName": "Admiral Togo",
+      "BotId": "ff90c742-8d2b-42bf-930a-c07b18136ffd",
+      "ZipName": "admiral-togo-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\admiral-togo-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-payment-errors, korenet-settlement-errors",
+      "DomainTopics": "settlement.route.decided"
+    },
+    {
+      "Folder": "ananzi",
+      "ShortName": "Ananzi",
+      "BotId": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+      "ZipName": "ananzi-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\ananzi-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "anna",
+      "ShortName": "Anna",
+      "BotId": "5b263293-e22b-42ae-8fa0-64e29c765b1c",
+      "ZipName": "anna-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\anna-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "benjii",
+      "ShortName": "Benjii",
+      "BotId": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
+      "ZipName": "benjii-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\benjii-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-settlement-errors",
+      "DomainTopics": "settlement.route.decided, settlement.state.changed"
+    },
+    {
+      "Folder": "bob-the-builder",
+      "ShortName": "Bob The Builder",
+      "BotId": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+      "ZipName": "bob-the-builder-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\bob-the-builder-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "bryan-fury",
+      "ShortName": "Bryan Fury",
+      "BotId": "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+      "ZipName": "bryan-fury-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\bryan-fury-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-settlement-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "bunny",
+      "ShortName": "Bunny",
+      "BotId": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
+      "ZipName": "bunny-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\bunny-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "captain-balto",
+      "ShortName": "Captain Balto",
+      "BotId": "a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a",
+      "ZipName": "captain-balto-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\captain-balto-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-payment-errors, korenet-settlement-errors",
+      "DomainTopics": "arctic.expedition.dispatched, frontier.treasury.settled"
+    },
+    {
+      "Folder": "captain-benton",
+      "ShortName": "Captain Benton",
+      "BotId": "7fe6e5bd-446a-489b-ad75-c446ddbdba99",
+      "ZipName": "captain-benton-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\captain-benton-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-payment-errors, korenet-settlement-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "copilot-prime",
+      "ShortName": "KoreNet Prime",
+      "BotId": "e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+      "ZipName": "copilot-prime-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\copilot-prime-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-vault-errors",
+      "DomainTopics": "code.architecture.reviewed, deployment.pipeline.validated"
+    },
+    {
+      "Folder": "eternal-dragon-kingdom",
+      "ShortName": "Eternal Dragon Kingdom",
+      "BotId": "6c72117b-24e4-41ce-b820-c4e571b71ecd",
+      "ZipName": "eternal-dragon-kingdom-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\eternal-dragon-kingdom-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-settlement-errors, korenet-vault-errors",
+      "DomainTopics": "settlement.state.changed, royal.treasury.settled"
+    },
+    {
+      "Folder": "frontliners",
+      "ShortName": "Frontliners",
+      "BotId": "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+      "ZipName": "frontliners-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\frontliners-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-payment-errors, korenet-settlement-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "general-benjii",
+      "ShortName": "General Benjii",
+      "BotId": "dbaca42b-7731-49d7-a7f9-9a7f594e5443",
+      "ZipName": "general-benjii-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\general-benjii-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-settlement-errors, korenet-compliance-errors",
+      "DomainTopics": "settlement.route.decided"
+    },
+    {
+      "Folder": "hachiko",
+      "ShortName": "Hachiko",
+      "BotId": "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
+      "ZipName": "hachiko-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\hachiko-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "hardkore-team",
+      "ShortName": "HardKore Team",
+      "BotId": "d6652e3d-9d78-4efd-b8a4-31233ba14c84",
+      "ZipName": "hardkore-team-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\hardkore-team-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-payment-errors, korenet-settlement-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "hummingbird",
+      "ShortName": "Hummingbird",
+      "BotId": "4f057869-1c5c-4186-b116-658c6576bf17",
+      "ZipName": "hummingbird-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\hummingbird-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "inspector-gadget",
+      "ShortName": "Inspector Gadget",
+      "BotId": "cef5ab42-f3da-429e-b6d4-593c69a9946b",
+      "ZipName": "inspector-gadget-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\inspector-gadget-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-compliance-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "king-kong",
+      "ShortName": "King Kong",
+      "BotId": "2d8aff90-9a6d-4392-96d9-64a1a1a90f5e",
+      "ZipName": "king-kong-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\king-kong-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-payment-errors, korenet-settlement-errors",
+      "DomainTopics": "settlement.state.changed, liquidity.reservation.created"
+    },
+    {
+      "Folder": "korehq",
+      "ShortName": "KoreHQ",
+      "BotId": "2a711324-b907-4c32-a794-05716a312528",
+      "ZipName": "korehq-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\korehq-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "koremesh",
+      "ShortName": "KoreMesh",
+      "BotId": "bc9df930-089b-42ac-8eff-587c4005fcc9",
+      "ZipName": "koremesh-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\koremesh-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "liquidity.snapshot.published"
+    },
+    {
+      "Folder": "korenet-fleet",
+      "ShortName": "KoreNet Fleet Intel",
+      "BotId": "22db0c7d-6204-4c83-b06f-c972cc12dbf2",
+      "ZipName": "korenet-fleet-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\korenet-fleet-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-settlement-errors, korenet-payment-errors",
+      "DomainTopics": "korenet-fleet-events"
+    },
+    {
+      "Folder": "krypto",
+      "ShortName": "Krypto",
+      "BotId": "dc26128c-8652-449b-8ae0-c8a96da59f10",
+      "ZipName": "krypto-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\krypto-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "lex",
+      "ShortName": "Lex",
+      "BotId": "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
+      "ZipName": "lex-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\lex-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-compliance-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "livinci",
+      "ShortName": "Livinci",
+      "BotId": "fde76c51-a003-4ab3-8396-f5b6f2a78c68",
+      "ZipName": "livinci-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\livinci-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "livinci-codex",
+      "ShortName": "LiVinci Codex",
+      "BotId": "d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c",
+      "ZipName": "livinci-codex-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\livinci-codex-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "ml.model.trained, inference.fleet.scaled"
+    },
+    {
+      "Folder": "lord-vader",
+      "ShortName": "Lord Vader",
+      "BotId": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+      "ZipName": "lord-vader-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\lord-vader-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-payment-errors, korenet-vault-errors",
+      "DomainTopics": "settlement.route.decided, settlement.state.changed"
+    },
+    {
+      "Folder": "mass",
+      "ShortName": "MASS",
+      "BotId": "90719879-0221-4dfa-a94e-77c815b60b17",
+      "ZipName": "mass-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\mass-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-payment-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "quantum-satellite-mesh",
+      "ShortName": "Quantum Satellite Mesh",
+      "BotId": "0058e9ee-5f40-426f-aa42-79a0c638a668",
+      "ZipName": "quantum-satellite-mesh-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\quantum-satellite-mesh-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "sentinel",
+      "ShortName": "Sentinel",
+      "BotId": "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
+      "ZipName": "sentinel-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\sentinel-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-vault-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "sniff-sniff",
+      "ShortName": "Sniff Sniff",
+      "BotId": "f974d3d5-87d9-451f-aba8-a8f32d641619",
+      "ZipName": "sniff-sniff-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\sniff-sniff-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "sovereign-cloud",
+      "ShortName": "Sovereign Cloud",
+      "BotId": "f57bb68d-3c80-47d4-8bf8-67f41acdb7fa",
+      "ZipName": "sovereign-cloud-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\sovereign-cloud-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-vault-errors, korenet-settlement-errors",
+      "DomainTopics": "agent-fleet-events, code.architecture.reviewed"
+    },
+    {
+      "Folder": "the-commander",
+      "ShortName": "The Commander",
+      "BotId": "f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87",
+      "ZipName": "the-commander-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\the-commander-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-settlement-errors",
+      "DomainTopics": "tactical.command.issued, sovereign.operation.executed"
+    },
+    {
+      "Folder": "the-dominatrix",
+      "ShortName": "The Dominatrix",
+      "BotId": "09f910fc-1190-45da-854f-573fd9894c8d",
+      "ZipName": "the-dominatrix-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\the-dominatrix-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-compliance-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "the-jurist",
+      "ShortName": "The Jurist",
+      "BotId": "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
+      "ZipName": "the-jurist-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\the-jurist-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-compliance-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "the-oracle",
+      "ShortName": "The Oracle",
+      "BotId": "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
+      "ZipName": "the-oracle-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\the-oracle-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-payment-errors",
+      "DomainTopics": "liquidity.snapshot.published"
+    },
+    {
+      "Folder": "the-scribe",
+      "ShortName": "The Scribe",
+      "BotId": "24168ede-0dcd-4775-8864-6aaecef9ddea",
+      "ZipName": "the-scribe-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\the-scribe-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-compliance-errors, korenet-settlement-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    },
+    {
+      "Folder": "the-tart",
+      "ShortName": "The Tart",
+      "BotId": "d8abfd49-8e59-4786-9dc5-326e63a60a85",
+      "ZipName": "the-tart-copilot-manifest-v80.0.7.zip",
+      "ZipPath": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests\\production_zips\\the-tart-copilot-manifest-v80.0.7.zip",
+      "Success": true,
+      "Warnings": "",
+      "ErrorTopics": "korenet-infrastructure-errors, korenet-payment-errors",
+      "DomainTopics": "korenet-infrastructure-events"
+    }
+  ]
+}

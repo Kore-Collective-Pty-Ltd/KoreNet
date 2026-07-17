@@ -1,0 +1,58 @@
+# Unified Integrated Omniversal Multi-Rail Payment Processor
+# Processes payments across all settlement rails + all 109 blockchains
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    wget curl ca-certificates gnupg jq \
+    python3 python3-pip redis-tools postgresql-client \
+    libxml2-dev libxslt-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python payment libraries
+RUN pip3 install \
+    web3==6.11.3 \
+    requests==2.31.0 \
+    fastapi==0.104.1 \
+    uvicorn==0.24.0 \
+    redis==5.0.1 \
+    psycopg2-binary==2.9.9 \
+    asyncio==3.4.3 \
+    aiohttp==3.9.1 \
+    lxml==4.9.3 \
+    iso4217==1.11.20230401 \
+    pycountry==23.12.11 \
+    cryptography==41.0.7
+
+# Create processor user
+RUN useradd -r -m -s /bin/bash processor
+
+# Create directories
+RUN mkdir -p /etc/processor /var/lib/processor /var/log/processor \
+    && chown -R processor:processor /etc/processor /var/lib/processor /var/log/processor
+
+# Copy processor files
+COPY omniversal-payment-processor-config.yaml /etc/processor/config.yaml
+COPY omniversal-payment-engine.py /usr/local/bin/payment-engine.py
+COPY omniversal-rail-router.py /usr/local/bin/rail-router.py
+COPY omniversal-settlement-manager.py /usr/local/bin/settlement-manager.py
+COPY omniversal-processor-entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+    /usr/local/bin/payment-engine.py \
+    /usr/local/bin/rail-router.py \
+    /usr/local/bin/settlement-manager.py
+
+# Expose ports (API: 8090, WebSocket: 8091, Metrics: 9096, gRPC: 50054)
+EXPOSE 8090 8091 9096 50054
+
+WORKDIR /etc/processor
+USER processor
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8090/health || exit 1
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["start"]

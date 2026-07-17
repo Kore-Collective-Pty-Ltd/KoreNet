@@ -1,0 +1,584 @@
+{
+  "transfer_id": "FDW-20260106-1D62",
+  "kore_id": "KORE-TXN-007967DA-26010618",
+  "uetr": "CEE489C3-B095-44E9-AFC7-A5C2042EB5A2",
+  "timestamp": "2026-01-06T18:15:35.119905+00:00",
+  "session_id": "1767723335",
+  "amount": 5000000.0,
+  "currency": "USD",
+  "reference": "GROTH LAW FIRM ESCROW FBO URBYASA",
+  "purpose": "Escrow Attorney Settlement FBO Urbyasa/Mr. Jesus Mercado",
+  "settlement_type": "T+0",
+  "routing_method": "FEDWIRE",
+  "source_account": {
+    "name": "JPM Treasury Account",
+    "vault_id": "jpmorgan-treasury-sovereign-perpetual",
+    "vault_type": "Treasury Sovereign Perpetual Vault",
+    "bank": "JP Morgan Chase Bank N.A.",
+    "swift": "CHASUS33",
+    "routing": "021000021",
+    "fed_wire_routing": "021000021",
+    "address": "383 Madison Avenue, New York, NY 10179, USA",
+    "country": "US",
+    "account_type": "Treasury",
+    "custodians": [
+      "Bryan Wayne Maiden",
+      "Craig Ard"
+    ]
+  },
+  "beneficiary": {
+    "name": "Groth Law Firm, Ltd.",
+    "account": "755201590",
+    "routing": "021000021",
+    "bank": "JP Morgan Chase Bank, N.A.",
+    "swift": "CHASUS33",
+    "address": "13380 Grove Drive, Maple Grove, MN 55369",
+    "beneficiary_address": "Suite 304, 8525 Edinbrook Crossing, Brooklyn Park, MN 55443",
+    "account_type": "Escrow Attorney",
+    "country": "US",
+    "bank_officer": "Larissa A Oliphant",
+    "for_benefit_of": "Urbyasa - Mr. Jesus Mercado"
+  },
+  "release_codes": {
+    "certificateHash": "CERT-BA65C8D2BC004589",
+    "settlementTransactionId": "KESF-20260106181535-b16b6055-a66e-452a-8755-c73ad224fdef",
+    "releaseId": "REL-20260106181535-7465D090",
+    "complianceCertificateNumber": "CC-20260106181535-6eb595fc-02b7-4c8d-9000-bb82232a3e76",
+    "primaryPID": "PID-P-166B4465B436",
+    "secondaryPID": "PID-S-F0147E8AD154",
+    "verificationHash": "eabc729a0d4db37e446c00a4b7023afc13c3a4411aef07877b1179f1f74efae9",
+    "escrowContractAddress": "0x279ebf0d19b943d5a6e201537057b2cc",
+    "blockchainAnchorHash": "0xa51550ca24bbcf99c35f23e0b3dae096315a2e4e76a25f0f70cd18b16a4fc383",
+    "fedwireConfirmationNumber": "FDW-04DD0B4B",
+    "treasuryAuthCode": "GBCC-AUTH-184B378C"
+  },
+  "messages": {
+    "fedwire": "{1500}\n{1510}FDW-20260106-1D62\n{1520}20260106\n{2000}5000000.00\n{3100}021000021\nJP Morgan Chase Bank N.A.\n{3320}JPM Treasury Account\n{3400}021000021\nJP Morgan Chase Bank, N.A.\n{3600}Groth Law Firm, Ltd.\n{3610}/755201590\n{4000}Groth Law Firm, Ltd.\nSuite 304, 8525 Edinbrook Crossing, Brooklyn Park, MN 55443\nFOR BENEFIT OF: Urbyasa - Mr. Jesus Mercado\n{4200}JPM Treasury Account\n383 Madison Avenue, New York, NY 10179, USA\n{5000}GROTH LAW FIRM ESCROW FBO URBYASA\nKoreID: KORE-TXN-007967DA-26010618\nUETR: CEE489C3-B095-44E9-AFC7-A5C2042EB5A2\nEscrow Attorney Settlement FBO Urbyasa/Mr. Jesus Mercado\n{6000}CTR\n{6100}FDW",
+    "mt103": "{1:F01CHASUS33XXXX0000000000}{2:I103CHASUS33XXXXN}{3:{108:CEE489C3-B095-44E9-AFC7-A5C2042EB5A2}}{4:\n:20:FDW-20260106-1D62\n:23B:CRED\n:32A:260625USD5000000.00\n:33B:USD5000000.00\n:50K:/JPM-TREASURY-ACCOUNT\nJPM Treasury Account\nTreasury Sovereign Perpetual Vault\n383 Madison Avenue, New York, NY 10179, USA\n:52A:CHASUS33\n:53A:CHASUS33\n:57A:CHASUS33\n:59:/755201590\nGroth Law Firm, Ltd.\nSuite 304, 8525 Edinbrook Crossing, Brooklyn Park, MN 55443\n:70:GROTH LAW FIRM ESCROW FBO URBYASA\nKoreID: KORE-TXN-007967DA-26010618\n/FBO/Urbyasa - Mr. Jesus Mercado\n:71A:OUR\n:72:/ACC/Escrow Attorney ACCOUNT\n/REC/Groth Law Firm, Ltd.\n/ACK/REQUEST ACKNOWLEDGMENT\n/FDW/FEDWIRE SETTLEMENT\n:86:/KORE/FDW-20260106-1D62/VAL/260625/CHGS/OUR/RMT/GROTH LAW FIRM ESCROW FBO URBYASA\n-}{5:{MAC:00000000}{CHK:BF095EA7}}",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>FDW-20260106-1D62</MsgId>\n      <CreDtTm>2026-01-06T18:15:35.000Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>CLRG</SttlmMtd>\n        <ClrSys><Cd>FDW</Cd></ClrSys>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>FDW-20260106-1D62</InstrId>\n        <EndToEndId>KORE-TXN-007967DA-26010618</EndToEndId>\n        <UETR>CEE489C3-B095-44E9-AFC7-A5C2042EB5A2</UETR>\n        <TxId>FDW-20260106-1D62</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl><Cd>URGP</Cd></SvcLvl>\n        <LclInstrm><Cd>FDWI</Cd></LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"USD\">5000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <InstdAmt Ccy=\"USD\">5000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n          <ClrSysMmbId><ClrSysId><Cd>USABA</Cd></ClrSysId><MmbId>021000021</MmbId></ClrSysMmbId>\n          <Nm>JP Morgan Chase Bank N.A.</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n          <ClrSysMmbId><ClrSysId><Cd>USABA</Cd></ClrSysId><MmbId>021000021</MmbId></ClrSysMmbId>\n          <Nm>JP Morgan Chase Bank, N.A.</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>JPM Treasury Account</Nm>\n        <PstlAdr><AdrLine>383 Madison Avenue, New York, NY 10179, USA</AdrLine><Ctry>US</Ctry></PstlAdr>\n      </Dbtr>\n      <DbtrAcct><Id><Othr><Id>JPM-TREASURY-ACCOUNT</Id></Othr></Id></DbtrAcct>\n      <DbtrAgt><FinInstnId><BICFI>CHASUS33</BICFI><Nm>JP Morgan Chase Bank N.A.</Nm></FinInstnId></DbtrAgt>\n      <CdtrAgt><FinInstnId><BICFI>CHASUS33</BICFI><Nm>JP Morgan Chase Bank, N.A.</Nm></FinInstnId></CdtrAgt>\n      <Cdtr>\n        <Nm>Groth Law Firm, Ltd.</Nm>\n        <PstlAdr><AdrLine>Suite 304, 8525 Edinbrook Crossing, Brooklyn Park, MN 55443</AdrLine><Ctry>US</Ctry></PstlAdr>\n      </Cdtr>\n      <CdtrAcct><Id><Othr><Id>755201590</Id></Othr></Id></CdtrAcct>\n      <UltmtCdtr>\n        <Nm>Urbyasa - Mr. Jesus Mercado</Nm>\n      </UltmtCdtr>\n      <Purp><Cd>OTHR</Cd></Purp>\n      <RmtInf>\n        <Ustrd>GROTH LAW FIRM ESCROW FBO URBYASA</Ustrd>\n        <Ustrd>KoreID: KORE-TXN-007967DA-26010618</Ustrd>\n        <Ustrd>Escrow Attorney Settlement FBO Urbyasa/Mr. Jesus Mercado</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+    "mt199_ack": "{1:F01CHASUS33XXXX0000000000}{2:I199CHASUS33XXXXN}{4:\n:20:FDW-20260106-1D62\n:21:FDW-20260106-1D62\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: CEE489C3-B095-44E9-AFC7-A5C2042EB5A2\nKoreID: KORE-TXN-007967DA-26010618\nAMOUNT: USD 5,000,000.00\nBENEFICIARY: Groth Law Firm, Ltd.\nACCOUNT: 755201590\nPLEASE CONFIRM RECEIPT AND CREDIT\n-}"
+  },
+  "traces": {
+    "deep_ledger": {
+      "level_3": {
+        "trace_id": "DLT-FDW-20260106-1D62-L3",
+        "level": 3,
+        "timestamp": "2026-01-06T18:15:35.123891+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "uetr": "CEE489C3-B095-44E9-AFC7-A5C2042EB5A2",
+        "amount": 5000000.0,
+        "currency": "USD",
+        "source": {
+          "account": "JPM Treasury Account",
+          "bank": "JP Morgan Chase Bank N.A.",
+          "swift": "CHASUS33",
+          "routing": "021000021"
+        },
+        "destination": {
+          "account_name": "Groth Law Firm, Ltd.",
+          "account_number": "755201590",
+          "bank": "JP Morgan Chase Bank, N.A.",
+          "swift": "CHASUS33",
+          "routing": "021000021"
+        },
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "JP Morgan Chase Bank N.A.",
+            "swift": "CHASUS33",
+            "status": "DEBITED",
+            "timestamp": "2026-01-06T18:15:35.123891+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank",
+            "swift": "FRNYUS33",
+            "status": "PROCESSED",
+            "timestamp": "2026-01-06T18:15:35.123891+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "JP Morgan Chase Bank, N.A.",
+            "swift": "CHASUS33",
+            "status": "CREDITED",
+            "timestamp": "2026-01-06T18:15:35.123891+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED"
+      },
+      "level_4": {
+        "trace_id": "DLT-FDW-20260106-1D62-L4",
+        "level": 4,
+        "timestamp": "2026-01-06T18:15:35.123906+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "uetr": "CEE489C3-B095-44E9-AFC7-A5C2042EB5A2",
+        "amount": 5000000.0,
+        "currency": "USD",
+        "source": {
+          "account": "JPM Treasury Account",
+          "bank": "JP Morgan Chase Bank N.A.",
+          "swift": "CHASUS33",
+          "routing": "021000021"
+        },
+        "destination": {
+          "account_name": "Groth Law Firm, Ltd.",
+          "account_number": "755201590",
+          "bank": "JP Morgan Chase Bank, N.A.",
+          "swift": "CHASUS33",
+          "routing": "021000021"
+        },
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "JP Morgan Chase Bank N.A.",
+            "swift": "CHASUS33",
+            "status": "DEBITED",
+            "timestamp": "2026-01-06T18:15:35.123906+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank",
+            "swift": "FRNYUS33",
+            "status": "PROCESSED",
+            "timestamp": "2026-01-06T18:15:35.123906+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "JP Morgan Chase Bank, N.A.",
+            "swift": "CHASUS33",
+            "status": "CREDITED",
+            "timestamp": "2026-01-06T18:15:35.123906+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED",
+        "extended_routing": {
+          "intermediary_banks": [
+            "Federal Reserve Bank of New York"
+          ],
+          "clearing_system": "FEDWIRE",
+          "settlement_method": "REAL_TIME_GROSS_SETTLEMENT"
+        }
+      },
+      "level_5": {
+        "trace_id": "DLT-FDW-20260106-1D62-L5",
+        "level": 5,
+        "timestamp": "2026-01-06T18:15:35.123915+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "uetr": "CEE489C3-B095-44E9-AFC7-A5C2042EB5A2",
+        "amount": 5000000.0,
+        "currency": "USD",
+        "source": {
+          "account": "JPM Treasury Account",
+          "bank": "JP Morgan Chase Bank N.A.",
+          "swift": "CHASUS33",
+          "routing": "021000021"
+        },
+        "destination": {
+          "account_name": "Groth Law Firm, Ltd.",
+          "account_number": "755201590",
+          "bank": "JP Morgan Chase Bank, N.A.",
+          "swift": "CHASUS33",
+          "routing": "021000021"
+        },
+        "routing_path": [
+          {
+            "hop": 1,
+            "institution": "JP Morgan Chase Bank N.A.",
+            "swift": "CHASUS33",
+            "status": "DEBITED",
+            "timestamp": "2026-01-06T18:15:35.123915+00:00"
+          },
+          {
+            "hop": 2,
+            "institution": "Federal Reserve Bank",
+            "swift": "FRNYUS33",
+            "status": "PROCESSED",
+            "timestamp": "2026-01-06T18:15:35.123915+00:00"
+          },
+          {
+            "hop": 3,
+            "institution": "JP Morgan Chase Bank, N.A.",
+            "swift": "CHASUS33",
+            "status": "CREDITED",
+            "timestamp": "2026-01-06T18:15:35.123915+00:00"
+          }
+        ],
+        "ledger_status": "SETTLED",
+        "verification_status": "VERIFIED",
+        "compliance_status": "PASSED",
+        "extended_routing": {
+          "intermediary_banks": [
+            "Federal Reserve Bank of New York"
+          ],
+          "clearing_system": "FEDWIRE",
+          "settlement_method": "REAL_TIME_GROSS_SETTLEMENT"
+        },
+        "blockchain_anchor": {
+          "chain": "KoreChain",
+          "block_number": 1767723335,
+          "transaction_hash": "0xc411ffd5cba892f95bcce50ddb994c97eace0d297ebaae3379b92e80677fca66",
+          "anchor_status": "CONFIRMED"
+        }
+      }
+    },
+    "hummingbird": {
+      "level_2": {
+        "trace_id": "HB-FDW-20260106-1D62-L2",
+        "level": 2,
+        "timestamp": "2026-01-06T18:15:35.123934+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.05,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED"
+        },
+        "transaction_fingerprint": "58084dc5cd176c35946bf14af028bf57",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE"
+      },
+      "level_3": {
+        "trace_id": "HB-FDW-20260106-1D62-L3",
+        "level": 3,
+        "timestamp": "2026-01-06T18:15:35.123941+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.05,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED"
+        },
+        "transaction_fingerprint": "75fdb36af430f45119a3078b2f08431e",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE"
+      },
+      "level_4": {
+        "trace_id": "HB-FDW-20260106-1D62-L4",
+        "level": 4,
+        "timestamp": "2026-01-06T18:15:35.123946+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.05,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED"
+        },
+        "transaction_fingerprint": "82c1beee808c36d894f6a2e72f021152",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE"
+      },
+      "level_5": {
+        "trace_id": "HB-FDW-20260106-1D62-L5",
+        "level": 5,
+        "timestamp": "2026-01-06T18:15:35.123950+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "behavioral_analysis": {
+          "pattern_match": "STANDARD_TREASURY_TRANSFER",
+          "risk_score": 0.05,
+          "anomaly_detection": "NONE",
+          "velocity_check": "PASSED"
+        },
+        "transaction_fingerprint": "d0192e50e50f77856768de9d92d19c6e",
+        "monitoring_status": "ACTIVE",
+        "alert_level": "NONE"
+      }
+    },
+    "sniffsniff": {
+      "level_2": {
+        "trace_id": "SS-FDW-20260106-1D62-L2",
+        "level": 2,
+        "timestamp": "2026-01-06T18:15:35.123955+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "ledger_analysis": {
+          "source_ledger": "JPM_TREASURY_LEDGER",
+          "destination_ledger": "CHASUS33_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED"
+        },
+        "audit_hash": "047d756f9f5899b2b1645ac2ad385c664a2ba9d04ecf9eb049b18c955dcb22e0"
+      },
+      "level_3": {
+        "trace_id": "SS-FDW-20260106-1D62-L3",
+        "level": 3,
+        "timestamp": "2026-01-06T18:15:35.123961+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "ledger_analysis": {
+          "source_ledger": "JPM_TREASURY_LEDGER",
+          "destination_ledger": "CHASUS33_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED"
+        },
+        "audit_hash": "334d0cc3876ed45f5975ba5672dd897fb09d474729003cfc6dd38e6f009efe74"
+      },
+      "level_4": {
+        "trace_id": "SS-FDW-20260106-1D62-L4",
+        "level": 4,
+        "timestamp": "2026-01-06T18:15:35.123967+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "ledger_analysis": {
+          "source_ledger": "JPM_TREASURY_LEDGER",
+          "destination_ledger": "CHASUS33_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED"
+        },
+        "audit_hash": "49b3ab252d5703da0670c5236d0e6ebe82a9b6ad1c2b0dbe3e56946a2990e305"
+      },
+      "level_5": {
+        "trace_id": "SS-FDW-20260106-1D62-L5",
+        "level": 5,
+        "timestamp": "2026-01-06T18:15:35.123972+00:00",
+        "transfer_id": "FDW-20260106-1D62",
+        "kore_id": "KORE-TXN-007967DA-26010618",
+        "ledger_analysis": {
+          "source_ledger": "JPM_TREASURY_LEDGER",
+          "destination_ledger": "CHASUS33_LEDGER",
+          "debit_confirmed": true,
+          "credit_confirmed": true,
+          "balance_reconciled": true
+        },
+        "downstream_monitoring": {
+          "fed_wire_status": "COMPLETED",
+          "receiving_bank_ack": "RECEIVED",
+          "beneficiary_credit": "CONFIRMED"
+        },
+        "audit_hash": "97eef43d7f56bc0f19050c638bbe13bf8e8d5907eecb2e36f662b95a8d4edcd2"
+      }
+    }
+  },
+  "confirmations": {
+    "bank_acknowledgment": {
+      "ack_id": "ACK-FDW-20260106-1D62",
+      "timestamp": "2026-01-06T18:15:35.123978+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "uetr": "CEE489C3-B095-44E9-AFC7-A5C2042EB5A2",
+      "acknowledgments": [
+        {
+          "bank": "JP Morgan Chase Bank N.A.",
+          "swift": "CHASUS33",
+          "type": "DEBIT_CONFIRMATION",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T18:15:35.123978+00:00"
+        },
+        {
+          "bank": "Federal Reserve Bank",
+          "swift": "FRNYUS33",
+          "type": "FEDWIRE_PROCESSING",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-06T18:15:35.123978+00:00"
+        },
+        {
+          "bank": "JP Morgan Chase Bank, N.A.",
+          "swift": "CHASUS33",
+          "type": "CREDIT_CONFIRMATION",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T18:15:35.123978+00:00"
+        }
+      ]
+    },
+    "credit_confirmation": {
+      "confirmation_id": "CC-FDW-20260106-1D62",
+      "timestamp": "2026-01-06T18:15:35.123990+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "uetr": "CEE489C3-B095-44E9-AFC7-A5C2042EB5A2",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "beneficiary": {
+        "name": "Groth Law Firm, Ltd.",
+        "account": "755201590",
+        "bank": "JP Morgan Chase Bank, N.A."
+      },
+      "credit_status": "CONFIRMED",
+      "value_date": "2026-01-06",
+      "posting_status": "POSTED"
+    },
+    "proof_of_payment": {
+      "pop_id": "POP-FDW-20260106-1D62",
+      "timestamp": "2026-01-06T18:15:35.123999+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "uetr": "CEE489C3-B095-44E9-AFC7-A5C2042EB5A2",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "source": {
+        "name": "JPM Treasury Account",
+        "bank": "JP Morgan Chase Bank N.A.",
+        "swift": "CHASUS33"
+      },
+      "beneficiary": {
+        "name": "Groth Law Firm, Ltd.",
+        "account": "755201590",
+        "bank": "JP Morgan Chase Bank, N.A.",
+        "swift": "CHASUS33"
+      },
+      "payment_status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "release_codes": {
+        "certificateHash": "CERT-BA65C8D2BC004589",
+        "settlementTransactionId": "KESF-20260106181535-b16b6055-a66e-452a-8755-c73ad224fdef",
+        "releaseId": "REL-20260106181535-7465D090",
+        "complianceCertificateNumber": "CC-20260106181535-6eb595fc-02b7-4c8d-9000-bb82232a3e76",
+        "primaryPID": "PID-P-166B4465B436",
+        "secondaryPID": "PID-S-F0147E8AD154",
+        "verificationHash": "eabc729a0d4db37e446c00a4b7023afc13c3a4411aef07877b1179f1f74efae9",
+        "escrowContractAddress": "0x279ebf0d19b943d5a6e201537057b2cc",
+        "blockchainAnchorHash": "0xa51550ca24bbcf99c35f23e0b3dae096315a2e4e76a25f0f70cd18b16a4fc383",
+        "fedwireConfirmationNumber": "FDW-04DD0B4B",
+        "treasuryAuthCode": "GBCC-AUTH-184B378C"
+      },
+      "compliance": {
+        "aml_check": "PASSED",
+        "sanctions_check": "PASSED",
+        "kyc_verified": true,
+        "fatf_compliant": true,
+        "basel_iii_compliant": true
+      },
+      "digital_signatures": [
+        {
+          "signatory": "BW Maiden Governor",
+          "status": "SIGNED"
+        },
+        {
+          "signatory": "General Benjii",
+          "status": "SIGNED"
+        },
+        {
+          "signatory": "Kore Society Sovereign DAO Cooperative",
+          "status": "SIGNED"
+        },
+        {
+          "signatory": "Notary Public",
+          "status": "SIGNED"
+        }
+      ]
+    }
+  },
+  "audit_log": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "TRANSFER_INITIATED",
+      "status": "COMPLETED",
+      "actor": "KoreNet Orchestrator",
+      "details": "TRANSFER_INITIATED for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "LICK_AUTHENTICATION",
+      "status": "VERIFIED",
+      "actor": "KoreNet Orchestrator",
+      "details": "LICK_AUTHENTICATION for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "COMPLIANCE_CHECK",
+      "status": "PASSED",
+      "actor": "KoreNet Orchestrator",
+      "details": "COMPLIANCE_CHECK for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    },
+    {
+      "sequence": 4,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "ESCROW_LOCKED",
+      "status": "CONFIRMED",
+      "actor": "KoreNet Orchestrator",
+      "details": "ESCROW_LOCKED for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    },
+    {
+      "sequence": 5,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "FEDWIRE_SUBMITTED",
+      "status": "ACCEPTED",
+      "actor": "KoreNet Orchestrator",
+      "details": "FEDWIRE_SUBMITTED for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    },
+    {
+      "sequence": 6,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "FED_PROCESSING",
+      "status": "COMPLETED",
+      "actor": "KoreNet Orchestrator",
+      "details": "FED_PROCESSING for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    },
+    {
+      "sequence": 7,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "BENEFICIARY_CREDITED",
+      "status": "CONFIRMED",
+      "actor": "KoreNet Orchestrator",
+      "details": "BENEFICIARY_CREDITED for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    },
+    {
+      "sequence": 8,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "ESCROW_RELEASED",
+      "status": "COMPLETED",
+      "actor": "KoreNet Orchestrator",
+      "details": "ESCROW_RELEASED for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    },
+    {
+      "sequence": 9,
+      "timestamp": "2026-01-06T18:15:35.124004+00:00",
+      "transfer_id": "FDW-20260106-1D62",
+      "kore_id": "KORE-TXN-007967DA-26010618",
+      "event": "ULL_BROADCAST",
+      "status": "COMPLETED",
+      "actor": "KoreNet Orchestrator",
+      "details": "ULL_BROADCAST for USD 5,000,000.00 to Groth Law Firm, Ltd."
+    }
+  ],
+  "status": "COMPLETED",
+  "ledger_status": "SETTLED",
+  "verification_status": "VERIFIED"
+}

@@ -1,0 +1,25 @@
+{
+  "agentSlug": "general-benjii",
+  "botId": "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
+  "displayName": "General Benjii",
+  "correlationId": "9233c3a8-aa08-464b-80cd-8f3905016d0b",
+  "provisionedAt": "2026-05-24T18:01:14.439981+00:00",
+  "lickSignerId": "general-benjii",
+  "lickHmacKeyRef": "agents/general-benjii/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-general-benjii",
+  "mtlsFingerprintSha256": "CEBC3FF62DC59901589365A4C3B4F36CF5CF1BF7868A691E73FCDFB50FDEC54B",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-settlement-errors",
+    "korenet-compliance-errors"
+  ],
+  "domainTopics": [
+    "settlement.route.decided"
+  ]
+}

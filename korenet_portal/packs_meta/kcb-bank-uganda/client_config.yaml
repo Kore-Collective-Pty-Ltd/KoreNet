@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: KCB Bank Uganda Limited
+# Subdomain: kcb-bank-uganda.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: kcb-bank-uganda
+  name: "KCB Bank Uganda Limited"
+  type: "Commercial Bank"
+  subdomain: kcb-bank-uganda.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        KCBLUGKA
+  branch_code:       "000180"
+  jurisdiction:      BOU
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: UGX
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://kcb-bank-uganda.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "kc_2b3fbc9fc64cb497c7fdb896ac4933b0"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://kcb-bank-uganda.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/kcb-bank-uganda-client.crt
+  client_key:         certificates/kcb-bank-uganda-client.key
+  client_bundle_pem:  certificates/kcb-bank-uganda-client.pem
+  client_bundle_pfx:  certificates/kcb-bank-uganda-client.pfx
+  client_fullchain:   certificates/kcb-bank-uganda-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "8D:7B:CB:B0:CF:15:A0:3A:FD:51:6A:8A:68:13:3D:88:01:C4:70:0D:E8:13:FD:8E:0C:E9:E0:FF:AD:16:75:7E"
+  sha1_fingerprint:   "BF:A3:34:F5:EF:9E:8E:A1:5D:D0:B6:13:92:37:09:C9:AF:E3:61:0B"
+  subject_dn:         "UG, ST = Kampala, L = Kampala, O = KoreNet Rails, OU = KCB Bank Uganda Limited, CN = kcb-bank-uganda.korenet.cloud, emailAddress = ops@kcb-bank-uganda.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: KCB_BANK_UGANDA_JWT_SECRET
+  bearer_token_env: KCB_BANK_UGANDA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

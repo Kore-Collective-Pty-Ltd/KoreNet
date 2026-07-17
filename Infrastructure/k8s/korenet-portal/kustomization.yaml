@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: korenet
+commonLabels:
+  app: korenet-portal
+  korenet.io/component: tenant-portal
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+images:
+  - name: korenetsaacr.azurecr.io/korenet-portal
+    newTag: 7.7.7

@@ -1,0 +1,118 @@
+{
+  "certificate_type": "TRUIST_BANK_VAULT_CERTIFICATE",
+  "certificate_id": "CERT-TRUIST-20251208205638",
+  "issued_at": "2025-12-08T20:56:38.724541+00:00",
+  "kore_id": "KORE-TXN-MOCYTABA-MEUF",
+  "vault_information": {
+    "vault_id": "VAULT-TRUIST-TREASURY-KC001",
+    "vault_name": "Truist Bank Corporate Treasury Vault",
+    "vault_type": "CORPORATE_TREASURY_VAULT",
+    "capacity": "USD 4,000,000,000,000.00",
+    "status": "ACTIVE",
+    "security_level": "INSTITUTIONAL"
+  },
+  "bank_account": {
+    "bank_name": "Truist Bank",
+    "account_number": "1000410782134",
+    "swift_code": "BRBTUS33",
+    "routing_number": "061000104",
+    "account_type": "Corporate Treasury Account",
+    "currency": "USD"
+  },
+  "balances": {
+    "account_balance": "3000000000000.00",
+    "credit_line": "1000000000000.00",
+    "total_capacity": "4000000000000.00"
+  },
+  "escrows": [],
+  "paired_accounts": [
+    {
+      "pairing_id": "PAIR-TRUIST-KC-20251208",
+      "account_number": "1000410782134",
+      "bank": "Truist Bank",
+      "type": "PRIMARY_TREASURY",
+      "status": "ACTIVE"
+    }
+  ],
+  "wallets": [],
+  "cards": [],
+  "compliance": {
+    "insurance": "Lloyd's of London Coverage",
+    "registration": "Binance Exchange Verified",
+    "aml_status": "CLEARED",
+    "kyc_status": "VERIFIED",
+    "regulatory": "COMPLIANT"
+  },
+  "authorization": {
+    "authority": "Kore Collective Treasury",
+    "primary_authorizer": "Bryan Wayne Maiden",
+    "relationship_manager": "Andrew Pandolfi"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signed": true
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority",
+      "signed": true
+    },
+    {
+      "name": "General Benjii",
+      "role": "Primary Authorizer",
+      "signed": true
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization",
+      "signed": true
+    }
+  ],
+  "cryptographic_verification": {
+    "certificate_hash": "0e8edad8125ed62adc6612ac225ed9132c3da741177c25b087c8cfcb7020bb4d",
+    "merkle_root": "5f89dca5e47d9191babc84b4b9a98dd68843422731bc20ab32a3319cbf88b62a",
+    "blockchain_anchor": "0a7edae9a4a1f35cb758e86ab00658f4"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.681009+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.681016+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.681019+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.681021+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.681021+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.681021+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.681021+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.681021+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.681021+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.681021+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

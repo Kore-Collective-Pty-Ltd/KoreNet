@@ -1,0 +1,298 @@
+
+====================================================================================================
+                           IMMEDIATELY CALLABLE SURETY BOND CERTIFICATE
+                              PROPERTY PURCHASE GUARANTEE INSTRUMENT
+                                 LLOYD'S OF LONDON 200% WRAPPED
+                            BINANCE & OKX INSTITUTIONAL ASSET REGISTRY
+====================================================================================================
+
+                                    KORE COLLECTIVE PTY LTD
+                                  Registration: 2020/118214/07
+                            Kore Society Sovereign DAO Cooperative
+
+====================================================================================================
+
+ISIN: ZAAE19F18518
+BOND ID: PSB_1767882046_ASADKHAN_100M_ZAR
+KOREID: KORE-TXN-IFVBVABA-IXCQ
+
+====================================================================================================
+                                    BOND IDENTIFICATION
+====================================================================================================
+
+Bond Number:                    PSB_1767882046_ASADKHAN_100M_ZAR
+ISIN:                          ZAAE19F18518
+CoreLedger ISIN:               CLBK20260108E622B7
+KoreID:                        KORE-TXN-IFVBVABA-IXCQ
+Bond Type:                     PROPERTY SURETY BOND - IMMEDIATELY CALLABLE
+Face Value:                    R100,000,000.00 ZAR
+Currency:                      South African Rand (ZAR)
+Issue Date:                    2026-01-08T14:20:46.601697Z
+Maturity Date:                 2027-01-08T14:20:46.601697Z
+Callable Status:               IMMEDIATELY_CALLABLE
+Settlement Terms:              T+0
+
+====================================================================================================
+                                    PROPERTY DETAILS
+====================================================================================================
+
+Stand Number:                  Erf -45, VERWOERDBURGSTAD
+Address:                       2019 HENDRIK VERWOERD DRIVE SOUTH
+Building Size:                 Approx. 9976 m2
+Stand Size:                    Approx. 1.1500 Ha
+Title:                         Full Title
+Zoning:                        Commercial
+
+====================================================================================================
+                                    SELLER INFORMATION
+====================================================================================================
+
+Seller Name:                   BIDVEST PROPERTIES PTY LTD
+Registration Number:           1992/003243/07
+Representative:                Ferdi Smit
+Email:                         ferdi@bidvest.co.za
+
+====================================================================================================
+                                    PURCHASER INFORMATION
+====================================================================================================
+
+Purchaser Name:                Asad Khan Prop
+Purchaser Type:                Property Investment Entity
+
+====================================================================================================
+                                    ISSUER INFORMATION
+====================================================================================================
+
+Entity Name:                   Kore Collective Pty Ltd
+Registration Number:           2020/118214/07
+Jurisdiction:                  South Africa
+Treasury:                      KoreNet Sovereign Treasury
+Backing Vault:                 KCSA Sovereign Treasury Vault
+Vault Capacity:                500B EUR
+Sovereign Authority:           Kore Society Sovereign DAO Cooperative
+
+====================================================================================================
+                              LLOYD'S INSURANCE WRAPPER (200% COVERAGE)
+====================================================================================================
+
+Policy ID:                     LLOYDS_1767882046_100M_ZAR_PSB
+Coverage Amount:               R200,000,000.00 ZAR (200% of Face Value)
+Coverage Percentage:           200.0%
+Premium:                       R100,000.00 ZAR (0.1% of Face Value)
+Lead Syndicate:                2987 (Hiscox Syndicate 33)
+Reinsurance Layer 1:           Swiss Re (50% quota share)
+Reinsurance Layer 2:           Munich Re (25% surplus)
+Coverage Type:                 COMPREHENSIVE_PROPERTY_SURETY_BOND_INSURANCE
+Policy Term:                   1_YEAR
+Deductible:                    R0.00 ZAR
+Claims Handling:               24_7_GLOBAL_COVERAGE
+Underwriter:                   Lloyd's of London (Syndicate #4472)
+Policy Effective:              2026-01-08T14:20:46.601697Z
+Policy Expiry:                 2027-01-08T14:20:46.601697Z
+Lloyd's Seal Number:           LLOYDS-SEAL-1767882046
+Contact Name:                  James Whitmore
+Contact Email:                 claims@lloyds.com
+Contact Phone:                 +44 20 7327 1000
+
+====================================================================================================
+                           BINANCE INSTITUTIONAL ASSET REGISTRY
+====================================================================================================
+
+Registration ID:               BINANCE_1767882046_PSB_100M_ZAR
+Platform:                      BINANCE_INSTITUTIONAL_ASSET_REGISTRY
+Network:                       BSC_MAINNET (Chain ID: 56)
+ISIN:                          ZAAE19F18518
+Certificate Hash:              e5e3698b6d59aa41a5283818b10b7b7eb41588c572e32dba940778e3d670e0db
+Smart Contract Address:        0xe5e3698b6d59aa41a5283818b10b7b7eb41588c5
+Transaction Hash:              0xa4b25f195d9b56e352ecfb08d8ae13a2e5f8572f6c8cfbc3cecc207a5b5d640b
+Block Number:                  45882046
+Confirmations:                 12
+Custody Type:                  BINANCE_INSTITUTIONAL_CUSTODY
+Trading Enabled:               False
+Callable Enabled:              True
+Callable Interface:            BINANCE_INSTITUTIONAL_API
+Registration Status:           CONFIRMED
+
+====================================================================================================
+                              OKX INSTITUTIONAL ASSET REGISTRY
+====================================================================================================
+
+Registration ID:               OKX_1767882046_PSB_100M_ZAR
+Platform:                      OKX_INSTITUTIONAL_ASSET_REGISTRY
+Network:                       OKX_CHAIN_MAINNET (Chain ID: 66)
+ISIN:                          ZAAE19F18518
+OKX Asset ID:                  OKX-ASSET-1767882046-PSB
+Certificate Hash:              e5e3698b6d59aa41a5283818b10b7b7eb41588c572e32dba940778e3d670e0db
+Smart Contract Address:        0x8169c247dbc9e9644af42ea1503a0b60370e8637
+Transaction Hash:              0x7398f94631226c9d48a454c35990e34adaee774a61ebc8a41fe673897ae6f79d
+Block Number:                  30882046
+Confirmations:                 15
+Custody Type:                  OKX_INSTITUTIONAL_CUSTODY
+Trading Enabled:               False
+Callable Enabled:              True
+Callable Interface:            OKX_INSTITUTIONAL_API
+Registration Status:           CONFIRMED
+
+====================================================================================================
+                                    ESCROW CONTRACT
+====================================================================================================
+
+Escrow ID:                     KESF-20260108-34d15d34
+Platform:                      KoreNet Escrow Framework
+Contract Type:                 Multisig Escrow with on-chain anchor + off-chain bank settlement
+Settlement Policy:             T+0 subject to bank confirmation
+Required Signers:              4
+Treasury Hold ID:              TH_1767882046_PSB
+Dispute Window:                24 hours
+
+Release Conditions:
+  1. invoice_submitted_to_bryan@korenet.cloud
+  2. bond_certificate_submitted
+  3. property_transfer_documentation_verified
+  4. purchaser_identity_verified
+  5. treasury_release_approved
+  6. multi_signature_authorization_complete
+
+Pre-Execution Validation:
+  - KYC/AML Clearance:         PASSED
+  - Sanctions Screening:       CLEARED
+  - Source of Funds:           VERIFIED
+  - Treasury Reservation:      CONFIRMED
+  - Board/Treasury Sign-off:   APPROVED
+  - Correspondent Bank:        CONFIRMED
+
+====================================================================================================
+                              MULTI-SIGNATURE AUTHORIZATION
+====================================================================================================
+
+Authorization Status:          FULLY_APPROVED
+Required Signatures:           4
+Approval Method:               DIGITAL_SIGNATURE_QUANTUM_SECURED
+
+Authorized Signatories:
+
+  BW Maiden
+    Role:                      Governor
+    Signature:                 sig_bwmaiden_1767882046
+    Signature Hash:            188324c5e6bdd31efd0338c6b119ed7b
+    Status:                    APPROVED
+    Timestamp:                 2026-01-08T14:20:46.601697Z
+
+  Kore Society Sovereign DAO Cooperative
+    Role:                      Sovereign_Authority
+    Signature:                 sig_koresociety_1767882046
+    Signature Hash:            c606d40a437311de3e65f5f25b95bee1
+    Status:                    APPROVED
+    Timestamp:                 2026-01-08T14:20:47.601697Z
+
+  General Benjii
+    Role:                      Primary_Authorizer
+    Signature:                 sig_benjii_1767882046
+    Signature Hash:            b7b653134ab32a7082bc4c43413f0706
+    Status:                    APPROVED
+    Timestamp:                 2026-01-08T14:20:48.601697Z
+
+  Notary Public
+    Role:                      Legal_Notarization
+    Signature:                 sig_notary_1767882046
+    Signature Hash:            36494a866c4474b2e94437bd35412a9c
+    Status:                    APPROVED
+    Timestamp:                 2026-01-08T14:20:49.601697Z
+
+====================================================================================================
+                              HOLDER'S IMMEDIATE CALL RIGHT
+====================================================================================================
+
+The Holder of this Surety Bond Certificate is entitled to demand immediate repayment
+of the full Principal Amount at any time by submitting the following documents to:
+
+    Email: bryan@korenet.cloud
+
+Required Documents:
+  - Invoice
+  - Bond Certificate
+  - Proof of Property Transfer
+
+Upon receipt of valid documentation:
+  - Execution Timeline:        IMMEDIATE (T+0)
+  - Settlement Method:         SWIFT/Wire Transfer or EFT
+  - Callable Status:           IMMEDIATELY_CALLABLE
+
+====================================================================================================
+                              ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS
+====================================================================================================
+
+3.1 Right to Assign and Transfer
+    The Holder may assign or transfer this Certificate, in whole or in part,
+    to any third party without the prior consent of the Issuer.
+
+3.2 Effect of Transfer
+    Upon any valid assignment or transfer, the transferee shall assume all
+    rights of the Holder under this Certificate, including the Call right.
+
+3.3 No Restrictions by Issuer
+    The Issuer shall not impose any restrictions on the Holder's right to
+    assign, transfer, or draw upon this Certificate.
+
+====================================================================================================
+                                    GOVERNING LAW
+====================================================================================================
+
+This Certificate shall be governed by and construed in accordance with the
+laws of England and Wales. Any disputes arising under this Certificate shall
+be subject to the exclusive jurisdiction of the courts of England and Wales.
+
+====================================================================================================
+                                    NO SECURITY INTEREST
+====================================================================================================
+
+This Certificate represents an unsecured obligation of the Issuer and is not
+protected by any government deposit insurance scheme.
+
+====================================================================================================
+                              BLOCKCHAIN ANCHORING & VERIFICATION
+====================================================================================================
+
+Certificate Hash:              e5e3698b6d59aa41a5283818b10b7b7eb41588c572e32dba940778e3d670e0db
+UETR:                          3cc57636-667e-48de-ad9e-9c62cad3e4a6
+Settlement ID:                 ZAR_T0_1767882046_PSB
+Blockchain Anchor:             17d022228e56b304790003f29d62f224d053ecad2f040ce7a11588ec789f3927
+ULL Broadcast Status:          COMPLETED
+KoreChain Anchor Status:       CONFIRMED
+
+====================================================================================================
+                                    SIGNATURE PAGE
+====================================================================================================
+
+This Surety Bond Certificate is issued in negotiable form and may be transferred
+by endorsement and delivery, subject to applicable law.
+
+FOR AND ON BEHALF OF KORE COLLECTIVE PTY LTD:
+
+_________________________________          _________________________________
+BW Maiden                                  General Benjii
+Governor                                   Primary Authorizer
+Date: 2026-01-08                            Date: 2026-01-08
+
+_________________________________          _________________________________
+Kore Society Sovereign DAO                 Notary Public
+Sovereign Authority                        Legal Notarization
+Date: 2026-01-08                            Date: 2026-01-08
+
+====================================================================================================
+                              DIGITAL NOTARIZATION CERTIFICATE
+====================================================================================================
+
+This document has been digitally notarized and anchored to the blockchain.
+
+Notarization ID:               NOT-1767882046-PSB
+Notarization Timestamp:        2026-01-08T14:20:46.601697Z
+Document Hash:                 e5e3698b6d59aa41a5283818b10b7b7eb41588c572e32dba940778e3d670e0db
+LICK Signature:                VERIFIED
+Quantum Security:              ENABLED
+
+This certificate is valid and enforceable upon presentation.
+
+====================================================================================================
+                              END OF SURETY BOND CERTIFICATE
+====================================================================================================

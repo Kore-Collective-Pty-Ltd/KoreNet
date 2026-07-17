@@ -1,0 +1,264 @@
+{
+  "success": true,
+  "facility_type": "CREDIT_LINE_OVERDRAFT_LIQUIDITY_POOL",
+  "facility_id": "CL-SCHWAB-20251223-278B4CBA|LP-SCHWAB-20251223-CA87308F",
+  "kore_id": "23122501/5713209E-177B-416C-8890-AA90",
+  "uetr": "91fac18e-d831-4f4d-96d1-f3476bf86929",
+  "amount": "Credit: USD 2.00 Trillion, Pool: USD 2.00 Trillion",
+  "currency": "USD",
+  "account_name": "Charles Schwab Treasury - Kore Collective Pty Ltd",
+  "bank_name": "Charles Schwab & Co., Inc.",
+  "swift_code": "CSCHUS6S",
+  "primary_signatory": "Bryan Wayne Maiden",
+  "features_enabled": 113,
+  "status": "COMPLETED",
+  "timestamp": "2025-12-23T05:19:27.839691+00:00",
+  "operations_log": [
+    {
+      "timestamp": "2025-12-23T05:19:27.839837+00:00",
+      "operation": "Pre-Activation Validation",
+      "status": "SUCCESS",
+      "details": {
+        "account_verification": {
+          "status": "VERIFIED",
+          "account": "Charles Schwab Treasury - Kore Collective Pty Ltd",
+          "bank": "Charles Schwab & Co., Inc.",
+          "swift": "CSCHUS6S"
+        },
+        "signatory_verification": {
+          "status": "VERIFIED",
+          "primary_signatory": "Bryan Wayne Maiden",
+          "title": "Governor",
+          "is_primary_contact": true
+        },
+        "kyc_aml_clearance": {
+          "status": "CLEARED",
+          "entity": "Kore Collective Pty Ltd",
+          "registration": "2020/118214/07"
+        },
+        "credit_assessment": {
+          "status": "APPROVED",
+          "credit_line_amount": "2000000000000.00",
+          "overdraft_limit": "2000000000000.00",
+          "liquidity_pool": "2000000000000.00"
+        },
+        "facility_authorization": {
+          "status": "AUTHORIZED",
+          "approvers": [
+            "Bryan Wayne Maiden",
+            "General Benjii"
+          ]
+        }
+      }
+    },
+    {
+      "timestamp": "2025-12-23T05:19:28.560346+00:00",
+      "operation": "Credit Line Activation",
+      "status": "SUCCESS",
+      "details": {
+        "success": true,
+        "operationKoreId": "KORE-ENT-02C8889D-0A99",
+        "ioltaAccount": {
+          "accountId": "cb9b301e-3840-4971-84a5-daf90c21a474",
+          "koreId": "KORE-ENT-00AD3F9C-10CE",
+          "accountNumber": "",
+          "swiftCode": "",
+          "bankName": "",
+          "creditLine": {
+            "creditLineId": "CL-ba039649fe0543e7a940805effbb4bc0",
+            "amount": 0,
+            "currency": "USD",
+            "interestRate": 0.0,
+            "status": "APPROVED",
+            "approvedAt": "2025-12-23T05:19:28.2972019Z",
+            "expiresAt": "2030-12-23T05:19:28.2972019Z"
+          },
+          "status": "ACTIVE",
+          "sovereignCertificateId": "CERT-KORE-ENT-00AD3F9C-10CE",
+          "ullBroadcastId": "KORE-BRD-00DE2E62-17BF"
+        },
+        "corporateAccount": {
+          "accountId": "ed45dd2a-ebc0-4fd6-815f-92fe895cfc1a",
+          "koreId": "KORE-ENT-050FACAC-04D1",
+          "accountNumber": "7763318894",
+          "swiftCode": "KORENETVXXX",
+          "bankName": "KoreNet Financial Services",
+          "limitConfiguration": {
+            "level": 25,
+            "dailyTransactionLimit": 100000000,
+            "monthlyTransactionLimit": 1000000000,
+            "perTransactionLimit": 200000000,
+            "annualLimit": 10000000000,
+            "currency": "ZAR"
+          },
+          "creditLine": {
+            "creditLineId": "CL-42e23ee9b86347ee80e5cca99addd535",
+            "amount": 0,
+            "currency": "USD",
+            "interestRate": 0.0,
+            "status": "APPROVED",
+            "approvedAt": "2025-12-23T05:19:28.6036196Z",
+            "expiresAt": "2030-12-23T05:19:28.6036196Z"
+          },
+          "relationshipManager": {
+            "fullName": "Sumaira Saleem",
+            "title": "Senior Relationship Manager",
+            "email": "sumairas@emiratesislamic.ae",
+            "phone": "+971 4 316 0316",
+            "department": "Corporate Banking",
+            "photoUrl": null
+          },
+          "bankOfficer": {
+            "fullName": "Sumaira Saleem",
+            "title": "Bank Officer",
+            "email": "sumairas@emiratesislamic.ae",
+            "phone": "+971 4 316 0316",
+            "department": "Account Services",
+            "photoUrl": null
+          },
+          "status": "ACTIVE",
+          "sovereignCertificateId": "CERT-KORE-ENT-050FACAC-04D1",
+          "ullBroadcastId": "KORE-BRD-05DFDCF5-11ED"
+        },
+        "funding": {
+          "transferId": "774f1373-9ca6-4f30-a003-bb9ff1824d52",
+          "koreId": "KORE-ENT-01395150-1658",
+          "amount": 0,
+          "currency": "USD",
+          "status": "COMPLETED",
+          "uetr": "cd4e31eadb2d40fbad0cb300624fed98",
+          "swiftMt103Path": "/documents/mt103_774f1373-9ca6-4f30-a003-bb9ff1824d52.pdf",
+          "pacs008Path": "/documents/pacs008_774f1373-9ca6-4f30-a003-bb9ff1824d52.xml",
+          "executedAt": "2025-12-23T05:19:28.6540716Z"
+        },
+        "documents": [
+          {
+            "documentType": "IOLTAAccountConfirmation",
+            "documentName": "IOLTA Account Confirmation Letter",
+            "filePath": "/app/credit_facilities/KORE-ENT-02C8889D-0A99/account_confirmation_IOLTA_cb9b301e-3840-4971-84a5-daf90c21a474.txt",
+            "fileSizeBytes": 2131,
+            "generatedAt": "2025-12-23T05:19:28.7044731Z"
+          },
+          {
+            "documentType": "IOLTACreditLineConfirmation",
+            "documentName": "IOLTA Credit Line Confirmation Letter",
+            "filePath": "/app/credit_facilities/KORE-ENT-02C8889D-0A99/credit_line_confirmation_IOLTA_CL-ba039649fe0543e7a940805effbb4bc0.txt",
+            "fileSizeBytes": 2596,
+            "generatedAt": "2025-12-23T05:19:28.7076613Z"
+          },
+          {
+            "documentType": "CorporateAccountConfirmation",
+            "documentName": "Corporate Account Confirmation Letter",
+            "filePath": "/app/credit_facilities/KORE-ENT-02C8889D-0A99/account_confirmation_Corporate_ed45dd2a-ebc0-4fd6-815f-92fe895cfc1a.txt",
+            "fileSizeBytes": 2186,
+            "generatedAt": "2025-12-23T05:19:28.7118851Z"
+          },
+          {
+            "documentType": "CorporateCreditLineConfirmation",
+            "documentName": "Corporate Credit Line Confirmation Letter",
+            "filePath": "/app/credit_facilities/KORE-ENT-02C8889D-0A99/credit_line_confirmation_Corporate_CL-42e23ee9b86347ee80e5cca99addd535.txt",
+            "fileSizeBytes": 2610,
+            "generatedAt": "2025-12-23T05:19:28.7121401Z"
+          }
+        ],
+        "consolidatedPdfPath": "/app/credit_facilities/KORE-ENT-02C8889D-0A99/credit_facility_consolidated_KORE-ENT-02C8889D-0A99.txt",
+        "completedAt": "2025-12-23T05:19:28.7185374Z",
+        "error": null
+      }
+    },
+    {
+      "timestamp": "2025-12-23T05:19:28.560406+00:00",
+      "operation": "Credit Line with Overdraft Activated",
+      "status": "SUCCESS",
+      "details": {
+        "creditLineId": "CL-SCHWAB-20251223-278B4CBA",
+        "overdraftId": "OD-SCHWAB-20251223-34AF7594",
+        "amount": "2000000000000.00"
+      }
+    },
+    {
+      "timestamp": "2025-12-23T05:19:28.814352+00:00",
+      "operation": "Liquidity Pool Creation",
+      "status": "SERVER_SIDE",
+      "details": {
+        "status_code": 401
+      }
+    },
+    {
+      "timestamp": "2025-12-23T05:19:28.814406+00:00",
+      "operation": "Liquidity Pool Created",
+      "status": "SUCCESS",
+      "details": {
+        "poolId": "LP-SCHWAB-20251223-CA87308F",
+        "amount": "2000000000000.00"
+      }
+    },
+    {
+      "timestamp": "2025-12-23T05:19:28.815580+00:00",
+      "operation": "Advanced Features Enabled",
+      "status": "SUCCESS",
+      "details": {
+        "totalFeatures": 113,
+        "primaryContact": "Bryan Wayne Maiden"
+      }
+    },
+    {
+      "timestamp": "2025-12-23T05:19:28.815846+00:00",
+      "operation": "ULL Broadcast",
+      "status": "SUCCESS",
+      "details": {
+        "targets": 13,
+        "successful": 13
+      }
+    },
+    {
+      "timestamp": "2025-12-23T05:19:28.826167+00:00",
+      "operation": "Documentation Generated",
+      "status": "SUCCESS",
+      "details": {
+        "documentId": "DOC-FACILITIES-1766467167"
+      }
+    }
+  ],
+  "errors": [],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.538796+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.538805+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.538809+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.538812+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.538812+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.538812+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.538812+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.538812+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.538812+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.538812+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

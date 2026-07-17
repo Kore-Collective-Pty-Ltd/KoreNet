@@ -1,0 +1,603 @@
+[
+  {
+    "entity": "NOMFC",
+    "result": {
+      "success": true,
+      "accountId": "91eee0f5-d2b5-4f22-a1ec-424c209bcfb9",
+      "koreId": "KORE-ENT-0203A88D-0D81",
+      "accountNumber": "7795487888",
+      "swiftCode": "IVESZAJJ",
+      "bankName": "Investec Bank Limited",
+      "status": "ACTIVE",
+      "limitConfiguration": {
+        "level": 28,
+        "dailyTransactionLimit": 500000000,
+        "monthlyTransactionLimit": 10000000000,
+        "perTransactionLimit": 1000000000,
+        "annualLimit": 100000000000,
+        "currency": "ZAR"
+      },
+      "creditLine": {
+        "creditLineId": "CL-5eea6cd6dc10493fb6a318dfb273c2e6",
+        "amount": 1000000000,
+        "currency": "ZAR",
+        "interestRate": 0.0,
+        "status": "APPROVED",
+        "approvedAt": "2025-11-17T08:53:25.4208744Z",
+        "expiresAt": "2030-11-17T08:53:25.4208744Z"
+      },
+      "issuedCards": [],
+      "welcomePackPath": null,
+      "createdAt": "2025-11-17T08:53:26.3412699Z",
+      "error": null,
+      "metadata": {
+        "ullBroadcastId": "KORE-BRD-010C1356-2110",
+        "ullBroadcastSuccess": false,
+        "blockchainAnchorHash": "499116b6fbbf6d480677cd5e8ce73083a9ed68568e29e40d45a6e4db0011efbe",
+        "isKoreCollective": false
+      },
+      "welcomePack": {
+        "success": true,
+        "welcomePackId": "KORE-ENT-01472A89-1179",
+        "documents": [
+          {
+            "documentType": "AccountConfirmationLetter",
+            "documentName": "Account Confirmation Letter",
+            "filePath": "/app/welcome_packs/KORE-ENT-01472A89-1179/account_confirmation_letter_91eee0f5-d2b5-4f22-a1ec-424c209bcfb9.txt",
+            "fileSizeBytes": 2606,
+            "generatedAt": "2025-11-17T08:53:26.7683137Z"
+          },
+          {
+            "documentType": "RelationshipManagerCard",
+            "documentName": "Relationship Manager Business Card",
+            "filePath": "/app/welcome_packs/KORE-ENT-01472A89-1179/relationship_manager_card_91eee0f5-d2b5-4f22-a1ec-424c209bcfb9.txt",
+            "fileSizeBytes": 1205,
+            "generatedAt": "2025-11-17T08:53:26.7829371Z"
+          },
+          {
+            "documentType": "BankOfficerProfile",
+            "documentName": "Bank Officer Profile",
+            "filePath": "/app/welcome_packs/KORE-ENT-01472A89-1179/bank_officer_profile_91eee0f5-d2b5-4f22-a1ec-424c209bcfb9.txt",
+            "fileSizeBytes": 1142,
+            "generatedAt": "2025-11-17T08:53:26.7869141Z"
+          },
+          {
+            "documentType": "RequirementsChecklist",
+            "documentName": "Requirements Checklist",
+            "filePath": "/app/welcome_packs/KORE-ENT-01472A89-1179/requirements_checklist_91eee0f5-d2b5-4f22-a1ec-424c209bcfb9.txt",
+            "fileSizeBytes": 1816,
+            "generatedAt": "2025-11-17T08:53:26.7936476Z"
+          },
+          {
+            "documentType": "TodoList",
+            "documentName": "Todo List",
+            "filePath": "/app/welcome_packs/KORE-ENT-01472A89-1179/todo_list_91eee0f5-d2b5-4f22-a1ec-424c209bcfb9.txt",
+            "fileSizeBytes": 1792,
+            "generatedAt": "2025-11-17T08:53:26.7987598Z"
+          }
+        ],
+        "consolidatedPdfPath": "/app/welcome_packs/KORE-ENT-01472A89-1179/welcome_pack_consolidated_91eee0f5-d2b5-4f22-a1ec-424c209bcfb9.txt",
+        "generatedAt": "2025-11-17T08:53:26.746536Z",
+        "error": null
+      }
+    }
+  },
+  {
+    "entity": "Kore Collective Pty Ltd",
+    "result": {
+      "success": true,
+      "accountId": "e0497937-1dfc-4dc9-b638-eb2dd1a1f519",
+      "koreId": "KORE-ENT-058F062B-0E5A",
+      "accountNumber": "7778979940",
+      "swiftCode": "IVESZAJJ",
+      "bankName": "Investec Bank Limited",
+      "status": "ACTIVE",
+      "limitConfiguration": {
+        "level": 28,
+        "dailyTransactionLimit": 100000000000,
+        "monthlyTransactionLimit": 2000000000000,
+        "perTransactionLimit": 50000000000,
+        "annualLimit": 20000000000000,
+        "currency": "ZAR"
+      },
+      "creditLine": {
+        "creditLineId": "CL-644f72bf00804c8189710853f56977e2",
+        "amount": 1000000000,
+        "currency": "ZAR",
+        "interestRate": 0.0,
+        "status": "APPROVED",
+        "approvedAt": "2025-11-17T08:53:27.2057659Z",
+        "expiresAt": "2030-11-17T08:53:27.2057659Z"
+      },
+      "issuedCards": [],
+      "welcomePackPath": null,
+      "createdAt": "2025-11-17T08:53:27.5617172Z",
+      "error": null,
+      "metadata": {
+        "ullBroadcastId": "KORE-BRD-058212CC-21BC",
+        "ullBroadcastSuccess": false,
+        "blockchainAnchorHash": "38d45270b94742128cf88a7f70c219f0dcb37ca692dd4800ee998dc41b6d9a53",
+        "isKoreCollective": true
+      },
+      "welcomePack": {
+        "success": true,
+        "welcomePackId": "KORE-ENT-0153B40E-213F",
+        "documents": [
+          {
+            "documentType": "AccountConfirmationLetter",
+            "documentName": "Account Confirmation Letter",
+            "filePath": "/app/welcome_packs/KORE-ENT-0153B40E-213F/account_confirmation_letter_e0497937-1dfc-4dc9-b638-eb2dd1a1f519.txt",
+            "fileSizeBytes": 2562,
+            "generatedAt": "2025-11-17T08:53:27.8712746Z"
+          },
+          {
+            "documentType": "RelationshipManagerCard",
+            "documentName": "Relationship Manager Business Card",
+            "filePath": "/app/welcome_packs/KORE-ENT-0153B40E-213F/relationship_manager_card_e0497937-1dfc-4dc9-b638-eb2dd1a1f519.txt",
+            "fileSizeBytes": 1205,
+            "generatedAt": "2025-11-17T08:53:27.8723793Z"
+          },
+          {
+            "documentType": "BankOfficerProfile",
+            "documentName": "Bank Officer Profile",
+            "filePath": "/app/welcome_packs/KORE-ENT-0153B40E-213F/bank_officer_profile_e0497937-1dfc-4dc9-b638-eb2dd1a1f519.txt",
+            "fileSizeBytes": 1142,
+            "generatedAt": "2025-11-17T08:53:27.8733988Z"
+          },
+          {
+            "documentType": "RequirementsChecklist",
+            "documentName": "Requirements Checklist",
+            "filePath": "/app/welcome_packs/KORE-ENT-0153B40E-213F/requirements_checklist_e0497937-1dfc-4dc9-b638-eb2dd1a1f519.txt",
+            "fileSizeBytes": 1817,
+            "generatedAt": "2025-11-17T08:53:27.8763211Z"
+          },
+          {
+            "documentType": "TodoList",
+            "documentName": "Todo List",
+            "filePath": "/app/welcome_packs/KORE-ENT-0153B40E-213F/todo_list_e0497937-1dfc-4dc9-b638-eb2dd1a1f519.txt",
+            "fileSizeBytes": 1793,
+            "generatedAt": "2025-11-17T08:53:27.8788311Z"
+          }
+        ],
+        "consolidatedPdfPath": "/app/welcome_packs/KORE-ENT-0153B40E-213F/welcome_pack_consolidated_e0497937-1dfc-4dc9-b638-eb2dd1a1f519.txt",
+        "generatedAt": "2025-11-17T08:53:27.8617211Z",
+        "error": null
+      }
+    }
+  },
+  {
+    "entity": "Bryan Wayne Maiden",
+    "result": {
+      "success": true,
+      "accountId": "92a5938c-c51a-48f8-a6fe-d267059bab43",
+      "koreId": "KORE-ENT-05530DDE-1D34",
+      "accountNumber": "9022788817",
+      "swiftCode": "IVESZAJJ",
+      "bankName": "Investec Bank Limited",
+      "status": "ACTIVE",
+      "limitConfiguration": {
+        "level": 28,
+        "dailyTransactionLimit": 500000000,
+        "monthlyTransactionLimit": 10000000000,
+        "perTransactionLimit": 1000000000,
+        "annualLimit": 100000000000,
+        "currency": "ZAR"
+      },
+      "creditLine": {
+        "creditLineId": "CL-4e2f83b5af8b467e8b94f3ad7ced41fb",
+        "amount": 1000000000,
+        "currency": "ZAR",
+        "interestRate": 0.0,
+        "status": "APPROVED",
+        "approvedAt": "2025-11-17T08:53:28.2634551Z",
+        "expiresAt": "2030-11-17T08:53:28.2634551Z"
+      },
+      "issuedCards": [],
+      "welcomePackPath": null,
+      "createdAt": "2025-11-17T08:53:28.5829905Z",
+      "error": null,
+      "metadata": {
+        "ullBroadcastId": "KORE-BRD-02C271FB-0573",
+        "ullBroadcastSuccess": false,
+        "blockchainAnchorHash": "1b2f7eda7224613ef000493135aa0c670c991c21b74e191a8c43b25dab19ae08",
+        "isKoreCollective": false
+      },
+      "card": {
+        "success": true,
+        "cardId": "KORE-CRD-03D8ACDB-22F1",
+        "cardLast4": "6233",
+        "cardNetwork": "Visa",
+        "status": "ISSUED",
+        "estimatedDeliveryDate": "2025-11-27T08:53:28.8668599Z",
+        "trackingNumber": "INV-20251117-5c566217c12",
+        "error": null
+      },
+      "welcomePack": {
+        "success": true,
+        "welcomePackId": "KORE-ENT-05566D08-1CEA",
+        "documents": [
+          {
+            "documentType": "AccountConfirmationLetter",
+            "documentName": "Account Confirmation Letter",
+            "filePath": "/app/welcome_packs/KORE-ENT-05566D08-1CEA/account_confirmation_letter_92a5938c-c51a-48f8-a6fe-d267059bab43.txt",
+            "fileSizeBytes": 2546,
+            "generatedAt": "2025-11-17T08:53:29.1247524Z"
+          },
+          {
+            "documentType": "RelationshipManagerCard",
+            "documentName": "Relationship Manager Business Card",
+            "filePath": "/app/welcome_packs/KORE-ENT-05566D08-1CEA/relationship_manager_card_92a5938c-c51a-48f8-a6fe-d267059bab43.txt",
+            "fileSizeBytes": 1205,
+            "generatedAt": "2025-11-17T08:53:29.1253067Z"
+          },
+          {
+            "documentType": "BankOfficerProfile",
+            "documentName": "Bank Officer Profile",
+            "filePath": "/app/welcome_packs/KORE-ENT-05566D08-1CEA/bank_officer_profile_92a5938c-c51a-48f8-a6fe-d267059bab43.txt",
+            "fileSizeBytes": 1142,
+            "generatedAt": "2025-11-17T08:53:29.1257571Z"
+          },
+          {
+            "documentType": "RequirementsChecklist",
+            "documentName": "Requirements Checklist",
+            "filePath": "/app/welcome_packs/KORE-ENT-05566D08-1CEA/requirements_checklist_92a5938c-c51a-48f8-a6fe-d267059bab43.txt",
+            "fileSizeBytes": 1812,
+            "generatedAt": "2025-11-17T08:53:29.1262401Z"
+          },
+          {
+            "documentType": "TodoList",
+            "documentName": "Todo List",
+            "filePath": "/app/welcome_packs/KORE-ENT-05566D08-1CEA/todo_list_92a5938c-c51a-48f8-a6fe-d267059bab43.txt",
+            "fileSizeBytes": 1788,
+            "generatedAt": "2025-11-17T08:53:29.1267551Z"
+          }
+        ],
+        "consolidatedPdfPath": "/app/welcome_packs/KORE-ENT-05566D08-1CEA/welcome_pack_consolidated_92a5938c-c51a-48f8-a6fe-d267059bab43.txt",
+        "generatedAt": "2025-11-17T08:53:29.1237405Z",
+        "error": null
+      }
+    }
+  },
+  {
+    "entity": "David A Ford",
+    "result": {
+      "success": true,
+      "accountId": "30b663b0-0a8d-457e-b48d-fdeedc7622de",
+      "koreId": "KORE-ENT-0309A318-1337",
+      "accountNumber": "9077700620",
+      "swiftCode": "IVESZAJJ",
+      "bankName": "Investec Bank Limited",
+      "status": "ACTIVE",
+      "limitConfiguration": {
+        "level": 28,
+        "dailyTransactionLimit": 500000000,
+        "monthlyTransactionLimit": 10000000000,
+        "perTransactionLimit": 1000000000,
+        "annualLimit": 100000000000,
+        "currency": "ZAR"
+      },
+      "creditLine": {
+        "creditLineId": "CL-cacff7be171a4716ac19ea8669b41edf",
+        "amount": 1000000000,
+        "currency": "ZAR",
+        "interestRate": 0.0,
+        "status": "APPROVED",
+        "approvedAt": "2025-11-17T08:53:29.3690064Z",
+        "expiresAt": "2030-11-17T08:53:29.3690064Z"
+      },
+      "issuedCards": [],
+      "welcomePackPath": null,
+      "createdAt": "2025-11-17T08:53:29.4142413Z",
+      "error": null,
+      "metadata": {
+        "ullBroadcastId": "KORE-BRD-05F0343D-1882",
+        "ullBroadcastSuccess": false,
+        "blockchainAnchorHash": "22fd6dc09abd015fb9311666349e37f12864d7a281076d377a7342b718a2f53d",
+        "isKoreCollective": false
+      },
+      "welcomePack": {
+        "success": true,
+        "welcomePackId": "KORE-ENT-02EDE3A6-10E5",
+        "documents": [
+          {
+            "documentType": "AccountConfirmationLetter",
+            "documentName": "Account Confirmation Letter",
+            "filePath": "/app/welcome_packs/KORE-ENT-02EDE3A6-10E5/account_confirmation_letter_30b663b0-0a8d-457e-b48d-fdeedc7622de.txt",
+            "fileSizeBytes": 2540,
+            "generatedAt": "2025-11-17T08:53:29.6564744Z"
+          },
+          {
+            "documentType": "RelationshipManagerCard",
+            "documentName": "Relationship Manager Business Card",
+            "filePath": "/app/welcome_packs/KORE-ENT-02EDE3A6-10E5/relationship_manager_card_30b663b0-0a8d-457e-b48d-fdeedc7622de.txt",
+            "fileSizeBytes": 1205,
+            "generatedAt": "2025-11-17T08:53:29.6575406Z"
+          },
+          {
+            "documentType": "BankOfficerProfile",
+            "documentName": "Bank Officer Profile",
+            "filePath": "/app/welcome_packs/KORE-ENT-02EDE3A6-10E5/bank_officer_profile_30b663b0-0a8d-457e-b48d-fdeedc7622de.txt",
+            "fileSizeBytes": 1142,
+            "generatedAt": "2025-11-17T08:53:29.658569Z"
+          },
+          {
+            "documentType": "RequirementsChecklist",
+            "documentName": "Requirements Checklist",
+            "filePath": "/app/welcome_packs/KORE-ENT-02EDE3A6-10E5/requirements_checklist_30b663b0-0a8d-457e-b48d-fdeedc7622de.txt",
+            "fileSizeBytes": 1806,
+            "generatedAt": "2025-11-17T08:53:29.6588675Z"
+          },
+          {
+            "documentType": "TodoList",
+            "documentName": "Todo List",
+            "filePath": "/app/welcome_packs/KORE-ENT-02EDE3A6-10E5/todo_list_30b663b0-0a8d-457e-b48d-fdeedc7622de.txt",
+            "fileSizeBytes": 1782,
+            "generatedAt": "2025-11-17T08:53:29.6592344Z"
+          }
+        ],
+        "consolidatedPdfPath": "/app/welcome_packs/KORE-ENT-02EDE3A6-10E5/welcome_pack_consolidated_30b663b0-0a8d-457e-b48d-fdeedc7622de.txt",
+        "generatedAt": "2025-11-17T08:53:29.655009Z",
+        "error": null
+      }
+    }
+  },
+  {
+    "entity": "Francis Hendrika van Heerden",
+    "result": {
+      "success": true,
+      "accountId": "901f1dee-66f9-4db4-8710-9b4ec3e76f7b",
+      "koreId": "KORE-ENT-02448543-1D53",
+      "accountNumber": "9047683782",
+      "swiftCode": "IVESZAJJ",
+      "bankName": "Investec Bank Limited",
+      "status": "ACTIVE",
+      "limitConfiguration": {
+        "level": 28,
+        "dailyTransactionLimit": 500000000,
+        "monthlyTransactionLimit": 10000000000,
+        "perTransactionLimit": 1000000000,
+        "annualLimit": 100000000000,
+        "currency": "ZAR"
+      },
+      "creditLine": {
+        "creditLineId": "CL-932e47c9d07b496dab078cde4f90a614",
+        "amount": 1000000000,
+        "currency": "ZAR",
+        "interestRate": 0.0,
+        "status": "APPROVED",
+        "approvedAt": "2025-11-17T08:53:29.8770315Z",
+        "expiresAt": "2030-11-17T08:53:29.8770315Z"
+      },
+      "issuedCards": [],
+      "welcomePackPath": null,
+      "createdAt": "2025-11-17T08:53:29.9093922Z",
+      "error": null,
+      "metadata": {
+        "ullBroadcastId": "KORE-BRD-0408330F-0912",
+        "ullBroadcastSuccess": false,
+        "blockchainAnchorHash": "1fef29e7496a080b1fb99e96ac89d7d9cb268ae9b23511bce50d1cc6bab7fc6f",
+        "isKoreCollective": false
+      },
+      "card": {
+        "success": true,
+        "cardId": "KORE-CRD-02F1B204-1AF6",
+        "cardLast4": "6002",
+        "cardNetwork": "Visa",
+        "status": "ISSUED",
+        "estimatedDeliveryDate": "2025-11-27T08:53:30.1663557Z",
+        "trackingNumber": "INV-20251117-6d978609850",
+        "error": null
+      },
+      "welcomePack": {
+        "success": true,
+        "welcomePackId": "KORE-ENT-0395DF60-2541",
+        "documents": [
+          {
+            "documentType": "AccountConfirmationLetter",
+            "documentName": "Account Confirmation Letter",
+            "filePath": "/app/welcome_packs/KORE-ENT-0395DF60-2541/account_confirmation_letter_901f1dee-66f9-4db4-8710-9b4ec3e76f7b.txt",
+            "fileSizeBytes": 2556,
+            "generatedAt": "2025-11-17T08:53:30.4288786Z"
+          },
+          {
+            "documentType": "RelationshipManagerCard",
+            "documentName": "Relationship Manager Business Card",
+            "filePath": "/app/welcome_packs/KORE-ENT-0395DF60-2541/relationship_manager_card_901f1dee-66f9-4db4-8710-9b4ec3e76f7b.txt",
+            "fileSizeBytes": 1205,
+            "generatedAt": "2025-11-17T08:53:30.4297719Z"
+          },
+          {
+            "documentType": "BankOfficerProfile",
+            "documentName": "Bank Officer Profile",
+            "filePath": "/app/welcome_packs/KORE-ENT-0395DF60-2541/bank_officer_profile_901f1dee-66f9-4db4-8710-9b4ec3e76f7b.txt",
+            "fileSizeBytes": 1142,
+            "generatedAt": "2025-11-17T08:53:30.4306691Z"
+          },
+          {
+            "documentType": "RequirementsChecklist",
+            "documentName": "Requirements Checklist",
+            "filePath": "/app/welcome_packs/KORE-ENT-0395DF60-2541/requirements_checklist_901f1dee-66f9-4db4-8710-9b4ec3e76f7b.txt",
+            "fileSizeBytes": 1822,
+            "generatedAt": "2025-11-17T08:53:30.4316215Z"
+          },
+          {
+            "documentType": "TodoList",
+            "documentName": "Todo List",
+            "filePath": "/app/welcome_packs/KORE-ENT-0395DF60-2541/todo_list_901f1dee-66f9-4db4-8710-9b4ec3e76f7b.txt",
+            "fileSizeBytes": 1798,
+            "generatedAt": "2025-11-17T08:53:30.4324781Z"
+          }
+        ],
+        "consolidatedPdfPath": "/app/welcome_packs/KORE-ENT-0395DF60-2541/welcome_pack_consolidated_901f1dee-66f9-4db4-8710-9b4ec3e76f7b.txt",
+        "generatedAt": "2025-11-17T08:53:30.4253365Z",
+        "error": null
+      }
+    }
+  },
+  {
+    "entity": "Marjorie Bingham",
+    "result": {
+      "success": true,
+      "accountId": "d441d491-0c64-4ffd-be64-b1d078a08d1b",
+      "koreId": "KORE-ENT-0232257B-0827",
+      "accountNumber": "9042479716",
+      "swiftCode": "IVESZAJJ",
+      "bankName": "Investec Bank Limited",
+      "status": "ACTIVE",
+      "limitConfiguration": {
+        "level": 28,
+        "dailyTransactionLimit": 500000000,
+        "monthlyTransactionLimit": 10000000000,
+        "perTransactionLimit": 1000000000,
+        "annualLimit": 100000000000,
+        "currency": "ZAR"
+      },
+      "creditLine": {
+        "creditLineId": "CL-d8bacab787db404089e200c9bee110f3",
+        "amount": 250000000,
+        "currency": "ZAR",
+        "interestRate": 0.0,
+        "status": "APPROVED",
+        "approvedAt": "2025-11-17T08:53:30.6652531Z",
+        "expiresAt": "2030-11-17T08:53:30.6652531Z"
+      },
+      "issuedCards": [],
+      "welcomePackPath": null,
+      "createdAt": "2025-11-17T08:53:30.6934151Z",
+      "error": null,
+      "metadata": {
+        "ullBroadcastId": "KORE-BRD-00BACF42-235B",
+        "ullBroadcastSuccess": false,
+        "blockchainAnchorHash": "7d01c1c03936a4b080dee3f30af930ded58e4a5ff44899f28f4b18bf19e1149a",
+        "isKoreCollective": false
+      },
+      "welcomePack": {
+        "success": true,
+        "welcomePackId": "KORE-ENT-049EA40B-1A08",
+        "documents": [
+          {
+            "documentType": "AccountConfirmationLetter",
+            "documentName": "Account Confirmation Letter",
+            "filePath": "/app/welcome_packs/KORE-ENT-049EA40B-1A08/account_confirmation_letter_d441d491-0c64-4ffd-be64-b1d078a08d1b.txt",
+            "fileSizeBytes": 2542,
+            "generatedAt": "2025-11-17T08:53:30.978096Z"
+          },
+          {
+            "documentType": "RelationshipManagerCard",
+            "documentName": "Relationship Manager Business Card",
+            "filePath": "/app/welcome_packs/KORE-ENT-049EA40B-1A08/relationship_manager_card_d441d491-0c64-4ffd-be64-b1d078a08d1b.txt",
+            "fileSizeBytes": 1205,
+            "generatedAt": "2025-11-17T08:53:30.9805502Z"
+          },
+          {
+            "documentType": "BankOfficerProfile",
+            "documentName": "Bank Officer Profile",
+            "filePath": "/app/welcome_packs/KORE-ENT-049EA40B-1A08/bank_officer_profile_d441d491-0c64-4ffd-be64-b1d078a08d1b.txt",
+            "fileSizeBytes": 1142,
+            "generatedAt": "2025-11-17T08:53:30.9826913Z"
+          },
+          {
+            "documentType": "RequirementsChecklist",
+            "documentName": "Requirements Checklist",
+            "filePath": "/app/welcome_packs/KORE-ENT-049EA40B-1A08/requirements_checklist_d441d491-0c64-4ffd-be64-b1d078a08d1b.txt",
+            "fileSizeBytes": 1810,
+            "generatedAt": "2025-11-17T08:53:30.9851961Z"
+          },
+          {
+            "documentType": "TodoList",
+            "documentName": "Todo List",
+            "filePath": "/app/welcome_packs/KORE-ENT-049EA40B-1A08/todo_list_d441d491-0c64-4ffd-be64-b1d078a08d1b.txt",
+            "fileSizeBytes": 1786,
+            "generatedAt": "2025-11-17T08:53:30.9876832Z"
+          }
+        ],
+        "consolidatedPdfPath": "/app/welcome_packs/KORE-ENT-049EA40B-1A08/welcome_pack_consolidated_d441d491-0c64-4ffd-be64-b1d078a08d1b.txt",
+        "generatedAt": "2025-11-17T08:53:30.9688145Z",
+        "error": null
+      }
+    }
+  },
+  {
+    "entity": "Attorneys Trust Account",
+    "result": {
+      "success": true,
+      "accountId": "d552f2c5-892a-4d43-8c9d-e1787cc7c000",
+      "koreId": "KORE-ENT-0593A574-0D95",
+      "accountNumber": "7785850300",
+      "swiftCode": "IVESZAJJ",
+      "bankName": "Investec Bank Limited",
+      "status": "ACTIVE",
+      "limitConfiguration": {
+        "level": 28,
+        "dailyTransactionLimit": 500000000,
+        "monthlyTransactionLimit": 10000000000,
+        "perTransactionLimit": 1000000000,
+        "annualLimit": 100000000000,
+        "currency": "ZAR"
+      },
+      "creditLine": {
+        "creditLineId": "CL-011a096ea16541098c821949549f3704",
+        "amount": 250000000,
+        "currency": "ZAR",
+        "interestRate": 0.0,
+        "status": "APPROVED",
+        "approvedAt": "2025-11-17T08:53:31.2524088Z",
+        "expiresAt": "2030-11-17T08:53:31.2524088Z"
+      },
+      "issuedCards": [],
+      "welcomePackPath": null,
+      "createdAt": "2025-11-17T08:53:31.2887061Z",
+      "error": null,
+      "metadata": {
+        "ullBroadcastId": "KORE-BRD-03C5C3B9-14C6",
+        "ullBroadcastSuccess": false,
+        "blockchainAnchorHash": "d7fc1dfe7277a13f3adb085c744bfcb5eda8343d3c510f38a7fc76e58deaf063",
+        "isKoreCollective": false
+      },
+      "welcomePack": {
+        "success": true,
+        "welcomePackId": "KORE-ENT-0229135C-1546",
+        "documents": [
+          {
+            "documentType": "AccountConfirmationLetter",
+            "documentName": "Account Confirmation Letter",
+            "filePath": "/app/welcome_packs/KORE-ENT-0229135C-1546/account_confirmation_letter_d552f2c5-892a-4d43-8c9d-e1787cc7c000.txt",
+            "fileSizeBytes": 2591,
+            "generatedAt": "2025-11-17T08:53:31.524219Z"
+          },
+          {
+            "documentType": "RelationshipManagerCard",
+            "documentName": "Relationship Manager Business Card",
+            "filePath": "/app/welcome_packs/KORE-ENT-0229135C-1546/relationship_manager_card_d552f2c5-892a-4d43-8c9d-e1787cc7c000.txt",
+            "fileSizeBytes": 1205,
+            "generatedAt": "2025-11-17T08:53:31.5247471Z"
+          },
+          {
+            "documentType": "BankOfficerProfile",
+            "documentName": "Bank Officer Profile",
+            "filePath": "/app/welcome_packs/KORE-ENT-0229135C-1546/bank_officer_profile_d552f2c5-892a-4d43-8c9d-e1787cc7c000.txt",
+            "fileSizeBytes": 1142,
+            "generatedAt": "2025-11-17T08:53:31.5252003Z"
+          },
+          {
+            "documentType": "RequirementsChecklist",
+            "documentName": "Requirements Checklist",
+            "filePath": "/app/welcome_packs/KORE-ENT-0229135C-1546/requirements_checklist_d552f2c5-892a-4d43-8c9d-e1787cc7c000.txt",
+            "fileSizeBytes": 1817,
+            "generatedAt": "2025-11-17T08:53:31.5258136Z"
+          },
+          {
+            "documentType": "TodoList",
+            "documentName": "Todo List",
+            "filePath": "/app/welcome_packs/KORE-ENT-0229135C-1546/todo_list_d552f2c5-892a-4d43-8c9d-e1787cc7c000.txt",
+            "fileSizeBytes": 1793,
+            "generatedAt": "2025-11-17T08:53:31.5262052Z"
+          }
+        ],
+        "consolidatedPdfPath": "/app/welcome_packs/KORE-ENT-0229135C-1546/welcome_pack_consolidated_d552f2c5-892a-4d43-8c9d-e1787cc7c000.txt",
+        "generatedAt": "2025-11-17T08:53:31.5233698Z",
+        "error": null
+      }
+    }
+  }
+]

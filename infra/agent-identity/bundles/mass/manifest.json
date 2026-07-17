@@ -1,0 +1,25 @@
+{
+  "agentSlug": "mass",
+  "botId": "90719879-0221-4dfa-a94e-77c815b60b17",
+  "displayName": "MASS",
+  "correlationId": "e057cfb2-d265-46d0-9715-b9bf4237054d",
+  "provisionedAt": "2026-05-24T18:01:20.702682+00:00",
+  "lickSignerId": "mass",
+  "lickHmacKeyRef": "agents/mass/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-mass",
+  "mtlsFingerprintSha256": "1D7F75323CE9D151EE1880F428C2D872959B4E2C789518F141019F5C42E5E8A7",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-payment-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

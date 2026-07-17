@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Kcb Bank Kenya Limited
+# Subdomain: kcb-bank-kenya.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: kcb-bank-kenya
+  name: "Kcb Bank Kenya Limited"
+  type: "Commercial Bank"
+  subdomain: kcb-bank-kenya.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        KCBLKENX
+  branch_code:       "000300"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://kcb-bank-kenya.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "kc_c0dd2e89920486bed9f5f718b0715fc1"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://kcb-bank-kenya.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/kcb-bank-kenya-client.crt
+  client_key:         certificates/kcb-bank-kenya-client.key
+  client_bundle_pem:  certificates/kcb-bank-kenya-client.pem
+  client_bundle_pfx:  certificates/kcb-bank-kenya-client.pfx
+  client_fullchain:   certificates/kcb-bank-kenya-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "89:E5:9A:6E:3F:D0:6E:E0:83:4E:AE:AA:55:BD:37:8B:4B:EC:3D:50:1E:20:94:48:02:58:59:A1:B5:4E:0F:7A"
+  sha1_fingerprint:   "D3:DC:E9:94:C8:E2:66:45:FF:9A:64:69:30:16:CF:EF:F7:7E:0D:3B"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Kcb Bank Kenya Limited, CN = kcb-bank-kenya.korenet.cloud, emailAddress = ops@kcb-bank-kenya.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: KCB_BANK_KENYA_JWT_SECRET
+  bearer_token_env: KCB_BANK_KENYA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

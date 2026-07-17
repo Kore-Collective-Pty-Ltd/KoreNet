@@ -1,0 +1,71 @@
+name: Register zero-trust IP allowlist
+
+on:
+  workflow_dispatch:
+    inputs:
+      ip_address:
+        description: "Public IPv4 to register (leave empty to auto-detect runner IP)"
+        required: false
+        type: string
+      registered_by:
+        description: "Audit label for registration"
+        required: false
+        default: "vector-zulu-ops"
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  register-ip:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Resolve target IP
+        id: ip
+        run: |
+          if [ -n "${{ inputs.ip_address }}" ]; then
+            echo "target=${{ inputs.ip_address }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "target=$(curl -fsS https://api.ipify.org)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fetch Vector Zulu PFX from Key Vault
+        run: |
+          az keyvault secret show --vault-name korenet-kv --name vector-zulu-client-pfx \
+            --query value -o tsv | base64 -d > vz-client.pfx
+          az keyvault secret show --vault-name koreconfigsa --name portal-vector-zulu-pfx-passphrase \
+            --query value -o tsv > vz-pfx.pass
+
+      - name: Register IP on api.korenet.cloud zero-trust allowlist
+        env:
+          TARGET_IP: ${{ steps.ip.outputs.target }}
+          REGISTERED_BY: ${{ inputs.registered_by }}
+        run: |
+          PFX_PASS="$(cat vz-pfx.pass)"
+          BODY=$(jq -n --arg ip "$TARGET_IP" --arg by "$REGISTERED_BY" \
+            '{ipAddress:$ip, registeredBy:$by, correlationId:("gh-" + (now|tostring))}')
+          curl -fsS --cert-type P12 --cert "vz-client.pfx:${PFX_PASS}" \
+            -H "Content-Type: application/json" \
+            -d "$BODY" \
+            "https://api.korenet.cloud/api/v1/zero-trust/register-ip" | tee register.json
+          echo ""
+          curl -fsS --cert-type P12 --cert "vz-client.pfx:${PFX_PASS}" \
+            "https://api.korenet.cloud/api/v1/zero-trust/validate-ip" | tee validate.json

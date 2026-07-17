@@ -1,0 +1,14 @@
+{
+  "vault_release_id": "VR-1770634053-B8F08455",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "amount": 5000000.0,
+  "currency": "USD",
+  "timestamp": "2026-02-09T10:47:33.675618+00:00",
+  "status": "RELEASED",
+  "preserved_accounts_excluded": [
+    "Vault_BOC_CBDC_Reserve",
+    "Investec_Nostro_50023258486_ZAR",
+    "BOC_VALE_LIQUIDITY_BRIDGE",
+    "Vault_BOC_Institutional"
+  ]
+}

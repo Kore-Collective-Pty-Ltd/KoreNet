@@ -1,0 +1,118 @@
+{
+  "issuance_date": "2025-11-17T13:02:31.524510",
+  "product": "KoreOne Global Black Card (Black Series)",
+  "batch": 2,
+  "total_recipients": 4,
+  "successful": 4,
+  "failed": 0,
+  "results": [
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-03A0352C-1E01",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Thabiso M Mokoena",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "5170",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T13:02:30.2813877Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "thabiso.mokoena@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T13:02:29.608071",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Thabiso M Mokoena"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-0478B321-266B",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Eugene Joubert",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "9141",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T13:02:30.741065Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "eugene.joubert@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T13:02:30.112087",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Eugene Joubert"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-00A0A3D0-0AEA",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Promise Ncube",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "0873",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T13:02:31.2227802Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "promise.ncube@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T13:02:30.577049",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Promise Ncube"
+    },
+    {
+      "success": true,
+      "data": {
+        "cardKoreId": "KORE-CRD-02ECC35E-189F",
+        "productKoreId": "KOREONE-GLOBAL-BLACK-SERIES",
+        "holderKoreId": "Lwandisa Princess Majali",
+        "type": 1,
+        "network": 1,
+        "status": 4,
+        "last4": "5170",
+        "expiryMonth": "11",
+        "expiryYear": "30",
+        "balance": 0,
+        "currency": "USD",
+        "createdAt": "2025-11-17T13:02:31.6877943Z",
+        "activatedAt": null,
+        "metadata": {
+          "cardSeries": "Black Series",
+          "cardProduct": "KoreOne Global Black",
+          "holderEmail": "lwandisa.majali@korenet.cloud",
+          "issuedBy": "KoreNet Production System",
+          "issuedAt": "2025-11-17T13:02:31.059766",
+          "productionMode": "true"
+        }
+      },
+      "recipient": "Lwandisa Princess Majali"
+    }
+  ]
+}

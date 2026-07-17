@@ -1,0 +1,29 @@
+# Expo / React Native
+node_modules/
+.expo/
+dist/
+web-build/
+*.orig.*
+
+# Native build artifacts
+android/
+ios/
+*.apk
+*.aab
+*.ipa
+
+# Signing material — NEVER commit keystores or their passwords
+signing/
+*.keystore
+*.jks
+keystore.properties
+
+# Env / logs
+.env
+.env.*
+npm-debug.*
+yarn-error.*
+*.log
+
+# OS
+.DS_Store

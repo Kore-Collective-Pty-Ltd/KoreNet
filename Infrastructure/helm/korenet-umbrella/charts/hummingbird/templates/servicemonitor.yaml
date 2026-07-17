@@ -1,0 +1,14 @@
+{{- if .Values.metrics.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "hummingbird.fullname" . }}
+  labels: {{ include "hummingbird.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels: {{ include "hummingbird.selectorLabels" . | nindent 6 }}
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: /metrics
+{{- end }}

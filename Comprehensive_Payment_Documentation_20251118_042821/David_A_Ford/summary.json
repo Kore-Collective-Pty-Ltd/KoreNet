@@ -1,0 +1,16 @@
+{
+  "entity": "David A Ford",
+  "account_number": "9077700620",
+  "region": "SA",
+  "uetr": "9137ed32-8068-4e6c-95da-cccdf4141f58",
+  "trn": "PAY-20251118-0620",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:28:21.063406"
+}

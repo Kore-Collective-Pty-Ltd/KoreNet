@@ -1,0 +1,284 @@
+{
+  "INGBNL2A": {
+    "index": 0,
+    "institution_id": "INGBNL2A",
+    "institution_name": "ING Bank N.V.",
+    "swift_bic": "INGBNL2A",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_ingbnl2a",
+    "pg_role_name": "r_bank_ingbnl2a",
+    "kv_key_name": "bank-ingbnl2a-signing-key",
+    "k8s_namespace": "bank-ingbnl2a",
+    "corridors": [
+      "EUR-INGBNL2A-SEPA",
+      "EUR-INGBNL2A-SEPAINST",
+      "EUR-INGBNL2A-T2",
+      "EUR-INGBNL2A-SWIFT",
+      "USD-INGBNL2A-SWIFT",
+      "GBP-INGBNL2A-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "SEPAINST",
+      "T2",
+      "EBA"
+    ]
+  },
+  "RABONL2U": {
+    "index": 1,
+    "institution_id": "RABONL2U",
+    "institution_name": "Coöperatieve Rabobank U.A.",
+    "swift_bic": "RABONL2U",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_rabonl2u",
+    "pg_role_name": "r_bank_rabonl2u",
+    "kv_key_name": "bank-rabonl2u-signing-key",
+    "k8s_namespace": "bank-rabonl2u",
+    "corridors": [
+      "EUR-RABONL2U-SEPA",
+      "EUR-RABONL2U-SEPAINST",
+      "EUR-RABONL2U-T2",
+      "EUR-RABONL2U-SWIFT",
+      "USD-RABONL2U-SWIFT",
+      "GBP-RABONL2U-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "SEPAINST",
+      "T2",
+      "EBA"
+    ]
+  },
+  "ABNANL2A": {
+    "index": 2,
+    "institution_id": "ABNANL2A",
+    "institution_name": "ABN AMRO Bank N.V.",
+    "swift_bic": "ABNANL2A",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_abnanl2a",
+    "pg_role_name": "r_bank_abnanl2a",
+    "kv_key_name": "bank-abnanl2a-signing-key",
+    "k8s_namespace": "bank-abnanl2a",
+    "corridors": [
+      "EUR-ABNANL2A-SEPA",
+      "EUR-ABNANL2A-SEPAINST",
+      "EUR-ABNANL2A-T2",
+      "EUR-ABNANL2A-SWIFT",
+      "USD-ABNANL2A-SWIFT",
+      "GBP-ABNANL2A-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "SEPAINST",
+      "T2",
+      "EBA"
+    ]
+  },
+  "SNSBNL2A": {
+    "index": 3,
+    "institution_id": "SNSBNL2A",
+    "institution_name": "de Volksbank N.V. (SNS)",
+    "swift_bic": "SNSBNL2A",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_snsbnl2a",
+    "pg_role_name": "r_bank_snsbnl2a",
+    "kv_key_name": "bank-snsbnl2a-signing-key",
+    "k8s_namespace": "bank-snsbnl2a",
+    "corridors": [
+      "EUR-SNSBNL2A-SEPA",
+      "EUR-SNSBNL2A-SEPAINST",
+      "EUR-SNSBNL2A-T2",
+      "EUR-SNSBNL2A-SWIFT",
+      "USD-SNSBNL2A-SWIFT",
+      "GBP-SNSBNL2A-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "SEPAINST",
+      "T2",
+      "EBA"
+    ]
+  },
+  "TRIONL2U": {
+    "index": 4,
+    "institution_id": "TRIONL2U",
+    "institution_name": "Triodos Bank N.V.",
+    "swift_bic": "TRIONL2U",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_trionl2u",
+    "pg_role_name": "r_bank_trionl2u",
+    "kv_key_name": "bank-trionl2u-signing-key",
+    "k8s_namespace": "bank-trionl2u",
+    "corridors": [
+      "EUR-TRIONL2U-SEPA",
+      "EUR-TRIONL2U-SEPAINST",
+      "EUR-TRIONL2U-T2",
+      "EUR-TRIONL2U-SWIFT",
+      "USD-TRIONL2U-SWIFT",
+      "GBP-TRIONL2U-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "SEPAINST",
+      "T2",
+      "EBA"
+    ]
+  },
+  "BUNQNL2A": {
+    "index": 5,
+    "institution_id": "BUNQNL2A",
+    "institution_name": "bunq B.V.",
+    "swift_bic": "BUNQNL2A",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_bunqnl2a",
+    "pg_role_name": "r_bank_bunqnl2a",
+    "kv_key_name": "bank-bunqnl2a-signing-key",
+    "k8s_namespace": "bank-bunqnl2a",
+    "corridors": [
+      "EUR-BUNQNL2A-SEPA",
+      "EUR-BUNQNL2A-SEPAINST",
+      "EUR-BUNQNL2A-T2",
+      "EUR-BUNQNL2A-SWIFT",
+      "USD-BUNQNL2A-SWIFT",
+      "GBP-BUNQNL2A-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "SEPAINST",
+      "T2",
+      "EBA"
+    ]
+  },
+  "FVLBNL22": {
+    "index": 6,
+    "institution_id": "FVLBNL22",
+    "institution_name": "F. van Lanschot Bankiers N.V.",
+    "swift_bic": "FVLBNL22",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_fvlbnl22",
+    "pg_role_name": "r_bank_fvlbnl22",
+    "kv_key_name": "bank-fvlbnl22-signing-key",
+    "k8s_namespace": "bank-fvlbnl22",
+    "corridors": [
+      "EUR-FVLBNL22-SEPA",
+      "EUR-FVLBNL22-SEPAINST",
+      "EUR-FVLBNL22-T2",
+      "EUR-FVLBNL22-SWIFT",
+      "USD-FVLBNL22-SWIFT",
+      "GBP-FVLBNL22-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "SEPAINST",
+      "T2",
+      "EBA"
+    ]
+  },
+  "BNGHNL2G": {
+    "index": 7,
+    "institution_id": "BNGHNL2G",
+    "institution_name": "Bank Nederlandse Gemeenten N.V. (BNG)",
+    "swift_bic": "BNGHNL2G",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_bnghnl2g",
+    "pg_role_name": "r_bank_bnghnl2g",
+    "kv_key_name": "bank-bnghnl2g-signing-key",
+    "k8s_namespace": "bank-bnghnl2g",
+    "corridors": [
+      "EUR-BNGHNL2G-SEPA",
+      "EUR-BNGHNL2G-T2",
+      "EUR-BNGHNL2G-SWIFT",
+      "USD-BNGHNL2G-SWIFT",
+      "GBP-BNGHNL2G-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "T2",
+      "EBA"
+    ]
+  },
+  "NWABNL2G": {
+    "index": 8,
+    "institution_id": "NWABNL2G",
+    "institution_name": "Nederlandse Waterschapsbank N.V. (NWB)",
+    "swift_bic": "NWABNL2G",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_nwabnl2g",
+    "pg_role_name": "r_bank_nwabnl2g",
+    "kv_key_name": "bank-nwabnl2g-signing-key",
+    "k8s_namespace": "bank-nwabnl2g",
+    "corridors": [
+      "EUR-NWABNL2G-SEPA",
+      "EUR-NWABNL2G-T2",
+      "EUR-NWABNL2G-SWIFT",
+      "USD-NWABNL2G-SWIFT",
+      "GBP-NWABNL2G-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SEPA",
+      "T2",
+      "EBA"
+    ]
+  },
+  "FLORNL2A": {
+    "index": 9,
+    "institution_id": "FLORNL2A",
+    "institution_name": "De Nederlandsche Bank N.V. (DNB)",
+    "swift_bic": "FLORNL2A",
+    "country": "NL",
+    "region": "EU",
+    "primary_currency": "EUR",
+    "azure_region": "westeurope",
+    "pg_database_name": "bank_flornl2a",
+    "pg_role_name": "r_bank_flornl2a",
+    "kv_key_name": "bank-flornl2a-signing-key",
+    "k8s_namespace": "bank-flornl2a",
+    "corridors": [
+      "EUR-FLORNL2A-T2",
+      "EUR-FLORNL2A-SWIFT",
+      "USD-FLORNL2A-SWIFT",
+      "GBP-FLORNL2A-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "T2",
+      "EBA"
+    ]
+  }
+}

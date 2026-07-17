@@ -1,0 +1,25 @@
+{
+  "artefact_type": "BOND_CERTIFICATE",
+  "bond_id": "BOND-SSB2-20260424-2A1B7D2C",
+  "kore_id": "KORE-BOND-25C84082-0244",
+  "uetr": "70099e44-6fed-4c0d-8852-c45d8a1c1ea0",
+  "isin": "D2BF92B3D7EF",
+  "coreledger_isin": "CLBK2026042427A97E",
+  "bond_name": "Sovereign Surety Bond #2",
+  "bond_type": "SOVEREIGN SURETY BOND",
+  "principal": 10000000,
+  "currency": "USD",
+  "rate": "5.00% per annum",
+  "term": "5 Years",
+  "issue_date": "2026-04-24",
+  "maturity_date": "2031-04-23",
+  "issuer": "Kore Collective Pty Ltd",
+  "beneficiary": "Kore Collective Pty Ltd (Secondary Surety)",
+  "status": "ISSUED | ACTIVE | ANCHORED",
+  "hashes": {
+    "cert_hash": "e3bc5b2d4ec68a15316ffd5c5149d42aaa399dca161ba0495a7298df635eb62c",
+    "anchor": "ce397e8a8fb281409363e7316c39414a14b3868794db25706f6a2d4485d2d7c2",
+    "lick_sig": "a2a7fdca0ce8219ec01a791ad5dcdd54426898f3695c2cdad045efed9ce97669"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

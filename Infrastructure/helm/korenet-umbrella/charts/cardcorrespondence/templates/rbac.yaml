@@ -1,0 +1,26 @@
+{{- if .Values.rbac.create }}
+{{- if not .Values.serviceAccount.create }}
+{{- fail "rbac.create requires serviceAccount.create to be true" }}
+{{- end }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "cardcorrespondence.fullname" . }}
+  labels: {{ include "cardcorrespondence.labels" . | nindent 4 }}
+rules:
+  {{- toYaml .Values.rbac.rules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "cardcorrespondence.fullname" . }}
+  labels: {{ include "cardcorrespondence.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "cardcorrespondence.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "cardcorrespondence.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}

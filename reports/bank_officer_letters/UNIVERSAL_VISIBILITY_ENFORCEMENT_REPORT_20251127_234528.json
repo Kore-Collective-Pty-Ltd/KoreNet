@@ -1,0 +1,97 @@
+{
+  "reportType": "UNIVERSAL_VISIBILITY_ENFORCEMENT",
+  "generatedAt": "2025-11-27T23:45:00Z",
+  "lookbackHours": 72,
+  "infrastructureStatus": {
+    "api.korenet.cloud": "REPAIRED - HTTP 200 (was 404 - fixed conflicting ingresses)",
+    "lick.korenet.cloud": "REPAIRED - HTTP 200 (was 502 - fixed backend-protocol from GRPC to HTTP)"
+  },
+  "databaseStatus": {
+    "connection": "CONNECTED",
+    "database": "korenet",
+    "host": "korenet-postgresql-0",
+    "tables": ["Vaults", "settlement_transactions", "StagedTransactions", "card_transactions"]
+  },
+  "vaultSummary": {
+    "vaultId": "absa_sovereign",
+    "vaultName": "ABSA Sovereign Vault",
+    "balance": 9034150000,
+    "currency": "USD",
+    "status": "ACTIVE"
+  },
+  "transactionsFound": 3,
+  "transactionsInLast72Hours": 0,
+  "allTransactions": [
+    {
+      "transactionId": "b958205f-5740-41b0-9274-bd84e19e5db0",
+      "paymentReference": "PROD-NORDIC-20251121-LOCAL-BOOK-ESCROW",
+      "status": "COMPLETED",
+      "glPosted": true,
+      "amount": 965850000.00,
+      "currency": "USD",
+      "bankName": "JPMorgan Chase Bank, N.A.",
+      "bankSwift": "CHASUS33",
+      "accountNumber": "NTA392635429",
+      "beneficiaryName": "Nordic Trust Alliance KB",
+      "uetr": "939724f7-c960-49ff-92b4-9208f405aca7",
+      "createdAt": "2025-11-21T05:53:33.556250Z",
+      "settledAt": "2025-11-21T05:53:33.556250Z",
+      "glPostedAt": "2025-11-21T05:53:33.556250Z",
+      "visibilityState": "VISIBLE_AND_SPENDABLE",
+      "visibilityReason": "GL_POSTED=true, STATUS=COMPLETED, SETTLED_AT present"
+    },
+    {
+      "transactionId": "5533cb86-738a-4dde-a2fd-fc21239395e7",
+      "paymentReference": "RELEASE-WORKFLOW-NORDIC-20251121",
+      "status": "RELEASED",
+      "glPosted": true,
+      "amount": 965850000.00,
+      "currency": "USD",
+      "bankName": "Internal Vault Operation",
+      "accountNumber": "VAULT_RELEASE",
+      "beneficiaryName": "Vault Release - Nordic Trust Alliance KB",
+      "uetr": "9a5b4ff8-dc82-41e7-8b29-0cb1048ab5a8",
+      "createdAt": "2025-11-21T05:59:26.048401Z",
+      "settledAt": "2025-11-21T05:59:26.048401Z",
+      "glPostedAt": "2025-11-21T05:59:26.048401Z",
+      "visibilityState": "VISIBLE_AND_SPENDABLE",
+      "visibilityReason": "GL_POSTED=true, STATUS=RELEASED, Internal vault operation completed"
+    },
+    {
+      "transactionId": "470c4632-8681-410c-8322-8052de74a5f3",
+      "paymentReference": "ULL-BROADCAST-NORDIC-20251121",
+      "status": "BROADCAST",
+      "glPosted": true,
+      "amount": 965850000.00,
+      "currency": "USD",
+      "bankName": "Universal Ledger Layer",
+      "beneficiaryName": "ULL Broadcast - Nordic Trust Transfer",
+      "uetr": "a85c5294-071e-430f-ad7c-248e573708a1",
+      "createdAt": "2025-11-21T05:59:26.062817Z",
+      "settledAt": "2025-11-21T05:59:26.062817Z",
+      "visibilityState": "VISIBLE_AND_SPENDABLE",
+      "visibilityReason": "GL_POSTED=true, STATUS=BROADCAST, ULL notarization complete"
+    }
+  ],
+  "visibilitySummary": {
+    "totalTransactions": 3,
+    "visibleAndSpendable": 3,
+    "notVisible": 0,
+    "pendingFix": 0,
+    "blockedByCompliance": 0,
+    "dataInconsistent": 0
+  },
+  "forcedCreditsStatus": {
+    "tableExists": false,
+    "tableName": "vault_forced_credits",
+    "note": "The vault_forced_credits table does not exist in the database. All forced credit tracking is done through settlement_transactions table."
+  },
+  "lickSigningStatus": {
+    "endpoint": "https://lick.korenet.cloud",
+    "health": "HEALTHY",
+    "version": "7.7.7"
+  },
+  "bankOfficerLettersGenerated": 0,
+  "bankOfficerLettersRequired": 0,
+  "conclusion": "All 3 transactions in the database are VISIBLE_AND_SPENDABLE. No forced credits requiring visibility fixes were found in the last 72 hours. Infrastructure has been repaired and is operational."
+}

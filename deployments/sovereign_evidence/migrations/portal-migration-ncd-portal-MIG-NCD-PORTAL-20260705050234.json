@@ -1,0 +1,46 @@
+{
+  "service": "ncd-portal",
+  "correlationId": "MIG-NCD-PORTAL-20260705050234",
+  "hostname": "local",
+  "pod_ordinal": 0,
+  "is_leader": true,
+  "steps": [
+    {
+      "step_id": "sync_registry_from_leader",
+      "status": "already_applied"
+    },
+    {
+      "step_id": "ensure_global_isin_registry",
+      "status": "already_applied"
+    },
+    {
+      "step_id": "seed_registry_from_isin_backup",
+      "status": "already_applied"
+    },
+    {
+      "step_id": "migrate_legacy_isins",
+      "status": "already_applied"
+    },
+    {
+      "step_id": "migrate_kore_ids_and_identifier_locks",
+      "status": "already_applied"
+    }
+  ],
+  "verification": {
+    "ok": true,
+    "instrument_count": 131,
+    "backup_minimum": 1,
+    "is_leader": true,
+    "pod_ordinal": 0,
+    "warnings": []
+  },
+  "ok": true,
+  "applied_steps": [
+    "sync_registry_from_leader",
+    "ensure_global_isin_registry",
+    "seed_registry_from_isin_backup",
+    "migrate_legacy_isins",
+    "migrate_kore_ids_and_identifier_locks"
+  ],
+  "timestamp": "2026-07-05T05:02:34.599992+00:00"
+}

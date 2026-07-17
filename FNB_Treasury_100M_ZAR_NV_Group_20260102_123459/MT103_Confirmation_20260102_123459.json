@@ -1,0 +1,38 @@
+{
+  "message_type": "MT103",
+  "sender": {
+    "bic": "FIRNZAJJ",
+    "name": "First National Bank",
+    "branch": "JOHANNESBURG"
+  },
+  "receiver": {
+    "bic": "FIRNZAJJ",
+    "name": "First National Bank",
+    "branch": "JOHANNESBURG"
+  },
+  "fields": {
+    "20": "PAY-20260102-EE29",
+    "23B": "CRED",
+    "32A": {
+      "date": "260102",
+      "currency": "ZAR",
+      "amount": "100,000,000.00"
+    },
+    "33B": "ZAR100000000.00",
+    "50K": "/62792142095\nKore Collective Pty Ltd - FNB Treasury\nJOHANNESBURG, SOUTH AFRICA",
+    "52A": "FIRNZAJJ",
+    "53A": "NEDSZAJJ",
+    "57A": "FIRNZAJJ",
+    "59": "/63170146534\nN V Group Pty Ltd\nFirst National Bank\nJOHANNESBURG, SOUTH AFRICA",
+    "70": "/KORE/KORE-TXN-FE871237-8B25\n/UETR/032425D5-4546-40EA-AEE1-1A90CEACC76E\n/REF/FT26002B56FBACA\nTREASURY TRANSFER T+0 CHEQUES SETTLEMENT",
+    "71A": "OUR",
+    "72": "/ACK/REQUEST ACKNOWLEDGMENT\n/INS/FIRNZAJJ\n/ACC/63170146534\n/BNF/N V Group Pty Ltd"
+  },
+  "uetr": "032425D5-4546-40EA-AEE1-1A90CEACC76E",
+  "kore_id": "KORE-TXN-FE871237-8B25",
+  "confirmation_status": "ACKP",
+  "confirmation_timestamp": "2026-01-02T12:34:59.229790+00:00",
+  "network_ref": "SWIFTNET-1B245C74116B",
+  "risk_assessment": "domestic",
+  "status": "SETTLED"
+}

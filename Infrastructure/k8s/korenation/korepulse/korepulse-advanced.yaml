@@ -1,0 +1,515 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korepulse
+  labels:
+    name: korepulse
+    monitoring: enabled
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korepulse
+  namespace: korepulse
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korepulse-config
+  namespace: korepulse
+data:
+  monitoring_config.json: |
+    {
+      "real_time_monitoring": {
+        "enabled": true,
+        "sampling_interval_ms": 100,
+        "aggregation_window_seconds": 60,
+        "retention_days": 90
+      },
+      "metrics_collection": {
+        "system_metrics": ["cpu", "memory", "disk", "network"],
+        "application_metrics": ["requests_per_second", "latency_p50", "latency_p95", "latency_p99", "error_rate"],
+        "business_metrics": ["transaction_volume", "transaction_value", "settlement_time", "success_rate"],
+        "blockchain_metrics": ["block_height", "transaction_count", "gas_price", "network_hashrate"],
+        "ai_metrics": ["inference_time", "model_accuracy", "gpu_utilization", "token_throughput"]
+      },
+      "alerting": {
+        "channels": ["teams", "email", "pagerduty"],
+        "severity_levels": ["critical", "high", "medium", "low", "info"],
+        "alert_rules": [
+          {
+            "name": "high_error_rate",
+            "condition": "error_rate > 0.05",
+            "severity": "critical",
+            "notification_channels": ["teams", "pagerduty"]
+          },
+          {
+            "name": "high_latency",
+            "condition": "latency_p99 > 5000",
+            "severity": "high",
+            "notification_channels": ["teams", "email"]
+          },
+          {
+            "name": "low_transaction_volume",
+            "condition": "transaction_volume < 100",
+            "severity": "medium",
+            "notification_channels": ["teams"]
+          }
+        ]
+      },
+      "dashboards": {
+        "enabled": true,
+        "refresh_interval_seconds": 5,
+        "default_dashboards": [
+          "system_overview",
+          "application_performance",
+          "business_metrics",
+          "blockchain_status",
+          "ai_performance",
+          "security_events"
+        ]
+      },
+      "integrations": {
+        "prometheus": {
+          "enabled": true,
+          "endpoint": "http://prometheus.korenation:9090"
+        },
+        "grafana": {
+          "enabled": true,
+          "endpoint": "http://grafana.korenation:3000"
+        },
+        "elasticsearch": {
+          "enabled": true,
+          "endpoint": "http://elasticsearch.korenation:9200"
+        },
+        "jaeger": {
+          "enabled": true,
+          "endpoint": "http://jaeger.korenation:14268"
+        }
+      }
+    }
+  module_monitoring.json: |
+    {
+      "monitored_modules": {
+        "KoreChain": {
+          "health_endpoint": "http://korechain-validator-0.korenation:8080/health",
+          "metrics_endpoint": "http://korechain-validator-0.korenation:9090/metrics",
+          "critical": true
+        },
+        "KoreBridge": {
+          "health_endpoint": "http://korebridge-service.korenation:8080/health",
+          "metrics_endpoint": "http://korebridge-service.korenation:9090/metrics",
+          "critical": true
+        },
+        "Livinci": {
+          "health_endpoint": "http://livinci-orchestrator.korenation:8080/health",
+          "metrics_endpoint": "http://livinci-orchestrator.korenation:9090/metrics",
+          "critical": true
+        },
+        "Benjii": {
+          "health_endpoint": "http://benjii-controlplane.korenation:8080/health",
+          "metrics_endpoint": "http://benjii-controlplane.korenation:9090/metrics",
+          "critical": true
+        },
+        "KoreID": {
+          "health_endpoint": "http://koreid-service.korenet:8080/health",
+          "metrics_endpoint": "http://koreid-service.korenet:9090/metrics",
+          "critical": true
+        },
+        "KoreVault": {
+          "health_endpoint": "http://korevault-service.korenet:8080/health",
+          "metrics_endpoint": "http://korevault-service.korenet:9090/metrics",
+          "critical": true
+        },
+        "KorePay": {
+          "health_endpoint": "http://korepay-service.korenet:8080/health",
+          "metrics_endpoint": "http://korepay-service.korenet:9090/metrics",
+          "critical": true
+        },
+        "KoreRouter": {
+          "health_endpoint": "http://korerouter-service.korenet:8080/health",
+          "metrics_endpoint": "http://korerouter-service.korenet:9090/metrics",
+          "critical": true
+        },
+        "KoreNow": {
+          "health_endpoint": "http://korenow-service.korenet:8080/health",
+          "metrics_endpoint": "http://korenow-service.korenet:9090/metrics",
+          "critical": true
+        },
+        "Escrow": {
+          "health_endpoint": "http://escrow-service.korenet:8080/health",
+          "metrics_endpoint": "http://escrow-service.korenet:9090/metrics",
+          "critical": true
+        },
+        "NvidiaAIFoundry": {
+          "health_endpoint": "http://nvidia-ai-foundry.nvidia-ai-foundry:8000/health",
+          "metrics_endpoint": "http://nvidia-ai-foundry.nvidia-ai-foundry:9090/metrics",
+          "critical": true
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korepulse
+  namespace: korepulse
+  labels:
+    app: korepulse
+    version: "7.7.7"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: korepulse
+  template:
+    metadata:
+      labels:
+        app: korepulse
+        version: "7.7.7"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: korepulse
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - korepulse
+            topologyKey: kubernetes.io/hostname
+      containers:
+      - name: korepulse
+        image: korenetsacr.azurecr.io/korepulse:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        - name: websocket
+          containerPort: 8081
+          protocol: TCP
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080;http://+:50051"
+        - name: MONITORING_MODE
+          value: "REAL_TIME"
+        - name: SAMPLING_INTERVAL_MS
+          value: "100"
+        - name: AGGREGATION_WINDOW_SECONDS
+          value: "60"
+        - name: PROMETHEUS_ENDPOINT
+          value: "http://prometheus.korenation:9090"
+        - name: GRAFANA_ENDPOINT
+          value: "http://grafana.korenation:3000"
+        - name: ELASTICSEARCH_ENDPOINT
+          value: "http://elasticsearch.korenation:9200"
+        - name: JAEGER_ENDPOINT
+          value: "http://jaeger.korenation:14268"
+        - name: REDIS_ENDPOINT
+          value: "korenet-redis.redis.cache.windows.net:6380"
+        - name: SERVICEBUS_ENDPOINT
+          value: "korenet-servicebus.servicebus.windows.net"
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korepulse-db-credentials
+              key: connection-string
+        - name: AZURE_KEY_VAULT_URI
+          value: "https://wildcardcloudcert.vault.azure.net/"
+        - name: TLS_CERT_SECRET_NAME
+          value: "wildcardcloudcert-tls"
+        - name: ENABLE_REAL_TIME_ANALYTICS
+          value: "true"
+        - name: ENABLE_PREDICTIVE_ANALYTICS
+          value: "true"
+        - name: ENABLE_ANOMALY_DETECTION
+          value: "true"
+        - name: AI_MODEL_ENDPOINT
+          value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+          readOnly: true
+        - name: tls-certs
+          mountPath: /app/certs
+          readOnly: true
+        - name: cache
+          mountPath: /app/cache
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2000m"
+          limits:
+            memory: "8Gi"
+            cpu: "4000m"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+      - name: analytics-engine
+        image: korenetsacr.azurecr.io/korepulse-analytics:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8082
+          protocol: TCP
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ANALYTICS_MODE
+          value: "REAL_TIME"
+        - name: TIMESERIES_DB_ENDPOINT
+          value: "http://timescaledb.korepulse:5432"
+        - name: AI_MODEL_ENDPOINT
+          value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
+        - name: ENABLE_PREDICTIVE_MODELS
+          value: "true"
+        - name: ENABLE_ANOMALY_DETECTION
+          value: "true"
+        - name: ENABLE_PATTERN_RECOGNITION
+          value: "true"
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1000m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+      volumes:
+      - name: config
+        configMap:
+          name: korepulse-config
+      - name: tls-certs
+        secret:
+          secretName: wildcardcloudcert-fullchain
+      - name: cache
+        emptyDir:
+          sizeLimit: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korepulse
+  namespace: korepulse
+  labels:
+    app: korepulse
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  - name: websocket
+    port: 8081
+    targetPort: 8081
+    protocol: TCP
+  - name: analytics
+    port: 8082
+    targetPort: 8082
+    protocol: TCP
+  selector:
+    app: korepulse
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korepulse-ingress
+  namespace: korepulse
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/websocket-services: "korepulse"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - pulse.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: pulse.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korepulse
+            port:
+              number: 8080
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: korepulse-db-credentials
+  namespace: korepulse
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: timescaledb
+  namespace: korepulse
+  labels:
+    app: timescaledb
+spec:
+  serviceName: timescaledb
+  replicas: 3
+  selector:
+    matchLabels:
+      app: timescaledb
+  template:
+    metadata:
+      labels:
+        app: timescaledb
+    spec:
+      containers:
+      - name: timescaledb
+        image: timescale/timescaledb:7.7.7-pg15
+        ports:
+        - name: postgresql
+          containerPort: 5432
+        env:
+        - name: POSTGRES_DB
+          value: "korepulse_timeseries"
+        - name: POSTGRES_USER
+          value: "korepulse"
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: timescaledb-credentials
+              key: password
+        - name: TIMESCALEDB_TELEMETRY
+          value: "off"
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2000m"
+          limits:
+            memory: "8Gi"
+            cpu: "4000m"
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: managed-premium
+      resources:
+        requests:
+          storage: 500Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: timescaledb
+  namespace: korepulse
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5432
+    targetPort: 5432
+  selector:
+    app: timescaledb
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: timescaledb-credentials
+  namespace: korepulse
+type: Opaque
+stringData:
+  password: "PLACEHOLDER_TIMESCALEDB_PASSWORD"
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: korepulse
+  namespace: korepulse
+  labels:
+    app: korepulse
+spec:
+  selector:
+    matchLabels:
+      app: korepulse
+  endpoints:
+  - port: metrics
+    interval: 15s
+    path: /metrics
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: korepulse-hpa
+  namespace: korepulse
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: korepulse
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

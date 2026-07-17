@@ -1,0 +1,174 @@
+
+korenet-api:
+  replicaCount: 1
+  
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "false"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: api.staging.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  
+  autoscaling:
+    enabled: false
+  
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Staging"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8080"
+    - name: ConnectionStrings__DefaultConnection
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: ConnectionStrings__DefaultConnection
+    - name: GrpcServices__FabricData
+      value: "http://fabric-data.default.svc.cluster.local:5001"
+    - name: MessageBus__Host
+      value: "korenet-servicebus.servicebus.windows.net"
+    - name: MessageBus__Port
+      value: "443"
+    - name: SERVICEBUS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: azure-servicebus-connection-string
+          optional: true
+    - name: REDIS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-backend-secrets
+          key: REDIS_CONNECTION_STRING
+    - name: ULL__Enabled
+      value: "true"
+    - name: PolicyEngine__Enabled
+      value: "true"
+    - name: ComplianceCheck__Enabled
+      value: "true"
+    - name: AuditTrail__Enabled
+      value: "true"
+  
+  secretRefs: []
+  
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 5
+  
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: 8080
+    initialDelaySeconds: 15
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 5
+  
+  networkPolicy:
+    enabled: false
+
+fabric-data:
+  replicaCount: 1
+  
+  image:
+    repository: korenetsacr.azurecr.io/fabric-data
+    tag: "7.7.7"
+    pullPolicy: Always
+  
+  service:
+    type: ClusterIP
+    ports:
+      - port: 5001
+        targetPort: 8081
+        protocol: TCP
+        name: http
+      - port: 50051
+        targetPort: 50051
+        protocol: TCP
+        name: grpc
+  
+  ingress:
+    enabled: false
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Staging"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8081"
+    - name: GRPC_PORT
+      value: "50051"
+    - name: MessageBus__Host
+      value: "korenet-servicebus.servicebus.windows.net"
+    - name: MessageBus__Port
+      value: "443"
+    - name: SERVICEBUS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: azure-servicebus-connection-string
+          optional: true
+    - name: REDIS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-backend-secrets
+          key: REDIS_CONNECTION_STRING
+    - name: PolicyEngine__Enabled
+      value: "true"
+    - name: ComplianceCheck__Enabled
+      value: "true"
+    - name: AuditTrail__Enabled
+      value: "true"
+  
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8081
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 5
+  
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 8081
+    initialDelaySeconds: 15
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 5

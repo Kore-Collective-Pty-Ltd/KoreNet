@@ -1,0 +1,20 @@
+enabled: true
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  hosts:
+  - host: monitor.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - monitor.korenet.cloud
+image:
+  repository: korenetsacr.azurecr.io/paylockx-frontend:7.7.7
+  tag: 7.7.7
+  pullPolicy: Always
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-paylockx-monitor

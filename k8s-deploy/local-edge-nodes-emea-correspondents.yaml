@@ -1,0 +1,1183 @@
+---
+# EMEA correspondent LOCAL_EDGE (Barclays UK + BPER)
+# kubectl apply -f k8s-deploy/local-edge-nodes-emea-correspondents.yaml -n korenet
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-nginx-emea
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: emea
+data:
+  barclays.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-barclays-westeurope","region":"emea","bank":"Barclays Bank PLC","bic":"BARCGB22","bankSlug":"barclays","status":"LIVE","currencies":["GBP"],"vaultIds":["BARCGB22_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-barclays-westeurope;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC BARCGB22;
+          proxy_set_header X-KoreNet-Bank-Slug barclays;
+        }
+      }
+    }
+  hsbc-uk.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-hsbc-uk-westeurope","region":"emea","bank":"HSBC Bank plc","bic":"HBUKGB4B","bankSlug":"hsbc-uk","status":"LIVE","currencies":["GBP"],"vaultIds":["HBUKGB4B_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-hsbc-uk-westeurope;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC HBUKGB4B;
+          proxy_set_header X-KoreNet-Bank-Slug hsbc-uk;
+        }
+      }
+    }
+  lloyds.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-lloyds-westeurope","region":"emea","bank":"Lloyds Bank PLC","bic":"LOYDGB2L","bankSlug":"lloyds","status":"LIVE","currencies":["GBP"],"vaultIds":["LOYDGB2L_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-lloyds-westeurope;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC LOYDGB2L;
+          proxy_set_header X-KoreNet-Bank-Slug lloyds;
+        }
+      }
+    }
+  abn-amro.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-abn-amro-westeurope","region":"emea","bank":"ABN AMRO Bank N.V.","bic":"ABNANL2A","bankSlug":"abn-amro","status":"LIVE","currencies":["EUR"],"vaultIds":["ABNANL2A_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-abn-amro-westeurope;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC ABNANL2A;
+          proxy_set_header X-KoreNet-Bank-Slug abn-amro;
+        }
+      }
+    }
+  rabobank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-rabobank-westeurope","region":"emea","bank":"Cooperatieve Rabobank U.A.","bic":"RABONL2U","bankSlug":"rabobank","status":"LIVE","currencies":["EUR"],"vaultIds":["RABONL2U_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-rabobank-westeurope;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC RABONL2U;
+          proxy_set_header X-KoreNet-Bank-Slug rabobank;
+        }
+      }
+    }
+  ing.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-ing-westeurope","region":"emea","bank":"ING Bank N.V.","bic":"INGBNL2A","bankSlug":"ing","status":"LIVE","currencies":["EUR"],"vaultIds":["INGBNL2A_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-ing-westeurope;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC INGBNL2A;
+          proxy_set_header X-KoreNet-Bank-Slug ing;
+        }
+      }
+    }
+  deutsche-bank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-deutsche-bank-westeurope","region":"emea","bank":"Deutsche Bank AG","bic":"DEUTDEFF","bankSlug":"deutsche-bank","status":"LIVE","currencies":["EUR"],"vaultIds":["DEUTDEFF_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-deutsche-bank-westeurope;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC DEUTDEFF;
+          proxy_set_header X-KoreNet-Bank-Slug deutsche-bank;
+        }
+      }
+    }
+  ubs.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-ubs-switzerlandnorth","region":"emea","bank":"UBS Group AG","bic":"UBSWCHZH","bankSlug":"ubs","status":"LIVE","currencies":["CHF"],"vaultIds":["UBSWCHZH_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-ubs-switzerlandnorth;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC UBSWCHZH;
+          proxy_set_header X-KoreNet-Bank-Slug ubs;
+        }
+      }
+    }
+  zurich-kantonalbank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-zkb-switzerlandnorth","region":"emea","bank":"Zuercher Kantonalbank","bic":"ZKBKCHZZ","bankSlug":"zurich-kantonalbank","status":"LIVE","currencies":["CHF"],"vaultIds":["ZKBKCHZZ_CORRIDOR"]}';
+        }
+        location / {
+          proxy_pass https://api-westeurope.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-westeurope.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-zkb-switzerlandnorth;
+          proxy_set_header X-KoreNet-Edge-Region emea;
+          proxy_set_header X-KoreNet-Corridor-BIC ZKBKCHZZ;
+          proxy_set_header X-KoreNet-Bank-Slug zurich-kantonalbank;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-barclays-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: barclays
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: barclays
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: barclays
+        edge-id: edge-barclays-westeurope
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-barclays:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-barclays-westeurope
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-westeurope.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: barclays
+            - name: KORENET_BANK_KEY
+              value: BARCLAYS
+            - name: KORENET_BANK_BIC
+              value: BARCGB22
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: barclays.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-barclays-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: barclays
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: barclays
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-hsbc-uk-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: hsbc-uk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: hsbc-uk
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: hsbc-uk
+        edge-id: edge-hsbc-uk-westeurope
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-hsbc-uk:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-hsbc-uk-westeurope
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-westeurope.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: hsbc-uk
+            - name: KORENET_BANK_KEY
+              value: HSBC_UK
+            - name: KORENET_BANK_BIC
+              value: HBUKGB4B
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: hsbc-uk.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-hsbc-uk-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: hsbc-uk
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: hsbc-uk
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-lloyds-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: lloyds
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: lloyds
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: lloyds
+        edge-id: edge-lloyds-westeurope
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-lloyds:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-lloyds-westeurope
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-westeurope.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: lloyds
+            - name: KORENET_BANK_KEY
+              value: LLOYDS
+            - name: KORENET_BANK_BIC
+              value: LOYDGB2L
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: lloyds.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-lloyds-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: lloyds
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: lloyds
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-abn-amro-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: abn-amro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: abn-amro
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: abn-amro
+        edge-id: edge-abn-amro-westeurope
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-abn-amro:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-abn-amro-westeurope
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-westeurope.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: abn-amro
+            - name: KORENET_BANK_KEY
+              value: ABN_AMRO
+            - name: KORENET_BANK_BIC
+              value: ABNANL2A
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: abn-amro.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-abn-amro-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: abn-amro
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: abn-amro
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-rabobank-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: rabobank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: rabobank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: rabobank
+        edge-id: edge-rabobank-westeurope
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-rabobank:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-rabobank-westeurope
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-westeurope.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: rabobank
+            - name: KORENET_BANK_KEY
+              value: RABOBANK
+            - name: KORENET_BANK_BIC
+              value: RABONL2U
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: rabobank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-rabobank-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: rabobank
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: rabobank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-ing-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: ing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: ing
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: ing
+        edge-id: edge-ing-westeurope
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-ing:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-ing-westeurope
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-westeurope.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: ing
+            - name: KORENET_BANK_KEY
+              value: ING
+            - name: KORENET_BANK_BIC
+              value: INGBNL2A
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: ing.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-ing-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: ing
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: ing
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-deutsche-bank-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: deutsche-bank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: deutsche-bank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: deutsche-bank
+        edge-id: edge-deutsche-bank-westeurope
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-deutsche:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-deutsche-bank-westeurope
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-westeurope.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: deutsche-bank
+            - name: KORENET_BANK_KEY
+              value: DEUTSCHE_BANK
+            - name: KORENET_BANK_BIC
+              value: DEUTDEFF
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: deutsche-bank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-deutsche-bank-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: deutsche-bank
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: deutsche-bank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-ubs-switzerlandnorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: ubs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: ubs
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: ubs
+        edge-id: edge-ubs-switzerlandnorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-ubs:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-ubs-switzerlandnorth
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-switzerlandnorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: ubs
+            - name: KORENET_BANK_KEY
+              value: UBS
+            - name: KORENET_BANK_BIC
+              value: UBSWCHZH
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: ubs.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-ubs-switzerlandnorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: ubs
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: ubs
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-zkb-switzerlandnorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: zurich-kantonalbank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: zurich-kantonalbank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: emea
+        bank: zurich-kantonalbank
+        edge-id: edge-zkb-switzerlandnorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-zkb:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-zkb-switzerlandnorth
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-switzerlandnorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: zurich-kantonalbank
+            - name: KORENET_BANK_KEY
+              value: ZURICH_KANTONALBANK
+            - name: KORENET_BANK_BIC
+              value: ZKBKCHZZ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: zurich-kantonalbank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-zkb-switzerlandnorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: emea
+    bank: zurich-kantonalbank
+spec:
+  selector:
+    app: regional-edge
+    region: emea
+    bank: zurich-kantonalbank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http

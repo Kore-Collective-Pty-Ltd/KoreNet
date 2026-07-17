@@ -1,0 +1,238 @@
+{
+  "execution_timestamp": "2025-12-18T14:09:11.395733+00:00",
+  "transfer_type": "TREASURY_DISBURSEMENT",
+  "amount": 1000000.0,
+  "currency": "ZAR",
+  "source": {
+    "accountName": "Kore Collective - Treasury Account",
+    "accountNumber": "KC-ABSA-TREASURY-001",
+    "bankName": "ABSA Bank Limited",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "branchName": "ABSA Private Wealth Banking",
+    "bankAddress": "Absa, South Campus, Ground Floor, 15 Alice Lane, Sandton, 2196, South Africa",
+    "currency": "ZAR",
+    "accountType": "Treasury Account",
+    "owner": "Kore Collective Pty Ltd",
+    "signatory": "Bryan Wayne Maiden"
+  },
+  "beneficiary": {
+    "accountName": "Dr Li Strydom",
+    "accountNumber": "4051895797",
+    "bankName": "ABSA Bank South Africa",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "accountType": "Cheque Account",
+    "country": "South Africa",
+    "countryCode": "ZA"
+  },
+  "identifiers": {
+    "kore_id": "18122501/42E65002-D482-4345-9DA7-E776",
+    "uetr": "643c564a-b561-475c-9a83-d0b5869c5fb8",
+    "trn": "TRN-ABSA-SA-20251218140911",
+    "treasury_ticket": "TKT-ABSA-TREAS-20251218-62A48A66"
+  },
+  "validation": {
+    "timestamp": "2025-12-18T14:09:11.318082+00:00",
+    "validation_id": "VAL-B2A2B416",
+    "checks": {
+      "absa_accounts": {
+        "description": "Both source and destination accounts are ABSA-held (domestic)",
+        "source_bank": "ABSA Bank Limited",
+        "source_swift": "ABSAZAJJ",
+        "destination_bank": "ABSA Bank South Africa",
+        "destination_swift": "ABSAZAJJ",
+        "transfer_type": "DOMESTIC",
+        "status": "PASSED"
+      },
+      "treasury_balance": {
+        "description": "Source account has sufficient available treasury balance",
+        "available_balance": 500000000000.0,
+        "requested_amount": 1000000.0,
+        "remaining_after_transfer": 499999000000.0,
+        "status": "PASSED"
+      },
+      "aml_kyc_status": {
+        "description": "No AML/KYC blocks are active",
+        "aml_screening": "CLEARED",
+        "kyc_verification": "VERIFIED",
+        "sanctions_check": "CLEARED",
+        "pep_screening": "CLEARED",
+        "status": "PASSED"
+      },
+      "krpt_status": {
+        "description": "No KRPT blocks are active",
+        "krpt_triggers": [],
+        "krpt_events": [],
+        "sweep_mode": "READ_ONLY",
+        "status": "PASSED"
+      },
+      "koreid_binding": {
+        "description": "KoreID / treasury bindings are valid",
+        "koreid_status": "VALID",
+        "treasury_binding": "ACTIVE",
+        "vault_pairing": "CONFIRMED",
+        "status": "PASSED"
+      }
+    },
+    "overall_status": "PASSED"
+  },
+  "classification": {
+    "timestamp": "2025-12-18T14:09:11.318295+00:00",
+    "classification_id": "CLASS-FA05A596",
+    "transaction_type": "TREASURY_DISBURSEMENT",
+    "instruction_type": "Treasury -> Client Account (Internal / EFT Priority)",
+    "clearing_method": "INTERNAL_PRIORITY_POSTING",
+    "settlement_method": "T0_IMMEDIATE",
+    "risk_classification": "DOMESTIC",
+    "characteristics": {
+      "same_bank": true,
+      "same_swift": true,
+      "same_country": true,
+      "treasury_priority": true,
+      "same_day_settlement": true,
+      "immediate_posting": true,
+      "real_time_availability": true
+    }
+  },
+  "instruction": {
+    "timestamp": "2025-12-18T14:09:11.318485+00:00",
+    "instruction_id": "INST-484EB1A7",
+    "kore_id": "18122501/42E65002-D482-4345-9DA7-E776",
+    "uetr": "643c564a-b561-475c-9a83-d0b5869c5fb8",
+    "trn": "TRN-ABSA-SA-20251218140911",
+    "treasury_ticket": "TKT-ABSA-TREAS-20251218-62A48A66",
+    "instruction_type": "TREASURY_DISBURSEMENT",
+    "priority": "TREASURY_PRIORITY",
+    "value_date": "2025-12-18",
+    "source": {
+      "account_name": "Kore Collective - Treasury Account",
+      "account_number": "KC-ABSA-TREASURY-001",
+      "bank_name": "ABSA Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "branch_code": "632005"
+    },
+    "beneficiary": {
+      "account_name": "Dr Li Strydom",
+      "account_number": "4051895797",
+      "bank_name": "ABSA Bank South Africa",
+      "swift_code": "ABSAZAJJ",
+      "branch_code": "632005",
+      "account_type": "Cheque Account"
+    },
+    "amount": {
+      "value": 1000000.0,
+      "currency": "ZAR",
+      "formatted": "ZAR 1.00 Million",
+      "in_words": "One Million South African Rand"
+    },
+    "reference": "Kore Collective | Treasury Disbursement",
+    "notes_to_ops": "This is a treasury-originated payment. Please prioritise posting and visibility on beneficiary account upon execution."
+  },
+  "settlement": {
+    "timestamp": "2025-12-18T14:09:11.318660+00:00",
+    "settlement_id": "KESF-20251218-7EB69C9F",
+    "kore_id": "18122501/42E65002-D482-4345-9DA7-E776",
+    "uetr": "643c564a-b561-475c-9a83-d0b5869c5fb8",
+    "trn": "TRN-ABSA-SA-20251218140911",
+    "settlement_type": "T0_IMMEDIATE",
+    "posting_status": "POSTED",
+    "settlement_status": "SETTLED",
+    "availability_status": "AVAILABLE",
+    "settlement_timestamp": "2025-12-18T14:09:11.318707+00:00",
+    "bank_confirmation": {
+      "confirmation_reference": "ABSA-CONF-7D909BAB",
+      "confirmed_by": "ABSA Treasury Operations",
+      "confirmation_timestamp": "2025-12-18T14:09:11.318723+00:00"
+    }
+  },
+  "sentinel": {
+    "timestamp": "2025-12-18T14:09:11.318882+00:00",
+    "sentinel_confirmation_id": "SENT-CONF-20251218140911-AE44A523",
+    "kore_id": "18122501/42E65002-D482-4345-9DA7-E776",
+    "uetr": "643c564a-b561-475c-9a83-d0b5869c5fb8",
+    "trn": "TRN-ABSA-SA-20251218140911",
+    "execution_status": {
+      "transaction_executed": true,
+      "same_day_settlement_achieved": true,
+      "re_clamp_required": false,
+      "risk_escalation_required": false
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-3FB49416",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault"
+      ],
+      "status": "COMPLETED"
+    },
+    "audit_trail": {
+      "audit_id": "AUDIT-E7BEE674",
+      "recorded_by": "KoreNet Sentinel",
+      "timestamp": "2025-12-18T14:09:11.318931+00:00"
+    }
+  },
+  "escrow": {
+    "timestamp": "2025-12-18T14:09:11.319075+00:00",
+    "escrow_id": "ESC-ABSA-1M-20251218-2AD784C8",
+    "kore_id": "18122501/42E65002-D482-4345-9DA7-E776",
+    "uetr": "643c564a-b561-475c-9a83-d0b5869c5fb8",
+    "escrow_type": "TREASURY_DISBURSEMENT",
+    "status": "RELEASED",
+    "amount": {
+      "value": 1000000.0,
+      "currency": "ZAR"
+    },
+    "release_conditions": {
+      "treasury_approval": true,
+      "compliance_cleared": true,
+      "beneficiary_verified": true
+    },
+    "blockchain_anchor": {
+      "hash": "6a70530924b42bd1890ee0c35abe2ab0972fdc9e7f5cf6395cae8b250d954762",
+      "network": "KoreChain",
+      "block_height": 12345678
+    }
+  },
+  "pdf_generated": "/home/ubuntu/repos/KoreNet/docs/treasury_transfers/absa_sa_1m_dr_strydom/ABSA_SA_Treasury_1M_ZAR_Dr_Li_Strydom_20251218_140911.pdf",
+  "status": "COMPLETED",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.194146+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.580955+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.948880+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.580955+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.580955+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.580955+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.580955+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

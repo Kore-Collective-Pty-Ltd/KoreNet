@@ -1,0 +1,112 @@
+{
+  "document_type": "NCD_INSTRUMENT_FULL_TEXT",
+  "document_id": "NCD-INST-7C12B6CED9C0",
+  "ncd_id": "RBC-NCD-25BUSD-5Y-20260325-33DB7C1A",
+  "isin": "CA78008RAA64",
+  "cusip": "78008RAA6",
+  "cins": "C78008RA6",
+  "issue_number": "RBC-20260325-5084A4",
+  "title": "NEGOTIABLE CERTIFICATE OF DEPOSIT",
+  "certificate_text": "NEGOTIABLE CERTIFICATE OF DEPOSIT\n(Immediately Puttable and Callable to Holder)\n\nISIN: CA78008RAA64\nCUSIP: 78008RAA6\nIssue Number: RBC-20260325-5084A4\nIssue Date: 25 March 2026\nMaturity Date: 25 March 2031\nAmount: USD 25,000,000,000.00 (Twenty-Five Billion United States Dollars)\n\nFOR VALUE RECEIVED, Royal Bank of Canada, a Schedule I bank duly incorporated and existing under the laws of Canada, with its registered office at 200 Bay Street, Royal Bank Plaza, Toronto, Ontario M5J 2J5, Canada (the \"Issuer\"), hereby issues and promises to pay to ROBERT BRIAN MILLER (the \"Holder\") or to the Bearer of this Negotiable Certificate of Deposit (the \"Certificate\" or \"NCD\") the Principal Amount of USD 25,000,000,000.00 (Twenty-Five Billion United States Dollars), in lawful currency of the United States of America, on the Maturity Date, subject to the terms and conditions set forth herein.\n\nThe Issuer further covenants and agrees to pay interest on the outstanding Principal Amount at the fixed rate of Five Percent (5%) per annum, such interest to accrue from and including the Issue Date and to be payable annually in arrears on each Interest Payment Date, or, if any such date is not a Business Day, on the next succeeding Business Day in Toronto, without adjustment for such delay, unless otherwise provided herein.\n\nBALANCE SHEET TREATMENT\nThis NCD represents an on-balance-sheet deposit liability of the Issuer. The principal amount of USD 25,000,000,000.00 is carried on the Issuer's balance sheet as a deposit obligation, fully backed by the Issuer's treasury reserves.\n\nPUT OPTION (Immediately Exercisable by Holder)\nThe Holder shall have the unconditional right to put this Certificate back to the Issuer at any time, at par value plus accrued and unpaid interest to the date of exercise, without penalty or premium. Upon exercise of the put option, the Issuer shall redeem this Certificate within two (2) Business Days.\n\nCALL OPTION (Immediately Exercisable by Holder)\nThe Holder shall have the unconditional right to call for early redemption of this Certificate at any time, at par value plus accrued and unpaid interest to the date of exercise, without penalty or premium. Upon exercise of the call option, the Issuer shall redeem this Certificate within two (2) Business Days.\n\nHOLDER'S IMMEDIATE CALL RIGHT\n1. The Holder has the absolute and unconditional right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the \"Call Right\").\n2. Upon exercise of the Call Right, the Issuer shall pay the Holder the full Principal Amount plus accrued interest in immediately available funds within two (2) Business Days.\n3. The Call Right may be exercised by delivering written notice to the Issuer at the address specified herein.\n\nASSIGNMENT, TRANSFER, AND DRAWING RIGHTS\n3.1 Right to Assign and Transfer: The Holder may assign, transfer, or negotiate this Certificate to any person or entity without the prior consent of the Issuer, subject only to applicable securities laws.\n3.2 Effect of Transfer: Any transferee shall assume all rights of the Holder hereunder, including the Call Right.\n3.3 No Restrictions by Issuer: The Issuer shall not impose any restrictions on the transfer or negotiation of this Certificate beyond those required by applicable law.\n\nThis Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and shall at all times rank pari passu with all other present and future unsecured and unsubordinated obligations of the Issuer, save for such obligations as may be preferred by provisions of law that are both mandatory and of general application.\n\nThis Certificate is issued in negotiable form and may be transferred by endorsement and delivery, subject to applicable law. It is registered in the name of Robert Brian Miller.\n\nNO SECURITY INTEREST\nThis Certificate constitutes an unsecured obligation of the Issuer and is not protected by any government deposit insurance scheme.\n\nPayment of both principal and interest shall be made without set-off or counterclaim, free and clear of any deductions or withholdings, except to the extent that such deductions or withholdings are required by applicable law.\n\nREGISTRATION AND LISTING\nThis Certificate is registered with the following depositories and platforms:\n- ISIN: CA78008RAA64 (searchable globally via Anna DSB, Bloomberg, Refinitiv, NexusLexus)\n- CUSIP: 78008RAA6 (searchable globally via CUSIP Global Services, Bloomberg, NexusLexus)\n- Clearstream Banking S.A. (CEDELULLXXX) - Luxembourg\n- Euroclear Bank SA/NV (MABORBE1XXX) - Brussels, Belgium\n- Binance Custody / Binance Institutional - Tokenised NCD Representation\n\nGOVERNING LAW\nThis Negotiable Certificate of Deposit shall be governed by the laws of England and Wales.\n\nNOTICES\nAny Call notice shall be effective upon delivery to the Issuer at:\nRoyal Bank of Canada\n200 Bay Street, Royal Bank Plaza, Toronto, Ontario M5J 2J5, Canada\nAttention: Treasury Operations Department\n\nSigned on behalf of Royal Bank of Canada\n\nSIGNATURE PAGE\n\n_______________________________          _______________________________\nAuthorized Signatory                     Authorized Signatory\nName: ________________________           Name: ________________________\nTitle: Head of Corporate Banking         Title: Head of Treasury Operations\nDate: 25 March 2026                      Date: 25 March 2026",
+  "issuer": {
+    "bank_name": "Royal Bank of Canada",
+    "address": "200 Bay Street, Royal Bank Plaza, Toronto, Ontario M5J 2J5, Canada",
+    "swift_code": "ROYCCAT2XXX",
+    "lei": "ES7IP3U3RHIGC71XBU11"
+  },
+  "holder": {
+    "name": "Robert Brian Miller",
+    "type": "INDIVIDUAL",
+    "jurisdiction": "United States of America",
+    "kore_id": "03252601/6CD89914-A29F-EA8A-4319"
+  },
+  "terms_summary": {
+    "principal": 25000000000.0,
+    "currency": "USD",
+    "interest_rate": "5.0% per annum",
+    "term": "5 years",
+    "annual_interest": 1250000000.0,
+    "put_option": "IMMEDIATELY_PUTTABLE_TO_HOLDER",
+    "call_option": "IMMEDIATELY_CALLABLE_BY_HOLDER",
+    "balance_sheet": "ON_BALANCE_SHEET_DEPOSIT_LIABILITY"
+  },
+  "clearstream": {
+    "depository_name": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "location": "Luxembourg",
+    "account_type": "SECURITIES_ACCOUNT",
+    "settlement_system": "EUROCLEAR_CLEARSTREAM"
+  },
+  "euroclear": {
+    "depository_name": "Euroclear Bank SA/NV",
+    "depository_code": "MABORBE1XXX",
+    "location": "Brussels, Belgium",
+    "account_type": "SECURITIES_ACCOUNT",
+    "settlement_system": "EUROCLEAR_CLEARSTREAM"
+  },
+  "binance": {
+    "platform": "Binance Custody / Binance Institutional",
+    "token_standard": "ERC-20 Tokenised NCD Representation",
+    "status": "REGISTERED_AND_TOKENISED"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization"
+    }
+  ],
+  "generated_at": "2026-03-25T10:45:00+00:00",
+  "blockchain_anchor": "72d4d4beeadf0d03c64c0ca0c30e79353c1745e723bde464d34d65e22502dc83",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-25T10:45:00+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-25T10:45:00+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-25T10:45:00+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-25T10:45:00+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-25T10:45:00+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-25T10:45:00+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 - force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-25T10:45:00+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-25T10:45:00+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-25T10:45:00+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-25T10:45:00+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

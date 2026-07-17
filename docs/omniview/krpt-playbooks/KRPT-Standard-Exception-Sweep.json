@@ -1,0 +1,94 @@
+{
+  "playbook_id": "KRPT-STANDARD-EXCEPTION-001",
+  "playbook_name": "Standard Exception-Driven Sweep",
+  "description": "Targeted sweep for specific accounts or transactions flagged for visibility review. Used when discrepancies are identified in daily sweeps or reported by operations.",
+  "version": "1.0.0",
+  "created_at": "2025-01-01T00:00:00Z",
+  "updated_at": "2025-01-01T00:00:00Z",
+  "author": "KoreNet OmniView Team",
+  "schedule": null,
+  "trigger_config": {
+    "mode": "STANDARD",
+    "parameters": {
+      "date_from": "{{PARAM:date_from}}",
+      "date_to": "{{PARAM:date_to}}",
+      "account_filter": "{{PARAM:accounts}}",
+      "dry_run": false,
+      "enforce_visibility": true,
+      "profile": "exception-review",
+      "lick_level": "standard",
+      "anchor_to_blockchain": true,
+      "broadcast_to_ull": true,
+      "generate_reports": true,
+      "report_formats": ["PDF", "JSON"]
+    }
+  },
+  "input_parameters": [
+    {
+      "name": "date_from",
+      "type": "datetime",
+      "required": true,
+      "description": "Start date for the sweep period"
+    },
+    {
+      "name": "date_to",
+      "type": "datetime",
+      "required": true,
+      "description": "End date for the sweep period"
+    },
+    {
+      "name": "accounts",
+      "type": "array",
+      "required": true,
+      "description": "List of account IDs, vault IDs, or KoreIDs to sweep"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "required": true,
+      "description": "Reason for the exception sweep (for audit trail)"
+    }
+  ],
+  "data_sources": {
+    "internal": [
+      "CoreLedger",
+      "CustomerLedger",
+      "KoreVault",
+      "KoreChain",
+      "AuditDb"
+    ],
+    "external": [
+      "SWIFT_MT103",
+      "ISO20022_PACS008"
+    ],
+    "payment_gateways": "all",
+    "banks": "all",
+    "card_processors": "all"
+  },
+  "expected_outcomes": {
+    "transactions_ingested": ">0",
+    "visibility_corrections": ">=0",
+    "anchors_created": ">=0",
+    "uv_broadcasts": ">=0"
+  },
+  "alerts": {
+    "on_completion": {
+      "teams_channel": "#omniview-exceptions",
+      "email_recipients": ["acbops@korenet.cloud", "compliance@korenet.cloud"]
+    },
+    "on_failure": {
+      "teams_channel": "#omniview-alerts",
+      "email_recipients": ["acbops@korenet.cloud", "oncall@korenet.cloud"],
+      "pagerduty": true
+    }
+  },
+  "required_roles": ["SentinelOperator", "SentinelSupervisor"],
+  "approval_required": true,
+  "approval_roles": ["SentinelSupervisor"],
+  "sentinel_action": {
+    "name": "Run Exception Visibility Sweep",
+    "icon": "warning",
+    "category": "Exception Handling",
+    "confirmation_message": "This will run an enforced visibility sweep for the specified accounts. Corrections WILL be made and anchored to blockchain."
+  }
+}

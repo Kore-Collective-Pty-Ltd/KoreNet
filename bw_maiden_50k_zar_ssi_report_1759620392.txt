@@ -1,0 +1,88 @@
+═══════════════════════════════════════════════════════════════
+                    KORE COLLECTIVE PTY LTD
+           SSI (STANDING SETTLEMENT INSTRUCTIONS) REPORT
+                50K ZAR FNB TRANSFER TO BW MAIDEN
+═══════════════════════════════════════════════════════════════
+
+SSI REFERENCE NUMBER: SSI-MAIDEN-50K-1759620392
+GENERATION DATE: 2025-10-04 23:26:32 UTC
+VALIDITY PERIOD: PERMANENT (Until Revoked)
+AUTHORIZATION LEVEL: STANDARD_ENHANCED
+
+PRIMARY BENEFICIARY SSI DETAILS
+Legal Entity Name: BW MAIDEN
+Account Number: 63143136273
+Account Type: EXECUTIVE_CURRENT_ACCOUNT
+Branch Code: 250655
+Bank Name: FIRST NATIONAL BANK
+SWIFT/BIC Code: FIRNZAJJ
+Country Code: ZA
+Physical Address: South Africa
+
+ALTERNATIVE BENEFICIARY SSI DETAILS
+Account Number: 1560706447
+Account Type: EXECUTIVE_BACKUP_ACCOUNT
+Branch Code: 250655
+Bank Name: CAPITEC BANK
+SWIFT/BIC Code: CABLZAJJ
+Country Code: ZA
+
+INTERMEDIARY BANK SSI DETAILS
+Bank Name: FirstRand Bank Limited
+SWIFT/BIC Code: FIRNZAJJ
+Role: Primary Settlement Processor
+Settlement Network: FNB Internal Network + SARB RTGS
+
+PAYMENT PURPOSE & REGULATORY
+Purpose Code: 1000
+Purpose Description: Professional Services
+Regulatory Reporting: SARB_STANDARD
+Compliance Level: STANDARD_ENHANCED
+
+SETTLEMENT PREFERENCES
+Settlement Method: T+0 Flash Settlement (Entry-to-Entry)
+Settlement Currency: ZAR (South African Rand)
+Value Date: Same Day
+Cut-off Time: Before 15:00 SAST for same-day settlement
+Message Format: ISO 20022 PACS.008 + SWIFT MT103
+
+VALIDATION & VERIFICATION
+SSI Last Validated: 2025-10-01
+SSI Status: ACTIVE_AND_VERIFIED
+Beneficiary KYC: VERIFIED
+Account Ownership: CONFIRMED
+Bank Relationship: ESTABLISHED
+
+AUTHORIZATION REQUIREMENTS
+Multi-Signature Required: YES (3-of-3)
+Required Signers:
+  1. General Benjii
+  2. BW Maiden
+  3. settlement.executor@korenet.vip
+Authorization Level: STANDARD_AUTHORIZATION
+Emergency Override: AVAILABLE (with proper escalation)
+
+SPECIAL INSTRUCTIONS
+1. T+0 Settlement Required for all transfers
+2. MT910 Credit Advice requested from SARB/FNB
+3. Comprehensive KIP Report Pack generation mandatory
+4. Universal Ledger Layer broadcast to all systems
+5. Blockchain anchoring required for audit trail
+6. Alternative Capitec account available as backup
+
+CONTACT INFORMATION
+Primary Contact: BW Maiden
+Bank Contact: FNB Branch 250655
+Emergency Contact: settlement.executor@korenet.vip
+Technical Support: KoreNet Settlement Team
+
+SSI MAINTENANCE
+Review Frequency: Quarterly
+Last Review: 2025-10-01
+Next Review: 2026-01-01
+Maintained By: KoreNet Operations
+Change Control: Requires multi-signature approval
+
+═══════════════════════════════════════════════════════════════
+END OF SSI REPORT
+═══════════════════════════════════════════════════════════════

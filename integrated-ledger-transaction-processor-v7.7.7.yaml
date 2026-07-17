@@ -1,0 +1,369 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-integrated-ledger-transaction-processor
+  namespace: korenet-v777
+  labels:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+    component: financial-processing
+    tier: backend
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: integrated-ledger-transaction-processor
+      version: v7.7.7
+  template:
+    metadata:
+      labels:
+        app: integrated-ledger-transaction-processor
+        version: v7.7.7
+        component: financial-processing
+        tier: backend
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9100"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: korenet-service-account
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: integrated-processor
+        image: korenetsacr.azurecr.io/korenet-integrated-ledger-transaction-processor:v7.7.7
+        imagePullPolicy: Always
+        ports:
+        - name: http-metrics
+          containerPort: 9100
+          protocol: TCP
+        - name: websocket
+          containerPort: 8080
+          protocol: TCP
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: KORENET_API_ENDPOINT
+          value: "https://korenet-api.bank.korenet.cloud"
+        - name: KOREVAULT_SECURITY_ENDPOINT
+          value: "https://korevault-security.bank.korenet.cloud"
+        - name: LIVINCI_PENDING_URL
+          value: "https://api.korenet.cloud/v1/settlement/pending_for_post"
+        - name: WEBSOCKET_ENDPOINT
+          value: "wss://realtime.korenet.cloud/ledger-transactions"
+        - name: AZURE_KEY_VAULT_URI
+          value: "https://koreconfigsa.vault.azure.net/"
+        - name: POLL_INTERVAL_MS
+          value: "30000"
+        - name: MAX_CONCURRENT
+          value: "8"
+        - name: TRANSACTION_BATCH_SIZE
+          value: "50"
+        - name: PROCESSING_TIMEOUT_MS
+          value: "60000"
+        - name: RETRY_MAX
+          value: "5"
+        - name: RETRY_INITIAL_MS
+          value: "1000"
+        - name: RETRY_MAX_DELAY_MS
+          value: "60000"
+        - name: HIGH_VALUE_THRESHOLD_USD
+          value: "10000"
+        - name: ENABLE_REAL_TIME_PROCESSING
+          value: "true"
+        - name: ENABLE_BATCH_OPTIMIZATION
+          value: "true"
+        - name: ENABLE_PREDICTIVE_QUEUING
+          value: "true"
+        - name: KORENET_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-api-secrets
+              key: api-key
+        - name: BRYAN_SIGNATURE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-dual-auth-secrets
+              key: bryan-signature-key
+        - name: BENJII_SIGNATURE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-dual-auth-secrets
+              key: benjii-signature-key
+        - name: ALERT_WEBHOOK
+          valueFrom:
+            secretKeyRef:
+              name: korenet-alert-secrets
+              key: alert-webhook
+        - name: TEAMS_WEBHOOK
+          valueFrom:
+            secretKeyRef:
+              name: korenet-alert-secrets
+              key: teams-webhook
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 9100
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 9100
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 2
+        volumeMounts:
+        - name: config-volume
+          mountPath: /app/.env.production
+          subPath: .env.production
+        - name: logs-volume
+          mountPath: /app/logs
+      volumes:
+      - name: config-volume
+        configMap:
+          name: korenet-integrated-processor-config
+      - name: logs-volume
+        emptyDir: {}
+      imagePullSecrets:
+      - name: korenet-acr-secret
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-integrated-ledger-transaction-processor
+  namespace: korenet-v777
+  labels:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9100"
+    prometheus.io/path: "/metrics"
+spec:
+  type: ClusterIP
+  ports:
+  - name: http-metrics
+    port: 9100
+    targetPort: 9100
+    protocol: TCP
+  - name: websocket
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  selector:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-integrated-processor-config
+  namespace: korenet-v777
+  labels:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+data:
+  .env.production: |
+    # KoreNet Integrated Ledger Transaction Processor v7.7.7 Configuration
+    NODE_ENV=production
+    SERVICE_NAME=korenet-integrated-ledger-transaction-processor
+    VERSION=v7.7.7
+    
+    # Polling Configuration
+    POLL_INTERVAL_MS=30000
+    MAX_CONCURRENT=8
+    TRANSACTION_BATCH_SIZE=50
+    PROCESSING_TIMEOUT_MS=60000
+    
+    # Service Endpoints
+    KORENET_API_ENDPOINT=https://korenet-api.bank.korenet.cloud
+    KOREVAULT_SECURITY_ENDPOINT=https://korevault-security.bank.korenet.cloud
+    LIVINCI_PENDING_URL=https://api.korenet.cloud/v1/settlement/pending_for_post
+    WEBSOCKET_ENDPOINT=wss://realtime.korenet.cloud/ledger-transactions
+    
+    # Azure Configuration
+    AZURE_KEY_VAULT_URI=https://koreconfigsa.vault.azure.net/
+    
+    # Retry Configuration
+    RETRY_MAX=5
+    RETRY_INITIAL_MS=1000
+    RETRY_MAX_DELAY_MS=60000
+    
+    # Security Configuration
+    HIGH_VALUE_THRESHOLD_USD=10000
+    
+    # Integration Features
+    ENABLE_REAL_TIME_PROCESSING=true
+    ENABLE_BATCH_OPTIMIZATION=true
+    ENABLE_PREDICTIVE_QUEUING=true
+    
+    # Alerting
+    ALERT_WEBHOOK=https://alertmgr.internal/alerts
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: korenet-integrated-processor-hpa
+  namespace: korenet-v777
+  labels:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: korenet-integrated-ledger-transaction-processor
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  - type: Pods
+    pods:
+      metric:
+        name: korenet_integration_queue_depth
+      target:
+        type: AverageValue
+        averageValue: "100"
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 50
+        periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 10
+        periodSeconds: 60
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: korenet-dual-auth-secrets
+  namespace: korenet-v777
+  labels:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+type: Opaque
+data:
+  # Base64 encoded values - replace with actual keys
+  bryan-signature-key: ""
+  benjii-signature-key: ""
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: korenet-alert-secrets
+  namespace: korenet-v777
+  labels:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+type: Opaque
+data:
+  # Base64 encoded values - replace with actual webhooks
+  alert-webhook: ""
+  teams-webhook: ""
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: korenet-integrated-processor-network-policy
+  namespace: korenet-v777
+  labels:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+spec:
+  podSelector:
+    matchLabels:
+      app: integrated-ledger-transaction-processor
+      version: v7.7.7
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    - namespaceSelector:
+        matchLabels:
+          name: korenet-v777
+    ports:
+    - protocol: TCP
+      port: 9100
+  egress:
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 80
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: korenet-integrated-processor-metrics
+  namespace: korenet-v777
+  labels:
+    app: integrated-ledger-transaction-processor
+    version: v7.7.7
+    prometheus: kube-prometheus
+spec:
+  selector:
+    matchLabels:
+      app: integrated-ledger-transaction-processor
+      version: v7.7.7
+  endpoints:
+  - port: http-metrics
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+    honorLabels: true
+  namespaceSelector:
+    matchNames:
+    - korenet-v777

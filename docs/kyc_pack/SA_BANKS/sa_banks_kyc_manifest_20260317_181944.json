@@ -1,0 +1,102 @@
+{
+  "generation_timestamp": "2026-03-17T18:19:45.393175+00:00",
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "banks": [
+    {
+      "bank_key": "ABSA",
+      "bank_name": "ABSA Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "branch_code": "632005",
+      "treasury_account": "KC-ABSA-TREASURY-001",
+      "treasury_balance": "15000000000",
+      "operational_account": "4104081883",
+      "operational_balance": "50000000",
+      "vault_id": "ABSA-SOVEREIGN-VAULT",
+      "vault_reserve_eur": "2000000000000",
+      "vault_reserve_zar": "500000000000",
+      "vault_callable": "1000000000000",
+      "credit_line": "20000000000",
+      "pdf": "docs/kyc_pack/SA_BANKS/KYC_ABSA_20260317_181944.pdf",
+      "blackscreen": "docs/kyc_pack/SA_BANKS/KYC_ABSA_20260317_181944_blackscreen.png"
+    },
+    {
+      "bank_key": "STANDARD_BANK",
+      "bank_name": "The Standard Bank of South Africa Limited",
+      "swift_code": "SBZAZAJJ",
+      "branch_code": "051001",
+      "treasury_account": "STANDARD-BANK-TREASURY-ZAR-001",
+      "treasury_balance": "25000000000",
+      "operational_account": "0510010762490660",
+      "operational_balance": "1000000000",
+      "vault_id": "STANDARD-BANK-SOVEREIGN-VAULT",
+      "vault_reserve_eur": "1500000000000",
+      "vault_reserve_zar": "750000000000",
+      "vault_callable": "800000000000",
+      "credit_line": "20000000000",
+      "pdf": "docs/kyc_pack/SA_BANKS/KYC_Standard_Bank_20260317_181944.pdf",
+      "blackscreen": "docs/kyc_pack/SA_BANKS/KYC_Standard_Bank_20260317_181944_blackscreen.png"
+    },
+    {
+      "bank_key": "STANLIB",
+      "bank_name": "STANLIB",
+      "swift_code": "SLIBZAJJ",
+      "branch_code": "051001",
+      "treasury_account": "STANLIB-TREASURY-ZAR-001",
+      "treasury_balance": "10000000000",
+      "operational_account": "STANLIB-OPS-KC-001",
+      "operational_balance": "500000000",
+      "vault_id": "STANLIB_RESERVE_VAULT",
+      "vault_reserve_eur": "500000000000",
+      "vault_reserve_zar": "250000000000",
+      "vault_callable": "300000000000",
+      "credit_line": "20000000000",
+      "pdf": "docs/kyc_pack/SA_BANKS/KYC_STANLIB_20260317_181945.pdf",
+      "blackscreen": "docs/kyc_pack/SA_BANKS/KYC_STANLIB_20260317_181945_blackscreen.png",
+      "additional_vaults": [
+        {
+          "id": "STANLIB_TREASURY_VAULT",
+          "balance_zar": "100000000000",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "STANLIB_SETTLEMENT_VAULT",
+          "balance_zar": "50000000000",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "STANLIB_CRYPTO_VAULT",
+          "balance_zar": "25000000000",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "STANLIB_ESCROW_VAULT",
+          "balance_zar": "75000000000",
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "bank_key": "FNB",
+      "bank_name": "First National Bank (a division of FirstRand Bank Limited)",
+      "swift_code": "FIRNZAJJ",
+      "branch_code": "250655",
+      "treasury_account": "FNB-ZAR-VAULT-TREASURY-627921",
+      "treasury_balance": "18000000000",
+      "operational_account": "63046711809",
+      "operational_balance": "4000000000",
+      "vault_id": "FNB-SOVEREIGN-VAULT-ZAR",
+      "vault_reserve_eur": "800000000000",
+      "vault_reserve_zar": "400000000000",
+      "vault_callable": "500000000000",
+      "credit_line": "20000000000",
+      "pdf": "docs/kyc_pack/SA_BANKS/KYC_FNB_20260317_181945.pdf",
+      "blackscreen": "docs/kyc_pack/SA_BANKS/KYC_FNB_20260317_181945_blackscreen.png"
+    }
+  ],
+  "total_banks": 4,
+  "total_pdfs": 4,
+  "total_blackscreens": 4,
+  "consolidated_pdf": "SA_Banks_KYC_Pack_CONSOLIDATED_20260317_181944.pdf",
+  "output_directory": "docs/kyc_pack/SA_BANKS"
+}

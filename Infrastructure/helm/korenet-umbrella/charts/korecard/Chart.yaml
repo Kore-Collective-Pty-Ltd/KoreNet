@@ -1,0 +1,15 @@
+apiVersion: v2
+name: korecard
+description: KoreNet Card Issuance and Processing Platform - PCI-DSS Level 1 Compliant
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - korecard
+  - card-issuance
+  - payment-processing
+  - pci-dss
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud

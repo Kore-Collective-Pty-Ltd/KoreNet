@@ -1,0 +1,512 @@
+{
+  "generationTimestamp": "2026-03-19T21:41:07.638997+00:00",
+  "company": {
+    "name": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "bank": {
+    "bankName": "Stanbic Bank Uganda Limited",
+    "bankShortName": "Stanbic Bank",
+    "swiftCode": "SBICUGKX",
+    "branchCode": "051001",
+    "branchName": "Stanbic Corporate Banking",
+    "bankAddress": "Crested Towers, Short Tower, Hannington Road, P.O. Box 7131, Kampala, Uganda",
+    "intermediaryBank": "Citibank New York",
+    "intermediarySwift": "CITIUS33XXX",
+    "country": "Uganda"
+  },
+  "officer": {
+    "name": "Matovu Fiona Zelda",
+    "title": "Bank Officer",
+    "phone": "+256772661980",
+    "department": "Corporate Banking",
+    "branch": "Stanbic Bank - Uganda"
+  },
+  "paymentAuthority": {
+    "maxTransferPerAccount": 2000000000.0,
+    "maxTransferFormatted": "ZAR 2,000,000,000.00 (Two Billion South African Rand)",
+    "commissionRate": "15%",
+    "commissionPerTransfer": 300000000.0,
+    "commissionFormatted": "ZAR 300,000,000.00",
+    "commissionPayee": "Stanbic Bank Uganda Limited"
+  },
+  "approvedBeneficiaries": [
+    {
+      "name": "Joel Cox Advocate",
+      "account": "6009525287",
+      "bank": "ABSA Uganda",
+      "swift": "BARCUGKX",
+      "maxAmount": 2000000000.0,
+      "currency": "ZAR"
+    },
+    {
+      "name": "Kore Chain (Pty) Ltd",
+      "account": "PENDING_CONFIRMATION",
+      "bank": "First National Bank (FNB)",
+      "swift": "FIRNZAJJ",
+      "maxAmount": 2000000000.0,
+      "currency": "ZAR"
+    },
+    {
+      "name": "Media Law Group IOLTA",
+      "account": "IOLTA-MLG-001",
+      "bank": "Wells Fargo Bank, N.A.",
+      "swift": "WFBIUS6S",
+      "maxAmount": 2000000000.0,
+      "currency": "ZAR"
+    },
+    {
+      "name": "Real Sunnex Limited",
+      "account": "9030018774606",
+      "bank": "Stanbic Bank Uganda Limited",
+      "swift": "SBICUGKX",
+      "maxAmount": 2000000000.0,
+      "currency": "ZAR"
+    }
+  ],
+  "mandateLetters": [
+    {
+      "filename": "docs/mandate_letters/stanbic_kore_ops/Mandate_Letter_Matovu_Fiona_Zelda_KORE-OPS-1-STANBIC_20260319_214107.pdf",
+      "officer": "Matovu Fiona Zelda",
+      "account_id": "KORE-OPS-1-STANBIC",
+      "account_number": "9030051001",
+      "kore_id": "19032601/E189998B-D70F-4BF9-8ABA-DE01",
+      "reference": "KC-MANDATE-STANBIC-20260319-40C102FE",
+      "approved_beneficiaries": [
+        {
+          "beneficiary": "Joel Cox Advocate",
+          "beneficiary_account": "6009525287",
+          "beneficiary_bank": "ABSA Uganda",
+          "beneficiary_swift": "BARCUGKX",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Kore Chain (Pty) Ltd",
+          "beneficiary_account": "PENDING_CONFIRMATION",
+          "beneficiary_bank": "First National Bank (FNB)",
+          "beneficiary_swift": "FIRNZAJJ",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Media Law Group IOLTA",
+          "beneficiary_account": "IOLTA-MLG-001",
+          "beneficiary_bank": "Wells Fargo Bank, N.A.",
+          "beneficiary_swift": "WFBIUS6S",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Real Sunnex Limited",
+          "beneficiary_account": "9030018774606",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "beneficiary_swift": "SBICUGKX",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        }
+      ],
+      "commission": {
+        "rate": "15%",
+        "max_amount": 300000000.0,
+        "payee": "Stanbic Bank Uganda Limited"
+      },
+      "payments": [
+        {
+          "beneficiary": "Joel Cox Advocate",
+          "beneficiary_account": "6009525287",
+          "beneficiary_bank": "ABSA Uganda",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "b29a3734-471f-4a00-9d97-e5eb52604c70",
+          "trn": "KC-STANBIC-PAY-20260319-BAE2"
+        },
+        {
+          "beneficiary": "Kore Chain (Pty) Ltd",
+          "beneficiary_account": "PENDING_CONFIRMATION",
+          "beneficiary_bank": "First National Bank (FNB)",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "71a88b69-301b-4602-886b-cf891f70e20d",
+          "trn": "KC-STANBIC-PAY-20260319-B7CB"
+        },
+        {
+          "beneficiary": "Media Law Group IOLTA",
+          "beneficiary_account": "IOLTA-MLG-001",
+          "beneficiary_bank": "Wells Fargo Bank, N.A.",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "10bad811-3350-4ef6-be82-250f4b978e40",
+          "trn": "KC-STANBIC-PAY-20260319-028B"
+        },
+        {
+          "beneficiary": "Real Sunnex Limited",
+          "beneficiary_account": "9030018774606",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "395b091f-0a94-40aa-9ceb-a83765b4aa74",
+          "trn": "KC-STANBIC-PAY-20260319-9429"
+        },
+        {
+          "beneficiary": "Stanbic Bank Uganda Limited",
+          "beneficiary_account": "STANBIC-COMMISSION-ACCOUNT",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "amount": 300000000.0,
+          "currency": "ZAR",
+          "uetr": "2c8a7445-7fdf-4d50-b788-49e2a5ad65c8",
+          "trn": "KC-STANBIC-PAY-20260319-18EB"
+        }
+      ],
+      "total_principal": 8000000000.0,
+      "total_commission": 300000000.0,
+      "total_amount": 8300000000.0,
+      "clearance": "IMMEDIATE"
+    },
+    {
+      "filename": "docs/mandate_letters/stanbic_kore_ops/Mandate_Letter_Matovu_Fiona_Zelda_KORE-OPS-2-STANBIC_20260319_214107.pdf",
+      "officer": "Matovu Fiona Zelda",
+      "account_id": "KORE-OPS-2-STANBIC",
+      "account_number": "9030051002",
+      "kore_id": "19032601/81B658D3-1CF7-491C-B9BB-BB1A",
+      "reference": "KC-MANDATE-STANBIC-20260319-CF17E40B",
+      "approved_beneficiaries": [
+        {
+          "beneficiary": "Joel Cox Advocate",
+          "beneficiary_account": "6009525287",
+          "beneficiary_bank": "ABSA Uganda",
+          "beneficiary_swift": "BARCUGKX",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Kore Chain (Pty) Ltd",
+          "beneficiary_account": "PENDING_CONFIRMATION",
+          "beneficiary_bank": "First National Bank (FNB)",
+          "beneficiary_swift": "FIRNZAJJ",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Media Law Group IOLTA",
+          "beneficiary_account": "IOLTA-MLG-001",
+          "beneficiary_bank": "Wells Fargo Bank, N.A.",
+          "beneficiary_swift": "WFBIUS6S",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Real Sunnex Limited",
+          "beneficiary_account": "9030018774606",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "beneficiary_swift": "SBICUGKX",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        }
+      ],
+      "commission": {
+        "rate": "15%",
+        "max_amount": 300000000.0,
+        "payee": "Stanbic Bank Uganda Limited"
+      },
+      "payments": [
+        {
+          "beneficiary": "Joel Cox Advocate",
+          "beneficiary_account": "6009525287",
+          "beneficiary_bank": "ABSA Uganda",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "62fe5c23-8160-48a4-991e-f13306f3fc67",
+          "trn": "KC-STANBIC-PAY-20260319-F06C"
+        },
+        {
+          "beneficiary": "Kore Chain (Pty) Ltd",
+          "beneficiary_account": "PENDING_CONFIRMATION",
+          "beneficiary_bank": "First National Bank (FNB)",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "c8c832f1-88a0-44a2-8195-600e73e24a56",
+          "trn": "KC-STANBIC-PAY-20260319-8736"
+        },
+        {
+          "beneficiary": "Media Law Group IOLTA",
+          "beneficiary_account": "IOLTA-MLG-001",
+          "beneficiary_bank": "Wells Fargo Bank, N.A.",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "83b95b97-d9ab-4b4b-ad40-0fcc17596ae4",
+          "trn": "KC-STANBIC-PAY-20260319-84E9"
+        },
+        {
+          "beneficiary": "Real Sunnex Limited",
+          "beneficiary_account": "9030018774606",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "133befde-689d-4740-9043-d3577378ab9f",
+          "trn": "KC-STANBIC-PAY-20260319-3F9C"
+        },
+        {
+          "beneficiary": "Stanbic Bank Uganda Limited",
+          "beneficiary_account": "STANBIC-COMMISSION-ACCOUNT",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "amount": 300000000.0,
+          "currency": "ZAR",
+          "uetr": "8e8baaac-b230-4026-96f6-cd5f4381cd27",
+          "trn": "KC-STANBIC-PAY-20260319-C925"
+        }
+      ],
+      "total_principal": 8000000000.0,
+      "total_commission": 300000000.0,
+      "total_amount": 8300000000.0,
+      "clearance": "IMMEDIATE"
+    },
+    {
+      "filename": "docs/mandate_letters/stanbic_kore_ops/Mandate_Letter_Matovu_Fiona_Zelda_KORE-OPS-3-STANBIC_20260319_214107.pdf",
+      "officer": "Matovu Fiona Zelda",
+      "account_id": "KORE-OPS-3-STANBIC",
+      "account_number": "9030051003",
+      "kore_id": "19032601/5E618BC9-3BEB-4F10-B9BB-D538",
+      "reference": "KC-MANDATE-STANBIC-20260319-6FF3E7C5",
+      "approved_beneficiaries": [
+        {
+          "beneficiary": "Joel Cox Advocate",
+          "beneficiary_account": "6009525287",
+          "beneficiary_bank": "ABSA Uganda",
+          "beneficiary_swift": "BARCUGKX",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Kore Chain (Pty) Ltd",
+          "beneficiary_account": "PENDING_CONFIRMATION",
+          "beneficiary_bank": "First National Bank (FNB)",
+          "beneficiary_swift": "FIRNZAJJ",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Media Law Group IOLTA",
+          "beneficiary_account": "IOLTA-MLG-001",
+          "beneficiary_bank": "Wells Fargo Bank, N.A.",
+          "beneficiary_swift": "WFBIUS6S",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Real Sunnex Limited",
+          "beneficiary_account": "9030018774606",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "beneficiary_swift": "SBICUGKX",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        }
+      ],
+      "commission": {
+        "rate": "15%",
+        "max_amount": 300000000.0,
+        "payee": "Stanbic Bank Uganda Limited"
+      },
+      "payments": [
+        {
+          "beneficiary": "Joel Cox Advocate",
+          "beneficiary_account": "6009525287",
+          "beneficiary_bank": "ABSA Uganda",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "c85055cb-8450-4af6-8223-6a8f1878169a",
+          "trn": "KC-STANBIC-PAY-20260319-4896"
+        },
+        {
+          "beneficiary": "Kore Chain (Pty) Ltd",
+          "beneficiary_account": "PENDING_CONFIRMATION",
+          "beneficiary_bank": "First National Bank (FNB)",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "2d4525f5-e84e-49ce-9fc3-2a0f59b4f513",
+          "trn": "KC-STANBIC-PAY-20260319-A0B6"
+        },
+        {
+          "beneficiary": "Media Law Group IOLTA",
+          "beneficiary_account": "IOLTA-MLG-001",
+          "beneficiary_bank": "Wells Fargo Bank, N.A.",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "b9cbce99-1fa0-4773-8063-0a912d09242b",
+          "trn": "KC-STANBIC-PAY-20260319-96BA"
+        },
+        {
+          "beneficiary": "Real Sunnex Limited",
+          "beneficiary_account": "9030018774606",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "45b2b7c5-3caf-43a9-8aa5-7328ffd44e3b",
+          "trn": "KC-STANBIC-PAY-20260319-091C"
+        },
+        {
+          "beneficiary": "Stanbic Bank Uganda Limited",
+          "beneficiary_account": "STANBIC-COMMISSION-ACCOUNT",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "amount": 300000000.0,
+          "currency": "ZAR",
+          "uetr": "ea580854-bb6b-4b52-9142-92a7697ab0fc",
+          "trn": "KC-STANBIC-PAY-20260319-43F0"
+        }
+      ],
+      "total_principal": 8000000000.0,
+      "total_commission": 300000000.0,
+      "total_amount": 8300000000.0,
+      "clearance": "IMMEDIATE"
+    },
+    {
+      "filename": "docs/mandate_letters/stanbic_kore_ops/Mandate_Letter_Matovu_Fiona_Zelda_KORE-OPS-4-STANBIC_20260319_214107.pdf",
+      "officer": "Matovu Fiona Zelda",
+      "account_id": "KORE-OPS-4-STANBIC",
+      "account_number": "9030051004",
+      "kore_id": "19032601/C5DDB6F3-8545-434F-B234-5791",
+      "reference": "KC-MANDATE-STANBIC-20260319-2EDA6922",
+      "approved_beneficiaries": [
+        {
+          "beneficiary": "Joel Cox Advocate",
+          "beneficiary_account": "6009525287",
+          "beneficiary_bank": "ABSA Uganda",
+          "beneficiary_swift": "BARCUGKX",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Kore Chain (Pty) Ltd",
+          "beneficiary_account": "PENDING_CONFIRMATION",
+          "beneficiary_bank": "First National Bank (FNB)",
+          "beneficiary_swift": "FIRNZAJJ",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Media Law Group IOLTA",
+          "beneficiary_account": "IOLTA-MLG-001",
+          "beneficiary_bank": "Wells Fargo Bank, N.A.",
+          "beneficiary_swift": "WFBIUS6S",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        },
+        {
+          "beneficiary": "Real Sunnex Limited",
+          "beneficiary_account": "9030018774606",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "beneficiary_swift": "SBICUGKX",
+          "max_amount": 2000000000.0,
+          "currency": "ZAR"
+        }
+      ],
+      "commission": {
+        "rate": "15%",
+        "max_amount": 300000000.0,
+        "payee": "Stanbic Bank Uganda Limited"
+      },
+      "payments": [
+        {
+          "beneficiary": "Joel Cox Advocate",
+          "beneficiary_account": "6009525287",
+          "beneficiary_bank": "ABSA Uganda",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "99a34728-9f34-4c93-8f99-63b5cb87b5d7",
+          "trn": "KC-STANBIC-PAY-20260319-49A5"
+        },
+        {
+          "beneficiary": "Kore Chain (Pty) Ltd",
+          "beneficiary_account": "PENDING_CONFIRMATION",
+          "beneficiary_bank": "First National Bank (FNB)",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "5036a0a0-a9b5-4cfd-a903-aed9edb236bf",
+          "trn": "KC-STANBIC-PAY-20260319-0001"
+        },
+        {
+          "beneficiary": "Media Law Group IOLTA",
+          "beneficiary_account": "IOLTA-MLG-001",
+          "beneficiary_bank": "Wells Fargo Bank, N.A.",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "d90d4a88-95f0-486c-9f54-e466bbd90395",
+          "trn": "KC-STANBIC-PAY-20260319-04F2"
+        },
+        {
+          "beneficiary": "Real Sunnex Limited",
+          "beneficiary_account": "9030018774606",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "amount": 2000000000.0,
+          "currency": "ZAR",
+          "uetr": "5eaaa593-9dcd-4a73-9c3a-a53846f81bb9",
+          "trn": "KC-STANBIC-PAY-20260319-27F0"
+        },
+        {
+          "beneficiary": "Stanbic Bank Uganda Limited",
+          "beneficiary_account": "STANBIC-COMMISSION-ACCOUNT",
+          "beneficiary_bank": "Stanbic Bank Uganda Limited",
+          "amount": 300000000.0,
+          "currency": "ZAR",
+          "uetr": "9a688a08-863e-48f6-92cc-c107bd72d8a9",
+          "trn": "KC-STANBIC-PAY-20260319-4CB5"
+        }
+      ],
+      "total_principal": 8000000000.0,
+      "total_commission": 300000000.0,
+      "total_amount": 8300000000.0,
+      "clearance": "IMMEDIATE"
+    }
+  ],
+  "authentication": {
+    "lickVariants": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit-korenation-koreiso",
+      "transcendental",
+      "passport",
+      "symbolic",
+      "world",
+      "expert",
+      "military"
+    ],
+    "uvModes": [
+      "UNIVERSAL",
+      "SOVEREIGN",
+      "CELESTIAL",
+      "OMNIVERSAL",
+      "QUANTUM",
+      "MILITARY"
+    ],
+    "omniVisionVariants": [
+      "STANDARD",
+      "DEEP_TRACE",
+      "HUMMINGBIRD",
+      "SNIFFSNIFF",
+      "DOWNSTREAM",
+      "LEDGER_LEVEL_2",
+      "LEDGER_LEVEL_3",
+      "LEDGER_LEVEL_4",
+      "LEDGER_LEVEL_5",
+      "DEEP_ROOT",
+      "BEHAVIORAL",
+      "CELESTIAL",
+      "QUANTUM"
+    ]
+  },
+  "authorizedSignatories": [
+    "BW Maiden",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ]
+}

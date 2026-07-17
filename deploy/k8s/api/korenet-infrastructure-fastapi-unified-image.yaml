@@ -1,0 +1,20 @@
+# Roll korenet-infrastructure-fastapi (default ns) to a settlement-router-bearing image.
+#
+# The live default/korenet-infrastructure-fastapi backs api.korenet.cloud /api/v1/*
+# (incl. /api/v1/korenet/settlement/*). Older tags (db462dcac7, deploy-20260613c)
+# predate korenet_tools_router, so those routes 404 (mcp-korenet + the Treasury
+# Compliance Glassboard depend on them). 93b900d774-nc is verified to contain the
+# router (korenet_tools_router.py present; app.py includes it; the 58ebca router
+# commit is in its history). Apply this patch, then let the deployment's generous
+# startupProbe (initialDelay 30s, 60x15s) converge undisturbed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-infrastructure-fastapi
+          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:93b900d774-nc

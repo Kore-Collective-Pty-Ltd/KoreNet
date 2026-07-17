@@ -1,0 +1,356 @@
+{
+  "NEDSZAJJ": {
+    "index": 0,
+    "institution_id": "NEDSZAJJ",
+    "institution_name": "Nedbank Limited",
+    "swift_bic": "NEDSZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_nedszajj",
+    "pg_role_name": "r_bank_nedszajj",
+    "kv_key_name": "bank-nedszajj-signing-key",
+    "k8s_namespace": "bank-nedszajj",
+    "corridors": [
+      "ZAR-NEDSZAJJ-SWIFT",
+      "ZAR-NEDSZAJJ-PASA",
+      "ZAR-NEDSZAJJ-RTC",
+      "ZAR-NEDSZAJJ-EFT",
+      "USD-NEDSZAJJ-SWIFT",
+      "EUR-NEDSZAJJ-SWIFT",
+      "GBP-NEDSZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT",
+      "SASWITCH"
+    ]
+  },
+  "ABSAZAJJ": {
+    "index": 1,
+    "institution_id": "ABSAZAJJ",
+    "institution_name": "Absa Bank Limited",
+    "swift_bic": "ABSAZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_absazajj",
+    "pg_role_name": "r_bank_absazajj",
+    "kv_key_name": "bank-absazajj-signing-key",
+    "k8s_namespace": "bank-absazajj",
+    "corridors": [
+      "ZAR-ABSAZAJJ-SWIFT",
+      "ZAR-ABSAZAJJ-PASA",
+      "ZAR-ABSAZAJJ-RTC",
+      "ZAR-ABSAZAJJ-EFT",
+      "USD-ABSAZAJJ-SWIFT",
+      "EUR-ABSAZAJJ-SWIFT",
+      "GBP-ABSAZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT",
+      "SASWITCH"
+    ]
+  },
+  "CABLZAJJ": {
+    "index": 2,
+    "institution_id": "CABLZAJJ",
+    "institution_name": "Capitec Bank Limited",
+    "swift_bic": "CABLZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_cablzajj",
+    "pg_role_name": "r_bank_cablzajj",
+    "kv_key_name": "bank-cablzajj-signing-key",
+    "k8s_namespace": "bank-cablzajj",
+    "corridors": [
+      "ZAR-CABLZAJJ-SWIFT",
+      "ZAR-CABLZAJJ-PASA",
+      "ZAR-CABLZAJJ-RTC",
+      "ZAR-CABLZAJJ-EFT",
+      "USD-CABLZAJJ-SWIFT",
+      "EUR-CABLZAJJ-SWIFT",
+      "GBP-CABLZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT",
+      "SASWITCH"
+    ]
+  },
+  "IVESZAJJ": {
+    "index": 3,
+    "institution_id": "IVESZAJJ",
+    "institution_name": "Investec Bank Limited",
+    "swift_bic": "IVESZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_iveszajj",
+    "pg_role_name": "r_bank_iveszajj",
+    "kv_key_name": "bank-iveszajj-signing-key",
+    "k8s_namespace": "bank-iveszajj",
+    "corridors": [
+      "ZAR-IVESZAJJ-SWIFT",
+      "ZAR-IVESZAJJ-PASA",
+      "ZAR-IVESZAJJ-RTC",
+      "ZAR-IVESZAJJ-EFT",
+      "USD-IVESZAJJ-SWIFT",
+      "EUR-IVESZAJJ-SWIFT",
+      "GBP-IVESZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT",
+      "SASWITCH"
+    ]
+  },
+  "AFRCZAJJ": {
+    "index": 4,
+    "institution_id": "AFRCZAJJ",
+    "institution_name": "African Bank Limited",
+    "swift_bic": "AFRCZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_afrczajj",
+    "pg_role_name": "r_bank_afrczajj",
+    "kv_key_name": "bank-afrczajj-signing-key",
+    "k8s_namespace": "bank-afrczajj",
+    "corridors": [
+      "ZAR-AFRCZAJJ-SWIFT",
+      "ZAR-AFRCZAJJ-PASA",
+      "ZAR-AFRCZAJJ-RTC",
+      "ZAR-AFRCZAJJ-EFT",
+      "USD-AFRCZAJJ-SWIFT",
+      "EUR-AFRCZAJJ-SWIFT",
+      "GBP-AFRCZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT",
+      "SASWITCH"
+    ]
+  },
+  "HSBCZAJJ": {
+    "index": 5,
+    "institution_id": "HSBCZAJJ",
+    "institution_name": "HSBC Bank plc — Johannesburg Branch",
+    "swift_bic": "HSBCZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_hsbczajj",
+    "pg_role_name": "r_bank_hsbczajj",
+    "kv_key_name": "bank-hsbczajj-signing-key",
+    "k8s_namespace": "bank-hsbczajj",
+    "corridors": [
+      "ZAR-HSBCZAJJ-SWIFT",
+      "ZAR-HSBCZAJJ-PASA",
+      "ZAR-HSBCZAJJ-RTC",
+      "ZAR-HSBCZAJJ-EFT",
+      "USD-HSBCZAJJ-SWIFT",
+      "EUR-HSBCZAJJ-SWIFT",
+      "GBP-HSBCZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT"
+    ]
+  },
+  "POSCZAJJ": {
+    "index": 6,
+    "institution_id": "POSCZAJJ",
+    "institution_name": "Postbank SOC Limited",
+    "swift_bic": "POSCZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_posczajj",
+    "pg_role_name": "r_bank_posczajj",
+    "kv_key_name": "bank-posczajj-signing-key",
+    "k8s_namespace": "bank-posczajj",
+    "corridors": [
+      "ZAR-POSCZAJJ-SWIFT",
+      "ZAR-POSCZAJJ-PASA",
+      "ZAR-POSCZAJJ-RTC",
+      "ZAR-POSCZAJJ-EFT",
+      "USD-POSCZAJJ-SWIFT",
+      "EUR-POSCZAJJ-SWIFT",
+      "GBP-POSCZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT",
+      "SASWITCH"
+    ]
+  },
+  "DISCZAJJ": {
+    "index": 7,
+    "institution_id": "DISCZAJJ",
+    "institution_name": "Discovery Bank Limited",
+    "swift_bic": "DISCZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_disczajj",
+    "pg_role_name": "r_bank_disczajj",
+    "kv_key_name": "bank-disczajj-signing-key",
+    "k8s_namespace": "bank-disczajj",
+    "corridors": [
+      "ZAR-DISCZAJJ-SWIFT",
+      "ZAR-DISCZAJJ-PASA",
+      "ZAR-DISCZAJJ-RTC",
+      "ZAR-DISCZAJJ-EFT",
+      "USD-DISCZAJJ-SWIFT",
+      "EUR-DISCZAJJ-SWIFT",
+      "GBP-DISCZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT",
+      "SASWITCH"
+    ]
+  },
+  "BIDBZAJJ": {
+    "index": 8,
+    "institution_id": "BIDBZAJJ",
+    "institution_name": "Bidvest Bank Limited",
+    "swift_bic": "BIDBZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_bidbzajj",
+    "pg_role_name": "r_bank_bidbzajj",
+    "kv_key_name": "bank-bidbzajj-signing-key",
+    "k8s_namespace": "bank-bidbzajj",
+    "corridors": [
+      "ZAR-BIDBZAJJ-SWIFT",
+      "ZAR-BIDBZAJJ-PASA",
+      "ZAR-BIDBZAJJ-RTC",
+      "ZAR-BIDBZAJJ-EFT",
+      "USD-BIDBZAJJ-SWIFT",
+      "EUR-BIDBZAJJ-SWIFT",
+      "GBP-BIDBZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT",
+      "SASWITCH"
+    ]
+  },
+  "SASFZAJJ": {
+    "index": 9,
+    "institution_id": "SASFZAJJ",
+    "institution_name": "Sasfin Bank Limited",
+    "swift_bic": "SASFZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_sasfzajj",
+    "pg_role_name": "r_bank_sasfzajj",
+    "kv_key_name": "bank-sasfzajj-signing-key",
+    "k8s_namespace": "bank-sasfzajj",
+    "corridors": [
+      "ZAR-SASFZAJJ-SWIFT",
+      "ZAR-SASFZAJJ-PASA",
+      "ZAR-SASFZAJJ-RTC",
+      "ZAR-SASFZAJJ-EFT",
+      "USD-SASFZAJJ-SWIFT",
+      "EUR-SASFZAJJ-SWIFT",
+      "GBP-SASFZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT"
+    ]
+  },
+  "SCBLZAJJ": {
+    "index": 10,
+    "institution_id": "SCBLZAJJ",
+    "institution_name": "Standard Chartered Bank — Johannesburg Branch",
+    "swift_bic": "SCBLZAJJ",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_scblzajj",
+    "pg_role_name": "r_bank_scblzajj",
+    "kv_key_name": "bank-scblzajj-signing-key",
+    "k8s_namespace": "bank-scblzajj",
+    "corridors": [
+      "ZAR-SCBLZAJJ-SWIFT",
+      "ZAR-SCBLZAJJ-PASA",
+      "ZAR-SCBLZAJJ-RTC",
+      "ZAR-SCBLZAJJ-EFT",
+      "USD-SCBLZAJJ-SWIFT",
+      "EUR-SCBLZAJJ-SWIFT",
+      "GBP-SCBLZAJJ-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "PASA",
+      "RTC",
+      "EFT"
+    ]
+  },
+  "SARBZAJP": {
+    "index": 11,
+    "institution_id": "SARBZAJP",
+    "institution_name": "South African Reserve Bank",
+    "swift_bic": "SARBZAJP",
+    "country": "ZA",
+    "region": "AF",
+    "primary_currency": "ZAR",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_sarbzajp",
+    "pg_role_name": "r_bank_sarbzajp",
+    "kv_key_name": "bank-sarbzajp-signing-key",
+    "k8s_namespace": "bank-sarbzajp",
+    "corridors": [
+      "ZAR-SARBZAJP-SWIFT",
+      "ZAR-SARBZAJP-SAMOS",
+      "ZAR-SARBZAJP-PASA",
+      "USD-SARBZAJP-SWIFT",
+      "EUR-SARBZAJP-SWIFT",
+      "GBP-SARBZAJP-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "SAMOS",
+      "PASA"
+    ]
+  }
+}

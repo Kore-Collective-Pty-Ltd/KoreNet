@@ -1,0 +1,20 @@
+groups:
+- name: kip_visibility
+  rules:
+  - alert: KIP_Visibility_Timeout
+    expr: increase(kip_visibility_timeout_total[5m]) > 0
+    for: 1m
+    labels:
+      severity: page
+    annotations:
+      summary: "KIP->CBS visibility timeouts detected"
+      description: "There are {{ $value }} visibility timeouts in the last 5 minutes. Page operations team."
+
+  - alert: KIP_Visibility_Errors
+    expr: increase(kip_visibility_errors_total[5m]) > 5
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Elevated KIP visibility errors"
+      description: "There are {{ $value }} visibility errors in the last 5 minutes. Investigate CBS connectivity."

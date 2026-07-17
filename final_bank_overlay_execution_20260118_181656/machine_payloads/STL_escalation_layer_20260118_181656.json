@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-STL-20260118_181656-BA7EB26F",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "STL",
+    "name": "3 SING TRUSTEE LIMITED",
+    "swift": "SNNRHKH2",
+    "region": "ASIA_EAST",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "3 SING TRUSTEE LIMITED Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "3 SING TRUSTEE LIMITED Treasury",
+    "compliance": "3 SING TRUSTEE LIMITED Compliance",
+    "operations": "3 SING TRUSTEE LIMITED Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "PBOC",
+    "CBIRC",
+    "MAS",
+    "HKMA"
+  ],
+  "lick_signature": "LICK-D848A577CE72C5404D3F8691BCD73DB3",
+  "confirmation_hash": "e1cc2f87ad2c54f2bde16bfa7788986192df3073c93bbab5aea8cc7ad8e894b5"
+}

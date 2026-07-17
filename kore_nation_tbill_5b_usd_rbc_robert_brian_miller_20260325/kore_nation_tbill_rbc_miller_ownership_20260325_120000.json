@@ -1,0 +1,98 @@
+{
+  "ownership_certificate": {
+    "certificate_type": "CERTIFICATE_OF_OWNERSHIP",
+    "certificate_id": "OWN-TBILL-001-08B94194F72C",
+    "bill_id": "KORE-TBILL-RBC-001-20260325",
+    "bill_number": 1,
+    "total_bills": 1,
+    "isin": "ZAKN3TBILL64",
+    "cusip": "KN3TBILL6",
+    "cins": "SKN3TBIL5",
+    "issue_date": "2026-03-25",
+    "maturity_date": "2036-03-24"
+  },
+  "instrument": {
+    "type": "TREASURY_BILL",
+    "denomination": 5000000000,
+    "denomination_formatted": "USD 5,000,000,000.00 (Five Billion US Dollars)",
+    "currency": "USD",
+    "coupon": "7.5% per annum",
+    "term": "10 Years",
+    "maturity_value": 8750000000.0
+  },
+  "registered_owner": {
+    "legal_name": "Royal Bank of Canada",
+    "jurisdiction": "Canada",
+    "kore_id": "",
+    "lei": "ES7IP3U3RHIGC71XBU11",
+    "ownership_type": "BENEFICIAL_OWNER",
+    "ownership_percentage": 100.0,
+    "ownership_status": "CONFIRMED",
+    "beneficiary_name": "Robert Brian Miller"
+  },
+  "issuer": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "jurisdiction": "South Africa",
+    "registration_number": "2020/118214/07"
+  },
+  "custody_and_registration": {
+    "clearstream": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    },
+    "euroclear": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    },
+    "binance_custody": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    }
+  },
+  "rights": {
+    "coupon_payment_rights": true,
+    "redemption_rights": true,
+    "transfer_rights": true,
+    "pledge_rights": true,
+    "voting_rights": false,
+    "conversion_rights": false
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-25"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED",
+      "date": "2026-03-25"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-25"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED",
+      "date": "2026-03-25"
+    }
+  ],
+  "certificate_hash": "66db44d5498a42c314f28e1f88216ec7d80ed3dae8362862b737d64de916d884",
+  "issued_at": "2026-03-25T12:00:00.000000+00:00",
+  "beneficiary": {
+    "name": "Robert Brian Miller",
+    "role": "Designated Beneficiary",
+    "jurisdiction": "Canada",
+    "status": "CONFIRMED"
+  }
+}

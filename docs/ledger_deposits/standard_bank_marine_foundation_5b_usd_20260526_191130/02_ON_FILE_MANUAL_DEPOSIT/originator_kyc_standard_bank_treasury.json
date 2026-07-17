@@ -1,0 +1,134 @@
+{
+  "documentType": "KoreNet.OriginatorKyc.StandardBankTreasury",
+  "issuedAt": "2026-05-26T19:30:00+00:00",
+  "ledgerCorrelation": {
+    "koreId": "KORE-LEDGER-SB-MARINEF-5BUSD-20260526-FEAF508C",
+    "uetr": "beffb187-92e4-492a-abe5-05d88050681a",
+    "mergeReference": "MERGE-SMBC-4108061-20260526-FEAF508C"
+  },
+  "disclaimer": "KoreNet sovereign-stack KYC reference for the Standard Bank originating account. Not a bank-issued FICA/KYC certificate. Receiving institutions must verify independently with Standard Bank.",
+  "account": {
+    "accountId": "SOV-SBZAZAJJ-421058796",
+    "accountNumber": "421058796",
+    "accountName": "Kore Collective (Pty) Ltd � Sovereign Global",
+    "accountType": "VOSTRO",
+    "accountTier": "SOVEREIGN_CORRIDOR",
+    "accountClass": "TREASURY",
+    "role": "sovereign_treasury",
+    "status": "ACTIVE",
+    "currency": "ZAR",
+    "entityId": "SOVEREIGN_GLOBAL",
+    "custodian": "SOVEREIGN_GLOBAL",
+    "vaultId": "STANDBANK_ZAR_CORRIDOR",
+    "poolId": "POOL-SBZAZAJJ",
+    "pairingId": "PAIR-SBZAZAJJ",
+    "ssiRef": "KORE-STD-SETTLEMENT-ZAR-001",
+    "edgeNodeId": "edge-standardbank-southafricanorth"
+  },
+  "bank": {
+    "bankName": "Standard Bank of South Africa Limited",
+    "bankLegalName": "The Standard Bank of South Africa Limited",
+    "bankRegistration": "1962/000738/06",
+    "swiftBic": "SBZAZAJJ",
+    "swiftBic11": "SBZAZAJJXXX",
+    "branchCode": "051001",
+    "branchName": "Standard Bank Corporate / Treasury",
+    "treasuryDesk": "Standard Bank Treasury",
+    "jurisdiction": "ZA",
+    "regulator": "SARB"
+  },
+  "legalEntity": {
+    "legalName": "Kore Collective Pty Ltd",
+    "tradingName": "Kore Collective",
+    "registrationNumber": "2020/118214/07",
+    "entityType": "Private Company (Pty Ltd)",
+    "jurisdiction": "South Africa",
+    "registeredAddress": "Johannesburg, Gauteng, South Africa",
+    "businessActivity": "Sovereign Financial Infrastructure & Global Treasury Operations",
+    "industrySector": "Financial Services / Fintech",
+    "taxAuthority": "South African Revenue Service",
+    "contactEmail": "bryan@korenet.cloud",
+    "complianceEmail": "compliance@korenet.cloud"
+  },
+  "compliance": {
+    "kycStatus": "VERIFIED",
+    "amlStatus": "CLEARED",
+    "sanctionsScreening": "CLEARED",
+    "riskRating": "LOW",
+    "lastReviewDate": "2026-02-20",
+    "frameworks": [
+      "FATF",
+      "FICA",
+      "POPIA",
+      "Basel III",
+      "OFAC",
+      "UN_CONSOLIDATED",
+      "EU_SANCTIONS",
+      "SARB_SANCTIONS"
+    ],
+    "integrationCertificateId": "INTCERT-SBZAZAJJ-20260525-C71C4662",
+    "integrationCertificateHash": "sha256:5a9a3225fe33e34a295a47ef127af7285d3a71cb279954ca5022e48d2c9b2a9e",
+    "globalKycInstructionRef": "KYC-AML-GLOBAL-F70E39AD2598"
+  },
+  "mandateAndSignatories": {
+    "treasuryPairingId": "BRYAN-MAIDEN-STD-TREASURY-001",
+    "ceoSignatory": {
+      "name": "Bryan Maiden",
+      "role": "CEO",
+      "authority": "Bryan Maiden CEO"
+    },
+    "signatureAccount": {
+      "accountId": "KORE-OPS-1-STD",
+      "accountNumber": "000411071",
+      "bank": "Standard Bank of South Africa",
+      "swiftBic": "SBZAZAJJ"
+    },
+    "cfoPrimary": "Zaheer Sheikh",
+    "linkedOpsAccounts": [
+      "KORE-OPS-1-STD",
+      "KORE-OPS-2-STD",
+      "KORE-OPS-3-STD",
+      "KORE-OPS-4-STD"
+    ],
+    "directors": [
+      {
+        "fullName": "Bryan Wayne Maiden",
+        "position": "Executive Director & Governor",
+        "nationality": "South African",
+        "signatoryAuthority": "Full Authority - Primary & Sole Signatory",
+        "pepStatus": "Not a Politically Exposed Person",
+        "sanctionsScreening": "CLEAR"
+      },
+      {
+        "fullName": "Francis Hendrika van Heerden",
+        "position": "Non-Executive Director",
+        "nationality": "South African",
+        "signatoryAuthority": "Full Authority - Secondary Signatory",
+        "pepStatus": "Not a Politically Exposed Person",
+        "sanctionsScreening": "CLEAR"
+      }
+    ]
+  },
+  "bankRelationship": {
+    "relationshipManager": "Pieter du Plessis",
+    "corporateBanker": {
+      "name": "Wow Nondabula",
+      "title": "Standard Bank Banker",
+      "department": "Corporate Banking",
+      "branch": "Standard Bank Corporate - South Africa",
+      "phone": "074 555 8308"
+    },
+    "activationReference": {
+      "correlationId": "SOV-STANDARDBANK-FULL-20260521",
+      "fullSovereignReport": "deployments/sovereign_evidence/standard-bank_full_sovereign_SOV-STANDARDBANK-FULL-20260521/full_sovereign_report.json"
+    }
+  },
+  "sourceFiles": [
+    "KoreNet.API/appsettings.json (SOV-SBZAZAJJ-421058796)",
+    "config/coreledger/bryan-maiden-standard-treasury-pairing.yaml",
+    "config/accounts/_bank_accounts_standard-bank.yaml",
+    "config/accounts/standard-bank.yaml",
+    "config/banks/standard-bank.yaml",
+    "deployments/sovereign_evidence/integration_certificates/SBZAZAJJ/integration_certificate.json"
+  ]
+}

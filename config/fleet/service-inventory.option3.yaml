@@ -1,0 +1,571 @@
+version: 1
+mode: option3
+strategy: hybrid
+updatedAt: 2026-06-03T00:00:00Z
+description: >-
+  Canonical service and fleet inventory for option 3 rollout: all fleet agents plus
+  service apps, implemented as a shared core with service-specific adapters.
+
+choices:
+  tenantMeaning: multi-tenant platform and tenant provisioning
+  serviceStrategy: hybrid
+  deliveryTarget: all fleet agents plus service apps
+
+sharedCore:
+  healthContract:
+    endpoints:
+      - /health
+      - /health/ready
+      - /health/live
+  observability:
+    correlationIdRequired: true
+    structuredJsonLogs: true
+    serviceBusErrorRouting: true
+  tenancy:
+    tenantContextRequired: true
+    tenantProvisioningEnabled: true
+  deployment:
+    readinessGateRequired: true
+    rollbackGateRequired: true
+
+agentFleet:
+  root: .github/agents
+  scope: all
+  inheritance:
+    primaryPolicyFile: AGENTS.md
+    repoDoctrineFile: .github/copilot-instructions.md
+  sharedExpectations:
+    - correlationId on all tool calls and logs
+    - structured JSON logging
+    - service bus error routing
+    - runbook confirmation gate
+    - tenant-aware orchestration posture
+
+serviceDomains:
+  - name: identity-admin-tenant
+    services: [superadmin, admin, koreid, tenant]
+  - name: portals
+    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, academy, suite, omniview]
+  - name: payments-settlement
+    services: [payments, escrow, atomic-settlement, bonds, stablecoin]
+  - name: routing-bridges
+    services: [korerouter, korebridge, koreoracle, korenext]
+  - name: crypto-chain
+    services: [crypto, cryptohost, korechain, explorer, smartcontracts, flashloan, atomicswap, dex, exchange]
+  - name: telemetry-analytics
+    services: [korenow, korevalues, korepulse]
+  - name: messaging-trading
+    services: [koremessages, koretradex]
+  - name: agent-os-foundation
+    services: [korenet-prime, gadget-portal]
+
+services:
+  - key: koremessages
+    aliases: [schema-registry, message-registry]
+    host: null
+    namespace: korenet-prod
+    domain: messaging-trading
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [signed-ingestion, schema-governance, durable-replay]
+
+  - key: koretradex
+    aliases: [trade-exchange]
+    host: koretradex.korenet.cloud
+    namespace: korenet-prod
+    domain: messaging-trading
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [production-read-only, pretrade-risk, surveillance]
+
+  - key: superadmin
+    aliases: [superadmin-dashboard]
+    host: superadmin.korenet.cloud
+    namespace: default
+    domain: identity-admin-tenant
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, portal-shell]
+
+  - key: one
+    aliases: [onekore, onekore-portal]
+    host: one.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, portal-shell]
+
+  - key: koreone
+    aliases: [virtualcards, card-issuance]
+    host: card-issuance.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [card-lifecycle, issuance]
+
+  - key: cards
+    aliases: [cards-portal, ai-chat-cards]
+    host: cards.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, portal-shell]
+
+  - key: admin
+    aliases: [adminportal, admin-backend]
+    host: admin.korenet.cloud
+    namespace: default
+    domain: identity-admin-tenant
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [admin-console, tenant-admin]
+
+  - key: ncd
+    aliases: [ncd-portal]
+    host: ncd.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, instrument-issuance, sovereign-certify]
+
+  - key: crm
+    aliases: [crm-portal]
+    host: crm.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, crm-contacts, ncd-sync]
+
+  - key: academy
+    aliases: [koreacademy]
+    host: academy.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, certification, onekore-handoff]
+
+  - key: suite
+    aliases: [business-suite-portal, business-suite]
+    host: suite.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, business-module-hub, suite-api-upstream]
+
+  - key: omniview
+    aliases: [omnivision, omni-view]
+    host: omniview.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [command-center, omni-tile-layout]
+
+  - key: vaults
+    aliases: [vault, korevault, korevaultdao]
+    host: vaults.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, vault-ops]
+
+  - key: payments
+    aliases: [payments-sa, paymentdiagnostics, paymentreconciliation]
+    host: payments.korenet.cloud
+    namespace: default
+    domain: payments-settlement
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [payment-queue, payment-status]
+
+  - key: cryptohost
+    aliases: [cryptohostservice, cryptohostservice-module]
+    host: cryptohost.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [asset-hosting, crypto-ops]
+
+  - key: crypto
+    aliases: [btc]
+    host: crypto.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, asset-ops]
+
+  - key: korechain
+    aliases: [korechain-api, korechain-rpc, korechain-listener, korechain-orchestration]
+    host: korechain-api.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [chain-api, chain-state]
+
+  - key: explorer
+    aliases: [etherscan, blockscout]
+    host: explorer.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 200
+      health: 404
+    adapterHints: [public-explorer, block-index]
+
+  - key: koreid
+    aliases: [identity]
+    host: koreid.korenet.cloud
+    namespace: default
+    domain: identity-admin-tenant
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [identity, tenant-directory]
+
+  - key: korepulse
+    aliases: [kokrepulse, korevalues]
+    host: korevalues.korenet.cloud
+    namespace: korenet
+    domain: telemetry-analytics
+    expected:
+      root: 403
+      health: 200
+    adapterHints: [zero-trust, analytics]
+
+  - key: korenow
+    aliases: []
+    host: korenow.korenet.cloud
+    namespace: default
+    domain: telemetry-analytics
+    expected:
+      root: 404
+      health: 200
+    adapterHints: [api-first, no-root-shell]
+
+  - key: korevalues
+    aliases: [korepulse]
+    host: korevalues.korenet.cloud
+    namespace: korenet
+    domain: telemetry-analytics
+    expected:
+      root: 403
+      health: 200
+    adapterHints: [zero-trust, analytics]
+
+  - key: korerouter
+    aliases: []
+    host: korerouter.korenet.cloud
+    namespace: korenet
+    domain: routing-bridges
+    expected:
+      root: 000
+      health: 000
+    adapterHints: [bridge-routing, requires-remediation]
+
+  - key: korenext
+    aliases: []
+    host: korenext.korenet.cloud
+    namespace: korenet
+    domain: routing-bridges
+    expected:
+      root: 403
+      health: 200
+    adapterHints: [zero-trust, routing-ui]
+
+  - key: koreoracle
+    aliases: [mcp-koreoracle]
+    host: koreoracle.korenet.cloud
+    namespace: korenet
+    domain: routing-bridges
+    expected:
+      root: 403
+      health: 200
+    adapterHints: [zero-trust, rate-observability]
+
+  - key: korebridge
+    aliases: [korenet-korebridge, korenet-umbrella-korebridge]
+    host: korebridge.korenet.cloud
+    namespace: default
+    domain: routing-bridges
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [bridge-api, settlement-routing, sovereign-stack, omega777-gate]
+
+  - key: omega777
+    aliases: [omega777-api]
+    host: omega777.korenet.cloud
+    namespace: default
+    domain: routing-bridges
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [nav-oracle, risk-gate, execution-engine]
+
+  - key: kbtcnode
+    aliases: [kbtc-node, bitcoin-bridge]
+    host: kbtc.korenet.cloud
+    namespace: korenet
+    domain: crypto-chain
+    expected:
+      root: 503
+      health: 503
+    adapterHints: [kbtc-bridge, bitcoin-validator, requires-secrets]
+
+  - key: smartcontracts
+    aliases: [mcp-escrow-smart-contracts]
+    host: smartcontracts.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 503
+      health: 503
+    adapterHints: [requires-remediation, contract-runtime]
+
+  - key: flashloan
+    aliases: [flashloans, flashloan-service]
+    host: flashloan.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [defi-runtime]
+
+  - key: atomic-settlement
+    aliases: [settlement-atomic, atomic-settlement-service, mcp-atomic-settlement]
+    host: atomic-settlement.korenet.cloud
+    namespace: default
+    domain: payments-settlement
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [settlement-state-machine]
+
+  - key: escrow
+    aliases: [esc, sovereign-escrow, escrow-webhook]
+    host: escrow.korenet.cloud
+    namespace: default
+    domain: payments-settlement
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [escrow-runtime, webhook]
+
+  - key: kesf
+    aliases: []
+    host: kesf.korenet.cloud
+    namespace: default
+    domain: payments-settlement
+    expected:
+      root: 403
+      health: 200
+    adapterHints: [zero-trust, settlement-fabric]
+
+  - key: bonds
+    aliases: [acquisition-bond, green-bonds]
+    host: bonds.korenet.cloud
+    namespace: default
+    domain: payments-settlement
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [instrument-domain]
+
+  - key: atomicswap
+    aliases: []
+    host: atomicswap.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 503
+      health: 503
+    adapterHints: [requires-remediation, defi-runtime]
+
+  - key: stablecoin
+    aliases: []
+    host: stablecoin.korenet.cloud
+    namespace: korenet
+    domain: payments-settlement
+    expected:
+      root: 403
+      health: 200
+    adapterHints: [zero-trust, token-runtime]
+
+  - key: exchange
+    aliases: [koredex, koreexchange]
+    host: exchange.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, tenant-provisioning]
+
+  - key: dex
+    aliases: [koredex]
+    host: dex.korenet.cloud
+    namespace: default
+    domain: crypto-chain
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, tenant-provisioning]
+
+  - key: banking
+    aliases: [bank, bank-api, banking-api]
+    host: banking.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, fx-adapter]
+
+  - key: banks
+    aliases: [bank, bank-dashboard, bank-onboarding]
+    host: banks.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, tenant-provisioning]
+
+  - key: morrisonbank
+    aliases: [morrison, neobank]
+    host: morrisonbank.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, neobank, double-entry-ledger, card-lifecycle]
+
+  - key: tenant
+    aliases: [tenant-provisioning]
+    host: null
+    namespace: platform
+    domain: identity-admin-tenant
+    expected:
+      root: n/a
+      health: n/a
+    adapterHints: [tenant-provisioning, platform-core]
+
+  # ─── MCP Server Fleet (new implementations) ───────────────────────────────
+
+  - key: mcp-postgres
+    aliases: [postgres-mcp]
+    host: mcp-postgres.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [read-only-sql, workload-identity, schema-discovery]
+
+  - key: mcp-redis
+    aliases: [redis-mcp]
+    host: mcp-redis.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [cache-reads, fabric-gated-writes, workload-identity]
+
+  - key: mcp-fabric-proxy
+    aliases: [fabric-proxy-mcp, fabric-mcp]
+    host: mcp-fabric-proxy.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [fabric-first-writes, mutation-gateway, workload-identity]
+
+  - key: mcp-devin
+    aliases: [devin-mcp]
+    host: mcp-devin.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [devin-api-bridge, session-management, workload-identity]
+
+  - key: mcp-foundry-toolkit
+    aliases: [foundry-toolkit-mcp, foundry-mcp]
+    host: mcp-foundry-toolkit.korenet.cloud
+    namespace: korenet-copilot
+    domain: mcp-fleet
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [azure-openai, ai-foundry, model-invocation, workload-identity]
+
+  # ─── Agent OS Foundation (KoreNet Prime foundation capabilities) ───────────
+
+  - key: korenet-prime
+    aliases: [agent-os, prime-agent-os, korenet-prime-agent-os]
+    host: null
+    namespace: default
+    domain: agent-os-foundation
+    expected:
+      root: 404
+      health: 200
+    adapterHints:
+      [
+        internal-clusterip,
+        shadow-mode-orchestration,
+        propose-only,
+        memory-fabric,
+        identity-trust,
+        command-centre,
+        knowledge-graph,
+        event-fabric,
+      ]
+
+  - key: gadget-portal
+    aliases: [gadget, mission-control, inspector-gadget-portal]
+    host: gadget.korenet.cloud
+    namespace: default
+    domain: agent-os-foundation
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [spa, mission-control, read-only, agent-os-proxy]
+
+verificationPriorities:
+  - remediate korerouter root/health timeouts
+  - remediate smartcontracts 503s
+  - remediate atomicswap 503s
+  - verify authenticated banking workflow after fx adapter alignment
