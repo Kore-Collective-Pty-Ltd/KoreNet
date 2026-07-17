@@ -1,0 +1,38 @@
+# KoreNet Omega 20 - Dependency & Supply-Chain Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql
+# (sci/graphql_schema.py). Field names are camelCased by Strawberry.
+# The risk score is serialized as a Float here (exact Decimal on the REST
+# surface). status / maxSeverity / licenseStatus are plain String fields on the
+# GraphQL surface (their allowed values are noted in comments below).
+
+type ComponentRiskType {
+  name: String!
+  version: String!
+  "Component verdict: OK | WARN | FAIL."
+  status: String!
+  "Exact-Decimal risk score (0..100) serialized as a Float on this surface."
+  riskScore: Float!
+  "Highest CVE severity: CRITICAL | HIGH | MEDIUM | LOW | UNKNOWN."
+  maxSeverity: String!
+  criticalCount: Int!
+  highCount: Int!
+  "CISA Known Exploited Vulnerability present."
+  kev: Boolean!
+  "License verdict: ALLOWED | WARN | DENIED."
+  licenseStatus: String!
+  "Provenance attestation present."
+  attested: Boolean!
+}
+
+type SupplyChainReportType {
+  correlationId: String!
+  componentCount: Int!
+  allComponentsHealthy: Boolean!
+  failingCount: Int!
+  components: [ComponentRiskType!]!
+}
+
+type Query {
+  """Pull the live SBOM/scan snapshot and produce a supply-chain report (read-only)."""
+  supplychainReport: SupplyChainReportType!
+}
