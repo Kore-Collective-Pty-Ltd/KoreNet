@@ -1,0 +1,117 @@
+# KoreNet Omega 20 — Observability Coverage Intelligence CI/CD (Azure DevOps).
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - services/omega20/obs-coverage-intelligence/*
+      - Tools/mcp-obs-coverage-intelligence-server/*
+      - deploy/omega20/obs-coverage-intelligence/*
+
+variables:
+  acrName: korenetsacr
+  resourceGroup: korenetprod
+  aksCluster: akskoreneet
+  obsImage: omega20-obs-coverage-intelligence
+  mcpImage: mcp-obs-coverage-intelligence-server
+  imageTag: '1.0.0'
+  azureServiceConnection: korenet-oidc
+
+stages:
+  - stage: Test
+    displayName: Test & Lint
+    jobs:
+      - job: TestPython
+        displayName: Python service tests
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+          - script: |
+              cd services/omega20/obs-coverage-intelligence
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+              pip install black isort pytest
+            displayName: Install dependencies
+          - script: |
+              cd services/omega20/obs-coverage-intelligence
+              black --check obs tests
+              isort --check-only --profile black obs tests
+            displayName: Lint (black + isort)
+          - script: |
+              cd services/omega20/obs-coverage-intelligence
+              pytest tests/ -q
+            displayName: pytest
+            env:
+              OBS_LICK_ALLOW_DEV_KEY: 'true'
+              OBS_AUTH_ENFORCE: 'false'
+      - job: BuildMcp
+        displayName: MCP server build
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+          - script: |
+              cd Tools/mcp-obs-coverage-intelligence-server
+              npm install
+              npm run build
+              npm run lint
+            displayName: npm install / build / lint
+
+  - stage: BuildAndPush
+    displayName: Build & Push Images
+    dependsOn: Test
+    jobs:
+      - job: AcrBuild
+        displayName: az acr build
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az acr build --registry $(acrName) \
+                  --image $(obsImage):$(imageTag) \
+                  --image $(obsImage):latest \
+                  services/omega20/obs-coverage-intelligence
+                az acr build --registry $(acrName) \
+                  --image $(mcpImage):$(imageTag) \
+                  --image $(mcpImage):latest \
+                  Tools/mcp-obs-coverage-intelligence-server
+            displayName: Build service + MCP images
+
+  - stage: Deploy
+    displayName: Deploy to AKS
+    dependsOn: BuildAndPush
+    jobs:
+      - deployment: DeployObs
+        displayName: Rollout OBS + MCP
+        environment: korenet-production
+        pool:
+          vmImage: ubuntu-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az aks get-credentials --resource-group $(resourceGroup) --name $(aksCluster) --overwrite-existing
+                      kubectl set image deployment/omega20-obs-coverage-intelligence \
+                        obs=$(acrName).azurecr.io/$(obsImage):$(imageTag) -n default
+                      kubectl set image deployment/mcp-obs-coverage-intelligence \
+                        mcp=$(acrName).azurecr.io/$(mcpImage):$(imageTag) -n default
+                      kubectl rollout status deployment/omega20-obs-coverage-intelligence -n default --timeout=180s
+                      kubectl rollout status deployment/mcp-obs-coverage-intelligence -n default --timeout=180s
+                  displayName: kubectl set image + rollout
