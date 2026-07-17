@@ -1,24 +1,43 @@
 # RES ↔ Teams & Copilot Integration
 
-Data Residency & Sovereignty Intelligence surfaces residency posture, saturation warnings,
-and PROPOSE-ONLY runbooks to human operators through Microsoft Teams and GitHub
-Copilot / M365 Copilot. **Nothing is scaled, retuned, or resized** by these
-surfaces — RES recommends; humans + the gated runbook executor act.
+Data Residency & Sovereignty Intelligence surfaces per-asset sovereignty scores,
+residency violations, and PROPOSE-ONLY runbooks to human operators through
+Microsoft Teams and GitHub Copilot / M365 Copilot. **Nothing is migrated,
+blocked, attached, or pinned** by these surfaces — RES recommends; humans + the
+gated runbook executor act.
+
+## Persona
+
+RES presents as the platform's data-sovereignty analyst: it answers "is every
+data asset inside its allowed residency boundary, and where is sovereignty at
+risk?" with an explainable, LICK-signed verdict. It reasons over
+region-of-record, out-of-boundary replication, cross-border flows, and
+residency-policy coverage — and only ever proposes remediation.
 
 ## Teams
 
-RES posts operational cards to the KoreNet platform / SRE channel via
+RES posts operational cards to the KoreNet compliance / platform channel via
 `msgraph_postTeamsMessage` (alerts only). Card types:
 
 | Trigger | Card |
 |---|---|
-| Node pool saturated | Adaptive Card: pool, CPU/mem saturation, recommended node count, and the `RB-RES-SCALE-NODEPOOL-UP-001` confirmation phrase. |
-| Saturation forecast | Card: pool, days-to-ceiling, growth rate, and the pre-emptive `RB-RES-SCALE-NODEPOOL-UP-001` proposal. |
-| Under-utilised pool | Card: pool, saturation, recommended node count, and `RB-RES-SCALE-NODEPOOL-DOWN-001`. |
-| HPA mis-sized | Card: workload, current vs recommended min/max, and `RB-RES-TUNE-HPA-001`. |
-| Over/under-provisioned workload | Card: workload, utilisation, state, and `RB-RES-RIGHTSIZE-REQUESTS-001`. |
+| Region-of-record violation / out-of-boundary replication | Adaptive Card: asset (`namespace/name`), classification, sovereigntyScore, `regionOfRecord`, `outOfBoundaryRegions`, and the `RB-RES-MIGRATE-ASSET-001` confirmation phrase. |
+| Disallowed cross-border flow | Card: asset, `crossBorderRegions`, and the `RB-RES-BLOCK-CROSSBORDER-001` proposal. |
+| Residency-requiring asset with no policy | Card: asset, classification, `policyGap`, and `RB-RES-ATTACH-POLICY-001`. |
+| Residency-requiring asset with no pinned region | Card: asset, classification, `regionUnpinned`, and `RB-RES-PIN-REGION-001`. |
 
-Every card includes the `correlationId` and ratios as decimal strings.
+Every card includes the `correlationId`, the asset `status` (COMPLIANT / WARN /
+VIOLATION), and the `sovereigntyScore` rendered as a decimal string.
+
+### Adaptive card fields (from the real report)
+
+Cards are built from the `AssetResidency` records inside a signed
+`ResidencyReport`: `namespace`, `name`, `classification`, `status`,
+`sovereigntyScore`, `regionOfRecord`, `outOfBoundaryRegions`,
+`crossBorderRegions`, `regionOfRecordViolation`, `policyGap`, `regionUnpinned`,
+each dimension's PASS/WARN/FAIL (`residency`, `boundary`, `crossBorder`,
+`policy`), and the per-asset `rationale`. Report-level fields shown:
+`assetCount`, `violationCount`, `allAssetsCompliant`.
 
 ### Confirmation gate
 
@@ -26,13 +45,13 @@ A runbook proposal card renders the **exact** phrase the operator must type back
 to the runbook executor, e.g.:
 
 ```
-CONFIRM RUNBOOK EXECUTION: RB-RES-SCALE-NODEPOOL-UP-001
+CONFIRM RUNBOOK EXECUTION: RB-RES-MIGRATE-ASSET-001
 ```
 
 The card never contains an "execute" button — execution is out of band via
-`runbooks_execute`, which additionally enforces the PNR preflight gate. Scaling
-that touches the production-payment path remains gated; nothing is
-agent-liftable.
+`runbooks_execute`, which additionally enforces the PNR preflight gate. A
+residency migration, cross-border block, policy attachment, or region pin that
+touches regulated data remains gated; nothing is agent-liftable.
 
 ## Copilot / M365
 
@@ -40,15 +59,19 @@ The `mcp-residency-intelligence-server` exposes read-only tools to Copilot:
 
 | Tool | Purpose |
 |---|---|
-| `res_getReport` | Live residency report from the metrics snapshot. |
-| `res_analyze` | Analyze a supplied residency snapshot. |
-| `res_headroom` | Workload headroom (over/under-provisioning). |
-| `res_hpa` | HPA min/max sizing recommendations. |
-| `res_nodepools` | Node-pool saturation status + forecast. |
+| `res_getReport` | Live residency report from the upstream catalog snapshot (`GET /api/v1/residency/report`). |
+| `res_analyze` | Analyze a caller-supplied data-asset snapshot (`POST /api/v1/residency/analyze`). |
+| `res_score` | Score a single data asset (`POST /api/v1/residency/score`). |
 
-Authorized operational-intelligence + platform agents (Sovereign Cloud, Copilot
-Prime, Bob The Builder, The Commander, The Oracle, MASS, Inspector Gadget, The
-Scribe, KoreNet Fleet Intel, Autonomous Operator, Hachiko) may consume these
-tools for residency SITREP and scaling decision-support. Any agent adding these
-tools must declare them in its `.agent.md` in a separate PR with reviewer
-sign-off.
+Typical Copilot prompts: "which assets have cross-border flows to disallowed
+zones?", "show me every PII asset whose region-of-record is outside the allowed
+set", "which residency-requiring assets have no policy attached?", "propose a
+region pin for the unpinned SECRET assets", and "what is our overall sovereignty
+posture right now?".
+
+Authorized operational-intelligence + compliance agents (Sovereign Cloud,
+Copilot Prime, The Commander, The Oracle, MASS, Inspector Gadget, The Scribe,
+The Dominatrix, The Jurist, KoreNet Fleet Intel, Autonomous Operator) may consume
+these tools for residency SITREP and sovereignty decision-support. Any agent
+adding these tools must declare them in its `.agent.md` in a separate PR with
+reviewer sign-off.
