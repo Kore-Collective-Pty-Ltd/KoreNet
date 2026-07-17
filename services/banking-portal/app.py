@@ -1389,61 +1389,102 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
         </div>
         <div class="korenet-brand">KORENET</div>
       </div>
-      <div class="card">
-        <div class="card-title">Card Details <span class="badge badge-blue">LIVE</span></div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Card ID</span>
-          <span class="row-val" style="font-size:12px">{{ card.card_id|default('—') }}</span>
+      <div class="card" id="walletProvision">
+        <div class="card-title">Add to Wallet</div>
+        <div style="color:#8b949e;font-size:12px;margin-bottom:12px">Provision this card into a mobile wallet for tap-to-pay and online checkout.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button type="button" class="wbtn" data-wallet="google_pay" style="background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer">Add to Google Pay</button>
+          <button type="button" class="wbtn" data-wallet="apple_pay" style="background:#000;color:#fff;border:1px solid #000;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer">Add to Apple Pay</button>
+          <button type="button" class="wbtn" data-wallet="samsung_pay" style="background:#1428a0;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer">Add to Samsung Pay</button>
+          <button type="button" class="wbtn" data-wallet="microsoft" style="background:#2b2b2b;color:#fff;border:1px solid #444;border-radius:8px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer">Add to Microsoft Wallet</button>
         </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Card Type</span>
-          <span class="row-val">{{ card.card_type|default('KoreOne Black Infinite') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Network / Tier</span>
-          <span class="row-val">{{ card.network|default('Mastercard') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">PAN (masked)</span>
-          <span class="row-val" style="font-family:monospace">{{ card.masked_number|default('—') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Cardholder</span>
-          <span class="row-val">{{ card.holder_name|default(user_email) }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Expiry</span>
-          <span class="row-val">{{ card.expiry|default('—') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Status</span>
-          <span class="row-val" style="color:{% if card.status == 'active' %}#3fb950{% else %}#f85149{% endif %}">{{ card.status|default('—')|upper }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Currency</span>
-          <span class="row-val">{{ card.currency|default('USD') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Credit Limit</span>
-          <span class="row-val" style="color:#c9a96e">{{ card.credit_limit|default('Unlimited') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Available Credit</span>
-          <span class="row-val" style="color:#3fb950">{{ card.available_credit|default('—') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Linked Vault</span>
-          <span class="row-val" style="font-size:12px">{{ card.vault_id|default('—') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Activated / Linked</span>
-          <span class="row-val" style="font-size:12px">{{ card.linked_at|default('—') }}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:9px 0">
-          <span class="row-key">Data Source</span>
-          <span class="row-val" style="font-size:12px">{{ card.source|default('live') }}</span>
-        </div>
+        <div id="walletResult" style="margin-top:12px;font-size:12px;color:#8b949e;display:none"></div>
       </div>
+      <script>
+      (function(){
+        var res=document.getElementById('walletResult');
+        var btns=document.querySelectorAll('#walletProvision .wbtn');
+        if(!btns.length){return;}
+        btns.forEach(function(b){
+          b.addEventListener('click',function(){
+            var wallet=b.getAttribute('data-wallet');
+            res.style.display='block';res.textContent='Checking provisioning availability…';
+            fetch('/api/cards/wallet/provision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wallet:wallet})})
+            .then(function(r){return r.json();})
+            .then(function(j){
+              if(j.provisionable && j.provision_url){ window.location.href=j.provision_url; return; }
+              res.textContent=(j.reason||j.error||(j.label+' provisioning is not available yet.'));
+            })
+            .catch(function(){res.textContent='Could not reach the wallet provisioning service.';});
+          });
+        });
+      })();
+      </script>
+      <div class="card" id="cardDeal">
+        <div class="card-title">Card Deal Details
+          <span class="badge" id="dealBadge" style="background:#3d2b00;color:#c9a96e">&#128274; PROTECTED</span>
+        </div>
+        <div id="cardDealLocked">
+          <div style="color:#8b949e;font-size:13px;margin-bottom:14px">
+            Full card deal details are protected. Re-confirm your authorized identity to reveal them &mdash; this access is audited.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:380px">
+            <input id="revealEmail" type="email" placeholder="Confirm your authorized email" autocomplete="off"
+                   style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:13px">
+            <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#8b949e">
+              <input id="revealAck" type="checkbox" style="margin-top:3px">
+              <span>I confirm I am the cardholder and authorize viewing these card deal details.</span>
+            </label>
+            <button id="revealBtn" type="button"
+                    style="background:linear-gradient(135deg,#c9a96e,#a07840);border:0;border-radius:8px;padding:11px 16px;color:#1a1a1a;font-weight:700;font-size:13px;cursor:pointer">
+              &#128273; Reveal full card deal
+            </button>
+            <div id="revealError" style="color:#f85149;font-size:12px;display:none"></div>
+          </div>
+        </div>
+        <div id="cardDealDetails" style="display:none"></div>
+      </div>
+      <script>
+      (function(){
+        var btn=document.getElementById('revealBtn');
+        if(!btn){return;}
+        var rows=[
+          ['Card ID','card_id'],['Card Type','card_type'],['Network / Tier','network'],
+          ['PAN (masked)','masked_number'],['Cardholder','holder_name'],['Expiry','expiry'],
+          ['Status','status'],['Currency','currency'],['Credit Limit','credit_limit'],
+          ['Available Credit','available_credit'],['Linked Vault','vault_id'],
+          ['Activated / Linked','linked_at'],['Data Source','source']
+        ];
+        function esc(s){var d=document.createElement('div');d.textContent=(s===undefined||s===null?'\\u2014':String(s));return d.innerHTML;}
+        btn.addEventListener('click',function(){
+          var err=document.getElementById('revealError');err.style.display='none';
+          var email=document.getElementById('revealEmail').value.trim();
+          var ack=document.getElementById('revealAck').checked;
+          if(!email||!ack){err.textContent='Confirm your email and tick the acknowledgement.';err.style.display='block';return;}
+          btn.disabled=true;btn.textContent='Verifying\\u2026';
+          fetch('/api/cards/reveal',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({confirm_email:email,acknowledge:ack})})
+          .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+          .then(function(res){
+            btn.disabled=false;btn.innerHTML='&#128273; Reveal full card deal';
+            if(!res.ok){err.textContent=(res.j&&res.j.error)||'Reveal failed.';err.style.display='block';return;}
+            var c=(res.j&&res.j.card)||{};var html='';
+            for(var i=0;i<rows.length;i++){
+              var last=(i===rows.length-1);
+              html+='<div style="display:flex;justify-content:space-between;padding:9px 0;'+(last?'':'border-bottom:1px solid #0d1117')+'">'
+                +'<span class="row-key">'+esc(rows[i][0])+'</span>'
+                +'<span class="row-val" style="font-size:12px">'+esc(c[rows[i][1]])+'</span></div>';
+            }
+            var det=document.getElementById('cardDealDetails');
+            det.innerHTML=html;
+            document.getElementById('cardDealLocked').style.display='none';
+            det.style.display='block';
+            var b=document.getElementById('dealBadge');b.innerHTML='REVEALED';b.style.background='#0d2a12';b.style.color='#3fb950';
+          })
+          .catch(function(){btn.disabled=false;btn.innerHTML='&#128273; Reveal full card deal';err.textContent='Network error \\u2014 try again.';err.style.display='block';});
+        });
+      })();
+      </script>
       {% else %}
       <div class="black-card" style="margin-bottom:20px;opacity:.5">
         <div class="chip"></div>
@@ -1845,6 +1886,124 @@ def cards():
         auth_method=request.auth_method,  # type: ignore[attr-defined]
         card=_normalize_card_for_display(selected),
     )
+
+
+@app.route("/api/cards/reveal", methods=["POST"])
+@require_auth
+def api_cards_reveal():
+    """Step-up gated reveal of the full KoreOne card deal details.
+
+    The banking portal authenticates identity via M365 / session token / JWT /
+    mTLS (no local password). Revealing the protected card deal therefore
+    requires an explicit step-up: the caller must re-confirm their authorized
+    email (must match the authenticated session) and acknowledge the audited
+    access. The clear PAN is never stored (see korecard-issuing/pan.py), so the
+    reveal returns the fullest PCI-safe view (masked PAN / last4). Every reveal
+    and every denial is audit-logged with the correlationId.
+    """
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    body = request.get_json(silent=True) or {}
+    confirm_email = str(body.get("confirm_email", "")).strip().lower()
+    acknowledge = bool(body.get("acknowledge"))
+
+    if not acknowledge or confirm_email != email or not email_authorized(email):
+        slog("warn", "card_reveal_denied",
+             reason="stepup_failed",
+             email=email,
+             confirm_match=(confirm_email == email),
+             acknowledged=acknowledge,
+             correlation_id=correlation_id)
+        return jsonify({
+            "error": "Step-up verification failed. Re-confirm your authorized "
+                     "email and acknowledge the audited access.",
+            "correlation_id": correlation_id,
+        }), 403
+
+    try:
+        data = _api.get(cards_path(email), params=cards_params(email),
+                        correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+
+    card_list = data.get("cards", data.get("items", []))
+    selected = _normalize_card_for_display(_select_koreone_card(card_list, email))
+    if not selected:
+        return jsonify({"error": "No card on file for this account.",
+                        "correlation_id": correlation_id}), 404
+
+    slog("info", "card_details_revealed",
+         email=email,
+         card_id=selected.get("card_id"),
+         auth_method=getattr(request, "auth_method", ""),
+         correlation_id=correlation_id)
+    return jsonify({
+        "card": selected,
+        "revealed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "correlation_id": correlation_id,
+    })
+
+
+_WALLET_PROVIDERS = {
+    "google_pay": "Google Pay",
+    "apple_pay": "Apple Pay",
+    "samsung_pay": "Samsung Pay",
+    "microsoft": "Microsoft Wallet",
+}
+
+
+@app.route("/api/cards/wallet/provision", methods=["POST"])
+@require_auth
+def api_cards_wallet_provision():
+    """Digital-wallet provisioning intent for the KoreOne card (honest capability).
+
+    No fabricated "added to wallet". Real push-provisioning (Google/Apple/Samsung
+    Pay) requires the KoreOne Stripe Issuing programme to be LIVE (runbook
+    RB-STRIPE-CARD-ISSUING-001) and the issuer/BIN onboarded to the card-network
+    TSP. When configured (STRIPE_ISSUING_ENABLED=true + WALLET_PROVISIONING_URL)
+    this hands off to the provisioning gateway; otherwise it returns a truthful
+    'not enabled' state. Microsoft's consumer Wallet/Pay was retired, so it is
+    reported unsupported rather than faked.
+    """
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    wallet = str((request.get_json(silent=True) or {}).get("wallet", "")).strip().lower()
+    if wallet not in _WALLET_PROVIDERS:
+        return jsonify({"error": f"unknown wallet; expected one of {sorted(_WALLET_PROVIDERS)}",
+                        "correlation_id": correlation_id}), 400
+
+    label = _WALLET_PROVIDERS[wallet]
+
+    if wallet == "microsoft":
+        slog("info", "wallet_provision_query", wallet=wallet, provisionable=False,
+             reason="microsoft_retired", email=email, correlation_id=correlation_id)
+        return jsonify({
+            "wallet": wallet, "label": label, "provisionable": False, "status": "unsupported",
+            "reason": "Microsoft's consumer Wallet/Pay was retired; there is no push-provisioning "
+                      "target for cards. Use Google Pay, Apple Pay or Samsung Pay.",
+            "correlation_id": correlation_id,
+        }), 200
+
+    issuing_enabled = os.getenv("STRIPE_ISSUING_ENABLED", "").strip().lower() == "true"
+    provisioning_url = os.getenv("WALLET_PROVISIONING_URL", "").strip().rstrip("/")
+
+    if not (issuing_enabled and provisioning_url):
+        slog("info", "wallet_provision_query", wallet=wallet, provisionable=False,
+             reason="issuing_not_live", email=email, correlation_id=correlation_id)
+        return jsonify({
+            "wallet": wallet, "label": label, "provisionable": False, "status": "not_enabled",
+            "reason": f"{label} provisioning requires the KoreOne Stripe Issuing programme to be "
+                      "live (runbook RB-STRIPE-CARD-ISSUING-001) and issuer TSP onboarding. Not yet "
+                      "enabled for this account.",
+            "correlation_id": correlation_id,
+        }), 200
+
+    slog("info", "wallet_provision_handoff", wallet=wallet, email=email, correlation_id=correlation_id)
+    return jsonify({
+        "wallet": wallet, "label": label, "provisionable": True, "status": "ready",
+        "provision_url": f"{provisioning_url}/{wallet}?corr={correlation_id}",
+        "correlation_id": correlation_id,
+    }), 200
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
