@@ -110,9 +110,9 @@ class DomainEvent:
     @property
     def event_type(self) -> str:
         name = type(self).__name__
-        snake = "".join(
-            ("_" + c.lower()) if c.isupper() else c for c in name
-        ).lstrip("_")
+        snake = "".join(("_" + c.lower()) if c.isupper() else c for c in name).lstrip(
+            "_"
+        )
         return f"korenet.tax.{snake}.v1"
 
     def envelope(self) -> Dict[str, Any]:
@@ -470,9 +470,7 @@ class TaxAssessment:
         self.apply(evt)
         return evt
 
-    def propose_filing(
-        self, *, runbook_id: str, correlation_id: str
-    ) -> FilingProposed:
+    def propose_filing(self, *, runbook_id: str, correlation_id: str) -> FilingProposed:
         """Assessed set -> PROPOSE the filing/remittance. Never files here."""
         if self.state != AssessmentState.ASSESSED:
             raise TaxDomainError("filing can only be proposed for an ASSESSED set")
