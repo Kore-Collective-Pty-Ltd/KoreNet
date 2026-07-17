@@ -1,4 +1,4 @@
-# KoreNet LIFE OS — life.korenet.cloud
+# KoreNet LIFE OS — life-os.korenet.cloud
 # Genesis Block 07 sovereign operating-system surface (L.I.F.E.: Life, Intelligence,
 # Finance, Exchange). Fail-closed, event-emitting, correlationId-tracked composition
 # of the tested services/shared domain modules. Stateless / in-memory; no DB.
@@ -102,10 +102,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - life.korenet.cloud
+        - life-os.korenet.cloud
       secretName: wildcardcloudcert
   rules:
-    - host: life.korenet.cloud
+    - host: life-os.korenet.cloud
       http:
         paths:
           - path: /
