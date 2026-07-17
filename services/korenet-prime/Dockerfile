@@ -8,7 +8,7 @@ WORKDIR /app
 COPY korenet-prime/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
-COPY korenet-prime/db.py korenet-prime/embeddings.py korenet-prime/eventfabric.py korenet-prime/memory.py korenet-prime/registry.py korenet-prime/trust.py korenet-prime/commandcentre.py korenet-prime/knowledgegraph.py korenet-prime/app.py /app/
+COPY korenet-prime/db.py korenet-prime/embeddings.py korenet-prime/eventfabric.py korenet-prime/memory.py korenet-prime/registry.py korenet-prime/trust.py korenet-prime/commandcentre.py korenet-prime/knowledgegraph.py korenet-prime/fleet_seed.py korenet-prime/app.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080
