@@ -35,7 +35,7 @@ env:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: clients/kcm1-trading
@@ -59,7 +59,7 @@ jobs:
   build-and-push:
     needs: lint
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: production
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
