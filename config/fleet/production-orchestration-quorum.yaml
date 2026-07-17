@@ -98,7 +98,7 @@ phases:
 
   - id: LIFE_LADDER
     title: LIFE = KoreNet ladder gate (Liquidity Identity Finality Evidence)
-    primary: general-benjii
+    primary: benjii-prime
     support: [sovereign-cloud, sentinel, the-scribe, mass]
 
   - id: UETR_UV_UNIFICATION
@@ -135,7 +135,7 @@ phases:
 
   - id: UNIFIED_ECOSYSTEM
     title: Full ecosystem enhance validate cross-integrate monitor deploy
-    primary: general-benjii
+    primary: benjii-prime
     support: [sovereign-cloud, copilot-prime, mass, hachiko, eternal-dragon-kingdom]
 
 bankIntegrationPhases:
@@ -157,4 +157,4 @@ bankIntegrationPhases:
 
   - id: FULL_BANK_ONBOARDING
     fleetPhase: VAULT_CORRIDOR
-    agents: [bob-the-builder, eternal-dragon-kingdom, sovereign-cloud, general-benjii]
+    agents: [bob-the-builder, eternal-dragon-kingdom, sovereign-cloud, benjii-prime]
