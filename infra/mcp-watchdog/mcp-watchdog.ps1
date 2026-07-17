@@ -43,11 +43,23 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Continue"
 
+$scriptDir = $PSScriptRoot
+if (-not $scriptDir) { $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition }
+if (-not $scriptDir) { $scriptDir = $pwd.Path }
+$script:ScriptDir = $scriptDir
+# Repo root is two levels up from infra/mcp-watchdog. Used to auto-repair stale
+# workingDirectory / logPath entries that reference a prior checkout location so
+# auto-heal keeps working even if the repo is moved or renamed.
+$script:RepoRoot = (Resolve-Path (Join-Path $scriptDir "..\..")).Path
+
 if (-not $ConfigPath) {
-    $scriptDir = $PSScriptRoot
-    if (-not $scriptDir) { $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition }
-    if (-not $scriptDir) { $scriptDir = $pwd.Path }
     $ConfigPath = Join-Path $scriptDir "mcp-servers.json"
+}
+
+function Resolve-WorkingDirectory {
+    param([string]$Configured)
+    if ($Configured -and (Test-Path $Configured)) { return $Configured }
+    return $script:RepoRoot
 }
 
 # --- Helpers -------------------------------------------------------------------
@@ -153,6 +165,15 @@ function Invoke-McpRestart {
     $args_     = $Server.restartArgs
     $name      = $Server.name
 
+    # Detach restarted processes from this watchdog's console by redirecting
+    # their output to log files. Without redirection a -NoNewWindow child shares
+    # the console and is terminated when the watchdog process exits/restarts —
+    # which would defeat self-healing across watchdog restarts.
+    $wdLogDir = Join-Path $PSScriptRoot "logs"
+    if (-not (Test-Path $wdLogDir)) { New-Item -ItemType Directory -Path $wdLogDir -Force | Out-Null }
+    $outLog = Join-Path $wdLogDir "$name.out.log"
+    $errLog = Join-Path $wdLogDir "$name.err.log"
+
     Write-Host "  -> Attempting restart of '$name' using strategy: $strategy" -ForegroundColor Cyan
 
     if ($DryRun) {
@@ -175,12 +196,12 @@ function Invoke-McpRestart {
     }
     elseif ($command) {
         try {
-            $workDir = $Server.workingDirectory
+            $workDir = Resolve-WorkingDirectory -Configured $Server.workingDirectory
             if ($workDir) {
-                $proc = Start-Process -FilePath $command -ArgumentList $args_ -WorkingDirectory $workDir -PassThru -NoNewWindow
+                $proc = Start-Process -FilePath $command -ArgumentList $args_ -WorkingDirectory $workDir -PassThru -NoNewWindow -RedirectStandardOutput $outLog -RedirectStandardError $errLog
             }
             else {
-                $proc = Start-Process -FilePath $command -ArgumentList $args_ -PassThru -NoNewWindow
+                $proc = Start-Process -FilePath $command -ArgumentList $args_ -PassThru -NoNewWindow -RedirectStandardOutput $outLog -RedirectStandardError $errLog
             }
 
             Start-Sleep -Seconds 3
@@ -202,11 +223,11 @@ function Invoke-McpRestart {
         try {
             $fallbackCmd  = $Server.fallbackRestartCommand
             $fallbackArgs = $Server.fallbackRestartArgs
-            $workDir      = $Server.workingDirectory
+            $workDir      = Resolve-WorkingDirectory -Configured $Server.workingDirectory
 
             Write-Host "  -> Fallback: $fallbackCmd $($fallbackArgs -join ' ')" -ForegroundColor Cyan
 
-            $proc = Start-Process -FilePath $fallbackCmd -ArgumentList $fallbackArgs -WorkingDirectory $workDir -PassThru -NoNewWindow
+            $proc = Start-Process -FilePath $fallbackCmd -ArgumentList $fallbackArgs -WorkingDirectory $workDir -PassThru -NoNewWindow -RedirectStandardOutput $outLog -RedirectStandardError $errLog
             Start-Sleep -Seconds 3
 
             if (-not $proc.HasExited) {
@@ -297,9 +318,34 @@ $config  = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $wdCfg   = $config.watchdog
 $servers = $config.servers
 
-$logPath = $wdCfg.logPath
-if ($logPath -and -not (Test-Path $logPath)) {
+# --- Path portability ----------------------------------------------------------
+# The watchdog must self-heal THIS clone regardless of any absolute path baked
+# into the config (the repo may live at a different location than when the
+# config was authored, and multiple clones may coexist). Resolve the repo root
+# and log path from the watchdog's own location and override stale config values.
+$scriptRoot = $PSScriptRoot
+if (-not $scriptRoot) { $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition }
+$repoRoot = (Resolve-Path (Join-Path $scriptRoot "..\..")).Path
+
+$logPath = Join-Path $scriptRoot "logs"
+if (-not (Test-Path $logPath)) {
     New-Item -ItemType Directory -Path $logPath -Force | Out-Null
+}
+
+# Normalise each server's workingDirectory: if the configured path is missing or
+# does not exist, substitute the resolved repo root so fallback restarts spawn
+# the local server scripts from the correct clone.
+foreach ($srv in $servers) {
+    $wd = $null
+    if ($srv.PSObject.Properties.Name -contains 'workingDirectory') { $wd = $srv.workingDirectory }
+    if (-not $wd -or -not (Test-Path $wd)) {
+        if ($srv.PSObject.Properties.Name -contains 'workingDirectory') {
+            $srv.workingDirectory = $repoRoot
+        }
+        else {
+            $srv | Add-Member -NotePropertyName workingDirectory -NotePropertyValue $repoRoot -Force
+        }
+    }
 }
 
 $failureCount = @{}
@@ -328,6 +374,13 @@ do {
         $severity  = $server.severity
         $errorCode = $server.errorCode
         $topic     = $server.errorTopic
+
+        # A server is locally managed only when its health/mcp endpoint is on this
+        # host. Cluster-hosted servers (e.g. https://mcp-*.korenet.cloud) are
+        # auto-healed by Kubernetes (Deployment restart + liveness/readiness
+        # probes); the watchdog observes and alerts on them but must NOT attempt a
+        # futile local restart (there is no local process / npm package to spawn).
+        $isLocal = ($healthUrl -match '127\.0\.0\.1|localhost') -or ($mcpUrl -match '127\.0\.0\.1|localhost')
 
         $result = Test-McpHealth -Name $name -HealthUrl $healthUrl -McpUrl $mcpUrl -TimeoutSeconds $timeout
 
@@ -378,7 +431,10 @@ do {
             Write-Host "  WARN eventbus-mcp is down - EventBus publish skipped to avoid recursion" -ForegroundColor DarkYellow
         }
 
-        if ($attempt -le [int]$wdCfg.maxRestartAttempts) {
+        if (-not $isLocal) {
+            Write-Host "  INFO $name is cluster-managed (remote endpoint); Kubernetes handles autoheal - watchdog observing only" -ForegroundColor DarkCyan
+        }
+        elseif ($attempt -le [int]$wdCfg.maxRestartAttempts) {
             $restartResult = Invoke-McpRestart -Server $server -CorrelationId $correlationId -DryRun ([bool]$DryRun)
 
             if ($restartResult.Success) {
