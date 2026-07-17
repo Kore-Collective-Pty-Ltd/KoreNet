@@ -8,7 +8,9 @@ RUN npm install --no-audit --no-fund
 COPY gadget-portal/ ./
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+# Unprivileged nginx: runs as uid 101, listens on 8080, writable temp dirs — no
+# root needed (matches the k8s runAsNonRoot:101 securityContext).
 COPY gadget-portal/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
