@@ -13,6 +13,18 @@
 			"password": true
 		},
 		{
+			"id": "brain_lick_hmac_key",
+			"type": "promptString",
+			"description": "Brain layer: LICK HMAC key material for the local sovereign-signing server (dev only)",
+			"password": true
+		},
+		{
+			"id": "brain_ed25519_pem",
+			"type": "promptString",
+			"description": "Brain layer: Ed25519 PRIVATE KEY PEM for the local sovereign-signing server (dev only; never commit)",
+			"password": true
+		},
+		{
 			"id": "azure_ai_foundry_endpoint",
 			"type": "promptString",
 			"description": "Foundry Toolkit / Azure AI Foundry endpoint (e.g. https://<resource>.openai.azure.com)",
@@ -264,6 +276,109 @@
 			"type": "http",
 			"url": "https://mcp-vectormesh.korenet.cloud/mcp"
 		},
+		"memory-mcp": {
+			"type": "http",
+			"url": "https://mcp-memory.korenet.cloud/mcp"
+		},
+		"genesis-mcp": {
+			"type": "http",
+			"url": "https://mcp-genesis.korenet.cloud/mcp"
+		},
+		"economic-brain-mcp": {
+			"type": "http",
+			"url": "https://mcp-economic-brain.korenet.cloud/mcp"
+		},
+		"dream-mcp": {
+			"type": "http",
+			"url": "https://mcp-dream.korenet.cloud/mcp"
+		},
+		"coordinator-mcp": {
+			"type": "http",
+			"url": "https://mcp-coordinator.korenet.cloud/mcp"
+		},
+		"knowledge-graph-mcp": {
+			"type": "http",
+			"url": "https://mcp-knowledge-graph.korenet.cloud/mcp"
+		},
+		"presence-mcp": {
+			"type": "http",
+			"url": "https://mcp-presence.korenet.cloud/mcp"
+		},
+		"intent-mcp": {
+			"type": "http",
+			"url": "https://mcp-intent.korenet.cloud/mcp"
+		},
+		"sovereign-signing-mcp": {
+			"type": "http",
+			"url": "https://mcp-sovereign-signing.korenet.cloud/mcp"
+		},
+		"simulation-mcp": {
+			"type": "http",
+			"url": "https://mcp-simulation.korenet.cloud/mcp"
+		},
+		"memory-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-memory-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
+		"genesis-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-genesis-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
+		"economic-brain-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-economic-brain-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
+		"dream-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-dream-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
+		"coordinator-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-coordinator-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
+		"knowledge-graph-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-knowledge-graph-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
+		"presence-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-presence-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
+		"intent-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-intent-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
+		"sovereign-signing-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-sovereign-signing-server/dist/index.js"],
+			"env": {
+				"LICK_HMAC_KEY": "${input:brain_lick_hmac_key}",
+				"SIGNING_ED25519_PRIVATE_KEY_PEM": "${input:brain_ed25519_pem}"
+			}
+		},
+		"simulation-mcp-local": {
+			"type": "stdio",
+			"command": "node",
+			"args": ["${workspaceFolder}/Tools/mcp-simulation-server/dist/index.js"],
+			"env": { "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}" }
+		},
 		"korevaults-mcp": {
 			"type": "http",
 			"url": "https://mcp-korevaults.korenet.cloud/mcp"
@@ -299,82 +414,6 @@
 		"koretradex-mcp": {
 			"type": "http",
 			"url": "https://mcp-koretradex.korenet.cloud/mcp"
-		},
-		"flashloan-mcp": {
-			"type": "http",
-			"url": "https://mcp-flashloan.korenet.cloud/mcp"
-		},
-		"onboarding-mcp": {
-			"type": "http",
-			"url": "https://mcp-onboarding.korenet.cloud/mcp"
-		},
-		"reconciliation-mcp": {
-			"type": "http",
-			"url": "https://mcp-reconciliation.korenet.cloud/mcp"
-		},
-		"fundstracker-mcp": {
-			"type": "http",
-			"url": "https://mcp-fundstracker.korenet.cloud/mcp"
-		},
-		"corebanking-mcp": {
-			"type": "http",
-			"url": "https://mcp-corebanking.korenet.cloud/mcp"
-		},
-		"railsync-mcp": {
-			"type": "http",
-			"url": "https://mcp-railsync.korenet.cloud/mcp"
-		},
-		"stablecoin-mcp": {
-			"type": "http",
-			"url": "https://mcp-stablecoin.korenet.cloud/mcp"
-		},
-		"onekore-mcp": {
-			"type": "http",
-			"url": "https://mcp-onekore.korenet.cloud/mcp"
-		},
-		"governance-mcp": {
-			"type": "http",
-			"url": "https://mcp-governance.korenet.cloud/mcp"
-		},
-		"ledger-mcp": {
-			"type": "http",
-			"url": "https://mcp-ledger.korenet.cloud/mcp"
-		},
-		"bank-mcp": {
-			"type": "http",
-			"url": "https://mcp-bank.korenet.cloud/mcp"
-		},
-		"blockchainmonitor-mcp": {
-			"type": "http",
-			"url": "https://mcp-blockchainmonitor.korenet.cloud/mcp"
-		},
-		"compliance-mcp": {
-			"type": "http",
-			"url": "https://mcp-compliance.korenet.cloud/mcp"
-		},
-		"forex-mcp": {
-			"type": "http",
-			"url": "https://mcp-forex.korenet.cloud/mcp"
-		},
-		"koreaudit-mcp": {
-			"type": "http",
-			"url": "https://mcp-koreaudit.korenet.cloud/mcp"
-		},
-		"korehq-mcp": {
-			"type": "http",
-			"url": "https://mcp-korehq.korenet.cloud/mcp"
-		},
-		"korenation-mcp": {
-			"type": "http",
-			"url": "https://mcp-korenation.korenet.cloud/mcp"
-		},
-		"lickdashboard-mcp": {
-			"type": "http",
-			"url": "https://mcp-lickdashboard.korenet.cloud/mcp"
-		},
-		"omniview-mcp": {
-			"type": "http",
-			"url": "https://mcp-omniview.korenet.cloud/mcp"
 		},
 		"kubernetes": {
 			"type": "stdio",
