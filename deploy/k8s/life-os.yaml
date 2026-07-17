@@ -32,8 +32,9 @@ spec:
           type: RuntimeDefault
       containers:
         - name: life-os
-          image: korenetsacr.azurecr.io/life-os:7.7.7
-          imagePullPolicy: Always
+          # Pinned to the immutable digest of life-os:7.7.7 (doctrine: no tag drift).
+          image: korenetsacr.azurecr.io/life-os@sha256:28dc0921d10cf2b42d04041d973eb9d1f7214c1e03b9f750c648fd72301dca56
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
