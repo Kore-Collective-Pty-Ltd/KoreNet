@@ -19,7 +19,12 @@ class AgentRegistry:
         self._mem: Dict[str, Dict[str, Any]] = {}
         self._pg = db.is_configured()
         if self._pg:
-            db.get_pool()  # eager schema init
+            # Fail-open: degrade to in-memory if Postgres is unreachable rather
+            # than crash-looping the service.
+            try:
+                db.get_pool()  # eager schema init
+            except Exception:
+                self._pg = False
 
     def register(self, agent_id: str, display_name: str,
                  capabilities: List[str], tier: int) -> None:
