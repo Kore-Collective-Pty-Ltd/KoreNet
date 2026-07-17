@@ -71,7 +71,7 @@ phases:
     script: Scripts/probe_life_ladder_phase0.py
     required: true
 
-  - id: GENERAL_BENJII_QUORUM
+  - id: BENJII_PRIME_QUORUM
     fleetPhase: UNIFIED_ECOSYSTEM
     module: fleet_production_quorum
     required: true

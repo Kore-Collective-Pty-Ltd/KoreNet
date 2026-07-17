@@ -13,8 +13,8 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display Version -->
-		<ApplicationDisplayVersion>7.7.7</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>777.7.7</ApplicationDisplayVersion>
+		<ApplicationVersion>7777</ApplicationVersion>
 
 		<!-- Identity (default / standard sovereign build) -->
 		<ApplicationId>cloud.korenet.mobile</ApplicationId>
