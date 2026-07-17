@@ -113,6 +113,11 @@ from apex_elite_control_plane import register_apex_elite  # noqa: E402
 
 _apex_cp = register_apex_elite(app, "crm")
 
+# ─────────────── CRM Modernisation intelligence layer ──────────────────────
+from crm_intelligence import register_crm_intelligence  # noqa: E402
+
+register_crm_intelligence(app)
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _crm_pg_dsn_from_env() -> Optional[str]:
@@ -14896,6 +14901,56 @@ def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
     ]
     doc.build(story)
     return path, fname
+
+
+@app.route("/api/euroclear-report/<inst_id>.pdf", methods=["GET"])
+def api_crm_euroclear_report(inst_id: str):
+    """Stream the canonical 24-page Euroclear Registration & Custody Report for a
+    single CRM instrument, generated verbatim from its own registry record. No
+    value is mutated or rounded; identifiers are checksum-validated in the report."""
+    subject = _fetch_crm_subject("instrument", inst_id)
+    if not subject:
+        return _err(f"Instrument {inst_id} not found", 404)
+    try:
+        try:
+            from euroclear_report import build_euroclear_report_pdf, report_filename
+        except Exception:
+            from korenet_infrastructure.sovereign.euroclear_report import (
+                build_euroclear_report_pdf,
+                report_filename,
+            )
+    except Exception as exc:  # fpdf2 missing / import error — fail explicitly
+        return _err(f"Euroclear report generator unavailable: {exc}", 503)
+    inst = {
+        "instrument_type": subject.get("instrument_type") or "NCD",
+        "ncd_id": subject.get("instrument_id") or subject.get("id"),
+        "instrument_name": subject.get("name") or "",
+        "issuer": subject.get("issuer") or subject.get("issuer_name") or "",
+        "currency": subject.get("currency") or "USD",
+        "amount": subject.get("face_value") or 0,
+        "isin": subject.get("isin") or subject.get("euroclear_isin") or "",
+        "cusip": subject.get("cusip") or "",
+        "maturity": subject.get("maturity_date") or "",
+        "coupon_rate_pct": subject.get("coupon_rate") or "",
+        "euroclear": {
+            "euroclear_account": subject.get("euroclear_isin") or "",
+            "isin": subject.get("isin") or subject.get("euroclear_isin") or "",
+            "cusip": subject.get("cusip") or "",
+        },
+    }
+    try:
+        pdf = build_euroclear_report_pdf(inst)
+    except Exception as exc:
+        log.exception("crm euroclear report generation failed for %s", inst_id)
+        return _err(f"Report generation failed: {exc}", 500)
+    import io as _io
+
+    return send_file(
+        _io.BytesIO(pdf),
+        mimetype="application/pdf",
+        as_attachment=False,
+        download_name=report_filename(inst),
+    )
 
 
 @app.route("/api/documents/reprint/<doc_type>/<doc_id>", methods=["POST"])

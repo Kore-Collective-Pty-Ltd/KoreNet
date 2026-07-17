@@ -163,9 +163,8 @@ class RedisRateBackend:
         """Attempt to connect to Redis and register Lua scripts."""
         try:
             import redis as redis_lib
-            from .redis_url import normalize_redis_url
             self._redis = redis_lib.from_url(
-                normalize_redis_url(self._config.redis_url),
+                self._config.redis_url,
                 socket_connect_timeout=self._config.connection_timeout_seconds,
                 socket_timeout=self._config.socket_timeout_seconds,
                 decode_responses=False,

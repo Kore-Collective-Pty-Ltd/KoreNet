@@ -111,19 +111,6 @@ spec:
           value: "korenet.cloud"
         - name: JWT__Audience
           value: "api.korenet.cloud"
-        # HSM-backed LICK signing key URL - crypto-agility slot ES256.
-        # Read by korenet_infrastructure/sovereign_crypto_core/hsm_backend.py
-        # (key_url_resolver: os.environ["KORENET_HSM_KEY_URL_ES256"]).
-        # GATED: inert until (1) the EC-HSM key is provisioned via
-        # Infrastructure/bicep/hsm-signing/main.bicepparam (#5390) AND (2) the
-        # app bootstrap invokes wire_azure_kv_signing(). Until then nothing reads
-        # this and the signing surface stays fail-closed.
-        # NON-SECRET: a Key Vault key identifier URL is a public resource id -
-        # security is enforced by the HSM (private key never leaves the vault)
-        # + least-privilege "Key Vault Crypto User" RBAC on the workload identity.
-        # Versionless URL is rotation-stable (CryptographyClient resolves latest).
-        - name: KORENET_HSM_KEY_URL_ES256
-          value: "https://kv-korenet-cjyr25pvnbxgm.vault.azure.net/keys/korenet-lick-sign"
         - name: KORENET_PG_CONNECTION_STRING
           valueFrom:
             secretKeyRef:

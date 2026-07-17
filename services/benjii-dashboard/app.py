@@ -35,6 +35,11 @@ CORS(app)
 register_auth(app, service_name="Benjii Dashboard · benjii.korenet.cloud")
 register_ai_chat_popout(app, brand="Benjii", service="benjii-dashboard")
 
+# ─────────── AI & Agent Platform feature layer ───────────────────────────
+from ai_platform import register_ai_platform  # noqa: E402
+
+register_ai_platform(app)
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
