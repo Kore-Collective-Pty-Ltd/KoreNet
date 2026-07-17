@@ -1,7 +1,0 @@
-apiVersion: v2
-name: physical-storage-network
-description: Physical Storage Network - Physical Asset Storage Management
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: vaults

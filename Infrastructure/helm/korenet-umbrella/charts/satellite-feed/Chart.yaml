@@ -1,7 +1,0 @@
-apiVersion: v2
-name: satellite-feed
-description: Satellite Feed - Live Satellite Imagery Feed Service (KoreMesh + Sentinel MASS_SAT)
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: satellite

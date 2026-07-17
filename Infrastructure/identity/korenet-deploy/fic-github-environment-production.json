@@ -1,9 +1,0 @@
-{
-  "name": "KoreNet-Deploy-github-env-production",
-  "issuer": "https://token.actions.githubusercontent.com",
-  "subject": "repo:Kore-Collective-Pty-Ltd/KoreNet:environment:production",
-  "description": "KoreNet-Deploy OIDC federated credential for GitHub Actions jobs targeting the 'production' environment (gated by environment protection rules; no client secret).",
-  "audiences": [
-    "api://AzureADTokenExchange"
-  ]
-}

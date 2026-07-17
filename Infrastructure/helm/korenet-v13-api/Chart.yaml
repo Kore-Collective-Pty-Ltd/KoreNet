@@ -1,6 +1,0 @@
-apiVersion: v2
-name: korenet-v13-api
-description: KoreNet v13.0 API Integration Service with Global Bank Integration
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

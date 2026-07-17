@@ -1,6 +1,0 @@
-# KIP Resync Workflow Requirements
-# Install with: pip install -r kip_requirements.txt
-
-reportlab>=4.0.0
-pathlib2>=2.3.7
-dataclasses>=0.6
