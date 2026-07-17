@@ -24,9 +24,7 @@ spec:
     metadata:
       labels:
         app: mcp-life-os-server
-        azure.workload.identity/use: "true"
     spec:
-      serviceAccountName: mcp-fleet
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -48,8 +46,6 @@ spec:
             # Cross-namespace in-cluster address of the LIFE OS service.
             - name: LIFE_OS_BASE_URL
               value: "http://life-os.default.svc.cluster.local"
-            - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
           readinessProbe:
             httpGet:
               path: /readyz
