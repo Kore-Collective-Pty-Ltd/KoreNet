@@ -1575,7 +1575,12 @@ sentinel-inbound-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-inbound-worker
-    tag: 77.7.7
+    # Pinned to the immutable build tag (git-sha) of the latest worker source
+    # (built 2026-06-25, digest sha256:79328ad032c93a259bd0cddc0091400936d7628a220239379ef732141d23672d).
+    # Replaces the stale mutable :77.7.7 (April build) so ArgoCD rolls the real
+    # korenet-akskoreneet-sentinel-inbound-worker to current code. Program.cs does
+    # NOT auto-migrate on boot, so this image roll is DB-safe.
+    tag: 7814941cfa5c87f3e5d904113f7f163fa36a5141
   service:
     type: ClusterIP
     httpPort: 8080
