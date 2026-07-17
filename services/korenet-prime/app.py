@@ -44,7 +44,7 @@ from pydantic import BaseModel, Field
 from registry import AgentRegistry
 from trust import TrustError, get_engine
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 SERVICE = "korenet-prime"
 
 # Tier-2 keywords a plan step must NOT autonomously perform. Presence forces the
@@ -238,6 +238,7 @@ def health() -> Dict[str, Any]:
         "eventSinks": _publisher.describe_sinks(),
         "embeddings": "configured" if embeddings.is_configured() else "lexical-only",
         "memoryBackends": _memory.backends(),
+        "memoryDegraded": _memory.degraded(),
         "registryBackend": _registry.backend(),
         "registeredAgents": _registry.count(),
         "trust": "ephemeral-keys" if _trust_ephemeral else "configured-keys",
