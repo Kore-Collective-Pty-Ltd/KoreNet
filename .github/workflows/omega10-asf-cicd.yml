@@ -33,7 +33,7 @@ env:
 
 jobs:
   test-python:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: services/omega10/autonomous-software-factory
@@ -59,7 +59,7 @@ jobs:
         run: pytest tests/ -q
 
   build-mcp:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: Tools/mcp-software-factory-server
@@ -75,7 +75,7 @@ jobs:
   build-and-push:
     needs: [test-python, build-mcp]
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
@@ -108,7 +108,7 @@ jobs:
   deploy:
     needs: build-and-push
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: production
     steps:
       - uses: actions/checkout@v4
