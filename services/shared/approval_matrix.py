@@ -395,6 +395,8 @@ class ApprovalMatrix:
             "requestId": req.request_id,
             "correlationId": req.correlation_id,
             "action": req.action,
+            "amount": req.context.get("amount", "0"),
+            "riskTier": req.context.get("riskTier", "standard"),
             "state": req.state,
             "quorum": req.quorum,
             "approvals": len(req.approvals()),
