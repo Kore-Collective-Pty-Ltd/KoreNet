@@ -1,0 +1,83 @@
+# KoreNet Omega 10 — Autonomous Software Factory GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql.
+
+enum PipelineStatus {
+  HEALTHY
+  DEGRADED
+  FAILING
+}
+
+enum FlakyClassification {
+  STABLE
+  FLAKY
+  FAILING
+}
+
+enum RiskBand {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum PerformanceBand {
+  ELITE
+  HIGH
+  MEDIUM
+  LOW
+}
+
+type PipelineHealth {
+  name: String!
+  totalRuns: Int!
+  successRate: Float!
+  failureRate: Float!
+  meanDurationSeconds: Float!
+  status: PipelineStatus!
+}
+
+type FlakyTest {
+  name: String!
+  runs: Int!
+  passes: Int!
+  failures: Int!
+  flakiness: Float!
+  classification: FlakyClassification!
+}
+
+type PrRisk {
+  number: Int!
+  riskScore: Float!
+  band: RiskBand!
+  recommendation: String!
+}
+
+type Dora {
+  deploymentFrequencyPerDay: Float!
+  meanLeadTimeSeconds: Float
+  changeFailureRate: Float!
+  meanTimeToRestoreSeconds: Float
+  overallBand: PerformanceBand!
+}
+
+type Readiness {
+  environment: String!
+  ready: Boolean!
+  score: Float!
+  blockers: [String!]!
+}
+
+type FactoryReport {
+  correlationId: String!
+  overallDeliveryHealth: Float!
+  pipelines: [PipelineHealth!]!
+  flakyTests: [FlakyTest!]!
+  prRisks: [PrRisk!]!
+  dora: Dora
+  readiness: [Readiness!]!
+}
+
+type Query {
+  """Pull the live delivery snapshot and produce a factory report (read-only)."""
+  factoryReport(windowDays: Float = 7.0, environments: [String!]): FactoryReport!
+}

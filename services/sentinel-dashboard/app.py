@@ -35,6 +35,11 @@ CORS(app)
 register_auth(app, service_name="Sentinel Dashboard · sentinel.korenet.cloud")
 register_ai_chat_popout(app, brand="Sentinel", service="sentinel-dashboard")
 
+# ─────────── Security feature layer ──────────────────────────────────────
+from security import register_security  # noqa: E402
+
+register_security(app)
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# deploy-mcp-fleet.sh - Deploy all 17 MCP servers to production AKS.
+# deploy-mcp-fleet.sh - Deploy the MCP server fleet (core + Sovereign
+# Intelligence Brain Layer) to production AKS.
 #
 # Usage:
 #   az login
@@ -35,6 +36,8 @@ ALL_SERVERS=(
   atomic-settlement control-plane payments settlement
   ull koreoracle postgres redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
+  memory genesis economic-brain dream coordinator
+  knowledge-graph presence intent sovereign-signing simulation
 )
 
 if [ "${SERVERS_PARAM}" = "all" ]; then
@@ -120,6 +123,16 @@ MCP_HOSTS=(
   mcp-devin.korenet.cloud
   mcp-escrow-smart-contracts.korenet.cloud
   mcp-foundry-toolkit.korenet.cloud
+  mcp-memory.korenet.cloud
+  mcp-genesis.korenet.cloud
+  mcp-economic-brain.korenet.cloud
+  mcp-dream.korenet.cloud
+  mcp-coordinator.korenet.cloud
+  mcp-knowledge-graph.korenet.cloud
+  mcp-presence.korenet.cloud
+  mcp-intent.korenet.cloud
+  mcp-sovereign-signing.korenet.cloud
+  mcp-simulation.korenet.cloud
 )
 
 HEALTH_OK=0

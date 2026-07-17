@@ -122,6 +122,11 @@ from apex_elite_control_plane import register_apex_elite  # noqa: E402
 
 _apex_cp = register_apex_elite(app, "ncd")
 
+# ─────────────── NCD Platform modernisation layer ──────────────────────────
+from ncd_platform import register_ncd_platform  # noqa: E402
+
+register_ncd_platform(app)
+
 
 @app.errorhandler(Exception)
 def _handle_uncaught_error(exc):
@@ -1114,6 +1119,28 @@ def generate_ncd_pack(params):
         "PROMISSORY_BOND": "Promissory Bond",
         "TREASURY_BILL": "Treasury Bill",
     }.get(instrument_type, "Financial Instrument")
+    # Instrument nature — keeps each pack true to its instrument type so a
+    # surety/T-bill pack never carries NCD-only concepts (coupon, call/put) or
+    # NCD-labelled ledger/liability lines.
+    gl_suffix = {
+        "NCD": "NCD",
+        "CORPORATE_NCD": "NCD",
+        "TREASURY_BILL": "TBILL",
+        "SOVEREIGN_SURETY": "SURETY",
+        "CORPORATE_SURETY": "SURETY",
+        "PROMISSORY_BOND": "BOND",
+    }.get(instrument_type, "NCD")
+    liability_label = {
+        "NCD": "NCD Payable",
+        "CORPORATE_NCD": "NCD Payable",
+        "TREASURY_BILL": "T-Bill Payable",
+        "SOVEREIGN_SURETY": "Surety Payable",
+        "CORPORATE_SURETY": "Surety Payable",
+        "PROMISSORY_BOND": "Bond Payable",
+    }.get(instrument_type, "NCD Payable")
+    # NCDs and promissory bonds carry a coupon; Treasury Bills are zero-coupon
+    # discount instruments and surety bonds are guarantees (no coupon).
+    has_coupon = instrument_type in ("NCD", "CORPORATE_NCD", "PROMISSORY_BOND")
     delivery_method = params.get("delivery_method", "SWIFT")
     cins = (params.get("cins") or "").strip().upper()
     include_bloomberg = params.get("include_bloomberg", False)
@@ -1180,6 +1207,12 @@ def generate_ncd_pack(params):
         Decimal("0.01")
     )
     maturity_value = amount + total_interest
+    if not has_coupon:
+        # Zero-coupon discount instruments (T-Bill) and surety guarantees carry
+        # no periodic interest; face value is redeemed at par.
+        semi_annual_interest = Decimal("0.00")
+        total_interest = Decimal("0.00")
+        maturity_value = amount
 
     # Amount in words (simplified)
     amount_words = f"{currency} {float(amount):,.2f}"
@@ -1392,10 +1425,18 @@ def generate_ncd_pack(params):
         "immediate_put": immediate_put,
         "callable": callable_by_holder,
         "instrument_type": instrument_type,
+        "gl_suffix": gl_suffix,
+        "liability_label": liability_label,
+        "has_coupon": has_coupon,
         "credit_wrap_provider": (params.get("credit_wrap_provider") or "").strip(),
         "credit_wrap_bic": (params.get("credit_wrap_bic") or "").strip(),
         "credit_wrap_ratio_pct": (params.get("credit_wrap_ratio_pct") or "").strip(),
         "portal_base_url": _PORTAL_BASE_URL,
+        "delivery_method": delivery_method,
+        "bank_jurisdiction": bank_jurisdiction,
+        "originating_account": originating_account,
+        "originating_bank": originating_bank,
+        "originating_bank_branch": originating_bank_branch,
     }
     generated_files.extend(build_final_ncd_pack_pdfs(_pack_ctx))
 
@@ -1537,7 +1578,7 @@ def generate_ncd_pack(params):
             "=" * 72,
             "  GENERAL LEDGER POSITION",
             "=" * 72,
-            f"{'  GL ACCOUNT:':<24}{swift_code}-GL-{currency}-NCD",
+            f"{'  GL ACCOUNT:':<24}{swift_code}-GL-{currency}-{gl_suffix}",
             f"{'  DEBIT (ASSET):':<24}{currency} {float(amount):,.2f}",
             f"{'  CREDIT (LIABILITY):':<24}{currency} {float(amount):,.2f}",
             f"{'  LEDGER STATUS:':<24}RECONCILED - CONFIRMED ON BALANCE SHEET",
@@ -1682,6 +1723,44 @@ def generate_ncd_pack(params):
         generated_files.append(fname)
         manifest["documents"].append("Euroclear Registration Certificate")
 
+        # Canonical 24-page Euroclear Registration & Custody Report (PDF). This is
+        # the same report served by /api/euroclear-report/<id>.pdf and MUST be
+        # embedded in every pack that carries Euroclear registration. Written into
+        # output_dir so the ZIP step below picks it up automatically. Values are
+        # rendered verbatim from the instrument record (never rounded/mutated).
+        try:
+            try:
+                from euroclear_report import (
+                    build_euroclear_report_pdf,
+                    report_filename,
+                )
+            except Exception:
+                from korenet_infrastructure.sovereign.euroclear_report import (
+                    build_euroclear_report_pdf,
+                    report_filename,
+                )
+            _ec_inst = dict(manifest)
+            _ec_inst.setdefault(
+                "issuer", bank_name or params.get("issuer_name") or ""
+            )
+            _ec_report_name = report_filename(_ec_inst)
+            with open(
+                os.path.join(output_dir, _ec_report_name), "wb"
+            ) as _ec_fh:
+                _ec_fh.write(build_euroclear_report_pdf(_ec_inst))
+            generated_files.append(_ec_report_name)
+            manifest["documents"].append(
+                "Euroclear Registration & Custody Report (24pp)"
+            )
+        except Exception as _ec_exc:
+            # Do not fail the whole pack on the supplementary report; log loudly
+            # so the gap is auditable rather than silent.
+            app.logger.exception(
+                "Euroclear 24pp report generation failed for %s: %s",
+                ncd_id,
+                _ec_exc,
+            )
+
     # 10. Binance Registration
     if include_binance:
         doc = create_document()
@@ -1743,7 +1822,8 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Issue Date", issue_date)
         add_key_value(doc, "Maturity Date", maturity_date)
         add_key_value(doc, "Registration Valid Until", maturity_date)
-        add_key_value(doc, "Coupon Rate", f"{coupon_rate}% p.a.")
+        if has_coupon:
+            add_key_value(doc, "Coupon Rate", f"{coupon_rate}% p.a.")
         add_key_value(doc, "Delivery Method", delivery_method)
         add_key_value(doc, "Status", "REGISTERED -- BLOOMBERG SEARCHABLE")
         add_key_value(doc, "Registration Date", issue_date)
@@ -1876,7 +1956,10 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Currency", currency)
         add_key_value(doc, "Issue Date", issue_date)
         add_key_value(doc, "Maturity Date", maturity_date)
-        add_key_value(doc, "Interest Rate", f"{coupon_rate}% per annum (fixed)")
+        if has_coupon:
+            add_key_value(doc, "Interest Rate", f"{coupon_rate}% per annum (fixed)")
+        elif instrument_type == "TREASURY_BILL":
+            add_key_value(doc, "Instrument Basis", "Zero-coupon discount to par")
         add_key_value(doc, "Fund Status", "CONFIRMED â€” FUNDS ON BALANCE SHEET")
         add_key_value(
             doc, "Instrument Classification", "BEARER INSTRUMENT â€” CONFIDENTIAL"
@@ -1959,8 +2042,11 @@ def generate_ncd_pack(params):
     add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
     add_key_value(doc, "Issue Date", issue_date)
     add_key_value(doc, "Maturity Date", maturity_date)
-    add_key_value(doc, "Coupon Rate", f"{coupon_rate}% per annum (fixed)")
-    add_key_value(doc, "Maturity Value", f"{currency} {float(maturity_value):,.2f}")
+    if has_coupon:
+        add_key_value(doc, "Coupon Rate", f"{coupon_rate}% per annum (fixed)")
+        add_key_value(doc, "Maturity Value", f"{currency} {float(maturity_value):,.2f}")
+    else:
+        add_key_value(doc, "Redemption Value", f"{currency} {float(maturity_value):,.2f}")
     add_key_value(doc, "Ledger Status", "RECONCILED â€” CONFIRMED ON BALANCE SHEET")
     add_key_value(doc, "Escrow Reference", escrow_id)
     if originating_account:
@@ -2205,10 +2291,14 @@ def generate_ncd_pack(params):
         f"{instrument_short_label}_Custodial_Certificate_{ts}.pdf",
         f"LICK_Certification_{ts}.pdf",
         f"PACS008_Customer_Copy_{ts}.pdf",
+        f"MT103_Proof_of_Payment_{ts}.pdf",
         f"MT950_Statement_{ts}.pdf",
         f"Proof_of_Funds_{ts}.pdf",
+        f"{instrument_short_label}_Source_of_Funds_{ts}.pdf",
+        f"{instrument_short_label}_Compliance_AML_Report_{ts}.pdf",
         f"Balance_Sheet_Location_Guide_{ts}.pdf",
         *[bn.replace(".png", "_embedded.pdf") for bn in _bs_embed_order],
+        f"Proof_of_Transmission_{ts}.pdf",
         f"ISIN_CUSIP_Registration_{ts}.pdf",
         f"Clearstream_Registration_{ts}.pdf",
         f"Euroclear_Registration_{ts}.pdf",
@@ -2230,15 +2320,29 @@ def generate_ncd_pack(params):
                     pages_merged += 1
             except Exception as e:
                 print(f"Warning: failed to read {fn} for merge: {e}")
+    # Pack family drives the final-pack title/filename per instrument type:
+    #   NCD/Corporate NCD -> "Final NCD Pack"
+    #   Treasury Bill      -> "Final Treasury Bill Pack"
+    #   Sovereign/Corporate Surety -> "Final Surety Pack"
+    #   Promissory Bond    -> "Final Bond Pack"
+    pack_family = {
+        "NCD": "NCD",
+        "CORPORATE_NCD": "NCD",
+        "SOVEREIGN_SURETY": "Surety",
+        "CORPORATE_SURETY": "Surety",
+        "PROMISSORY_BOND": "Bond",
+        "TREASURY_BILL": "Treasury_Bill",
+    }.get(instrument_type, "NCD")
+
     merged_unbranded = os.path.join(
-        output_dir, f"Kore_Nation_Final_NCD_Pack_{ncd_id}_unbranded.pdf"
+        output_dir, f"Kore_Nation_Final_{pack_family}_Pack_{ncd_id}_unbranded.pdf"
     )
     with open(merged_unbranded, "wb") as f:
         merger.write(f)
 
     # Apply branding overlay (only if there are pages to brand)
     branded_pdf = os.path.join(
-        output_dir, f"Kore_Nation_Final_NCD_Pack_{ncd_id}_Full_Pack.pdf"
+        output_dir, f"Kore_Nation_Final_{pack_family}_Pack_{ncd_id}_Full_Pack.pdf"
     )
     if pages_merged > 0:
         try:
@@ -2303,7 +2407,7 @@ def generate_ncd_pack(params):
             manifest["documents"].append("CIS Document")
 
     # Create ZIP archive
-    zip_fname = f"Kore_Nation_Final_NCD_Pack_{ncd_id}_{ts}.zip"
+    zip_fname = f"Kore_Nation_Final_{pack_family}_Pack_{ncd_id}_{ts}.zip"
     manifest["zip_filename"] = zip_fname
     zip_path = os.path.join(output_dir, zip_fname)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -2663,7 +2767,10 @@ def _migrate_legacy_isins() -> dict:
                 continue
             country = isin[:2]
             nsin9 = isin[2:11]  # drop the 10th NSIN digit and the old check
-            if not (country.isalpha() and nsin9.isdigit()):
+            # NSINs are alphanumeric (ISO 6166), not digits-only. The original
+            # digits-only guard skipped legacy 13-char ISINs with letters in the
+            # NSIN (e.g. GBBLKST283533, ID1000BNI0045), leaving them unsearchable.
+            if not (country.isalpha() and nsin9.isalnum()):
                 continue
             new_isin = country + nsin9 + _isin_check_digit(country + nsin9)
             inst["legacy_isin"] = isin
@@ -2676,6 +2783,89 @@ def _migrate_legacy_isins() -> dict:
                 f"to 12-char ISO 6166 format"
             )
     return {"changed": changed}
+
+
+def _repair_invalid_isin_check_digits() -> dict:
+    """Idempotent repair of 12-char ISINs whose ISO 6166 check digit is wrong.
+
+    A number of instruments were persisted with a well-formed 12-character ISIN
+    (2-letter country + 9-char NSIN + 1 check digit) whose FINAL check digit is
+    incorrect. External ISIN validators — and therefore Euroclear / public
+    verification search — reject these, so the identifiers printed on the
+    Euroclear reports appear "CHECK FAILED" and are not searchable.
+
+    This recomputes the correct Luhn check digit while preserving the country
+    code and NSIN (the instrument's actual identity); only the 12th character
+    changes. The original value is preserved under ``isin_pre_repair`` for
+    traceability and reversibility.
+
+    Externally-anchored / signed ISINs (records converged by
+    ``restore_signed_isins``) are LEFT UNTOUCHED — their value is the external
+    source of truth and must not be diverged from ANNA. Already-valid ISINs are
+    skipped, so this is safe to run on every startup.
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+        changed = 0
+        skipped_anchored = 0
+        skipped_malformed = 0
+        legacy_normalized = 0
+        for inst in instruments:
+            isin = inst.get("isin")
+            if not isinstance(isin, str):
+                continue
+            isin = isin.strip().upper()
+            # Never diverge an externally-anchored / signed identifier.
+            if inst.get("signed_isin_restored") or inst.get("externally_provided"):
+                continue
+            # Legacy 13-char ISINs (2 alpha country + 10-char NSIN + 1 old check)
+            # can be re-seeded from the ISIN backup AFTER _migrate_legacy_isins has
+            # already run, which would leave them 13-char and unsearchable. This
+            # step runs LAST, so normalise them here too: keep country + first 9
+            # NSIN chars and recompute the ISO 6166 check digit.
+            if (
+                len(isin) == 13
+                and isin[:2].isalpha()
+                and isin[2:11].isalnum()
+            ):
+                body = isin[:2] + isin[2:11]
+                new_isin = body + _isin_check_digit(body)
+                inst.setdefault("legacy_isin", inst.get("isin"))
+                inst["isin"] = new_isin
+                inst["anna_registration"] = new_isin
+                changed += 1
+                legacy_normalized += 1
+                continue
+            # Well-formed 12-char only: 2 alpha country + 9 alnum NSIN + 1 check.
+            if len(isin) != 12 or not (isin[:2].isalpha() and isin[2:].isalnum()):
+                if isin and inst.get("include_euroclear"):
+                    skipped_malformed += 1
+                continue
+            body = isin[:11]
+            expected = _isin_check_digit(body)
+            if isin[11] == expected:
+                continue  # already valid
+            if inst.get("signed_isin_restored"):
+                skipped_anchored += 1
+                continue
+            inst.setdefault("isin_pre_repair", inst.get("isin"))
+            inst["isin"] = body + expected
+            inst["anna_registration"] = inst["isin"]
+            inst["isin_check_digit_repaired"] = True
+            changed += 1
+        if changed:
+            _save_registry(instruments)
+            print(
+                f"[Registry] Repaired {changed} invalid ISIN check digit(s) "
+                f"({legacy_normalized} legacy 13-char normalized); "
+                f"skipped {skipped_malformed} malformed"
+            )
+    return {
+        "changed": changed,
+        "legacy_normalized": legacy_normalized,
+        "skipped_malformed": skipped_malformed,
+        "skipped_anchored": skipped_anchored,
+    }
 
 
 def _migrate_kore_ids_and_identifier_locks() -> dict:
@@ -2894,6 +3084,12 @@ def _build_migration_orchestrator() -> PortalMigrationOrchestrator:
             order=30,
             description="Rewrite legacy 13-char ISINs to ISO 6166 12-char",
             run=_migrate_legacy_isins,
+        ),
+        MigrationStep(
+            step_id="repair_invalid_isin_check_digits",
+            order=45,
+            description="Repair wrong ISO 6166 check digits on auto-generated ISINs (Euroclear searchability)",
+            run=_repair_invalid_isin_check_digits,
         ),
         MigrationStep(
             step_id="migrate_kore_ids_and_identifier_locks",
@@ -3247,7 +3443,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
       <div class="checkbox-row">
         <label class="checkbox-item"><input type="checkbox" checked disabled> Official PACS.008.001.09 Customer Copy (locked)</label>
         <input type="hidden" name="include_pacs" value="true">
-        <p style="color:#8b949e;font-size:11px;margin:4px 0 0 0">Final NCD Pack v2.0 is locked: long-form certificates, PACS.008 only (no MT103), enhanced hi-res black screens, ledger &amp; nostro recon.</p>
+        <p style="color:#8b949e;font-size:11px;margin:4px 0 0 0">Final Pack (per instrument type: NCD / Treasury Bill / Surety / Bond) is locked: long-form certificates, PACS.008 + MT103 proof of payment, enhanced hi-res black screens, proof of transmission, compliance &amp; AML report, source of funds, and ledger &amp; nostro recon.</p>
       </div>
       <div class="checkbox-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #30363d">
         <label class="checkbox-item"><input type="checkbox" name="retain_isin" checked> Retain Existing ISIN (keep current ISIN on reissue)</label>
@@ -3353,7 +3549,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     <h3>Generated Documents</h3>
     <ul class="doc-list" id="docList"></ul>
     <div class="btn-row" style="margin-top:16px">
-      <a id="downloadPdfLink" class="btn btn-primary" href="#" download>DOWNLOAD FINAL NCD PACK PDF</a>
+      <a id="downloadPdfLink" class="btn btn-primary" href="#" download>DOWNLOAD FINAL PACK PDF</a>
       <a id="downloadLink" class="btn btn-secondary" href="#" download>DOWNLOAD FULL EVIDENCE ZIP</a>
     </div>
   </div>
@@ -3436,7 +3632,7 @@ async function submitNCD(e) {
         dl.appendChild(li);
       });
       var finalPdf = result.final_pack_pdf || result.files.find(function(f) {
-        return /^Kore_Nation_Final_NCD_Pack_.*_Full_Pack\\.pdf$/.test(f);
+        return /^Kore_Nation_Final_[A-Za-z_]+_Pack_.*_Full_Pack\\.pdf$/.test(f);
       });
       if (result.instrument_kore_id) {
         var kidInp = document.getElementById('instrumentKoreIdInput');
@@ -3510,6 +3706,12 @@ function _gridIsActionColumn(th, idx, total) {
   if (idx === total - 1 && label.length <= 2) return true;
   return false;
 }
+function _gridIsDetailRow(r) {
+  // A detail/action row is a single-cell row that spans the full table (colspan>1).
+  // Its buttons belong to the preceding primary data row, so it must inherit that
+  // row's visibility and travel with it during sort — never be evaluated on its own.
+  return r.cells.length === 1 && (r.cells[0].colSpan || 1) > 1;
+}
 function applyGridFilters(tblId) {
   var tbl = document.getElementById(tblId);
   if (!tbl) return;
@@ -3519,7 +3721,9 @@ function applyGridFilters(tblId) {
     var v = (inp.value || '').trim().toLowerCase();
     if (v) colFilters[parseInt(inp.getAttribute('data-col'), 10)] = v;
   });
+  var lastShow = true;
   tbl.querySelectorAll('tbody tr:not(.group-header-row)').forEach(function(r) {
+    if (_gridIsDetailRow(r)) { r.style.display = lastShow ? '' : 'none'; return; }
     var show = true;
     if (globalQ && r.textContent.toLowerCase().indexOf(globalQ) < 0) show = false;
     if (show) {
@@ -3533,6 +3737,7 @@ function applyGridFilters(tblId) {
       }
     }
     r.style.display = show ? '' : 'none';
+    lastShow = show;
   });
 }
 function sortGridColumn(tblId, colIdx) {
@@ -3550,8 +3755,16 @@ function sortGridColumn(tblId, colIdx) {
       if (i === state.sortCol) th.classList.add(state.sortDir === 'asc' ? 'grid-sort-asc' : 'grid-sort-desc');
     });
   }
-  var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr:not(.group-header-row)'));
-  rows.sort(function(a, b) {
+  var allRows = Array.prototype.slice.call(tbody.querySelectorAll('tr:not(.group-header-row)'));
+  // Group each primary data row with any detail/action rows that follow it so the
+  // pair stays together and buttons never get detached during sort.
+  var groups = [];
+  allRows.forEach(function(r) {
+    if (_gridIsDetailRow(r) && groups.length) { groups[groups.length - 1].push(r); }
+    else { groups.push([r]); }
+  });
+  groups.sort(function(ga, gb) {
+    var a = ga[0], b = gb[0];
     var ta = ((a.cells[colIdx] && a.cells[colIdx].textContent) || '').trim();
     var tb = ((b.cells[colIdx] && b.cells[colIdx].textContent) || '').trim();
     var na = parseFloat(ta.replace(/[^0-9.-]/g, ''));
@@ -3561,7 +3774,7 @@ function sortGridColumn(tblId, colIdx) {
     else cmp = ta.localeCompare(tb, undefined, { numeric: true, sensitivity: 'base' });
     return state.sortDir === 'asc' ? cmp : -cmp;
   });
-  rows.forEach(function(r) { tbody.appendChild(r); });
+  groups.forEach(function(grp) { grp.forEach(function(r) { tbody.appendChild(r); }); });
   applyGridFilters(tblId);
 }
 function initSortableFilterGrid(tbl) {
@@ -3895,6 +4108,7 @@ function renderRegistry(instruments) {
         + '</tr><tr><td colspan="8" style="padding:4px 8px 12px;border-bottom:1px solid #21262d"><div class="act-grid">'
         + dlBtn
         + verifyBtn
+        + '<a class="act-btn" style="border-color:#7eb8f7;color:#7eb8f7" title="24-page Euroclear Registration &amp; Custody Report (PDF)" href="/api/euroclear-report/' + eid + '.pdf" target="_blank" rel="noopener">&#128196; Euroclear Report</a>'
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regeneratePack', eid) + '>&#8635; Regen</button>'
         + '<button class="act-btn"' + _regOnclick('openEditModal', eid) + '>&#9998; Edit</button>'
         + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openReissueModal', eid) + '>&#8634; Exchanges</button>'
@@ -5598,6 +5812,92 @@ def _cleanup_old_ncd_packs(max_age_seconds=86400):
         pass
 
 
+def _find_pack_file(fn):
+    """Return the newest matching pack file across all ``ncd_pack_*`` dirs, or
+    ``None``. If the same filename exists in more than one pack dir (e.g. after a
+    reissue of the same instrument), the most recently written copy wins so the
+    print reflects the instrument's CURRENT pack rather than a stale duplicate."""
+    matches = []
+    try:
+        for d in os.listdir(_PACKS_DIR):
+            if d.startswith("ncd_pack_"):
+                fpath = os.path.join(_PACKS_DIR, d, fn)
+                if os.path.exists(fpath):
+                    matches.append(fpath)
+    except FileNotFoundError:
+        return None
+    return max(matches, key=os.path.getmtime) if matches else None
+
+
+def _regenerate_pack_for_download(safe_filename):
+    """Self-heal for the multi-replica split.
+
+    Packs live on the per-pod ReadWriteOnce disk of whichever replica generated
+    them, but the instrument registry is shared (PostgreSQL). When a download
+    request lands on a replica that does not hold the file locally it would
+    otherwise 404 with a JSON body — which the browser surfaces as a "JSON
+    error". Instead, look the owning instrument up in the shared registry and
+    regenerate its pack ON THIS POD from stored data, then return a file path to
+    serve. Returns an absolute path (possibly the fresh equivalent of a
+    timestamped artifact such as the evidence ZIP) or ``None`` if it cannot be
+    resolved."""
+    with _registry_lock:
+        instruments = _load_registry()
+    inst = None
+    for i in instruments:
+        if (
+            i.get("final_pack_pdf") == safe_filename
+            or i.get("zip_filename") == safe_filename
+        ):
+            inst = i
+            break
+    if inst is None:
+        # Fall back to the instrument id embedded in the filename.
+        for i in instruments:
+            nid = i.get("ncd_id")
+            if nid and nid in safe_filename:
+                inst = i
+                break
+    if inst is None:
+        return None
+    try:
+        params = dict(inst)
+        params["existing_ncd_id"] = inst.get("ncd_id")
+        params["pack_template_locked"] = True
+        result = generate_ncd_pack(params)
+    except Exception:
+        app.logger.exception(
+            "self-heal pack regeneration failed for %s", safe_filename
+        )
+        return None
+    if not result.get("success"):
+        return None
+    manifest = result.get("manifest", {})
+    with _registry_lock:
+        instruments = _load_registry()
+        for idx, x in enumerate(instruments):
+            if x.get("ncd_id") == inst.get("ncd_id"):
+                instruments[idx]["zip_filename"] = manifest.get("zip_filename")
+                instruments[idx]["final_pack_pdf"] = manifest.get("final_pack_pdf")
+                instruments[idx]["pack_created_at"] = manifest.get("pack_created_at")
+                instruments[idx]["documents"] = manifest.get("documents", [])
+                break
+        _save_registry(instruments)
+    # Stable-named artifacts (e.g. *_Full_Pack.pdf) now exist under the exact
+    # requested name.
+    hit = _find_pack_file(safe_filename)
+    if hit:
+        return hit
+    # Timestamped artifacts (e.g. the evidence ZIP) carry a fresh name after
+    # regeneration — serve the current equivalent for the requested type.
+    low = safe_filename.lower()
+    if low.endswith(".zip") and manifest.get("zip_filename"):
+        return _find_pack_file(manifest["zip_filename"])
+    if low.endswith(".pdf") and manifest.get("final_pack_pdf"):
+        return _find_pack_file(manifest["final_pack_pdf"])
+    return None
+
+
 @app.route("/api/download/<filename>")
 def api_download(filename):
     # Sanitize filename to prevent path traversal
@@ -5606,20 +5906,57 @@ def api_download(filename):
         return jsonify({"error": "Invalid filename"}), 400
     # Clean up old packs before searching
     _cleanup_old_ncd_packs()
-    # Search in /data/packs for the file. If the same filename exists in more
-    # than one pack dir (e.g. after a reissue of the same instrument), serve the
-    # most recently written copy so the print reflects the instrument's CURRENT
-    # pack rather than a stale duplicate.
-    matches = []
-    for d in os.listdir(_PACKS_DIR):
-        if d.startswith("ncd_pack_"):
-            fpath = os.path.join(_PACKS_DIR, d, safe_filename)
-            if os.path.exists(fpath):
-                matches.append(fpath)
-    if matches:
-        newest = max(matches, key=os.path.getmtime)
+    newest = _find_pack_file(safe_filename)
+    if newest:
         return send_file(newest, as_attachment=True, download_name=safe_filename)
+    # Multi-replica self-heal: the pack was generated on a sibling pod's local
+    # disk. Regenerate from the shared registry on this pod and serve so the
+    # user never sees a cross-pod "File not found" JSON error.
+    healed = _regenerate_pack_for_download(safe_filename)
+    if healed:
+        return send_file(
+            healed, as_attachment=True, download_name=os.path.basename(healed)
+        )
     return jsonify({"error": "File not found"}), 404
+
+
+@app.route("/api/euroclear-report/<ncd_id>.pdf")
+def api_euroclear_report(ncd_id):
+    """Stream the canonical 24-page Euroclear Registration & Custody Report for a
+    single instrument, generated verbatim from its own registry record (no value
+    is mutated or rounded). Identifiers are checksum-validated inside the report."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"error": "Instrument not found"}), 404
+    try:
+        try:
+            from euroclear_report import build_euroclear_report_pdf, report_filename
+        except Exception:
+            from korenet_infrastructure.sovereign.euroclear_report import (
+                build_euroclear_report_pdf,
+                report_filename,
+            )
+    except Exception as exc:  # fpdf2 missing / import error — fail explicitly
+        return (
+            jsonify({"error": f"Euroclear report generator unavailable: {exc}"}),
+            503,
+        )
+    # Read-only shallow copy; surface the stored bank as the issuer when unset.
+    inst = dict(instrument)
+    inst.setdefault("issuer", instrument.get("bank_name") or instrument.get("issuer_name") or "")
+    try:
+        pdf = build_euroclear_report_pdf(inst)
+    except Exception as exc:
+        app.logger.exception("euroclear report generation failed for %s", ncd_id)
+        return jsonify({"error": f"Report generation failed: {exc}"}), 500
+    resp = Response(pdf, mimetype="application/pdf")
+    resp.headers["Content-Disposition"] = (
+        f'inline; filename="{report_filename(inst)}"'
+    )
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 def _internal_migration_authorized() -> bool:
@@ -6097,10 +6434,15 @@ def public_registry_lookup(ncd_id):
             or (inst.get("escrow_id") or "") == search_key
             or (inst.get("instrument_kore_id") or "") == search_key
         ):
-            # Archived, cancelled, or matured instruments are not exposed publicly
+            # Cancelled or explicitly archived instruments are withdrawn and stay
+            # hidden. Matured instruments REMAIN publicly verifiable — a Euroclear
+            # custody/registration record persists beyond maturity — so they are
+            # surfaced with a MATURED status rather than a 404. This fixes
+            # euroclear-registered instruments disappearing from public/Euroclear
+            # verification once their maturity date passes.
             inst_status = (inst.get("status") or "ACTIVE").upper()
             mat = inst.get("maturity_date") or ""
-            if inst.get("is_archived") or inst_status == "CANCELLED" or (mat and mat < today):
+            if inst.get("is_archived") or inst_status == "CANCELLED":
                 return (
                     jsonify({"found": False, "status": "NOT_FOUND", "message": "Instrument not found in public registry"}),
                     404,
@@ -6110,7 +6452,8 @@ def public_registry_lookup(ncd_id):
                 for k, v in inst.items()
                 if k not in ("zip_filename", "final_pack_pdf")
             }
-            pub_status = "REGISTERED_AND_ACTIVE"
+            is_matured = bool(mat and mat < today)
+            pub_status = "REGISTERED_MATURED" if is_matured else "REGISTERED_AND_ACTIVE"
             return jsonify({"found": True, "status": pub_status, "instrument": safe})
     return (
         jsonify(

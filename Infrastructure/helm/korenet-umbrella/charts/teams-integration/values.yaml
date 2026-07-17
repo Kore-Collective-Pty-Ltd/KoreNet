@@ -180,7 +180,12 @@ env:
   - name: Fleet__HeartbeatReporterEnabled
     value: 'true'
   - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: "korenet-bond-servicebus.servicebus.windows.net"
+    # Must match the namespace the Teams bridge consumes (korenet-servicebus,
+    # via its SAS connection string) AND the namespace where the korenet-deploy
+    # workload identity holds "Azure Service Bus Data Sender". Pointing this at
+    # korenet-bond-servicebus caused every Workload-Identity publish to fail
+    # (bus=0/43) so no events ever reached the Teams bridge.
+    value: "korenet-servicebus.servicebus.windows.net"
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:

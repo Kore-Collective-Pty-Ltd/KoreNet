@@ -1,0 +1,75 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: psql-create-gov-tables
+  namespace: korenet-umbrella
+spec:
+  ttlSecondsAfterFinished: 600
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: psql
+          image: postgres:15-alpine
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-password
+          command:
+            - psql
+            - -h
+            - korenetprog.postgres.database.azure.com
+            - -U
+            - bryanadmin
+            - -d
+            - korenet_fabric
+            - -v
+            - ON_ERROR_STOP=1
+            - -c
+            - |
+              CREATE TABLE IF NOT EXISTS treasury_policy_limits (
+                  id BIGSERIAL PRIMARY KEY,
+                  operation_type TEXT NOT NULL,
+                  currency TEXT NOT NULL,
+                  max_amount NUMERIC(20,4),
+                  is_active BOOLEAN NOT NULL DEFAULT true,
+                  effective_from TIMESTAMPTZ NOT NULL DEFAULT NOW()
+              );
+
+              CREATE TABLE IF NOT EXISTS strategic_capital_allocations (
+                  id BIGSERIAL PRIMARY KEY,
+                  operation_type TEXT NOT NULL,
+                  currency TEXT NOT NULL,
+                  allocated_amount NUMERIC(20,4) NOT NULL,
+                  is_active BOOLEAN NOT NULL DEFAULT true
+              );
+
+              CREATE TABLE IF NOT EXISTS settlement_attempts (
+                  id BIGSERIAL PRIMARY KEY,
+                  transaction_id TEXT NOT NULL,
+                  uetr TEXT,
+                  attempted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+              );
+              CREATE INDEX IF NOT EXISTS idx_settlement_attempts_tx ON settlement_attempts(transaction_id);
+
+              CREATE TABLE IF NOT EXISTS transaction_legs (
+                  id BIGSERIAL PRIMARY KEY,
+                  transaction_id TEXT NOT NULL,
+                  leg_type TEXT NOT NULL,
+                  settlement_status TEXT NOT NULL DEFAULT 'PENDING',
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+              );
+              CREATE INDEX IF NOT EXISTS idx_transaction_legs_tx ON transaction_legs(transaction_id);
+
+              CREATE TABLE IF NOT EXISTS execution_log (
+                  id BIGSERIAL PRIMARY KEY,
+                  transaction_id TEXT NOT NULL,
+                  idempotency_key TEXT NOT NULL,
+                  status TEXT NOT NULL DEFAULT 'PENDING',
+                  executed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+              );
+              CREATE INDEX IF NOT EXISTS idx_execution_log_tx ON execution_log(transaction_id);
+              CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_log_idem ON execution_log(transaction_id, idempotency_key);

@@ -1,0 +1,24 @@
+{
+  "title": "KoreNet Omega 10 — Self-Healing Infrastructure",
+  "description": "Operational dashboard for SHI: report throughput/latency, overall platform health, unhealthy services, root-cause mix, remediation proposals, and remediation effectiveness. Metrics via OpenTelemetry -> Azure Monitor; logs via Log Analytics; remediation outcomes via PostgreSQL.",
+  "schemaVersion": 39,
+  "editable": true,
+  "tags": ["korenet", "omega10", "self-healing", "platform"],
+  "panels": [
+    { "id": 1, "type": "stat", "title": "Reports generated (5m)", "targets": [{ "metric": "shi.reports.generated", "aggregation": "count", "datasource": "AzureMonitor" }], "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 } },
+    { "id": 2, "type": "timeseries", "title": "Overall platform health score", "targets": [{ "datasource": "LogAnalytics", "query": "AppTraces | where Properties.eventType == 'shi.health.report.generated' | extend s = toreal(Properties.overallScore) | summarize avg(s) by bin(TimeGenerated, 5m)" }], "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 } },
+    { "id": 3, "type": "stat", "title": "Unhealthy services (latest)", "targets": [{ "metric": "shi.services.unhealthy", "aggregation": "last", "datasource": "AzureMonitor" }], "thresholds": { "steps": [{ "color": "green", "value": 0 }, { "color": "orange", "value": 1 }, { "color": "red", "value": 3 }] }, "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 } },
+    { "id": 4, "type": "timeseries", "title": "Report generation latency (ms) p50/p95/p99", "targets": [{ "metric": "shi.report.latency_ms", "aggregation": "percentile", "params": { "p": [50, 95, 99] }, "datasource": "AzureMonitor" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 } },
+    { "id": 5, "type": "piechart", "title": "Root-cause category mix", "targets": [{ "datasource": "LogAnalytics", "query": "AppTraces | where Properties.eventType == 'shi.health.report.generated' | mv-expand rc = Properties.rootCauses | summarize count() by tostring(rc)" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 } },
+    { "id": 6, "type": "barchart", "title": "Remediation proposals by runbook", "targets": [{ "datasource": "LogAnalytics", "query": "AppTraces | where Properties.eventType == 'shi.health.report.generated' | mv-expand r = Properties.remediations | summarize count() by tostring(r)" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 } },
+    { "id": 7, "type": "table", "title": "Remediation effectiveness (PostgreSQL)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT runbook_id, attempts, resolved, round(avg_mttr_seconds) AS avg_mttr_s FROM shi.v_remediation_effectiveness ORDER BY attempts DESC" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 } },
+    { "id": 8, "type": "table", "title": "Recent infrastructure error events", "targets": [{ "datasource": "LogAnalytics", "query": "AppExceptions | where Properties.source == 'omega10-self-healing' | project TimeGenerated, Properties.correlationId, Properties.error, Properties.severity | order by TimeGenerated desc | take 50" }], "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 } }
+  ],
+  "alerting": {
+    "rules": [
+      { "name": "Platform CRITICAL", "condition": "shi.health.report.generated.overallState == 'CRITICAL'", "severity": "Sev1", "action": "Teams: KoreNet Compliance & Operations + Event Grid Activator" },
+      { "name": "Platform DEGRADED sustained", "condition": "avg(overallScore) < 0.8 over 15m", "severity": "Sev3", "action": "Teams: KoreNet Platform" },
+      { "name": "SHI error surge", "condition": "count(korenet-infrastructure-errors from omega10-self-healing) > 10 over 15m", "severity": "Sev2", "action": "Teams: KoreNet Platform" }
+    ]
+  }
+}

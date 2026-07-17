@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 SIE — Service Bus (EventBus) message schemas",
+  "description": "Message body schemas for the Azure Service Bus topics SIE produces to. Authoritative events go to `settlement-events`; every caught error goes to `korenet-settlement-errors` (NO_SILENT_FAILURES).",
+  "topics": {
+    "settlement-events": {
+      "description": "Authoritative SIE intelligence events.",
+      "subscriptions": ["korenet-sie-scribe"],
+      "messageProperties": {
+        "contentType": "application/json",
+        "correlationId": "uuid",
+        "subject": "<eventType>",
+        "applicationProperties": {
+          "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+          "source": "omega10-settlement-intelligence"
+        }
+      },
+      "bodySchema": {
+        "type": "object",
+        "required": ["korenet_event"],
+        "properties": {
+          "korenet_event": {
+            "type": "object",
+            "required": ["eventType", "correlationId", "severity", "source", "timestamp", "data"],
+            "properties": {
+              "eventType": {
+                "type": "string",
+                "enum": [
+                  "sie.service.started",
+                  "sie.intelligence.report.generated",
+                  "sie.bus.connected",
+                  "sie.bus.unavailable"
+                ]
+              },
+              "correlationId": { "type": "string", "format": "uuid" },
+              "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+              "source": { "type": "string", "const": "omega10-settlement-intelligence" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "data": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "korenet-settlement-errors": {
+      "description": "Every caught SIE error is routed here (mandatory error routing).",
+      "messageProperties": {
+        "contentType": "application/json",
+        "correlationId": "uuid",
+        "subject": "<errorCode>",
+        "applicationProperties": {
+          "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+          "source": "omega10-settlement-intelligence"
+        }
+      },
+      "bodySchema": {
+        "type": "object",
+        "required": ["correlationId", "severity", "topic", "source", "component", "timestamp", "error"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "causationId": { "type": ["string", "null"], "format": "uuid" },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "topic": { "type": "string", "const": "korenet-settlement-errors" },
+          "source": { "type": "string", "const": "omega10-settlement-intelligence" },
+          "component": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "category"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "examples": [
+                  "UPSTREAM_REQUEST_FAILED",
+                  "UPSTREAM_HTTP_ERROR",
+                  "UPSTREAM_AUTH_UNAVAILABLE",
+                  "LICK_KEY_NOT_PROVISIONED",
+                  "SIE_ANALYZE_FAILED",
+                  "SIE_REPORT_PERSIST_FAILED"
+                ]
+              },
+              "message": { "type": "string" },
+              "category": { "type": "string", "const": "settlement" }
+            }
+          },
+          "context": { "type": "object" }
+        }
+      }
+    }
+  },
+  "errorRoutingTable": {
+    "payment-*": "korenet-payment-errors",
+    "settlement-*": "korenet-settlement-errors",
+    "compliance-*": "korenet-compliance-errors",
+    "infra-*": "korenet-infrastructure-errors",
+    "vault-*": "korenet-vault-errors"
+  }
+}
