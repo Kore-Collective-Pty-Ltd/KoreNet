@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# deploy-mcp-fleet.sh - Deploy all 17 MCP servers to production AKS.
+# deploy-mcp-fleet.sh - Deploy the MCP server fleet (core + Sovereign
+# Intelligence Brain Layer) to production AKS.
 #
 # Usage:
 #   az login
@@ -35,6 +36,8 @@ ALL_SERVERS=(
   atomic-settlement control-plane payments settlement
   ull koreoracle postgres redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
+  memory genesis economic-brain dream coordinator
+  knowledge-graph presence intent sovereign-signing simulation
 )
 
 if [ "${SERVERS_PARAM}" = "all" ]; then
@@ -55,16 +58,6 @@ echo "========================================"
 az aks get-credentials -g "${RESOURCE_GROUP}" -n "${CLUSTER}" --overwrite-existing
 if command -v kubelogin >/dev/null 2>&1; then
   kubelogin convert-kubeconfig -l azurecli
-fi
-
-# Ensure Deployments/Services exist before rolling images (the read-only fleet
-# manifest is idempotent; set-image below then pins the freshly built tag).
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-if [ -f "${REPO_ROOT}/deploy/k8s/mcp-readonly-fleet.yaml" ]; then
-  echo ""
-  echo ">> Applying read-only MCP fleet manifests (creates/updates Deployments+Services+Ingresses)..."
-  kubectl apply -f "${REPO_ROOT}/deploy/k8s/mcp-readonly-fleet.yaml"
 fi
 
 ROLLED=0
@@ -130,6 +123,16 @@ MCP_HOSTS=(
   mcp-devin.korenet.cloud
   mcp-escrow-smart-contracts.korenet.cloud
   mcp-foundry-toolkit.korenet.cloud
+  mcp-memory.korenet.cloud
+  mcp-genesis.korenet.cloud
+  mcp-economic-brain.korenet.cloud
+  mcp-dream.korenet.cloud
+  mcp-coordinator.korenet.cloud
+  mcp-knowledge-graph.korenet.cloud
+  mcp-presence.korenet.cloud
+  mcp-intent.korenet.cloud
+  mcp-sovereign-signing.korenet.cloud
+  mcp-simulation.korenet.cloud
 )
 
 HEALTH_OK=0
