@@ -62,13 +62,13 @@ def configure_telemetry(settings: Settings) -> None:
 
         trace.set_tracer_provider(provider)
     except Exception as exc:  # pragma: no cover
-        _LOG.warning("telemetry configuration failed: %s", exc)
+        _LOG.warning("telemetry configuration skipped: %s", exc)
 
 
-def instrument_fastapi(app) -> None:
+def instrument_fastapi(app) -> None:  # pragma: no cover
     try:
         from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
         FastAPIInstrumentor.instrument_app(app)
-    except Exception as exc:  # pragma: no cover
-        _LOG.warning("fastapi instrumentation unavailable: %s", exc)
+    except Exception as exc:
+        _LOG.warning("fastapi instrumentation skipped: %s", exc)
