@@ -1,0 +1,96 @@
+{
+  "service": "blockchainmonitor",
+  "baseEnv": "FASTAPI_URL",
+  "baseDefault": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+  "errorTopic": "korenet-infrastructure-errors",
+  "category": "infrastructure",
+  "tools": [
+    {
+      "name": "blockchainmonitor_getStatus",
+      "description": "Get blockchain monitor status.",
+      "path": "/api/blockchain-monitor/status",
+      "params": []
+    },
+    {
+      "name": "blockchainmonitor_getOverview",
+      "description": "Get blockchain monitor overview.",
+      "path": "/api/blockchain-monitor/overview",
+      "params": []
+    },
+    {
+      "name": "blockchainmonitor_getMetrics",
+      "description": "Get blockchain monitor metrics.",
+      "path": "/api/blockchain-monitor/metrics",
+      "params": []
+    },
+    {
+      "name": "blockchainmonitor_listChains",
+      "description": "List monitored chains.",
+      "path": "/api/blockchain-monitor/chains",
+      "params": []
+    },
+    {
+      "name": "blockchainmonitor_getChain",
+      "description": "Get a chain by id.",
+      "path": "/api/blockchain-monitor/chains/{chain_id}",
+      "params": [
+        {
+          "name": "chain_id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "blockchainmonitor_getChainBlocks",
+      "description": "Get recent blocks for a chain.",
+      "path": "/api/blockchain-monitor/chains/{chain_id}/blocks",
+      "params": [
+        {
+          "name": "chain_id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "blockchainmonitor_getPendingTransactions",
+      "description": "List pending transactions.",
+      "path": "/api/blockchain-monitor/transactions/pending",
+      "params": []
+    },
+    {
+      "name": "blockchainmonitor_getTransaction",
+      "description": "Get a transaction by hash.",
+      "path": "/api/blockchain-monitor/transactions/{tx_hash}",
+      "params": [
+        {
+          "name": "tx_hash",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "blockchainmonitor_getAlerts",
+      "description": "Get blockchain alerts.",
+      "path": "/api/blockchain-monitor/alerts",
+      "params": []
+    },
+    {
+      "name": "blockchainmonitor_getNodesStatus",
+      "description": "Get node status.",
+      "path": "/api/blockchain-monitor/nodes/status",
+      "params": []
+    },
+    {
+      "name": "blockchainmonitor_getBridgesStatus",
+      "description": "Get bridge status.",
+      "path": "/api/blockchain-monitor/bridges/status",
+      "params": []
+    },
+    {
+      "name": "blockchainmonitor_getContractMonitor",
+      "description": "Get smart-contract monitor.",
+      "path": "/api/blockchain-monitor/smart-contracts/monitor",
+      "params": []
+    }
+  ]
+}
