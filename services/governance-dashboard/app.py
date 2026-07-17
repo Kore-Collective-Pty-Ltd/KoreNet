@@ -35,6 +35,11 @@ CORS(app)
 register_auth(app, service_name="Governance Dashboard · governance.korenet.cloud")
 register_ai_chat_popout(app, brand="Governance", service="governance-dashboard")
 
+# ─────────── Governance feature layer ────────────────────────────────────
+from governance import register_governance  # noqa: E402
+
+register_governance(app)
+
 # ─────────── Sovereign Observability ─────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability

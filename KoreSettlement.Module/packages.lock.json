@@ -173,7 +173,7 @@
       },
       "System.IdentityModel.Tokens.Jwt": {
         "type": "Direct",
-        "requested": "[8.*, )",
+        "requested": "[8.19.1, )",
         "resolved": "8.19.1",
         "contentHash": "2VHcRtT95GAcW1E3aVBLvL2rAAMxKHXKMXKXFyWzwgkdFXZPMMvP8tVOfnRydL4vTr1RirNuGC6T8VSEF2YsPQ==",
         "dependencies": {
@@ -1005,7 +1005,7 @@
           "Serilog.Sinks.File": "[5.*, )",
           "StackExchange.Redis": "[2.8.16, )",
           "Stripe.net": "[45.*, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
           "YamlDotNet": "[16.3.0, )"
         }
       },

@@ -34,6 +34,11 @@ CORS(app)
 register_auth(app, service_name="AILE Dashboard · aile.korenet.cloud")
 register_ai_chat_popout(app, brand="Aile", service="aile-dashboard")
 
+# ─────────── Platform Architecture feature layer ─────────────────────────
+from platform_arch import register_platform  # noqa: E402
+
+register_platform(app)
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
