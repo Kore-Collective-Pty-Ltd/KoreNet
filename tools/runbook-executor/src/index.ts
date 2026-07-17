@@ -42,6 +42,11 @@ import {
   executeInstitutionalWalletAccessRunbook,
   type InstitutionalWalletAccessResult,
 } from './institutionalWalletAccessRunbook';
+import {
+  executeVectorZuluProposalRunbook,
+  VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
+  type VectorZuluProposalRunbookResult,
+} from './vectorZuluProposalRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -1541,10 +1546,20 @@ type RunbookRegistration = {
   disabledForExecution: boolean;
   eligibleOnlyAfterArming: boolean;
   executionIntentRequired: true;
+  executable?: boolean;
+  verificationOnly?: boolean;
+  executionPath?: string;
+  requiredParams?: string[];
+  movesMoney?: boolean;
+  setsCustomerVisible?: boolean;
+  directExecutionSupported?: boolean;
+  risk?: Severity;
+  note?: string;
 };
 
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
+  | VectorZuluProposalRunbookResult
   | {
       status: string;
       message: string;
@@ -1563,7 +1578,40 @@ function isInstitutionalWalletAccessResult(result: RunbookExecutionResult): resu
   return result.runbookId === INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID;
 }
 
+function isVectorZuluProposalRunbookResult(
+  result: RunbookExecutionResult
+): result is VectorZuluProposalRunbookResult {
+  return result.runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID && 'verificationOnly' in result;
+}
+
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
+  {
+    runbookId: VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
+    title: 'Vector Zulu Proposal Execution Preflight (verification only)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_VECTOR_ZULU_PROPOSAL_EXECUTE_V1', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-verification',
+    requiredParams: [
+      'transferId',
+      'uetr',
+      'amount',
+      'currency',
+      'expectedStatus',
+      'expectedMovementStatus',
+      'beneficiaryInstruction',
+      'railInstruction',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    note: 'Legacy ID retained for adapter compatibility. This handler performs verification only and returns VERIFIED_PENDING_RAIL_ADAPTER. It cannot call payment, settlement, ledger, or bank execution APIs.',
+  },
   {
     runbookId: KOREID_REGISTRY_MIGRATE_RUNBOOK_ID,
     title: 'KoreID Registry Migration',
@@ -1909,6 +1957,18 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       correlationId: result.correlationId,
       credentialCount: result.apiCredentials.length,
       breakGlassStatus: result.breakGlassWalletExport.status,
+    };
+  }
+
+  if (isVectorZuluProposalRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      executionStatus: result.executionStatus,
     };
   }
 
@@ -3378,6 +3438,11 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
         credential: new DefaultAzureCredential(),
+      });
+    } else if (runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID) {
+      result = await executeVectorZuluProposalRunbook({
+        parameters,
+        correlationId: corrId,
       });
     } else {
       throw new Error(
