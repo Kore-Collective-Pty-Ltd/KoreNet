@@ -157,11 +157,24 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   if (url.startsWith('https://')) {
     const { status, body } = await httpsGetJson(url, headers);
     if (status < 200 || status >= 300) throw new Error(`KoreNet API error ${status} for ${path}: ${body}`);
-    return JSON.parse(body) as unknown;
+    // Tolerant parse: body may be plain-text (e.g. "Healthy"); avoid a JSON parse throw.
+    if (body.trim().length === 0) return {} as unknown;
+    try {
+      return JSON.parse(body) as unknown;
+    } catch {
+      return { status: body.trim(), raw: body } as unknown;
+    }
   }
   const response = await fetch(url, { method: 'GET', headers });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
-  return response.json() as Promise<unknown>;
+  // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
+  const text = await response.text();
+  if (text.length === 0) return {} as unknown;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return { status: text.trim(), raw: text } as unknown;
+  }
 }
 
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {

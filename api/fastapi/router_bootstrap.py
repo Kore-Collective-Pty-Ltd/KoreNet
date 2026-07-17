@@ -1,4 +1,5 @@
 """Register FastAPI routers: local implementations first, then live sovereign proxies."""
+
 from __future__ import annotations
 
 import logging
@@ -27,9 +28,6 @@ def register_routers(app) -> None:
         logger.info("LIFE ladder probe endpoints loaded")
     except Exception as exc:
         logger.warning("Could not load LIFE ladder endpoints: %s", exc)
-
-    try:
-        from sovereign_stack_live_proxy import router as sovereign_live_router
 
     try:
         sovereign_live_router = _import_router("sovereign_stack_live_proxy")
