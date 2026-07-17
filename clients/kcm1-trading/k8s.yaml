@@ -25,9 +25,6 @@ spec:
           image: korenetsacr.azurecr.io/kcm1-trading-frontend:1.0.0
           ports:
             - { containerPort: 8080, name: http }
-          env:
-            - name: KORETRADEX_UPSTREAM
-              value: "koretradex-platform.default.svc.cluster.local:80"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
