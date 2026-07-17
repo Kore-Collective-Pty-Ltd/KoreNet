@@ -20,9 +20,35 @@
 			},
 			"presentation": {
 				"echo": true,
-				"reveal": "silent",
+				"reveal": "always",
 				"focus": false,
-				"panel": "shared",
+				"panel": "dedicated",
+				"showReuseMessage": false,
+				"clear": false
+			}
+		},
+		{
+			"label": "KoreNet MCP Watchdog",
+			"detail": "Continuous autoheal loop: polls every MCP server's /health and auto-restarts crashed local servers (observe-only for cluster-hosted servers).",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}\\infra\\mcp-watchdog\\mcp-watchdog.ps1"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"runOptions": {
+				"runOn": "folderOpen"
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "dedicated",
 				"showReuseMessage": false,
 				"clear": false
 			}
