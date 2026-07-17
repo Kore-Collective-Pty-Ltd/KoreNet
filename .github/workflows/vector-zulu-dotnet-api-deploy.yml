@@ -176,7 +176,9 @@ jobs:
           assert approval.get('proposalOnly') is True, approval
           assert approval.get('executionEnabled') is False, approval
           assert approval.get('approvalProcess', {}).get('humanApprovalRequired') is False, approval
-          assert approval.get('approvalProcess', {}).get('runbookRegistered') is False, approval
+          assert approval.get('approvalProcess', {}).get('runbookRegistered') is True, approval
+          assert approval.get('approvalProcess', {}).get('runbookMode') == 'VERIFICATION_ONLY', approval
+          assert approval.get('approvalProcess', {}).get('directExecutionSupported') is False, approval
           for status, expected_type in ((ull, 'ULL'), (pacs002, 'PACS002')):
               assert status.get('type') == expected_type, status
               assert status.get('status') == 'PENDING_APPROVAL', status
@@ -217,6 +219,9 @@ jobs:
           assert approval.get('status') == 'PENDING_APPROVAL', approval
           assert approval.get('movementStatus') == 'PENDING_APPROVAL', approval
           assert approval.get('executionEnabled') is False, approval
+          assert approval.get('approvalProcess', {}).get('runbookRegistered') is True, approval
+          assert approval.get('approvalProcess', {}).get('runbookMode') == 'VERIFICATION_ONLY', approval
+          assert approval.get('approvalProcess', {}).get('directExecutionSupported') is False, approval
           PY
 
       - name: Roll back after failed deployment verification

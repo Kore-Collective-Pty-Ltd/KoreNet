@@ -79,6 +79,71 @@ def test_audit_chain_lineage():
     assert r1.id != r2.id
 
 
+# ---- audit retention (C2 remediation) -------------------------------------
+
+
+def test_retention_requires_policy_fail_closed():
+    store = ae.AuditStore(clock=lambda: FIXED)  # no retention_days
+    store.record("payment", "c1", {"amount": "100"})
+    with pytest.raises(ae.AuditError, match="no retention policy"):
+        store.retention_candidates()
+    with pytest.raises(ae.AuditError, match="no retention policy"):
+        store.apply_retention(reason="regulatory", correlation_id="c1")
+
+
+def test_retention_rejects_non_positive_policy():
+    with pytest.raises(ae.AuditError, match="positive integer"):
+        ae.AuditStore(retention_days=0)
+
+
+def test_retention_ages_out_old_plaintext_but_keeps_chain():
+    old = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = datetime(2026, 7, 4, 12, 0, 0, tzinfo=timezone.utc)  # > 90 days later
+    clock = {"t": old}
+    store = ae.AuditStore(clock=lambda: clock["t"], retention_days=90)
+    r_old = store.record("kyc", "c1", {"ssn": "SECRET-123"})
+    clock["t"] = now
+    r_new = store.record("payment", "c1", {"amount": "100"})
+
+    candidates = store.retention_candidates()
+    assert r_old.id in candidates
+    assert r_new.id not in candidates  # within retention window
+
+    receipt = store.apply_retention(reason="regulatory-7y", correlation_id="c1")
+    assert receipt.purged_count == 1
+    assert receipt.id.startswith("KID-ARET-AUDIT-")
+
+    recs = {r["id"]: r for r in store.records("c1")}
+    # old record: plaintext gone, provable content hash retained, id preserved
+    aged = recs[r_old.id]["payload"]
+    assert "SECRET-123" not in str(aged)
+    assert ae.AuditStore.is_retained(aged)
+    assert len(aged["content_hash"]) == 64
+    # new record untouched
+    assert recs[r_new.id]["payload"]["amount"] == "100"
+
+
+def test_retention_is_idempotent_and_self_audited():
+    old = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = datetime(2026, 7, 4, 12, 0, 0, tzinfo=timezone.utc)
+    clock = {"t": old}
+    events: list[tuple[str, dict]] = []
+    store = ae.AuditStore(
+        clock=lambda: clock["t"],
+        retention_days=90,
+        event_sink=lambda s, b: events.append((s, dict(b))),
+    )
+    store.record("kyc", "c1", {"ssn": "SECRET"})
+    clock["t"] = now
+    store.apply_retention(reason="r1", correlation_id="c1")
+    # second pass finds nothing new to age out
+    receipt2 = store.apply_retention(reason="r2", correlation_id="c1")
+    assert receipt2.purged_count == 0
+    # the retention action is itself an anchored audit entry + emits an event
+    assert any(e[0] == "audit.retention.applied" for e in events)
+    assert any(r["category"] == "retention.applied" for r in store.records("c1"))
+
+
 # ---- compliance screening (E017 / E087) -----------------------------------
 
 
