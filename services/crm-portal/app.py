@@ -113,6 +113,11 @@ from apex_elite_control_plane import register_apex_elite  # noqa: E402
 
 _apex_cp = register_apex_elite(app, "crm")
 
+# --- CRM Modernisation intelligence layer ---
+from crm_intelligence import register_crm_intelligence  # noqa: E402
+
+register_crm_intelligence(app)
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _crm_pg_dsn_from_env() -> Optional[str]:
