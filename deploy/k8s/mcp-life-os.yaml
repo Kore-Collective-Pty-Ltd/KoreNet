@@ -1,0 +1,119 @@
+# KoreNet MCP LIFE OS server — mcp-life-os.korenet.cloud
+# Read-only observability MCP surface over the Genesis Block 07 LIFE sovereign OS.
+# Exposes ONLY read tools (health, constitution, ledger supply/balance/validate,
+# ecosystem health, reputation, decision explain, revocation, event count).
+# NO financial execution — money-moving LIFE ops stay gated behind runbook-executor.
+#   az acr build --registry korenetsacr --image mcp-life-os-server:1.0.0 \
+#     --file Tools/mcp-life-os-server/Dockerfile Tools/mcp-life-os-server
+#   kubectl apply -f deploy/k8s/mcp-life-os.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-life-os-server
+  namespace: korenet-copilot
+  labels:
+    app: mcp-life-os-server
+    app.kubernetes.io/part-of: korenet-mcp-fleet
+    genesis-block: "07"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-life-os-server
+  template:
+    metadata:
+      labels:
+        app: mcp-life-os-server
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-fleet
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-life-os-server
+          image: korenetsacr.azurecr.io/mcp-life-os-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: HEALTH_PORT
+              value: "8080"
+            # Cross-namespace in-cluster address of the LIFE OS service.
+            - name: LIFE_OS_BASE_URL
+              value: "http://life-os.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-life-os-server
+  namespace: korenet-copilot
+  labels:
+    app: mcp-life-os-server
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      name: http
+  selector:
+    app: mcp-life-os-server
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-life-os-server
+  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mcp-life-os.korenet.cloud
+      secretName: wildcardcloudcert
+  rules:
+    - host: mcp-life-os.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-life-os-server
+                port:
+                  number: 80
