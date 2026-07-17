@@ -539,6 +539,38 @@ def _identity_from_register_auth() -> tuple[str, str] | None:
     return email, str(method)
 
 
+# Terminal 403 page for users who authenticate successfully at the tenant level
+# (register_auth admits any signed-in M365 user) but are not on the banking
+# portal's BANKING_AUTHORIZED_EMAILS allowlist. Shown INSTEAD of redirecting to
+# /auth/login, which would re-SSO and loop forever.
+NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KoreNet Banking — Access not authorized</title>
+<style>
+  body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,sans-serif;
+       display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .box{max-width:440px;padding:32px;background:#161b22;border:1px solid #30363d;border-radius:14px;text-align:center}
+  .lock{font-size:40px;margin-bottom:8px}
+  h1{font-size:19px;margin:0 0 10px}
+  p{color:#8b949e;font-size:13px;line-height:1.6;margin:8px 0}
+  .email{color:#c9a96e;font-weight:600}
+  .corr{color:#484f58;font-size:11px;margin-top:18px;word-break:break-all}
+  a{color:#58a6ff;text-decoration:none}
+</style></head><body>
+  <div class="box">
+    <div class="lock">&#128274;</div>
+    <h1>Access not authorized</h1>
+    <p>You are signed in as <span class="email">{{ user_email or 'your account' }}</span>,
+       but this account is not authorized for the KoreNet Banking portal.</p>
+    <p>If you believe this is an error, contact your KoreNet administrator to have your
+       account added to the banking access list.</p>
+    <p><a href="/auth/logout">Sign out</a></p>
+    <div class="corr">Reference: {{ correlation_id }}</div>
+  </div>
+</body></html>"""
+
+
 def require_auth(f):  # type: ignore[no-untyped-def]
     @wraps(f)
     def decorated(*args, **kwargs):  # type: ignore[no-untyped-def]
@@ -597,7 +629,36 @@ def require_auth(f):  # type: ignore[no-untyped-def]
                     return jsonify({"error": "Forbidden", "correlation_id": correlation_id}), 403
                 return redirect("/login?error=unauthorized")
 
-        # 4. No valid credential
+        # 4. Authenticated by the middleware but NOT authorized for this portal.
+        # register_auth.enforce_auth admits any signed-in tenant M365 user (session
+        # cookie) without checking BANKING_AUTHORIZED_EMAILS. If such a user is not
+        # on the banking allowlist, redirecting to /auth/login would silently re-SSO
+        # them and bounce them straight back here — an infinite auth loop (the
+        # "KoreOne card stuck in an auth loop" symptom). Return a clean, terminal
+        # 403 instead so the loop cannot form.
+        middleware_user = getattr(g, "_auth_user", None)
+        if middleware_user:
+            denied_email = (
+                (middleware_user.get("email") or middleware_user.get("sub") or "")
+                .strip()
+                .lower()
+            )
+            slog("warn", "auth_denied", reason="authenticated_not_authorized",
+                 email=denied_email, method=getattr(g, "_auth_method", "session"),
+                 path=request.path, correlation_id=correlation_id)
+            if request.path.startswith("/api/"):
+                return jsonify({
+                    "error": "Forbidden",
+                    "detail": "Your account is not authorized for the banking portal.",
+                    "correlation_id": correlation_id,
+                }), 403
+            return render_template_string(
+                NOT_AUTHORIZED_TEMPLATE,
+                user_email=denied_email,
+                correlation_id=correlation_id,
+            ), 403
+
+        # 5. No valid credential
         slog("warn", "auth_denied", reason="no_credentials",
              path=request.path, ip=_client_ip(), correlation_id=correlation_id)
         if request.path.startswith("/api/"):
