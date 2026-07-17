@@ -1,0 +1,8 @@
+environment         = "prod"
+name_prefix         = "korenet"
+location            = "southafricanorth"
+allowed_locations   = ["southafricanorth", "southafricawest"]
+acr_replica_locations = ["southafricawest"]
+tenant_id           = "00000000-0000-0000-0000-000000000000"
+aad_admin_object_id = "00000000-0000-0000-0000-000000000000"
+aad_admin_name      = "korenet-platform-admins"

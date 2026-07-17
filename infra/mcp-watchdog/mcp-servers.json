@@ -6,7 +6,7 @@
     "maxRestartAttempts": 5,
     "restartCooldownSeconds": 60,
     "healthTimeoutSeconds": 5,
-    "logPath": "C:\\Code\\KoreNetFinal\\KoreNet\\infra\\mcp-watchdog\\logs",
+    "logPath": "C:\\Code\\korenetnew\\infra\\mcp-watchdog\\logs",
     "publishToEventBus": true,
     "eventBusEndpoint": "https://api.korenet.cloud/api/v1/events/error",
     "eventBusTopic": "korenet-infrastructure-errors"
@@ -30,7 +30,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/korenet-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_KORENET"
     },
@@ -52,7 +52,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/eventbus-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_EVENTBUS"
     },
@@ -74,7 +74,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/graph-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_GRAPH"
     },
@@ -96,7 +96,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/runbook-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_RUNBOOK"
     },
@@ -120,7 +120,7 @@
         "--port",
         "9095"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-payment-errors",
       "errorCode": "MCP_SERVER_DOWN_PAYMENTS"
     },
@@ -144,7 +144,7 @@
         "--port",
         "9096"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_SETTLEMENT"
     },
@@ -168,7 +168,7 @@
         "--port",
         "9097"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_ULL"
     },
@@ -192,7 +192,7 @@
         "--port",
         "9098"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_ESCROW_SMART_CONTRACTS"
     },
@@ -216,7 +216,7 @@
         "--port",
         "9099"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_ATOMIC_SETTLEMENT"
     },
@@ -240,7 +240,7 @@
         "--port",
         "9100"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_CONTROL_PLANE"
     },
@@ -262,7 +262,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/fabric-proxy-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_FABRIC_PROXY"
     },
@@ -284,7 +284,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/redis-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_REDIS"
     },
@@ -306,7 +306,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/devin-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_DEVIN"
     },
@@ -328,7 +328,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/foundry-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_FOUNDRY_TOOLKIT"
     },
@@ -352,7 +352,7 @@
         "--port",
         "9113"
       ],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_POSTGRES"
     },
@@ -369,7 +369,7 @@
       "restartArgs": ["restart", "github-mcp"],
       "fallbackRestartCommand": "npx",
       "fallbackRestartArgs": ["@korenet/github-mcp@latest", "--port", "9114"],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_GITHUB"
     },
@@ -386,16 +386,186 @@
       "restartArgs": ["restart", "koreoracle-mcp"],
       "fallbackRestartCommand": "npx",
       "fallbackRestartArgs": ["@korenet/koreoracle-mcp@latest", "--port", "9115"],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_KOREORACLE"
+    },
+    {
+      "name": "memory-mcp",
+      "description": "KoreNet Memory MCP — persistent cross-agent Knowledge Memory Fabric (episodic/semantic/procedural/economic/collective) over pgvector, with confidence scoring, reinforcement, lineage and immutable audit anchoring. Fail-closed, event-emitting, no financial execution.",
+      "port": 9116,
+      "healthUrl": "https://mcp-memory.korenet.cloud/health",
+      "mcpUrl": "https://mcp-memory.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "memory-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/memory-mcp@latest", "--port", "9116"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_MEMORY"
+    },
+    {
+      "name": "genesis-mcp",
+      "description": "KoreNet Genesis MCP — canonical truth anchoring over an immutable SHA-256 hash chain (Genesis Block 07): knowledge/memory-root anchors, sovereign state snapshots, universal provenance, and truth-chain verification. Fail-closed, event-emitting, no value transfer.",
+      "port": 9117,
+      "healthUrl": "https://mcp-genesis.korenet.cloud/health",
+      "mcpUrl": "https://mcp-genesis.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "genesis-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/genesis-mcp@latest", "--port", "9117"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_GENESIS"
+    },
+    {
+      "name": "economic-brain-mcp",
+      "description": "KoreNet Economic Brain MCP — shadow-mode monetary reasoning: economic-signal memory, liquidity prediction, monetary-policy simulation, capital optimization, corridor reasoning. Analysis-ONLY, zero financial execution, fail-closed, exact numeric.",
+      "port": 9118,
+      "healthUrl": "https://mcp-economic-brain.korenet.cloud/health",
+      "mcpUrl": "https://mcp-economic-brain.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "economic-brain-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/economic-brain-mcp@latest", "--port", "9118"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_ECONOMIC_BRAIN"
+    },
+    {
+      "name": "dream-mcp",
+      "description": "KoreNet Dream/Training MCP — offline recursive vector-memory evolution over the Knowledge Memory Fabric: dream-state consolidation, time-decay, access-reinforcement, duplicate distillation, training-batch export. dryRun-default, fail-closed, no financial execution.",
+      "port": 9119,
+      "healthUrl": "https://mcp-dream.korenet.cloud/health",
+      "mcpUrl": "https://mcp-dream.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "dream-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/dream-mcp@latest", "--port", "9119"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_DREAM"
+    },
+    {
+      "name": "coordinator-mcp",
+      "description": "KoreNet Multi-Agent Coordinator MCP — fleet cognition: capability directory, coordination task board, load-aware routing, collective-decision quorum/voting. Fail-closed, event-emitting, no financial execution.",
+      "port": 9120,
+      "healthUrl": "https://mcp-coordinator.korenet.cloud/health",
+      "mcpUrl": "https://mcp-coordinator.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "coordinator-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/coordinator-mcp@latest", "--port", "9120"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_COORDINATOR"
+    },
+    {
+      "name": "knowledge-graph-mcp",
+      "description": "KoreNet Knowledge Graph MCP — sovereign entity/relation graph with recursive traversal, neighborhood expansion, and shortest-path finding over agent knowledge. Fail-closed, event-emitting, no financial execution.",
+      "port": 9121,
+      "healthUrl": "https://mcp-knowledge-graph.korenet.cloud/health",
+      "mcpUrl": "https://mcp-knowledge-graph.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "knowledge-graph-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/knowledge-graph-mcp@latest", "--port", "9121"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_KNOWLEDGE_GRAPH"
+    },
+    {
+      "name": "presence-mcp",
+      "description": "KoreNet Presence MCP — real-time fleet presence/awareness: agent heartbeats, attention focus, environmental signals, global situational-model snapshot with staleness detection. Fail-closed, event-emitting, no financial execution.",
+      "port": 9122,
+      "healthUrl": "https://mcp-presence.korenet.cloud/health",
+      "mcpUrl": "https://mcp-presence.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "presence-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/presence-mcp@latest", "--port", "9122"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_PRESENCE"
+    },
+    {
+      "name": "intent-mcp",
+      "description": "KoreNet Intent MCP — goal/intent modelling: intent declaration, goal decomposition into subgoal trees, preference learning, deterministic next-goal prediction. Fail-closed, event-emitting, no financial execution.",
+      "port": 9123,
+      "healthUrl": "https://mcp-intent.korenet.cloud/health",
+      "mcpUrl": "https://mcp-intent.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "intent-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/intent-mcp@latest", "--port", "9123"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_INTENT"
+    },
+    {
+      "name": "sovereign-signing-mcp",
+      "description": "KoreNet Sovereign Signing MCP — quantum-resistant hybrid identity/signing: LICK HMAC-SHA256 + Ed25519 hybrid envelopes with timestamp/nonce anti-replay, PQC-pluggable (ML-DSA slot). Keys Key Vault-backed, never inline. Fail-closed, no financial execution.",
+      "port": 9124,
+      "healthUrl": "https://mcp-sovereign-signing.korenet.cloud/health",
+      "mcpUrl": "https://mcp-sovereign-signing.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "CRITICAL",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "sovereign-signing-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/sovereign-signing-mcp@latest", "--port", "9124"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-vault-errors",
+      "errorCode": "MCP_SERVER_DOWN_SOVEREIGN_SIGNING"
+    },
+    {
+      "name": "simulation-mcp",
+      "description": "KoreNet Simulation MCP — deterministic counterfactual/what-if scenario engine (brain Reasoning layer): exact fixed-point scenario runs, replay, and comparison. Shadow/compute only, fail-closed, no financial execution.",
+      "port": 9125,
+      "healthUrl": "https://mcp-simulation.korenet.cloud/health",
+      "mcpUrl": "https://mcp-simulation.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "simulation-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/simulation-mcp@latest", "--port", "9125"],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_SIMULATION"
     },
     {
       "name": "auditor-mcp",
       "description": "KoreNet Auditor MCP — READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth — no static JWT.",
       "port": 9116,
-      "healthUrl": "https://mcp-auditor.korenet.cloud/health",
-      "mcpUrl": "https://mcp-auditor.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9116/health",
+      "mcpUrl": "http://127.0.0.1:9116/mcp",
       "transport": "http",
       "severity": "MEDIUM",
       "accessLevel": "READ_ONLY",
@@ -404,7 +574,7 @@
       "restartArgs": ["restart", "auditor-mcp"],
       "fallbackRestartCommand": "node",
       "fallbackRestartArgs": ["infra/mcp-watchdog/servers/auditor-mcp.js"],
-      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_AUDITOR"
     }
