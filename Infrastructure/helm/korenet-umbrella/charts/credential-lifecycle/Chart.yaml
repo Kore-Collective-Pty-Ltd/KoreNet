@@ -1,6 +1,0 @@
-apiVersion: v2
-name: credential-lifecycle
-description: KoreNet credential-lifecycle service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

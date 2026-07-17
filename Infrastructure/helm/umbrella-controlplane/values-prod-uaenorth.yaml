@@ -1,6 +1,0 @@
-# values-prod-uaenorth.yaml — UAE North cluster overrides for Umbrella Control Plane
-# Cluster: akskorenet-uaenorth
-# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-uaenorth.yaml
-
-workloadIdentity:
-  userAssignedIdentityID: "03cfe844-9c59-4d2f-b542-541dad5154bb"

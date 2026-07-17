@@ -1,6 +1,0 @@
-apiVersion: v2
-name: koreswiftnet
-description: KoreSwiftNet Gateway - ISO20022 payment processing with comprehensive KoreNet integration
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

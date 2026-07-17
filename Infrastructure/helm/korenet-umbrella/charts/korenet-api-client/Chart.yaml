@@ -1,7 +1,0 @@
-apiVersion: v2
-name: korenet-api-client
-description: KoreNet API Client - API Client Service Library
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: services
