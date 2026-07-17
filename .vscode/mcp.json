@@ -272,6 +272,110 @@
 			"type": "http",
 			"url": "https://mcp-korepay.korenet.cloud/mcp"
 		},
+		"kors-mcp": {
+			"type": "http",
+			"url": "https://mcp-kors.korenet.cloud/mcp"
+		},
+		"pnr-mcp": {
+			"type": "http",
+			"url": "https://mcp-pnr.korenet.cloud/mcp"
+		},
+		"gbcc-mcp": {
+			"type": "http",
+			"url": "https://mcp-gbcc.korenet.cloud/mcp"
+		},
+		"koreops-mcp": {
+			"type": "http",
+			"url": "https://mcp-koreops.korenet.cloud/mcp"
+		},
+		"korerouter-mcp": {
+			"type": "http",
+			"url": "https://mcp-korerouter.korenet.cloud/mcp"
+		},
+		"korebridge-mcp": {
+			"type": "http",
+			"url": "https://mcp-korebridge.korenet.cloud/mcp"
+		},
+		"koretradex-mcp": {
+			"type": "http",
+			"url": "https://mcp-koretradex.korenet.cloud/mcp"
+		},
+		"flashloan-mcp": {
+			"type": "http",
+			"url": "https://mcp-flashloan.korenet.cloud/mcp"
+		},
+		"onboarding-mcp": {
+			"type": "http",
+			"url": "https://mcp-onboarding.korenet.cloud/mcp"
+		},
+		"reconciliation-mcp": {
+			"type": "http",
+			"url": "https://mcp-reconciliation.korenet.cloud/mcp"
+		},
+		"fundstracker-mcp": {
+			"type": "http",
+			"url": "https://mcp-fundstracker.korenet.cloud/mcp"
+		},
+		"corebanking-mcp": {
+			"type": "http",
+			"url": "https://mcp-corebanking.korenet.cloud/mcp"
+		},
+		"railsync-mcp": {
+			"type": "http",
+			"url": "https://mcp-railsync.korenet.cloud/mcp"
+		},
+		"stablecoin-mcp": {
+			"type": "http",
+			"url": "https://mcp-stablecoin.korenet.cloud/mcp"
+		},
+		"onekore-mcp": {
+			"type": "http",
+			"url": "https://mcp-onekore.korenet.cloud/mcp"
+		},
+		"governance-mcp": {
+			"type": "http",
+			"url": "https://mcp-governance.korenet.cloud/mcp"
+		},
+		"ledger-mcp": {
+			"type": "http",
+			"url": "https://mcp-ledger.korenet.cloud/mcp"
+		},
+		"bank-mcp": {
+			"type": "http",
+			"url": "https://mcp-bank.korenet.cloud/mcp"
+		},
+		"blockchainmonitor-mcp": {
+			"type": "http",
+			"url": "https://mcp-blockchainmonitor.korenet.cloud/mcp"
+		},
+		"compliance-mcp": {
+			"type": "http",
+			"url": "https://mcp-compliance.korenet.cloud/mcp"
+		},
+		"forex-mcp": {
+			"type": "http",
+			"url": "https://mcp-forex.korenet.cloud/mcp"
+		},
+		"koreaudit-mcp": {
+			"type": "http",
+			"url": "https://mcp-koreaudit.korenet.cloud/mcp"
+		},
+		"korehq-mcp": {
+			"type": "http",
+			"url": "https://mcp-korehq.korenet.cloud/mcp"
+		},
+		"korenation-mcp": {
+			"type": "http",
+			"url": "https://mcp-korenation.korenet.cloud/mcp"
+		},
+		"lickdashboard-mcp": {
+			"type": "http",
+			"url": "https://mcp-lickdashboard.korenet.cloud/mcp"
+		},
+		"omniview-mcp": {
+			"type": "http",
+			"url": "https://mcp-omniview.korenet.cloud/mcp"
+		},
 		"kubernetes": {
 			"type": "stdio",
 			"command": "C:\\Program Files\\nodejs\\npx.cmd",

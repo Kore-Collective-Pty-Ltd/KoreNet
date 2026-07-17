@@ -1,0 +1,74 @@
+{
+  "service": "bank",
+  "baseEnv": "FASTAPI_URL",
+  "baseDefault": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+  "errorTopic": "korenet-settlement-errors",
+  "category": "settlement",
+  "tools": [
+    {
+      "name": "bank_getStatus",
+      "description": "Get bank dashboard status.",
+      "path": "/api/bank-dashboard/status",
+      "params": []
+    },
+    {
+      "name": "bank_getOverview",
+      "description": "Get bank dashboard overview.",
+      "path": "/api/bank-dashboard/overview",
+      "params": []
+    },
+    {
+      "name": "bank_getMetrics",
+      "description": "Get bank dashboard metrics.",
+      "path": "/api/bank-dashboard/metrics",
+      "params": []
+    },
+    {
+      "name": "bank_listBanks",
+      "description": "List banks.",
+      "path": "/api/bank-dashboard/banks",
+      "params": []
+    },
+    {
+      "name": "bank_getBank",
+      "description": "Get a bank by code.",
+      "path": "/api/bank-dashboard/banks/{bank_code}",
+      "params": [
+        {
+          "name": "bank_code",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "bank_listCorrespondents",
+      "description": "List correspondent banks.",
+      "path": "/api/bank-dashboard/correspondents",
+      "params": []
+    },
+    {
+      "name": "bank_getOnboardingQueue",
+      "description": "Get bank onboarding queue.",
+      "path": "/api/bank-dashboard/onboarding/queue",
+      "params": []
+    },
+    {
+      "name": "bank_getConnectivityStatus",
+      "description": "Get bank connectivity status.",
+      "path": "/api/bank-dashboard/connectivity/status",
+      "params": []
+    },
+    {
+      "name": "bank_getNostroCoverage",
+      "description": "Get nostro coverage.",
+      "path": "/api/bank-dashboard/nostro/coverage",
+      "params": []
+    },
+    {
+      "name": "bank_getRecentTransactions",
+      "description": "Get recent bank transactions.",
+      "path": "/api/bank-dashboard/transactions/recent",
+      "params": []
+    }
+  ]
+}
