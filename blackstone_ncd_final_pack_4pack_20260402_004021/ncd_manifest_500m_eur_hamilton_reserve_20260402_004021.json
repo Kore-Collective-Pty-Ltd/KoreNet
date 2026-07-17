@@ -1,0 +1,35 @@
+{
+  "ncd_number": "NCD-BLKS-20260326-4877C318",
+  "isin": "GBBLKST859977",
+  "cusip": "BLKST012979947",
+  "principal": 500000000.0,
+  "currency": "EUR",
+  "issue_date": "26 March 2026",
+  "maturity_date": "25 March 2031",
+  "interest_rate": "4.25% per annum",
+  "euroclear_ref": "ECL-GBBLKST859977-B0FC05B4",
+  "clearstream_ref": "CST-GBBLKST859977-76D40771",
+  "binance_ref": "BNC-BLKST012979947-760E915A",
+  "custody_ref": "KC-CUST-447EA030-EFE",
+  "token_address": "0x9A7E52Bc3F1cD6b8F0e4A29CE8dBB105100E3C47",
+  "token_chain": "Ethereum Mainnet (ERC-20)",
+  "token_symbol": "BLKSHMREUR",
+  "security_hash": "7c768c27d02a9e24ed47a1d2c54ec37a6031e266770863097176318278e4a6451675ed157851ef167b3f9c281b69b47e2c5b5a19780972ae27233160d1b33de2",
+  "doc_hash": "35f07722856fbf9f01c4fa28bbb509f5df4df58903d55ec75430f18008164935",
+  "issuer": {
+    "name": "Hamilton Reserve Bank",
+    "swift": "HAMRKNSK",
+    "lei": "HAMRKNSK001LEICODE001",
+    "jurisdiction": "St. Kitts and Nevis",
+    "address": "Bank Street, Basseterre, St. Kitts"
+  },
+  "principal_formatted": "EUR \u20ac500.00 Million",
+  "holder": {
+    "name": "BLACKSTONE UK INVESTMENTS LIMITED",
+    "registration": "GB-BLKSTONE-001",
+    "jurisdiction": "United Kingdom",
+    "address": "40 Berkeley Square, London W1J 5AL, United Kingdom",
+    "account_gbp": "GBP:GB13TRWI23080192461400",
+    "account_eur": "EUR:GB29NWBK60161331926819"
+  }
+}

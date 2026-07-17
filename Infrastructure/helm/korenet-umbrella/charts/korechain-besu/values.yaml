@@ -1,0 +1,238 @@
+# KoreChain Besu (EVM execution layer, chainId 7777)
+# Clique PoA, single-signer genesis; more signers can be proposed on-chain post-genesis.
+enabled: true
+
+# Keep the in-cluster service name stable ("korechain-besu") regardless of the
+# umbrella release name so peer charts (korechain-blockscout, korechain-api)
+# can dial http://korechain-besu:8545 / ws://korechain-besu:8546 without
+# needing to know the release prefix.
+fullnameOverride: korechain-besu
+nameOverride: korechain-besu
+
+replicaCount: 1
+
+image:
+  repository: hyperledger/besu
+  tag: "25.5.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  name: korechain-besu
+
+# Chain configuration ------------------------------------------------------------------
+chain:
+  chainId: 7777
+  networkName: korechain
+  # Clique parameters
+  consensus: clique
+  clique:
+    period: 5        # block time seconds
+    epoch: 30000
+  # Hard-fork schedule for Clique PoA chain.
+  # shanghaiTime/cancunTime set to far-future to avoid activating withdrawal validation
+  # (EIP-4895) which Clique does not implement in mined blocks.
+  hardforks:
+    shanghaiTime: 9999999999
+    cancunTime: 9999999999
+  gasLimit: "0x1C9C380"   # 30,000,000
+  difficulty: "0x1"
+  # Clique signer address(es) — derived from KORECHAIN-SIGNER-KEY in AKV koreconfigsa.
+  # Using the deployer key address as the canonical signer for chainId 7777.
+  # Run real_evm_genesis_orchestrator.py to rotate to a dedicated signer key.
+  signerAddresses:
+    - "f39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+  # Genesis allocations (wei). Both signer and deployer funded for Clique operation.
+  alloc:
+    f39fd6e51aad88f6f4ce6ab8827279cfffb92266:
+      balance: "0x21e19e0c9bab2400000"
+
+# RPC + P2P ----------------------------------------------------------------------------
+rpc:
+  http:
+    enabled: true
+    port: 8545
+    host: "0.0.0.0"
+    # Public-facing ingress — ship with the minimum safe API surface by default.
+    # ADMIN / TXPOOL / DEBUG are intentionally disabled to avoid exposing
+    # admin_addPeer / txpool leakage / debug_traceTransaction DoS vectors on
+    # rpc.korenet.cloud. Operators that need them can enable via values
+    # override on an internal (non-ingress) instance.
+    apis: ["ETH", "NET", "WEB3", "CLIQUE"]
+    corsOrigins: ["*"]
+    maxActiveConnections: 1000
+  ws:
+    enabled: true
+    port: 8546
+    host: "0.0.0.0"
+    apis: ["ETH", "NET", "WEB3", "CLIQUE"]
+  graphql:
+    enabled: false
+    port: 8547
+  metrics:
+    enabled: true
+    port: 9545
+
+p2p:
+  enabled: true
+  port: 30303
+  discovery: true
+  maxPeers: 50
+  hostAllowlist: ["*"]
+  # Boot nodes (enodes). Populate after first signer is up.
+  bootnodes: []
+
+# Key Vault integration (Azure Key Vault CSI driver) ----------------------------------
+keyVault:
+  enabled: true
+  name: koreconfigsa
+  tenantId: ""             # injected at deploy time via --set workloadIdentity.tenantId=
+  clientId: ""             # injected at deploy time via --set workloadIdentity.clientId=
+  useVMManagedIdentity: "true"  # use cluster VM managed identity (same as blockscout SPC)
+  secrets:
+    # Clique signer private key (32-byte hex, no 0x prefix)
+    signerKey:
+      keyVaultSecretName: KORECHAIN-SIGNER-KEY
+      mountFile: signer.key
+    # Deployer private key for ecosystem contract deployment (separate from signer)
+    deployerKey:
+      keyVaultSecretName: KORECHAIN-DEPLOYER-KEY
+      mountFile: deployer.key
+    # JWT secret for engine API auth (future-proofing)
+    jwtSecret:
+      keyVaultSecretName: KORECHAIN-JWT-SECRET
+      mountFile: jwt.hex
+
+# Service ------------------------------------------------------------------------------
+service:
+  type: ClusterIP
+  http:
+    port: 8545
+    targetPort: 8545
+  ws:
+    port: 8546
+    targetPort: 8546
+  p2p:
+    port: 30303
+    targetPort: 30303
+  metrics:
+    port: 9545
+    targetPort: 9545
+
+# Ingress ------------------------------------------------------------------------------
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+  hosts:
+    - host: rpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          port: 8545
+    - host: korechain-rpc.kore.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          port: 8545
+    - host: ws.rpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          port: 8546
+  tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - rpc.korenet.cloud
+        - korechain-rpc.kore.korenet.cloud
+        - ws.rpc.korenet.cloud
+
+# Persistence --------------------------------------------------------------------------
+persistence:
+  enabled: true
+  storageClass: "managed-csi-premium"
+  accessMode: ReadWriteOnce
+  size: 1000Gi
+  mountPath: /data
+
+# Resources ----------------------------------------------------------------------------
+resources:
+  requests:
+    cpu: 100m
+    memory: 2Gi
+  limits:
+    cpu: 8
+    memory: 16Gi
+
+nodeSelector:
+  agentpool: addpool2
+tolerations: []
+affinity: {}
+
+# Monitoring ---------------------------------------------------------------------------
+serviceMonitor:
+  enabled: true
+  interval: 15s
+  path: /metrics
+  labels:
+    release: prometheus
+
+# Pod security ------------------------------------------------------------------------
+podSecurityContext:
+  fsGroup: 1000
+  runAsUser: 1000
+  runAsGroup: 1000
+  runAsNonRoot: true
+
+securityContext:
+  readOnlyRootFilesystem: false  # Besu writes logs to ./
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+# Extra env -----------------------------------------------------------------------------
+env:
+  - name: BESU_LOGGING
+    value: INFO
+  - name: BLOCKCHAIN_MODE
+    value: PRODUCTION
+  - name: NO_MOCKS
+    value: 'true'
+  - name: NO_STUBS
+    value: 'true'
+  - name: NO_SIMULATION
+    value: 'true'
+  - name: KORECHAIN_NETWORK
+    value: mainnet
+  - name: KORECHAIN_CHAIN_ID
+    value: "7777"
+  # Fallback signer key used by verify-genesis initContainer when the AKV CSI
+  # mount is empty (e.g. workload-identity not yet bound). Raw hex, no 0x prefix.
+  # Matches the deployer key address encoded in chain.signerAddresses above.
+  - name: KORECHAIN_SIGNER_KEY_OVERRIDE
+    value: "ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+
+# Startup/liveness/readiness probes ---------------------------------------------------
+# tcpSocket probes are used because Besu only serves /liveness and /readiness
+# on the JSON-RPC port when --rpc-http-health-checks-enabled is set.
+# tcpSocket simply checks the port is open, which is sufficient here.
+probes:
+  readiness:
+    tcpSocket:
+      port: 8545
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 6
+  liveness:
+    tcpSocket:
+      port: 8545
+    initialDelaySeconds: 60
+    periodSeconds: 30
+    failureThreshold: 3

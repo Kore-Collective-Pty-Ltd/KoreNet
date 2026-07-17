@@ -1,0 +1,71 @@
+═══════════════════════════════════════════════════════════════
+                    KORE COLLECTIVE PTY LTD
+                    PAYMENT CONFIRMATION
+                     EMIRATES 5M USD
+═══════════════════════════════════════════════════════════════
+
+PAYMENT CONFIRMED
+Confirmation Date: 2025-09-24 15:58:21 UTC
+Payment ID: EMIRATES-5M-USD-1758729501
+KoreID: KORE-TXN-09242521/BD31-7BD1
+UETR: 56cff103-b495-4588-ac84-2ed1f659d67e
+
+PAYMENT DETAILS
+Amount: USD 5,000,000.00
+Amount in Words: FIVE MILLION US DOLLARS
+Currency: USD
+Payment Type: Flash Settlement
+Settlement Mode: T+0 (Same Day Value)
+Status: COMPLETED
+
+BENEFICIARY INFORMATION
+Name: KHADIJA ISLAM PERFUME TRADING L.L.C
+Account: 3708501517102
+IBAN: AE100340003708501517102
+Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
+SWIFT: MEBLAEADXXX
+Country: UNITED ARAB EMIRATES
+
+PAYMENT EXECUTION
+Execution Time: 2025-09-24T15:58:21.185228+00:00Z
+Value Date: 2025-09-24
+Settlement: IMMEDIATE (T+0)
+Force Credit: APPLIED
+Emergency Priority: HIGH
+
+COMPLIANCE VERIFICATION
+✓ AML Screening: PASSED
+✓ Sanctions Check: CLEAR
+✓ KYC Verification: APPROVED
+✓ Regulatory Compliance: SARB, CBUAE
+✓ Risk Assessment: LOW
+
+TECHNICAL CONFIRMATION
+Flash Settlement: SUCCESSFUL
+ULL Broadcast: COMPLETED
+Escrow Contract: CONCLUDED
+Balance Verification: CONFIRMED
+Documentation: COMPLETE
+
+AUTHORIZATION TRAIL
+Initiated By: system@korenet.cloud
+Authorization: Superadmin Override
+LICK Authentication: VERIFIED
+Release Codes: GENERATED (5)
+Approval Status: BYPASSED (SUPERADMIN)
+
+SETTLEMENT CONFIRMATION
+Settlement Status: COMPLETED
+Credit Confirmation: IMMEDIATE
+Available Balance: VERIFIED
+Reconciliation: SUCCESSFUL
+Final Status: CONFIRMED
+
+═══════════════════════════════════════════════════════════════
+This confirmation certifies the successful completion of the
+payment with immediate settlement and full compliance verification.
+
+Digital Security: LICK HMAC, Digital Signature, Blockchain Anchor
+Verification URL: https://verify.korenet.cloud/EMIRATES-5M-USD-1758729501
+Support: bryan@korenet.cloud
+═══════════════════════════════════════════════════════════════

@@ -1,0 +1,33 @@
+{{- if .Values.cronJobs.reconciliation.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "payment-reconciliation.fullname" . }}-reconciliation
+  labels: {{ include "payment-reconciliation.labels" . | nindent 4 }}
+    app.kubernetes.io/component: cronjob
+spec:
+  schedule: {{ .Values.cronJobs.reconciliation.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels: {{ include "payment-reconciliation.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: cronjob
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "payment-reconciliation.serviceAccountName" . }}
+          restartPolicy: OnFailure
+          containers:
+          - name: reconciliation
+            image: "{{ .Values.cronJobs.reconciliation.image.repository }}:{{ .Values.cronJobs.reconciliation.image.tag }}"
+            command:
+              {{- toYaml .Values.cronJobs.reconciliation.command | nindent 14 }}
+            env:
+            {{- toYaml .Values.env | nindent 14 }}
+{{- end }}

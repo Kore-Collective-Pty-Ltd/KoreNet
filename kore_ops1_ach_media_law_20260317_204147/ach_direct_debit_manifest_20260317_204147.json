@@ -1,0 +1,109 @@
+{
+  "manifestVersion": "77.7.7",
+  "transferType": "ACH_DIRECT_DEBIT",
+  "generatedAt": "2026-03-17T20:41:47.208710+00:00",
+  "identifiers": {
+    "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+    "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+    "trn": "KOPS1-ACH-20260317-95FCCE",
+    "msgId": "MSG-5B7FE683BC",
+    "escrowAddress": "0xbff4d881affaba596e867cc5580f93235db10810"
+  },
+  "transfer": {
+    "amount": "100000000.00",
+    "amountFormatted": "USD 100,000,000.00",
+    "currency": "USD",
+    "reference": "Kore Collective",
+    "settlementType": "T+0",
+    "rail": "ACH Direct Debit"
+  },
+  "source": {
+    "accountName": "Kore ops1",
+    "entity": "Kore Collective Pty Ltd",
+    "bank": "Wells Fargo Bank, N.A.",
+    "swift": "WFBIUS6S",
+    "routing": "121000248",
+    "balanceBefore": "10000000000.00",
+    "balanceAfter": "9900000000.00"
+  },
+  "beneficiary": {
+    "accountName": "Media Law Group IOLTA Account",
+    "accountHolder": "Laura Ann Lavi, Esq.",
+    "accountNumber": "2861998850",
+    "bank": "Wells Fargo Bank, N.A.",
+    "swift": "WFBIUS6S",
+    "routing": "121000248",
+    "achRouting": "125008547",
+    "branchAddress": "12739 Lake City Way NE, Seattle, WA 98125"
+  },
+  "authentication": {
+    "lickVariants": [
+      "UNIVERSAL",
+      "SOVEREIGN",
+      "OMEGA_ULTRA",
+      "TREASURY",
+      "SETTLEMENT",
+      "ESCROW",
+      "VAULT",
+      "COMPLIANCE",
+      "AUDIT",
+      "GOVERNANCE",
+      "BLOCKCHAIN",
+      "SWIFT",
+      "CORRESPONDENT",
+      "NOSTRO",
+      "UETR",
+      "GPI",
+      "FINALIZE"
+    ],
+    "lickVariantCount": 17,
+    "uvModes": [
+      "TRACE_FULL",
+      "LEDGER_DEEP",
+      "SETTLEMENT_VERBOSE",
+      "COMPLIANCE_AUDIT",
+      "BLOCKCHAIN_ANCHOR",
+      "GPI_TRACK"
+    ],
+    "uvModeCount": 6,
+    "omnivisionModes": [
+      "FULL_SPECTRUM",
+      "DEEP_TRACE",
+      "LEDGER_VISIBILITY",
+      "CORRESPONDENT_TRACKING",
+      "SETTLEMENT_MONITORING",
+      "COMPLIANCE_OVERSIGHT"
+    ],
+    "omnivisionModeCount": 6,
+    "mTlsCertificate": "SUPERADMIN (entity-level)"
+  },
+  "authorizedSigners": [
+    {
+      "name": "Bryan Maiden",
+      "role": "SUPERADMIN"
+    },
+    {
+      "name": "General Benjii",
+      "role": "ADMIN"
+    },
+    {
+      "name": "Settlement Executor",
+      "role": "EXECUTOR"
+    },
+    {
+      "name": "Treasury",
+      "role": "APPROVER"
+    }
+  ],
+  "releaseCodes": {
+    "certificateHash": "d9142fd30c1d634152cbec164b270206",
+    "settlementTxId": "KESF-20260317-d113d077",
+    "releaseId": "REL-20260317204147-02a873",
+    "complianceCertNo": "CC-20260317-b2194c50",
+    "primaryPidCode": "PID-P-BDEEAA06",
+    "secondaryPidCode": "PID-S-E69FDF86",
+    "verificationHash": "06dd0b15d818708b3884e3efd2b0f0a4",
+    "ottCode": "OTT-20260317204147-5F978218"
+  },
+  "status": "SETTLED"
+}

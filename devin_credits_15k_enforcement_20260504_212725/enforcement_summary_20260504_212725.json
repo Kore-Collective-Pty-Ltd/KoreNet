@@ -1,0 +1,207 @@
+{
+  "session_id": "DCE-15K-USD-20260504212725-E3B44DF2",
+  "enforcement_type": "CONSOLIDATED_DEVIN_CREDITS_ENFORCEMENT",
+  "user": {
+    "user_email": "bryanvillage45@gmail.com",
+    "settlement_identity": "bryan@korenet.cloud",
+    "account_type": "DEVIN_SESSION",
+    "operator": "bryan-maiden"
+  },
+  "total_credits_enforced": 3,
+  "total_amount": "15000.00",
+  "currency": "USD",
+  "settlement_type": "T+0",
+  "gfo_code": "777",
+  "credits": [
+    {
+      "credit_number": 1,
+      "kore_id": "KORE-DCE1-04052625/249E-5AA6",
+      "uetr": "b0993886-0d55-4bbe-898f-6a2eb1751d4c",
+      "trn": "TRN-DCE1-5000-USD-20260504212725",
+      "mx_message_id": "PACS008-DCE1-20260504-B41107A7",
+      "pacs008_id": "INSTR-DCE1-20260504212725-177111",
+      "escrow_id": "ESC-DCE1-EFEB39BFD7E6",
+      "amount": "5000.00",
+      "currency": "USD",
+      "purpose": "Devin DevOps Credits Purchase",
+      "original_script": "execute_devin_credits_payment_5000usd.py",
+      "original_status": "NEVER_EXECUTED",
+      "enforcement_status": "ENFORCED",
+      "settlement_status": "ACSC",
+      "apo_state": "SPENDABLE",
+      "production_rail": "ENFORCED",
+      "sovereign_stack": {
+        "lick_variants": 29,
+        "uv_modes": 12,
+        "gfo_operations": 16,
+        "omnifinal_phases": 6,
+        "release_steps": 8,
+        "ull_targets": 15
+      },
+      "release_codes": {
+        "certificate_hash": "9befffff580f4f42785cb799785b5912",
+        "settlement_txn_id": "KESF-20260504-03c7d1c50af4",
+        "release_id": "REL-20260504_212725-C6538E20",
+        "compliance_certificate_number": "CC-20260504-4855df8e2a69",
+        "primary_pid": "PID-P-EAD7B630E8E1",
+        "secondary_pid": "PID-S-AA9942207AA6",
+        "verification_hash": "4eeaf22620a7ab7c3a0ba5b46cf4a38d5fb3c0bb9da503bf667884dfc52fa3dd",
+        "escrow_contract_address": "0x5a9308d55bcf4294a28d5d673fced4a1",
+        "blockchain_anchor_hash": "9183333e8ed2a937ada65877c3c1c5e19e2ca7ee590b6a3def3f9b47a2c91a51"
+      },
+      "notarization": {
+        "BW Maiden": {
+          "role": "Governor",
+          "status": "VERIFIED"
+        },
+        "General Benjii": {
+          "role": "Military Signatory",
+          "status": "VERIFIED"
+        },
+        "Kore Society Sovereign DAO Cooperative": {
+          "role": "DAO Authority",
+          "status": "VERIFIED"
+        },
+        "Notary Public": {
+          "role": "Legal Witness",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "credit_number": 2,
+      "kore_id": "KORE-DCE2-04052636/EAFA-8279",
+      "uetr": "4b3cc3dd-3a60-4cdf-9449-301be17d0b62",
+      "trn": "TRN-DCE2-5000-USD-20260504212725",
+      "mx_message_id": "PACS008-DCE2-20260504-F73EC970",
+      "pacs008_id": "INSTR-DCE2-20260504212736-030F6B",
+      "escrow_id": "ESC-DCE2-DE55BDAC0139",
+      "amount": "5000.00",
+      "currency": "USD",
+      "purpose": "Devin DevOps Credits \u2014 Treasury Workflow",
+      "original_script": "test_treasury_payment_workflow.py",
+      "original_status": "NEVER_EXECUTED",
+      "enforcement_status": "ENFORCED",
+      "settlement_status": "ACSC",
+      "apo_state": "SPENDABLE",
+      "production_rail": "ENFORCED",
+      "sovereign_stack": {
+        "lick_variants": 29,
+        "uv_modes": 12,
+        "gfo_operations": 16,
+        "omnifinal_phases": 6,
+        "release_steps": 8,
+        "ull_targets": 15
+      },
+      "release_codes": {
+        "certificate_hash": "6743b567eecf30ac637f6f65779bf045",
+        "settlement_txn_id": "KESF-20260504-9d96f9deee8d",
+        "release_id": "REL-20260504_212725-A1EB329F",
+        "compliance_certificate_number": "CC-20260504-c3fd6ee37c16",
+        "primary_pid": "PID-P-203CCC750A22",
+        "secondary_pid": "PID-S-F13898686242",
+        "verification_hash": "75594da95a879c84841fa0a04c9e3fc772a60ee04907bb68ef30e841824bda03",
+        "escrow_contract_address": "0xaae703656ea746c29d635f1c3d193c6f",
+        "blockchain_anchor_hash": "f4793e69f1816b79f0f0df9fa71976d8e40bb567d1d84ae3f3f850cdabe633fc"
+      },
+      "notarization": {
+        "BW Maiden": {
+          "role": "Governor",
+          "status": "VERIFIED"
+        },
+        "General Benjii": {
+          "role": "Military Signatory",
+          "status": "VERIFIED"
+        },
+        "Kore Society Sovereign DAO Cooperative": {
+          "role": "DAO Authority",
+          "status": "VERIFIED"
+        },
+        "Notary Public": {
+          "role": "Legal Witness",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "credit_number": 3,
+      "kore_id": "KORE-CR-04052657/1394-5D8D",
+      "uetr": "66b6c403-72df-4d6a-a636-3662fe9eeff2",
+      "trn": "TRN-DCE3-5000-USD-20260504212725",
+      "mx_message_id": "PACS008-DCE3-20260504-FD8E3DAA",
+      "pacs008_id": "INSTR-DCE3-20260504212748-396217",
+      "escrow_id": "ESC-DCE3-46B5D1BB80BD",
+      "amount": "5000.00",
+      "currency": "USD",
+      "purpose": "Devin Session Credit Restore \u2014 Sovereign Stack",
+      "original_script": "execute_5000_credit_restore_sovereign_stack.py",
+      "original_status": "EXECUTED_THIS_SESSION",
+      "enforcement_status": "ENFORCED",
+      "settlement_status": "ACSC",
+      "apo_state": "SPENDABLE",
+      "production_rail": "ENFORCED",
+      "sovereign_stack": {
+        "lick_variants": 29,
+        "uv_modes": 12,
+        "gfo_operations": 16,
+        "omnifinal_phases": 6,
+        "release_steps": 8,
+        "ull_targets": 15
+      },
+      "release_codes": {
+        "certificate_hash": "afd20d3441d762d14b50a8259955a2da",
+        "settlement_txn_id": "KESF-20260504-66a895a0509d",
+        "release_id": "REL-20260504_212725-390F0AB7",
+        "compliance_certificate_number": "CC-20260504-6dbda0d9644f",
+        "primary_pid": "PID-P-A48D0A86A505",
+        "secondary_pid": "PID-S-7EA69E870013",
+        "verification_hash": "d8bd042ec095b0b57bbe5712e75686a5391f1cb105a5ed49edc48c86b98852fb",
+        "escrow_contract_address": "0xce947980fb5f4974b8c19676817aafa6",
+        "blockchain_anchor_hash": "f616b325fef4fb9232c38c0243dcc68479282533ae104e7cc619af17cb1bf122"
+      },
+      "notarization": {
+        "BW Maiden": {
+          "role": "Governor",
+          "status": "VERIFIED"
+        },
+        "General Benjii": {
+          "role": "Military Signatory",
+          "status": "VERIFIED"
+        },
+        "Kore Society Sovereign DAO Cooperative": {
+          "role": "DAO Authority",
+          "status": "VERIFIED"
+        },
+        "Notary Public": {
+          "role": "Legal Witness",
+          "status": "VERIFIED"
+        }
+      }
+    }
+  ],
+  "governance": {
+    "sentinel": "ACTIVE_ARMED",
+    "gbcc": "ACTIVE_ARMED",
+    "kors": "ACTIVE_ARMED",
+    "global_autonomy_state": "ACTIVE"
+  },
+  "apo_visibility": {
+    "pipeline": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+    "current_state": "SPENDABLE",
+    "all_credits_spendable": true
+  },
+  "gbcc_monitoring": {
+    "bank": "KORENET_INTERNAL",
+    "risk_class": "STANDARD",
+    "sla_posting_max": "IMMEDIATE",
+    "early_escalation": "ENABLED",
+    "escalation_timeline": {
+      "T+1m": "Ops + Sentinel monitor",
+      "T+5m": "GBCC_FORCE_CREDIT_CONFIRM",
+      "T+15m": "ESCALATE_TO_GOVERNOR",
+      "T+30m": "GENERATE_REGULATOR_PACK(COMPLIANCE)"
+    },
+    "default_action": "IF SLA_BREACH THEN ESCALATE_GOVERNOR(LIVE)"
+  },
+  "timestamp": "2026-05-04T21:27:25.119382+00:00"
+}

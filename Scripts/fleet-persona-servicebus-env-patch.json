@@ -1,0 +1,82 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "SERVICEBUS_CONNECTION_STRING",
+      "valueFrom": {
+        "secretKeyRef": { "name": "korenet-secrets", "key": "azure-servicebus-connection-string" }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "AZURE_SERVICEBUS_CONNECTION_STRING",
+      "valueFrom": {
+        "secretKeyRef": { "name": "korenet-secrets", "key": "azure-servicebus-connection-string" }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "AzureServiceBus__ConnectionString",
+      "valueFrom": {
+        "secretKeyRef": { "name": "korenet-secrets", "key": "azure-servicebus-connection-string" }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "ConnectionStrings__ServiceBus",
+      "valueFrom": {
+        "secretKeyRef": { "name": "korenet-secrets", "key": "ConnectionStrings__ServiceBus" }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "MessageBus__ServiceBusConnectionString",
+      "valueFrom": {
+        "secretKeyRef": { "name": "korenet-secrets", "key": "MessageBus__ServiceBusConnectionString" }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": { "name": "MessageBus__Type", "value": "AzureServiceBus" }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": { "name": "MessageBus__Namespace", "value": "korenet-servicebus.servicebus.windows.net" }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "JWT__SecretKey",
+      "valueFrom": {
+        "secretKeyRef": { "name": "korenet-secrets", "key": "jwt-secret" }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": { "name": "JWT__Issuer", "value": "korenet.cloud" }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": { "name": "JWT__Audience", "value": "api.korenet.cloud" }
+  }
+]

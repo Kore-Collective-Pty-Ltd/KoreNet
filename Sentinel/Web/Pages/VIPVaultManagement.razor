@@ -1,0 +1,352 @@
+@page "/vip-vault-management"
+@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+@using Sentinel.Core.Models
+@using System.Text.Json
+
+<PageTitle>VIP Vault Management - KoreNet</PageTitle>
+
+<div class="vip-vault-container">
+    <div class="vault-header">
+        <h1>🏆 VIP Callable Vault Management</h1>
+        <p class="lead">Manage callable vaults for KoreNet VIP users with automatic bond issuance</p>
+    </div>
+
+    <div class="action-section">
+        <button class="btn btn-primary" @onclick="CreatePredefinedVaults" disabled="@isCreatingVaults">
+            <i class="fas fa-plus"></i> 
+            @(isCreatingVaults ? "Creating VIP Vaults..." : "Create Predefined VIP Vaults")
+        </button>
+        
+        <button class="btn btn-info" @onclick="RefreshVaults">
+            <i class="fas fa-refresh"></i> Refresh Vaults
+        </button>
+    </div>
+
+    @if (vipVaults.Any())
+    {
+        <div class="vaults-grid">
+            @foreach (var vault in vipVaults)
+            {
+                <div class="vault-card callable-vault">
+                    <div class="vault-header">
+                        <h4>@vault.VaultName</h4>
+                        <span class="callable-badge">CALLABLE</span>
+                    </div>
+                    
+                    <div class="vault-details">
+                        <div class="detail-row">
+                            <strong>Owner:</strong> @vault.Owner
+                        </div>
+                        <div class="detail-row">
+                            <strong>Amount:</strong> @vault.Amount.ToString("C0")
+                        </div>
+                        <div class="detail-row">
+                            <strong>Vault ID:</strong> <code>@vault.VaultId</code>
+                        </div>
+                        <div class="detail-row">
+                            <strong>Bond ID:</strong> <code>@vault.BondId</code>
+                        </div>
+                        <div class="detail-row">
+                            <strong>Created:</strong> @vault.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                        </div>
+                    </div>
+
+                    @if (vault.InsuranceBond != null)
+                    {
+                        <div class="bond-details">
+                            <h5>📋 Insurance Bond Details</h5>
+                            <div class="bond-info">
+                                <div class="bond-row">
+                                    <strong>Bond Amount:</strong> @vault.InsuranceBond.BondAmount.ToString("C0")
+                                </div>
+                                <div class="bond-row">
+                                    <strong>Custodian:</strong> @vault.InsuranceBond.Custodian
+                                </div>
+                                <div class="bond-row">
+                                    <strong>Guarantor:</strong> @vault.InsuranceBond.Guarantor
+                                </div>
+                                <div class="bond-row">
+                                    <strong>Status:</strong> 
+                                    <span class="bond-status @vault.InsuranceBond.Status.ToString().ToLower()">
+                                        @vault.InsuranceBond.Status
+                                    </span>
+                                </div>
+                                <div class="bond-row">
+                                    <strong>Wrapped:</strong> 
+                                    <span class="@(vault.InsuranceBond.IsWrapped ? "text-success" : "text-danger")">
+                                        @(vault.InsuranceBond.IsWrapped ? "✓ Yes" : "✗ No")
+                                    </span>
+                                </div>
+                                <div class="bond-row">
+                                    <strong>Notarised:</strong> 
+                                    <span class="@(vault.InsuranceBond.IsNotarised ? "text-success" : "text-danger")">
+                                        @(vault.InsuranceBond.IsNotarised ? "✓ Yes" : "✗ No")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="vault-actions">
+                        <a href="@vault.ManagementUrl" class="btn btn-success" target="_blank">
+                            <i class="fas fa-external-link-alt"></i> Open Management Page
+                        </a>
+                        <button class="btn btn-warning" @onclick="() => CallVault(vault.VaultId)">
+                            <i class="fas fa-phone"></i> Call Vault
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="no-vaults">
+            <p>No VIP callable vaults found. Click "Create Predefined VIP Vaults" to create the initial vaults.</p>
+        </div>
+    }
+
+    @if (showCreateResult)
+    {
+        <div class="alert alert-success">
+            <h4>✅ VIP Vaults Created Successfully!</h4>
+            <p>@createResultMessage</p>
+            
+            @if (createdVaults.Any())
+            {
+                <div class="created-vaults-summary">
+                    <h5>Created Vaults:</h5>
+                    <ul>
+                        @foreach (var vault in createdVaults)
+                        {
+                            <li>
+                                <strong>@vault.Owner:</strong> @vault.Amount.ToString("C0") 
+                                - <a href="@vault.ManagementUrl" target="_blank">Management Page</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+.vip-vault-container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.vault-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.action-section {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+    justify-content: center;
+}
+
+.vaults-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.vault-card {
+    border: 2px solid #007bff;
+    border-radius: 10px;
+    padding: 20px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.callable-vault {
+    border-color: #28a745;
+}
+
+.vault-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.callable-badge {
+    background: #28a745;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+.vault-details, .bond-details {
+    margin-bottom: 15px;
+}
+
+.detail-row, .bond-row {
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.bond-details {
+    background: rgba(40, 167, 69, 0.1);
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 4px solid #28a745;
+}
+
+.bond-status.active {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.vault-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.no-vaults {
+    text-align: center;
+    padding: 40px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.created-vaults-summary {
+    margin-top: 15px;
+}
+
+.created-vaults-summary ul {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.created-vaults-summary li {
+    padding: 8px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+</style>
+
+@code {
+    private List<VIPVaultInfo> vipVaults = new();
+    private List<VIPVaultInfo> createdVaults = new();
+    private bool isCreatingVaults = false;
+    private bool showCreateResult = false;
+    private string createResultMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshVaults();
+    }
+
+    private async Task CreatePredefinedVaults()
+    {
+        try
+        {
+            isCreatingVaults = true;
+            StateHasChanged();
+
+            var response = await Http.PostAsync("/api/korenetvipvault/create-predefined-vaults", null);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var result = JsonSerializer.Deserialize<CreateVaultsResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                
+                if (result != null)
+                {
+                    createResultMessage = result.Message;
+                    createdVaults = result.Vaults?.Select(v => new VIPVaultInfo
+                    {
+                        VaultId = v.Vault?.VaultId ?? "",
+                        VaultName = v.Vault?.VaultName ?? "",
+                        Owner = v.Vault?.Owner ?? "",
+                        Amount = v.Vault?.Amount ?? 0,
+                        ManagementUrl = v.ManagementUrl ?? "",
+                        BondId = v.Vault?.BondId ?? "",
+                        CreatedAt = v.Vault?.CreatedAt ?? DateTime.Now,
+                        InsuranceBond = v.Vault?.InsuranceBond
+                    }).ToList() ?? new List<VIPVaultInfo>();
+                    
+                    showCreateResult = true;
+                    await RefreshVaults();
+                }
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Failed to create VIP vaults");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", "Error creating VIP vaults:", ex.Message);
+        }
+        finally
+        {
+            isCreatingVaults = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RefreshVaults()
+    {
+        StateHasChanged();
+    }
+
+    private async Task CallVault(string vaultId)
+    {
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", $"Are you sure you want to call vault {vaultId}? This action cannot be undone.");
+        
+        if (confirmed)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Vault {vaultId} call initiated. Multi-signature approval required.");
+        }
+    }
+
+    public class VIPVaultInfo
+    {
+        public string VaultId { get; set; } = "";
+        public string VaultName { get; set; } = "";
+        public string Owner { get; set; } = "";
+        public decimal Amount { get; set; }
+        public string ManagementUrl { get; set; } = "";
+        public string BondId { get; set; } = "";
+        public DateTime CreatedAt { get; set; }
+        public CallableInsuranceBond? InsuranceBond { get; set; }
+    }
+
+    public class CreateVaultsResponse
+    {
+        public string Message { get; set; } = "";
+        public List<VaultWithUrl>? Vaults { get; set; }
+        public int TotalVaults { get; set; }
+        public decimal TotalAmount { get; set; }
+    }
+
+    public class VaultWithUrl
+    {
+        public VaultInfo? Vault { get; set; }
+        public string ManagementUrl { get; set; } = "";
+    }
+
+    public class VaultInfo
+    {
+        public string VaultId { get; set; } = "";
+        public string VaultName { get; set; } = "";
+        public string Owner { get; set; } = "";
+        public decimal Amount { get; set; }
+        public string BondId { get; set; } = "";
+        public DateTime CreatedAt { get; set; }
+        public CallableInsuranceBond? InsuranceBond { get; set; }
+    }
+}

@@ -1,0 +1,185 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: teams-integration-bridge
+  namespace: default
+  labels:
+    app.kubernetes.io/name: teams-integration-bridge
+    app.kubernetes.io/part-of: korenet
+spec:
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-comms-koreops
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-koreops
+    app.kubernetes.io/part-of: korenet
+spec:
+  type: ExternalName
+  externalName: korenet-akskoreneet-koreops.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-comms-pnr
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-pnr
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    # DURABLE ROUTING FIX (validate before applying to the live ARMED path):
+    # The PNR go-live module runs inside korenet-akskoreneet-korenet-api (korenet ns),
+    # NOT koreops-pnr. Point at that service's stable in-cluster DNS name so routing
+    # auto-tracks pod rolls via kube-dns, replacing the fragile manual pod-IP Endpoints
+    # that RB-PNR-GOLIVE-ROUTE-REPAIR-20260612 has to re-derive after every roll.
+    korenet.cloud/upstream: korenet/korenet-akskoreneet-korenet-api
+    korenet.cloud/route-repair-runbook: RB-PNR-GOLIVE-ROUTE-REPAIR-20260612
+spec:
+  type: ExternalName
+  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-comms-teams
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-teams
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - teams.korenet.cloud
+      secretName: wildcardcloudcert
+  rules:
+    - host: teams.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: teams-integration-bridge
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-comms-teams-bot
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-teams
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - teams-bot.korenet.cloud
+      secretName: wildcardcloudcert
+  rules:
+    - host: teams-bot.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-msteams
+                port:
+                  number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-comms-koreops
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-koreops
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - koreops.korenet.cloud
+      secretName: wildcardcloudcert
+  rules:
+    - host: koreops.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-comms-koreops
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pnr-korenet-cloud
+  namespace: default
+  labels:
+    app.kubernetes.io/name: pnr-korenet-cloud
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    # Required for nginx to route to an ExternalName backend by DNS (not endpoint IPs).
+    nginx.ingress.kubernetes.io/service-upstream: "true"
+    korenet.cloud/zero-trust: enabled
+    nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
+    nginx.ingress.kubernetes.io/auth-snippet: |-
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - pnr.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: pnr.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-comms-pnr
+                port:
+                  number: 8080

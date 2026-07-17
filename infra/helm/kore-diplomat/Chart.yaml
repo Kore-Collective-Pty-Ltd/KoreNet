@@ -1,0 +1,14 @@
+apiVersion: v2
+name: kore-diplomat
+description: KoreDiplomat - Inter-Sovereign Interface and Treaty Protocol Handler
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - diplomat
+  - sovereign
+  - treaty
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

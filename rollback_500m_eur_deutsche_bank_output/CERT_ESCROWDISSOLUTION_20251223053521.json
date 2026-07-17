@@ -1,0 +1,61 @@
+{
+  "certificateType": "ESCROW_DISSOLUTION",
+  "certificateId": "CERT-ESCROW-DISS-4C18007EE30E",
+  "rollbackId": "ROLLBACK-ACE10718-20251223053521",
+  "escrowDetails": {
+    "contractAddress": "0xd4f0d1cb552d4d3084da8d2bdefec5f7",
+    "preState": "FUNDS_LOCKED",
+    "postState": "DISSOLVED",
+    "lockedAmount": 500000000.0,
+    "releasedAmount": 500000000.0,
+    "currency": "EUR",
+    "releaseCondition": "LICK_ROLLBACK_AUTHORIZED",
+    "dissolutionReason": "Transaction rollback requested with LICK authorization"
+  },
+  "stateTransition": {
+    "from": "FUNDS_LOCKED",
+    "to": "DISSOLVED",
+    "transitionTimestamp": "2025-12-23T05:35:21.905209+00:00",
+    "transitionHash": "e32952f5c6c1d1fbf63229dd6952f0df113c5139809ef4f671a5e64cce3aa7ae"
+  },
+  "dissolutionTimestamp": "2025-12-23T05:35:21.905209+00:00",
+  "dissolutionProof": "55ab89d5a2a205359a0ba6d0913752dc8fa4826e115d9be5cab09d1b6440d6fa",
+  "signatories": [
+    {
+      "signatoryId": "bw-maiden-governor",
+      "signatoryName": "BW Maiden",
+      "role": "Governor",
+      "authority": "Primary Authority",
+      "signature": "7e921ac807d05511b21588632d0a2d9c851d7d3086d3b0991e9bb08d8b18f487",
+      "signedAt": "2025-12-23T05:35:21.905256+00:00",
+      "signatureAlgorithm": "SHA256"
+    },
+    {
+      "signatoryId": "kore-society-dao",
+      "signatoryName": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO",
+      "authority": "System Authority",
+      "signature": "4fa9ff2b7eb910dbdca3ed6699a613b58bfa5d58949f6332da2dcb9a8a534419",
+      "signedAt": "2025-12-23T05:35:21.905262+00:00",
+      "signatureAlgorithm": "SHA256"
+    },
+    {
+      "signatoryId": "general-benjii",
+      "signatoryName": "General Benjii",
+      "role": "Command Center",
+      "authority": "Secondary Authority",
+      "signature": "a08d4b74109b0bf9ba6106346ce0cf596a83ae29a933f59de90a8d2ea09d02a1",
+      "signedAt": "2025-12-23T05:35:21.905266+00:00",
+      "signatureAlgorithm": "SHA256"
+    },
+    {
+      "signatoryId": "notary-public",
+      "signatoryName": "Notary Public",
+      "role": "Legal",
+      "authority": "Notarization Authority",
+      "signature": "2b665d8ee3ce7d77a1a2fb99e2bf5e77cb07c4988b50b70058c5c7a8b0154caf",
+      "signedAt": "2025-12-23T05:35:21.905269+00:00",
+      "signatureAlgorithm": "SHA256"
+    }
+  ]
+}

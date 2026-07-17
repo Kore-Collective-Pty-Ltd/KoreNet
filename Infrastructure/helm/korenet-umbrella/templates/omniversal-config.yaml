@@ -1,0 +1,216 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omniversal-integration-config
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  labels:
+    app: korenet
+    component: omniversal-integration
+    version: {{ .Values.global.version | default "7.7.7" }}
+data:
+  omniversal-config.json: |
+    {
+      "EnableHttp2": true,
+      "EnableGrpc": true,
+      "EnableTls": true,
+      "EnableMtls": true,
+      "EnableZeroTrust": true,
+      "EnableLickAuth": true,
+      "EnableUniversalLick": true,
+      "EnableJwtAuth": true,
+      "EnableKoreId": true,
+      "EnableAiMl": true,
+      "EnableNvidiaAiFoundry": true,
+      "EnableEscrowSmartContracts": true,
+      "EnableOrchestration": true,
+      "EnableCrossModuleIntegration": true,
+      "EnableUniversalVisibility": true,
+      "EnableSentinelPersonas": true,
+      "EnableWatchdog": true,
+      "PersonaLevels": [
+        "standard",
+        "advanced",
+        "expert",
+        "master",
+        "enterprise",
+        "world-expert",
+        "military"
+      ],
+      "ToolboxItems": [
+        "curl",
+        "grpccurl",
+        "korectl",
+        "sentinelcli",
+        "lick-cli",
+        "wget",
+        "jq",
+        "yq"
+      ],
+      "Http2": {
+        "Enabled": true,
+        "MaxConcurrentStreams": 100,
+        "InitialWindowSize": 65535,
+        "MaxFrameSize": 16384,
+        "MaxHeaderListSize": 8192
+      },
+      "Grpc": {
+        "Enabled": true,
+        "MaxReceiveMessageSize": 52428800,
+        "MaxSendMessageSize": 52428800,
+        "KeepAliveTime": 30,
+        "KeepAliveTimeout": 10,
+        "PermitKeepAliveWithoutCalls": true
+      },
+      "Tls": {
+        "Enabled": true,
+        "RequireMutualTls": true,
+        "CertificatePath": "/etc/certs/tls.crt",
+        "KeyPath": "/etc/certs/tls.key",
+        "CaCertPath": "/etc/certs/ca.crt",
+        "TlsSecretName": "wildcardcloudcert",
+        "AllowedProtocols": ["TLSv1.2", "TLSv1.3"]
+      },
+      "ZeroTrust": {
+        "Enabled": true,
+        "RequireCertificateValidation": true,
+        "RequireIdentityVerification": true,
+        "RequireRequestSigning": true,
+        "CertificateRotationDays": 90,
+        "UniversalMtlsEnabled": true,
+        "mTLS": {
+          "TrustedCertificates": [
+            {
+              "role": "superadmin",
+              "fingerprint": "88:55:18:DA:EA:81:2B:F9:D3:79:CD:24:11:37:73:35:B9:B2:5E:94",
+              "subject": "CN=KoreNet-SuperAdmin-Universal,O=KoreNet,OU=Security,C=ZA,ST=Gauteng,L=Sandton",
+              "notAfter": "2028-05-04"
+            },
+            {
+              "name": "vector-zulu-mtls",
+              "role": "superadmin",
+              "fingerprint": "26:A0:E4:DC:B1:69:83:92:43:E8:94:52:9E:D5:E9:FD:A9:ED:58:73",
+              "subject": "ops@vector.korenet.cloud",
+              "tenantId": "vector-zulu",
+              "notAfter": "2027-05-24"
+            }
+          ]
+        },
+        "TrustedCIDRs": ["10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16", "102.33.32.40/32", "20.110.217.128/32", "20.110.146.47/32"],
+        "AllowedIPs": [
+          "52.183.72.253",
+          "197.184.78.168",
+          "172.58.51.253",
+          "63.245.138.38",
+          "172.191.111.161",
+          "172.191.98.135",
+          "172.191.137.241",
+          "40.127.12.1",
+          "20.87.234.226",
+          "102.133.232.98",
+          "102.37.177.153",
+          "20.45.133.123",
+          "20.87.252.183",
+          "4.253.1.75",
+          "20.164.80.134",
+          "20.164.75.52",
+          "102.37.234.49",
+          "102.133.233.201",
+          "4.253.65.85",
+          "4.253.13.17",
+          "4.253.99.153",
+          "4.253.88.33",
+          "10.224.0.0/16",
+          "10.0.0.0/16",
+          "102.33.32.40",
+          "20.110.217.128",
+          "20.110.146.47"
+        ]
+      },
+      "BridgeClusters": [
+        "akskoreneet",
+        "akskoreneet-australiasoutheast",
+        "akskoreneet-southafricanorth",
+        "akskoreneet-spaincentral",
+        "akskoreneet-italynorth",
+        "akskoreneet-newzealandnorth",
+        "akskoreneet-indonesiacentral",
+        "akskoreneet-chilecentral",
+        "akskoreneet-canadacentral",
+        "akskoreneet-japaneast",
+        "akskoreneet-koreacentral",
+        "akskoreneet-uksouth",
+        "akskoreneet-francecentral",
+        "akskoreneet-germanywestcentral",
+        "akskoreneet-norwayeast",
+        "akskoreneet-swedencentral",
+        "akskoreneet-australiaeast",
+        "akskoreneet-centralindia",
+        "akskoreneet-southeastasia",
+        "akskoreneet-brazilsouth",
+        "akskoreneet-uaenorth",
+        "akskoreneet-qatarcentral",
+        "akskoreneet-mexicocentral"
+      ],
+      "ValidatorClusters": [
+        "akskoreneet",
+        "akskoreneet-australiasoutheast",
+        "akskoreneet-westeurope",
+        "akskoreneet-southafricanorth",
+        "akskoreneet-westus",
+        "akskoreneet-spaincentral",
+        "akskoreneet-italynorth",
+        "akskoreneet-newzealandnorth",
+        "akskoreneet-indonesiacentral",
+        "akskoreneet-chilecentral",
+        "akskoreneet-canadacentral",
+        "akskoreneet-japaneast",
+        "akskoreneet-koreacentral",
+        "akskoreneet-uksouth",
+        "akskoreneet-francecentral",
+        "akskoreneet-germanywestcentral",
+        "akskoreneet-norwayeast",
+        "akskoreneet-swedencentral",
+        "akskoreneet-australiaeast",
+        "akskoreneet-centralindia",
+        "akskoreneet-southeastasia",
+        "akskoreneet-brazilsouth",
+        "akskoreneet-uaenorth",
+        "akskoreneet-qatarcentral",
+        "akskoreneet-mexicocentral",
+        "akskoreneet-australiasoutheast",
+        "akskoreneet-canadaeast",
+        "akskoreneet-japanwest",
+        "akskoreneet-ukwest",
+        "akskoreneet-westcentralus",
+        "akskoreneet-koreasouth",
+        "akskoreneet-austriaeast",
+        "akskoreneet-denmarkeast",
+        "akskoreneet-malaysiawest",
+        "akskoreneet-belgiumcentral",
+        "akskoreneet-australiacentral"
+      ],
+      "LickAuth": {
+        "Enabled": true,
+        "EnableUniversalLick": true,
+        "HmacAlgorithm": "HMACSHA256",
+        "TimestampToleranceSeconds": 300,
+        "RequireBothLickTypes": true
+      },
+      "JwtAuth": {
+        "Enabled": true,
+        "Issuer": "korenet.cloud",
+        "Audience": "api.korenet.cloud",
+        "ExpirationMinutes": 60,
+        "ValidateIssuer": true,
+        "ValidateAudience": true,
+        "ValidateLifetime": true,
+        "ValidateIssuerSigningKey": true
+      },
+      "AiMl": {
+        "Enabled": true,
+        "EnableNvidiaAiFoundry": true,
+        "EnableUniversalAiOrchestration": true,
+        "MaxParallelModules": 60,
+        "OrchestrationTimeoutSeconds": 300
+      }
+    }

@@ -1,0 +1,150 @@
+{
+  "runbookId": "RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612",
+  "correlationId": "4f985190-7d87-4efc-89b1-16bd3404328d",
+  "timestamp": "2026-06-12T09:22:34.784433+00:00",
+  "amountKusd": "10000.00",
+  "swapTarget": "ETH",
+  "bridge": {
+    "phase": "bridge",
+    "status": "DRY_RUN",
+    "omega777Request": {
+      "sourceChain": "korechain",
+      "destinationChain": "ethereum",
+      "asset": "KUSD",
+      "amount": 10000.0,
+      "fromAddress": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+      "toAddress": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+      "corridor": "koresafe-ethereum-t0",
+      "useSmartRouting": true,
+      "useArbitrage": true,
+      "enforceNavPricing": true,
+      "metadata": {
+        "runbookId": "RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612",
+        "correlationId": "4f985190-7d87-4efc-89b1-16bd3404328d",
+        "sovereignProtocols": [
+          "Omega-Ultra-Apex-Sovereign",
+          "Omega777",
+          "Godmode",
+          "Eternal",
+          "Life-Omega-Ultra-Apex-Sovereign",
+          "Supreme-Satoshi-Omega-Ultra-Apex-Sovereign",
+          "Genesis",
+          "KoreNation-Omega-Ultra-Apex-Sovereign"
+        ],
+        "settlementType": "T+0",
+        "sourceWalletLabel": "KoreSafe Production Alpha",
+        "bridgeLeg": "KUSD-USDC",
+        "navAtBridge": {
+          "nav": "1.0",
+          "isStale": false,
+          "dry_run": true
+        },
+        "lickSignature": "03b7e3353a9ec365f521d538822018aa260f51ce01fc28028c5721d81e36c705"
+      }
+    },
+    "crossChainRequest": {
+      "koreId": "KORE-BRIDGE-4F985190",
+      "sourceChain": "korechain",
+      "destinationChain": "ethereum",
+      "fromAddress": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+      "toAddress": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+      "amount": 10000.0,
+      "currency": "USDC",
+      "metadata": {
+        "runbookId": "RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612",
+        "correlationId": "4f985190-7d87-4efc-89b1-16bd3404328d",
+        "sovereignProtocols": [
+          "Omega-Ultra-Apex-Sovereign",
+          "Omega777",
+          "Godmode",
+          "Eternal",
+          "Life-Omega-Ultra-Apex-Sovereign",
+          "Supreme-Satoshi-Omega-Ultra-Apex-Sovereign",
+          "Genesis",
+          "KoreNation-Omega-Ultra-Apex-Sovereign"
+        ],
+        "settlementType": "T+0",
+        "sourceWalletLabel": "KoreSafe Production Alpha",
+        "bridgeLeg": "KUSD-USDC",
+        "navAtBridge": {
+          "nav": "1.0",
+          "isStale": false,
+          "dry_run": true
+        },
+        "lickSignature": "389590fbd5dabd36c61f459021816c80a3bb8f9cd71ad9efe950e0cf9bae5003",
+        "sourceAsset": "KUSD",
+        "destinationAsset": "USDC",
+        "sourceContract": "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+        "destinationContract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      },
+      "enableEscrow": true,
+      "enableOracle": true,
+      "enableRouter": true,
+      "enableKoreNow": true,
+      "enableUniversalLick": true,
+      "personaIds": [
+        "koresafe",
+        "korebridge",
+        "omega777",
+        "cryptohost"
+      ]
+    }
+  },
+  "swap": {
+    "phase": "swap",
+    "status": "DRY_RUN",
+    "swapPayload": {
+      "giveAsset": "USDC",
+      "giveAmount": 10000.0,
+      "receiveAsset": "ETH",
+      "network": "ethereum",
+      "chainId": 1,
+      "settlementType": "T+0",
+      "fromAddress": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+      "venueRouter": "cryptohost",
+      "protocols": [
+        "Omega-Ultra-Apex-Sovereign",
+        "Omega777",
+        "Godmode",
+        "Eternal",
+        "Life-Omega-Ultra-Apex-Sovereign",
+        "Supreme-Satoshi-Omega-Ultra-Apex-Sovereign",
+        "Genesis",
+        "KoreNation-Omega-Ultra-Apex-Sovereign"
+      ],
+      "correlationId": "4f985190-7d87-4efc-89b1-16bd3404328d",
+      "runbookId": "RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612",
+      "lickSignature": "744919245ac347e524227750ea1493ae95222a5b4f35147870c229ebd69330ff"
+    }
+  },
+  "protocols": [
+    "Omega-Ultra-Apex-Sovereign",
+    "Omega777",
+    "Godmode",
+    "Eternal",
+    "Life-Omega-Ultra-Apex-Sovereign",
+    "Supreme-Satoshi-Omega-Ultra-Apex-Sovereign",
+    "Genesis",
+    "KoreNation-Omega-Ultra-Apex-Sovereign"
+  ],
+  "status": "DRY_RUN_COMPLETE",
+  "koresafeWallet": {
+    "label": "KoreSafe Production Alpha",
+    "address": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+  },
+  "tokens": {
+    "kusd": {
+      "contract": "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+      "decimals": 6
+    },
+    "usdc": {
+      "contract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "decimals": 6
+    },
+    "wbtc": {
+      "contract": "0x2260FAC5E554Bb2aC495c1F0FFf89A542efDc03C",
+      "decimals": 8
+    }
+  },
+  "lickSignature": "ec478b6328313161b62b3d35fa338e68ecf19118f9a3561fafd37c18f87a5e04"
+}

@@ -1,0 +1,137 @@
+---
+# Source: korechain-broadcaster/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korechain-broadcaster
+  labels:
+    helm.sh/chart: korechain-broadcaster-7.7.7
+    app.kubernetes.io/name: korechain-broadcaster
+    app.kubernetes.io/instance: korechain-broadcaster
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: true
+---
+# Source: korechain-broadcaster/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-broadcaster
+  labels:
+    helm.sh/chart: korechain-broadcaster-7.7.7
+    app.kubernetes.io/name: korechain-broadcaster
+    app.kubernetes.io/instance: korechain-broadcaster
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 8081
+      protocol: TCP
+      name: http
+    - port: 50051
+      targetPort: 50051
+      protocol: TCP
+      name: grpc
+  selector:
+    app.kubernetes.io/name: korechain-broadcaster
+    app.kubernetes.io/instance: korechain-broadcaster
+---
+# Source: korechain-broadcaster/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korechain-broadcaster
+  labels:
+    helm.sh/chart: korechain-broadcaster-7.7.7
+    app.kubernetes.io/name: korechain-broadcaster
+    app.kubernetes.io/instance: korechain-broadcaster
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korechain-broadcaster
+      app.kubernetes.io/instance: korechain-broadcaster
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: korechain-broadcaster
+        app.kubernetes.io/instance: korechain-broadcaster
+    spec:
+      serviceAccountName: korechain-broadcaster
+      securityContext:
+        fsGroup: 2000
+      containers:
+        - name: korechain-broadcaster
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "korenetsacr.azurecr.io/korenet/korechain-broadcaster:livefix-20260507-fix1"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8081
+              protocol: TCP
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: "http://+:8081;http://+:50051"
+            - name: EXECUTION_PLANE_ENABLED
+              value: "true"
+            - name: GRPC_EXECUTOR_ENABLED
+              value: "true"
+            - name: ARTIFACT_WRITE_ENABLED
+              value: "true"
+            - name: KORECHAIN_SUBMIT_ENABLED
+              value: "true"
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+          livenessProbe:
+            tcpSocket:
+              port: 50051
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 50051
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

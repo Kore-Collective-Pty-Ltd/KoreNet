@@ -1,0 +1,45 @@
+{
+  "pack_id": "POP-PACK-20260105002723-0080CFCA",
+  "generation_time": "2026-01-05T00:27:23.713619+00:00",
+  "transaction": {
+    "execution_id": "XAPO-UMA-TIM180-20260104201804",
+    "kore_id": "KORE-TXN-01042604/32BD-E79D",
+    "uetr": "9964456C-3630-4F54-AE3F-A27648235900",
+    "trn": "TRN202601042018043595D5",
+    "payment_id": "FIAT-PAY-20260104201804-07858BFC",
+    "settlement_id": "SETTLE-20260104201804-788BB0FA",
+    "release_id": "REL-20260104201804-63F04DCD",
+    "amount": 100000,
+    "currency": "USD",
+    "destination_uma": "$tim180@uma.me",
+    "settlement_time": "2026-01-04T20:18:04.170249+00:00",
+    "sender": {
+      "name": "Kore Collective Pty Ltd Treasury",
+      "account": "GI04XAPO000001012345678",
+      "bank": "Xapo Bank",
+      "swift": "XAPOGIGI",
+      "country": "Gibraltar"
+    },
+    "receiver": {
+      "name": "Tim (UMA User tim180)",
+      "account": "UMA180-TIM-USD-001",
+      "bank": "UMA.me (Lightspark)",
+      "swift": "UMAMEUSXX",
+      "country": "United States"
+    }
+  },
+  "contents": [
+    "POP",
+    "Credit Confirmation",
+    "Tracker",
+    "ACKs",
+    "Confirmations",
+    "Audit Trail",
+    "MT103",
+    "Notarization"
+  ],
+  "verification": {
+    "document_hash": "6640aad759863e37f7fced1776a2112fd3131a46f59579b25b7de8d8b55ab7e5",
+    "blockchain_anchor": "966f85d352081acfde7581cd44a73c32e075077a398a52696b003ccc59062402"
+  }
+}

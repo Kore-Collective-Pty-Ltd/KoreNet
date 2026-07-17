@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workflow-orchestrator-config
+  namespace: default
+  labels:
+    app: workflow-orchestrator
+    component: production-workflow
+data:
+  # API Configuration
+  api.base_url: "https://api.kore.korenet.cloud"
+  api.version: "v7.7.7"
+  api.timeout: "30"
+  
+  # Workflow Configuration
+  workflow.max_concurrent: "10"
+  workflow.timeout_seconds: "300"
+  workflow.retry_attempts: "3"
+  workflow.retry_delay_seconds: "5"
+  
+  # Integration Configuration
+  vault.enabled: "true"
+  vault.base_url: "https://vault.kore.korenet.cloud"
+  ull.enabled: "true"
+  ull.broadcast_endpoint: "/api/v7.7.7/ull/broadcast"
+  swift.enabled: "true"
+  swift.endpoint: "/api/v7.7.7/swift/transfer"
+  
+  # Security Configuration
+  auth.jwt_required: "true"
+  auth.token_expiry_hours: "24"
+  
+  # Logging Configuration
+  logging.level: "INFO"
+  logging.format: "json"
+  logging.include_stack_trace: "true"
+  
+  # Monitoring Configuration
+  monitoring.enabled: "true"
+  monitoring.metrics_port: "9090"
+  monitoring.health_check_interval: "30"

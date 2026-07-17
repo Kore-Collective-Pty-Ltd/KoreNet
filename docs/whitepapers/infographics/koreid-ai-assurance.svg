@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1020" width="100%" preserveAspectRatio="xMidYMid meet" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eccb6c"/><stop offset="55%" stop-color="#c8a24c"/><stop offset="100%" stop-color="#8c6a1d"/>
+    </linearGradient>
+    <linearGradient id="navyFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12306a"/><stop offset="100%" stop-color="#061633"/>
+    </linearGradient>
+    <linearGradient id="paperFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fbf9f2"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dx="0" dy="2" result="off"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="guilloche" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 14 Q7 0 14 14 T28 14" fill="none" stroke="#c8a24c" stroke-opacity="0.18" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="1020" fill="url(#paperFill)"/>
+  <rect x="8" y="8" width="1384" height="1004" fill="url(#guilloche)"/>
+  <rect x="18" y="18" width="1364" height="984" fill="none" stroke="#c8a24c" stroke-width="2.2"/>
+  <rect x="28" y="28" width="1344" height="964" fill="none" stroke="#8c6a1d" stroke-width="0.8"/>
+
+  <!-- Header -->
+  <rect x="40" y="40" width="1320" height="92" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4"/>
+  <text x="70" y="88" fill="#eccb6c" font-size="33" font-weight="bold" letter-spacing="1">KoreID — The Assurance Factor in Manageable AI Autonomy</text>
+  <text x="70" y="116" fill="#cddcff" font-size="15" letter-spacing="3">KORENATION SOVEREIGN IDENTITY STANDARD · SHADOW-MODE MACHINE LAW · FAIL-CLOSED</text>
+
+  <!-- Thesis strip -->
+  <rect x="70" y="158" width="1260" height="70" fill="#fff" stroke="#c8a24c" stroke-width="1.4" filter="url(#softShadow)"/>
+  <text x="90" y="188" fill="#8c6a1d" font-size="18" font-weight="bold">Autonomy is only safe when every action is attributable to a bounded, revokable identity.</text>
+  <text x="90" y="214" fill="#20304f" font-size="15">KoreID is that identity. It turns opaque, fast, at-scale AI action into an auditable, gated, provable chain — no KoreID, no action.</text>
+
+  <!-- The problem vs the answer -->
+  <rect x="70" y="252" width="615" height="196" fill="#fff" stroke="#7a1d1d" stroke-width="1.6" filter="url(#softShadow)"/>
+  <rect x="70" y="252" width="615" height="40" fill="#7a1d1d"/>
+  <text x="90" y="279" fill="#ffe" font-size="17" font-weight="bold">The autonomy problem</text>
+  <g font-size="15" fill="#20304f">
+    <text x="90" y="322">• AI acts <tspan font-weight="bold">fast, at scale, and opaquely</tspan>.</text>
+    <text x="90" y="350">• Who acted? Under what authority? Reversible?</text>
+    <text x="90" y="378">• A silent, unattributable action is unmanageable —</text>
+    <text x="110" y="400">it cannot be audited, bounded, or revoked.</text>
+    <text x="90" y="430" fill="#7a1d1d" font-weight="bold">Unbounded autonomy = ungoverned risk.</text>
+  </g>
+
+  <rect x="715" y="252" width="615" height="196" fill="#fff" stroke="#1d5a2f" stroke-width="1.6" filter="url(#softShadow)"/>
+  <rect x="715" y="252" width="615" height="40" fill="#1d5a2f"/>
+  <text x="735" y="279" fill="#eaffea" font-size="17" font-weight="bold">The KoreID answer</text>
+  <g font-size="15" fill="#20304f">
+    <text x="735" y="322">• Every autonomous action carries a <tspan font-weight="bold">KoreID actor</tspan></text>
+    <text x="755" y="344">stamp (the SQGA actor identity).</text>
+    <text x="735" y="372">• Scope, authority and lineage are <tspan font-weight="bold">encoded in the id</tspan>.</text>
+    <text x="735" y="400">• Signed (LICK) and anchored (GENESIS-07 / KoreChain).</text>
+    <text x="735" y="430" fill="#1d5a2f" font-weight="bold">Bounded autonomy = governed, provable action.</text>
+  </g>
+
+  <!-- Five assurance properties -->
+  <text x="70" y="492" fill="#0a2250" font-size="19" font-weight="bold">Five assurance properties KoreID gives every AI action</text>
+  <g font-size="14.5">
+    <!-- badge 1 -->
+    <rect x="70" y="508" width="240" height="150" rx="8" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4" filter="url(#softShadow)"/>
+    <circle cx="100" cy="540" r="16" fill="url(#goldFill)"/><text x="100" y="546" text-anchor="middle" fill="#061633" font-size="17" font-weight="bold">1</text>
+    <text x="128" y="546" fill="#eccb6c" font-size="17" font-weight="bold">Attributable</text>
+    <text x="90" y="580" fill="#dbe6ff">Every action resolves to</text>
+    <text x="90" y="602" fill="#dbe6ff">exactly one KoreID actor.</text>
+    <text x="90" y="632" fill="#9fb6e6" font-size="13">Who acted — provably.</text>
+
+    <!-- badge 2 -->
+    <rect x="326" y="508" width="240" height="150" rx="8" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4" filter="url(#softShadow)"/>
+    <circle cx="356" cy="540" r="16" fill="url(#goldFill)"/><text x="356" y="546" text-anchor="middle" fill="#061633" font-size="17" font-weight="bold">2</text>
+    <text x="384" y="546" fill="#eccb6c" font-size="17" font-weight="bold">Auditable</text>
+    <text x="346" y="580" fill="#dbe6ff">LICK-signed and</text>
+    <text x="346" y="602" fill="#dbe6ff">KoreChain-anchored trail.</text>
+    <text x="346" y="632" fill="#9fb6e6" font-size="13">Immutable evidence.</text>
+
+    <!-- badge 3 -->
+    <rect x="582" y="508" width="236" height="150" rx="8" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4" filter="url(#softShadow)"/>
+    <circle cx="612" cy="540" r="16" fill="url(#goldFill)"/><text x="612" y="546" text-anchor="middle" fill="#061633" font-size="17" font-weight="bold">3</text>
+    <text x="640" y="546" fill="#eccb6c" font-size="17" font-weight="bold">Bounded</text>
+    <text x="602" y="580" fill="#dbe6ff">Scope + authority are</text>
+    <text x="602" y="602" fill="#dbe6ff">encoded in the id itself.</text>
+    <text x="602" y="632" fill="#9fb6e6" font-size="13">Cannot exceed mandate.</text>
+
+    <!-- badge 4 -->
+    <rect x="834" y="508" width="236" height="150" rx="8" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4" filter="url(#softShadow)"/>
+    <circle cx="864" cy="540" r="16" fill="url(#goldFill)"/><text x="864" y="546" text-anchor="middle" fill="#061633" font-size="17" font-weight="bold">4</text>
+    <text x="892" y="546" fill="#eccb6c" font-size="17" font-weight="bold">Revokable</text>
+    <text x="854" y="580" fill="#dbe6ff">Revoke lineage / arm the</text>
+    <text x="854" y="602" fill="#dbe6ff">kill-switch, instantly.</text>
+    <text x="854" y="632" fill="#9fb6e6" font-size="13">Authority is withdrawable.</text>
+
+    <!-- badge 5 -->
+    <rect x="1086" y="508" width="244" height="150" rx="8" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4" filter="url(#softShadow)"/>
+    <circle cx="1116" cy="540" r="16" fill="url(#goldFill)"/><text x="1116" y="546" text-anchor="middle" fill="#061633" font-size="17" font-weight="bold">5</text>
+    <text x="1144" y="546" fill="#eccb6c" font-size="17" font-weight="bold">Fail-closed</text>
+    <text x="1106" y="580" fill="#dbe6ff">No valid KoreID + gate</text>
+    <text x="1106" y="602" fill="#dbe6ff">pass ⇒ the action is denied.</text>
+    <text x="1106" y="632" fill="#9fb6e6" font-size="13">Default is "do nothing".</text>
+  </g>
+
+  <!-- Manageable-autonomy gate pipeline -->
+  <text x="70" y="704" fill="#0a2250" font-size="19" font-weight="bold">The gated pipeline — how autonomy stays manageable</text>
+  <g font-size="13.5" fill="#20304f">
+    <!-- step boxes -->
+    <rect x="70"  y="722" width="176" height="86" rx="6" fill="#fff" stroke="#12306a" stroke-width="1.5" filter="url(#softShadow)"/>
+    <text x="158" y="750" text-anchor="middle" font-weight="bold" fill="#0a2250">AI proposes</text>
+    <text x="158" y="774" text-anchor="middle">an action</text>
+    <text x="158" y="794" text-anchor="middle" font-size="12" fill="#666">(shadow-mode)</text>
+
+    <rect x="278" y="722" width="176" height="86" rx="6" fill="#fff" stroke="#12306a" stroke-width="1.5" filter="url(#softShadow)"/>
+    <text x="366" y="750" text-anchor="middle" font-weight="bold" fill="#0a2250">KoreID actor</text>
+    <text x="366" y="774" text-anchor="middle">stamp applied</text>
+    <text x="366" y="794" text-anchor="middle" font-size="12" fill="#666">attributable</text>
+
+    <rect x="486" y="722" width="176" height="86" rx="6" fill="#fff" stroke="#12306a" stroke-width="1.5" filter="url(#softShadow)"/>
+    <text x="574" y="750" text-anchor="middle" font-weight="bold" fill="#0a2250">Policy + PNR</text>
+    <text x="574" y="774" text-anchor="middle">preflight gate</text>
+    <text x="574" y="794" text-anchor="middle" font-size="12" fill="#666">bounded</text>
+
+    <rect x="694" y="722" width="176" height="86" rx="6" fill="#fff" stroke="#12306a" stroke-width="1.5" filter="url(#softShadow)"/>
+    <text x="782" y="750" text-anchor="middle" font-weight="bold" fill="#0a2250">LICK sign +</text>
+    <text x="782" y="774" text-anchor="middle">anchor</text>
+    <text x="782" y="794" text-anchor="middle" font-size="12" fill="#666">auditable</text>
+
+    <rect x="902" y="722" width="200" height="86" rx="6" fill="url(#goldFill)" stroke="#8c6a1d" stroke-width="1.5" filter="url(#softShadow)"/>
+    <text x="1002" y="750" text-anchor="middle" font-weight="bold" fill="#061633">Visible action</text>
+    <text x="1002" y="774" text-anchor="middle" fill="#061633">on the record</text>
+    <text x="1002" y="794" text-anchor="middle" font-size="12" fill="#3a2a08">no silent execution</text>
+
+    <!-- arrows -->
+    <g stroke="#8c6a1d" stroke-width="2.4" fill="none" marker-end="url(#arrow)">
+      <line x1="246" y1="765" x2="276" y2="765"/>
+      <line x1="454" y1="765" x2="484" y2="765"/>
+      <line x1="662" y1="765" x2="692" y2="765"/>
+      <line x1="870" y1="765" x2="900" y2="765"/>
+    </g>
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#8c6a1d"/>
+      </marker>
+    </defs>
+
+    <!-- fail-closed branch -->
+    <rect x="1118" y="722" width="212" height="86" rx="6" fill="#fff" stroke="#7a1d1d" stroke-width="1.6" filter="url(#softShadow)"/>
+    <text x="1224" y="750" text-anchor="middle" font-weight="bold" fill="#7a1d1d">Any gate fails ⇒</text>
+    <text x="1224" y="774" text-anchor="middle" fill="#7a1d1d">BLOCKED + logged</text>
+    <text x="1224" y="794" text-anchor="middle" font-size="12" fill="#666">revokable, fail-closed</text>
+  </g>
+
+  <!-- Footer -->
+  <rect x="40" y="836" width="1320" height="140" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.4"/>
+  <text x="70" y="874" fill="#eccb6c" font-size="18" font-weight="bold">Manageable autonomy, in one line</text>
+  <text x="70" y="906" fill="#dbe6ff" font-size="15">An AI may only do what a <tspan font-weight="bold" fill="#eccb6c">bounded KoreID actor</tspan> is authorised to do, must <tspan font-weight="bold" fill="#eccb6c">sign and anchor</tspan> what it did,</text>
+  <text x="70" y="932" fill="#dbe6ff" font-size="15">and can be <tspan font-weight="bold" fill="#eccb6c">revoked at any instant</tspan>. Absent that, the platform does nothing — the safe default under KoreNation MACHINE LAW.</text>
+  <text x="70" y="962" fill="#9fb6e6" font-size="13" letter-spacing="2">KORENATION · KoreID Sovereign Identity Standard · Shadow-mode · Visible · Auditable · Revokable · No silent execution</text>
+</svg>

@@ -1,0 +1,131 @@
+global:
+  environment: "production"
+  region: "centralus"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api-centralus.korenet.cloud"
+    command: "command-centralus.korenet.cloud"
+    treasury: "treasury-centralus.korenet.cloud"
+    vault: "vault-centralus.korenet.cloud"
+    settlement: "settlement-centralus.korenet.cloud"
+    openbanking: "openbanking-centralus.korenet.cloud"
+    bond: "bond-centralus.korenet.cloud"
+    crypto: "crypto-centralus.korenet.cloud"
+    one: "one-centralus.korenet.cloud"
+    globalmesh: "globalmesh-centralus.korenet.cloud"
+    governance: "governance-centralus.korenet.cloud"
+    compliance: "compliance-centralus.korenet.cloud"
+    security: "security-centralus.korenet.cloud"
+
+bitcoin-node:
+  enabled: true
+  image:
+    repository: bitcoin/bitcoin
+    tag: "25.0"
+  persistence:
+    enabled: true
+    size: "16Ti"
+    storageClass: "managed-premium"
+    accessMode: ReadWriteOnce
+  resources:
+    requests:
+      cpu: "2"
+      memory: "8Gi"
+    limits:
+      cpu: "4"
+      memory: "16Gi"
+  config:
+    network: "mainnet"
+    rpcuser: "korenet"
+    rpcpassword: "korenet-btc-rpc-prod"
+    maxconnections: 125
+    dbcache: 8192
+
+globalmeshDashboard:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "7.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: "globalmesh-centralus.korenet.cloud"
+        paths:
+          - path: /
+            pathType: Prefix
+
+mesh:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+  env:
+    - name: MESH_ENABLED
+      value: "true"
+    - name: GLOBAL_MESH_DASHBOARD
+      value: "true"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: REGION
+      value: "centralus"
+    - name: INVESTEC_HUB_ENABLED
+      value: "true"
+
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: true
+  alertmanager:
+    enabled: true
+
+resources:
+  korenet-api:
+    requests:
+      cpu: "1"
+      memory: "2Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+
+  postgresql:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "1"
+      memory: "2Gi"
+
+  redis:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+
+storageClasses:
+  premium: "managed-premium"
+  standard: "managed"
+
+networking:
+  loadBalancerIP: ""
+  serviceType: "LoadBalancer"
+
+replication:
+  enabled: true
+  regions:
+    - "australiaeast"
+    - "westeurope"
+    - "southafricanorth"
+    - "westus"

@@ -1,0 +1,499 @@
+{
+  "patch_id": "nostro-clearance-fix-1.0.0-SA",
+  "description": "Automated Nostro reconciliation, FX auto-release, retry and monitoring for South Africa (ZA) - PRODUCTION READY with injected secrets from koreconfigsa",
+  "created_by": "koreops",
+  "created_at": "2025-10-15T00:00:00Z",
+  "region": "ZA",
+  "components": {
+    "nostro_sync": {
+      "enabled": true,
+      "frequency_seconds": 300,
+      "source": {
+        "mirror_ledger": {
+          "type": "db",
+          "uri": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/NOSTRO-RECON-DB-URI)",
+          "query_last_sync": "SELECT max(processed_at) FROM mirror_nostro_sync WHERE region = 'ZA';"
+        },
+        "nostro_ledger": {
+          "type": "api",
+          "base_url": "https://sentinelapi.korenet.cloud/api/v1",
+          "auth": { 
+            "type": "bearer", 
+            "token_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/NOSTRO-API-TOKEN)"
+          }
+        }
+      },
+      "reconcile_action": {
+        "mode": "two_way",
+        "tolerance_amount": 0.01,
+        "on_mismatch": "create_adjusting_entry_and_alert",
+        "logging": { "level": "INFO", "audit_table": "nostro_audit_logs" }
+      }
+    },
+    "fx_queue_monitor": {
+      "enabled": true,
+      "currencies": ["ZAR","USD","EUR"],
+      "auto_release": {
+        "enabled": true,
+        "release_threshold_amount": 0.01,
+        "max_auto_release_per_run": 200,
+        "hold_timeout_seconds": 600,
+        "pre_funded_minimum_zar": 500000,
+        "on_insufficient_funds": "raise_alert_and_pause_auto_release"
+      },
+      "fx_queue_source": {
+        "type": "kafka",
+        "topic": "fx.queue.za",
+        "consumer_group": "nostro-fx-monitor",
+        "bootstrap_servers": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/KAFKA-BOOTSTRAP-SERVERS)",
+        "sasl_username": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/KAFKA-SASL-USERNAME)",
+        "sasl_password": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/KAFKA-SASL-PASSWORD)"
+      }
+    },
+    "stuck_tx_retry": {
+      "enabled": true,
+      "criteria": {
+        "status_in": ["stuck","pending_confirm","awaiting_mirror"],
+        "location": "SA_NOSTRO",
+        "age_seconds_gte": 120
+      },
+      "retry_policy": {
+        "max_attempts": 5,
+        "backoff_seconds": [30, 60, 120, 300, 600],
+        "idempotency_key_field": "txn_retry_key"
+      },
+      "batch_size": 100,
+      "concurrency": 5,
+      "actions": [
+        "re-send_swift_message",
+        "reconcile_accounts",
+        "notify_compliance_if_flagged",
+        "force_settle_if_reconciled"
+      ]
+    },
+    "swift_router": {
+      "enabled": true,
+      "validation": {
+        "required_message_types": ["MT103","MT202","MT199","MT940","MT950"],
+        "check_duplicates_hours": 24,
+        "verify_correlation_id": true
+      },
+      "routes": [
+        { 
+          "name": "primary_standard_bank", 
+          "bic": "SBZAZAJJ", 
+          "method": "SWIFT",
+          "credentials": {
+            "api_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-STANDARD-BANK-API-KEY)",
+            "certificate": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-STANDARD-BANK-CERT)"
+          }
+        },
+        { 
+          "name": "backup_absa", 
+          "bic": "ABSAZAJJ", 
+          "method": "SWIFT",
+          "credentials": {
+            "api_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-ABSA-API-KEY)",
+            "certificate": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-ABSA-CERT)"
+          }
+        },
+        { 
+          "name": "fallback_via_singapore", 
+          "bic": "DBSSSGSG", 
+          "method": "SWIFT",
+          "credentials": {
+            "api_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-DBS-SINGAPORE-API-KEY)",
+            "certificate": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SWIFT-DBS-SINGAPORE-CERT)"
+          }
+        }
+      ]
+    },
+    "compliance_hook": {
+      "enabled": true,
+      "aml_service": { 
+        "api": "https://watchdog.korenet.cloud/v1/scan", 
+        "token_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/AML-COMPLIANCE-TOKEN)"
+      },
+      "on_hold_action": "enqueue_to_compliance_queue",
+      "on_release_action": "auto_release_to_settlement_queue",
+      "audit_fields": ["aml_score","rule_ids","analyst_id","release_timestamp"]
+    },
+    "recon_api": {
+      "health_check_endpoint": "/health",
+      "alert_threshold_seconds": 600,
+      "metrics_prefix": "nostro.recon",
+      "api_auth": {
+        "bearer_token": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SENTINEL-BEARER)",
+        "lick_signature": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/KORE-LICK-HMAC-KEY)"
+      }
+    }
+  },
+  "jobs": {
+    "k8s_cron_reconcile": {
+      "type": "kubernetes_cronjob",
+      "name": "nostro-reconcile-za",
+      "schedule": "*/5 * * * *",
+      "image": "korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.0",
+      "imagePullSecrets": ["acr-credentials"],
+      "env": [
+        { 
+          "name": "RECON_DB_URI", 
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "recon-db-uri"
+            }
+          }
+        },
+        { 
+          "name": "NOSTRO_API_TOKEN", 
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "nostro-api-token"
+            }
+          }
+        },
+        { "name": "LOG_LEVEL", "value": "info" },
+        { "name": "REGION", "value": "ZA" }
+      ],
+      "resources": { 
+        "limits": { "cpu": "500m", "memory": "512Mi" }, 
+        "requests": { "cpu": "200m", "memory": "256Mi" } 
+      }
+    },
+    "k8s_cron_fx_monitor": {
+      "type": "kubernetes_cronjob",
+      "name": "fx-auto-release-za",
+      "schedule": "*/2 * * * *",
+      "image": "korenetsacr.azurecr.io/kore-ops/fx-monitor:1.0.0",
+      "imagePullSecrets": ["acr-credentials"],
+      "env": [
+        { 
+          "name": "KAFKA_BOOTSTRAP", 
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "kafka-secrets",
+              "key": "bootstrap-servers"
+            }
+          }
+        },
+        { 
+          "name": "KAFKA_SASL_USERNAME", 
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "kafka-secrets",
+              "key": "sasl-username"
+            }
+          }
+        },
+        { 
+          "name": "KAFKA_SASL_PASSWORD", 
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "kafka-secrets",
+              "key": "sasl-password"
+            }
+          }
+        },
+        { "name": "KAFKA_TOPIC", "value": "fx.queue.za" },
+        { "name": "AUTO_RELEASE_THRESHOLD", "value": "0.01" }
+      ],
+      "resources": { 
+        "limits": { "cpu": "300m", "memory": "384Mi" }, 
+        "requests": { "cpu": "150m", "memory": "192Mi" } 
+      }
+    },
+    "k8s_job_retry_stuck": {
+      "type": "kubernetes_job",
+      "name": "nostro-stuck-retry",
+      "schedule_trigger": "on_demand_or_every_15m",
+      "image": "korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.0",
+      "imagePullSecrets": ["acr-credentials"],
+      "env": [
+        { "name": "API_GATEWAY", "value": "https://sentinelapi.korenet.cloud/v1" },
+        { 
+          "name": "API_TOKEN", 
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "nostro-api-token"
+            }
+          }
+        },
+        { "name": "MAX_RETRIES", "value": "5" }
+      ],
+      "parallelism": 3,
+      "resources": { 
+        "limits": { "cpu": "400m", "memory": "512Mi" }, 
+        "requests": { "cpu": "200m", "memory": "256Mi" } 
+      }
+    }
+  },
+  "scripts": {
+    "recon_query_sql": "SELECT txn_id, amount, currency, status, nostro_ref, mirror_ref, updated_at FROM nostro_ledger WHERE region='ZA' AND updated_at >= (now() - interval '1 day');",
+    "force_settle_sql": "-- run in transaction\nBEGIN;\nUPDATE nostro_ledger SET status = 'settled', settled_at = now() WHERE txn_id = '<TXN_ID>' AND status IN ('reconciled','awaiting_mirror');\nINSERT INTO nostro_audit_logs(txn_id, action, actor, created_at, payload) VALUES ('<TXN_ID>','force_settle','nostro_auto',now(),'{\"reason\":\"auto-force-settle-after-reconciliation\"}');\nCOMMIT;",
+    "sample_swift_resend_cmd": "curl -X POST -H 'Authorization: Bearer ${NOSTRO_API_TOKEN}' -H 'Content-Type: application/json' https://sentinelapi.korenet.cloud/api/v1/swift/resend -d '{\"txn_id\":\"<TXN_ID>\", \"message_type\":\"MT103\"}'"
+  },
+  "alerts": {
+    "pagerduty": { 
+      "integration_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/PAGERDUTY-NOSTRO-KEY)", 
+      "severity_map": { 
+        "recon_failed": "critical", 
+        "fx_shortage": "high",
+        "stuck_tx": "medium",
+        "swift_route_failed": "high"
+      } 
+    },
+    "teams": { 
+      "webhook_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/TEAMS-WEBHOOK-NOSTRO)", 
+      "channels": { 
+        "ops": "#ops-nostro-za", 
+        "compliance": "#compliance",
+        "alerts": "#korenet-alerts"
+      } 
+    },
+    "email": { 
+      "on_success": ["bryan@korechain.cloud"], 
+      "on_failure": ["bryan@korechain.cloud","bryan@korechain.cloud","bryan@korenet.cloud"],
+      "smtp": {
+        "host": "smtp.office365.com",
+        "port": 587,
+        "username": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SMTP-USERNAME)",
+        "password": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SMTP-PASSWORD)"
+      }
+    },
+    "escalation_policy": [
+      { "after_minutes": 5, "notify": "ops_on_call" },
+      { "after_minutes": 30, "notify": "ops_lead_and_compliance_head" },
+      { "after_minutes": 60, "notify": "executive_team" }
+    ]
+  },
+  "observability": {
+    "metrics": [
+      { "name": "nostro.settled_count", "type": "counter" },
+      { "name": "nostro.stuck_count", "type": "gauge" },
+      { "name": "nostro.reconcile_latency_seconds", "type": "histogram" },
+      { "name": "fx.auto_releases", "type": "counter" },
+      { "name": "swift.message_sent", "type": "counter" },
+      { "name": "compliance.holds", "type": "counter" }
+    ],
+    "tracing": { 
+      "jaeger_endpoint": "http://jaeger.korenet.cloud:14268/api/traces",
+      "service_name": "nostro-clearance-za",
+      "sampler_type": "probabilistic",
+      "sampler_param": 0.1
+    },
+    "logs": { 
+      "provider": "elk", 
+      "log_index_prefix": "kore-nostro-za",
+      "elasticsearch_url": "https://elk.korenet.cloud:9200",
+      "elasticsearch_credentials": {
+        "username": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/ELK-USERNAME)",
+        "password": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/ELK-PASSWORD)"
+      }
+    }
+  },
+  "databases": {
+    "reconciliation_db": {
+      "type": "postgresql",
+      "host": "korenet-postgres.postgres.database.azure.com",
+      "port": 5432,
+      "database": "nostro_recon_za",
+      "username": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/NOSTRO-RECON-DB-USER)",
+      "password": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/NOSTRO-RECON-DB-PASSWORD)",
+      "ssl_mode": "require",
+      "connection_pool": {
+        "min_size": 5,
+        "max_size": 20,
+        "timeout_seconds": 30
+      }
+    },
+    "mirror_ledger_db": {
+      "type": "postgresql",
+      "connection_string": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)",
+      "ssl_mode": "require"
+    }
+  },
+  "tests": {
+    "smoke_test_transaction": {
+      "description": "ZAR small-value send-through test",
+      "steps": [
+        "Create test funding in test_nostro account: ZAR 100",
+        "Send MT103-like payload via /payments endpoint with test flag",
+        "Verify mirror ledger receives settlement within 5 minutes",
+        "Check reconcile job shows zero mismatches",
+        "Confirm MT940/MT950 statement entry appears in daily statement"
+      ],
+      "expected_results": {
+        "settlement_time_seconds_lte": 300,
+        "mismatch_count": 0,
+        "fx_auto_release_triggered": false
+      }
+    },
+    "compliance_hold_test": {
+      "description": "Simulate AML hold",
+      "steps": [
+        "Inject test transaction with known AML trigger pattern",
+        "Verify transaction is placed in compliance queue",
+        "Mark compliance review as approved",
+        "Confirm auto-release to settlement queue"
+      ],
+      "expected_results": { 
+        "held_by_compliance": true, 
+        "released_after_review": true 
+      }
+    },
+    "swift_routing_test": {
+      "description": "Test SWIFT routing with failover",
+      "steps": [
+        "Send test MT103 via primary route (Standard Bank)",
+        "Simulate primary route failure",
+        "Verify automatic failover to backup route (ABSA)",
+        "Confirm message delivery and acknowledgment"
+      ],
+      "expected_results": {
+        "primary_attempted": true,
+        "failover_triggered": true,
+        "message_delivered": true
+      }
+    }
+  },
+  "rollback": {
+    "strategy": "blue_green_with_feature_flag",
+    "feature_flag": {
+      "name": "nostro_clearance_sa",
+      "enabled": true,
+      "config_service": "https://config.korenet.cloud/v1/features"
+    },
+    "steps": [
+      "1) Toggle feature flag 'nostro_clearance_sa' to 'off' to revert new logic.",
+      "2) Scale-down new cronjobs (nostro-reconcile-za, fx-auto-release-za) to 0 replicas.",
+      "3) Re-enable previous reconcile job image tag and scale to previous replica count.",
+      "4) Run reconciliation drift-check between snapshot before patch and current state:\n   SELECT count(*) FROM nostro_audit_logs WHERE created_at >= '<PATCH_START>';\n   Validate net-zero unauthorized settlements.",
+      "5) If issues persist, run manual corrective script: /ops/scripts/nostro_manual_rollback.sh"
+    ],
+    "manual_rollback_script": "#!/bin/bash\nset -e\n# Usage: ./nostro_manual_rollback.sh <snapshot_id>\nSNAP=$1\nif [ -z \"$SNAP\" ]; then echo \"snapshot_id required\"; exit 1; fi\n# restore db from snapshot (example using pg_restore)\npg_restore --clean --no-owner -d nostro_recon_za /backups/nostro_snapshots/${SNAP}.dump\n# restart services\nkubectl rollout restart deployment/nostro-recon -n korenet\nkubectl rollout restart deployment/fx-monitor -n korenet\necho \"Rollback completed for snapshot: ${SNAP}\"\n"
+  },
+  "security": {
+    "secrets_policy": "all_secrets_stored_in_azure_keyvault_koreconfigsa",
+    "kms_integration": { 
+      "provider": "azure_keyvault", 
+      "vault_name": "koreconfigsa",
+      "vault_uri": "https://koreconfigsa.vault.azure.net",
+      "paths": [
+        "secret/nos/*",
+        "secret/compliance/*",
+        "secret/alerts/*",
+        "secret/kafka/*",
+        "secret/swift/*"
+      ]
+    },
+    "access_control": { 
+      "ops_team_roles": ["nostro_admin","nostro_viewer"], 
+      "mfa_required": true,
+      "rbac_enabled": true,
+      "service_principal": {
+        "client_id": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/azure-sp-credentials)",
+        "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+      }
+    },
+    "audit": { 
+      "immutable_audit_table": "nostro_audit_logs", 
+      "retention_days": 3650,
+      "blockchain_anchoring": true,
+      "compliance_standards": ["PCI-DSS 4.0", "GDPR", "Basel-IV+", "POPIA"]
+    },
+    "encryption": {
+      "at_rest": "AES-256",
+      "in_transit": "TLS 1.3",
+      "lick_validation": true,
+      "lick_key": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/KORE-LICK-HMAC-KEY)"
+    }
+  },
+  "deployment_instructions": {
+    "namespace": "korenet",
+    "preflight_checks": [
+      "1) Ensure all secrets exist in Azure Key Vault (koreconfigsa)",
+      "2) Validate connectivity to sentinelapi.korenet.cloud and database endpoints from cluster nodes",
+      "3) Ensure pre-funded ZAR buffer >= 500000 or set fx.auto_release.on_insufficient_funds to 'pause_and_alert'",
+      "4) Verify ACR credentials are configured: kubectl get secret acr-credentials -n korenet",
+      "5) Test SWIFT connectivity to all configured routes",
+      "6) Verify Kafka topic 'fx.queue.za' exists and is accessible"
+    ],
+    "apply_command_examples": [
+      "# Create namespace if not exists",
+      "kubectl create namespace korenet --dry-run=client -o yaml | kubectl apply -f -",
+      "",
+      "# Create Kubernetes secrets from Azure Key Vault",
+      "kubectl create secret generic nostro-secrets -n korenet \\",
+      "  --from-literal=recon-db-uri=\"$(az keyvault secret show --vault-name koreconfigsa --name NOSTRO-RECON-DB-URI --query value -o tsv)\" \\",
+      "  --from-literal=nostro-api-token=\"$(az keyvault secret show --vault-name koreconfigsa --name NOSTRO-API-TOKEN --query value -o tsv)\" \\",
+      "  --dry-run=client -o yaml | kubectl apply -f -",
+      "",
+      "kubectl create secret generic kafka-secrets -n korenet \\",
+      "  --from-literal=bootstrap-servers=\"$(az keyvault secret show --vault-name koreconfigsa --name KAFKA-BOOTSTRAP-SERVERS --query value -o tsv)\" \\",
+      "  --from-literal=sasl-username=\"$(az keyvault secret show --vault-name koreconfigsa --name KAFKA-SASL-USERNAME --query value -o tsv)\" \\",
+      "  --from-literal=sasl-password=\"$(az keyvault secret show --vault-name koreconfigsa --name KAFKA-SASL-PASSWORD --query value -o tsv)\" \\",
+      "  --dry-run=client -o yaml | kubectl apply -f -",
+      "",
+      "# Apply Kubernetes manifests",
+      "kubectl apply -f k8s/nostro-reconcile-cronjob.yaml -n korenet",
+      "kubectl apply -f k8s/fx-auto-release-cronjob.yaml -n korenet",
+      "kubectl apply -f k8s/stuck-retry-job.yaml -n korenet",
+      "",
+      "# Verify deployment",
+      "kubectl get cronjobs -n korenet",
+      "kubectl get pods -n korenet -l app=nostro-clearance"
+    ],
+    "post_deploy_validation": [
+      "1) Watch logs for the reconcile job for the first two runs:",
+      "   kubectl logs -f cronjob/nostro-reconcile-za -n korenet",
+      "2) Trigger smoke_test_transaction and confirm expected results",
+      "3) Check monitoring dashboards for metrics nostro.settled_count and nostro.stuck_count",
+      "4) Verify alerts are being sent to Teams channel #ops-nostro-za",
+      "5) Run manual reconciliation check:",
+      "   kubectl exec -it <pod-name> -n korenet -- psql $RECON_DB_URI -c 'SELECT count(*) FROM nostro_audit_logs WHERE created_at >= now() - interval ''1 hour'';'",
+      "6) Test SWIFT message sending with a small test transaction"
+    ]
+  },
+  "secret_creation_commands": {
+    "description": "Commands to create all required secrets in Azure Key Vault (koreconfigsa)",
+    "commands": [
+      "# Nostro API Token (use existing SENTINEL-BEARER or create new)",
+      "az keyvault secret set --vault-name koreconfigsa --name NOSTRO-API-TOKEN --value \"<generate-secure-token>\"",
+      "",
+      "# Reconciliation Database URI",
+      "az keyvault secret set --vault-name koreconfigsa --name NOSTRO-RECON-DB-URI --value \"postgresql://nostro_user:secure_password@korenet-postgres.postgres.database.azure.com:5432/nostro_recon_za?sslmode=require\"",
+      "",
+      "# Reconciliation Database Credentials",
+      "az keyvault secret set --vault-name koreconfigsa --name NOSTRO-RECON-DB-USER --value \"nostro_recon_admin\"",
+      "az keyvault secret set --vault-name koreconfigsa --name NOSTRO-RECON-DB-PASSWORD --value \"<generate-secure-password>\"",
+      "",
+      "# Kafka Configuration",
+      "az keyvault secret set --vault-name koreconfigsa --name KAFKA-BOOTSTRAP-SERVERS --value \"kafka.korenet.cloud:9092\"",
+      "az keyvault secret set --vault-name koreconfigsa --name KAFKA-SASL-USERNAME --value \"nostro-fx-monitor\"",
+      "az keyvault secret set --vault-name koreconfigsa --name KAFKA-SASL-PASSWORD --value \"<generate-secure-password>\"",
+      "",
+      "# SWIFT Route Credentials",
+      "az keyvault secret set --vault-name koreconfigsa --name SWIFT-STANDARD-BANK-API-KEY --value \"<standard-bank-api-key>\"",
+      "az keyvault secret set --vault-name koreconfigsa --name SWIFT-ABSA-API-KEY --value \"<absa-api-key>\"",
+      "az keyvault secret set --vault-name koreconfigsa --name SWIFT-DBS-SINGAPORE-API-KEY --value \"<dbs-singapore-api-key>\"",
+      "",
+      "# Compliance/AML Token",
+      "az keyvault secret set --vault-name koreconfigsa --name AML-COMPLIANCE-TOKEN --value \"<watchdog-api-token>\"",
+      "",
+      "# Alert Configuration",
+      "az keyvault secret set --vault-name koreconfigsa --name PAGERDUTY-NOSTRO-KEY --value \"<pagerduty-integration-key>\"",
+      "az keyvault secret set --vault-name koreconfigsa --name TEAMS-WEBHOOK-NOSTRO --value \"<teams-webhook-url>\"",
+      "",
+      "# SMTP Configuration",
+      "az keyvault secret set --vault-name koreconfigsa --name SMTP-USERNAME --value \"alerts@korenet.cloud\"",
+      "az keyvault secret set --vault-name koreconfigsa --name SMTP-PASSWORD --value \"<smtp-password>\"",
+      "",
+      "# ELK Stack Credentials",
+      "az keyvault secret set --vault-name koreconfigsa --name ELK-USERNAME --value \"nostro_logger\"",
+      "az keyvault secret set --vault-name koreconfigsa --name ELK-PASSWORD --value \"<elk-password>\""
+    ]
+  }
+}

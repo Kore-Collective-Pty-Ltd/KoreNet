@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sov-zurich-kantonalbank-deployment
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-api
+    korenet.cloud/sovereign-bank: zurich-kantonalbank
+    korenet.cloud/swift: ZKBKCHZZ
+data:
+  deployment-config.json: |
+    {
+      "deploymentId": "sov-zurich-kantonalbank",
+      "status": "ACTIVE",
+      "globalBanks": [
+        "Zuercher Kantonalbank",
+        "ZKBKCHZZ"
+      ],
+      "paymentSystems": [
+        "SWIFT",
+        "MT103",
+        "MT202",
+        "SIC",
+        "RTGS"
+      ],
+      "exchanges": [],
+      "layers": {
+        "koreID": {
+          "active": true,
+          "sovereignId": true,
+          "biometricAuth": true,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreVault": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": true,
+          "autoReconciliation": true,
+          "tokenizedAssets": true,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreNowCore": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": true,
+          "crossChainFx": true,
+          "smartRouting": true
+        }
+      },
+      "integration": {
+        "api": "https://api.korenet.cloud/v1",
+        "postmanAutomation": "",
+        "security": [
+          "PCI-DSS",
+          "SOC 2",
+          "KYC/AML",
+          "Sovereign Validation",
+          "ISO 20022",
+          "GDPR",
+          "Basel III"
+        ],
+        "audit": [
+          "KoreAudit",
+          "Real-time monitoring",
+          "Audit trail"
+        ]
+      },
+      "compliance": "Fully Enforced - FINMA Tier-1",
+      "activatedAt": "2026-05-25T18:14:26Z",
+      "currencyRails": [
+        "CHF"
+      ],
+      "jurisdictionLabel": "EMEA",
+      "vaultId": "ZKBKCHZZ_CORRIDOR",
+      "pairingId": "PAIR-ZKBKCHZZ",
+      "edgeNodeId": "edge-zkb-switzerlandnorth",
+      "hubVaultId": "CITIUS33_USD_CORRIDOR",
+      "notes": "Zurich Cantonal Bank ZKBKCHZZ sovereign corridor via CITIUS33_USD_CORRIDOR. Pairing: config/vaults/zurich-kantonalbank-treasury-vault-pairing.yaml"
+    }

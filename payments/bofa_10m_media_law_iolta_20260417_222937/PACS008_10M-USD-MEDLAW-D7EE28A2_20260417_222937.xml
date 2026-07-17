@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+<FIToFICstmrCdtTrf>
+<GrpHdr>
+<MsgId>PACS008-20260417-A7D8D9A8</MsgId>
+<CreDtTm>2026-04-17T22:29:37.167004+00:00</CreDtTm>
+<NbOfTxs>1</NbOfTxs>
+<SttlmInf>
+<SttlmMtd>INDA</SttlmMtd>
+</SttlmInf>
+<InstgAgt>
+<FinInstnId>
+<BICFI>IVESZAJJ</BICFI>
+</FinInstnId>
+</InstgAgt>
+<InstdAgt>
+<FinInstnId>
+<BICFI>BOFAUS3N</BICFI>
+</FinInstnId>
+</InstdAgt>
+</GrpHdr>
+<CdtTrfTxInf>
+<PmtId>
+<InstrId>INSTR-INVESTEC-BOFA-10M-USD-MEDLAW-D7EE28A2</InstrId>
+<EndToEndId>KORE-TXN-17042637/DC84-1D3F</EndToEndId>
+<UETR>A7D8D9A8FC9C4D18899461BB8D6B38FD</UETR>
+<TxId>PAY-20260417-AF27A0</TxId>
+</PmtId>
+<PmtTpInf>
+<InstrPrty>HIGH</InstrPrty>
+<SvcLvl>
+<Cd>URGP</Cd>
+</SvcLvl>
+<LclInstrm>
+<Prtry>FEDWIRE</Prtry>
+</LclInstrm>
+<CtgyPurp>
+<Cd>CASH</Cd>
+</CtgyPurp>
+</PmtTpInf>
+<IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
+<IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+<SttlmTmIndctn>
+<DbtDtTm>2026-04-17T22:29:37.167004+00:00</DbtDtTm>
+</SttlmTmIndctn>
+<ChrgBr>DEBT</ChrgBr>
+<Dbtr>
+<Nm>KORE COLLECTIVE PTY LTD</Nm>
+<PstlAdr>
+<Ctry>ZA</Ctry>
+<AdrLine>100 Grayston Drive, Sandown, Sandton, 2196, South Africa</AdrLine>
+</PstlAdr>
+</Dbtr>
+<DbtrAcct>
+<Id>
+<Othr>
+<Id>10012345678</Id>
+</Othr>
+</Id>
+</DbtrAcct>
+<DbtrAgt>
+<FinInstnId>
+<BICFI>IVESZAJJ</BICFI>
+<Nm>INVESTEC BANK LIMITED</Nm>
+</FinInstnId>
+</DbtrAgt>
+<CdtrAgt>
+<FinInstnId>
+<BICFI>BOFAUS3N</BICFI>
+<Nm>Bank of America, N.A.</Nm>
+<ClrSysMmbId>
+<ClrSysId>
+<Cd>USABA</Cd>
+</ClrSysId>
+<MmbId>026009593</MmbId>
+</ClrSysMmbId>
+</FinInstnId>
+</CdtrAgt>
+<Cdtr>
+<Nm>MEDIA LAW GROUP IOLTA</Nm>
+<PstlAdr>
+<Ctry>US</Ctry>
+<AdrLine>100 N Tryon St, Charlotte, NC 28255, USA</AdrLine>
+</PstlAdr>
+</Cdtr>
+<CdtrAcct>
+<Id>
+<Othr>
+<Id>334067891245</Id>
+</Othr>
+</Id>
+</CdtrAcct>
+<RmtInf>
+<Ustrd>T0-10M-MEDIA-LAW-IOLTA-BOFA | KoreID: KORE-TXN-17042637/DC84-1D3F</Ustrd>
+</RmtInf>
+<SplmtryData>
+<Envlp>
+<KoreNetData>
+<KoreID>KORE-TXN-17042637/DC84-1D3F</KoreID>
+<UETR>A7D8D9A8FC9C4D18899461BB8D6B38FD</UETR>
+<TRN>PAY-20260417-AF27A0</TRN>
+<IMAD>IMAD-20260417222937-INVESTEC-MEDLAW</IMAD>
+<OMAD>OMAD-20260417222937-BOFA</OMAD>
+<SettlementType>T+0</SettlementType>
+<OmniFinalState>MX_DISPATCHED</OmniFinalState>
+<ProcessingEntity>Kore Collective Pty Ltd</ProcessingEntity>
+<RegistrationNumber>2020/118214/07</RegistrationNumber>
+</KoreNetData>
+</Envlp>
+</SplmtryData>
+</CdtTrfTxInf>
+</FIToFICstmrCdtTrf>
+</Document>

@@ -1,0 +1,4 @@
+level=INFO msg="warning: destination for bitcoin-service.ingress.hosts is a table. Ignoring non-table value ([map[host:btc.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"
+level=INFO msg="warning: destination for payment-reconciliation.ingress.hosts is a table. Ignoring non-table value ([map[host:reconciliation.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"
+level=INFO msg="warning: destination for korevault-credit-reconciliation.ingress.hosts is a table. Ignoring non-table value ([map[host:credit-recon.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"
+Error: UPGRADE FAILED: create: failed to create: Secret "sh.helm.release.v1.korenet-umbrella.v13" is invalid: data: Too long: may not be more than 1048576 bytes

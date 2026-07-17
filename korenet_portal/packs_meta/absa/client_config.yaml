@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Absa Bank Limited
+# Subdomain: absa.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: absa
+  name: "Absa Bank Limited"
+  type: "Commercial Bank"
+  subdomain: absa.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        ABSAZAJJ
+  branch_code:       "632005"
+  jurisdiction:      SARB
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "50000000.00"
+  settlement_currency: ZAR
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://absa.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ab_327d8a14eed147e422d8567199fc378d"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://absa.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read nostro:read deals:read deals:write settlement:read settlement:write"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/absa-client.crt
+  client_key:         certificates/absa-client.key
+  client_bundle_pem:  certificates/absa-client.pem
+  client_bundle_pfx:  certificates/absa-client.pfx
+  client_fullchain:   certificates/absa-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "DF:CF:93:7F:4E:7F:66:68:DD:C6:F7:42:44:1F:2E:70:EB:62:52:98:FF:AE:2A:06:BC:B0:5B:C0:F9:26:26:AA"
+  sha1_fingerprint:   "F4:8F:9F:2A:C0:1B:5E:46:9B:B9:97:3D:0A:AA:99:0F:4D:74:9A:DC"
+  subject_dn:         "ZA, ST = Gauteng, L = Johannesburg, O = KoreNet Rails, OU = Absa Bank Limited, CN = absa.korenet.cloud, emailAddress = ops@absa.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: ABSA_JWT_SECRET
+  bearer_token_env: ABSA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

@@ -1,0 +1,31 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/integrations
+  tag: "7.7.7"
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  port: 5028
+  targetPort: 5028
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: integrations.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - integrations.korenet.cloud
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 2000m
+    memory: 2Gi

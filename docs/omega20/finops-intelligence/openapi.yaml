@@ -1,0 +1,206 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Platform FinOps Intelligence (FIN)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only cloud cost + resource-efficiency intelligence.
+    Ingests a FinOps snapshot (resource usage, cost records, budgets,
+    commitments) and returns LICK-signed intelligence: rightsizing
+    recommendations, idle/waste detection, cost-anomaly detection, budget
+    breach forecasting, and commitment-coverage gaps — plus PROPOSE-ONLY
+    rightsizing/deallocate/budget/commitment runbooks. Money is exact Decimal.
+    Deallocates, resizes, and purchases nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://finops.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/finops/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied FinOps snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: LICK-signed FinOps report, content: { application/json: { schema: { $ref: '#/components/schemas/FinOpsReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/finops/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live cost snapshot and produce a FinOps report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed FinOps report, content: { application/json: { schema: { $ref: '#/components/schemas/FinOpsReport' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/finops/rightsizing:
+    post:
+      operationId: scoreRightsizing
+      summary: Rightsizing recommendations for supplied resources
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RightsizingBody' } } }
+      responses:
+        '200': { description: Rightsizing recommendations (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/finops/anomalies:
+    post:
+      operationId: detectAnomalies
+      summary: Cost-anomaly detection over supplied cost records
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AnomaliesBody' } } }
+      responses:
+        '200': { description: Cost anomalies (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/finops/budgets:
+    post:
+      operationId: forecastBudgets
+      summary: Budget status + end-of-month breach forecast
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BudgetsBody' } } }
+      responses:
+        '200': { description: Budget statuses (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/finops/commitments:
+    post:
+      operationId: commitmentGaps
+      summary: Commitment-coverage gaps + recommended commitment
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CommitmentsBody' } } }
+      responses:
+        '200': { description: Commitment gaps (LICK-signed), content: { application/json: { schema: { type: object } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    ResourceUsage:
+      type: object
+      required: [resourceId]
+      properties:
+        resourceId: { type: string }
+        resourceType: { type: string }
+        region: { type: string }
+        sku: { type: string }
+        monthlyCost: { type: string, description: "Decimal string (exact money)" }
+        cpuUtilP95: { type: number, minimum: 0, maximum: 1 }
+        memUtilP95: { type: number, minimum: 0, maximum: 1 }
+        idleHours: { type: number }
+        hoursInMonth: { type: number }
+    CostRecord:
+      type: object
+      required: [service]
+      properties:
+        service: { type: string }
+        day: { type: string, format: date }
+        amount: { type: string, description: "Decimal string" }
+        currency: { type: string }
+    Budget:
+      type: object
+      required: [scope, monthlyLimit]
+      properties:
+        scope: { type: string }
+        monthlyLimit: { type: string, description: "Decimal string" }
+        spent: { type: string, description: "Decimal string" }
+        dayOfMonth: { type: integer }
+        daysInMonth: { type: integer }
+    Commitment:
+      type: object
+      properties:
+        scope: { type: string }
+        coveredSpend: { type: string, description: "Decimal string" }
+        onDemandSpend: { type: string, description: "Decimal string" }
+    SnapshotBody:
+      type: object
+      properties:
+        resources: { type: array, items: { $ref: '#/components/schemas/ResourceUsage' } }
+        costs: { type: array, items: { $ref: '#/components/schemas/CostRecord' } }
+        budgets: { type: array, items: { $ref: '#/components/schemas/Budget' } }
+        commitments: { type: array, items: { $ref: '#/components/schemas/Commitment' } }
+    RightsizingBody:
+      type: object
+      properties:
+        resources: { type: array, items: { $ref: '#/components/schemas/ResourceUsage' } }
+    AnomaliesBody:
+      type: object
+      properties:
+        costs: { type: array, items: { $ref: '#/components/schemas/CostRecord' } }
+    BudgetsBody:
+      type: object
+      properties:
+        budgets: { type: array, items: { $ref: '#/components/schemas/Budget' } }
+    CommitmentsBody:
+      type: object
+      properties:
+        commitments: { type: array, items: { $ref: '#/components/schemas/Commitment' } }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    FinOpsReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        reportingCurrency: { type: string }
+        totalMonthlyCost: { type: string, description: "Decimal string" }
+        potentialMonthlySavings: { type: string, description: "Decimal string" }
+        rightsizing: { type: array, items: { type: object } }
+        idleResources: { type: array, items: { type: object } }
+        anomalies: { type: array, items: { type: object } }
+        budgets: { type: array, items: { type: object } }
+        commitmentGaps: { type: array, items: { type: object } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string }

@@ -1,0 +1,38 @@
+{
+  "canonical_sha256": "63e993f38b87eaf69a3185da0312a9a7beeeb6b62be3a9c6e1c55d42183e3657",
+  "evidence": {
+    "correlationId": "sl-prod-deploy-20260615-78b44a28",
+    "executeMode": true,
+    "liquidityFactory": "PrivateKoreLiquidityFactory",
+    "note": "On-chain seed requires execute=true; dry-run seals attestation only",
+    "phase": "phase5-pool-seed",
+    "policyVersion": "1.0.0",
+    "pools": [
+      {
+        "poolId": "POOL-ETH-BTC",
+        "state": "SEEDED"
+      },
+      {
+        "poolId": "POOL-ETH-USDC",
+        "state": "SEEDED"
+      },
+      {
+        "poolId": "POOL-ETH-USDT",
+        "state": "SEEDED"
+      },
+      {
+        "poolId": "POOL-BTC-USDC",
+        "state": "SEEDED"
+      },
+      {
+        "poolId": "POOL-BTC-USDT",
+        "state": "SEEDED"
+      }
+    ],
+    "runbookId": "sovereign-liquidity-production-deploy-v1",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T03:13:05Z",
+    "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+  },
+  "lick_signature_hex": "355c2d78f78ecd0380e2e4cef5daf326e552df0947a81673141ad54d7b1b54db"
+}

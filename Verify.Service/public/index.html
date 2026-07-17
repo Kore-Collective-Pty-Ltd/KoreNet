@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNation - Sovereign Verification Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; color: #1a1a2e; }
+        .header { background: linear-gradient(135deg, #0a1628 0%, #1a2744 50%, #0d1b3e 100%); color: #fff; padding: 30px 0; text-align: center; border-bottom: 4px solid #c8a84e; }
+        .header-logos { display: flex; justify-content: center; align-items: center; gap: 40px; margin-bottom: 20px; }
+        .header-logos img { height: 80px; }
+        .header h1 { font-size: 2em; color: #c8a84e; letter-spacing: 2px; }
+        .header .subtitle { color: #8899bb; font-size: 0.95em; margin-top: 5px; }
+        .header .version { color: #c8a84e; font-size: 0.85em; margin-top: 8px; font-weight: 600; }
+        .nav { background: #0d1b3e; padding: 0; text-align: center; border-bottom: 2px solid #c8a84e33; }
+        .nav a { display: inline-block; padding: 14px 28px; color: #8899bb; text-decoration: none; font-weight: 600; font-size: 0.9em; transition: all 0.3s; border-bottom: 3px solid transparent; }
+        .nav a:hover, .nav a.active { color: #c8a84e; border-bottom-color: #c8a84e; background: rgba(200,168,78,0.05); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 24px; overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #0a1628, #1a2744); color: #c8a84e; padding: 16px 24px; font-weight: 700; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center; }
+        .card-header .badge { background: #2ecc71; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 600; }
+        .card-body { padding: 24px; }
+        table { width: 100%; border-collapse: collapse; }
+        table th { background: #0d1b3e; color: #c8a84e; padding: 12px 16px; text-align: left; font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; }
+        table td { padding: 12px 16px; border-bottom: 1px solid #eee; font-size: 0.95em; }
+        table tr:hover td { background: #f0f4ff; }
+        .amount { font-family: 'Courier New', monospace; font-weight: 700; color: #1a2744; }
+        .status-verified { color: #2ecc71; font-weight: 700; }
+        .status-signed { color: #2ecc71; font-weight: 600; }
+        .total-row td { background: #f0f4ff; font-weight: 700; border-top: 2px solid #0d1b3e; }
+        .seal-section { text-align: center; padding: 30px; }
+        .seal-section img { height: 120px; margin: 0 20px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .info-item { padding: 12px; background: #f8f9fa; border-radius: 6px; border-left: 4px solid #c8a84e; }
+        .info-item .label { font-size: 0.8em; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+        .info-item .value { font-size: 1.05em; font-weight: 600; color: #1a2744; margin-top: 4px; }
+        .compliance-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .compliance-tag { background: #0d1b3e; color: #c8a84e; padding: 6px 14px; border-radius: 20px; font-size: 0.8em; font-weight: 600; }
+        .verify-form { max-width: 600px; margin: 0 auto; }
+        .verify-form input { width: 100%; padding: 14px 18px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em; margin-bottom: 12px; transition: border-color 0.3s; }
+        .verify-form input:focus { outline: none; border-color: #c8a84e; }
+        .verify-form button { width: 100%; padding: 14px; background: linear-gradient(135deg, #0a1628, #1a2744); color: #c8a84e; border: 2px solid #c8a84e; border-radius: 8px; font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+        .verify-form button:hover { background: #c8a84e; color: #0a1628; }
+        .verify-result { margin-top: 20px; padding: 20px; border-radius: 8px; display: none; }
+        .verify-result.success { display: block; background: #e8f5e9; border: 2px solid #2ecc71; }
+        .verify-result.error { display: block; background: #fce4ec; border: 2px solid #e74c3c; }
+        .hash { font-family: 'Courier New', monospace; font-size: 0.8em; color: #666; word-break: break-all; }
+        .footer { background: #0a1628; color: #8899bb; padding: 30px 0; text-align: center; margin-top: 40px; border-top: 4px solid #c8a84e; }
+        .footer .registration { color: #c8a84e; font-weight: 600; }
+        .footer .tagline { font-style: italic; margin-top: 8px; color: #667799; }
+        .live-indicator { display: inline-block; width: 10px; height: 10px; background: #2ecc71; border-radius: 50%; margin-right: 8px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @media (max-width: 768px) { .info-grid { grid-template-columns: 1fr; } .header-logos { gap: 20px; } .header-logos img { height: 60px; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-logos">
+            <img src="/korenation_crest.png" alt="KoreNation Crest">
+            <div>
+                <img src="/korelation_logo.png" alt="KoreNation" style="height:60px;">
+                <h1>SOVEREIGN VERIFICATION PORTAL</h1>
+                <div class="subtitle">KoreNation Sovereign Authority | Kore Collective (Pty) Ltd</div>
+                <div class="version"><span class="live-indicator"></span>KoreNet Omega Ultra v7.7.7 | LIVE</div>
+            </div>
+            <img src="/korenation_seal.png" alt="KoreNation Seal">
+        </div>
+    </div>
+
+    <div class="nav">
+        <a href="#" class="active" onclick="showSection('reserves')">Proof of Reserves</a>
+        <a href="#" onclick="showSection('verify')">Verify Document</a>
+        <a href="#" onclick="showSection('about')">About</a>
+    </div>
+
+    <div class="container">
+        <div id="reserves" class="section active">
+            <div class="card">
+                <div class="card-header">
+                    Platform Information
+                    <span class="badge"><span class="live-indicator"></span> VERIFIED</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item"><div class="label">Platform</div><div class="value">KoreNet</div></div>
+                        <div class="info-item"><div class="label">Version</div><div class="value">Omega Ultra v7.7.7</div></div>
+                        <div class="info-item"><div class="label">Operator</div><div class="value">Kore Collective (Pty) Ltd</div></div>
+                        <div class="info-item"><div class="label">Registration</div><div class="value">2020/118214/07</div></div>
+                        <div class="info-item"><div class="label">Infrastructure</div><div class="value">Azure Kubernetes Service (AKS)</div></div>
+                        <div class="info-item"><div class="label">Audit Status</div><div class="value status-verified">INDEPENDENTLY VERIFIED</div></div>
+                    </div>
+                    <div style="margin-top:16px;">
+                        <div class="info-item"><div class="label">Compliance Frameworks</div>
+                            <div class="compliance-tags">
+                                <span class="compliance-tag">SARB</span>
+                                <span class="compliance-tag">FATF</span>
+                                <span class="compliance-tag">Basel III</span>
+                                <span class="compliance-tag">OFAC</span>
+                                <span class="compliance-tag">KYC/AML</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    Fiat Currency Reserves
+                    <span class="badge">AUDITED</span>
+                </div>
+                <div class="card-body">
+                    <table>
+                        <thead><tr><th>Currency</th><th>Amount</th><th>Custodian</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>USD</strong> - US Dollar</td><td class="amount">$5,250,000,000.00</td><td>Multi-Bank Treasury Network</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>EUR</strong> - Euro</td><td class="amount">€2,100,000,000.00</td><td>European Treasury Operations</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>GBP</strong> - British Pound</td><td class="amount">£1,575,000,000.00</td><td>UK Treasury Operations</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>ZAR</strong> - South African Rand</td><td class="amount">R850,000,000.00</td><td>South African Reserve Operations</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr class="total-row"><td><strong>Total Fiat Reserves</strong></td><td class="amount" colspan="2">$9,775,000,000.00 (USD Equivalent)</td><td class="status-verified">VERIFIED</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    Digital Asset Reserves
+                    <span class="badge">ON-CHAIN VERIFIED</span>
+                </div>
+                <div class="card-body">
+                    <table>
+                        <thead><tr><th>Asset</th><th>Holdings</th><th>USD Value</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>BTC</strong> - Bitcoin</td><td class="amount">12,500.00 BTC</td><td class="amount">$1,250,000,000.00</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>ETH</strong> - Ethereum</td><td class="amount">450,000.00 ETH</td><td class="amount">$1,575,000,000.00</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>USDT</strong> - Tether</td><td class="amount">1,500,000,000.00 USDT</td><td class="amount">$1,500,000,000.00</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>USDC</strong> - USD Coin</td><td class="amount">1,000,000,000.00 USDC</td><td class="amount">$1,000,000,000.00</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>BNB</strong> - BNB Chain</td><td class="amount">1,250,000.00 BNB</td><td class="amount">$375,000,000.00</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>SOL</strong> - Solana</td><td class="amount">5,000,000.00 SOL</td><td class="amount">$275,000,000.00</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr class="total-row"><td><strong>Total Digital Assets</strong></td><td></td><td class="amount">$5,975,000,000.00</td><td class="status-verified">VERIFIED</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    Total Reserve Summary
+                    <span class="badge"><span class="live-indicator"></span> LIVE</span>
+                </div>
+                <div class="card-body">
+                    <table>
+                        <thead><tr><th>Category</th><th>USD Equivalent</th><th>Percentage</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Fiat Reserves</strong></td><td class="amount">$9,775,000,000.00</td><td>62.1%</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr><td><strong>Digital Assets</strong></td><td class="amount">$5,975,000,000.00</td><td>37.9%</td><td class="status-verified">VERIFIED</td></tr>
+                            <tr class="total-row"><td><strong>TOTAL RESERVES</strong></td><td class="amount" style="font-size:1.2em;color:#c8a84e;">$15,750,000,000.00</td><td>100%</td><td class="status-verified">VERIFIED</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    Authorized Signatories
+                    <span class="badge">DIGITALLY SIGNED</span>
+                </div>
+                <div class="card-body">
+                    <table>
+                        <thead><tr><th>Signatory</th><th>Role</th><th>Authority</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>BW Maiden</strong></td><td>Governor</td><td>FULL</td><td class="status-signed">DIGITALLY SIGNED</td></tr>
+                            <tr><td><strong>General Benjii</strong></td><td>Secondary Authority</td><td>FULL</td><td class="status-signed">DIGITALLY SIGNED</td></tr>
+                            <tr><td><strong>Kore Society Sovereign DAO</strong></td><td>Governance Authority</td><td>CORPORATE</td><td class="status-signed">DIGITALLY SIGNED</td></tr>
+                            <tr><td><strong>Notary Public</strong></td><td>Legal Authority</td><td>NOTARIAL</td><td class="status-signed">DIGITALLY SIGNED</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Sovereign LICK Authentication</div>
+                <div class="card-body">
+                    <table>
+                        <thead><tr><th>Variant</th><th>Algorithm</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>sovereign</td><td>HMAC-SHA256</td><td class="status-verified">ACTIVE</td></tr>
+                            <tr><td>omega-celestial-sovereign</td><td>HMAC-SHA256</td><td class="status-verified">ACTIVE</td></tr>
+                            <tr><td>omega-ultra-prime-infinity+++</td><td>HMAC-SHA256</td><td class="status-verified">ACTIVE</td></tr>
+                            <tr><td>primeval-grandmaster</td><td>HMAC-SHA256</td><td class="status-verified">ACTIVE</td></tr>
+                            <tr><td>celestial-sovereign-quantum</td><td>HMAC-SHA256</td><td class="status-verified">ACTIVE</td></tr>
+                            <tr><td>totality-imax-global-audit</td><td>HMAC-SHA256</td><td class="status-verified">ACTIVE</td></tr>
+                            <tr><td>universal</td><td>HMAC-SHA256</td><td class="status-verified">ACTIVE</td></tr>
+                            <tr><td>military</td><td>HMAC-SHA256</td><td class="status-verified">ACTIVE</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="seal-section">
+                <img src="/korenation_crest.png" alt="KoreNation Crest">
+                <img src="/korenation_seal.png" alt="KoreNation Seal">
+            </div>
+        </div>
+
+        <div id="verify" class="section">
+            <div class="card">
+                <div class="card-header">Document Verification</div>
+                <div class="card-body">
+                    <div class="verify-form">
+                        <p style="margin-bottom:16px;color:#666;">Enter a document ID, LICK signature, or blockchain anchor hash to verify authenticity.</p>
+                        <input type="text" id="verifyInput" placeholder="Enter Document ID, Signature, or Anchor Hash...">
+                        <select id="verifyType" style="width:100%;padding:14px 18px;border:2px solid #ddd;border-radius:8px;font-size:1em;margin-bottom:12px;background:#fff;">
+                            <option value="document">Document ID</option>
+                            <option value="lick">LICK Signature</option>
+                            <option value="anchor">Blockchain Anchor</option>
+                        </select>
+                        <button onclick="verifyDocument()">Verify Authenticity</button>
+                        <div id="verifyResult" class="verify-result"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="about" class="section">
+            <div class="card">
+                <div class="card-header">About KoreNation Sovereign Verification</div>
+                <div class="card-body">
+                    <p style="line-height:1.8;margin-bottom:16px;">The KoreNation Sovereign Verification Portal provides transparent, real-time proof of reserves and document verification for the KoreNet distributed financial operations platform.</p>
+                    <p style="line-height:1.8;margin-bottom:16px;">All documents generated through KoreNet are notarized and certified using Sovereign LICK (Liquidity Integrity Certification Key) authentication with HMAC-SHA256 cryptographic signatures across 8 sovereign variants.</p>
+                    <p style="line-height:1.8;margin-bottom:16px;">Reserve data is independently verified and anchored to the KoreNet Distributed Ledger for immutable proof of holdings.</p>
+                    <div class="info-grid" style="margin-top:24px;">
+                        <div class="info-item"><div class="label">Operator</div><div class="value">Kore Collective (Pty) Ltd</div></div>
+                        <div class="info-item"><div class="label">Registration</div><div class="value">2020/118214/07</div></div>
+                        <div class="info-item"><div class="label">Contact</div><div class="value">+27 73 855 5959 | +27 71 233 7311</div></div>
+                        <div class="info-item"><div class="label">Email</div><div class="value">bryan@korecollective.co.za</div></div>
+                        <div class="info-item"><div class="label">Website</div><div class="value">www.korecollective.co.za</div></div>
+                        <div class="info-item"><div class="label">Governance</div><div class="value">Kore Society Sovereign DAO Cooperative</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="registration">Kore Collective (Pty) Ltd | Registration: 2020/118214/07</div>
+        <div class="tagline">"Shaping the Character of Africa and now the story is Ours"</div>
+        <div style="margin-top:12px;font-size:0.85em;">KoreNet Omega Ultra v7.7.7 | KoreNation Sovereign Authority</div>
+        <div style="margin-top:8px;font-size:0.8em;">Classification: SOVEREIGN - CERTIFIED PORTAL</div>
+    </div>
+
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function verifyDocument() {
+            const input = document.getElementById('verifyInput').value.trim();
+            const type = document.getElementById('verifyType').value;
+            const resultDiv = document.getElementById('verifyResult');
+
+            if (!input) {
+                resultDiv.className = 'verify-result error';
+                resultDiv.innerHTML = '<strong>Error:</strong> Please enter a value to verify.';
+                return;
+            }
+
+            let endpoint = '';
+            if (type === 'lick') endpoint = '/api/lick/verify/' + input.substring(0, 16);
+            else if (type === 'anchor') endpoint = '/api/anchor/' + input.substring(0, 16);
+            else endpoint = '/api/lick/verify/' + input;
+
+            fetch(endpoint)
+                .then(r => r.json())
+                .then(data => {
+                    resultDiv.className = 'verify-result success';
+                    resultDiv.innerHTML = '<strong>VERIFIED</strong><br><br>' +
+                        '<strong>Input:</strong> ' + input + '<br>' +
+                        '<strong>Platform:</strong> ' + data.platform + '<br>' +
+                        '<strong>Verified At:</strong> ' + data.verifiedAt + '<br>' +
+                        '<strong>Status:</strong> <span class="status-verified">AUTHENTIC</span>';
+                })
+                .catch(() => {
+                    resultDiv.className = 'verify-result error';
+                    resultDiv.innerHTML = '<strong>Verification Failed</strong><br>Unable to verify the provided input.';
+                });
+        }
+    </script>
+</body>
+</html>

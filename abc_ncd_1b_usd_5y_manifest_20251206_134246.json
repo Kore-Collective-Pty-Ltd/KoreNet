@@ -1,0 +1,414 @@
+{
+  "manifest_type": "ABC_NCD_ISSUANCE",
+  "run_id": "ABC-NCD-ISSUANCE-20251206134246-6A29535E",
+  "ncd_id": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+  "instrument_kore_id": "KORE-NCD-EF389CF5-1D41",
+  "uetr": "bd32aec6-81b3-4bc6-a910-47764fb997d3",
+  "escrow_id": "KESF-20251206-978278e7",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "started_at": "2025-12-06T13:42:46.669513+00:00",
+  "completed_at": "2025-12-06T13:42:46.675854+00:00",
+  "ncd_summary": {
+    "principal": 1000000000.0,
+    "currency": "USD",
+    "interest_rate_percent": 5.25,
+    "term_years": 5,
+    "issue_date": "2025-12-06T13:42:46.669513+00:00",
+    "maturity_date": "2030-12-05T13:42:46.669513+00:00",
+    "semi_annual_interest": 26250000.0,
+    "total_interest": 262500000.0,
+    "maturity_value": 1262500000.0
+  },
+  "issuer": {
+    "bank_name": "African Banking Corporation",
+    "swift_code": "ABORKENX",
+    "treasury_account": "ABC-EABDADF9B6BD",
+    "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7"
+  },
+  "holder": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07"
+  },
+  "phases": [
+    {
+      "phase": 0,
+      "name": "LOAD_CONTEXT",
+      "status": "completed",
+      "treasury_account": "ABC-EABDADF9B6BD",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "pre_balance": 1750000000.0,
+      "holder": "Kore Collective Pty Ltd",
+      "timestamp": "2025-12-06T13:42:46.673390+00:00"
+    },
+    {
+      "phase": 1,
+      "name": "PRE_ISSUANCE_VALIDATION",
+      "status": "completed",
+      "validations": {
+        "kyc_aml_clearance": "PASSED",
+        "sanctions_screening": "CLEARED",
+        "source_of_funds": "ABC_TREASURY_VERIFIED",
+        "treasury_balance_check": "SUFFICIENT",
+        "regulatory_approval": "CBK_APPROVED",
+        "board_authorization": "APPROVED",
+        "compliance_review": "PASSED"
+      },
+      "lick_signature_id": "4af78ae0611943c2b0ede99fbfcefcdc",
+      "uv_event_id": "UV-NCD-7795559D8CAD4DE2",
+      "timestamp": "2025-12-06T13:42:46.673564+00:00"
+    },
+    {
+      "phase": 2,
+      "name": "TREASURY_DEBIT",
+      "status": "completed",
+      "debit_record": {
+        "debit_id": "ABC-DEBIT-D915DA239C14",
+        "treasury_account": "ABC-EABDADF9B6BD",
+        "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+        "pre_balance": 1750000000.0,
+        "debit_amount": 1000000000.0,
+        "post_balance": 750000000.0,
+        "currency": "USD",
+        "purpose": "NCD_ISSUANCE",
+        "ncd_reference": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+        "status": "LOCKED_FOR_NCD",
+        "apo_state_transition": "SPENDABLE -> HELD_IN_NCD"
+      },
+      "lick_signature_id": "9d2cf5593e7e40299f337b5a1896d19a",
+      "uv_event_id": "UV-NCD-EBDBCD5491A14793",
+      "timestamp": "2025-12-06T13:42:46.673742+00:00"
+    },
+    {
+      "phase": 3,
+      "name": "NCD_INSTRUMENT_CREATION",
+      "status": "completed",
+      "ncd_instrument": {
+        "instrument_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "ncd_id": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+        "instrument_kore_id": "KORE-NCD-EF389CF5-1D41",
+        "internal_isin": "KORE-ABC-NCD-20251206-1CC09B18",
+        "terms": {
+          "principal": 1000000000.0,
+          "currency": "USD",
+          "interest_rate": {
+            "value": 5.25,
+            "unit": "percent_per_annum",
+            "source": "DEFAULT_5.25_PERCENT"
+          },
+          "day_count_convention": "ACT/360",
+          "payment_frequency": "SEMI_ANNUAL",
+          "term_years": 5,
+          "issue_date": "2025-12-06T13:42:46.669513+00:00",
+          "maturity_date": "2030-12-05T13:42:46.669513+00:00",
+          "semi_annual_interest": 26250000.0,
+          "total_interest": 262500000.0,
+          "maturity_value": 1262500000.0
+        },
+        "issuer": {
+          "bank_name": "African Banking Corporation",
+          "swift_code": "ABORKENX",
+          "jurisdiction": "Kenya",
+          "regulator": "Central Bank of Kenya (CBK)",
+          "treasury_account": "ABC-EABDADF9B6BD",
+          "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7"
+        },
+        "holder": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "jurisdiction": "South Africa",
+          "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+        },
+        "negotiability": {
+          "type": "FREELY_NEGOTIABLE",
+          "form": "BEARER_INSTRUMENT",
+          "transferability": "UNRESTRICTED",
+          "secondary_market": "ELIGIBLE"
+        },
+        "payment_schedule": [
+          {
+            "payment_number": 1,
+            "payment_date": "2026-06-06T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 2,
+            "payment_date": "2026-12-05T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 3,
+            "payment_date": "2027-06-05T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 4,
+            "payment_date": "2027-12-04T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 5,
+            "payment_date": "2028-06-03T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 6,
+            "payment_date": "2028-12-02T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 7,
+            "payment_date": "2029-06-02T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 8,
+            "payment_date": "2029-12-01T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 9,
+            "payment_date": "2030-06-01T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 0,
+            "total_payment": 26250000.0
+          },
+          {
+            "payment_number": 10,
+            "payment_date": "2030-11-30T13:42:46.669513+00:00",
+            "interest_amount": 26250000.0,
+            "principal_amount": 1000000000.0,
+            "total_payment": 1026250000.0
+          }
+        ]
+      },
+      "lick_signature_id": "78cefc1e528447a6b9966285f635e14e",
+      "uv_event_id": "UV-NCD-863F94564B1C4FF4",
+      "timestamp": "2025-12-06T13:42:46.673961+00:00"
+    },
+    {
+      "phase": 4,
+      "name": "COMPLIANCE_TAGGING",
+      "status": "completed",
+      "compliance_record": {
+        "compliance_id": "COMP-NCD-7990C6EC543F",
+        "ncd_reference": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+        "kyc_status": {
+          "issuer_kyc": "VERIFIED",
+          "holder_kyc": "VERIFIED",
+          "verification_level": "ENHANCED_DUE_DILIGENCE"
+        },
+        "aml_status": {
+          "screening_status": "CLEARED",
+          "sanctions_check": "PASSED",
+          "pep_check": "PASSED",
+          "adverse_media": "NONE"
+        },
+        "regulatory_compliance": {
+          "cbk_approval": "APPROVED",
+          "basel_iii": "COMPLIANT",
+          "fatf": "COMPLIANT",
+          "ofac": "CLEARED"
+        },
+        "source_of_funds": {
+          "source": "ABC_TREASURY_ACCOUNT",
+          "verification": "VERIFIED",
+          "documentation": "COMPLETE"
+        },
+        "risk_rating": "LOW"
+      },
+      "lick_signature_id": "e0c502d62658424193665f050f86d56d",
+      "uv_event_id": "UV-NCD-C5B7890696B845C9",
+      "timestamp": "2025-12-06T13:42:46.674221+00:00"
+    },
+    {
+      "phase": 5,
+      "name": "ULL_BROADCAST",
+      "status": "completed",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC"
+      ],
+      "broadcast_results": [
+        {
+          "target": "KoreNetwork",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-06T13:42:46.674277+00:00"
+        },
+        {
+          "target": "KorePulse",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-06T13:42:46.674282+00:00"
+        },
+        {
+          "target": "KoreGuard",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-06T13:42:46.674285+00:00"
+        },
+        {
+          "target": "KoreRouter",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-06T13:42:46.674287+00:00"
+        },
+        {
+          "target": "KoreSettlement",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-06T13:42:46.674289+00:00"
+        },
+        {
+          "target": "MasterVault",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-06T13:42:46.674291+00:00"
+        },
+        {
+          "target": "BALKC",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-06T13:42:46.674293+00:00"
+        }
+      ],
+      "lick_signature_id": "70ad55c66b82460da465bedcca18bdd0",
+      "uv_event_id": "UV-NCD-64A85263EA17425D",
+      "timestamp": "2025-12-06T13:42:46.674348+00:00"
+    },
+    {
+      "phase": 6,
+      "name": "DOCUMENTATION_GENERATION",
+      "status": "completed",
+      "documents_generated": 5,
+      "document_list": [
+        "abc_ncd_1b_usd_5y_certificate_20251206_134246.json",
+        "abc_ncd_1b_usd_5y_issuance_confirmation_20251206_134246.json",
+        "abc_ncd_1b_usd_5y_treasury_debit_20251206_134246.json",
+        "abc_ncd_1b_usd_5y_custody_20251206_134246.json",
+        "abc_ncd_1b_usd_5y_compliance_20251206_134246.json"
+      ],
+      "timestamp": "2025-12-06T13:42:46.675790+00:00"
+    }
+  ],
+  "documents": [
+    {
+      "type": "ncd_certificate",
+      "filename": "abc_ncd_1b_usd_5y_certificate_20251206_134246.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/abc_ncd_1b_usd_5y_certificate_20251206_134246.json",
+      "document_id": "NCD-CERT-087E0489577F",
+      "hash": "4dfdd5ea21188f9ce8950148313445b70718dd0b59fa8fc3ec7298b17383f0e7"
+    },
+    {
+      "type": "issuance_confirmation",
+      "filename": "abc_ncd_1b_usd_5y_issuance_confirmation_20251206_134246.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/abc_ncd_1b_usd_5y_issuance_confirmation_20251206_134246.json",
+      "document_id": "NCD-CONF-69AF9E28A1DA",
+      "hash": "6d304439805f841b52b6f0fbd44a24fd47ac578eecc448fe94da20855ecf1197"
+    },
+    {
+      "type": "treasury_debit_record",
+      "filename": "abc_ncd_1b_usd_5y_treasury_debit_20251206_134246.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/abc_ncd_1b_usd_5y_treasury_debit_20251206_134246.json",
+      "document_id": "NCD-DEBIT-AF97D1E56A55",
+      "hash": "41c60d60498c2190077e7d3fb11dbdb3d817fd75c5e05781e5f8dfcc0783fbdb"
+    },
+    {
+      "type": "custody_confirmation",
+      "filename": "abc_ncd_1b_usd_5y_custody_20251206_134246.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/abc_ncd_1b_usd_5y_custody_20251206_134246.json",
+      "document_id": "NCD-CUST-8389663D65EA",
+      "hash": "f090c68cd2fdebc888553bd9c2d4c7cc3067fe35aae5c16334083ddcbac591a7"
+    },
+    {
+      "type": "compliance_documentation",
+      "filename": "abc_ncd_1b_usd_5y_compliance_20251206_134246.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/abc_ncd_1b_usd_5y_compliance_20251206_134246.json",
+      "document_id": "NCD-COMP-7BB73ADB3616",
+      "hash": "f22b8c878ad57195b69549fe1a98174e9a9752e5abd31c90b993af6c9ee503de"
+    }
+  ],
+  "lick_signatures_summary": {
+    "total": 5,
+    "operations": [
+      "NCD_TREASURY_DEBIT",
+      "NCD_PRE_ISSUANCE_VALIDATION",
+      "NCD_INSTRUMENT_CREATION",
+      "NCD_ULL_BROADCAST",
+      "NCD_COMPLIANCE_TAGGING"
+    ]
+  },
+  "uv_events_summary": {
+    "total": 5,
+    "broadcast_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC"
+    ]
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "downstream_workflows": [
+    "KoreOrchestrator_NCDRegistration",
+    "TreasuryLedgerDebit",
+    "ULLBroadcast_NCD",
+    "ComplianceNotification"
+  ],
+  "status": "ISSUED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.616060+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.924096+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.616060+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.616060+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.616060+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.616060+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

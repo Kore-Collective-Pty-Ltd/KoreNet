@@ -1,0 +1,62 @@
+name: Apply Vector Zulu mTLS trust (vz-clean.crt)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/apply-vector-zulu-mtls-trust.yaml'
+      - 'scripts/apply_vector_zulu_mtls_trust.sh'
+      - 'welcome-packs/vector-zulu/certificates/vz-clean.crt'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: apply-vector-zulu-mtls-trust
+  cancel-in-progress: false
+
+jobs:
+  apply-mtls-trust:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Get AKS credentials and convert for Azure AD
+        run: |
+          az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl config current-context
+
+      - name: Register vz-clean.crt in korenet/ca-secret
+        run: bash scripts/apply_vector_zulu_mtls_trust.sh
+
+      - name: Restart ingress-nginx to reload trust bundle
+        run: |
+          kubectl -n ingress-nginx rollout restart deploy ingress-nginx-controller
+          kubectl -n ingress-nginx rollout status deploy ingress-nginx-controller --timeout=180s
+
+      - name: Verify Vector Zulu client cert chains to ca-secret
+        run: |
+          openssl verify -CAfile <(kubectl -n korenet get secret ca-secret \
+            -o jsonpath='{.data.ca\.crt}' | base64 -d) \
+            welcome-packs/vector-zulu/certificates/vector-zulu-client.crt

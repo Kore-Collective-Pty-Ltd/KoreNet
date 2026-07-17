@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MSG-20260326060349-2170E381</MsgId>
+      <CreDtTm>2026-03-26T06:03:49.997Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Cd>FEDWIRE</Cd>
+        </ClrSys>
+      </SttlmInf>
+      <InstgAgt>
+        <FinInstnId><BICFI>WFBIUS6SXXX</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>CHASUS33</BICFI></FinInstnId>
+      </InstdAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-B84B2BD984</InstrId>
+        <EndToEndId>5DAE1EB72E674C5984971AAE92B01B2A</EndToEndId>
+        <UETR>5DAE1EB72E674C5984971AAE92B01B2A</UETR>
+        <TxId>WF10M-20260326-F255DE</TxId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>WFBIUS6SXXX</BICFI>
+          <Nm>Wells Fargo Bank, N.A.</Nm>
+          <ClrSysMmbId><MmbId>121000248</MmbId></ClrSysMmbId>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>CHASUS33</BICFI>
+          <Nm>Fidelity (via JP Morgan Chase Bank, N.A.)</Nm>
+          <ClrSysMmbId><MmbId>021000021</MmbId></ClrSysMmbId>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <Ctry>US</Ctry>
+          <AdrLine>420 Montgomery Street, San Francisco, CA 94104, USA</AdrLine>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>1301599765</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>WFBIUS6SXXX</BICFI>
+          <Nm>Wells Fargo Bank, N.A.</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>CHASUS33</BICFI>
+          <Nm>Fidelity (via JP Morgan Chase Bank, N.A.)</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Infinite Power Systems LLC</Nm>
+        <PstlAdr>
+          <Ctry>US</Ctry>
+          <AdrLine>383 Madison Ave, New York, NY 10017, United States</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>Z33400122</Id></Othr></Id></CdtrAcct>
+      <RmtInf>
+        <Ustrd>$10M ACH DIRECT DEBIT - Infinite Power Systems LLC; Reference: Kore Collective; KoreID: 26032602/01140001-840c-0a1b-03e8-00010da6e0540; UETR: 5DAE1EB72E674C5984971AAE92B01B2A; /ACK/REQUEST ACKNOWLEDGMENT</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

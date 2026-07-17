@@ -1,0 +1,6 @@
+Quarantined by name: jsx-no-leaked-render.d.ts
+Quarantined by name: jsx-no-leaked-render.d.ts.map
+Quarantined by name: jsx-no-leaked-render.js
+Quarantined by name: check-listener-leaks.js
+Quarantined by name: check-listener-leaks.js
+Quarantined by name: event-emitter-leak.test.js

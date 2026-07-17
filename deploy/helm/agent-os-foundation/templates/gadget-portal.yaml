@@ -1,0 +1,95 @@
+{{- /* gadget.korenet.cloud — Mission Control SPA. */ -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gadget-portal
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: gadget-portal
+    {{- include "aof.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.gadgetPortal.replicas }}
+  selector:
+    matchLabels:
+      app: gadget-portal
+  template:
+    metadata:
+      labels:
+        app: gadget-portal
+        {{- include "aof.labels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gadget-portal
+          image: {{ .Values.gadgetPortal.image }}
+          imagePullPolicy: {{ .Values.gadgetPortal.imagePullPolicy }}
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            {{- toYaml .Values.gadgetPortal.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          livenessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gadget-portal
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: gadget-portal
+    {{- include "aof.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: gadget-portal
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+{{- if .Values.gadgetPortal.ingress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gadget-portal
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: gadget-portal
+    {{- include "aof.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: {{ .Values.gadgetPortal.ingress.clusterIssuer }}
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - {{ .Values.gadgetPortal.ingress.host }}
+      secretName: {{ .Values.gadgetPortal.ingress.tlsSecret }}
+  rules:
+    - host: {{ .Values.gadgetPortal.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gadget-portal
+                port:
+                  number: 80
+{{- end }}

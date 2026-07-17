@@ -1,0 +1,16 @@
+{
+  "entity": "Philip Smith",
+  "account_number": "1035957385",
+  "region": "ZA",
+  "uetr": "9970c2ca-871a-41da-b611-c8973ad40b2d",
+  "trn": "PAY-20251118-7385",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T02:06:57.115395"
+}

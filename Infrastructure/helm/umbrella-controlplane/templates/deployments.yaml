@@ -1,0 +1,318 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: umbrella-api
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  replicas: {{ .Values.replicaCounts.api }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: api
+      {{- include "umbrella-controlplane.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: api
+        {{- include "umbrella-controlplane.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: {{ include "umbrella-controlplane.serviceAccountName" . }}
+      containers:
+        - name: umbrella-api
+          image: {{ .Values.images.api }}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 50051
+              name: grpc
+          envFrom:
+            - configMapRef:
+                name: umbrella-config
+            {{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+            - configMapRef:
+                name: umbrella-bank-connectors-config
+            {{- end }}
+            {{- if .Values.bankConnectorDefinitions.enabled }}
+            - configMapRef:
+                name: umbrella-bank-connector-definitions
+            {{- end }}
+            - configMapRef:
+                name: umbrella-rails-config
+            - configMapRef:
+                name: umbrella-corridors-config
+            - configMapRef:
+                name: umbrella-mesh-config
+            - configMapRef:
+                name: umbrella-sla-config
+          {{- if .Values.keyVault.enabled }}
+          env:
+            {{- range .Values.keyVault.objects }}
+            - name: {{ .envVar }}
+              valueFrom:
+                secretKeyRef:
+                  name: umbrella-keyvault-secrets
+                  key: {{ .envVar }}
+            {{- end }}
+          volumeMounts:
+            - name: secrets-store
+              mountPath: {{ .Values.keyVault.mountPath }}
+              readOnly: true
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources.api | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      {{- if .Values.keyVault.enabled }}
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: umbrella-azure-keyvault
+      {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: umbrella-dashboard
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+    app.kubernetes.io/component: dashboard
+spec:
+  replicas: {{ .Values.replicaCounts.dashboard }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: dashboard
+      {{- include "umbrella-controlplane.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: dashboard
+        {{- include "umbrella-controlplane.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: {{ include "umbrella-controlplane.serviceAccountName" . }}
+      containers:
+        - name: umbrella-dashboard
+          image: {{ .Values.images.dashboard }}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: umbrella-config
+            {{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+            - configMapRef:
+                name: umbrella-bank-connectors-config
+            {{- end }}
+            {{- if .Values.bankConnectorDefinitions.enabled }}
+            - configMapRef:
+                name: umbrella-bank-connector-definitions
+            {{- end }}
+            - configMapRef:
+                name: umbrella-rails-config
+            - configMapRef:
+                name: umbrella-corridors-config
+            - configMapRef:
+                name: umbrella-mesh-config
+            - configMapRef:
+                name: umbrella-sla-config
+          resources:
+            {{- toYaml .Values.resources.dashboard | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: umbrella-evidence-worker
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+    app.kubernetes.io/component: evidence-worker
+spec:
+  replicas: {{ .Values.replicaCounts.evidenceWorker }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: evidence-worker
+      {{- include "umbrella-controlplane.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: evidence-worker
+        {{- include "umbrella-controlplane.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: {{ include "umbrella-controlplane.serviceAccountName" . }}
+      containers:
+        - name: umbrella-evidence-worker
+          image: {{ .Values.images.evidenceWorker }}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: umbrella-config
+            {{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+            - configMapRef:
+                name: umbrella-bank-connectors-config
+            {{- end }}
+            {{- if .Values.bankConnectorDefinitions.enabled }}
+            - configMapRef:
+                name: umbrella-bank-connector-definitions
+            {{- end }}
+            - configMapRef:
+                name: umbrella-rails-config
+            - configMapRef:
+                name: umbrella-corridors-config
+            - configMapRef:
+                name: umbrella-mesh-config
+            - configMapRef:
+                name: umbrella-sla-config
+          {{- if .Values.keyVault.enabled }}
+          env:
+            {{- range .Values.keyVault.objects }}
+            - name: {{ .envVar }}
+              valueFrom:
+                secretKeyRef:
+                  name: umbrella-keyvault-secrets
+                  key: {{ .envVar }}
+            {{- end }}
+          volumeMounts:
+            - name: secrets-store
+              mountPath: {{ .Values.keyVault.mountPath }}
+              readOnly: true
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources.evidenceWorker | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      {{- if .Values.keyVault.enabled }}
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: umbrella-azure-keyvault
+      {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: umbrella-pdf-renderer
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+    app.kubernetes.io/component: pdf-renderer
+spec:
+  replicas: {{ .Values.replicaCounts.pdfRenderer }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: pdf-renderer
+      {{- include "umbrella-controlplane.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: pdf-renderer
+        {{- include "umbrella-controlplane.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: {{ include "umbrella-controlplane.serviceAccountName" . }}
+      containers:
+        - name: umbrella-pdf-renderer
+          image: {{ .Values.images.pdfRenderer }}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: umbrella-config
+            {{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+            - configMapRef:
+                name: umbrella-bank-connectors-config
+            {{- end }}
+            - configMapRef:
+                name: umbrella-rails-config
+            - configMapRef:
+                name: umbrella-corridors-config
+            - configMapRef:
+                name: umbrella-mesh-config
+            - configMapRef:
+                name: umbrella-sla-config
+          {{- if .Values.keyVault.enabled }}
+          env:
+            {{- range .Values.keyVault.objects }}
+            - name: {{ .envVar }}
+              valueFrom:
+                secretKeyRef:
+                  name: umbrella-keyvault-secrets
+                  key: {{ .envVar }}
+            {{- end }}
+          volumeMounts:
+            - name: secrets-store
+              mountPath: {{ .Values.keyVault.mountPath }}
+              readOnly: true
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources.pdfRenderer | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      {{- if .Values.keyVault.enabled }}
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: umbrella-azure-keyvault
+      {{- end }}

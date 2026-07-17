@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: umbrella-rails-config
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rails
+data:
+  RAIL_SWIFT_ENABLED: {{ .Values.config.railSwiftEnabled | quote }}
+  RAIL_RTGS_ENABLED: {{ .Values.config.railRtgsEnabled | quote }}
+  RAIL_EFT_ENABLED: {{ .Values.config.railEftEnabled | quote }}
+  RAIL_ACH_ENABLED: {{ .Values.config.railAchEnabled | quote }}
+  RAIL_SEPA_ENABLED: {{ .Values.config.railSepaEnabled | quote }}
+  RAIL_FEDWIRE_ENABLED: {{ .Values.config.railFedwireEnabled | quote }}
+  RAIL_TARGET2_ENABLED: {{ .Values.config.railTarget2Enabled | quote }}
+  RAIL_CHAPS_ENABLED: {{ .Values.config.railChapsEnabled | quote }}
+  RAIL_FPS_ENABLED: {{ .Values.config.railFpsEnabled | quote }}
+  RAIL_BLOCKCHAIN_ENABLED: {{ .Values.config.railBlockchainEnabled | quote }}

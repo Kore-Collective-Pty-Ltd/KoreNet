@@ -1,0 +1,31 @@
+---
+# Source: korenet-umbrella/charts/korevault/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korevault-configmap
+  namespace: korenet
+  labels:
+    helm.sh/chart: korevault-1.0.0
+    app.kubernetes.io/name: korevault
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  vaults: |
+    NBD=SYNCED:NBD-VAULT-202508-0097745-AE
+    Sasfin=SYNCED:SASF-VAULT-202508-001,SASF-VAULT-202508-002
+    Capitec=PENDING_BANK_ID:CAP-VAULT-202508-004
+    Investec=PENDING_BANK_ID:INV-VAULT-202508-007
+    BNYM=BLOCKED_SIGNATURES:BNYM-ESC-202508-ESC-002
+    Garland_Holdings=BLOCKED_SIGNATURES:GAR-VAULT-202508-003
+    ABSA=SYNCED:ABSA-VAULT-202508-001
+    FNB=SYNCED:FNB-VAULT-202508-002
+    Nedbank=PENDING_BANK_ID:NED-VAULT-202508-005
+    Standard_Bank=SYNCED:STD-VAULT-202508-006
+    Discovery_Bank=PENDING_BANK_ID:DISC-VAULT-202508-008
+    TymeBank=BLOCKED_SIGNATURES:TYME-VAULT-202508-009
+    African_Bank=BLOCKED_SIGNATURES:AFB-VAULT-202508-010
+    Bidvest_Bank=SYNCED:BID-VAULT-202508-011
+    Mercantile_Bank=PENDING_BANK_ID:MERC-VAULT-202508-012
+    Grindrod_Bank=BLOCKED_SIGNATURES:GRIN-VAULT-202508-013

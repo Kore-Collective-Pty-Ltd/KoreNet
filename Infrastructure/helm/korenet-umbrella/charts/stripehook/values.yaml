@@ -1,0 +1,43 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet-api
+  pullPolicy: Always
+  tag: 20260429-live1
+imagePullSecrets:
+- name: acr-secret
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+podLabels:
+  app.kubernetes.io/component: stripehook
+podSecurityContext:
+  fsGroup: 101
+  runAsNonRoot: true
+  runAsUser: 101
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+service:
+  port: 80
+  targetPort: 8080
+canary:
+  enabled: false
+autoscaling:
+  enabled: false
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 250m
+    memory: 4Gi

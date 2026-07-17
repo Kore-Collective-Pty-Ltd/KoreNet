@@ -1,0 +1,5 @@
+apiVersion: v2
+appVersion: "7.7.7"
+description: KoreNet korevault.master service
+name: korevault.master
+version: 7.7.7

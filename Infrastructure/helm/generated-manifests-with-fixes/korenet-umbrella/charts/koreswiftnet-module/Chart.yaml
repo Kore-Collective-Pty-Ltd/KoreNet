@@ -1,0 +1,6 @@
+apiVersion: v2
+name: koreswiftnet
+description: KoreNet SWIFT Network Gateway Module - ISO20022 PACS.008/MT103/MT199 Processing
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

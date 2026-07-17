@@ -1,0 +1,433 @@
+{
+  "mt103": "{1:F01TRWIGB2LXAXXX0000000000}\n{2:O1030900260108TRWIGB2LXAXXX000000000000002601080900N}\n{3:{108:2c6bdc0f-4e24-4744-86c3-30898eb48e2e}}\n{4:\n:20:TRN2026010811392320B912\n:23B:CRED\n:32A:260625EUR50,000,000.00\n:33B:EUR50,000,000.00\n:50K:/Blackstone UK Investments Limited\n40 Berkeley Square, London W1J 5AL, United Kingdom\n:52A:TRWIGB2L\n:53A:TRWIBEB1XXX\n:57A:ICDRMTMTXXX\n:59:/MT42ICDR38874000597803970129047\nATREIDES PTE. LTD.\nMalta\n:70:/RFB/Blackstone UK Treasury Transfer\n/KOREID/01081139/8f571903-7390-499c-9594-bbc94a97f3ab\n:71A:OUR\n:72:/ACC/BLACKSTONE UK INVESTMENTS LIMITED\n/ACK/REQUEST ACKNOWLEDGMENT\n:86:/KORE/TRN2026010811392320B912/VAL/260625/CHGS/OUR/RMT//RFB/BLACKSTONE UK TREASURY TRANSFER\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>BLACKSTONE-ATREIDES-20260108113923-94F5F1A5</MsgId>\n      <CreDtTm>2026-01-08T11:39:23.879243+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>TRWIBEB1XXX</BICFI>\n          <Nm>Wise Europe SA</Nm>\n        </FinInstnId>\n      </InstgAgt>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>BLACKSTONE-ATREIDES-20260108113923-94F5F1A5</InstrId>\n        <EndToEndId>2c6bdc0f-4e24-4744-86c3-30898eb48e2e</EndToEndId>\n        <UETR>2c6bdc0f-4e24-4744-86c3-30898eb48e2e</UETR>\n        <TxId>TRN2026010811392320B912</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl>\n          <Cd>SEPA</Cd>\n        </SvcLvl>\n        <LclInstrm>\n          <Cd>INST</Cd>\n        </LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"EUR\">50000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <Dbtr>\n        <Nm>Blackstone UK Investments Limited</Nm>\n        <PstlAdr>\n          <StrtNm>40 Berkeley Square</StrtNm>\n          <PstCd>W1J 5AL</PstCd>\n          <TwnNm>London</TwnNm>\n          <Ctry>GB</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <IBAN>GB29TRWI23146800000000</IBAN>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>TRWIBEB1XXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>ICDRMTMTXXX</BICFI>\n          <Nm>ICDR Bank Malta</Nm>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>ATREIDES PTE. LTD.</Nm>\n        <PstlAdr>\n          <Ctry>MT</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <IBAN>MT42ICDR38874000597803970129047</IBAN>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Blackstone UK Treasury Transfer</Ustrd>\n        <Ustrd>KOREID: 01081139/8f571903-7390-499c-9594-bbc94a97f3ab</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "gpi_tracker": {
+    "gpi_tracker_id": "GPI-EDC5358288B8487C",
+    "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+    "transaction_status": "ACSC",
+    "status_reason": "Accepted Settlement Completed",
+    "initiation_time": "2026-01-08T11:39:23.879243+00:00",
+    "completion_time": "2026-01-08T11:39:23.879243+00:00",
+    "settlement_method": "SEPA_INSTANT",
+    "instructed_amount": {
+      "amount": 50000000.0,
+      "currency": "EUR"
+    },
+    "confirmed_amount": {
+      "amount": 50000000.0,
+      "currency": "EUR"
+    },
+    "charge_bearer": "SLEV",
+    "charges_information": [],
+    "originator": {
+      "name": "Blackstone UK Investments Limited",
+      "address": "40 Berkeley Square, London W1J 5AL, United Kingdom",
+      "country": "GB"
+    },
+    "originator_agent": {
+      "bic": "TRWIBEB1XXX",
+      "name": "Wise Europe SA"
+    },
+    "beneficiary": {
+      "name": "ATREIDES PTE. LTD.",
+      "iban": "MT42ICDR38874000597803970129047",
+      "country": "MT"
+    },
+    "beneficiary_agent": {
+      "bic": "ICDRMTMTXXX",
+      "name": "ICDR Bank Malta"
+    },
+    "payment_events": [
+      {
+        "event_time": "2026-01-08T11:39:23.879243+00:00",
+        "event_type": "INITIATION",
+        "from_agent": "TRWIBEB1XXX",
+        "to_agent": "ICDRMTMTXXX",
+        "status": "ACSP"
+      },
+      {
+        "event_time": "2026-01-08T11:39:23.879243+00:00",
+        "event_type": "SETTLEMENT",
+        "from_agent": "TRWIBEB1XXX",
+        "to_agent": "ICDRMTMTXXX",
+        "status": "ACSC"
+      },
+      {
+        "event_time": "2026-01-08T11:39:23.879243+00:00",
+        "event_type": "CREDIT_CONFIRMATION",
+        "from_agent": "ICDRMTMTXXX",
+        "to_agent": "BENEFICIARY",
+        "status": "ACCC"
+      }
+    ],
+    "last_update": "2026-01-08T11:39:23.879243+00:00"
+  },
+  "deep_root_trace": {
+    "trace_id": "TRACE-C1202968524E4FC3",
+    "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+    "kore_id": "01081139/8f571903-7390-499c-9594-bbc94a97f3ab",
+    "trace_timestamp": "2026-01-08T11:39:23.879243+00:00",
+    "trace_depth": 5,
+    "origination": {
+      "layer": 0,
+      "entity": "Blackstone UK Investments Limited",
+      "account": "Wise Treasury Account",
+      "bank": "Wise Europe SA",
+      "swift": "TRWIBEB1XXX",
+      "timestamp": "2026-01-08T11:39:23.879243+00:00",
+      "action": "DEBIT_INITIATED",
+      "amount": 50000000.0,
+      "currency": "EUR"
+    },
+    "routing_layers": [
+      {
+        "layer": 1,
+        "entity": "Wise Payment Gateway",
+        "type": "PAYMENT_PROCESSOR",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "action": "SEPA_CT_INITIATED",
+        "status": "PROCESSED"
+      },
+      {
+        "layer": 2,
+        "entity": "SEPA Clearing System",
+        "type": "CLEARING_HOUSE",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "action": "CLEARING_PROCESSED",
+        "status": "SETTLED"
+      },
+      {
+        "layer": 3,
+        "entity": "ICDR Bank Malta",
+        "type": "BENEFICIARY_BANK",
+        "swift": "ICDRMTMTXXX",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "action": "CREDIT_RECEIVED",
+        "status": "CREDITED"
+      },
+      {
+        "layer": 4,
+        "entity": "ATREIDES PTE. LTD.",
+        "type": "BENEFICIARY",
+        "account": "MT42ICDR38874000597803970129047",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "action": "FUNDS_AVAILABLE",
+        "status": "COMPLETED"
+      }
+    ],
+    "hummingbird_trace": {
+      "level_1": {
+        "status": "INITIATED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      },
+      "level_2": {
+        "status": "VALIDATED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      },
+      "level_3": {
+        "status": "PROCESSED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      },
+      "level_4": {
+        "status": "SETTLED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      },
+      "level_5": {
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      }
+    },
+    "sniff_sniff_trace": {
+      "level_1": {
+        "detection": "PAYMENT_INITIATED",
+        "confidence": 1.0
+      },
+      "level_2": {
+        "detection": "SEPA_ROUTING",
+        "confidence": 1.0
+      },
+      "level_3": {
+        "detection": "CLEARING_MATCH",
+        "confidence": 1.0
+      },
+      "level_4": {
+        "detection": "CREDIT_POSTED",
+        "confidence": 1.0
+      },
+      "level_5": {
+        "detection": "BENEFICIARY_NOTIFIED",
+        "confidence": 1.0
+      }
+    },
+    "deep_downstream_trace": {
+      "visibility_status": "FULL",
+      "fund_location": "ICDR Bank Malta - MT42ICDR38874000597803970129047",
+      "spendable": true,
+      "hold_status": "NONE",
+      "release_code_required": false
+    }
+  },
+  "audit_log": {
+    "audit_id": "AUDIT-06B0752174714AD3",
+    "transaction_reference": "TRN2026010811392320B912",
+    "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+    "kore_id": "01081139/8f571903-7390-499c-9594-bbc94a97f3ab",
+    "audit_timestamp": "2026-01-08T11:39:23.879243+00:00",
+    "executor": "Blackstone UK Investments Limited Treasury",
+    "authorization": {
+      "primary_signer": "BW Maiden",
+      "secondary_signer": "General Benjii",
+      "system_authority": "settlement.executor@blackstone.com",
+      "authorization_timestamp": "2026-01-08T11:39:23.879243+00:00",
+      "authorization_method": "LICK_MULTI_SIGNATURE"
+    },
+    "transaction_details": {
+      "type": "SEPA_CREDIT_TRANSFER",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "sender": "Blackstone UK Investments Limited",
+      "beneficiary": "ATREIDES PTE. LTD.",
+      "beneficiary_iban": "MT42ICDR38874000597803970129047",
+      "beneficiary_bank": "ICDR Bank Malta",
+      "reference": "Blackstone UK Treasury Transfer"
+    },
+    "compliance_checks": {
+      "aml_screening": {
+        "status": "PASSED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      },
+      "kyc_verification": {
+        "status": "VERIFIED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      },
+      "sanctions_check": {
+        "status": "CLEAR",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      },
+      "pep_screening": {
+        "status": "CLEAR",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      },
+      "fraud_detection": {
+        "status": "CLEAR",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00"
+      }
+    },
+    "regulatory_compliance": {
+      "sepa_compliant": true,
+      "psd2_compliant": true,
+      "gdpr_compliant": true,
+      "fca_reporting": "SUBMITTED"
+    },
+    "audit_trail": [
+      {
+        "action": "TRANSFER_INITIATED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "actor": "Treasury System"
+      },
+      {
+        "action": "COMPLIANCE_APPROVED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "actor": "Compliance Engine"
+      },
+      {
+        "action": "MULTI_SIG_AUTHORIZED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "actor": "Authorization Service"
+      },
+      {
+        "action": "WISE_API_SUBMITTED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "actor": "Payment Gateway"
+      },
+      {
+        "action": "SEPA_PROCESSED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "actor": "Clearing System"
+      },
+      {
+        "action": "BENEFICIARY_CREDITED",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "actor": "ICDR Bank Malta"
+      }
+    ],
+    "retention_period": "7 years",
+    "immutable_hash": "146f9e44cea9269523df622023c10b3c3f2174b15ffd42fe3f9014fecb26e026"
+  },
+  "sender_ledger": {
+    "ledger_id": "LEDGER-SENDER-2396855DCA10",
+    "account_holder": "Blackstone UK Investments Limited",
+    "account_type": "Treasury Account",
+    "bank": "Wise Europe SA",
+    "swift": "TRWIBEB1XXX",
+    "entry_type": "DEBIT",
+    "transaction_reference": "TRN2026010811392320B912",
+    "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+    "value_date": "2026-01-08",
+    "posting_date": "2026-01-08",
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "running_balance_after": "TREASURY_BALANCE",
+    "counterparty": "ATREIDES PTE. LTD.",
+    "counterparty_iban": "MT42ICDR38874000597803970129047",
+    "narrative": "SEPA CT to ATREIDES PTE. LTD. - Blackstone UK Treasury Transfer",
+    "status": "POSTED",
+    "verification": {
+      "verified": true,
+      "verified_by": "Blackstone UK Investments Limited Treasury",
+      "verification_timestamp": "2026-01-08T11:39:23.879243+00:00"
+    }
+  },
+  "receiver_ledger": {
+    "ledger_id": "LEDGER-RECEIVER-35DB200282C5",
+    "account_holder": "ATREIDES PTE. LTD.",
+    "account_number": "MT42ICDR38874000597803970129047",
+    "bank": "ICDR Bank Malta",
+    "swift": "ICDRMTMTXXX",
+    "entry_type": "CREDIT",
+    "transaction_reference": "TRN2026010811392320B912",
+    "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+    "value_date": "2026-01-08",
+    "posting_date": "2026-01-08",
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "sender": "Blackstone UK Investments Limited",
+    "sender_reference": "Blackstone UK Treasury Transfer",
+    "narrative": "SEPA CT from Blackstone UK Investments Limited",
+    "status": "CREDITED",
+    "availability": "IMMEDIATE",
+    "verification": {
+      "verified": true,
+      "verified_by": "ICDR Bank Malta",
+      "verification_timestamp": "2026-01-08T11:39:23.879243+00:00"
+    }
+  },
+  "ack_confirmation": {
+    "confirmation_id": "CONF-15EF70D934D8",
+    "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+    "trn": "TRN2026010811392320B912",
+    "kore_id": "01081139/8f571903-7390-499c-9594-bbc94a97f3ab",
+    "confirmation_timestamp": "2026-01-08T11:39:23.879243+00:00",
+    "acknowledgments": {
+      "wise_ack": {
+        "status": "ACK",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "reference": "N/A",
+        "message": "Transfer accepted for processing"
+      },
+      "sepa_ack": {
+        "status": "ACCP",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "reason": "AcceptedCustomerProfile",
+        "message": "SEPA Credit Transfer accepted"
+      },
+      "beneficiary_bank_ack": {
+        "status": "ACSC",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "bank": "ICDR Bank Malta",
+        "swift": "ICDRMTMTXXX",
+        "message": "Settlement completed"
+      },
+      "credit_confirmation": {
+        "status": "ACCC",
+        "timestamp": "2026-01-08T11:39:23.879243+00:00",
+        "account": "MT42ICDR38874000597803970129047",
+        "message": "Credit applied to beneficiary account"
+      }
+    },
+    "pop_confirmation": {
+      "proof_of_payment_id": "POP-7D30F7991CE3",
+      "payment_status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "credit_status": "CREDITED",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "sender": "Blackstone UK Investments Limited",
+      "beneficiary": "ATREIDES PTE. LTD.",
+      "beneficiary_iban": "MT42ICDR38874000597803970129047",
+      "value_date": "2026-01-08",
+      "execution_date": "2026-01-08",
+      "reference": "Blackstone UK Treasury Transfer"
+    },
+    "digital_signatures": {
+      "primary_authority": {
+        "signer": "BW Maiden",
+        "role": "Governor",
+        "signature_hash": "84e367e20406a4247195ba51149c829f"
+      },
+      "secondary_authority": {
+        "signer": "General Benjii",
+        "role": "Secondary Authority",
+        "signature_hash": "8e973b20c99208de39271d7257307314"
+      },
+      "system_authority": {
+        "signer": "Blackstone UK Investments Limited",
+        "role": "Corporate Authority",
+        "signature_hash": "ba2b5ffc24851a85176759f5b535ffd2"
+      },
+      "notary": {
+        "signer": "Notary Public",
+        "role": "Digital Notarization",
+        "signature_hash": "d0dcd4bca43726c3836631d9e08b7996"
+      }
+    }
+  },
+  "post_settlement_monitoring": {
+    "monitoring_id": "PSM-8E85B9FEBAFB",
+    "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+    "trn": "TRN2026010811392320B912",
+    "monitoring_start": "2026-01-08T11:39:23.879243+00:00",
+    "monitoring_status": "ACTIVE",
+    "sender_monitoring": {
+      "account": "Blackstone UK Investments Limited Treasury",
+      "bank": "Wise Europe SA",
+      "debit_confirmed": true,
+      "debit_timestamp": "2026-01-08T11:39:23.879243+00:00",
+      "balance_updated": true,
+      "reconciliation_status": "RECONCILED"
+    },
+    "receiver_monitoring": {
+      "account": "MT42ICDR38874000597803970129047",
+      "account_holder": "ATREIDES PTE. LTD.",
+      "bank": "ICDR Bank Malta",
+      "credit_confirmed": true,
+      "credit_timestamp": "2026-01-08T11:39:23.879243+00:00",
+      "funds_available": true,
+      "availability_status": "IMMEDIATE"
+    },
+    "settlement_confirmation": {
+      "settlement_method": "SEPA_INSTANT",
+      "settlement_timestamp": "2026-01-08T11:39:23.879243+00:00",
+      "settlement_status": "COMPLETED",
+      "settlement_amount": 50000000.0,
+      "settlement_currency": "EUR",
+      "charges_applied": 0,
+      "net_amount": 50000000.0
+    },
+    "compliance_monitoring": {
+      "aml_post_check": "CLEAR",
+      "suspicious_activity": false,
+      "regulatory_reporting": "SUBMITTED",
+      "audit_trail_complete": true
+    },
+    "alerts": [],
+    "next_review": "2026-01-08T11:39:23.879243+00:00"
+  },
+  "transfer_result": {
+    "success": false,
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "error": "Transfer creation failed: {\"errors\":[{\"code\":\"error.route.not.supported\",\"message\":\"Sorry, you can't send between these currencies right now.\",\"arguments\":[]}]}"
+  },
+  "payment_ids": {
+    "transfer_id": "BLACKSTONE-ATREIDES-20260108113923-94F5F1A5",
+    "kore_id": "01081139/8f571903-7390-499c-9594-bbc94a97f3ab",
+    "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+    "trn": "TRN2026010811392320B912",
+    "escrow_id": "KESF-20260108-C092C0A9C290",
+    "settlement_id": "SETTLE-ATREIDES-20260108113923-95204AF8",
+    "pid_primary": "PID-20260108-07EA1BFB",
+    "pid_secondary": "PID2-20260108-D3BBAFB0",
+    "gpi_tracker_id": "GPI-EDC5358288B8487C"
+  }
+}

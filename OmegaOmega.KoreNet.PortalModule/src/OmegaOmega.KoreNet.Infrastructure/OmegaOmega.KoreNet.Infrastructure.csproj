@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Grpc.Net.Client" Version="2.76.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Grpc.Tools" Version="2.71.0" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OmegaOmega.KoreNet.Core\OmegaOmega.KoreNet.Core.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Shared\KoreNet.Shared.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Config\KoreNet.Config.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Auth\KoreNet.Auth.csproj" />
+    <ProjectReference Include="..\..\..\Common.Fabric\Common.Fabric.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,43 @@
+# Option B — azure-sp-issuer with a DELEGATED ACME zone.
+#
+# Why: the parent korenet.cloud zone has a CanNotDelete lock that cascades to child
+# record-set deletes, so cert-manager can create but never DELETE its _acme-challenge
+# TXT records -> DNS-01 cleanup 409-loops -> orders never finalize -> the wildcard
+# Certificate is stuck -> the ArgoCD umbrella app is perpetually OutOfSync.
+#
+# Fix: `cnameStrategy: Follow` makes cert-manager follow the static CNAME
+#   _acme-challenge.korenet.cloud -> _acme-challenge.acme.korenet.cloud
+# and write/clean-up challenge TXT records in the UNLOCKED delegate zone
+# (acme.korenet.cloud), where DELETE is permitted. Run
+# Scripts/cert/enable-acme-delegated-zone.ps1 -Apply FIRST to create the delegate
+# zone + NS delegation + CNAME.
+#
+# NOTE: clientID / tenantID / subscriptionID are Azure identifiers (not secrets); the
+# SP client secret stays in the referenced `azure-sp-secret` secret. TEST against
+# Let's Encrypt STAGING before production issuance.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: azure-sp-issuer
+spec:
+  acme:
+    email: bryan@korenet.cloud
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: azure-sp-issuer-key
+    solvers:
+      - dns01:
+          # Follow the static CNAME into the unlocked delegate zone so challenge TXT
+          # records can be both CREATED and DELETED (the parent lock blocks deletes).
+          cnameStrategy: Follow
+          azureDNS:
+            clientID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
+            clientSecretSecretRef:
+              name: azure-sp-secret
+              key: client-secret
+            subscriptionID: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+            tenantID: c44685be-fd01-4433-a3b6-c46d3e11b82c
+            resourceGroupName: korenetprod
+            # Delegate (UNLOCKED) zone that actually holds the challenge TXT records.
+            hostedZoneName: acme.korenet.cloud
+            environment: AzurePublicCloud

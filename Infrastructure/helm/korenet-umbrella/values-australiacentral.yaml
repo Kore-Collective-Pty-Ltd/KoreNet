@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "australiacentral"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-australiacentral.korenet.cloud"
+    command: "command-australiacentral.korenet.cloud"
+    treasury: "treasury-australiacentral.korenet.cloud"
+    vault: "vault-australiacentral.korenet.cloud"
+    settlement: "settlement-australiacentral.korenet.cloud"
+    openbanking: "openbanking-australiacentral.korenet.cloud"
+    bond: "bond-australiacentral.korenet.cloud"
+    crypto: "crypto-australiacentral.korenet.cloud"
+    one: "one-australiacentral.korenet.cloud"
+    globalmesh: "globalmesh-australiacentral.korenet.cloud"
+    governance: "governance-australiacentral.korenet.cloud"
+    compliance: "compliance-australiacentral.korenet.cloud"
+    security: "security-australiacentral.korenet.cloud"

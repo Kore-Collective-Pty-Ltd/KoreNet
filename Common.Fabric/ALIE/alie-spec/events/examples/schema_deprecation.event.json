@@ -1,0 +1,23 @@
+{
+  "specversion": "1.0",
+  "id": "d4e5f6a7-b8c9-0123-defa-234567890123",
+  "type": "alie.schema.deprecation.v1",
+  "source": "https://alie.korenet.cloud",
+  "subject": "alie.decision.made.v1",
+  "time": "2026-06-01T00:00:00.000Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "deprecated_type": "alie.decision.made.v1",
+    "replacement_type": "alie.decision.made.v2",
+    "dual_emit_start": "2026-06-01T00:00:00.000Z",
+    "sunset_date": "2026-09-01T00:00:00.000Z",
+    "migration_guide_url": "https://docs.korenet.cloud/alie/migration/decision-made-v1-to-v2",
+    "breaking_changes": [
+      "Field 'factors' renamed to 'scoring_inputs' with nested structure change.",
+      "Field 'rationale' replaced by structured 'explanation' object."
+    ],
+    "timestamp": "2026-06-01T00:00:00.000Z"
+  },
+  "correlation_id": "00000000-0000-0000-0000-000000000000",
+  "partitionkey": "alie.decision.made.v1"
+}

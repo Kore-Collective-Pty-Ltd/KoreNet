@@ -1,0 +1,43 @@
+{
+  "session_id": "1774553588",
+  "issuance_timestamp": "2026-03-26T19:33:08.639198+00:00",
+  "regulatory_authority": "South African Reserve Bank (SARB)",
+  "licenses_issued": [
+    {
+      "entity": "KoreNation",
+      "license_id": "BL-KORENATION-BL-2026-001-D447D6CB",
+      "sarb_reference": "SARB/PA/BL/2026/0503AABCC413",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "Kore Collective",
+      "license_id": "BL-KORE-COLLECTIVE-BL-2026-002-7095702D",
+      "sarb_reference": "SARB/PA/BL/2026/1D4CA354BECB",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "KoreNet",
+      "license_id": "BL-KORENET-BL-2026-003-595C83C3",
+      "sarb_reference": "SARB/PA/BL/2026/BF9306379701",
+      "status": "ACTIVE"
+    },
+    {
+      "entity": "KoreChain",
+      "license_id": "BL-KORECHAIN-BL-2026-004-79EB8ECC",
+      "sarb_reference": "SARB/PA/BL/2026/DE242EBAE9B5",
+      "status": "ACTIVE"
+    }
+  ],
+  "pdf_files": [
+    "banking_licenses_20260326_213308\\KoreNation_Banking_License_1774553588.pdf",
+    "banking_licenses_20260326_213308\\Kore_Collective_Banking_License_1774553588.pdf",
+    "banking_licenses_20260326_213308\\KoreNet_Banking_License_1774553588.pdf",
+    "banking_licenses_20260326_213308\\KoreChain_Banking_License_1774553588.pdf"
+  ],
+  "json_files": [
+    "banking_licenses_20260326_213308\\KoreNation_Banking_License_1774553588.json",
+    "banking_licenses_20260326_213308\\Kore_Collective_Banking_License_1774553588.json",
+    "banking_licenses_20260326_213308\\KoreNet_Banking_License_1774553588.json",
+    "banking_licenses_20260326_213308\\KoreChain_Banking_License_1774553588.json"
+  ]
+}

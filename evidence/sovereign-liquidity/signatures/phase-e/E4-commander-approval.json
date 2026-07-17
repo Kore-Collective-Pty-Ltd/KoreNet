@@ -1,0 +1,24 @@
+{
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
+  "artifactRef": "escalation-roster-v1.json",
+  "artifactHash": "b9f9367c30ecfc85076d839421438ccf4abfd1ea06e01b667c84b528ba508986",
+  "signerId": "bm2026",
+  "checkpointId": "E4",
+  "role": "Commander",
+  "signerName": "Bryan Wayne Maiden",
+  "policyVersion": "1.0.0",
+  "multisigTxRef": "MSIG-E4-bm2026",
+  "phase": "phase-e",
+  "timestamp": "2026-06-18T10:34:19Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Commander",
+      "Treasurer"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
+}

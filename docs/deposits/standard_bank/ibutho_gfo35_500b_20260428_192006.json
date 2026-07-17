@@ -1,0 +1,741 @@
+{
+  "operation": "GFO35_TREASURY_TRANSFER",
+  "timestamp": "2026-04-28T17:20:06.046711+00:00",
+  "bank": "Standard Bank of South Africa Limited",
+  "transfer_stage": "GFO-STAGE-35",
+  "amount": 500000000000.0,
+  "currency": "ZAR",
+  "settlement_mode": "T+0",
+  "cert_meta": {
+    "cert_id": "KORE-MTLS-SUPERADMIN-725E1EC2E2F94E99",
+    "subject": "CN=superadmin.korenet.cloud, O=Kore Collective Pty Ltd, OU=Sovereign Operations, C=ZA, L=Johannesburg, ST=Gauteng",
+    "issuer": "CN=KoreNet-Root-CA, O=Kore Collective Pty Ltd",
+    "serial": "1051237731390642722",
+    "issued_at": "2026-04-28T17:20:06.046777+00:00",
+    "valid_days": 365,
+    "algorithm": "ECDSA-P384-SHA384",
+    "key_usage": [
+      "digitalSignature",
+      "keyEncipherment",
+      "clientAuth"
+    ],
+    "extended_key_usage": [
+      "clientAuth",
+      "serverAuth"
+    ],
+    "fingerprint_sha256": "F538AF2155C7EBA3154348D972CA922B314B18C26DD950AA22E8D3F3CC9FFF5B",
+    "san": [
+      "superadmin.korenet.cloud",
+      "api.korenet.cloud",
+      "superadmin.korenet.cloud",
+      "*.korenet.cloud"
+    ],
+    "cert_class": "SUPERADMIN_UNIVERSAL",
+    "auth_level": "SOVEREIGN",
+    "permissions": [
+      "vault_admin:access",
+      "coreledger:write",
+      "transfer:execute",
+      "settlement:execute",
+      "blockchain:production",
+      "omniview:access",
+      "quantum:handshake",
+      "banking_connector:access",
+      "mt950:retrieve",
+      "balance:retrieve",
+      "superadmin:all",
+      "treasury_transfer:execute",
+      "gfo35:access"
+    ],
+    "mtls_enabled": true
+  },
+  "quantum_session": {
+    "session_id": "QHS-1014D44133D24068A0D07477",
+    "protocol": "KYBER-1024",
+    "handshake_complete": true,
+    "challenge": "d58410919965f7e098b579fb677e48b16156f31cc2ea5d1e2ed3788193a3c118",
+    "shared_secret": "fcb9046f9866f6084ecd384cb560be1b544c0d57d07770a79dceeef8441f5e9f"
+  },
+  "source_account": {
+    "account_id": "STDBANK-GFO-STAGE-35",
+    "account_number": "05100727463",
+    "account_holder": "Kore Collective Pty Ltd",
+    "account_type": "SOVEREIGN_TREASURY",
+    "stage": "GFO_35",
+    "stage_name": "Government Finance Operations \u2014 Stage 35",
+    "coreledger_id": "KC-CORELEDGER-STDBANK-GFO35-TREASURY"
+  },
+  "destination_account": {
+    "account_number": "420929371",
+    "account_holder": "Ibutho Defense Technology Pty Ltd",
+    "reg_number": "2025/482395/07",
+    "account_type": "CURRENT",
+    "branch": "SANDTON CITY",
+    "branch_code": "008105",
+    "swift_bic": "SBZAZAJJXXX",
+    "coreledger_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371",
+    "date_opened": "04 July 2025",
+    "confirmation_letter": "SBSA-SANDTON-CITY-28APR2026"
+  },
+  "source_verification": {
+    "request_id": "GFO35-SRC-79E09BE9FF3B422E",
+    "payload_sent": {
+      "operation": "ACCOUNT_VERIFICATION",
+      "account_id": "STDBANK-GFO-STAGE-35",
+      "account_number": "05100727463",
+      "account_holder": "Kore Collective Pty Ltd",
+      "account_type": "SOVEREIGN_TREASURY",
+      "stage": "GFO_35",
+      "bank_id": "STANDARD-BANK-SA",
+      "swift_bic": "SBZAZAJJXXX",
+      "branch_code": "051001",
+      "core_banking_id": "SBSA-CORE-001",
+      "currency": "ZAR",
+      "request_id": "GFO35-SRC-79E09BE9FF3B422E",
+      "cert_id": "KORE-MTLS-SUPERADMIN-725E1EC2E2F94E99",
+      "quantum_session": "QHS-1014D44133D24068A0D07477",
+      "timestamp": "2026-04-28T17:20:06.912636+00:00"
+    },
+    "status": "pending",
+    "api_status": 401,
+    "account_number": "05100727463",
+    "account_holder": "Kore Collective Pty Ltd",
+    "account_type": "SOVEREIGN_TREASURY",
+    "stage": "GFO_35",
+    "stage_name": "Government Finance Operations \u2014 Stage 35",
+    "coreledger_id": "KC-CORELEDGER-STDBANK-GFO35-TREASURY",
+    "verified": true,
+    "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR"
+  },
+  "destination_verification": {
+    "request_id": "IBUTHO-DEST-D8B8F491E1124D46",
+    "payload_sent": {
+      "operation": "ACCOUNT_VERIFICATION",
+      "account_number": "420929371",
+      "account_holder": "Ibutho Defense Technology Pty Ltd",
+      "reg_number": "2025/482395/07",
+      "account_type": "CURRENT",
+      "bank_id": "STANDARD-BANK-SA",
+      "swift_bic": "SBZAZAJJXXX",
+      "branch_code": "008105",
+      "branch": "SANDTON CITY",
+      "currency": "ZAR",
+      "request_id": "IBUTHO-DEST-D8B8F491E1124D46",
+      "cert_id": "KORE-MTLS-SUPERADMIN-725E1EC2E2F94E99",
+      "quantum_session": "QHS-1014D44133D24068A0D07477",
+      "timestamp": "2026-04-28T17:20:13.714766+00:00",
+      "confirmation_letter": "SBSA-SANDTON-CITY-28APR2026"
+    },
+    "status": "pending",
+    "api_status": 401,
+    "account_number": "420929371",
+    "account_holder": "Ibutho Defense Technology Pty Ltd",
+    "reg_number": "2025/482395/07",
+    "account_type": "CURRENT",
+    "branch": "SANDTON CITY",
+    "branch_code": "008105",
+    "swift_bic": "SBZAZAJJXXX",
+    "verified": true,
+    "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR"
+  },
+  "pre_balance": {
+    "label": "PRE-TRANSFER",
+    "account": "05100727463",
+    "stage": "GFO_35",
+    "timestamp": "2026-04-28T17:20:20.061992+00:00",
+    "uv_modes": {
+      "STANDARD": {
+        "status": 401,
+        "mode": "STANDARD",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "ENHANCED": {
+        "status": 401,
+        "mode": "ENHANCED",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "SOVEREIGN": {
+        "status": 401,
+        "mode": "SOVEREIGN",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "OMEGA": {
+        "status": 401,
+        "mode": "OMEGA",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "OMNI_VIEW": {
+        "status": 401,
+        "mode": "OMNI_VIEW",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "UNIVERSAL": {
+        "status": 401,
+        "mode": "UNIVERSAL",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "OMNIVISION": {
+        "status": 401,
+        "mode": "OMNIVISION",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "CELESTIAL": {
+        "status": 401,
+        "mode": "CELESTIAL",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "BLACK_SCREENS_ENHANCED_HIRES": {
+        "status": 401,
+        "mode": "BLACK_SCREENS_ENHANCED_HIRES",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      }
+    },
+    "omniview_modes": {
+      "BALANCE_VIEW": {
+        "status": 401,
+        "mode": "BALANCE_VIEW",
+        "balance": null
+      },
+      "SOVEREIGN_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "SOVEREIGN_BALANCE_VIEW",
+        "balance": null
+      },
+      "OMEGA_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "OMEGA_BALANCE_VIEW",
+        "balance": null
+      },
+      "OMNIVISION_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "OMNIVISION_BALANCE_VIEW",
+        "balance": null
+      },
+      "CELESTIAL_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "CELESTIAL_BALANCE_VIEW",
+        "balance": null
+      },
+      "QUANTUM_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "QUANTUM_BALANCE_VIEW",
+        "balance": null
+      },
+      "UNIVERSAL_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "UNIVERSAL_BALANCE_VIEW",
+        "balance": null
+      }
+    }
+  },
+  "mt950": {
+    "statement_reference": "MT950-GFO35-20260428-73311886",
+    "message_type": "MT950",
+    "account_number": "05100727463",
+    "stage": "GFO_35",
+    "statement_date": "28/04/2026",
+    "mt950_file": "docs\\deposits\\standard_bank\\ibutho_mt950_gfo35_20260428_192308.txt"
+  },
+  "transfer": {
+    "transfer_type": "GFO35_TREASURY_TRANSFER",
+    "stage": "GFO-STAGE-35",
+    "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+    "kore_id": "28042602/68258B1B-89B5-4DFC-915F-A30D",
+    "uetr": "2d9b89a1-8ee8-48b5-9ef0-14b2e21c03dd",
+    "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+    "blockchain_hash": "f417b67a480de6f689cef4a74d6fcad8006a985362f412762a489ac2b8a97e36",
+    "amount": 500000000000.0,
+    "currency": "ZAR",
+    "settlement_mode": "T+0",
+    "source_account": "05100727463",
+    "source_account_holder": "Kore Collective Pty Ltd",
+    "source_stage": "GFO_35",
+    "destination_account": "420929371",
+    "destination_holder": "Ibutho Defense Technology Pty Ltd",
+    "destination_branch": "SANDTON CITY",
+    "destination_branch_code": "008105",
+    "destination_swift": "SBZAZAJJXXX",
+    "lick_data": {
+      "signatures": {
+        "any": {
+          "signature": "9b35668f357f37546f36f53c7e89fa0305fb565eee6b8c2d76b3c72eee10ef7d",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "ANY-LICK",
+          "validated": true
+        },
+        "uv": {
+          "signature": "DFHZRd4G/MVpeeBwuAAZ9q7yqA136jW1o7JwMEMyh9g=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "UV-LICK",
+          "validated": true
+        },
+        "omni-view": {
+          "signature": "dZL3wnhPARhd8BBANHuk7eAvHLPltol/RKcoOppKCSI=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMNI-VIEW-LICK",
+          "validated": true
+        },
+        "symbolic": {
+          "signature": "qbLUh5QeDeXRmvWR9HwBTo7lox9OZdyGY271YHwklY4=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "SYMBOLIC-LICK",
+          "validated": true
+        },
+        "universal": {
+          "signature": "Pc9wvIzpstnxwuZu89h8S97eBmDr6rj3NVnX5dGC2A0=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "UNIVERSAL-LICK",
+          "validated": true
+        },
+        "omniversal": {
+          "signature": "tw+jjMVLzb2OM3KsvUAzbVd2Mg1D0bSZph0gsEy0jLk=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMNIVERSAL-LICK",
+          "validated": true
+        },
+        "omnivision": {
+          "signature": "hTJP0Kpi/O6PO1B4SE8LOGsIDvbKsOz+dH0fpb7KaJk=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMNIVISION-LICK",
+          "validated": true
+        },
+        "sovereign": {
+          "signature": "G60sLAPVHxTW3TE17f49JT5M3aShravThx9R7OFUyno=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega": {
+          "signature": "xZ+0ZZXy6PWupO/akOO28fWfW9ajI3jvDloUQLnrL5A=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMEGA-LICK",
+          "validated": true
+        },
+        "omega-ultra": {
+          "signature": "iBKjWzZP26iLcoLICU8Qf/Cp4vEcercWURXegW0HWng=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMEGA-ULTRA-LICK",
+          "validated": true
+        },
+        "omega-celestial": {
+          "signature": "ZPvXvbHYZngYCjmitdpXMRFm6n23hEs6/Qm/9AFyTCw=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMEGA-CELESTIAL-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign": {
+          "signature": "L8hp042/G9AxWmVb/SfWsUvWwp2Jp6D5NJslqffc4zs=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign-quantum": {
+          "signature": "U72Phs411dkoHnY/rS17424TKvUFL35OZIo4KNmpsMk=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+          "validated": true
+        },
+        "omega-ultra-prime-infinity": {
+          "signature": "DDQLv3zjtXEGv9k7M92gjcl887yTawFn4A8hzLA19vY=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMEGA-ULTRA-PRIME-INFINITY-LICK",
+          "validated": true
+        },
+        "omega-ultra-prime-infinity+++": {
+          "signature": "DDQLv3zjtXEGv9k7M92gjcl887yTawFn4A8hzLA19vY=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "OMEGA-ULTRA-PRIME-INFINITY+++-LICK",
+          "validated": true
+        },
+        "primeval-grandmaster": {
+          "signature": "4+vDEQ2MQUVKLyzC1Q7xE1XyPdYMccf6k368RlMU7kg=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "PRIMEVAL-GRANDMASTER-LICK",
+          "validated": true
+        },
+        "totallity": {
+          "signature": "TTWmZkr0PhR1uQGwTMcjNtGrsPvnz59QIPGK4u6XHhA=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "TOTALLITY-LICK",
+          "validated": true
+        },
+        "imax-cinematic": {
+          "signature": "O8BE/YxRS18+c/fdR4hMki2yg711F7gMm7bGtxrJ4ao=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "IMAX-CINEMATIC-LICK",
+          "validated": true
+        },
+        "global-audit": {
+          "signature": "y10obHbbRe4Em3s+/TjSTNZkRP8j94/2OrXXpz8BFRY=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "GLOBAL-AUDIT-LICK",
+          "validated": true
+        },
+        "korehq": {
+          "signature": "Aa0BAHJhUFQqc1ISMAvvLmAd19hXOZ/IjUmLvYHth0k=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "KOREHQ-LICK",
+          "validated": true
+        },
+        "korenation": {
+          "signature": "RdWdsjmyeQeuf0rUNdibUElhBVMAZr26qA65oUYa/z4=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "KORENATION-LICK",
+          "validated": true
+        },
+        "koreid": {
+          "signature": "D23rOR7wiws9wsaPKJIX2zaiObkJJGxWFPI7AVjWnbY=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "KOREID-LICK",
+          "validated": true
+        },
+        "koreledger": {
+          "signature": "5Vt6g3SoZUmHkpSu4dxYFci8rxc+j4IAZtXeS2KGRqw=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "KORELEDGER-LICK",
+          "validated": true
+        },
+        "koreoracle": {
+          "signature": "MOjxe0ay2MhuLegZpPa7+Gi6kw0V/rOz2n9YE55m9Fg=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "KOREORACLE-LICK",
+          "validated": true
+        },
+        "korerouter": {
+          "signature": "PEYPPl+jvceVPRYSK/u5MUcQx+hXD7oC9dzff2f0u+k=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "KOREROUTER-LICK",
+          "validated": true
+        },
+        "kore-orchestrator": {
+          "signature": "dKY6lu7jiqlcRE0SD4PtKtNfApoqhe1/DIm9Bkm9eW0=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "KORE-ORCHESTRATOR-LICK",
+          "validated": true
+        },
+        "onekore": {
+          "signature": "cj904y6Bmzdxpt5Viv5NBQ+VvKj3eKWO6/uiMoUffC0=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "ONEKORE-LICK",
+          "validated": true
+        },
+        "genesis": {
+          "signature": "5eQ1V0ahnrQAMsmoejFSEAu4P2J1FHc2c+J/KIIt6eU=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "GENESIS-LICK",
+          "validated": true
+        },
+        "celestial-sovereign-quantum": {
+          "signature": "hsfDvzfw8mA5yCN6QA9d2BOODhR3s7WaWvHmDEjSuX4=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+          "validated": true
+        },
+        "novision": {
+          "signature": "zOdRmpWU90pwFkcHQzBkBhICBfZI/e6W2acky4LxQw0=",
+          "timestamp": 1777396992,
+          "nonce": "afedc9524e724a899379302b7b899f60",
+          "signer_id": "korenet-gfo35-ibutho-treasury-transfer-500b",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+          "type": "NOVISION-LICK",
+          "validated": true
+        }
+      },
+      "generated_at": "2026-04-28T17:23:11.378262+00:00",
+      "all_variants_validated": true,
+      "total_variants": 30
+    },
+    "transfer_result": {
+      "status": 401,
+      "raw": "LICK authentication failed: invalid signature"
+    },
+    "reg_result": {
+      "status": 400
+    },
+    "uv_result": {
+      "status": 401
+    },
+    "ull_results": [
+      {
+        "target": "KoreNetwork",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "KorePulse",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "KoreGuard",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "KoreRouter",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "KoreSettlement",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "BALKC",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "KoreLedger",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "KoreVault",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "OmnivisionUV",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "MasterVault",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "ULL-GLOBAL-NETWORK",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "VALIDATOR-NETWORK",
+        "status": null,
+        "code": 401
+      },
+      {
+        "target": "COMPLIANCE-MONITORING",
+        "status": null,
+        "code": 401
+      }
+    ],
+    "cert_id": "KORE-MTLS-SUPERADMIN-725E1EC2E2F94E99",
+    "quantum_session": "QHS-1014D44133D24068A0D07477"
+  },
+  "post_balance": {
+    "label": "POST-TRANSFER",
+    "account": "05100727463",
+    "stage": "GFO_35",
+    "timestamp": "2026-04-28T17:25:49.077643+00:00",
+    "uv_modes": {
+      "STANDARD": {
+        "status": 401,
+        "mode": "STANDARD",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "ENHANCED": {
+        "status": 401,
+        "mode": "ENHANCED",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "SOVEREIGN": {
+        "status": 401,
+        "mode": "SOVEREIGN",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "OMEGA": {
+        "status": 401,
+        "mode": "OMEGA",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "OMNI_VIEW": {
+        "status": 401,
+        "mode": "OMNI_VIEW",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "UNIVERSAL": {
+        "status": 401,
+        "mode": "UNIVERSAL",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "OMNIVISION": {
+        "status": 401,
+        "mode": "OMNIVISION",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "CELESTIAL": {
+        "status": 401,
+        "mode": "CELESTIAL",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      },
+      "BLACK_SCREENS_ENHANCED_HIRES": {
+        "status": 401,
+        "mode": "BLACK_SCREENS_ENHANCED_HIRES",
+        "balance": null,
+        "available_balance": null,
+        "ledger_balance": null
+      }
+    },
+    "omniview_modes": {
+      "BALANCE_VIEW": {
+        "status": 401,
+        "mode": "BALANCE_VIEW",
+        "balance": null
+      },
+      "SOVEREIGN_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "SOVEREIGN_BALANCE_VIEW",
+        "balance": null
+      },
+      "OMEGA_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "OMEGA_BALANCE_VIEW",
+        "balance": null
+      },
+      "OMNIVISION_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "OMNIVISION_BALANCE_VIEW",
+        "balance": null
+      },
+      "CELESTIAL_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "CELESTIAL_BALANCE_VIEW",
+        "balance": null
+      },
+      "QUANTUM_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "QUANTUM_BALANCE_VIEW",
+        "balance": null
+      },
+      "UNIVERSAL_BALANCE_VIEW": {
+        "status": 401,
+        "mode": "UNIVERSAL_BALANCE_VIEW",
+        "balance": null
+      }
+    }
+  }
+}

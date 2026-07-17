@@ -1,0 +1,6 @@
+# values-prod-southafricanorth.yaml — South Africa North cluster overrides for Umbrella Control Plane
+# Cluster: akskoreneet-southafricanorth
+# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-southafricanorth.yaml
+
+workloadIdentity:
+  userAssignedIdentityID: "d9816fb3-fcb9-463c-9bec-aeebd09ab6ba"

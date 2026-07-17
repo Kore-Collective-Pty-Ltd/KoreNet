@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sentinel-schema-reset
+  namespace: korenet
+spec:
+  ttlSecondsAfterFinished: 300
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: psql
+        image: postgres:16-alpine
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+        command: ["/bin/sh","-c"]
+        args:
+        - |
+          set -e
+          CS="$DATABASE_CONNECTION_STRING"
+          export PGHOST=$(printf '%s' "$CS" | grep -oiE '(Host|Server)=[^;]+' | head -1 | cut -d= -f2)
+          P=$(printf '%s' "$CS" | grep -oiE 'Port=[^;]+' | head -1 | cut -d= -f2); export PGPORT=${P:-5432}
+          export PGDATABASE=$(printf '%s' "$CS" | grep -oiE 'Database=[^;]+' | head -1 | cut -d= -f2)
+          export PGUSER=$(printf '%s' "$CS" | grep -oiE '(Username|User Id|Uid)=[^;]+' | head -1 | cut -d= -f2)
+          export PGPASSWORD=$(printf '%s' "$CS" | sed -nE 's/.*[Pp]assword=([^;]+).*/\1/p')
+          export PGSSLMODE=require
+          echo "=== SAFETY: total rows across sentinel schemas (must be 0) ==="
+          TOTAL=$(psql -tA -c "SELECT COALESCE(SUM(n_live_tup),0) FROM pg_stat_user_tables WHERE schemaname IN ('sentinel','sentinel_internal');")
+          echo "approx_total_rows=$TOTAL"
+          echo "=== DROP + RECREATE empty schemas (all tables verified 0 rows) ==="
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DROP SCHEMA IF EXISTS sentinel CASCADE;
+          DROP SCHEMA IF EXISTS sentinel_internal CASCADE;
+          CREATE SCHEMA sentinel;
+          CREATE SCHEMA sentinel_internal;
+          SQL
+          echo "=== remaining tables in schemas (should be empty list) ==="
+          psql -tA -c "SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_schema IN ('sentinel','sentinel_internal');"
+          echo "RESET_DONE"

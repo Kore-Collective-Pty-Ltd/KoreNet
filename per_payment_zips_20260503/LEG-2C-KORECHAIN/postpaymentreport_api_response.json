@@ -1,0 +1,28 @@
+{
+  "status": "Completed",
+  "koreId": "KORE-202605030223093563",
+  "artifacts": [
+    {
+      "artifactId": "00000000000000000000000000000000",
+      "type": "TamperLockCertJson",
+      "storageUri": "urn:korechain:tx:0x8ac05707551af6aacbbe1ecfc34947dfcaf4de87d3434afee32a4e520a54a555",
+      "hash": "0xec904e4e486d42da7aed43c4a62fdb83b547b85d50ca5c4cf4baea8924e4f99b",
+      "koreId": "KORE-202605030223093563",
+      "createdAt": "2026-05-03T02:23:09.3574874+00:00"
+    }
+  ],
+  "events": [
+    "DESTINATION.CREDIT.POSTED",
+    "RECIPIENT.AVAILABLE.CONFIRMED",
+    "ANTI.TAMPER.LOCKED",
+    "REPORT.PACK.READY",
+    "WORKFLOW.DONE"
+  ],
+  "meta": {
+    "uetr": "973204fac6814ca780b0a28deadf86fdd2a9",
+    "pid": "KORE-TXN-LEG-2C-KORECHAIN-20260503_020843-FDE924AF",
+    "koreId": "KORE-202605030223093563"
+  },
+  "pdfUri": "blob://korenetsastorage/postpaymentreport-973204fac6814ca780b0a28deadf86fdd2a9-KORE-TXN-LEG-2C-KORECHAIN-20260503_020843-FDE924AF.pdf",
+  "filename": "postpaymentreport-973204fac6814ca780b0a28deadf86fdd2a9-KORE-TXN-LEG-2C-KORECHAIN-20260503_020843-FDE924AF.pdf"
+}

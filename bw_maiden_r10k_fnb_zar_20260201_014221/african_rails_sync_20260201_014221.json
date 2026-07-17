@@ -1,0 +1,98 @@
+{
+  "sync_id": "ABRS-0EFDE0D69CC7",
+  "kore_id": "KORE-TXN-A8484BB3-020126/FCAE-C577",
+  "uetr": "5A643894-7EF8-4D7A-BB14-83D0920C21E7",
+  "beneficiary_bank": "First National Bank",
+  "beneficiary_swift": "FIRNZAJJ",
+  "beneficiary_account": "63143136273",
+  "beneficiary_name": "BW MAIDEN",
+  "amount": "10000.00",
+  "currency": "ZAR",
+  "lick_authentication": {
+    "variants_authenticated": 21,
+    "status": "ALL_21_VARIANTS_AUTHENTICATED"
+  },
+  "uv_activation": {
+    "modes_activated": 16,
+    "omnivision_godmode": true,
+    "status": "ALL_16_MODES_ACTIVE"
+  },
+  "samos_rtgs_sync": {
+    "status": "SYNC_COMPLETED",
+    "settlement_type": "SAME_DAY",
+    "rail": "SAMOS RTGS",
+    "clearing_time_ms": 456
+  },
+  "sadc_rtgs_sync": {
+    "status": "SYNC_COMPLETED",
+    "settlement_type": "SAME_DAY",
+    "node": "Johannesburg Node",
+    "node_desk_crossed": true
+  },
+  "hub_nodes": [
+    {
+      "hub": "SARB-HUB-PRETORIA",
+      "status": "CONNECTED"
+    },
+    {
+      "hub": "SAMOS-HUB-JHB",
+      "status": "CONNECTED"
+    },
+    {
+      "hub": "SWIFT-GPI-HUB",
+      "status": "CONNECTED"
+    },
+    {
+      "hub": "KORENET-HUB-MASTER",
+      "status": "CONNECTED"
+    }
+  ],
+  "node_desk_crossed": true,
+  "funds_available": true,
+  "apo_state": "SPENDABLE",
+  "gbcc_monitoring": {
+    "bank": "First National Bank (FIRNZAJJ)",
+    "risk_classification": "LOW",
+    "current_status": "WITHIN_SLA"
+  },
+  "status": "AFRICAN_RAILS_SYNC_COMPLETE",
+  "timestamp": "2026-02-01T01:42:21.529730+00:00",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

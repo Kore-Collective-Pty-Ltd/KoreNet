@@ -1,0 +1,51 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: korenet-api-restrict
+  namespace: korenet
+spec:
+  podSelector:
+    matchLabels:
+      app: korenet-api
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 443
+---
+# mTLS ingress annotations (to be added to your ingress resource)
+# Example for korenet-api ingress:
+#
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: korenet-api
+#   namespace: korenet
+#   annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+#     nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/ca-secret"
+#     nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+#     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+#     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+# spec:
+#   ...existing ingress spec...
+#
+# To create the CA secret:
+# kubectl create secret generic ca-secret --from-file=ca.crt=</path/to/ca.crt> -n korenet
+#
+# After fixing pod and image issues, apply the ingress patch above to enable mTLS.
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korenet-db
+    ports:
+    - protocol: TCP
+      port: 5432

@@ -1,0 +1,53 @@
+{
+  "message_type": "pacs.008.001.08",
+  "group_header": {
+    "message_id": "MSG-20260317-C7F40790",
+    "creation_date_time": "2026-03-17T14:05:29.145081+00:00",
+    "number_of_transactions": 1,
+    "settlement_method": "INDA",
+    "settlement_date": "2026-03-17",
+    "instructing_agent": "KORENETVXXX",
+    "instructed_agent": "WFBIUS6S"
+  },
+  "credit_transfer": {
+    "payment_id": {
+      "instruction_id": "INSTR-20260317-C7F40790",
+      "end_to_end_id": "dc58bcf8-2938-4b5a-b94a-68d8f27e9a1f",
+      "uetr": "dc58bcf8-2938-4b5a-b94a-68d8f27e9a1f",
+      "transaction_id": "PAY-20260317-C7F4"
+    },
+    "payment_type_info": {
+      "instruction_priority": "HIGH",
+      "service_level": "URGP",
+      "category_purpose": "TREA"
+    },
+    "interbank_settlement_amount": {
+      "amount": 50000000000,
+      "currency": "USD"
+    },
+    "charge_bearer": "DEBT",
+    "instructing_agent": {
+      "bic": "KORENETVXXX",
+      "name": "KoreNet INF-01-SOV Vault Custody"
+    },
+    "instructed_agent": {
+      "bic": "WFBIUS6S",
+      "name": "Wells Fargo Bank, N.A.",
+      "lei": "KB1H1DSPRFMYMCUFXT09"
+    },
+    "debtor": {
+      "name": "Kore Collective Pty Ltd",
+      "registration": "2020/118214/07",
+      "account": "KORE-SOVEREIGN-TREASURY-USD"
+    },
+    "creditor": {
+      "name": "Wells Fargo Bank, N.A.",
+      "account": "WFC-NOSTRO-USD",
+      "account_name": "Wells Fargo Operational Account",
+      "bic": "WFBIUS6S"
+    },
+    "remittance_information": {
+      "unstructured": "Treasury Transfer 50B USD | KoreID: KORE-TXN-WFC-20260317_140529-C7F40790 | UETR: dc58bcf8-2938-4b5a-b94a-68d8f27e9a1f"
+    }
+  }
+}

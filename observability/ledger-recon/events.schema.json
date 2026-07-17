@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Ledger Recon Event",
+  "type": "object",
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "merge_started", "merge_completed", "conflict_detected",
+        "recon_started", "recon_passed", "recon_failed",
+        "anomaly_opened", "anomaly_closed", "visibility_transition"
+      ]
+    },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "bank_bic": { "type": "string" },
+    "run_id": { "type": "string", "format": "uuid" },
+    "entity_type": { "type": "string" },
+    "entity_id": { "type": "string", "format": "uuid" },
+    "severity": { "type": "string" },
+    "details": { "type": "object", "additionalProperties": true }
+  },
+  "required": ["event_id", "event_type", "occurred_at", "bank_bic"],
+  "additionalProperties": false
+}

@@ -1,0 +1,81 @@
+# KoreNet Bank Overlay - ABN AMRO
+# Version: 7.7.7
+# Region: EMEA (Netherlands)
+
+global:
+  bankProfile: ABNAMRO
+  region: EMEA
+  timezone: Europe/Amsterdam
+
+bankConfig:
+  bankCode: ABNAMRO
+  bankName: "ABN AMRO Bank N.V."
+  swiftCode: ABNANL2A
+  jurisdiction:
+    country: NL
+    regulator: DNB
+    region: EMEA
+    timezone: Europe/Amsterdam
+    complianceFrameworks:
+      - DNB
+      - AFM
+      - MiFID_II
+      - GDPR
+      - Basel_III
+  ledgerModel:
+    type: CORRESPONDENT
+    accountingStandard: IFRS
+    baseCurrency: EUR
+    supportedCurrencies:
+      - EUR
+      - USD
+      - GBP
+      - CHF
+    reconciliationMode: T+1
+  postingSLA:
+    domesticPayments:
+      standardSLA: PT2H
+      expressSLA: PT30M
+      cutoffTime: "17:00"
+    internationalPayments:
+      standardSLA: P1D
+      expressSLA: PT4H
+  sentinelThresholds:
+    transactionLimits:
+      singleTransaction: 100000000
+      dailyAggregate: 1000000000
+    alertThresholds:
+      tier1: 5000000
+      tier2: 25000000
+      tier3: 100000000
+      tier4: 250000000
+    velocityLimits:
+      maxTransactionsPerHour: 2000
+      maxTransactionsPerDay: 20000
+  paymentRails:
+    - type: SEPA
+      enabled: true
+      priority: 1
+      maxAmount: 999999999
+    - type: SWIFT
+      enabled: true
+      priority: 2
+      maxAmount: 999999999
+    - type: TARGET2
+      enabled: true
+      priority: 3
+      maxAmount: 999999999
+
+recognition:
+  packGenerator:
+    enabled: true
+    outputPath: /data/artifacts/abnamro
+    templates:
+      letterhead: abnamro-letterhead
+      disclaimer: abnamro-legal-disclaimer
+
+sentinel:
+  bankSpecificRules:
+    enabled: true
+    dnbReporting: true
+    mifidCompliance: true

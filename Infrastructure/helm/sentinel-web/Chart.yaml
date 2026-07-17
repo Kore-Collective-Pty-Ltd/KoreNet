@@ -1,0 +1,21 @@
+apiVersion: v2
+name: sentinel-web
+description: Helm chart for Sentinel Web Application (Blazor WASM PWA)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - sentinel
+  - blazor
+  - pwa
+  - monitoring
+  - ai
+home: https://github.com/korenet/sentinel-ecosystem
+sources:
+  - https://github.com/korenet/sentinel-ecosystem
+maintainers:
+  - name: Sentinel Team
+    email: team@korenet.cloud
+annotations:
+  category: Infrastructure
+  licenses: MIT

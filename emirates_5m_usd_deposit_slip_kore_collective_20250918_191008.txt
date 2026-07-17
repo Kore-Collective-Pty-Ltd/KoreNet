@@ -1,0 +1,69 @@
+
+═══════════════════════════════════════════════════════════════════════════════
+                              Kore Collective (Pty) Ltd
+                           Registration: 2020/118214/07
+                        Shaping the Character of Africa and now the story is Ours
+═══════════════════════════════════════════════════════════════════════════════
+
+
+                              DEPOSIT SLIP
+                   EMIRATES 5M USD FLASH SETTLEMENT
+                         Generated: 2025-09-18 19:10:08 UTC
+
+DEPOSIT DETAILS
+═══════════════════════════════════════════════════════════════════════════════
+Deposit Amount: USD 5,000,000.00
+Transaction ID: EMIRATES-5M-USD-1758221590
+KoreID: KORE-TXN-EMIRATES-5M-USD-001
+Date: 2025-09-18
+Time: 19:10:08 UTC
+Settlement Type: T+0 Flash Settlement
+
+BENEFICIARY INFORMATION
+═══════════════════════════════════════════════════════════════════════════════
+Account Holder: KHADIJA ISLAM PERFUME TRADING L.L.C
+Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
+Account Number: 3708501517102
+IBAN: AE100340003708501517102
+Bank Officer: SUMAIRA SALEEM
+Bank Email: SUMAIRAS@EMIRATESISLAMIC.AE
+
+TRANSACTION DETAILS
+═══════════════════════════════════════════════════════════════════════════════
+Source: Emirates Vault (EMIRATES-USD-VAULT-550e8400)
+Destination: Company Account (3708501517102)
+Settlement Mode: T+0 Flash Settlement
+Processing Time: Immediate
+Status: COMPLETED
+
+AUTHORIZATION
+═══════════════════════════════════════════════════════════════════════════════
+Authorized By: bryan@korenet.cloud
+Authorization Method: Auto-approval with LICK authentication
+Digital Signature: KORENET_DIGITAL_SIGNATURE_CONFIRMED
+LICK HMAC: VERIFIED
+Timestamp: 2025-09-18T19:10:08.406132Z
+
+COMPLIANCE VERIFICATION
+═══════════════════════════════════════════════════════════════════════════════
+AML/KYC Status: VERIFIED
+Risk Assessment: INTERNATIONAL (UAE)
+Regulatory Compliance: UAE-CENTRAL-BANK-COMPLIANT
+Compliance Reference: KORENET-COMPLIANCE-EMIRATES-5M
+
+SECURITY FEATURES
+═══════════════════════════════════════════════════════════════════════════════
+Document Hash: SHA-256-EMIRATES-DEPOSIT-20250918_191008
+Digital Watermark: KORE-COLLECTIVE-WATERMARK-20250918_191008
+Anti-tampering Protection: ACTIVE
+QR Code: KORENET-QR-EMIRATES-DEPOSIT-20250918_191008
+
+
+═══════════════════════════════════════════════════════════════════════════════
+Phone: +27 73 855 5959 | +27 71 233 7311
+Email: bryan@korecollective.co.za
+Website: www.korecollective.co.za
+
+Kore Collective (Pty) Ltd - 2020/118214/07
+═══════════════════════════════════════════════════════════════════════════════
+

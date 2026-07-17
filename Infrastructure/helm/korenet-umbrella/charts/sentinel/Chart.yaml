@@ -1,0 +1,15 @@
+apiVersion: v2
+name: sentinel
+description: Sentinel Core Service - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality - Live Monitor, Trigger Handling, Omniview
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - sentinel
+  - monitoring
+  - security
+  - omniversal
+maintainers:
+  - name: KoreNet Team
+    email: admin@korenet.cloud

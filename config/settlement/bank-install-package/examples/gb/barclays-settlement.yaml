@@ -1,0 +1,90 @@
+# KoreNet Bank Settlement Configuration
+# Bank: Barclays - United Kingdom
+# Version: 1.0.0
+
+bankCode: BARCLAYS
+bankName: "Barclays Bank PLC"
+swiftCode: "BARCGB22"
+
+description: |
+  Barclays Bank settlement configuration for KoreNet integration.
+  Barclays is a major UK bank with full API integration capabilities
+  and real-time clearing support via Faster Payments and CHAPS.
+
+postingMode: AUTOMATED
+settlementType: REAL_TIME
+
+capabilities:
+  apiIntegration: true
+  swiftGpi: true
+  realTimeClearing: true
+  batchProcessing: true
+  correspondentBanking: true
+
+postingRules:
+  domestic:
+    fasterPayments:
+      mode: AUTOMATED
+      settlementType: REAL_TIME
+      cutoffTime: "23:59"
+      maxAmount: 250000
+    chaps:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "17:00"
+    bacs:
+      mode: AUTOMATED
+      settlementType: T_PLUS_2
+      cutoffTime: "16:00"
+
+  international:
+    swift:
+      mode: AUTOMATED
+      settlementType: T_PLUS_1
+      cutoffTime: "16:00"
+    swiftGpi:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "16:00"
+    sepa:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "14:00"
+
+thresholds:
+  autoPostingLimit: 200000000
+  manualReviewThreshold: 500000000
+  requiresDualApproval: 1000000000
+
+pasaIntegration:
+  enabled: false
+  nodeDeskRequired: false
+  autoConfirmation: false
+
+hubNodeConfig:
+  enabled: true
+  uetrTracking: true
+  creditVisibility: true
+  debitVisibility: true
+
+ledgerSyncConfig:
+  ullSync: true
+  balkSync: true
+  masterVaultSync: true
+  ledgerInventoryRouting: true
+
+apoStateConfig:
+  visibleOnReceipt: true
+  dependableAfterConfirmation: true
+  availableAfterClearing: true
+  spendableAfterSettlement: true
+
+contacts:
+  technical:
+    name: "Barclays Integration Team"
+    email: "integration@barclays.com"
+    phone: "+44 20 XXXX XXXX"
+  operations:
+    name: "Barclays Operations"
+    email: "operations@barclays.com"
+    phone: "+44 20 XXXX XXXX"

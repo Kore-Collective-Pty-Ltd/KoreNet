@@ -1,0 +1,161 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "korenet-edge.fullname" . }}
+  labels:
+    {{- include "korenet-edge.labels" . | nindent 4 }}
+    korenet.io/component: edge-node
+    korenet.cloud/bank: {{ .Values.bank.code | quote }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "korenet-edge.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.service.metricsPort | quote }}
+      labels:
+        {{- include "korenet-edge.labels" . | nindent 8 }}
+        korenet.cloud/bank: {{ .Values.bank.code | quote }}
+        azure.workload.identity/use: "true"
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "korenet-edge.serviceAccountName" . }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: edge-node
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: https
+              containerPort: 8443
+              protocol: TCP
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.service.metricsPort }}
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_URLS
+              value: "https://+:8443"
+            - name: BANK_CODE
+              value: {{ .Values.bank.code | quote }}
+            - name: BANK_NAME
+              value: {{ .Values.bank.name | quote }}
+            - name: BANK_SWIFT_BIC
+              value: {{ .Values.bank.swiftBic | quote }}
+            - name: BANK_SARB_LICENSE
+              value: {{ .Values.bank.sarbLicense | quote }}
+            - name: CENTRAL_CLUSTER_ENDPOINT
+              value: {{ .Values.edgeNode.centralCluster.endpoint | quote }}
+            - name: CENTRAL_CLUSTER_GRPC
+              value: {{ .Values.edgeNode.centralCluster.grpcEndpoint | quote }}
+            - name: COMPLIANCE_SARB_ENABLED
+              value: {{ .Values.edgeNode.compliance.sarbEnabled | quote }}
+            - name: COMPLIANCE_POPIA_ENABLED
+              value: {{ .Values.edgeNode.compliance.popiaEnabled | quote }}
+            - name: DATA_RESIDENCY
+              value: {{ .Values.edgeNode.compliance.dataResidency | quote }}
+            - name: DATA_SOVEREIGNTY_CROSS_BORDER_BLOCKED
+              value: {{ .Values.edgeNode.dataSovereignty.crossBorderBlocked | quote }}
+            - name: ISO20022_ENABLED
+              value: {{ .Values.edgeNode.transactionRelay.iso20022Enabled | quote }}
+            - name: DB_HOST
+              value: {{ .Values.database.host | quote }}
+            - name: DB_NAME
+              value: {{ .Values.database.name | quote }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.database.secretName }}
+                  key: password
+          envFrom:
+            - configMapRef:
+                name: {{ include "korenet-edge.fullname" . }}-config
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.edgeNode.health.livenessPath }}
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 15
+            periodSeconds: {{ .Values.edgeNode.health.periodSeconds }}
+            failureThreshold: {{ .Values.edgeNode.health.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.edgeNode.health.readinessPath }}
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 5
+            periodSeconds: {{ .Values.edgeNode.health.periodSeconds }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.edgeNode.health.startupPath }}
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 30
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: tls-certs
+              mountPath: /etc/ssl/edge
+              readOnly: true
+            - name: wireguard-config
+              mountPath: /etc/wireguard
+              readOnly: true
+        - name: wireguard-tunnel
+          image: linuxserver/wireguard:latest
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN
+          volumeMounts:
+            - name: wireguard-config
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: tls-certs
+          secret:
+            secretName: {{ include "korenet-edge.fullname" . }}-tls
+        - name: wireguard-config
+          secret:
+            secretName: {{ include "korenet-edge.fullname" . }}-wg
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

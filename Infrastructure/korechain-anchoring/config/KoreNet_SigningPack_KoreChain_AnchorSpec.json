@@ -1,0 +1,42 @@
+{
+  "anchor_set": "KoreNet_Signing_Pack",
+  "generated_utc": "2025-12-07T05:15:42.192228Z",
+  "network_hint": "KoreChain-main (gasless) or KoreChain-test depending on deployment",
+  "documents": [
+    {
+      "file_name": "KoreNet_Signing_Pack_Upgraded.pdf",
+      "sha256": "028eaff6a4dbc80736f1914bf11da8964ff9546ba2becb60f4191c9ef6d73bd4",
+      "path_hint": "/mnt/data/KoreNet_Signing_Pack_Upgraded.pdf",
+      "type": "pdf",
+      "anchoring_purpose": "KoreNet Signing Pack Governance Document"
+    },
+    {
+      "file_name": "KoreNet_Signing_IMAX_Edition.pdf",
+      "sha256": "e48760bda99bcd9d2304aec5fb353f09d082e4dbf43568e850ad59ad2904f9dc",
+      "path_hint": "/mnt/data/KoreNet_Signing_IMAX_Edition.pdf",
+      "type": "pdf",
+      "anchoring_purpose": "KoreNet Signing Pack Governance Document"
+    },
+    {
+      "file_name": "KoreNet_Regulator_Filing_Edition.pdf",
+      "sha256": "6ab678a1ce807362c36130ed8d82978d68b47d97ff8a188f390b1e8ef41b6cb2",
+      "path_hint": "/mnt/data/KoreNet_Regulator_Filing_Edition.pdf",
+      "type": "pdf",
+      "anchoring_purpose": "KoreNet Signing Pack Governance Document"
+    },
+    {
+      "file_name": "KoreNet_Sovereign_Ceremony_Totality_Edition_Upgraded.pdf",
+      "sha256": "6f8a4039950dd85aeced91142402f1feef83d6a6789fd87fb7c5607afbeaa42a",
+      "path_hint": "/mnt/data/KoreNet_Sovereign_Ceremony_Totality_Edition_Upgraded.pdf",
+      "type": "pdf",
+      "anchoring_purpose": "KoreNet Signing Pack Governance Document"
+    }
+  ],
+  "anchoring_model": {
+    "contract_name": "KoreChainNotary",
+    "method": "anchorDocumentSet(bytes32 rootHash, string memory refId, string memory metaJsonCid)",
+    "root_hash_algorithm": "sha256( concat(all document sha256 hashes, sorted by file_name) )",
+    "reference_id": "KORENET_SIGNING_PACK_TOTALITY",
+    "meta_storage": "Off-chain JSON (e.g., IPFS) referenced by metaJsonCid"
+  }
+}

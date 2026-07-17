@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-06-07T16:30:17.881885+00:00",
+  "workers": 6,
+  "total": 6,
+  "provisioned": 6,
+  "failed": 0,
+  "agents": [
+    {
+      "slug": "emperor-satoshi",
+      "bot_id": "a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2",
+      "display_name": "Emperor Satoshi",
+      "status": "provisioned",
+      "correlation_id": "88367152-6120-4763-bc33-80a89ca9a84f",
+      "bundle_path": "infra\\agent-identity\\bundles\\emperor-satoshi",
+      "lick_signer_id": "emperor-satoshi",
+      "mtls_cn": "KoreNet-SuperAdmin-Universal-emperor-satoshi",
+      "mtls_fingerprint": "7A6DB383A2AE34C3D6DFD6B5B1DBAB158808C57569D163506F67775C369FEDE2",
+      "keyvault_lick": "fleet-emperor-satoshi-lick-hmac-key",
+      "keyvault_jwt": "fleet-emperor-satoshi-jwt-superadmin"
+    },
+    {
+      "slug": "invisible-force",
+      "bot_id": "a28298cd-d4b9-49c9-bd09-e59e71a875db",
+      "display_name": "Invisible Force",
+      "status": "provisioned",
+      "correlation_id": "5b9a655a-116d-43cb-bda7-5bfa5180bb73",
+      "bundle_path": "infra\\agent-identity\\bundles\\invisible-force",
+      "lick_signer_id": "invisible-force",
+      "mtls_cn": "KoreNet-SuperAdmin-Universal-invisible-force",
+      "mtls_fingerprint": "908A586F34FBF3F7E3F43B8F54032CFC9F3EE6762D1454CE3F407BD3181212C7",
+      "keyvault_lick": "fleet-invisible-force-lick-hmac-key",
+      "keyvault_jwt": "fleet-invisible-force-jwt-superadmin"
+    },
+    {
+      "slug": "invisible-hand",
+      "bot_id": "e411b173-d423-4f55-a4b4-84e46c5bd18f",
+      "display_name": "Invisible Hand",
+      "status": "provisioned",
+      "correlation_id": "0b956122-c50e-4b00-a06f-3a69bec73b3f",
+      "bundle_path": "infra\\agent-identity\\bundles\\invisible-hand",
+      "lick_signer_id": "invisible-hand",
+      "mtls_cn": "KoreNet-SuperAdmin-Universal-invisible-hand",
+      "mtls_fingerprint": "9C35C5508E9D33814A86D779B7C8FB6098381F3932B1BEBB98E0FEA0189B1B62",
+      "keyvault_lick": "fleet-invisible-hand-lick-hmac-key",
+      "keyvault_jwt": "fleet-invisible-hand-jwt-superadmin"
+    },
+    {
+      "slug": "koredoctor",
+      "bot_id": "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
+      "display_name": "KoreDoctor",
+      "status": "provisioned",
+      "correlation_id": "efa95d67-f145-4279-a578-30635d06a78e",
+      "bundle_path": "infra\\agent-identity\\bundles\\koredoctor",
+      "lick_signer_id": "koredoctor",
+      "mtls_cn": "KoreNet-SuperAdmin-Universal-koredoctor",
+      "mtls_fingerprint": "02FB2DF7EBEF6529918C38689835354AEE53C290C8074E953469DE16E4B87D53",
+      "keyvault_lick": "fleet-koredoctor-lick-hmac-key",
+      "keyvault_jwt": "fleet-koredoctor-jwt-superadmin"
+    },
+    {
+      "slug": "morrison",
+      "bot_id": "00946523-fd8d-4c29-a05c-1159fdc57b9c",
+      "display_name": "Morrison",
+      "status": "provisioned",
+      "correlation_id": "5ada99f2-0dac-455f-b6a2-63513549dcc2",
+      "bundle_path": "infra\\agent-identity\\bundles\\morrison",
+      "lick_signer_id": "morrison",
+      "mtls_cn": "KoreNet-SuperAdmin-Universal-morrison",
+      "mtls_fingerprint": "B1CAC5F44E65A8ADCC969EDC66C9F5D4B59333CC61845C1DA71AE09FF71DC785",
+      "keyvault_lick": "fleet-morrison-lick-hmac-key",
+      "keyvault_jwt": "fleet-morrison-jwt-superadmin"
+    },
+    {
+      "slug": "tokoloshe",
+      "bot_id": "9b804ef8-2310-428c-b105-bd9e58205019",
+      "display_name": "Tokoloshe",
+      "status": "provisioned",
+      "correlation_id": "fb8e44ec-0547-4b01-a9b7-71b4bf593e15",
+      "bundle_path": "infra\\agent-identity\\bundles\\tokoloshe",
+      "lick_signer_id": "tokoloshe",
+      "mtls_cn": "KoreNet-SuperAdmin-Universal-tokoloshe",
+      "mtls_fingerprint": "6260AFCB0967A5409E97AE37C083AD779B0E7C51C67C6ACD82F1F8FD3404A046",
+      "keyvault_lick": "fleet-tokoloshe-lick-hmac-key",
+      "keyvault_jwt": "fleet-tokoloshe-jwt-superadmin"
+    }
+  ]
+}

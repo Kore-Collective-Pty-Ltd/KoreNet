@@ -1,0 +1,37 @@
+bank:
+  name: "Metropolitan Bank and Trust Company"
+  swiftCode: "MBTCPHMM"
+  branchCode: "010040018"
+  country: "PH"
+  currency: "PHP"
+  jurisdiction: "BSP"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 12
+  earlyEscalationEnabled: false
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_REGIONAL"
+  weeklyLimit: 2000000000.00
+  dailyLimit: 600000000.00
+  singleTransactionLimit: 200000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "PHILPASS"
+    enabled: true
+  - type: "PESONET"
+    enabled: true
+  - type: "INSTAPAY"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "BSP"
+  - "AMLC"
+
+branding:
+  primaryColorHex: "#002F6C"
+  secondaryColorHex: "#FFCD00"

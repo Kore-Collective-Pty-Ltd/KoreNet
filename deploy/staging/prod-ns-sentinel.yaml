@@ -1,0 +1,464 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "8"
+      meta.helm.sh/release-name: sentinel-forceclear
+      meta.helm.sh/release-namespace: sentinel
+    creationTimestamp: "2026-06-25T21:38:20Z"
+    generation: 8
+    labels:
+      app.kubernetes.io/component: engine
+      app.kubernetes.io/instance: sentinel-forceclear
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: sentinel-forceclear
+      app.kubernetes.io/version: 7.7.7
+      helm.sh/chart: sentinel-forceclear-7.7.7
+    name: sentinel-forceclear-engine
+    namespace: sentinel
+    resourceVersion: "911727768"
+    uid: e7444d4f-5f31-4e31-8c13-202e6e1a9438
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app.kubernetes.io/component: engine
+        app.kubernetes.io/instance: sentinel-forceclear
+        app.kubernetes.io/name: sentinel-forceclear
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          kubectl.kubernetes.io/restartedAt: "2026-07-03T07:48:33+02:00"
+        creationTimestamp: null
+        labels:
+          app.kubernetes.io/component: engine
+          app.kubernetes.io/instance: sentinel-forceclear
+          app.kubernetes.io/name: sentinel-forceclear
+      spec:
+        containers:
+        - env:
+          - name: DOTNET_ENVIRONMENT
+            value: Production
+          - name: Sentinel__TuningPackPath
+            value: /app/TuningPacks
+          - name: KeyVault__VaultUri
+            value: https://koreconfigsa.vault.azure.net/
+          - name: Cosmos__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                key: Cosmos__ConnectionString
+                name: korenet-secrets
+          - name: BlobStorage__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                key: storage-connection-string
+                name: korenet-secrets
+          - name: ServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                key: servicebus-connection-string
+                name: korenet-secrets
+          envFrom:
+          - secretRef:
+              name: korenet-akskoreneet-sentinel-forceclear-secrets
+          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:20260429-live1
+          imagePullPolicy: IfNotPresent
+          name: sentinel-engine
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /app/TuningPacks
+            name: tuning-packs
+            readOnly: true
+          - mountPath: /mnt/secrets-store
+            name: secrets-store
+            readOnly: true
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        serviceAccount: sentinel-forceclear
+        serviceAccountName: sentinel-forceclear
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: sentinel-forceclear-tuning-packs
+          name: tuning-packs
+        - csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: korenet-akskoreneet-sentinel-forceclear-secrets
+          name: secrets-store
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-07-03T05:48:45Z"
+      lastUpdateTime: "2026-07-03T05:48:45Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-06-29T22:46:02Z"
+      lastUpdateTime: "2026-07-03T05:48:45Z"
+      message: ReplicaSet "sentinel-forceclear-engine-878867d87" has successfully
+        progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 8
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "8"
+      meta.helm.sh/release-name: sentinel-forceclear
+      meta.helm.sh/release-namespace: sentinel
+    creationTimestamp: "2026-06-25T21:38:20Z"
+    generation: 8
+    labels:
+      app.kubernetes.io/component: service
+      app.kubernetes.io/instance: sentinel-forceclear
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: sentinel-forceclear
+      app.kubernetes.io/version: 7.7.7
+      helm.sh/chart: sentinel-forceclear-7.7.7
+    name: sentinel-forceclear-service
+    namespace: sentinel
+    resourceVersion: "911727968"
+    uid: 0d29da4c-6dff-4dfe-9fa9-70014bf27a48
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: sentinel-forceclear
+        app.kubernetes.io/name: sentinel-forceclear
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          kubectl.kubernetes.io/restartedAt: "2026-07-03T07:48:33+02:00"
+        creationTimestamp: null
+        labels:
+          app.kubernetes.io/component: service
+          app.kubernetes.io/instance: sentinel-forceclear
+          app.kubernetes.io/name: sentinel-forceclear
+      spec:
+        containers:
+        - env:
+          - name: ASPNETCORE_ENVIRONMENT
+            value: Production
+          - name: Sentinel__TuningPackPath
+            value: /app/TuningPacks
+          - name: KeyVault__VaultUri
+            value: https://koreconfigsa.vault.azure.net/
+          - name: Cosmos__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                key: Cosmos__ConnectionString
+                name: korenet-secrets
+          - name: BlobStorage__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                key: storage-connection-string
+                name: korenet-secrets
+          - name: ServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                key: servicebus-connection-string
+                name: korenet-secrets
+          envFrom:
+          - secretRef:
+              name: korenet-akskoreneet-sentinel-forceclear-secrets
+          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:20260429-live1
+          imagePullPolicy: IfNotPresent
+          name: sentinel-service
+          ports:
+          - containerPort: 8443
+            name: grpc
+            protocol: TCP
+          - containerPort: 8080
+            name: health
+            protocol: TCP
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /app/TuningPacks
+            name: tuning-packs
+            readOnly: true
+          - mountPath: /mnt/secrets-store
+            name: secrets-store
+            readOnly: true
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        serviceAccount: sentinel-forceclear
+        serviceAccountName: sentinel-forceclear
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: sentinel-forceclear-tuning-packs
+          name: tuning-packs
+        - csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: korenet-akskoreneet-sentinel-forceclear-secrets
+          name: secrets-store
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-07-03T05:46:21Z"
+      lastUpdateTime: "2026-07-03T05:46:21Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-06-29T22:46:02Z"
+      lastUpdateTime: "2026-07-03T05:48:50Z"
+      message: ReplicaSet "sentinel-forceclear-service-568cc9659b" has successfully
+        progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 8
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: sentinel-forceclear
+      meta.helm.sh/release-namespace: sentinel
+    creationTimestamp: "2026-06-25T21:38:20Z"
+    labels:
+      app.kubernetes.io/component: service
+      app.kubernetes.io/instance: sentinel-forceclear
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: sentinel-forceclear
+      app.kubernetes.io/version: 7.7.7
+      helm.sh/chart: sentinel-forceclear-7.7.7
+    name: sentinel-forceclear-service
+    namespace: sentinel
+    resourceVersion: "882568498"
+    uid: 4a605bcc-f115-4c61-a24e-a26701de8408
+  spec:
+    clusterIP: 10.0.127.71
+    clusterIPs:
+    - 10.0.127.71
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: grpc
+      port: 8443
+      protocol: TCP
+      targetPort: grpc
+    - name: health
+      port: 8080
+      protocol: TCP
+      targetPort: health
+    selector:
+      app.kubernetes.io/component: service
+      app.kubernetes.io/instance: sentinel-forceclear
+      app.kubernetes.io/name: sentinel-forceclear
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIE6TCCAtGgAwIBAgIRAJvdoNjkYIYgD364qfiHrNswDQYJKoZIhvcNAQELBQAw
+      DTELMAkGA1UEAxMCY2EwIBcNMjUwODEwMDk0MDU3WhgPMjA1NTA4MTAwOTUwNTda
+      MA0xCzAJBgNVBAMTAmNhMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA
+      2ZR8HbDVURTKCUCGp/APOOyqHGi1ct5pZj8KG0MLkiLfay5PxWqgCsobB7CRqv1U
+      6f+4b4yygj+T5MImgz2yAQeG/iBO1++KYVLvtzLtEYcMwGnEoOUVkuW+2g3hA+6e
+      MvBZJblr9PWnkhSyGyet3q0f+bBDtCZPo+NhXJbO1dETgV70hd+EgSGZJFKwY/X/
+      U/J/8o2HHEpLXrfCArQqlNQNTShwqileeEe6zwsBqyB7ex6Gu210vKI2Onb7yUBy
+      wdE510lDDTsuoX4GCBWyFsZkSc8u9t/wwMSlUnfaQSBcoarU8eYvWsZz52ow1O6s
+      p50cREUhS9zVJ1WOTs1rE1nfMpif+s/gKbooKOCKRM0mYR5O7eI7DkjYMXpysamq
+      7a3DPyja6ihHMlS02e32WH/EHdKbQTavSWkWRsCBVIlGHhGNChEyJOD6bvCd+vk2
+      cir1lFHg8lHsLDWb8SxaY5dk44+975tJp5IYUP3N5SyKFz7vAXuOZ4LFhWFds73T
+      kLmNViXeuFxFLtwqb9+/1gP+bRkYGf8SQPrqKoPOOqqwBa6mp9mPTHBV4vFoMaa9
+      wZ2YHEaP6Xjc6ZqTgUZJxXirKLupEwARlE41W43+/dPWlMaBf0O0K+eoN4RElhjO
+      ot7g+0hwu6Q8tadTN/6g6we1W8KKpXCPTEi1cqgx2XUCAwEAAaNCMEAwDgYDVR0P
+      AQH/BAQDAgKkMA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0OBBYEFFk1wttwci6kBI6N
+      4P7q6SzilKpiMA0GCSqGSIb3DQEBCwUAA4ICAQBzJcshlzUlu5BBryInUdz6eTke
+      ClN8LUm4+uZNbSykqv+oK9UXaxLVYCS4PbRPrpWPN/3CsJnY4CfQ0HWsIlCnppbd
+      wDqvDTo0VeC9S8liUZQSVKAbkGUQJTNnoGOl/RnKJp4evvLCDycdGlsN+3bEWbCy
+      /yrwkJm0jv12jA/5MOL+SwQK+4V9NuSKOXJfTl7Y5wGIE62Ifd/oDGefMRb5BlPR
+      cte+6YBXqaA1o2JeH2JB+Tlb46e3T2x5C50iEECogQd/gGwf3VY9owGzRUebYalU
+      n4sH5IRErltsuvjaiaCsx0nfsn7uFEf8nViVMkK85OkIHx1R6KBWrTC20RHKV7Ye
+      ywr4HhPoZ6hmR3UqM5mDXPATdPUJTFV1HqS0zrcQy/MyQAHzflDyGGfGt3GuTcs9
+      +XZvpccQ92xWO2KLMDg0sU7B7NM2xHEIj4zbwxBxyoYjHwemDcV6q3GFZVn0zrLp
+      LDec0gJuWX5PF2/jL2mbx1wZEQxZG6VXapDs1zn6iTzDHCa4FfpwKb+g+gU/TJE+
+      iCVO8/4H992jYOPXt0DVD3krheyyQMdadqgWUOGnd5kbavF5Oo2Qy9SNymJQoC6h
+      6McvJTM0imm5p4ZNocXKz8NhO57Zbq4XIaQygdZUr4zSXxk6LvZzuiSPGHLZo2dW
+      MXK4alRObGGy5ET/9Q==
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-06-25T21:38:08Z"
+    name: kube-root-ca.crt
+    namespace: sentinel
+    resourceVersion: "882567931"
+    uid: ba29fde4-bf78-474b-9296-c4d0ea3b8d38
+- apiVersion: v1
+  data:
+    absa.yaml: |
+      bankName: absa
+      packId: absa-v1
+      version: "1.0.0"
+      description: Tuning pack for ABSA Bank
+      postRunGraceMinutes: 60
+      visibilityMismatchMinutes: 30
+      trustImpairmentMaxMinutes: 15
+      complianceHoldMaxMinutes: 1440
+      autoClearEnabled: false
+      requireLickSignature: true
+      requireUserApproval: true
+      adapterConfig:
+        endpoint: "https://api.korenet.cloud/adapters/absa"
+        bankCode: "ABSA"
+        swiftCode: "ABSAZAJJ"
+        timeout: "30000"
+        retryCount: "3"
+      lastUpdated: "2026-01-12T00:00:00Z"
+    capitec.yaml: |
+      bankName: capitec
+      packId: capitec-v1
+      version: "1.0.0"
+      description: Tuning pack for Capitec Bank
+      postRunGraceMinutes: 30
+      visibilityMismatchMinutes: 15
+      trustImpairmentMaxMinutes: 10
+      complianceHoldMaxMinutes: 480
+      autoClearEnabled: false
+      requireLickSignature: true
+      requireUserApproval: true
+      adapterConfig:
+        endpoint: "https://api.korenet.cloud/adapters/capitec"
+        bankCode: "CAPITEC"
+        swiftCode: "CABLZAJJXXX"
+        timeout: "30000"
+        retryCount: "3"
+      lastUpdated: "2026-01-12T00:00:00Z"
+    fnb.yaml: |
+      bankName: fnb
+      packId: fnb-v1
+      version: "1.0.0"
+      description: Tuning pack for First National Bank (FNB)
+      postRunGraceMinutes: 45
+      visibilityMismatchMinutes: 20
+      trustImpairmentMaxMinutes: 10
+      complianceHoldMaxMinutes: 720
+      autoClearEnabled: false
+      requireLickSignature: true
+      requireUserApproval: true
+      adapterConfig:
+        endpoint: "https://api.korenet.cloud/adapters/fnb"
+        bankCode: "FNB"
+        swiftCode: "FIRNZAJJ"
+        timeout: "30000"
+        retryCount: "3"
+      lastUpdated: "2026-01-12T00:00:00Z"
+    nedbank.yaml: |
+      bankName: nedbank
+      packId: nedbank-v1
+      version: "1.0.0"
+      description: Tuning pack for Nedbank
+      postRunGraceMinutes: 60
+      visibilityMismatchMinutes: 30
+      trustImpairmentMaxMinutes: 15
+      complianceHoldMaxMinutes: 1440
+      autoClearEnabled: false
+      requireLickSignature: true
+      requireUserApproval: true
+      adapterConfig:
+        endpoint: "https://api.korenet.cloud/adapters/nedbank"
+        bankCode: "NEDBANK"
+        swiftCode: "NEDSZAJJ"
+        timeout: "30000"
+        retryCount: "3"
+      lastUpdated: "2026-01-12T00:00:00Z"
+    south-africa-default.yaml: |
+      bankName: south-africa-default
+      packId: sa-default-v1
+      version: "1.0.0"
+      description: Default tuning pack for South African banks
+      postRunGraceMinutes: 60
+      visibilityMismatchMinutes: 30
+      trustImpairmentMaxMinutes: 15
+      complianceHoldMaxMinutes: 1440
+      autoClearEnabled: false
+      requireLickSignature: true
+      requireUserApproval: true
+      adapterConfig:
+        endpoint: "https://api.korenet.cloud/adapters/sa-default"
+        timeout: "30000"
+        retryCount: "3"
+      lastUpdated: "2026-01-12T00:00:00Z"
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: sentinel-forceclear
+      meta.helm.sh/release-namespace: sentinel
+    creationTimestamp: "2026-06-25T21:38:20Z"
+    labels:
+      app.kubernetes.io/instance: sentinel-forceclear
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: sentinel-forceclear
+      app.kubernetes.io/version: 7.7.7
+      helm.sh/chart: sentinel-forceclear-7.7.7
+    name: sentinel-forceclear-tuning-packs
+    namespace: sentinel
+    resourceVersion: "882568485"
+    uid: 7ff915b4-9074-46d8-a4b6-f572eeff050a
+kind: List
+metadata:
+  resourceVersion: ""

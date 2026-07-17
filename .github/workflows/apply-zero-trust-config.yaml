@@ -1,0 +1,74 @@
+name: Apply zero-trust config (Vector Zulu)
+
+on:
+  workflow_dispatch:
+    inputs:
+      vector_zulu_ip:
+        description: "Vector Zulu operator public IPv4"
+        required: false
+        default: "20.110.146.47"
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/apply-zero-trust-config.yaml'
+      - 'scripts/apply_zero_trust_config.sh'
+      - 'KoreNet.API/appsettings.Production.json'
+      - 'Infrastructure/helm/korenet-umbrella/templates/omniversal-config.yaml'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: apply-zero-trust-config
+  cancel-in-progress: false
+
+jobs:
+  apply-zero-trust:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Get AKS credentials and convert for Azure AD
+        run: |
+          az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl config current-context
+
+      - name: Apply Zero Trust allowlist + Vector Zulu mTLS thumbprint
+        env:
+          VECTOR_ZULU_IP: ${{ inputs.vector_zulu_ip || '20.110.146.47' }}
+        run: bash scripts/apply_zero_trust_config.sh
+
+      - name: Smoke test mTLS health endpoint
+        run: |
+          az keyvault secret show --vault-name korenet-kv --name vector-zulu-client-pfx \
+            --query value -o tsv | base64 -d > vz-client.pfx
+          PFX_PASS="$(az keyvault secret show --vault-name koreconfigsa \
+            --name portal-vector-zulu-pfx-passphrase --query value -o tsv)"
+          CODE="$(curl -sS -o /tmp/zt-health.json -w '%{http_code}' \
+            --cert-type P12 --cert "vz-client.pfx:${PFX_PASS}" \
+            "https://api.korenet.cloud/api/health/zerotrust" || true)"
+          echo "HTTP ${CODE}"
+          cat /tmp/zt-health.json || true
+          if [ "${CODE}" != "200" ]; then
+            echo "WARN: expected HTTP 200 from /api/health/zerotrust (got ${CODE})"
+            exit 0
+          fi

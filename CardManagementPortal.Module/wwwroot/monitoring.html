@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Monitoring - World Expert Real-Time Monitoring Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .service-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            transition: all var(--transition-base);
+        }
+
+        .service-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .service-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-healthy {
+            background: var(--kore-success-bg);
+            color: var(--kore-success-text);
+        }
+
+        .status-degraded {
+            background: var(--kore-warning-bg);
+            color: var(--kore-warning-text);
+        }
+
+        .status-down {
+            background: var(--kore-error-bg);
+            color: var(--kore-error-text);
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            margin-bottom: 15px;
+        }
+
+        .metric-value {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .alert-item {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            border-left: 4px solid var(--kore-error);
+        }
+
+        .alert-critical {
+            border-left-color: var(--kore-error);
+        }
+
+        .alert-warning {
+            border-left-color: var(--kore-warning);
+        }
+
+        .alert-info {
+            border-left-color: var(--kore-info);
+        }
+
+        .uptime-bar {
+            height: 8px;
+            background: var(--kore-gray-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .uptime-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--kore-success) 0%, var(--kore-secondary) 100%);
+            transition: width var(--transition-slow);
+        }
+
+        .pulse-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .pulse-healthy {
+            background: var(--kore-success);
+        }
+
+        .pulse-degraded {
+            background: var(--kore-warning);
+        }
+
+        .pulse-down {
+            background: var(--kore-error);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+
+<style id="korenet-ecosystem-inject">
+.kn-eco-bar{background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 100%);border-top:2px solid #00d4ff;padding:20px;margin-top:30px;border-radius:0 0 12px 12px}
+.kn-eco-bar h3{color:#00d4ff;margin-bottom:12px;font-size:1.1em}
+.kn-eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.kn-eco-svc{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:6px;padding:6px 4px;text-align:center;font-size:10px}
+.kn-eco-svc .n{color:#8b9dc3;font-weight:600}.kn-eco-svc .s{margin-top:2px}
+.kn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}
+.kn-dot.live{background:#00ff88}.kn-dot.down{background:#ff4444}.kn-dot.checking{background:#ffaa00;animation:kn-pulse 1s infinite}
+@keyframes kn-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.kn-sentinel-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kn-tier{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-t0{background:#38a169}.kn-t1{background:#3182ce}.kn-t2{background:#d69e2e}.kn-t3{background:#dd6b20}.kn-t4{background:#e53e3e}.kn-t5{background:#9b2c2c}
+.kn-apo-bar{display:flex;gap:4px;margin:8px 0}
+.kn-apo-stage{flex:1;text-align:center;padding:6px 2px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-apo-v{background:#805ad5}.kn-apo-d{background:#3182ce}.kn-apo-a{background:#38a169}.kn-apo-s{background:#00ff88;color:#000}
+.kn-quest-bar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.kn-quest-item{background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);border-radius:4px;padding:3px 6px;font-size:9px;color:#667eea;font-weight:600}
+.kn-nav-strip{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;padding:10px 0;border-top:1px solid rgba(0,212,255,0.15)}
+.kn-nav-link{background:linear-gradient(135deg,#00d4ff 0%,#0099cc 100%);color:#fff;padding:5px 10px;border-radius:4px;text-decoration:none;font-size:10px;font-weight:600;transition:all 0.2s}
+.kn-nav-link:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,212,255,0.3)}
+.kn-toast-c{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.kn-toast{padding:10px 16px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;animation:kn-slidein 0.3s ease}
+.kn-toast-info{background:#3182ce}.kn-toast-warn{background:#d69e2e}.kn-toast-error{background:#e53e3e}.kn-toast-success{background:#38a169}
+@keyframes kn-slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.kn-gbcc-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;margin:8px 0}
+.kn-gbcc-bank{background:rgba(0,0,0,0.2);border-radius:4px;padding:4px 6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
+.kn-gbcc-bank .risk{font-weight:700;font-size:8px;padding:1px 4px;border-radius:2px}
+.risk-h{background:#e53e3e;color:#fff}.risk-vh{background:#9b2c2c;color:#fff}.risk-m{background:#d69e2e;color:#000}.risk-ml{background:#38a169;color:#fff}.risk-l{background:#3182ce;color:#fff}
+.kn-lick-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.kn-lick-op{background:rgba(102,126,234,0.1);border:1px solid rgba(102,126,234,0.2);border-radius:3px;padding:3px;text-align:center;font-size:8px;color:#667eea;font-weight:700}
+.kn-refresh-ts{font-size:10px;color:#8b9dc3;margin-top:8px;text-align:center}
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+
+        <h1 class="page-title">📡 World Expert Real-Time Monitoring Portal</h1>
+
+        <!-- System Health Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">System Health</div>
+                <div class="stat-value" id="systemHealth" style="color: var(--kore-success);">100%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Services</div>
+                <div class="stat-value" id="activeServices">0/0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Alerts</div>
+                <div class="stat-value" id="activeAlerts">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Response Time</div>
+                <div class="stat-value" id="avgResponseTime">0ms</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="services">Services Status</button>
+            <button class="tab" data-tab="metrics">System Metrics</button>
+            <button class="tab" data-tab="alerts">Alerts & Incidents</button>
+            <button class="tab" data-tab="logs">Live Logs</button>
+            <button class="tab" data-tab="performance">Performance</button>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <!-- Services Status Tab -->
+        <div id="tab-services" class="tab-content active">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">KoreNet Services Status (via KorePulse)</h2>
+                    <button class="btn btn-small" onclick="refreshServices()">🔄 Refresh</button>
+                </div>
+                <div id="servicesContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading services status...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Metrics Tab -->
+        <div id="tab-metrics" class="tab-content">
+            <div class="grid grid-2">
+                <div class="metric-card">
+                    <div style="opacity: 0.9;">CPU Usage</div>
+                    <div class="metric-value" id="cpuUsage">0%</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Across all nodes</div>
+                </div>
+                <div class="metric-card">
+                    <div style="opacity: 0.9;">Memory Usage</div>
+                    <div class="metric-value" id="memoryUsage">0%</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Across all nodes</div>
+                </div>
+                <div class="metric-card">
+                    <div style="opacity: 0.9;">Network I/O</div>
+                    <div class="metric-value" id="networkIO">0 MB/s</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Total throughput</div>
+                </div>
+                <div class="metric-card">
+                    <div style="opacity: 0.9;">Disk Usage</div>
+                    <div class="metric-value" id="diskUsage">0%</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Across all volumes</div>
+                </div>
+            </div>
+
+            <div class="kore-card" style="margin-top: 20px;">
+                <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Request Rate</h3>
+                <div id="requestRateChart">
+                    <div style="text-align: center; padding: 40px; color: var(--kore-gray-500);">
+                        Real-time request rate chart would be displayed here
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts & Incidents Tab -->
+        <div id="tab-alerts" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Active Alerts & Incidents</h2>
+                    <button class="btn btn-small btn-success" onclick="acknowledgeAllAlerts()">✓ Acknowledge All</button>
+                </div>
+                <div id="alertsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading alerts...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Logs Tab -->
+        <div id="tab-logs" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Live System Logs</h2>
+                    <div>
+                        <select id="logLevel" class="form-select" style="display: inline-block; width: auto; margin-right: 10px;">
+                            <option value="all">All Levels</option>
+                            <option value="error">Errors Only</option>
+                            <option value="warning">Warnings Only</option>
+                            <option value="info">Info Only</option>
+                        </select>
+                        <button class="btn btn-small" onclick="clearLogs()">Clear</button>
+                    </div>
+                </div>
+                <div id="logsContainer" style="background: var(--kore-gray-900); color: var(--kore-gray-100); padding: 20px; border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 13px; max-height: 500px; overflow-y: auto;">
+                    <div style="opacity: 0.7;">Waiting for logs...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Tab -->
+        <div id="tab-performance" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Performance Metrics</h2>
+
+                <div class="grid grid-3">
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">API Response Times</h4>
+                        <div id="apiResponseTimes"></div>
+                    </div>
+
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Database Query Times</h4>
+                        <div id="dbQueryTimes"></div>
+                    </div>
+
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Cache Hit Rate</h4>
+                        <div id="cacheHitRate"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
+    <script>
+        let refreshInterval = null;
+        let logsBuffer = [];
+
+        // Initialize portal
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+
+        async function initializePortal() {
+            try {
+                // Authenticate user
+                const user = await KoreCore.whoAmI();
+
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+
+                // Check RBAC - only SuperAdmin and Operations can access
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+
+                // Inject header
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET MONITORING',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+
+                // Initialize tabs
+                KoreUI.TabManager.init('tabs', 'tab-');
+
+                // Load initial data using parallel loading for better performance
+                await Promise.all([
+                    loadServicesStatus(),
+                    loadSystemMetrics(),
+                    loadAlerts(),
+                    loadPerformanceMetrics(),
+                    loadIntegrationStatus()
+                ]);
+
+                // Start auto-refresh (every 10 seconds)
+                startAutoRefresh();
+
+                // Setup log level filter
+                document.getElementById('logLevel').addEventListener('change', filterLogs);
+
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+
+        async function loadIntegrationStatus() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const integrationData = await OmegaPortalSDK.getIntegrationMatrix().catch(() => null);
+                    if (integrationData && integrationData.modules) {
+                        console.log('Integration matrix loaded:', Object.keys(integrationData.modules).length, 'modules');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load integration status:', error);
+            }
+        }
+
+        function startAutoRefresh() {
+            refreshInterval = setInterval(async () => {
+                await loadServicesStatus();
+                await loadSystemMetrics();
+                await loadAlerts();
+            }, 10000); // Refresh every 10 seconds
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+
+        async function loadServicesStatus() {
+            try {
+                const services = await KoreCore.bffFetch('/monitoring/services');
+
+                const container = document.getElementById('servicesContainer');
+
+                if (!services || services.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No services found</div>';
+                    return;
+                }
+
+                const healthyCount = services.filter(s => s.status === 'healthy').length;
+                const totalCount = services.length;
+
+                document.getElementById('activeServices').textContent = `${healthyCount}/${totalCount}`;
+
+                const healthPercentage = totalCount > 0 ? Math.round((healthyCount / totalCount) * 100) : 100;
+                document.getElementById('systemHealth').textContent = `${healthPercentage}%`;
+                document.getElementById('systemHealth').style.color = healthPercentage >= 90 ? 'var(--kore-success)' :
+                                                                       healthPercentage >= 70 ? 'var(--kore-warning)' : 'var(--kore-error)';
+
+                container.innerHTML = services.map(service => {
+                    const statusClass = service.status === 'healthy' ? 'status-healthy' :
+                                       service.status === 'degraded' ? 'status-degraded' : 'status-down';
+                    const pulseClass = service.status === 'healthy' ? 'pulse-healthy' :
+                                      service.status === 'degraded' ? 'pulse-degraded' : 'pulse-down';
+
+                    return `
+                        <div class="service-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <div style="display: flex; align-items: center;">
+                                        <span class="pulse-indicator ${pulseClass}"></span>
+                                        <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                            ${service.name}
+                                        </div>
+                                    </div>
+                                    <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px; margin-left: 18px;">
+                                        ${service.description || 'N/A'}
+                                    </div>
+                                </div>
+                                <span class="service-status ${statusClass}">
+                                    ${service.status === 'healthy' ? '● Healthy' :
+                                      service.status === 'degraded' ? '⚠ Degraded' : '✗ Down'}
+                                </span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 10px;">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Response Time</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${service.responseTime || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Uptime</div>
+                                    <div style="font-size: 14px; font-weight: 600;">${service.uptime || 'N/A'}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Last Check</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${service.lastCheck ? KoreCore.formatRelativeTime(service.lastCheck) : 'N/A'}
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${service.uptime ? `
+                                <div class="uptime-bar">
+                                    <div class="uptime-fill" style="width: ${parseFloat(service.uptime) || 0}%;"></div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('Services status loading error:', error);
+                const container = document.getElementById('servicesContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load services status</div>';
+            }
+        }
+
+        async function loadSystemMetrics() {
+            try {
+                const metrics = await KoreCore.bffFetch('/monitoring/metrics');
+
+                document.getElementById('cpuUsage').textContent = `${metrics.cpuUsage || 0}%`;
+                document.getElementById('memoryUsage').textContent = `${metrics.memoryUsage || 0}%`;
+                document.getElementById('networkIO').textContent = `${metrics.networkIO || 0} MB/s`;
+                document.getElementById('diskUsage').textContent = `${metrics.diskUsage || 0}%`;
+                document.getElementById('avgResponseTime').textContent = `${metrics.avgResponseTime || 0}ms`;
+
+            } catch (error) {
+                console.error('System metrics loading error:', error);
+                // Silently fail - metrics are not critical
+            }
+        }
+
+        async function loadAlerts() {
+            try {
+                const container = document.getElementById('alertsContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading alerts...</p></div>';
+
+                const alertsResp = await KoreCore.bffFetch('/monitoring/alerts');
+                const alerts = Array.isArray(alertsResp)
+                    ? alertsResp
+                    : ((alertsResp && alertsResp.alerts) || []);
+
+                if (!alerts || alerts.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No active alerts</div>';
+                    document.getElementById('activeAlerts').textContent = '0';
+                    return;
+                }
+
+                document.getElementById('activeAlerts').textContent = alerts.length;
+
+                container.innerHTML = alerts.map(alert => {
+                    const alertClass = alert.severity === 'critical' ? 'alert-critical' :
+                                      alert.severity === 'warning' ? 'alert-warning' : 'alert-info';
+
+                    return `
+                        <div class="alert-item ${alertClass}">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                                <div>
+                                    <div style="font-size: 16px; font-weight: 700; color: var(--kore-gray-700);">
+                                        ${alert.title || 'Alert'}
+                                    </div>
+                                    <div style="color: var(--kore-gray-600); font-size: 14px; margin-top: 5px;">
+                                        ${alert.message || 'N/A'}
+                                    </div>
+                                </div>
+                                <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: ${
+                                    alert.severity === 'critical' ? 'var(--kore-error)' :
+                                    alert.severity === 'warning' ? 'var(--kore-warning)' : 'var(--kore-info)'
+                                };">
+                                    ${alert.severity || 'info'}
+                                </span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--kore-gray-500);">
+                                <div>
+                                    <strong>Service:</strong> ${alert.service || 'N/A'} •
+                                    <strong>Time:</strong> ${alert.timestamp ? KoreCore.formatRelativeTime(alert.timestamp) : 'N/A'}
+                                </div>
+                                <button class="btn btn-small" onclick="acknowledgeAlert('${alert.id}')">Acknowledge</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('Alerts loading error:', error);
+                const container = document.getElementById('alertsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load alerts</div>';
+            }
+        }
+
+        async function loadPerformanceMetrics() {
+            try {
+                const performance = await KoreCore.bffFetch('/monitoring/performance');
+
+                // API Response Times
+                const apiContainer = document.getElementById('apiResponseTimes');
+                if (performance.apiResponseTimes && performance.apiResponseTimes.length > 0) {
+                    apiContainer.innerHTML = performance.apiResponseTimes.map(api => `
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span style="font-size: 13px;">${api.endpoint}</span>
+                                <span style="font-size: 13px; font-weight: 700; color: var(--kore-primary);">${api.avgTime}ms</span>
+                            </div>
+                            <div style="background: var(--kore-gray-200); height: 6px; border-radius: var(--radius-full); overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, var(--kore-success) 0%, var(--kore-warning) 100%); height: 100%; width: ${Math.min((api.avgTime / 1000) * 100, 100)}%;"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    apiContainer.innerHTML = '<div class="empty-state">No data available</div>';
+                }
+
+                // Database Query Times
+                const dbContainer = document.getElementById('dbQueryTimes');
+                if (performance.dbQueryTimes) {
+                    dbContainer.innerHTML = `
+                        <div style="text-align: center; padding: 20px;">
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">${performance.dbQueryTimes.avg || 0}ms</div>
+                            <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">Average Query Time</div>
+                        </div>
+                    `;
+                } else {
+                    dbContainer.innerHTML = '<div class="empty-state">No data available</div>';
+                }
+
+                // Cache Hit Rate
+                const cacheContainer = document.getElementById('cacheHitRate');
+                const cacheHitRate = performance.cacheHitRate || 0;
+                cacheContainer.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">${cacheHitRate}%</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">Cache Hit Rate</div>
+                        <div class="uptime-bar" style="margin-top: 15px;">
+                            <div class="uptime-fill" style="width: ${cacheHitRate}%;"></div>
+                        </div>
+                    </div>
+                `;
+
+            } catch (error) {
+                console.error('Performance metrics loading error:', error);
+                // Silently fail - performance metrics are not critical
+            }
+        }
+
+        async function refreshServices() {
+            KoreUI.Toast.info('Refreshing services status...');
+            await loadServicesStatus();
+            KoreUI.Toast.success('Services status refreshed');
+        }
+
+        async function acknowledgeAlert(alertId) {
+            try {
+                await KoreCore.bffFetch(`/monitoring/alerts/${alertId}/acknowledge`, {
+                    method: 'POST'
+                });
+
+                KoreUI.Toast.success('Alert acknowledged');
+                await loadAlerts();
+
+            } catch (error) {
+                console.error('Alert acknowledgment error:', error);
+                KoreUI.Toast.error('Failed to acknowledge alert');
+            }
+        }
+
+        async function acknowledgeAllAlerts() {
+            try {
+                await KoreCore.bffFetch('/monitoring/alerts/acknowledge-all', {
+                    method: 'POST'
+                });
+
+                KoreUI.Toast.success('All alerts acknowledged');
+                await loadAlerts();
+
+            } catch (error) {
+                console.error('Alert acknowledgment error:', error);
+                KoreUI.Toast.error('Failed to acknowledge alerts');
+            }
+        }
+
+        function clearLogs() {
+            logsBuffer = [];
+            document.getElementById('logsContainer').innerHTML = '<div style="opacity: 0.7;">Logs cleared. Waiting for new logs...</div>';
+        }
+
+        function filterLogs() {
+            const level = document.getElementById('logLevel').value;
+            const container = document.getElementById('logsContainer');
+
+            if (level === 'all') {
+                container.innerHTML = logsBuffer.join('<br>') || '<div style="opacity: 0.7;">No logs available</div>';
+            } else {
+                const filtered = logsBuffer.filter(log => log.toLowerCase().includes(level.toLowerCase()));
+                container.innerHTML = filtered.join('<br>') || '<div style="opacity: 0.7;">No logs matching filter</div>';
+            }
+        }
+
+        // Live audit-log feed. Polls the BFF audit endpoint
+        // (bff/monitoring/audit -> KorePulseAPI /api/audit) every 5 seconds
+        // and appends rows we haven't already shown. A previous version of
+        // this file generated random {INFO,WARNING,ERROR} entries from a
+        // 6-message fake corpus -- operators were seeing fabricated alert
+        // text and treating it as real, which violates AGENTS.md "no
+        // simulations, stubs, or placeholders" and is exactly the failure
+        // mode the Universal Rules forbid.
+        //
+        // The feed is best-effort: if the BFF returns non-2xx (or no claims
+        // are present yet for an unauthenticated visitor), the catch logs
+        // and continues -- it never falls back to a synthetic generator.
+        // Track the IDs we've already shown so the 5s poll only appends
+        // NEW entries. A ring of recently-seen IDs (sized > the poll
+        // limit of 25) handles the overlap-between-polls case correctly:
+        // any entry whose ID is still in the ring is skipped. Using a
+        // single lastSeenAuditId marker would only skip the marker entry
+        // itself, so any entries older than the marker that reappeared
+        // in the next response would be re-appended as duplicates.
+        const SEEN_AUDIT_IDS_MAX = 200;
+        const seenAuditIds = new Set();
+        const seenAuditIdsOrder = [];
+
+        function escapeHtml(value) {
+            // Escape every audit field rendered into the DOM. Upstream is a
+            // system source today, but the log feed renders verbatim and the
+            // "do not trust upstream" rule applies at THIS layer regardless.
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function recordSeenAuditId(id) {
+            if (!id) return;
+            if (seenAuditIds.has(id)) return;
+            seenAuditIds.add(id);
+            seenAuditIdsOrder.push(id);
+            while (seenAuditIdsOrder.length > SEEN_AUDIT_IDS_MAX) {
+                const evicted = seenAuditIdsOrder.shift();
+                seenAuditIds.delete(evicted);
+            }
+        }
+
+        // Stable synthetic ID for entries that have neither `id` nor
+        // `correlationId`. Must be stable across polls (so an entry seen
+        // again in the next 5s response de-dupes) and must NOT collide
+        // for entries with the same {ts, message} but different other
+        // fields (e.g. two heartbeats at the same wall-clock with
+        // different severities). Therefore we hash the full canonical
+        // form of the entry rather than just ts || message.
+        function _djb2Hex(s) {
+            let h = 5381;
+            for (let i = 0; i < s.length; i++) {
+                h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+            }
+            return (h >>> 0).toString(16);
+        }
+        function deriveEntryId(entry) {
+            if (entry.id) return String(entry.id);
+            if (entry.correlationId) return String(entry.correlationId);
+            // Sort keys so JSON.stringify is deterministic across runtimes.
+            const keys = Object.keys(entry).sort();
+            const canonical = JSON.stringify(entry, keys);
+            return `synthetic::${_djb2Hex(canonical)}`;
+        }
+
+        function renderAuditEntry(entry) {
+            // KorePulseAPI returns either {id, timestamp, level, message, ...}
+            // or a serialized envelope with {createdAt, severity, body}. Accept both.
+            const ts = entry.timestamp || entry.createdAt || entry.time || new Date().toISOString();
+            const rawLevel = (entry.level || entry.severity || 'INFO').toString().toUpperCase();
+            // Normalize to the 3 filter buckets the UI already supports.
+            const level = rawLevel.startsWith('ERR') || rawLevel === 'CRITICAL' || rawLevel === 'FATAL'
+                ? 'ERROR'
+                : rawLevel.startsWith('WARN')
+                    ? 'WARNING'
+                    : 'INFO';
+            const message = entry.message || entry.body || entry.summary || JSON.stringify(entry);
+            const color = level === 'ERROR' ? 'var(--kore-error)'
+                : level === 'WARNING' ? 'var(--kore-warning)'
+                : 'var(--kore-success)';
+            const safeTs = escapeHtml(ts);
+            const safeLevel = escapeHtml(level);
+            const safeMessage = escapeHtml(message);
+            return `<span style="color: var(--kore-gray-500);">[${safeTs}]</span> ` +
+                   `<span style="color: ${color};">[${safeLevel}]</span> ${safeMessage}`;
+        }
+
+        async function pollAuditLog() {
+            try {
+                const data = await KoreCore.bffFetchSafe('/monitoring/audit?limit=25');
+                // The endpoint returns either an array of entries or an
+                // object {auditLogs: [...]} depending on whether KorePulseAPI
+                // was reachable -- handle both.
+                const entries = Array.isArray(data)
+                    ? data
+                    : (data && Array.isArray(data.auditLogs) ? data.auditLogs : []);
+
+                let appended = false;
+                // KorePulseAPI returns newest-first; iterate oldest-first
+                // so logsBuffer ends up in chronological order. Each entry
+                // is appended only if its id is not in the recently-seen
+                // ring -- this correctly handles the overlap-between-polls
+                // case (entries older than the previous newest are still
+                // skipped, not re-appended).
+                for (let i = entries.length - 1; i >= 0; i--) {
+                    const entry = entries[i];
+                    const entryId = deriveEntryId(entry);
+                    if (seenAuditIds.has(entryId)) continue;
+                    logsBuffer.push(renderAuditEntry(entry));
+                    recordSeenAuditId(entryId);
+                    appended = true;
+                }
+
+                // Keep only last 100 logs.
+                while (logsBuffer.length > 100) {
+                    logsBuffer.shift();
+                }
+
+                // Update display if on logs tab.
+                const logsTab = document.getElementById('tab-logs');
+                if (appended && logsTab && logsTab.classList.contains('active')) {
+                    filterLogs();
+                }
+            } catch (error) {
+                // Do NOT fall back to a synthetic feed -- fail-CLOSED.
+                console.error('Audit log polling error:', error);
+            }
+        }
+
+        // Expose for tests / console debugging without leaking the closure.
+        window.__koreAuditDedupState = () => ({
+            seenCount: seenAuditIds.size,
+            seenIds: Array.from(seenAuditIdsOrder),
+        });
+
+        // Kick off immediately, then poll every 5 seconds.
+        pollAuditLog();
+        setInterval(pollAuditLog, 5000);
+
+        // Setup tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+    <script src="/js/kore-chat-widget.js"></script>
+
+<div id="kn-toast-container" class="kn-toast-c"></div>
+<div class="kn-eco-bar" id="kn-ecosystem-section">
+  <h3>KoreNet Ecosystem Integration</h3>
+  <div class="kn-sentinel-bar">
+    <span class="kn-tier kn-t0">T0: OBSERVE 24h</span>
+    <span class="kn-tier kn-t1">T1: NUDGE 48h</span>
+    <span class="kn-tier kn-t2">T2: OPS 72h</span>
+    <span class="kn-tier kn-t3">T3: COMPLIANCE 120h</span>
+    <span class="kn-tier kn-t4">T4: EXECUTIVE 168h</span>
+    <span class="kn-tier kn-t5">T5: REGULATORY</span>
+  </div>
+  <div class="kn-apo-bar">
+    <div class="kn-apo-stage kn-apo-v">VISIBLE</div>
+    <div class="kn-apo-stage kn-apo-d">DEPENDABLE</div>
+    <div class="kn-apo-stage kn-apo-a">AVAILABLE</div>
+    <div class="kn-apo-stage kn-apo-s">SPENDABLE</div>
+  </div>
+  <div class="kn-quest-bar">
+    <span class="kn-quest-item">General Benjii</span>
+    <span class="kn-quest-item">Admiral Togo</span>
+    <span class="kn-quest-item">Captain Benton</span>
+    <span class="kn-quest-item">King Kong</span>
+    <span class="kn-quest-item">Hachiko</span>
+    <span class="kn-quest-item">MASS</span>
+    <span class="kn-quest-item">QuantumSatelliteMesh</span>
+    <span class="kn-quest-item">KoreMesh</span>
+  </div>
+  <div class="kn-gbcc-mini">
+    <div class="kn-gbcc-bank"><span>FNB</span><span class="risk risk-h">HIGH 6h</span></div>
+    <div class="kn-gbcc-bank"><span>ABSA</span><span class="risk risk-m">MED 24h</span></div>
+    <div class="kn-gbcc-bank"><span>CAPITEC</span><span class="risk risk-vh">VHIGH 2h</span></div>
+    <div class="kn-gbcc-bank"><span>DEUTSCHE</span><span class="risk risk-ml">M-LOW 24h</span></div>
+    <div class="kn-gbcc-bank"><span>ABN AMRO</span><span class="risk risk-l">LOW 36h</span></div>
+    <div class="kn-gbcc-bank"><span>JPMORGAN</span><span class="risk risk-m">MED 6h</span></div>
+    <div class="kn-gbcc-bank"><span>CITIBANK</span><span class="risk risk-h">HIGH 24h</span></div>
+  </div>
+  <div class="kn-lick-mini">
+    <div class="kn-lick-op">GFO-01</div><div class="kn-lick-op">GFO-02</div><div class="kn-lick-op">GFO-03</div><div class="kn-lick-op">GFO-04</div>
+    <div class="kn-lick-op">GFO-05</div><div class="kn-lick-op">GFO-06</div><div class="kn-lick-op">GFO-07</div><div class="kn-lick-op">GFO-08</div>
+    <div class="kn-lick-op">GFO-09</div><div class="kn-lick-op">GFO-10</div><div class="kn-lick-op">GFO-11</div><div class="kn-lick-op">GFO-12</div>
+    <div class="kn-lick-op">GFO-13</div><div class="kn-lick-op">GFO-14</div><div class="kn-lick-op">GFO-15</div><div class="kn-lick-op">GFO-16</div>
+  </div>
+  <h3>Ecosystem Health (30s auto-refresh)</h3>
+  <div class="kn-eco-grid" id="kn-eco-grid"></div>
+  <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
+  <div class="kn-nav-strip">
+    <a href="https://api.korenet.cloud/unified-dashboard.html" class="kn-nav-link">Hub</a>
+    <a href="https://api.korenet.cloud/bonds-dashboard.html" class="kn-nav-link">Bonds</a>
+    <a href="https://api.korenet.cloud/crypto-dashboard.html" class="kn-nav-link">Crypto</a>
+    <a href="https://api.korenet.cloud/payments-dashboard.html" class="kn-nav-link">Payments</a>
+    <a href="https://api.korenet.cloud/vaults-dashboard.html" class="kn-nav-link">Vaults</a>
+    <a href="https://api.korenet.cloud/monitoring-dashboard.html" class="kn-nav-link">Monitoring</a>
+    <a href="https://api.korenet.cloud/security-dashboard.html" class="kn-nav-link">Security</a>
+    <a href="https://api.korenet.cloud/korehq-dashboard.html" class="kn-nav-link">KoreHQ</a>
+    <a href="https://api.korenet.cloud/treasury-dashboard.html" class="kn-nav-link">Treasury</a>
+    <a href="https://api.korenet.cloud/swift-dashboard.html" class="kn-nav-link">SWIFT</a>
+    <a href="https://api.korenet.cloud/koreops-dashboard.html" class="kn-nav-link">KoreOps</a>
+    <a href="https://gadget.korenet.cloud" class="kn-nav-link">InspectorGadget</a>
+    <a href="https://globalmesh.korenet.cloud" class="kn-nav-link">GlobalMesh</a>
+    <a href="https://cards.korenet.cloud" class="kn-nav-link">Cards</a>
+    <a href="https://kma.korenet.cloud" class="kn-nav-link">KMA</a>
+    <a href="https://admin.korenet.cloud" class="kn-nav-link">Admin</a>
+    <a href="https://sentinel.korenet.cloud" class="kn-nav-link">Sentinel</a>
+  </div>
+</div>
+
+
+<script id="korenet-ecosystem-js">
+(function(){
+const KN_ECO=[
+{n:'API',u:'https://api.korenet.cloud/health'},{n:'Sentinel',u:'https://sentinel.korenet.cloud/health'},
+{n:'KMA',u:'https://kma.korenet.cloud/health'},{n:'KoreMesh',u:'https://koremesh.korenet.cloud/health'},
+{n:'KoreRouter',u:'https://korerouter.korenet.cloud/health'},{n:'KoreOracle',u:'https://koreoracle.korenet.cloud/health'},
+{n:'KoreChain',u:'https://korechain.korenet.cloud/health'},{n:'LICK',u:'https://lick.korenet.cloud/health'},
+{n:'Escrow',u:'https://escrow.korenet.cloud/health'},{n:'PayLockX',u:'https://paylockx.korenet.cloud/health'},
+{n:'PayBlockX',u:'https://command.korenet.cloud/health'},{n:'Stripe',u:'https://stripe.korenet.cloud/health'},
+{n:'Wise',u:'https://wise.korenet.cloud/health'},{n:'Treasury',u:'https://treasury.korenet.cloud/health'},
+{n:'Watchdog',u:'https://watchdog.korenet.cloud/health'},{n:'Doctor',u:'https://doctor.korenet.cloud/health'},
+{n:'InspectorGadget',u:'https://gadget.korenet.cloud/health'},{n:'GlobalMesh',u:'https://globalmesh.korenet.cloud/health'},
+{n:'KoreID',u:'https://koreid.korenet.cloud/health'},{n:'Quest',u:'https://quest.korenet.cloud/health'},
+{n:'SwiftBridge',u:'https://swift.korenet.cloud/health'},{n:'KoreVault',u:'https://vault.korenet.cloud/health'},
+{n:'KoreNow',u:'https://korenow.korenet.cloud/health'},{n:'KoreNation',u:'https://korenation.korenet.cloud/health'},
+{n:'KoreTunnel',u:'https://koretunnel.korenet.cloud/health'},{n:'KoreHQ',u:'https://korehq.korenet.cloud/health'},
+{n:'Hummingbird',u:'https://hummingbird.korenet.cloud/health'},{n:'KoreGuard',u:'https://koreguard.korenet.cloud/health'},
+{n:'KorePulse',u:'https://korepulse.korenet.cloud/health'},{n:'FlashMint',u:'https://flashmint.korenet.cloud/health'}
+];
+function knToast(msg,level){
+var c=document.getElementById('kn-toast-container');if(!c)return;
+var t=document.createElement('div');t.className='kn-toast kn-toast-'+level;t.textContent=msg;
+c.appendChild(t);setTimeout(function(){t.remove()},4000);
+}
+async function knCheck(url){try{var r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(5000)});return r.ok?'live':'down'}catch(e){return 'down'}}
+async function knRefresh(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+var results=await Promise.allSettled(KN_ECO.map(async function(s){return{n:s.n,st:await knCheck(s.u)}}));
+var live=0,down=0;
+results.forEach(function(r){if(r.status!=='fulfilled')return;var d=r.value;if(d.st==='live')live++;else down++;
+var el=document.getElementById('kn-e-'+d.n.replace(/\s/g,''));
+if(el){var dot=el.querySelector('.kn-dot');if(dot)dot.className='kn-dot '+d.st;
+var st=el.querySelector('.s');if(st)st.textContent=d.st==='live'?'LIVE':'DOWN'}});
+var ts=document.getElementById('kn-eco-ts');
+if(ts)ts.textContent='Last: '+new Date().toLocaleTimeString()+' | '+live+' live, '+down+' down ('+Math.round(live/KN_ECO.length*100)+'%)';
+}
+function knRender(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+g.innerHTML=KN_ECO.map(function(s){return '<div class="kn-eco-svc" id="kn-e-'+s.n.replace(/\s/g,'')+'"><div class="n">'+s.n+'</div><div class="s"><span class="kn-dot checking"></span>...</div></div>'}).join('');
+knRefresh();
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
+setInterval(knRefresh,30000);
+knToast('Ecosystem integration loaded','success');
+})();
+</script>
+
+</body>
+</html>

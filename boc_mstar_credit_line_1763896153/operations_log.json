@@ -1,0 +1,71 @@
+[
+  {
+    "timestamp": "2025-11-23T11:09:18.112387+00:00",
+    "operation": "REGISTER_CREDIT_LINE",
+    "status": "SERVER_SIDE",
+    "details": {
+      "status_code": 401
+    }
+  },
+  {
+    "timestamp": "2025-11-23T11:09:18.113873+00:00",
+    "operation": "SOVEREIGN_LICK_AUTH",
+    "status": "SUCCESS",
+    "details": {
+      "authorization_level": "SOVEREIGN",
+      "signature": "e9dd8d1f6c0a4f39d02b524422b067e8...",
+      "timestamp": "1763896158"
+    }
+  },
+  {
+    "timestamp": "2025-11-23T11:09:18.114545+00:00",
+    "operation": "UNIVERSAL_LICK_AUTH",
+    "status": "SUCCESS",
+    "details": {
+      "cross_system_sync": true,
+      "ull_broadcast": true,
+      "signature": "1624c2c4b2a235b62d21bceffc81c041...",
+      "timestamp": "1763896158"
+    }
+  },
+  {
+    "timestamp": "2025-11-23T11:09:18.115229+00:00",
+    "operation": "BANK_REGISTRATION_VIA_SETTLEMENT_API",
+    "status": "SUCCESS",
+    "details": {
+      "bank": "Bank of China (Hong Kong) Limited",
+      "swift": "BKCHHKHH",
+      "settlement_capability": "T+0",
+      "timestamp": "1763896158"
+    }
+  },
+  {
+    "timestamp": "2025-11-23T11:09:18.115890+00:00",
+    "operation": "CREDIT_LINE_ACCOUNT_MERGE",
+    "status": "SUCCESS",
+    "details": {
+      "account": "MSTAR-BOC-HK-1B-USD",
+      "merge_type": "FULL_INTEGRATION",
+      "timestamp": "1763896158"
+    }
+  },
+  {
+    "timestamp": "2025-11-23T11:09:18.116681+00:00",
+    "operation": "BANK_SYSTEM_SYNC",
+    "status": "SUCCESS",
+    "details": {
+      "bank": "Bank of China (Hong Kong) Limited",
+      "sync_targets": 5,
+      "timestamp": "1763896158"
+    }
+  },
+  {
+    "timestamp": "2025-11-23T11:09:18.117595+00:00",
+    "operation": "ULL_BROADCAST",
+    "status": "SUCCESS",
+    "details": {
+      "broadcast_targets": 7,
+      "timestamp": "1763896158"
+    }
+  }
+]

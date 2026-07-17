@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "korenet-kip-reports"
+version = "7.7.15"
+description = "KoreNet KIP Workflow Report Generator (JSON, PDF, XLSX, CSV)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+authors = [{ name = "KoreNet Enterprise" }]
+dependencies = [
+  "pandas",
+  "reportlab",
+  "openpyxl",
+  "PyPDF2",
+]
+
+[project.urls]
+Homepage = "https://github.com/Kore-Collective-Pty-Ltd/KoreNet"
+
+[project.scripts]
+kip-generate = "scripts.generate_kip_reports:main"
+korenet-process = "korenet_transaction_processor:cli"
+
+[tool.setuptools]
+packages = ["scripts"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = [
+    "ignore:PyPDF2 is deprecated:DeprecationWarning",
+    "ignore:datetime.datetime.utcnow\\(\\) is deprecated:DeprecationWarning",
+]
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+
+[tool.isort]
+profile = "black"

@@ -1,0 +1,63 @@
+{
+  "manifest_id": "WF-50B-MANIFEST-20260317_140529",
+  "manifest_type": "WELLS_FARGO_50B_USD_OPERATING_TRANSFER",
+  "generated_at": "2026-03-17T14:05:29.145081+00:00",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "transfer_summary": {
+    "amount": 50000000000,
+    "amount_formatted": "USD 50,000,000,000.00",
+    "amount_words": "Fifty Billion United States Dollars",
+    "currency": "USD",
+    "settlement_date": "2026-03-17",
+    "settlement_type": "T+0",
+    "settlement_method": "FEDWIRE"
+  },
+  "sender": {
+    "entity": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "swift": "KORENETVXXX"
+  },
+  "receiver": {
+    "bank_name": "Wells Fargo Bank, N.A.",
+    "swift": "WFBIUS6S",
+    "lei": "KB1H1DSPRFMYMCUFXT09",
+    "routing": "121000248",
+    "account": "WFC-NOSTRO-USD",
+    "account_name": "Wells Fargo Operational Account"
+  },
+  "identifiers": {
+    "uetr": "dc58bcf8-2938-4b5a-b94a-68d8f27e9a1f",
+    "trn": "PAY-20260317-C7F4",
+    "kore_id": "KORE-TXN-WFC-20260317_140529-C7F40790",
+    "escrow_id": "KESF-20260317-38c327ba"
+  },
+  "release_codes": {
+    "certificate_hash": "7624ef5a11782cbcb653f2c54a927e1a2d4adc7e92e7bd839bc97833fc5aeae4",
+    "settlement_transaction_id": "KESF-20260317-30fb7d83",
+    "release_id": "REL-20260317T140529-43071ed6",
+    "compliance_certificate_number": "CC-20260317-d3f99bfc",
+    "pid_primary": "PID-C7F40790-PRIMARY",
+    "pid_secondary": "PID-C7F40790-SECONDARY",
+    "verification_hash": "7b68a738ac557de26753f8dc5182dc75e0029344ed9ddef051f1f5f8c86ea3aa"
+  },
+  "blockchain_anchor": "b2d7e330226cafd26bf568219e87243154276706c98060459adf34c58b15712b",
+  "files": [
+    "wf_50b_usd_operating_transfer_record_20260317_140529.json",
+    "wf_50b_usd_operating_pacs008_20260317_140529.json",
+    "wf_50b_usd_operating_mt103_20260317_140529.fin",
+    "wf_50b_usd_operating_blackscreen_20260317_140529.txt",
+    "wf_50b_usd_operating_blackscreen_20260317_140529.png",
+    "Wells_Fargo_50B_USD_OPERATING_Final_Pack_20260317_140529.pdf"
+  ],
+  "status": "SETTLED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_operation": "FORCE_POST_AFTER_PASA",
+  "gfo_sequence": "PASA -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

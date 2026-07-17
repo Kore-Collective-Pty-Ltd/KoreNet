@@ -1,0 +1,115 @@
+
+================================================================================
+GBCC OPERATIONS - CRITICAL UETR MISMATCH TRACER
+================================================================================
+
+TO: ABSA Treasury Operations <treasury.operations@absa.co.za>
+CC: ABSA SWIFT Operations <swift.operations@absa.co.za>
+CC: ABSA Compliance <compliance@absa.co.za>
+FROM: Kore Collective Pty Ltd - GBCC Operations <acbops@korenet.cloud>
+DATE: 2026-02-16 18:14:18 UTC
+PRIORITY: CRITICAL
+REFERENCE: TRACER-ABSA-4B-UETR-20260216181418-06A2F630
+
+--------------------------------------------------------------------------------
+SUBJECT: CRITICAL UETR MISMATCH - R4,000,000,000.00 Transfer to
+         Jukruti Logistics Pty Ltd (Account 4110362532)
+--------------------------------------------------------------------------------
+
+Dear ABSA Treasury Operations,
+
+We are issuing this critical priority tracer regarding a R4,000,000,000.00
+(FOUR BILLION SOUTH AFRICAN RAND) transfer to Jukruti Logistics Pty Ltd
+executed on 2026-01-13.
+
+UETR MISMATCH ISSUE:
+================================================================================
+The UETR recorded in our systems for this transaction resolves to a DIFFERENT
+transaction at your end. The recorded UETR is:
+
+  cdbebaf2-1419-4786-a94a-4c0faebe9668
+
+This UETR was generated locally during execution and was NOT anchored to the
+actual SWIFT Block 3 Tag 108 transmitted to ABSA. As a result, looking up
+this UETR at ABSA returns a different, unrelated transaction.
+
+DO NOT USE THE ABOVE UETR TO LOCATE THIS TRANSACTION.
+
+TRACE BY ALTERNATIVE IDENTIFIERS:
+================================================================================
+Please use the following identifiers to locate this transaction:
+
+  Beneficiary Name:     JUKRUTI LOGISTICS PTY LTD
+  Beneficiary Account:  4110362532
+  Beneficiary Branch:   250655
+  Amount:               ZAR 4,000,000,000.00
+  Value Date:           2026-01-13
+  Ordering Customer:    KORE COLLECTIVE PTY LTD
+  Source Account:       KC-ABSA-TREASURY-001
+  Source SWIFT BIC:     ABSAZAJJ
+  Source Branch:        632005
+  Settlement Type:      T+0 SAMOS RTGS / ABSA Internal (Intrabank)
+  KoreID:               KORE-TXN-13012615/5ADC-B31B
+
+COMPANION TRANSACTION (ALSO AFFECTED):
+================================================================================
+  Amount:               ZAR 100,000,000.00
+  UETR (recorded):      3f9b8c0f-d3aa-46b2-a4cf-f8b6ea4c4955
+  KoreID:               KORE-TXN-13012615/B330-845F
+  Value Date:           2026-01-13
+  Beneficiary:          JUKRUTI LOGISTICS PTY LTD
+  Account:              4110362532
+
+BENEFICIARY STATEMENT STATUS:
+================================================================================
+  MT950 Date:           2026-01-27
+  Closing Balance:      R614,715.00
+  Expected Balance:     R4,100,614,715.00 (if both transactions settled)
+  Discrepancy:          R4,100,000,000.00
+  Days Elapsed:         33+ days since execution
+
+REQUESTED ACTIONS:
+================================================================================
+1. IMMEDIATE: Search settlement and suspense ledgers for R4,000,000,000.00
+   credit to account 4110362532 on 2026-01-13 using the
+   alternative identifiers above
+
+2. IMMEDIATE: Identify and provide the CORRECT UETR (SWIFT Block 3 Tag 108)
+   that was actually assigned to this transaction in your SWIFT system
+
+3. HIGH: Confirm current location of funds (suspense account, treasury
+   operations queue, compliance hold, or already posted)
+
+4. HIGH: Provide ABSA internal reference number for this transaction
+
+5. HIGH: Provide expected timeline for crediting beneficiary account
+
+ESCALATION NOTICE:
+================================================================================
+This matter is at GBCC Tier 2 Operations Escalation.
+
+If no response is received within 48 hours:
+  - Tier 3: Formal Compliance Notice to ABSA Compliance
+  - Tier 4: Legal Notice and Fund Recall Preparation
+  - Tier 5: Regulatory pack submission to SARB/FSCA
+
+CONTACT:
+================================================================================
+Kore Collective Pty Ltd
+Registration: 2020/118214/07
+GBCC Operations: acbops@korenet.cloud
+Treasury: treasury@korenet.cloud
+Compliance: compliance@korenet.cloud
+Sentinel: sentinel@korenet.cloud
+
+Regards,
+
+BW Maiden
+Governor
+Kore Collective Pty Ltd
+
+================================================================================
+DIGITALLY SIGNED AND NOTARIZED
+Signatories: BW Maiden (Governor), General Benjii (Security Authority),
+             Kore Society Sovereign DAO, Notary Public
+================================================================================

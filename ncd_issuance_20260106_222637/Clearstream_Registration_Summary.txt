@@ -1,0 +1,50 @@
+
+================================================================================
+              CLEARSTREAM BANKING S.A. - REGISTRATION SUMMARY
+================================================================================
+
+Summary ID:         CLR-SUMMARY-BCD106135734
+Generated:          2026-01-06T22:26:37.993686+00:00
+Depository:         Clearstream Banking S.A.
+Depository Code:    CEDELULLXXX
+
+--------------------------------------------------------------------------------
+                         REGISTERED INSTRUMENTS
+--------------------------------------------------------------------------------
+
+Total NCDs:         3
+Total Principal:    EUR 2,000,000,000.00
+
+ISINs Registered:
+  1. ZA465C75AD93
+  2. DE0842108BE0
+  3. DED0097842C8
+
+--------------------------------------------------------------------------------
+                         REGISTRATION DETAILS
+--------------------------------------------------------------------------------
+
+ISIN:               ZA465C75AD93
+Registration ID:    CLR-REG-57BE28C991AE
+CSD Reference:      CEDEL-40CC8D16
+Participant ID:     ZAABSA001
+Status:             REGISTERED
+Timestamp:          2026-01-06T22:26:37.993686+00:00
+
+ISIN:               DE0842108BE0
+Registration ID:    CLR-REG-9E53998F95A0
+CSD Reference:      CEDEL-F764286E
+Participant ID:     DEMERC001
+Status:             REGISTERED
+Timestamp:          2026-01-06T22:26:37.993686+00:00
+
+ISIN:               DED0097842C8
+Registration ID:    CLR-REG-219A2B090FB2
+CSD Reference:      CEDEL-726FBB31
+Participant ID:     DEDQS001
+Status:             REGISTERED
+Timestamp:          2026-01-06T22:26:37.993686+00:00
+
+================================================================================
+                    ALL INSTRUMENTS SUCCESSFULLY REGISTERED
+================================================================================

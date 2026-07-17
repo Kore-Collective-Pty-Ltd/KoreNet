@@ -1,0 +1,36 @@
+{
+  "license_id": "CCP-KORENATION-2026-2ED86302",
+  "entity_id": "KORENATION",
+  "entity_name": "KoreNation Universal Banking Institution",
+  "license_type": "CENTRAL_COUNTERPARTY_CLEARING_LICENSE",
+  "clearing_services": [
+    "Equity clearing",
+    "Fixed income clearing",
+    "Derivatives clearing",
+    "FX clearing",
+    "Commodity clearing",
+    "Central counterparty (CCP) services",
+    "Netting services",
+    "Margin management",
+    "Default management",
+    "Risk management"
+  ],
+  "authorized_activities": [
+    "Trade confirmation and matching",
+    "Novation",
+    "Settlement instruction generation",
+    "Collateral management",
+    "Mark-to-market valuation",
+    "Margin calculation and collection",
+    "Default fund management",
+    "Stress testing",
+    "Member risk monitoring",
+    "Regulatory reporting"
+  ],
+  "issuing_authority": "International Organization of Securities Commissions",
+  "regulatory_framework": "IOSCO Principles for Financial Market Infrastructures (PFMI)",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "CLEARING-HMAC-AEA1167987031DB95E0929812D03B901195E0950A74B5FB4BB3AF843B7211C36",
+  "ccp_reference": "IOSCO/CCP/2026/FA52CC0DA071"
+}

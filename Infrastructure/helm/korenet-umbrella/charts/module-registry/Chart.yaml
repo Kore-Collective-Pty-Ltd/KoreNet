@@ -1,0 +1,12 @@
+apiVersion: v2
+name: module-registry
+description: KoreNet Modules System - Self-registering optional modules
+version: 7.7.7
+appVersion: "7.7.7"
+type: application
+keywords:
+  - korenet
+  - core-platform
+maintainers:
+  - name: KoreNet Platform Engineering
+    email: acbops@korenet.cloud

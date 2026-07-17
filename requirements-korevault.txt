@@ -1,0 +1,39 @@
+# KoreVault Security Enhancement Requirements
+# Core Security Framework
+cryptography==46.0.7
+azure-keyvault==4.2.0
+azure-keyvault-secrets==4.8.0
+azure-keyvault-keys==4.9.0
+azure-keyvault-certificates==4.8.0
+azure-identity==1.16.1
+
+# Quantum-Resistant Cryptography
+pqcrypto==0.1.8
+post-quantum-crypto==1.0.0
+
+# Zero-Trust Security
+azure-mgmt-security==6.0.0
+azure-mgmt-network==25.0.0
+
+# HSM and Hardware Security
+pyhsm==1.2.3
+yubikey-manager==5.1.1
+
+# Security Monitoring and Compliance
+azure-monitor-opentelemetry==1.2.0
+azure-applicationinsights==0.11.10
+
+# High-Performance Web Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+gunicorn==22.0.0
+
+# Database and Caching
+redis==5.0.1
+aioredis==2.0.1
+
+# Utilities
+python-dotenv==1.2.1
+pydantic==2.5.0
+httpx==0.25.2
+requests==2.32.5

@@ -1,0 +1,16 @@
+# Patch metadata for the korenet-api catch-all ingress (default/api.korenet.cloud).
+# Disables ModSecurity and optional client-cert gate that return 403 to external probes.
+# Apply: kubectl annotate ingress korenet-api -n default --overwrite -f ...
+# Or use Scripts/apply-api-main-ingress-edge-policy.ps1
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      modsecurity off;

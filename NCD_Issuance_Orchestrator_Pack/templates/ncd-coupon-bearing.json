@@ -1,0 +1,179 @@
+{
+  "templateType": "NCD_COUPON_BEARING",
+  "templateVersion": "1.0.0",
+  "description": "Template for Negotiable Certificate of Deposit with fixed interest rate (coupon-bearing)",
+  "termSheet": {
+    "title": "TERM SHEET",
+    "subtitle": "Negotiable Certificate of Deposit (NCD)",
+    "sections": {
+      "issuer": {
+        "number": "1",
+        "label": "Issuer",
+        "value": "{{ISSUING_BANK_LEGAL_NAME}}"
+      },
+      "instrument": {
+        "number": "2",
+        "label": "Instrument",
+        "value": "Negotiable Certificate of Deposit (NCD)",
+        "description": "Senior, unsecured, unsubordinated deposit obligation of the Issuer."
+      },
+      "issueSize": {
+        "number": "3",
+        "label": "Issue Size",
+        "value": "{{PRINCIPAL_AMOUNT_FORMATTED}}"
+      },
+      "currency": {
+        "number": "4",
+        "label": "Currency",
+        "value": "{{ISSUING_CURRENCY_NAME}} ({{ISSUING_CURRENCY}})"
+      },
+      "denominations": {
+        "number": "5",
+        "label": "Denominations",
+        "value": "Standard marketable denominations ({{DENOMINATION_MINIMUM}} and integral multiples thereof) or as otherwise determined by the Issuer."
+      },
+      "issueDate": {
+        "number": "6",
+        "label": "Issue Date",
+        "value": "{{ISSUE_DATE}}"
+      },
+      "maturityDate": {
+        "number": "7",
+        "label": "Maturity Date",
+        "value": "{{MATURITY_DATE}}"
+      },
+      "term": {
+        "number": "8",
+        "label": "Term",
+        "value": "{{TENOR_YEARS}} years."
+      },
+      "interestRate": {
+        "number": "9",
+        "label": "Interest Rate",
+        "value": "{{INTEREST_RATE}}% per annum, fixed."
+      },
+      "interestPayment": {
+        "number": "10",
+        "label": "Interest Payment",
+        "items": [
+          "(a) Interest accrues from and including the Issue Date.",
+          "(b) {{INTEREST_PAYMENT_FREQUENCY}} in arrears on each Interest Payment Date.",
+          "(c) If an Interest Payment Date is not a Business Day, payment shall be made on the next succeeding Business Day, without adjustment."
+        ]
+      },
+      "interestCalculationBasis": {
+        "number": "11",
+        "label": "Interest Calculation Basis",
+        "value": "To be specified as {{DAY_COUNT_CONVENTION}} days. If not specified, standard market convention applies."
+      },
+      "redemption": {
+        "number": "12",
+        "label": "Redemption",
+        "items": [
+          "(a) Principal: 100% of the outstanding principal amount payable on the Maturity Date.",
+          "(b) No early redemption unless required by law or regulation."
+        ]
+      },
+      "statusOfObligations": {
+        "number": "13",
+        "label": "Status of Obligations",
+        "value": "The NCD constitutes a senior, unsecured, unsubordinated obligation of the Issuer, ranking pari passu with all other unsecured and unsubordinated obligations of the Issuer, except those preferred by mandatory provisions of law."
+      },
+      "formOfInstrument": {
+        "number": "14",
+        "label": "Form of Instrument",
+        "value": "Negotiable bearer form (or registered form if specified).",
+        "note": "Transferable by delivery or endorsement, subject to applicable law."
+      },
+      "transferability": {
+        "number": "15",
+        "label": "Transferability",
+        "value": "Freely transferable in the secondary market.",
+        "disclaimer": "The Issuer does not guarantee the existence or liquidity of any secondary market."
+      },
+      "taxation": {
+        "number": "16",
+        "label": "Taxation",
+        "value": "Payments made free and clear of withholding taxes, except as required by applicable law.",
+        "note": "No gross up unless expressly stated."
+      },
+      "governingLaw": {
+        "number": "17",
+        "label": "Governing Law",
+        "value": "The laws of {{GOVERNING_LAW_JURISDICTION}}, unless otherwise specified."
+      },
+      "documentation": {
+        "number": "18",
+        "label": "Documentation",
+        "value": "This Term Sheet forms part of the terms and conditions of the NCD and must be read together with the full instrument text."
+      }
+    }
+  },
+  "certificateDocument": {
+    "title": "NEGOTIABLE CERTIFICATE OF DEPOSIT",
+    "header": {
+      "isinNumber": "{{ISIN_NUMBER}}",
+      "issueNumber": "{{ISSUE_NUMBER}}",
+      "issueDate": "{{ISSUE_DATE}}",
+      "maturityDate": "{{MATURITY_DATE}}",
+      "amount": "{{PRINCIPAL_AMOUNT_FORMATTED}}"
+    },
+    "body": {
+      "preamble": "FOR VALUE RECEIVED, {{ISSUING_BANK_LEGAL_NAME}}, {{ISSUING_BANK_ADDRESS}}, a company duly incorporated and existing under the laws of {{ISSUING_BANK_JURISDICTION}}, with its registered office at such address as may be designated from time to time (the \"Issuer\"), hereby issues and promises to pay to the Beneficiary or to the Bearer of this Negotiable Certificate of Deposit (the \"Certificate\" or \"NCD\") the Principal Amount of {{PRINCIPAL_AMOUNT_FORMATTED}}, in lawful currency of {{CURRENCY_LEGAL_TENDER}}, on the Maturity Date, subject to the terms and conditions set forth herein.",
+      "interestCovenant": "The Issuer further covenants and agrees to pay interest on the outstanding Principal Amount at the fixed rate of {{INTEREST_RATE_WORDS}} ({{INTEREST_RATE}}%) per annum, such interest to accrue from and including the Issue Date and to be payable {{INTEREST_PAYMENT_FREQUENCY}} in arrears on each Interest Payment Date, or, if any such date is not a Business Day, on the next succeeding Business Day in {{BUSINESS_DAY_LOCATION}}, without adjustment for such delay, unless otherwise provided herein.",
+      "statusClause": "This Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and shall at all times rank pari passu with all other present and future unsecured and unsubordinated obligations of the Issuer, save for such obligations as may be preferred by provisions of law that are both mandatory and of general application.",
+      "transferClause": "This Certificate is issued in negotiable form and may be transferred by delivery, or by such other method of transfer as may be recognised under applicable law or market practice. The Issuer shall not be responsible for the validity of any transfer effected by endorsement, delivery, or otherwise, nor shall the Issuer be required to register or record any such transfer unless expressly provided in the terms governing this Certificate.",
+      "paymentClause": "Payment of both principal and interest shall be made without set-off or counterclaim, free and clear of any deductions or withholdings, except to the extent that such deductions or withholdings are required by applicable law. In the event that any such withholding is required, the Issuer shall not be obligated to gross up or otherwise compensate the Holder, unless expressly stated in the applicable Term Sheet.",
+      "acceptanceClause": "The Holder of this Certificate shall be deemed to have accepted and agreed to all terms and conditions contained herein and in the applicable Term Sheet, which together constitute the entire agreement between the Issuer and the Holder with respect to this Certificate.",
+      "governingLawClause": "This Negotiable Certificate of Deposit shall be governed by the laws of {{GOVERNING_LAW_JURISDICTION}}."
+    },
+    "signaturePage": {
+      "heading": "Signed on behalf of {{ISSUING_BANK_LEGAL_NAME}}",
+      "signatories": [
+        {
+          "role": "Bank Officer",
+          "name": "{{ISSUER_SIGNATORY_1_NAME}}",
+          "title": "{{ISSUER_SIGNATORY_1_TITLE}}",
+          "signature": "{{ISSUER_SIGNATORY_1_SIGNATURE}}",
+          "date": "{{ISSUER_SIGNATORY_1_DATE}}"
+        },
+        {
+          "role": "Bank Officer",
+          "name": "{{ISSUER_SIGNATORY_2_NAME}}",
+          "title": "{{ISSUER_SIGNATORY_2_TITLE}}",
+          "signature": "{{ISSUER_SIGNATORY_2_SIGNATURE}}",
+          "date": "{{ISSUER_SIGNATORY_2_DATE}}"
+        }
+      ]
+    }
+  },
+  "placeholders": {
+    "ISSUING_BANK_LEGAL_NAME": "Legal name of the issuing bank (e.g., 'Barclays Bank Plc')",
+    "ISSUING_BANK_ADDRESS": "Registered address of the issuing bank",
+    "ISSUING_BANK_JURISDICTION": "Jurisdiction of incorporation (e.g., 'England and Wales')",
+    "PRINCIPAL_AMOUNT_FORMATTED": "Principal amount with currency symbol and words (e.g., '€500,000,000 (Five Hundred Million Euros)')",
+    "ISSUING_CURRENCY": "ISO currency code (e.g., 'EUR')",
+    "ISSUING_CURRENCY_NAME": "Full currency name (e.g., 'Euro')",
+    "CURRENCY_LEGAL_TENDER": "Legal tender description (e.g., 'the European Union (Euro)')",
+    "DENOMINATION_MINIMUM": "Minimum denomination (e.g., 'EUR 100,000')",
+    "ISSUE_DATE": "Date of issuance",
+    "MATURITY_DATE": "Maturity date of the certificate",
+    "TENOR_YEARS": "Term in years (e.g., '5')",
+    "INTEREST_RATE": "Annual interest rate as number (e.g., '5')",
+    "INTEREST_RATE_WORDS": "Interest rate in words (e.g., 'Five Percent')",
+    "INTEREST_PAYMENT_FREQUENCY": "Payment frequency (e.g., 'annually', 'semi-annually', 'quarterly')",
+    "DAY_COUNT_CONVENTION": "Day count basis (e.g., '365', '360')",
+    "BUSINESS_DAY_LOCATION": "Location for business day determination (e.g., 'London')",
+    "GOVERNING_LAW_JURISDICTION": "Jurisdiction for governing law (e.g., 'England and Wales')",
+    "ISIN_NUMBER": "International Securities Identification Number",
+    "ISSUE_NUMBER": "Unique issue number for this certificate",
+    "ISSUER_SIGNATORY_1_NAME": "Name of first authorized signatory",
+    "ISSUER_SIGNATORY_1_TITLE": "Title of first authorized signatory",
+    "ISSUER_SIGNATORY_1_SIGNATURE": "Signature placeholder",
+    "ISSUER_SIGNATORY_1_DATE": "Date of first signature",
+    "ISSUER_SIGNATORY_2_NAME": "Name of second authorized signatory",
+    "ISSUER_SIGNATORY_2_TITLE": "Title of second authorized signatory",
+    "ISSUER_SIGNATORY_2_SIGNATURE": "Signature placeholder",
+    "ISSUER_SIGNATORY_2_DATE": "Date of second signature"
+  }
+}

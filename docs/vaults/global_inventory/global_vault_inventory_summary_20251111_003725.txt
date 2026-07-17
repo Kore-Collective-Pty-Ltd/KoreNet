@@ -1,0 +1,29 @@
+================================================================================
+GLOBAL VAULT INVENTORY SUMMARY
+================================================================================
+
+Timestamp: 2025-11-11T00:37:25.327488
+Production Mode: True
+Data Source: PostgreSQL Database (Authoritative)
+Total Vaults: 2
+
+Vaults by Type:
+  institutional: 1
+  standard: 1
+
+Total Balance by Currency:
+  ZAR: 101,004,997,000.00
+
+Vault Details:
+
+  Vault ID: INFINITY_MASTER_VAULT
+  Name: Infinity Master Vault - System Funding Source
+  Type: institutional
+  Balance: 100,000,000,000.00 ZAR
+  Owner: korenet-system
+
+  Vault ID: 1560706447
+  Name: Capitec Vault 1560706447
+  Type: standard
+  Balance: 1,004,997,000.00 ZAR
+  Owner: bryan@korenet.cloud

@@ -1,0 +1,13 @@
+apiVersion: v2
+name: onboarding-portal
+description: KoreNet Onboarding Portal - Bank, Partner, Asset, Entity, Nation onboarding
+version: 7.7.7
+appVersion: "7.7.7"
+type: application
+keywords:
+  - korenet
+  - onboarding
+  - portal
+maintainers:
+  - name: KoreNet Platform Engineering
+    email: acbops@korenet.cloud

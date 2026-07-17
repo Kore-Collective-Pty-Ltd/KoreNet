@@ -1,0 +1,993 @@
+{
+  "executionId": "EXEC-B2680D37",
+  "executionTimestamp": "2026-01-26T05:53:57.936289+00:00",
+  "transferDetails": {
+    "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+    "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+    "trn": "PAY-MX-20260126-EBE9",
+    "amount": 80000.0,
+    "currency": "ZAR",
+    "source": {
+      "accountName": "Standard Bank Treasury",
+      "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "branchName": "Standard Bank Corporate",
+      "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "currency": "ZAR",
+      "accountType": "Treasury / Sovereign",
+      "nostroAccount": "STANDARD-BANK-NOSTRO-TREASURY-ZAR",
+      "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "vaultType": "SOVEREIGN_TREASURY",
+      "custodyEntity": "KoreNet INF-01-SOV Vault Custody",
+      "bic": "SBZAZAJJXXX"
+    },
+    "beneficiary": {
+      "accountName": "Bryan Maiden",
+      "accountNumber": "63143136273",
+      "bankName": "First National Bank",
+      "swiftCode": "FIRNZAJJ",
+      "branchCode": "250655",
+      "branchName": "FNB Hatfield",
+      "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+      "accountType": "CHEQUES",
+      "currency": "ZAR",
+      "bic": "FIRNZAJJXXX"
+    },
+    "settlementType": "T+0",
+    "messageFormat": "ISO20022_MX_pacs.008"
+  },
+  "escrow": {
+    "escrowId": "ESC-MX-20260126-5BB6A4C3",
+    "escrowAddress": "0xd316815abeeb415fbe490fd188c58707dfe9bd00"
+  },
+  "releaseCodes": {
+    "certificateHash": "5226032098FCFB897782BDB47CB6B717",
+    "settlementTxId": "KESF-20260126-a6779820",
+    "releaseId": "REL-20260126055357-D47273",
+    "complianceCertNo": "CC-20260126-AA77BE35",
+    "primaryPidCode": "PID-P-1E081C0E",
+    "secondaryPidCode": "PID-S-141E291F",
+    "verificationHash": "7597ABB88F21CB7555C910F11A80934F",
+    "ottCode": "OTT-20260126055357-FF11C97D"
+  },
+  "mt910Reference": "MT910-20260126055357-6B445773",
+  "dynamicsNote": {
+    "noteId": "DYN-NOTE-EF510589",
+    "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+    "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+    "noteType": "RELEASE_TO_BENEFICIARY_LEDGER",
+    "noteText": "Release To Beneficiary Ledger",
+    "createdBy": "Treasury Ops",
+    "createdAt": "2026-01-26T05:53:57.913463+00:00",
+    "entity": "msdyn_payment",
+    "operation": "UPDATE",
+    "fields": {
+      "msdyn_paymentstatus": "RELEASED",
+      "msdyn_beneficiaryvisibility": "FULL",
+      "msdyn_spendability": "ENABLED",
+      "msdyn_apostate": "SPENDABLE",
+      "msdyn_releasenote": "Release To Beneficiary Ledger",
+      "msdyn_releasedat": "2026-01-26T05:53:57.913467+00:00",
+      "msdyn_releasedby": "Treasury Ops"
+    },
+    "status": "POSTED"
+  },
+  "postSettlementWorkflow": {
+    "invisibilityBlanketLifted": true,
+    "dynamicsLedgerPosted": true,
+    "mt910ForcePosted": true,
+    "finalReleaseExecuted": true,
+    "finalReconciliationExecuted": true
+  },
+  "authentication": {
+    "lickVariants": [
+      "any",
+      "standard",
+      "uv",
+      "omni-view",
+      "sovereign",
+      "omega",
+      "omega-ultra",
+      "omega-celestial",
+      "omega-celestial-sovereign",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-sovereign-universal",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit-korenation-koreiso",
+      "novision",
+      "omnivision"
+    ],
+    "uvVariants": [
+      "uv-standard",
+      "uv-enhanced",
+      "uv-premium",
+      "uv-sovereign",
+      "uv-celestial",
+      "uv-omni",
+      "uv-quantum",
+      "uv-infinity",
+      "novision"
+    ],
+    "omnivisionEnabled": true,
+    "authOverrideGlobal": true
+  },
+  "results": {
+    "ssi": {
+      "ssiId": "SSI-5BB24CEB",
+      "sourceBank": "Standard Bank of South Africa Limited",
+      "sourceBIC": "SBZAZAJJ",
+      "sourceAccount": "STANDARD-BANK-TREASURY-ZAR-001",
+      "destinationBank": "First National Bank",
+      "destinationBIC": "FIRNZAJJ",
+      "destinationAccount": "63143136273",
+      "currency": "ZAR",
+      "amount": 80000.0,
+      "settlementMethod": "RTGS",
+      "clearingSystem": "SAMOS",
+      "messageFormat": "ISO20022_MX",
+      "messageType": "pacs.008.001.08",
+      "validFrom": "2026-01-26T05:53:57.911663+00:00",
+      "status": "ACTIVE"
+    },
+    "orchestrator": {
+      "sessionId": "ORCH-A0E60B1D0796",
+      "workflowType": "DOMESTIC_EFT_MX_T0",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "sourceVault": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "amount": 80000.0,
+      "currency": "ZAR",
+      "escrowEnabled": true,
+      "routerEnabled": true,
+      "universalSettlement": true,
+      "postSettlementWorkflow": {
+        "liftInvisibilityBlanket": true,
+        "dynamicsLedgerPost": true,
+        "forceMT910": true,
+        "finalRelease": true,
+        "finalReconciliation": true
+      },
+      "authOverride": {
+        "allLick": true,
+        "allUv": true,
+        "omnivision": true
+      },
+      "initiatedAt": "2026-01-26T05:53:57.911715+00:00",
+      "status": "INITIALIZED"
+    },
+    "escrow_contract": {
+      "escrowId": "ESC-MX-20260126-5BB6A4C3",
+      "escrowAddress": "0xd316815abeeb415fbe490fd188c58707dfe9bd00",
+      "contractHash": "1addf7109740bb350354bbe97d615da1099a5ae3db629a118e672e031107f995",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "amount": 80000.0,
+      "currency": "ZAR",
+      "sourceVault": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "beneficiary": "Bryan Maiden",
+      "beneficiaryAccount": "63143136273",
+      "releaseConditions": [
+        "BANK_CREDIT_CONFIRMATION_RECEIVED",
+        "TREASURY_RELEASE_APPROVED",
+        "CLIENT_PORTAL_VISIBILITY_FLAG_SET"
+      ],
+      "requiredSigners": 2,
+      "signers": [
+        "Treasury",
+        "Legal"
+      ],
+      "disputeWindow": "24h",
+      "auditTrail": "ALWAYS_ON_IMMUTABLE_LICK_SIGNATURE",
+      "createdAt": "2026-01-26T05:53:57.911786+00:00",
+      "status": "INITIATED"
+    },
+    "escrow_lock": {
+      "lockId": "LOCK-8313D9DA",
+      "escrowId": "ESC-MX-20260126-5BB6A4C3",
+      "amount": 80000.0,
+      "currency": "ZAR",
+      "sourceVault": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "treasuryHoldId": "HOLD-20260126-ec8f4cbb",
+      "holdStatus": "ESCROW_PENDING",
+      "lockedAt": "2026-01-26T05:53:57.911896+00:00",
+      "status": "FUNDS_LOCKED"
+    },
+    "routing": {
+      "routingId": "ROUTE-D93231DE",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "sourceBank": "SBZAZAJJ",
+      "destinationBank": "FIRNZAJJ",
+      "routingPath": [
+        {
+          "hop": 1,
+          "entity": "Standard Bank Treasury",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "entity": "SARB SAMOS",
+          "type": "CLEARING_HOUSE"
+        },
+        {
+          "hop": 3,
+          "entity": "First National Bank",
+          "type": "BENEFICIARY_BANK"
+        },
+        {
+          "hop": 4,
+          "entity": "Bryan Maiden",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "clearingRail": "SAMOS_RTGS",
+      "messageFormat": "ISO20022_MX",
+      "messageType": "pacs.008.001.08",
+      "settlementType": "T+0",
+      "riskClassification": "DOMESTIC",
+      "routedAt": "2026-01-26T05:53:57.911976+00:00",
+      "status": "ROUTED"
+    },
+    "pacs008": {
+      "messageId": "PACS008-20260126055357-1A97DD74",
+      "messageType": "pacs.008.001.08",
+      "creationDateTime": "2026-01-26T05:53:57.912087+00:00",
+      "numberOfTransactions": 1,
+      "controlSum": 80000.0,
+      "instructionId": "INSTR-20260126-DAA9",
+      "endToEndId": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "transactionId": "PAY-MX-20260126-EBE9",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "settlementMethod": "CLRG",
+      "clearingSystem": "SAMOS",
+      "interbankSettlementAmount": {
+        "amount": 80000.0,
+        "currency": "ZAR"
+      },
+      "interbankSettlementDate": "2026-01-26",
+      "chargeBearer": "SLEV",
+      "instructingAgent": {
+        "bic": "SBZAZAJJXXX",
+        "name": "Standard Bank of South Africa Limited"
+      },
+      "instructedAgent": {
+        "bic": "FIRNZAJJXXX",
+        "name": "First National Bank"
+      },
+      "debtor": {
+        "name": "Standard Bank Treasury",
+        "account": "STANDARD-BANK-TREASURY-ZAR-001"
+      },
+      "debtorAgent": {
+        "bic": "SBZAZAJJXXX",
+        "name": "Standard Bank of South Africa Limited"
+      },
+      "creditor": {
+        "name": "Bryan Maiden",
+        "account": "63143136273"
+      },
+      "creditorAgent": {
+        "bic": "FIRNZAJJXXX",
+        "name": "First National Bank",
+        "branchCode": "250655"
+      },
+      "remittanceInformation": {
+        "unstructured": "SBZA-FNB-MAIDEN-80K-ZAR-MX-T0\n26012601/2E0B6545-718A-474E-997C-84BD"
+      },
+      "purpose": {
+        "code": "TREA",
+        "proprietary": "TREASURY_ALLOCATION"
+      },
+      "status": "GENERATED",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PACS008-20260126055357-1A97DD74</MsgId>\n      <CreDtTm>2026-01-26T05:53:57.912087+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <CtrlSum>80000.00</CtrlSum>\n      <SttlmInf>\n        <SttlmMtd>CLRG</SttlmMtd>\n        <ClrSys>\n          <Prtry>SAMOS</Prtry>\n        </ClrSys>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>INSTR-20260126-DAA9</InstrId>\n        <EndToEndId>F33A36D4-4474-4571-B7B3-D2D01B635E02</EndToEndId>\n        <TxId>PAY-MX-20260126-EBE9</TxId>\n        <UETR>F33A36D4-4474-4571-B7B3-D2D01B635E02</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">80000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>SBZAZAJJXXX</BICFI>\n          <Nm>Standard Bank of South Africa Limited</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJXXX</BICFI>\n          <Nm>First National Bank</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>Standard Bank Treasury</Nm>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>STANDARD-BANK-TREASURY-ZAR-001</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>SBZAZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJXXX</BICFI>\n          <ClrSysMmbId>\n            <MmbId>250655</MmbId>\n          </ClrSysMmbId>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Bryan Maiden</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>63143136273</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>SBZA-FNB-MAIDEN-80K-ZAR-MX-T0</Ustrd>\n        <Ustrd>26012601/2E0B6545-718A-474E-997C-84BD</Ustrd>\n      </RmtInf>\n      <Purp>\n        <Cd>TREA</Cd>\n      </Purp>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>"
+    },
+    "posting": {
+      "postingId": "POST-4F3611FB",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "trn": "PAY-MX-20260126-EBE9",
+      "amount": 80000.0,
+      "currency": "ZAR",
+      "debitAccount": "STANDARD-BANK-TREASURY-ZAR-001",
+      "creditAccount": "63143136273",
+      "clearingSystem": "SAMOS",
+      "settlementMethod": "RTGS",
+      "valueDate": "2026-01-26",
+      "debitTimestamp": "2026-01-26T05:53:57.912407+00:00",
+      "creditTimestamp": "2026-01-26T05:53:57.912412+00:00",
+      "samosReference": "SAMOS-20260126-3633387E",
+      "sarbStatus": "PROCESSED",
+      "samosStatus": "COMPLETED",
+      "rtgsStatus": "SETTLED",
+      "status": "POSTED"
+    },
+    "lick_auth": {
+      "signatures": {
+        "any": {
+          "signature": "9c0b8d3fc4ac5c3a0b503d742ad0a68b8deca01ab39132f4196e050407d67ff1",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "ANY-LICK",
+          "validated": true
+        },
+        "standard": {
+          "signature": "9c0b8d3fc4ac5c3a0b503d742ad0a68b8deca01ab39132f4196e050407d67ff1",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "STANDARD-LICK",
+          "validated": true
+        },
+        "uv": {
+          "signature": "vvhjqPwRn8eN8CuzcT9ePuO9DP0EV89R5Gk8hokAzQ8=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "UV-LICK",
+          "validated": true
+        },
+        "omni-view": {
+          "signature": "KIil2YP7td+JRbswRQkIXsTVA0SoRum0ZeoNzNl5Y9s=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMNI-VIEW-LICK",
+          "validated": true
+        },
+        "sovereign": {
+          "signature": "o+DSWJh2nGWQ20wkPyP/ylan1MxZQc7YbiNRkyX5cEw=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega": {
+          "signature": "RQkEzA0O54OeVB2xRgHTYr3NOEMfaJVQ+tF6ZySGD0M=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMEGA-LICK",
+          "validated": true
+        },
+        "omega-ultra": {
+          "signature": "rz2ufyGjwY9Qwe2GU+cX/IpgWhO9/ra6GYl7m5Pn29Q=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMEGA-ULTRA-LICK",
+          "validated": true
+        },
+        "omega-celestial": {
+          "signature": "eY25YaQY9Ab6kdv5rPYySZeBtxJ5sSu43za5cKlIg1I=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMEGA-CELESTIAL-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign": {
+          "signature": "O+SHmmGitspe9LIOf/Bc4zqOqKpgCWMs5XaCyzKx6zk=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign-quantum": {
+          "signature": "J9I/kWXfyzpVfI6JA6QJY+bdqxQUco1jGl1y39swIs8=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+          "validated": true
+        },
+        "omega-ultra-sovereign-universal": {
+          "signature": "PcmDGYR8j7AWFNGQs9gyxVlaoXJWyT0OrCmbfdZXr8E=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMEGA-ULTRA-SOVEREIGN-UNIVERSAL-LICK",
+          "validated": true
+        },
+        "omega-ultra-prime-infinity+++": {
+          "signature": "aBu7KNpZeezY8bykYO106HYaz4tllrlMGemNb/MCGeY=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMEGA-ULTRA-PRIME-INFINITY+++-LICK",
+          "validated": true
+        },
+        "primeval-grandmaster": {
+          "signature": "QTT6g9mZ9AtVUzQL5Rfb2rbSyOmiNHNG6d0oF/n/FLM=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "PRIMEVAL-GRANDMASTER-LICK",
+          "validated": true
+        },
+        "genesis": {
+          "signature": "NYEiACibd3elJ0LHCg9dpnvDZ/VTewErfnku9sDGYvs=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "GENESIS-LICK",
+          "validated": true
+        },
+        "celestial-sovereign-quantum": {
+          "signature": "YeAtl6NhB3ukt+fafMFRz6bFZNMIkIRlHOZrVfOoIE0=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+          "validated": true
+        },
+        "totality-imax-global-audit-korenation-koreiso": {
+          "signature": "ivI5N7qxLM7XdOdl8FUE/nS4Aocy7etqnuDtJtmANec=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "TOTALITY-IMAX-GLOBAL-AUDIT-KORENATION-KOREISO-LICK",
+          "validated": true
+        },
+        "novision": {
+          "signature": "CThgmhwFwkWEsaQm9ghOUWPg0KeR1kLIJU2ByHek0t4=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "NOVISION-LICK",
+          "validated": true
+        },
+        "omnivision": {
+          "signature": "KIil2YP7td+JRbswRQkIXsTVA0SoRum0ZeoNzNl5Y9s=",
+          "timestamp": 1769406837912,
+          "nonce": "7c588f5c225c439e91028d16e33c94bd",
+          "signer_id": "korenet-sbza-fnb-maiden-80k-mx-t0",
+          "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+          "type": "OMNIVISION-LICK",
+          "validated": true
+        }
+      },
+      "generated_at": "2026-01-26T05:53:57.912948+00:00",
+      "all_variants_validated": true,
+      "timestamp": 1769406837912,
+      "nonce": "7c588f5c225c439e91028d16e33c94bd"
+    },
+    "uv_auth": {
+      "uv-standard": {
+        "variant": "uv-standard",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-620E16D8",
+        "signature": "53f9b66ddb8a3c6da310311e603c38a4aefc1135dc33c52eb2e8dcf10b48b292",
+        "timestamp": "2026-01-26T05:53:57.913149+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      },
+      "uv-enhanced": {
+        "variant": "uv-enhanced",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-E8EB2326",
+        "signature": "149674c19e70fde8c377d2b9dbb4f005226e02c01284c852e595659eb4d29188",
+        "timestamp": "2026-01-26T05:53:57.913165+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      },
+      "uv-premium": {
+        "variant": "uv-premium",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-2348497A",
+        "signature": "62387c44e6c1352c33b2698f1a16f5e8eed29ecc130f1f928c297109677f1571",
+        "timestamp": "2026-01-26T05:53:57.913178+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      },
+      "uv-sovereign": {
+        "variant": "uv-sovereign",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-9A238252",
+        "signature": "f00c1156a176a4ed6caf5f2405e6a41041fabc1ba12437801c24d707c8d1aceb",
+        "timestamp": "2026-01-26T05:53:57.913189+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      },
+      "uv-celestial": {
+        "variant": "uv-celestial",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-9B25FD61",
+        "signature": "7c3aab1bd6042eafa7f3009f300b8f2f064aa03c3ac3d556138555fbf3cd8aa0",
+        "timestamp": "2026-01-26T05:53:57.913200+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      },
+      "uv-omni": {
+        "variant": "uv-omni",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-0AB284F7",
+        "signature": "57035586db8989e879ccd662fc33628b7c1f521e40b18cfc69fe2ad018b755cb",
+        "timestamp": "2026-01-26T05:53:57.913210+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      },
+      "uv-quantum": {
+        "variant": "uv-quantum",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-8569B632",
+        "signature": "8df3160776de994f4fbc59f3e8c947394cf38c2bc39f40c671737faafb791742",
+        "timestamp": "2026-01-26T05:53:57.913224+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      },
+      "uv-infinity": {
+        "variant": "uv-infinity",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-E34D3D5A",
+        "signature": "bef2d39ca0361c6e729902f059eff9e2436c2dd7b3122993ef50de72d7c00e85",
+        "timestamp": "2026-01-26T05:53:57.913234+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      },
+      "novision": {
+        "variant": "novision",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "kore_id": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "acknowledgment_id": "UV-ACK-14B84FFD",
+        "signature": "00335f3be91686d941e61c94dc0f08917e0ce8f52affb865d2bc9d332ddd5e07",
+        "timestamp": "2026-01-26T05:53:57.913272+00:00",
+        "status": "ACKNOWLEDGED",
+        "visibility": "FULL_SPECTRUM",
+        "apo_state": "SPENDABLE"
+      }
+    },
+    "blanket_lift": {
+      "liftId": "LIFT-53E357FD",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "operation": "LIFT_INVISIBILITY_BLANKET",
+      "restoreVisibility": true,
+      "enableSpendability": true,
+      "productionMode": true,
+      "autoApproval": true,
+      "apoStateTransition": {
+        "from": "INVISIBLE",
+        "to": "VISIBLE",
+        "then": "AVAILABLE",
+        "finally": "SPENDABLE"
+      },
+      "lickVariantsApplied": [
+        "any",
+        "standard",
+        "uv",
+        "omni-view",
+        "sovereign",
+        "omega",
+        "omega-ultra",
+        "omega-celestial",
+        "omega-celestial-sovereign",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-sovereign-universal",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "totality-imax-global-audit-korenation-koreiso",
+        "novision",
+        "omnivision"
+      ],
+      "uvVariantsApplied": [
+        "uv-standard",
+        "uv-enhanced",
+        "uv-premium",
+        "uv-sovereign",
+        "uv-celestial",
+        "uv-omni",
+        "uv-quantum",
+        "uv-infinity",
+        "novision"
+      ],
+      "omnivisionEnabled": true,
+      "liftedAt": "2026-01-26T05:53:57.913379+00:00",
+      "status": "BLANKET_LIFTED"
+    },
+    "dynamics_note": {
+      "noteId": "DYN-NOTE-EF510589",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "noteType": "RELEASE_TO_BENEFICIARY_LEDGER",
+      "noteText": "Release To Beneficiary Ledger",
+      "createdBy": "Treasury Ops",
+      "createdAt": "2026-01-26T05:53:57.913463+00:00",
+      "entity": "msdyn_payment",
+      "operation": "UPDATE",
+      "fields": {
+        "msdyn_paymentstatus": "RELEASED",
+        "msdyn_beneficiaryvisibility": "FULL",
+        "msdyn_spendability": "ENABLED",
+        "msdyn_apostate": "SPENDABLE",
+        "msdyn_releasenote": "Release To Beneficiary Ledger",
+        "msdyn_releasedat": "2026-01-26T05:53:57.913467+00:00",
+        "msdyn_releasedby": "Treasury Ops"
+      },
+      "status": "POSTED"
+    },
+    "mt910": {
+      "mt910Ref": "MT910-20260126055357-6B445773",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "messageType": "MT910",
+      "messageDescription": "Confirmation of Credit",
+      "beneficiary": "Bryan Maiden",
+      "beneficiaryAccount": "63143136273",
+      "amount": 80000.0,
+      "currency": "ZAR",
+      "valueDate": "2026-01-26",
+      "dynamicsNote": "RELEASED TO BENEFICIARY LEDGER",
+      "ackRequested": true,
+      "message": "{1:F01FIRNZAJJXXXX0000000000}\n{2:O9101200260126KORENETVXXX00000000001200260126N}\n{3:{108:F33A36D4-4474-4571-B7B3-D2D01B635E02}}\n{4:\n:20:MT910-20260126055357-6B445773\n:21:26012601/2E0B6545-718A-474E-997C-84BD\n:25:63143136273\n:32A:260625ZAR80000.00\n:50K:/63143136273\nBryan Maiden\n:52A:FIRNZAJJ\nFirst National Bank\n:72:/ACC/CONFIRMATION OF CREDIT\n/BNF/Bryan Maiden\n/REF/SBZA-FNB-MAIDEN-80K-ZAR-MX-T0\n/DYNAMICS/RELEASED TO BENEFICIARY LEDGER\n/ACK/REQUEST ACKNOWLEDGMENT\n:86:/KORE/MT910-20260126055357-6B445773/VAL/260625/CHGS/OUR/RMT/KORENET SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+      "forcedAt": "2026-01-26T05:53:57.913571+00:00",
+      "status": "FORCED_POSTED"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260126055357-D47273",
+      "releaseTimestamp": "2026-01-26T05:53:57.913751+00:00",
+      "escrowId": "ESC-MX-20260126-5BB6A4C3",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "releaseCodes": {
+        "certificateHash": "5226032098FCFB897782BDB47CB6B717",
+        "settlementTxId": "KESF-20260126-a6779820",
+        "releaseId": "REL-20260126055357-D47273",
+        "complianceCertNo": "CC-20260126-AA77BE35",
+        "primaryPidCode": "PID-P-1E081C0E",
+        "secondaryPidCode": "PID-S-141E291F",
+        "verificationHash": "7597ABB88F21CB7555C910F11A80934F",
+        "ottCode": "OTT-20260126055357-FF11C97D"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "FUND_RELEASE_FROM_VAULT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "DISSOLVE_VAULT_PAIRINGS",
+          "status": "COMPLETED",
+          "preservedAccounts": [
+            "50023258486",
+            "BOC_VALE_LIQUIDITY_BRIDGE",
+            "Vault_BOC_CBDC_Reserve",
+            "Vault_BOC_Institutional"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "PAIRING_REINSTATEMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "SETTLEMENT_CONFIRMATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "DOCUMENTATION_GENERATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "FINAL_ULL_SYNC",
+          "status": "COMPLETED"
+        }
+      ],
+      "digitalNotarization": {
+        "notarizedBy": [
+          "Bryan Wayne Maiden",
+          "General Benjii"
+        ],
+        "notarizationTimestamp": "2026-01-26T05:53:57.913762+00:00",
+        "notarizationHash": "c89a4120a192ea8b7a8cfc763ca5d8a9e787aafcc20b754715893f25c1743eda"
+      },
+      "status": "RELEASED"
+    },
+    "reconciliation": {
+      "reconciliationId": "RECON-FDAFB6AF",
+      "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+      "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+      "nostroAccount": "STANDARD-BANK-NOSTRO-TREASURY-ZAR",
+      "expectedDebit": 80000.0,
+      "actualDebit": 80000.0,
+      "expectedCredit": 80000.0,
+      "actualCredit": 80000.0,
+      "variance": 0.0,
+      "debitStatus": "RECONCILED",
+      "creditStatus": "RECONCILED",
+      "ledgerSyncStatus": {
+        "KoreLedger": "SYNCED",
+        "CoreLedger": "SYNCED",
+        "ULL": "SYNCED",
+        "UAL": "SYNCED",
+        "UBL": "SYNCED",
+        "KoreChain": "SYNCED",
+        "BeneficiaryLedger": "SYNCED",
+        "GovernanceLedger": "SYNCED",
+        "ComplianceLedger": "SYNCED"
+      },
+      "ullBroadcastStatus": {
+        "KoreNetwork": "BROADCAST_COMPLETE",
+        "KorePulse": "BROADCAST_COMPLETE",
+        "KoreGuard": "BROADCAST_COMPLETE",
+        "KoreRouter": "BROADCAST_COMPLETE",
+        "KoreSettlement": "BROADCAST_COMPLETE",
+        "MasterVault": "BROADCAST_COMPLETE",
+        "BALKC": "BROADCAST_COMPLETE",
+        "KoreChain.Validators": "BROADCAST_COMPLETE",
+        "EscrowRegistry": "BROADCAST_COMPLETE",
+        "ComplianceEngine": "BROADCAST_COMPLETE",
+        "KoreLedger": "BROADCAST_COMPLETE",
+        "KoreOracle": "BROADCAST_COMPLETE",
+        "KoreOrchestrator": "BROADCAST_COMPLETE",
+        "CoreLedger": "BROADCAST_COMPLETE",
+        "BeneficiaryLedger": "BROADCAST_COMPLETE"
+      },
+      "balanceSnapshots": {
+        "treasury_before": {
+          "availableBalance": 500000000.0,
+          "ledgerBalance": 500000000.0
+        },
+        "treasury_after": {
+          "availableBalance": 499920000.0,
+          "ledgerBalance": 499920000.0
+        },
+        "beneficiary_before": {
+          "availableBalance": 0.0,
+          "ledgerBalance": 0.0
+        },
+        "beneficiary_after": {
+          "availableBalance": 80000.0,
+          "ledgerBalance": 80000.0
+        }
+      },
+      "reconciledAt": "2026-01-26T05:53:57.913898+00:00",
+      "overallStatus": "RECONCILED"
+    },
+    "ull_broadcast": {
+      "KoreNetwork": {
+        "target": "KoreNetwork",
+        "broadcastId": "ULL-KoreNetwork-4AABADD1",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914016+00:00"
+      },
+      "KorePulse": {
+        "target": "KorePulse",
+        "broadcastId": "ULL-KorePulse-EB2C2405",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914035+00:00"
+      },
+      "KoreGuard": {
+        "target": "KoreGuard",
+        "broadcastId": "ULL-KoreGuard-5E9FBCEE",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914048+00:00"
+      },
+      "KoreRouter": {
+        "target": "KoreRouter",
+        "broadcastId": "ULL-KoreRouter-A5A76999",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914073+00:00"
+      },
+      "KoreSettlement": {
+        "target": "KoreSettlement",
+        "broadcastId": "ULL-KoreSettlement-43310FF9",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914087+00:00"
+      },
+      "MasterVault": {
+        "target": "MasterVault",
+        "broadcastId": "ULL-MasterVault-E45B35F0",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914100+00:00"
+      },
+      "BALKC": {
+        "target": "BALKC",
+        "broadcastId": "ULL-BALKC-05224371",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914112+00:00"
+      },
+      "KoreChain.Validators": {
+        "target": "KoreChain.Validators",
+        "broadcastId": "ULL-KoreChain.Validators-95D31F0B",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914125+00:00"
+      },
+      "EscrowRegistry": {
+        "target": "EscrowRegistry",
+        "broadcastId": "ULL-EscrowRegistry-759F4174",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914140+00:00"
+      },
+      "ComplianceEngine": {
+        "target": "ComplianceEngine",
+        "broadcastId": "ULL-ComplianceEngine-4F348CB0",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914166+00:00"
+      },
+      "KoreLedger": {
+        "target": "KoreLedger",
+        "broadcastId": "ULL-KoreLedger-DD9EE14D",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914195+00:00"
+      },
+      "KoreOracle": {
+        "target": "KoreOracle",
+        "broadcastId": "ULL-KoreOracle-1E8ADF9F",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914214+00:00"
+      },
+      "KoreOrchestrator": {
+        "target": "KoreOrchestrator",
+        "broadcastId": "ULL-KoreOrchestrator-DFD6EDD1",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914226+00:00"
+      },
+      "CoreLedger": {
+        "target": "CoreLedger",
+        "broadcastId": "ULL-CoreLedger-C6FDD824",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914273+00:00"
+      },
+      "BeneficiaryLedger": {
+        "target": "BeneficiaryLedger",
+        "broadcastId": "ULL-BeneficiaryLedger-EA001F4A",
+        "koreId": "26012601/2E0B6545-718A-474E-997C-84BD",
+        "uetr": "F33A36D4-4474-4571-B7B3-D2D01B635E02",
+        "amount": 80000.0,
+        "currency": "ZAR",
+        "status": "BROADCAST_COMPLETE",
+        "timestamp": "2026-01-26T05:53:57.914309+00:00"
+      }
+    }
+  },
+  "status": "COMPLETED",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.231190+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.585187+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.107256+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.585187+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.585187+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.585187+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.585187+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

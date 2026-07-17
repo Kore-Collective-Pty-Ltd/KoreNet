@@ -1,0 +1,395 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: symbolic-reasoning
+  labels:
+    name: symbolic-reasoning
+    ai-type: symbolic
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: symbolic-reasoning
+  namespace: symbolic-reasoning
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: symbolic-config
+  namespace: symbolic-reasoning
+data:
+  reasoning_config.json: |
+    {
+      "symbolic_ai_engine": {
+        "enabled": true,
+        "reasoning_modes": ["deductive", "inductive", "abductive", "analogical"],
+        "knowledge_representation": ["first_order_logic", "description_logic", "semantic_networks", "ontologies"],
+        "inference_engines": ["forward_chaining", "backward_chaining", "resolution", "unification"]
+      },
+      "rule_engine": {
+        "enabled": true,
+        "rule_types": ["business_rules", "compliance_rules", "risk_rules", "fraud_rules"],
+        "rule_languages": ["drools", "jess", "clips", "prolog"],
+        "conflict_resolution": "priority_based"
+      },
+      "decision_trees": {
+        "enabled": true,
+        "algorithms": ["id3", "c4.5", "cart", "random_forest", "gradient_boosting"],
+        "pruning_methods": ["pre_pruning", "post_pruning", "cost_complexity"],
+        "ensemble_methods": true
+      },
+      "ontology_management": {
+        "enabled": true,
+        "ontology_languages": ["owl", "rdf", "rdfs", "skos"],
+        "reasoning_services": ["classification", "consistency_checking", "query_answering"],
+        "ontology_repositories": ["financial_ontology", "payment_ontology", "compliance_ontology"]
+      },
+      "integration_modules": {
+        "Livinci": {
+          "enabled": true,
+          "use_cases": ["economic_policy_reasoning", "market_analysis", "forecasting"],
+          "reasoning_type": "hybrid"
+        },
+        "InvisibleHand": {
+          "enabled": true,
+          "use_cases": ["market_stability", "liquidity_management", "risk_assessment"],
+          "reasoning_type": "deductive"
+        },
+        "Benjii": {
+          "enabled": true,
+          "use_cases": ["command_decision", "resource_allocation", "strategic_planning"],
+          "reasoning_type": "abductive"
+        },
+        "Sentinel": {
+          "enabled": true,
+          "use_cases": ["threat_detection", "compliance_verification", "fraud_prevention"],
+          "reasoning_type": "inductive"
+        },
+        "KoreGuard": {
+          "enabled": true,
+          "use_cases": ["security_policy", "access_control", "audit_analysis"],
+          "reasoning_type": "rule_based"
+        }
+      },
+      "knowledge_bases": {
+        "financial_kb": {
+          "domain": "financial_services",
+          "facts": 1000000,
+          "rules": 50000,
+          "ontologies": ["swift", "iso20022", "fatf", "basel"]
+        },
+        "compliance_kb": {
+          "domain": "regulatory_compliance",
+          "facts": 500000,
+          "rules": 100000,
+          "ontologies": ["kyc", "aml", "cft", "gdpr"]
+        },
+        "risk_kb": {
+          "domain": "risk_management",
+          "facts": 250000,
+          "rules": 25000,
+          "ontologies": ["credit_risk", "market_risk", "operational_risk"]
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: symbolic-reasoning
+  namespace: symbolic-reasoning
+  labels:
+    app: symbolic-reasoning
+    version: "7.7.7"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: symbolic-reasoning
+  template:
+    metadata:
+      labels:
+        app: symbolic-reasoning
+        version: "7.7.7"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: symbolic-reasoning
+      containers:
+      - name: symbolic-reasoning
+        image: korenetsacr.azurecr.io/symbolic-reasoning:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 50058
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080;http://+:50058"
+        - name: REASONING_MODE
+          value: "HYBRID"
+        - name: ENABLE_DEDUCTIVE_REASONING
+          value: "true"
+        - name: ENABLE_INDUCTIVE_REASONING
+          value: "true"
+        - name: ENABLE_ABDUCTIVE_REASONING
+          value: "true"
+        - name: ENABLE_RULE_ENGINE
+          value: "true"
+        - name: ENABLE_DECISION_TREES
+          value: "true"
+        - name: ENABLE_ONTOLOGY_REASONING
+          value: "true"
+        - name: KNOWLEDGE_BASE_ENDPOINT
+          value: "http://knowledge-base.symbolic-reasoning:8081"
+        - name: RULE_ENGINE_ENDPOINT
+          value: "http://rule-engine.symbolic-reasoning:8082"
+        - name: LIVINCI_SERVICE_ENDPOINT
+          value: "livinci-orchestrator.korenation:8080"
+        - name: INVISIBLE_HAND_ENDPOINT
+          value: "invisible-hand.korenation:8080"
+        - name: BENJII_SERVICE_ENDPOINT
+          value: "benjii-controlplane.korenation:8080"
+        - name: AI_MODEL_ENDPOINT
+          value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: symbolic-db-credentials
+              key: connection-string
+        - name: NEO4J_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: neo4j-credentials
+              key: connection-string
+        - name: REDIS_ENDPOINT
+          value: "korenet-redis.redis.cache.windows.net:6380"
+        - name: AZURE_KEY_VAULT_URI
+          value: "https://wildcardcloudcert.vault.azure.net/"
+        - name: TLS_CERT_SECRET_NAME
+          value: "wildcardcloudcert"
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+          readOnly: true
+        - name: knowledge-base
+          mountPath: /app/kb
+        - name: tls-certs
+          mountPath: /app/certs
+          readOnly: true
+        resources:
+          requests:
+            memory: "8Gi"
+            cpu: "4000m"
+          limits:
+            memory: "16Gi"
+            cpu: "8000m"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      volumes:
+      - name: config
+        configMap:
+          name: symbolic-config
+      - name: knowledge-base
+        persistentVolumeClaim:
+          claimName: knowledge-base-pvc
+      - name: tls-certs
+        secret:
+          secretName: wildcardcloudcert-fullchain
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: knowledge-base-pvc
+  namespace: symbolic-reasoning
+spec:
+  accessModes:
+  - ReadWriteMany
+  storageClassName: azurefile-premium
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: symbolic-reasoning
+  namespace: symbolic-reasoning
+  labels:
+    app: symbolic-reasoning
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 50058
+    targetPort: 50058
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  selector:
+    app: symbolic-reasoning
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: neo4j
+  namespace: symbolic-reasoning
+  labels:
+    app: neo4j
+spec:
+  serviceName: neo4j
+  replicas: 3
+  selector:
+    matchLabels:
+      app: neo4j
+  template:
+    metadata:
+      labels:
+        app: neo4j
+    spec:
+      containers:
+      - name: neo4j
+        image: neo4j:5.15-enterprise
+        ports:
+        - name: http
+          containerPort: 7474
+        - name: bolt
+          containerPort: 7687
+        env:
+        - name: NEO4J_AUTH
+          valueFrom:
+            secretKeyRef:
+              name: neo4j-credentials
+              key: auth
+        - name: NEO4J_ACCEPT_LICENSE_AGREEMENT
+          value: "yes"
+        - name: NEO4J_dbms_mode
+          value: "CORE"
+        - name: NEO4J_causal__clustering_initial__discovery__members
+          value: "neo4j-0.neo4j:5000,neo4j-1.neo4j:5000,neo4j-2.neo4j:5000"
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        - name: logs
+          mountPath: /logs
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2000m"
+          limits:
+            memory: "8Gi"
+            cpu: "4000m"
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: managed-premium
+      resources:
+        requests:
+          storage: 100Gi
+  - metadata:
+      name: logs
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: managed-premium
+      resources:
+        requests:
+          storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: neo4j
+  namespace: symbolic-reasoning
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 7474
+    targetPort: 7474
+  - name: bolt
+    port: 7687
+    targetPort: 7687
+  selector:
+    app: neo4j
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: symbolic-db-credentials
+  namespace: symbolic-reasoning
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=symbolic;Username=symbolic;Password=PLACEHOLDER_PASSWORD"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: neo4j-credentials
+  namespace: symbolic-reasoning
+type: Opaque
+stringData:
+  auth: "neo4j/PLACEHOLDER_NEO4J_PASSWORD"
+  connection-string: "bolt://neo4j:7687"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: symbolic-reasoning-hpa
+  namespace: symbolic-reasoning
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: symbolic-reasoning
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

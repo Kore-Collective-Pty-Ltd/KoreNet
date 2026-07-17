@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-AHI-20260118_181656-988DBC55",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AHI",
+    "name": "AFFIN HWANG INVESTMENT BANK BERHAD",
+    "swift": "AFIDMYK1",
+    "region": "ASIA_EAST",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "AFFIN HWANG INVESTMENT BANK BERHAD Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "AFFIN HWANG INVESTMENT BANK BERHAD Treasury",
+    "compliance": "AFFIN HWANG INVESTMENT BANK BERHAD Compliance",
+    "operations": "AFFIN HWANG INVESTMENT BANK BERHAD Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "PBOC",
+    "CBIRC",
+    "MAS",
+    "HKMA"
+  ],
+  "lick_signature": "LICK-B4D2436A46111FB85728A6C89D17E013",
+  "confirmation_hash": "859082bff3c7f3f4761fe3125559232800c8b408c2bec61352458fd8a45d3cb4"
+}

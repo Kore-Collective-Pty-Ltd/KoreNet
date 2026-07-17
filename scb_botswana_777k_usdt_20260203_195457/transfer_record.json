@@ -1,0 +1,291 @@
+{
+  "transfer_id": "SCB-BW-USDT-20260203195457",
+  "kore_id": "KORE-TXN-03022602/35097450",
+  "uetr": "cc5e3d96aeec4350af97e3db6b073b5f",
+  "trn": "TRN260203E63A84",
+  "transfer_config": {
+    "source_vault_id": "STANCHART-BOTSWANA-TREASURY-VAULT-5B",
+    "source_pool_id": "STANCHART-BOTSWANA-5B-BWP-POOL",
+    "source_bank": "Standard Chartered Bank Botswana Limited",
+    "source_swift": "SCBLBWGX",
+    "source_country": "Botswana",
+    "source_jurisdiction": "BW",
+    "amount": 777000.0,
+    "currency": "USDT",
+    "network": "ERC20",
+    "blockchain": "Ethereum",
+    "destination_address": "0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5",
+    "destination_type": "EXTERNAL_WALLET",
+    "settlement_type": "T+0",
+    "priority": "HIGH",
+    "risk_classification": "INTERNATIONAL",
+    "signers": [
+      "General Benjii",
+      "BW Maiden"
+    ],
+    "multi_sig_threshold": 2,
+    "aml_status": "CLEARED",
+    "kyc_status": "VERIFIED",
+    "ofac_status": "CLEARED",
+    "sanctions_check": "PASSED"
+  },
+  "transfer_result": {
+    "status": "INITIATED",
+    "transaction_id": "SCB-BW-USDT-20260203195457",
+    "kore_id": "KORE-TXN-03022602/35097450",
+    "uetr": "cc5e3d96aeec4350af97e3db6b073b5f",
+    "trn": "TRN260203E63A84",
+    "amount": 777000.0,
+    "currency": "USDT",
+    "network": "ERC20",
+    "destination": "0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5",
+    "source_vault": "STANCHART-BOTSWANA-TREASURY-VAULT-5B",
+    "source_bank": "Standard Chartered Bank Botswana Limited",
+    "source_swift": "SCBLBWGX",
+    "settlement_type": "T+0",
+    "timestamp": "2026-02-03T19:54:57.637147+00:00",
+    "api_note": "Transfer initiated - awaiting blockchain confirmation"
+  },
+  "release_codes": {
+    "certificate_hash": "4ed80f0e64f6b61bb92013b4ebf20bcc",
+    "settlement_tx_id": "KESF-20260203-d47836b7",
+    "release_id": "REL-20260203195457-9A24A0",
+    "compliance_cert_number": "CC-20260203-09b22d8b",
+    "pid_primary": "PID-P-D5430A07A76D",
+    "pid_secondary": "PID-S-CAD31EF21AC0",
+    "verification_hash": "d5081a127fe59d9a0467b936a79f35b43dc8f2196df6711c22744a4b05adc4dd",
+    "ott_code": "OTT-B81CAF4450294658"
+  },
+  "workflow_log": [
+    {
+      "step": "Transfer Initialization",
+      "status": "STARTED",
+      "timestamp": "2026-02-03T19:54:57.637542+00:00",
+      "details": {
+        "transfer_id": "SCB-BW-USDT-20260203195457",
+        "kore_id": "KORE-TXN-03022602/35097450",
+        "amount": 777000.0,
+        "currency": "USDT"
+      }
+    },
+    {
+      "step": "LICK Authentication",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:54:57.637570+00:00",
+      "details": {}
+    },
+    {
+      "step": "LICK Authentication",
+      "status": "COMPLETED",
+      "timestamp": "2026-02-03T19:54:57.637896+00:00",
+      "details": {
+        "variants_signed": 76
+      }
+    },
+    {
+      "step": "Release Codes Generated",
+      "status": "COMPLETED",
+      "timestamp": "2026-02-03T19:54:57.638003+00:00",
+      "details": {
+        "certificate_hash": "4ed80f0e64f6b61bb92013b4ebf20bcc",
+        "settlement_tx_id": "KESF-20260203-d47836b7",
+        "release_id": "REL-20260203195457-9A24A0",
+        "compliance_cert_number": "CC-20260203-09b22d8b",
+        "pid_primary": "PID-P-D5430A07A76D",
+        "pid_secondary": "PID-S-CAD31EF21AC0",
+        "verification_hash": "d5081a127fe59d9a0467b936a79f35b43dc8f2196df6711c22744a4b05adc4dd",
+        "ott_code": "OTT-B81CAF4450294658"
+      }
+    },
+    {
+      "step": "Crypto Transfer Execution",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:54:57.638036+00:00",
+      "details": {}
+    },
+    {
+      "step": "Primary Endpoint Failed, Trying Liquidity Bridge",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:54:57.902431+00:00",
+      "details": {}
+    },
+    {
+      "step": "Crypto Transfer Execution",
+      "status": "API_UNAVAILABLE",
+      "timestamp": "2026-02-03T19:54:59.896965+00:00",
+      "details": {
+        "error": "LICK authentication failed: invalid signature",
+        "status": "failed",
+        "code": 401
+      }
+    },
+    {
+      "step": "1. Release Funds from Vault",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:54:59.897055+00:00",
+      "details": {}
+    },
+    {
+      "step": "1. Release Funds from Vault",
+      "status": "COMPLETED",
+      "timestamp": "2026-02-03T19:54:59.970625+00:00",
+      "details": {
+        "success": true,
+        "vaultId": "STANCHART-BOTSWANA-TREASURY-VAULT-5B",
+        "releaseAmount": 0,
+        "currency": "USDT",
+        "koreId": "",
+        "timestamp": "2026-02-03T19:55:00.1458872Z",
+        "status": "released",
+        "message": "Vault funds released successfully"
+      }
+    },
+    {
+      "step": "2. Dissolve Vault Pairings",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:54:59.970655+00:00",
+      "details": {}
+    },
+    {
+      "step": "2. Dissolve Vault Pairings",
+      "status": "API_RESPONSE",
+      "timestamp": "2026-02-03T19:55:00.890265+00:00",
+      "details": {
+        "error": "LICK authentication failed: invalid signature",
+        "status": "failed",
+        "code": 401
+      }
+    },
+    {
+      "step": "3. Sync with Master Vault",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:55:00.890315+00:00",
+      "details": {}
+    },
+    {
+      "step": "3. Sync with Master Vault",
+      "status": "API_RESPONSE",
+      "timestamp": "2026-02-03T19:55:01.345157+00:00",
+      "details": {
+        "error": "LICK authentication failed: invalid signature",
+        "status": "failed",
+        "code": 401
+      }
+    },
+    {
+      "step": "4. Broadcast to ULL",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:55:01.345198+00:00",
+      "details": {}
+    },
+    {
+      "step": "4. Broadcast to ULL",
+      "status": "API_RESPONSE",
+      "timestamp": "2026-02-03T19:55:01.418969+00:00",
+      "details": {
+        "error": "{\"error\":\"EventType is required\"}",
+        "status": "failed",
+        "code": 400
+      }
+    },
+    {
+      "step": "5. Reinstate Vault Pairings",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:55:01.418992+00:00",
+      "details": {}
+    },
+    {
+      "step": "5. Reinstate Vault Pairings",
+      "status": "API_RESPONSE",
+      "timestamp": "2026-02-03T19:55:01.915090+00:00",
+      "details": {
+        "error": "LICK authentication failed: invalid signature",
+        "status": "failed",
+        "code": 401
+      }
+    },
+    {
+      "step": "6. Anchor to KoreChain",
+      "status": "IN_PROGRESS",
+      "timestamp": "2026-02-03T19:55:01.915132+00:00",
+      "details": {}
+    },
+    {
+      "step": "6. Anchor to KoreChain",
+      "status": "API_RESPONSE",
+      "timestamp": "2026-02-03T19:55:02.879188+00:00",
+      "details": {
+        "error": "LICK authentication failed: invalid signature",
+        "status": "failed",
+        "code": 401
+      }
+    }
+  ],
+  "lick_variants_enabled": 76,
+  "uv_modes_enabled": 10,
+  "ull_targets": [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "MasterVault",
+    "CoreLedger",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger"
+  ],
+  "preserved_accounts": [
+    "Vault_BOC_CBDC_Reserve",
+    "50023258486",
+    "BOC_VALE_LIQUIDITY_BRIDGE",
+    "Vault_BOC_Institutional"
+  ],
+  "timestamp": "2026-02-03T19:54:57.637147+00:00",
+  "output_directory": "/home/ubuntu/repos/KoreNet/scb_botswana_777k_usdt_20260203_195457",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.572017+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.572028+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.572032+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.572035+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:34.572035+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.572035+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:34.572035+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:34.572035+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:34.572035+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:34.572035+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

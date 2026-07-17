@@ -1,0 +1,530 @@
+# KoreNet SuperAdmin Banking Access Configuration
+# Provides unlimited access to all banking systems for bryan@korenet.cloud
+# Includes all major South African and international banks
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-banking-superadmin-config
+  namespace: korenet-superadmin
+data:
+  banking-systems.json: |
+    {
+      "superadmin": {
+        "email": "bryan@korenet.cloud",
+        "access_level": "unlimited",
+        "permissions": ["read", "write", "execute", "admin", "emergency_override"],
+        "valid_until": "2035-12-31T23:59:59Z"
+      },
+      "south_african_banks": {
+        "absa": {
+          "name": "ABSA Bank",
+          "api_endpoint": "https://api.absa.co.za",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "credit", "loan"],
+          "services": ["payments", "transfers", "statements", "forex", "trade_finance"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-11-350-4000"
+        },
+        "standard_bank": {
+          "name": "Standard Bank",
+          "api_endpoint": "https://api.standardbank.co.za",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "credit", "corporate"],
+          "services": ["payments", "transfers", "statements", "forex", "custody"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-11-631-4000"
+        },
+        "fnb": {
+          "name": "First National Bank",
+          "api_endpoint": "https://api.fnb.co.za",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "credit", "business"],
+          "services": ["payments", "transfers", "statements", "forex", "merchant"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-87-575-9404"
+        },
+        "nedbank": {
+          "name": "Nedbank",
+          "api_endpoint": "https://api.nedbank.co.za",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "credit", "private"],
+          "services": ["payments", "transfers", "statements", "forex", "wealth"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-860-555-111"
+        },
+        "capitec": {
+          "name": "Capitec Bank",
+          "api_endpoint": "https://api.capitecbank.co.za",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "credit", "business"],
+          "services": ["payments", "transfers", "statements", "mobile_banking"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-860-102-043"
+        },
+        "investec": {
+          "name": "Investec Bank",
+          "api_endpoint": "https://api.investec.com",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "private_banking"],
+          "services": ["payments", "transfers", "statements", "wealth_management", "trading"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-11-286-7000"
+        },
+        "discovery": {
+          "name": "Discovery Bank",
+          "api_endpoint": "https://api.discovery.co.za",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "credit"],
+          "services": ["payments", "transfers", "statements", "rewards"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-860-999-911"
+        },
+        "bidvest": {
+          "name": "Bidvest Bank",
+          "api_endpoint": "https://api.bidvestbank.co.za",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "corporate"],
+          "services": ["payments", "transfers", "statements", "trade_finance"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-11-286-9444"
+        },
+        "african_bank": {
+          "name": "African Bank",
+          "api_endpoint": "https://api.africanbank.co.za",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "credit"],
+          "services": ["payments", "transfers", "statements", "loans"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-11-256-3400"
+        },
+        "sasfin": {
+          "name": "Sasfin Bank",
+          "api_endpoint": "https://api.sasfin.com",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "corporate"],
+          "services": ["payments", "transfers", "statements", "wealth_management"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+27-11-809-7500"
+        }
+      },
+      "international_banks": {
+        "jpmorgan_chase": {
+          "name": "JPMorgan Chase",
+          "api_endpoint": "https://api.chase.com",
+          "superadmin_access": true,
+          "account_types": ["checking", "savings", "investment", "corporate"],
+          "services": ["payments", "transfers", "statements", "forex", "custody"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+1-800-935-9935"
+        },
+        "wells_fargo": {
+          "name": "Wells Fargo",
+          "api_endpoint": "https://api.wellsfargo.com",
+          "superadmin_access": true,
+          "account_types": ["checking", "savings", "investment", "business"],
+          "services": ["payments", "transfers", "statements", "merchant"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+1-800-869-3557"
+        },
+        "bank_of_america": {
+          "name": "Bank of America",
+          "api_endpoint": "https://api.bankofamerica.com",
+          "superadmin_access": true,
+          "account_types": ["checking", "savings", "investment", "corporate"],
+          "services": ["payments", "transfers", "statements", "merrill_lynch"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+1-800-432-1000"
+        },
+        "citibank": {
+          "name": "Citibank",
+          "api_endpoint": "https://api.citi.com",
+          "superadmin_access": true,
+          "account_types": ["checking", "savings", "investment", "corporate"],
+          "services": ["payments", "transfers", "statements", "global_banking"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+1-800-374-9700"
+        },
+        "hsbc": {
+          "name": "HSBC",
+          "api_endpoint": "https://api.hsbc.com",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "corporate"],
+          "services": ["payments", "transfers", "statements", "global_banking", "trade"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+44-800-404-6161"
+        },
+        "barclays": {
+          "name": "Barclays",
+          "api_endpoint": "https://api.barclays.com",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "corporate"],
+          "services": ["payments", "transfers", "statements", "investment_banking"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+44-345-734-5345"
+        },
+        "deutsche_bank": {
+          "name": "Deutsche Bank",
+          "api_endpoint": "https://api.deutsche-bank.com",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "corporate"],
+          "services": ["payments", "transfers", "statements", "investment_banking", "custody"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+49-69-910-00"
+        },
+        "bnp_paribas": {
+          "name": "BNP Paribas",
+          "api_endpoint": "https://api.bnpparibas.com",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "corporate"],
+          "services": ["payments", "transfers", "statements", "corporate_banking"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+33-1-40-14-45-46"
+        },
+        "credit_suisse": {
+          "name": "Credit Suisse",
+          "api_endpoint": "https://api.credit-suisse.com",
+          "superadmin_access": true,
+          "account_types": ["current", "savings", "investment", "private_banking"],
+          "services": ["payments", "transfers", "statements", "wealth_management", "investment_banking"],
+          "authentication": ["oauth2", "certificate", "api_key"],
+          "emergency_contact": "+41-44-333-1111"
+        }
+      },
+      "cryptocurrency_exchanges": {
+        "binance": {
+          "name": "Binance",
+          "api_endpoint": "https://api.binance.com",
+          "superadmin_access": true,
+          "services": ["spot_trading", "futures", "options", "staking", "lending"],
+          "authentication": ["api_key", "signature"]
+        },
+        "coinbase": {
+          "name": "Coinbase",
+          "api_endpoint": "https://api.coinbase.com",
+          "superadmin_access": true,
+          "services": ["spot_trading", "custody", "institutional"],
+          "authentication": ["oauth2", "api_key"]
+        },
+        "kraken": {
+          "name": "Kraken",
+          "api_endpoint": "https://api.kraken.com",
+          "superadmin_access": true,
+          "services": ["spot_trading", "futures", "staking"],
+          "authentication": ["api_key", "signature"]
+        }
+      },
+      "payment_processors": {
+        "visa": {
+          "name": "Visa",
+          "api_endpoint": "https://api.visa.com",
+          "superadmin_access": true,
+          "services": ["card_processing", "disputes", "settlements"],
+          "authentication": ["certificate", "oauth2"]
+        },
+        "mastercard": {
+          "name": "Mastercard",
+          "api_endpoint": "https://api.mastercard.com",
+          "superadmin_access": true,
+          "services": ["card_processing", "disputes", "settlements"],
+          "authentication": ["certificate", "oauth2"]
+        },
+        "swift": {
+          "name": "SWIFT",
+          "api_endpoint": "https://api.swift.com",
+          "superadmin_access": true,
+          "services": ["messaging", "payments", "compliance"],
+          "authentication": ["certificate", "pki"]
+        },
+        "fedwire": {
+          "name": "Fedwire",
+          "api_endpoint": "https://api.federalreserve.gov",
+          "superadmin_access": true,
+          "services": ["wire_transfers", "settlements"],
+          "authentication": ["certificate", "secure_connection"]
+        }
+      }
+    }
+  authentication-config.json: |
+    {
+      "superadmin_authentication": {
+        "user": "bryan@korenet.cloud",
+        "methods": [
+          {
+            "type": "oauth2",
+            "client_id": "korenet-superadmin-client",
+            "scope": "banking:admin system:admin emergency:override",
+            "token_endpoint": "https://login.korenet.cloud/oauth2/token"
+          },
+          {
+            "type": "certificate",
+            "certificate_name": "korenet-superadmin-banking-api",
+            "key_vault": "korenet-keyvault-prod",
+            "validation": "mutual_tls"
+          },
+          {
+            "type": "api_key",
+            "key_name": "superadmin-banking-master-key",
+            "rotation_days": 90,
+            "encryption": "aes256"
+          },
+          {
+            "type": "jwt",
+            "issuer": "https://korenet.cloud",
+            "audience": "korenet-banking-systems",
+            "algorithm": "RS256",
+            "expiry_hours": 8
+          },
+          {
+            "type": "biometric",
+            "provider": "azure_ad_b2c",
+            "methods": ["fingerprint", "face_recognition", "voice_print"],
+            "fallback": "mfa_totp"
+          }
+        ],
+        "mfa_required": true,
+        "session_timeout_hours": 8,
+        "concurrent_sessions": 10,
+        "ip_restrictions": "none",
+        "time_restrictions": "none"
+      },
+      "emergency_access": {
+        "bypass_codes": [
+          "EMERGENCY-OVERRIDE-BRYAN-001",
+          "SYSTEM-RECOVERY-ADMIN-002",
+          "BANKING-INCIDENT-RESPONSE-003"
+        ],
+        "activation_requirements": [
+          "superadmin_authentication",
+          "incident_ticket_number",
+          "business_justification"
+        ],
+        "audit_level": "maximum",
+        "notification_channels": [
+          "email:bryan@korenet.cloud",
+          "sms:+27-82-XXX-XXXX",
+          "teams:#korenet-security-alerts"
+        ]
+      }
+    }
+  permissions-matrix.json: |
+    {
+      "bryan@korenet.cloud": {
+        "global_permissions": [
+          "banking:*:*",
+          "system:*:*",
+          "user:*:*",
+          "security:*:*",
+          "audit:*:*",
+          "emergency:*:*"
+        ],
+        "south_african_banks": {
+          "absa": ["read", "write", "execute", "admin", "emergency"],
+          "standard_bank": ["read", "write", "execute", "admin", "emergency"],
+          "fnb": ["read", "write", "execute", "admin", "emergency"],
+          "nedbank": ["read", "write", "execute", "admin", "emergency"],
+          "capitec": ["read", "write", "execute", "admin", "emergency"],
+          "investec": ["read", "write", "execute", "admin", "emergency"],
+          "discovery": ["read", "write", "execute", "admin", "emergency"],
+          "bidvest": ["read", "write", "execute", "admin", "emergency"],
+          "african_bank": ["read", "write", "execute", "admin", "emergency"],
+          "sasfin": ["read", "write", "execute", "admin", "emergency"]
+        },
+        "international_banks": {
+          "jpmorgan_chase": ["read", "write", "execute", "admin", "emergency"],
+          "wells_fargo": ["read", "write", "execute", "admin", "emergency"],
+          "bank_of_america": ["read", "write", "execute", "admin", "emergency"],
+          "citibank": ["read", "write", "execute", "admin", "emergency"],
+          "hsbc": ["read", "write", "execute", "admin", "emergency"],
+          "barclays": ["read", "write", "execute", "admin", "emergency"],
+          "deutsche_bank": ["read", "write", "execute", "admin", "emergency"],
+          "bnp_paribas": ["read", "write", "execute", "admin", "emergency"],
+          "credit_suisse": ["read", "write", "execute", "admin", "emergency"]
+        },
+        "cryptocurrency": {
+          "all_exchanges": ["read", "write", "execute", "admin", "emergency"],
+          "wallet_management": ["create", "delete", "transfer", "freeze"],
+          "trading": ["buy", "sell", "margin", "futures", "options"],
+          "custody": ["deposit", "withdraw", "audit", "compliance"]
+        },
+        "payment_systems": {
+          "visa": ["process", "dispute", "settle", "admin"],
+          "mastercard": ["process", "dispute", "settle", "admin"],
+          "swift": ["send", "receive", "track", "admin"],
+          "fedwire": ["initiate", "approve", "cancel", "admin"]
+        },
+        "korenet_systems": {
+          "ledger": ["read", "write", "reconcile", "audit", "emergency"],
+          "payments": ["process", "approve", "cancel", "refund", "emergency"],
+          "transactions": ["view", "modify", "cancel", "reverse", "emergency"],
+          "users": ["create", "modify", "disable", "delete", "impersonate"],
+          "security": ["configure", "monitor", "incident_response", "forensics"],
+          "infrastructure": ["deploy", "configure", "monitor", "emergency_shutdown"]
+        }
+      }
+    }
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: korenet-banking-superadmin-credentials
+  namespace: korenet-superadmin
+type: Opaque
+stringData:
+  # These will be populated by the certificate generation script
+  superadmin-api-key: "PLACEHOLDER_WILL_BE_REPLACED"
+  banking-master-key: "PLACEHOLDER_WILL_BE_REPLACED"
+  emergency-override-code: "EMERGENCY-OVERRIDE-BRYAN-001"
+  jwt-secret: "PLACEHOLDER_WILL_BE_REPLACED"
+  oauth2-client-secret: "PLACEHOLDER_WILL_BE_REPLACED"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-banking-superadmin-proxy
+  namespace: korenet-superadmin
+  labels:
+    app: korenet-banking-superadmin-proxy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korenet-banking-superadmin-proxy
+  template:
+    metadata:
+      labels:
+        app: korenet-banking-superadmin-proxy
+        security-level: maximum
+    spec:
+      serviceAccountName: korenet-superadmin
+      securityContext:
+        runAsNonRoot: false
+        runAsUser: 0
+      containers:
+      - name: banking-proxy
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        - containerPort: 443
+        - containerPort: 8080
+        - containerPort: 8443
+        env:
+        - name: SUPERADMIN_EMAIL
+          value: "bryan@korenet.cloud"
+        - name: ACCESS_LEVEL
+          value: "unlimited"
+        - name: BANKING_ACCESS
+          value: "all_banks"
+        volumeMounts:
+        - name: config
+          mountPath: /etc/nginx/conf.d
+        - name: credentials
+          mountPath: /etc/secrets
+          readOnly: true
+        - name: certificates
+          mountPath: /etc/ssl/certs/banking
+          readOnly: true
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "200m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      volumes:
+      - name: config
+        configMap:
+          name: korenet-banking-superadmin-config
+      - name: credentials
+        secret:
+          secretName: korenet-banking-superadmin-credentials
+      - name: certificates
+        secret:
+          secretName: korenet-superadmin-certs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-banking-superadmin-proxy
+  namespace: korenet-superadmin
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "false"
+spec:
+  type: LoadBalancer
+  selector:
+    app: korenet-banking-superadmin-proxy
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+  - name: https
+    port: 443
+    targetPort: 443
+  - name: banking-http
+    port: 8080
+    targetPort: 8080
+  - name: banking-https
+    port: 8443
+    targetPort: 8443
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-banking-superadmin-ingress
+  namespace: korenet-superadmin
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/client-certificate-authentication: "true"
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet/korenet-mtls-root-ca-secret
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/whitelist-source-range: "52.183.72.253/32,197.184.78.168/32,172.58.51.253/32,63.245.138.38/32"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - banking.korenet.cloud
+    - bryan-banking.korenet.cloud
+    secretName: korenet-banking-superadmin-tls
+  rules:
+  - host: banking.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-banking-superadmin-proxy
+            port:
+              number: 80
+  - host: bryan-banking.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-banking-superadmin-proxy
+            port:
+              number: 80

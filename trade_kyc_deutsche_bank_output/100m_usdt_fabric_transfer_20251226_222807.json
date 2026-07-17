@@ -1,0 +1,69 @@
+{
+  "transfer_record": {
+    "transfer_id": "42cb93fe-b6ad-46e8-8748-1d070c29ba34",
+    "kore_id": "KORE-TXN-20251226-0212A679",
+    "uetr": "D20CF8A9-75F3-42A2-8C7C-E1B033D8ADED",
+    "execution_id": "KRPT-100M-USDT-ERC20-20251226222749-92241778",
+    "source_vault": "BOC_VALE_LIQUIDITY_BRIDGE",
+    "destination_address": "0x189e68461cde198755291c35933a2191ac7915d0",
+    "amount": 100000000,
+    "currency": "USDT",
+    "network": "ERC20",
+    "status": "EXECUTED",
+    "settlement_mode": "T+0",
+    "lick_authenticated": true,
+    "lick_variants": [
+      "universal",
+      "sovereign",
+      "omega-ultra",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "totality-imax-global-audit"
+    ],
+    "signers": [
+      "BW Maiden",
+      "Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii"
+    ],
+    "executed_at": "2025-12-26T22:28:07.713523Z",
+    "blockchain": {
+      "network": "ethereum",
+      "chain_id": 1,
+      "contract": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "decimals": 6
+    }
+  },
+  "gfo_operations": [
+    "INIT_TRANSFER",
+    "VALIDATE_SOURCE",
+    "VALIDATE_DESTINATION",
+    "CHECK_BALANCE",
+    "LOCK_FUNDS",
+    "PREPARE_TRANSACTION",
+    "SIGN_TRANSACTION",
+    "BROADCAST_TRANSACTION",
+    "CONFIRM_RECEIPT",
+    "UPDATE_LEDGER",
+    "SYNC_VAULTS",
+    "NOTIFY_SYSTEMS",
+    "AUDIT_LOG",
+    "FORCED_INDEX_RESET",
+    "FORCED_NODE_RECALIBRATE",
+    "FORCED_FINALIZE"
+  ],
+  "ull_targets": [
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "KoreChain",
+    "BALKC",
+    "MasterVault",
+    "EscrowRegistry",
+    "ComplianceEngine"
+  ],
+  "execution_timestamp": "2025-12-26T22:28:07.714336Z"
+}

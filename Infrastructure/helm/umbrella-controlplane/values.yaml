@@ -1,0 +1,362 @@
+namespace: korenet-umbrella
+
+images:
+  api: korenetsacr.azurecr.io/umbrella/api:prod
+  dashboard: korenetsacr.azurecr.io/umbrella/dashboard:prod
+  evidenceWorker: korenetsacr.azurecr.io/umbrella/evidence-worker:prod
+  pdfRenderer: korenetsacr.azurecr.io/umbrella/pdf-renderer:prod
+  snapshotter: korenetsacr.azurecr.io/umbrella/snapshotter:prod
+
+replicaCounts:
+  api: 2
+  dashboard: 2
+  evidenceWorker: 2
+  pdfRenderer: 1
+
+resources:
+  api:
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+    limits:
+      cpu: "2000m"
+      memory: "2Gi"
+  dashboard:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+  evidenceWorker:
+    requests:
+      cpu: "300m"
+      memory: "1Gi"
+    limits:
+      cpu: "4000m"
+      memory: "4Gi"
+  pdfRenderer:
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+    limits:
+      cpu: "2000m"
+      memory: "2Gi"
+  snapshotter:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+config:
+  environment: PRODUCTION
+  executionMode: LIVE
+  simulation: DISABLED
+  dryRun: DISABLED
+  rollback: DISABLED
+  bankConnectorsConfigEnabled: "true"
+  bankConnectorsGlobalEnabled: "true"
+  s2sibanConnectorEnabled: "true"
+  swiftGatewayConnectorEnabled: "true"
+  rtgsConnectorEnabled: "true"
+  topologyHydrationEnabled: "true"
+  uetrSyncEnabled: "true"
+  iuvSyncEnabled: "true"
+  domesticCorridorsEnabled: "true"
+  crossBorderCorridorsEnabled: "true"
+  internationalCorridorsEnabled: "true"
+  railSwiftEnabled: "true"
+  railRtgsEnabled: "true"
+  railEftEnabled: "true"
+  railAchEnabled: "true"
+  railSepaEnabled: "true"
+  railFedwireEnabled: "true"
+  railTarget2Enabled: "true"
+  railChapsEnabled: "true"
+  railFpsEnabled: "true"
+  railBlockchainEnabled: "true"
+  accountsAligned: "true"
+  vaultsAligned: "true"
+  infinityMeshAligned: "true"
+  globalMeshAligned: "true"
+  koreMeshAligned: "true"
+  satelliteNetworkAligned: "true"
+  atomicSettlementRequired: "true"
+  twoPhaseCommitRequired: "true"
+  finalityProofRequired: "true"
+  paymentClearingAligned: "true"
+  clearingSettlementAligned: "true"
+  slaDefaultMinutes: "60"
+  slaUrgentMinutes: "15"
+  slaHighValueMinutes: "30"
+  slaCrossBorderMinutes: "1440"
+  externalDispatchMode: APPROVAL_REQUIRED
+  banks: "FNB,ABSA,CAPITEC,DEUTSCHE_BANK,ABN_AMRO,JPMORGAN,CITIBANK"
+  blockerClasses: "CorePostingDelay,AvailabilityHold,SpendabilityHold,VisibilitySuppression,LedgerImpairment,CreditDenialDespiteProof,ReferenceMismatch,SLAExceeded"
+  dashboardSnapshotIntervalSeconds: "300"
+  stateStallThresholdSeconds: "1800"
+  slaBreachLookbackHours: "24"
+  signingProvider: LICK
+  signingRequired: "true"
+  ledgerEventStreamUrl: "http://korenet-ledger-stream.korenet.svc.cluster.local:8080"
+  auditStoreUrl: "http://korenet-audit-store.korenet.svc.cluster.local:8080"
+  connectorDefaultRegion: "EU-WEST"
+  connectorDefaultEnvironment: "PRODUCTION"
+
+host:
+  enabled: true
+  domain: umbrella.korenet.cloud
+  ingressClassName: nginx
+  tls:
+    enabled: true
+    secretName: wildcardcloudcert-fullchain
+networkPolicy:
+  enabled: true
+  allowNamespaceEgressTo: korenet
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 12
+  cpuUtilization: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+workloadIdentity:
+  enabled: true
+  clientId: "f22db37f-6fbf-42c6-a1e5-82b4b2dcaa05"
+  tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  useVMManagedIdentity: "true"
+  userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
+
+keyVault:
+  enabled: true
+  name: koreconfigsa
+  useCsiDriver: true
+  mountPath: /mnt/secrets-store
+  objects:
+    - objectName: "LICK-SIGNING-KEY-ID"
+      objectType: secret
+      envVar: "LICK_SIGNING_KEY_ID"
+    - objectName: "LICK-SIGNING-ENDPOINT"
+      objectType: secret
+      envVar: "LICK_SIGNING_ENDPOINT"
+    - objectName: "LICK-SIGNING-TOKEN"
+      objectType: secret
+      envVar: "LICK_SIGNING_TOKEN"
+    - objectName: "FabricDb-ConnectionString"
+      objectType: secret
+      envVar: "FABRIC_DB_CONNECTION_STRING"
+    - objectName: "ServiceBus-ConnectionString"
+      objectType: secret
+      envVar: "SERVICEBUS_CONNECTION_STRING"
+    - objectName: "Redis-ConnectionString"
+      objectType: secret
+      envVar: "REDIS_CONNECTION_STRING"
+    - objectName: "MicrosoftGraph-ClientSecret"
+      objectType: secret
+      envVar: "GRAPH_CLIENT_SECRET"
+    - objectName: "MicrosoftGraph-TenantId"
+      objectType: secret
+      envVar: "GRAPH_TENANT_ID"
+    - objectName: "MicrosoftGraph-ClientId"
+      objectType: secret
+      envVar: "GRAPH_CLIENT_ID"
+    - objectName: "KORE-LICK-HMAC-KEY"
+      objectType: secret
+      envVar: "LICK_HMAC_KEY"
+
+istio:
+  enabled: false
+  strictMtls: true
+  gateway:
+    enabled: false
+    host: umbrella.korenet.cloud
+
+serviceAccount:
+  create: true
+  name: umbrella-sa
+
+# Bank connector definitions — wire actual connector parameters into KoreReconcile
+# and AccountsOrchestrator via ASP.NET Core double-underscore env var array format.
+bankConnectorDefinitions:
+  enabled: true
+  banks:
+    - bankCode: FNB
+      bankName: "First National Bank"
+      connectorName: "fnb-api-connector"
+      bic: "FIRNZAJJ"
+      enabled: "true"
+      baseUrl: "https://api.fnb.co.za/v2"
+      authType: "Bearer"
+      authMode: "oauth2"
+      baseUrlSecretRef: "bank-fnb-base-url"
+      clientIdSecretRef: "bank-fnb-client-id"
+      clientSecretSecretRef: "bank-fnb-client-secret"
+      timeoutSeconds: "30"
+      retryCount: "3"
+      retryDelayMs: "1000"
+      circuitBreakerThreshold: "5"
+      circuitBreakerDurationSeconds: "30"
+      messageAckPath: "/payments/swift/ack/{uetr}"
+      messageAckMethod: "GET"
+      nostroPath: "/accounts/nostro/{uetr}"
+      nostroMethod: "GET"
+      gpiPath: "/payments/gpi/{uetr}"
+      gpiMethod: "GET"
+      inboundVisibilityPath: "/payments/inbound/{uetr}"
+      inboundVisibilityMethod: "GET"
+
+    - bankCode: ABSA
+      bankName: "ABSA Bank"
+      connectorName: "absa-api-connector"
+      bic: "ABSAZAJJ"
+      enabled: "true"
+      baseUrl: "https://api.absa.africa/v1"
+      authType: "Bearer"
+      authMode: "oauth2"
+      baseUrlSecretRef: "bank-absa-base-url"
+      clientIdSecretRef: "bank-absa-client-id"
+      clientSecretSecretRef: "bank-absa-client-secret"
+      timeoutSeconds: "30"
+      retryCount: "3"
+      retryDelayMs: "1000"
+      circuitBreakerThreshold: "5"
+      circuitBreakerDurationSeconds: "30"
+      messageAckPath: "/swift/messages/ack/{uetr}"
+      messageAckMethod: "GET"
+      nostroPath: "/accounts/nostro/status/{uetr}"
+      nostroMethod: "GET"
+      gpiPath: "/swift/gpi/tracker/{uetr}"
+      gpiMethod: "GET"
+      inboundVisibilityPath: "/payments/inbound/status/{uetr}"
+      inboundVisibilityMethod: "GET"
+
+    - bankCode: CAPITEC
+      bankName: "Capitec Bank"
+      connectorName: "capitec-api-connector"
+      bic: "CABLZAJJ"
+      enabled: "true"
+      baseUrl: "https://openbanking.capitecbank.co.za/v1"
+      authType: "Bearer"
+      authMode: "oauth2"
+      baseUrlSecretRef: "bank-capitec-base-url"
+      clientIdSecretRef: "bank-capitec-client-id"
+      clientSecretSecretRef: "bank-capitec-client-secret"
+      timeoutSeconds: "30"
+      retryCount: "3"
+      retryDelayMs: "1000"
+      circuitBreakerThreshold: "5"
+      circuitBreakerDurationSeconds: "30"
+      messageAckPath: "/payments/ack/{uetr}"
+      messageAckMethod: "GET"
+      nostroPath: "/accounts/nostro/{uetr}"
+      nostroMethod: "GET"
+      gpiPath: "/payments/gpi/{uetr}"
+      gpiMethod: "GET"
+      inboundVisibilityPath: "/payments/inbound/{uetr}"
+      inboundVisibilityMethod: "GET"
+
+    - bankCode: DEUTSCHE_BANK
+      bankName: "Deutsche Bank AG"
+      connectorName: "deutsche-bank-api-connector"
+      bic: "DEUTDEDB"
+      enabled: "true"
+      baseUrl: "https://api.db.com/v2"
+      authType: "Bearer"
+      authMode: "oauth2"
+      baseUrlSecretRef: "bank-deutsche-base-url"
+      clientIdSecretRef: "bank-deutsche-client-id"
+      clientSecretSecretRef: "bank-deutsche-client-secret"
+      timeoutSeconds: "45"
+      retryCount: "3"
+      retryDelayMs: "2000"
+      circuitBreakerThreshold: "5"
+      circuitBreakerDurationSeconds: "60"
+      messageAckPath: "/payments/swift/acknowledgement/{uetr}"
+      messageAckMethod: "GET"
+      nostroPath: "/accounts/nostro/position/{uetr}"
+      nostroMethod: "GET"
+      gpiPath: "/swift/gpi/{uetr}"
+      gpiMethod: "GET"
+      inboundVisibilityPath: "/payments/incoming/{uetr}"
+      inboundVisibilityMethod: "GET"
+
+    - bankCode: ABN_AMRO
+      bankName: "ABN AMRO Bank N.V."
+      connectorName: "abn-amro-api-connector"
+      bic: "ABNANL2A"
+      enabled: "true"
+      baseUrl: "https://api.abnamro.com/v1"
+      authType: "Bearer"
+      authMode: "oauth2"
+      baseUrlSecretRef: "bank-abnAmro-base-url"
+      clientIdSecretRef: "bank-abnAmro-client-id"
+      clientSecretSecretRef: "bank-abnAmro-client-secret"
+      timeoutSeconds: "45"
+      retryCount: "3"
+      retryDelayMs: "2000"
+      circuitBreakerThreshold: "5"
+      circuitBreakerDurationSeconds: "60"
+      messageAckPath: "/swift/messages/{uetr}/ack"
+      messageAckMethod: "GET"
+      nostroPath: "/accounts/nostro/{uetr}"
+      nostroMethod: "GET"
+      gpiPath: "/swift/gpi/payments/{uetr}"
+      gpiMethod: "GET"
+      inboundVisibilityPath: "/payments/inbound/{uetr}"
+      inboundVisibilityMethod: "GET"
+
+    - bankCode: JPMORGAN
+      bankName: "JPMorgan Chase Bank"
+      connectorName: "jpmorgan-api-connector"
+      bic: "CHASUS33"
+      enabled: "true"
+      baseUrl: "https://api.jpmorgan.com/payments/v2"
+      authType: "Bearer"
+      authMode: "oauth2"
+      baseUrlSecretRef: "bank-jpmorgan-base-url"
+      clientIdSecretRef: "bank-jpmorgan-client-id"
+      clientSecretSecretRef: "bank-jpmorgan-client-secret"
+      timeoutSeconds: "60"
+      retryCount: "3"
+      retryDelayMs: "2000"
+      circuitBreakerThreshold: "5"
+      circuitBreakerDurationSeconds: "60"
+      messageAckPath: "/swift/acknowledgement/{uetr}"
+      messageAckMethod: "GET"
+      nostroPath: "/accounts/nostro/inquiry/{uetr}"
+      nostroMethod: "GET"
+      gpiPath: "/swift/gpi/tracker/{uetr}"
+      gpiMethod: "GET"
+      inboundVisibilityPath: "/payments/incoming/status/{uetr}"
+      inboundVisibilityMethod: "GET"
+
+    - bankCode: CITIBANK
+      bankName: "Citibank N.A."
+      connectorName: "citibank-api-connector"
+      bic: "CITIUS33"
+      enabled: "true"
+      baseUrl: "https://api.citi.com/gcb/v2"
+      authType: "Bearer"
+      authMode: "oauth2"
+      baseUrlSecretRef: "bank-citibank-base-url"
+      clientIdSecretRef: "bank-citibank-client-id"
+      clientSecretSecretRef: "bank-citibank-client-secret"
+      timeoutSeconds: "60"
+      retryCount: "3"
+      retryDelayMs: "2000"
+      circuitBreakerThreshold: "5"
+      circuitBreakerDurationSeconds: "60"
+      messageAckPath: "/payments/swift/ack/{uetr}"
+      messageAckMethod: "GET"
+      nostroPath: "/accounts/nostro/{uetr}"
+      nostroMethod: "GET"
+      gpiPath: "/swift/gpi/{uetr}"
+      gpiMethod: "GET"
+      inboundVisibilityPath: "/payments/inbound/{uetr}"
+      inboundVisibilityMethod: "GET"

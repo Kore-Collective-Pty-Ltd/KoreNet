@@ -1,0 +1,99 @@
+ !.github/workflows/*.yml # AKS Client Certificates - NEVER commit private keys! # APK build artifacts (too large for GitHub, stored locally) # Backup files (to prevent merge conflict marker CI failures) # Backup files created by automated merge-marker removal # Bidvest/BCA vault output directories # Binary files # Blackstone NcD Final Pack ╬ô├ç├╢ timestamped test-run directories (not production) # Built frontend artifacts # CLI tools and exports # Compressed archives (per user policy) # Exclude Helm Chart.lock files - these are build artifacts # Exclude compressed tar archives # Exclude production MT199 PDFs # Exclude tgz files from all PRs # Execution logs and production artifacts # Generated escrow settlement documentation # Global central bank vault output (too large for git - generate on demand) # Helm chart packages # Kore ecosystem NCD output directories (generate on demand) # Large binary files # Node.js dependencies # Payment artifacts (transaction-specific generated files) # Production credentials - NEVER commit # Python cache # Python cache directories # Python virtual environment # Script execution results (contain sensitive data) # Settlement documentation files (can contain decorative separators that trigger false positive conflict marker detection) # Standard Bank officer assignment script output # MT199 SWIFT trace output (contain PII and sensitive transaction data) mt199_trace_bozeman_pnc_*/ # Wells Fargo Kore ops1 onboarding and ACH execution output (contain secrets/sensitive data) **/*.tgz **/Chart.lock **/bin/ **/obj/ **/publish/ *.apk *.backup *.bak *.crt *.csr *.dll *.dylib *.egg *.egg-info/ *.env *.exe *.key *.log *.mergebak *.mergebak.* *.p12 *.pdb *.pdf *.pem *.pfx *.pyc *.pyd *.pyo *.so *.suo *.tar *.tar.gz *.tfplan *.tfstate *.tfstate.backup *.tgz *.user *.yml !.github/workflows/*.yml *.zip *_production_*.json *settlement*_pack_*.txt *settlement*_release_*.txt *settlement*_report_*.txt .Python .aks-certificates/ .eggs/ .env .env.* # --- Security: never track credential artifacts / secret dumps --- we_deployments.json **/azure_sp.json **/*_sp.json **/sp-credentials*.json **/service-principal*.json .installed.cfg .terraform.lock.hcl .terraform/ .venv/ .vs/ Chart.lock Infrastructure/helm/KoreNet-umbrella/charts/quest/templates/ingress.yaml Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/_helpers.tpl Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/deployment.yaml Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/ingress.yaml Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/service.yaml Infrastructure/helm/KoreNet-umbrella/charts/verify/values.yaml Infrastructure/helm/korenet-umbrella/charts/stripehook/values.yaml PRODUCTION_MT199_*.pdf SentinelCLI/bin/ SentinelCLI/obj/ Standard_Bank_Officers_Assignment_*.pdf WellsFargo_*_Comprehensive_KIP_Report_Pack_*.pdf __pycache__/ abn_amro_*_results_*.json apk-builds/ appsettings.Development.json bidvest_bca_vault_documents_*/ sa_vault_packs_*/ sa_vault_packs_*.zip sa_vaults.json blackstone_ncd_final_pack_4pack_*/ bofa_treasury_10m_kairos_mx_t0_*/ build/ citibank_ny_confirmations/ cli-exports/ configure-production-credentials.sh credentials/ credit_line_activations/ deep_payment_diagnostic_report_*.json develop-eggs/ diagnostic_final_output.log diagnostic_output*.log dist/ downloads/ eggs/ escrow_settlement_*.json fedaykin_50k_eur_currency_cloud_*/ fnb_payment_documents_*/ frontend/build/ global_central_bank_vault_documents_*/ genesis_master_output/ investec_payment_documents_*/ institutional_wallet_custody_packs/ institutional_wallet_custody_packs_*/ .tmp/institutional_wallet_demo*/ .tmp/institutional_wallet_e2e_*/ .tmp/institutional_wallet_e2e_*.stdout.json .tmp/institutional_wallet_pack*/ Kore_Collective_Bank_Windhoek_Reopen_Onboarding_*/ Kore_Collective_Investec_Onboarding_*/ Kore_Collective_Investec_Ops_Package_*/ global_comprehensive_release_*/ jpm_treasury_12m_media_law_iolta_fedwire_t0_*/ jpmorgan_chase_forced_credits_*/ jpmorgan_chase_post_settlement_*/ kip_out/ kip_out_*/ kore_ecosystem_corporate_ncds_*/ kore_operations_output/ kore_ops1_ach_media_law_*.log kore_ops1_ach_media_law_*/ kore_ops1_onboarding_*.log kore_ops1_onboarding_*/ kubeconfig-*.yaml kubectl lib/ lib64/ live_repair_execution.log mnmbm mtls_config_status_*.json node_modules/ nostro_settlement_*.json packages/ parts/ payment_artifacts/ artifacts/citibank_pacs008/ payment_confirmations/ sdist/ secrets/ standard_bank_officers_assignment_*.json standard_bank_payment_documents_*/ standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_*/ std_bank_officers_*.log stubs.txt *.tgz tfplan transaction_repair_summary_*.json ucc_deed_kip_pack_*/ unified_global_release_resync_*/ var/ wheels/ wwwroot/mobile/*.apk *.csproj.lscache  # --- Whitepaper branded PDF assets (tracked) --- !docs/whitepapers/pdf/ !docs/whitepapers/pdf/*.pdf !docs/whitepapers/infographics/ !docs/whitepapers/infographics/*.svg !docs/whitepapers/assets/ !docs/whitepapers/assets/*.png !docs/whitepapers/build/ !docs/whitepapers/build/*.py docs/whitepapers/build/_staging/ docs/whitepapers/build/_courses_staging/ docs/whitepapers/build/courses/_worker_prompts/ docs/whitepapers/build/_atlas_staging/ docs/whitepapers/build/_prospectus_staging/ docs/whitepapers/build/__pycache__/ docs/whitepapers/build/content/__pycache__/ !docs/whitepapers/atlas/ !docs/whitepapers/atlas/*.pdf !docs/whitepapers/courses_pdf/ !docs/whitepapers/courses_pdf/**/*.pdf !docs/whitepapers/prospectus/ !docs/whitepapers/prospectus/*.pdf !docs/whitepapers/assets/heroes/ !docs/whitepapers/assets/heroes/*.png !docs/whitepapers/build/content/ !docs/whitepapers/build/content/*.py depository_notifications_*/ bloomberg_notifications_*/  # Global sovereign binder output (generated on demand) global_sovereign_binder_output/  # Lloyds local book transfer execution output (generated on demand) lloyds_local_book_transfer_*/  # Decoded Kubernetes Secret dumps ╬ô├ç├╢ MUST NOT be committed. # Production secrets live in Azure Key Vault (koreconfigsa) and reach the # cluster via SecretProviderClass / ExternalSecret references, never plaintext. # (broad patterns cover dumps named *-secret.json, *_secrets_*.json, etc.) *secret*.json *secrets*.json secrets.json  # Local Kubernetes object snapshots can include plaintext env values from legacy manifests. _pods*.json _deploys*.json _stub_audit.json  # Transient local workspaces / generated evidence (never source of truth) .tmp/ artifacts/sovereign_evidence/ deployments/sovereign_evidence/  deploy/korenet-api/.acr-context/  deploy/korenet-api/.patch-context/  deploy/korenet-api/.orchestrate-patch-c/  _fxbuild_ctx/  _cluster_patches.bak2/  _publish_msteams_tmp/  bank_docs_output/  # Cursor IDE local port-forward logs (machine-specific) .cursor/port-forwards/ .cursor/port-forwards KoreNetMobileApp/korenet-release.keystore *.keystore _keytool_path.txt  # Secret-leaking local kubectl / env dumps (never track ╬ô├ç├╢ contain live env vars) deployments.json _deployments_all.json _tmp_koreapi_env*.json _alldeploys*.json _def_deploys*.txt _ucc_rs*.json _korenet_apply*.json _korenet_api_env_patch*.json _bitcoin_node_full*.txt helm-values-export*.yaml # local scratch/debug artifacts (auto-added) _acr_*.txt _blueprint_*.py .infra_tag.txt .isinfix_tag.txt _rd.txt _enable_all_result.txt **/Untitled-*.go 
+# local scratch/debug artifacts (auto-added)
+_acr_*.txt
+_blueprint_*.py
+.infra_tag.txt
+.isinfix_tag.txt
+_rd.txt
+_enable_all_result.txt
+**/Untitled-*.go
+
+# --- artifact/venv/scratch exclusions (protective; added by ops) ---
+__pycache__/
+**/__pycache__/
+korenet-env/
+*-env/
+venv/
+.venv/
+_publish_api_ctx/
+_publish_msteams_ctx/
+_publish_*_ctx/
+**/_bf.log
+_bf.log
+
+# --- build outputs / deps / signing material (protective, newline-clean) ---
+**/bin/
+**/obj/
+**/publish/
+**/node_modules/
+node_modules/
+**/dist/
+dist/
+.playwright-mcp/
+*.keystore
+*.jks
+bank_docs_output/
+**/bank_docs_output/
+
+*.zip
+*.apk
+KoreNet-Mobile-APKs-Signed.zip
+
+# --- logs / certs / scratch / build (newline-clean; existing rules were on a malformed line) ---
+*.log
+*.pem
+*.jks
+_*.log
+_*.txt
+**/build/
+**/logs/
+infra/mcp-watchdog/logs/
+rollback_certificates_*/
+_keytool_path.txt
+_def_deploys.txt
+
+# Generated ACR docker build contexts (regenerated per build, never source of truth)
+.acr/
+# Generated KoreID scaffold identity records (regenerated on demand)
+data/scaffold/koreid_identities/
+# Local secret-upload helper scratch script
+_upload_benjii_secrets.ps1
+
+# Plaintext Kubernetes Secret manifest (private key material) - never track
+k8s/secrets.yaml
+
+# Generated per-entity banking deliverables (PII: account numbers/statements) - never track
+Complete_Deliverables_*/
+
+# BTC key material / generated compliance reports embedding key snippets
+_korebtc_miner_key.json
+compliance_audit_report_*.json
+
+# Private key material - NEVER track (root cause of repeated re-adds: patterns were missing)
+*.key
+*.pfx
+*.p12
+
+# Generated identity-directory roster snapshots (PII: names + KV secret refs)
+artifacts/identity-directory/
+
+# PII / evidence exports (applicant PII, KoreIDs, LICK signatures) - never commit
+**/sovereign_evidence/
+koreid-allocation*.json
+koreid-allocation*.csv
+
+# Transient local scratch/result artifacts - never commit
+_dossier_*.xml
+_rbx.tar
+_rbx*.tar
+
+# Build-source tarballs (staged image build context) - never commit
+*_src.tar.gz
+_sovgw_src.tar.gz
+
+# Signing keystores - NEVER commit (Android/mobile release signing secrets)
+*.keystore
+*.jks
+
+# Identity allocation / KoreID rosters (contain PII) - NEVER commit
+*-allocation-list.csv

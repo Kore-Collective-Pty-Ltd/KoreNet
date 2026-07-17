@@ -1,0 +1,19 @@
+{
+  "asn": 400010,
+  "entity_id": "DEUTSCHE_BANK_SERVER",
+  "entity_name": "Deutsche Bank Server",
+  "entity_legal_name": "Deutsche Bank AG Banking Infrastructure",
+  "entity_type": "INTERNATIONAL_BANK_SERVER",
+  "location": "Frankfurt, Germany",
+  "country_code": "DE",
+  "ipv4_range": "185.75.0.0/18",
+  "ipv6_range": "2a0e:1bc2::/29",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-026ABB4A973BD774AF69AA00511029E4F5DC9D3D84D51412826F8260D7D02739",
+  "iana_reference": "IANA/ASN/2026/1C8872E08FAE",
+  "afrinic_reference": "AFRINIC/ASN/2026/740484DE5D90"
+}

@@ -1,0 +1,29 @@
+{
+  "eventId": "evt-sample-txn-sent-001",
+  "eventType": "TxnSent",
+  "eventVersion": "1.0",
+  "timestampUtc": "2026-01-05T10:00:00.000Z",
+  "source": "korenet-api",
+  "severity": "INFO",
+  "koreId": "050126TX/12345678-1234-1234-1234-123456789012",
+  "correlationId": "corr-sample-001",
+  "stateHint": "SENT",
+  "payload": {
+    "amount": "150000.00",
+    "currency": "ZAR",
+    "bankCode": "FNB",
+    "providerId": "wise-za",
+    "beneficiary": {
+      "name": "Sample Beneficiary",
+      "accountNumber": "62012345678",
+      "bankCode": "250655"
+    },
+    "sender": {
+      "name": "KoreNet Treasury",
+      "accountNumber": "62098765432",
+      "bankCode": "250655"
+    },
+    "reference": "REF-2026-001234",
+    "uetr": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+  }
+}

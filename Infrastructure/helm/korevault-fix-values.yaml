@@ -1,0 +1,100 @@
+
+
+global:
+  korevault:
+    databaseConnectionString: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;SSL Mode=Require"
+    jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"
+    hmacKey: "KoreVault-HMAC-Key-2024-Production"
+
+grpc:
+  maxRecvMsgSize: 50mb
+  maxSendMsgSize: 50mb
+  keepalive:
+    time: 30s
+    timeout: 10s
+    permitWithoutStream: true
+  tls:
+    enabled: true
+    certFile: /etc/certs/tls.crt
+    keyFile: /etc/certs/tls.key
+    caFile: /etc/certs/ca.crt
+
+vault:
+  enabled: true
+  address: https://vault.yourdomain.com:8200
+  authMethod: approle
+  approle:
+    roleIdFile: /etc/vault/role_id
+    secretIdFile: /etc/vault/secret_id
+  agent:
+    enabled: true
+    config: |
+      auto_auth {
+        method "approle" {
+          mount_path = "auth/approle"
+          config = {
+            role_id_file_path = "/etc/vault/role_id"
+            secret_id_file_path = "/etc/vault/secret_id"
+          }
+        }
+
+        sink "file" {
+          config = {
+            path = "/home/vault/.vault-token"
+          }
+        }
+      }
+
+      listener "tcp" {
+        address = "127.0.0.1:8200"
+        tls_disable = true
+      }
+
+      vault {
+        address = "https://vault.yourdomain.com:8200"
+      }
+
+deployment:
+  extraContainers:
+    - name: korevault-healthcheck
+      image: hashicorp/vault:7.7.7
+      command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            grpc_health_probe -addr=localhost:50051 || exit 1
+
+            VAULT_ADDR=https://vault.yourdomain.com:8200 \
+            VAULT_TOKEN=$(cat /home/vault/.vault-token) \
+            vault token lookup >/dev/null 2>&1 || exit 1
+
+            sleep 10
+          done
+      volumeMounts:
+        - name: vault-token
+          mountPath: /home/vault
+      livenessProbe:
+        exec:
+          command:
+            - /bin/sh
+            - -c
+            - |
+              grpc_health_probe -addr=localhost:50051 && \
+              VAULT_ADDR=https://vault.yourdomain.com:8200 VAULT_TOKEN=$(cat /home/vault/.vault-token) vault token lookup
+        initialDelaySeconds: 20
+        periodSeconds: 15
+      readinessProbe:
+        exec:
+          command:
+            - /bin/sh
+            - -c
+            - |
+              grpc_health_probe -addr=localhost:50051 && \
+              VAULT_ADDR=https://vault.yourdomain.com:8200 VAULT_TOKEN=$(cat /home/vault/.vault-token) vault token lookup
+        initialDelaySeconds: 10
+        periodSeconds: 10
+
+volumes:
+  - name: vault-token
+    emptyDir: {}

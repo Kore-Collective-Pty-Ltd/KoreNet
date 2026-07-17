@@ -1,0 +1,26 @@
+{
+  "package_type": "KoreNet API Documentation",
+  "generated_at": "2025-11-18T05:06:23.030199+00:00",
+  "authentication": {
+    "method": "Bearer Token (JWT)",
+    "header": "Authorization: Bearer {token}",
+    "contact": "bryan@korenet.cloud for production tokens"
+  },
+  "endpoints": {
+    "korecard_api": {
+      "base_url": "https://korecard.korenet.cloud",
+      "dynamic_cvv": "/v1/cards/{cardId}/security/dcvv",
+      "set_pin": "/v1/cards/{cardId}/security/pin",
+      "controls": "/v1/cards/{cardId}/controls"
+    },
+    "card_portal": {
+      "base_url": "https://cards.korenet.cloud",
+      "login_url": "https://cards.korenet.cloud/login"
+    }
+  },
+  "dynamic_cvv_generation": {
+    "endpoint": "POST /v1/cards/{cardId}/security/dcvv",
+    "validity": "5 minutes",
+    "example_url": "https://korecard.korenet.cloud/v1/cards/KORE-CRD-00DEAF44-188F/security/dcvv"
+  }
+}

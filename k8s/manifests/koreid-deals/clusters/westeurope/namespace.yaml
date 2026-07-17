@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: koreid-deals
+  labels:
+    name: koreid-deals
+    app.kubernetes.io/name: koreid-deals
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: kubectl
+    region: westeurope
+  annotations:
+    description: "KoreID Transaction Portal — West Europe cluster"
+    contact: "acbops@korenet.cloud"
+    environment: "production"

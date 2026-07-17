@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: workflow-executor
+  namespace: korenet-prod
+spec:
+  containers:
+  - name: executor
+    image: python:3.11-slim
+    command: ["/bin/bash", "-c", "pip install requests pyjwt && sleep 3600"]
+    env:
+    - name: JWT_BEARER
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: jwt-bearer
+          optional: true
+    - name: KORE_LICK_HMAC_KEY
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: lick-hmac-key
+          optional: true
+  restartPolicy: Never

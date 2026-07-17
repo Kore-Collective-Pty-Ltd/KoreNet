@@ -1,0 +1,88 @@
+<?xml version="1.0" ?>
+<WellsFargoNevadaLedger version="1.0" encoding="UTF-8" export_timestamp="2025-10-07T19:07:38.242476+00:00" export_session="XML_EXPORT_1759864058">
+  <LedgerHeader>
+    <LedgerId>WELLS_FARGO_500M_LEDGER_1759863683</LedgerId>
+    <InstitutionName>Wells Fargo Bank Nevada</InstitutionName>
+    <SwiftCode>WFBIUS6SNVD</SwiftCode>
+    <RoutingNumber>121042882</RoutingNumber>
+    <FederalReserveDistrict>12_SAN_FRANCISCO</FederalReserveDistrict>
+    <FdicCertificate>3511</FdicCertificate>
+    <DocumentType>VERIFIABLE_DEPOSIT_COLLATERAL_LEDGER</DocumentType>
+    <Classification>HIGH_VALUE_DEPOSIT</Classification>
+    <GenerationTimestamp>2025-10-07T19:01:23.869749+00:00</GenerationTimestamp>
+    <RegulatoryCompliance>OCC_FDIC_FED_COMPLIANT</RegulatoryCompliance>
+    <NevadaBankingLicense>NV_BANKING_LICENSE_ACTIVE</NevadaBankingLicense>
+  </LedgerHeader>
+  <TransactionDetails>
+    <Amount>
+      <PrincipalAmount>500000000.0</PrincipalAmount>
+      <AmountInWords>Five Hundred Million United States Dollars</AmountInWords>
+      <CurrencyCode>USD</CurrencyCode>
+    </Amount>
+    <TransactionType>DEPOSIT_COLLATERAL</TransactionType>
+    <SettlementMethod>FED_WIRE_SAME_DAY</SettlementMethod>
+    <ValueDate>2025-10-07</ValueDate>
+    <MaturityDate>DEMAND_DEPOSIT_COLLATERAL</MaturityDate>
+    <OriginatingAccount>
+      <AccountName>KoreNet Vault System</AccountName>
+      <AccountNumber>VAULT_1560706447</AccountNumber>
+      <AccountType>COMMERCIAL_VAULT</AccountType>
+      <Institution>Kore Collective Financial Services</Institution>
+    </OriginatingAccount>
+    <DestinationAccount>
+      <AccountName>Wells Fargo Nevada Deposit Collateral</AccountName>
+      <AccountNumber>WF_NEVADA_COLLATERAL_500M</AccountNumber>
+      <AccountType>COMMERCIAL_DEPOSIT_COLLATERAL</AccountType>
+      <Institution>Wells Fargo Bank Nevada</Institution>
+      <BranchLocation>NEVADA_COMMERCIAL_BANKING</BranchLocation>
+    </DestinationAccount>
+  </TransactionDetails>
+  <DepositSpecifications>
+    <DepositType>COMMERCIAL_COLLATERAL_DEPOSIT</DepositType>
+    <DepositClassification>FDIC_INSURED_TO_LIMITS</DepositClassification>
+    <CollateralDesignation>PLEDGED_DEPOSIT_ACCOUNT</CollateralDesignation>
+    <InterestBearing>NEGOTIATED_RATE</InterestBearing>
+    <WithdrawalRestrictions>COLLATERAL_AGREEMENT_GOVERNED</WithdrawalRestrictions>
+    <FdicInsuranceCoverage>250000_USD_STANDARD_PLUS_COLLATERAL</FdicInsuranceCoverage>
+    <DepositAgreement>WELLS_FARGO_COMMERCIAL_TERMS</DepositAgreement>
+    <NevadaStateCompliance>NEVADA_BANKING_LAW_COMPLIANT</NevadaStateCompliance>
+  </DepositSpecifications>
+  <RegulatoryCompliance>
+    <OccCompliance>NATIONAL_BANK_REGULATIONS_MET</OccCompliance>
+    <FdicCompliance>DEPOSIT_INSURANCE_REQUIREMENTS_MET</FdicCompliance>
+    <FederalReserveCompliance>REGULATION_D_COMPLIANT</FederalReserveCompliance>
+    <NevadaBankingCompliance>STATE_REGULATIONS_MET</NevadaBankingCompliance>
+    <BsaCompliance>BANK_SECRECY_ACT_COMPLIANT</BsaCompliance>
+    <PatriotActCompliance>CUSTOMER_IDENTIFICATION_VERIFIED</PatriotActCompliance>
+    <OfacCompliance>SANCTIONS_SCREENING_CLEARED</OfacCompliance>
+    <FilingRequirements>
+      <Filing>CTR_CURRENCY_TRANSACTION_REPORT_FILED</Filing>
+      <Filing>SAR_SUSPICIOUS_ACTIVITY_NOT_REQUIRED</Filing>
+      <Filing>LARGE_DEPOSIT_NOTIFICATION_SUBMITTED</Filing>
+      <Filing>NEVADA_STATE_REPORTING_COMPLIANT</Filing>
+    </FilingRequirements>
+  </RegulatoryCompliance>
+  <NevadaSpecificRequirements>
+    <NevadaBankingCommissionNotification>SUBMITTED</NevadaBankingCommissionNotification>
+    <NevadaGamingControlClearance>NOT_APPLICABLE</NevadaGamingControlClearance>
+    <NevadaSecretaryOfStateFiling>COMMERCIAL_ENTITY_VERIFIED</NevadaSecretaryOfStateFiling>
+    <NevadaTaxationCompliance>COMPLIANT</NevadaTaxationCompliance>
+    <InterstateBankingNotification>FILED</InterstateBankingNotification>
+  </NevadaSpecificRequirements>
+  <RiskAssessment>
+    <DepositRisk>MINIMAL_FDIC_INSURED</DepositRisk>
+    <CollateralRisk>FIRST_LIEN_PRIORITY</CollateralRisk>
+    <InstitutionRisk>SYSTEMICALLY_IMPORTANT_BANK</InstitutionRisk>
+    <GeographicRisk>NEVADA_JURISDICTION</GeographicRisk>
+    <RegulatoryRisk>HIGHLY_REGULATED_ENVIRONMENT</RegulatoryRisk>
+  </RiskAssessment>
+  <VerificationData>
+    <LedgerHash>3257A166C91A1C5D</LedgerHash>
+    <DigitalSignature>58FE2DE6E0A8389BB0BF609E57C2CD8C</DigitalSignature>
+    <VerificationTimestamp>2025-10-07T19:01:23.869749+00:00</VerificationTimestamp>
+    <AuthenticationMethod>HMAC_SHA256</AuthenticationMethod>
+    <VerificationUrl>https://verify.korenet.cloud/ledger/WELLS_FARGO_500M_LEDGER_1759863683</VerificationUrl>
+    <AuditTrailReference>AUDIT_WELLS_FARGO_500M_LEDGER_1759863683</AuditTrailReference>
+    <NevadaVerification>NV_VERIFY_WELLS_FARGO_500M_LEDGER_1759863683</NevadaVerification>
+  </VerificationData>
+</WellsFargoNevadaLedger>

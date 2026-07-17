@@ -1,0 +1,52 @@
+{
+  "escrowId": "ESC-139E75D0F7F5",
+  "escrowAddress": "0xc4ece5f8421b4849870441d33f840bcb",
+  "contractType": "MultisigEscrowWithOnChainAnchor",
+  "platform": "KoreNet Escrow Framework",
+  "transferId": "GPI-20260113-6A4F7C1A",
+  "koreId": "KORE-TXN-E981F16E-26011315",
+  "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+  "createdAt": "2026-01-13T15:19:18.321063+00:00",
+  "fundDetails": {
+    "amount": 40000000.0,
+    "currency": "EUR",
+    "formattedAmount": "EUR 40,000,000.00",
+    "status": "ESCROWED"
+  },
+  "settlementPolicy": {
+    "type": "T+0",
+    "bankConfirmationRequired": true,
+    "multisigReleaseRequired": true
+  },
+  "requiredSigners": {
+    "count": 2,
+    "signers": [
+      "Treasury",
+      "Legal"
+    ]
+  },
+  "releaseConditions": [
+    "bank_credit_confirmation_received",
+    "treasury_release_approved",
+    "client_portal_visibility_flag_set"
+  ],
+  "disputeWindow": "24_hours",
+  "auditTrail": {
+    "enabled": true,
+    "immutable": true,
+    "lickSigned": true
+  },
+  "rollbackPolicy": {
+    "triggerConditions": [
+      "bank_reject",
+      "no_posting_24h"
+    ],
+    "actions": [
+      "cancel_escrow",
+      "unreserve_funds",
+      "create_incident",
+      "notify_compliance"
+    ]
+  },
+  "anchorHash": "20dd9a2b528d39e45081001f0f01c9f8546d39a1ec29df3240e3779c76b7d864"
+}

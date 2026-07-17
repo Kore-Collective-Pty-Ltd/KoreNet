@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>S2S-500M-EUR-DB-20251223024944</MsgId>
+      <CreDtTm>2025-12-23T02:49:44.794816+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>S2S-500M-EUR-DB-20251223024944</InstrId>
+        <EndToEndId>KORE-TXN-36058593-2512</EndToEndId>
+        <UETR>a1670fa7-510b-4f44-a6d2-da3b27d5965c</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="EUR">500000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+          <Nm>KoreNet Settlement Node</Nm>
+          <PstlAdr>
+            <Ctry>ZA</Ctry>
+          </PstlAdr>
+          <Othr>
+            <Id>KORENET-PROD-001</Id>
+            <SchmeNm>
+              <Cd>SRVR</Cd>
+            </SchmeNm>
+          </Othr>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>DEUTDEFFXXX</BICFI>
+          <Nm>Deutsche Bank AG</Nm>
+          <PstlAdr>
+            <Ctry>DE</Ctry>
+          </PstlAdr>
+          <Othr>
+            <Id>5622749</Id>
+            <SchmeNm>
+              <Cd>SRVR</Cd>
+            </SchmeNm>
+          </Othr>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KoreNet Sovereign Vault</Nm>
+        <PstlAdr>
+          <StrtNm>KoreNet Cloud Infrastructure</StrtNm>
+          <PstCd>0001</PstCd>
+          <TwnNm>Johannesburg</TwnNm>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>172.16.2.2</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>DEUTDEFFXXX</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Deutsche Bank AG Server</Nm>
+        <PstlAdr>
+          <StrtNm>Taunusanlage 12</StrtNm>
+          <PstCd>60325</PstCd>
+          <TwnNm>Frankfurt am Main</TwnNm>
+          <Ctry>DE</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>162.254.35.81</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>S2S Transfer 500M EUR - KoreID: KORE-TXN-36058593-2512</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -1,0 +1,141 @@
+name: Fix CRM/NCD TLS (GoDaddy full chain)
+
+on:
+  workflow_dispatch:
+    inputs:
+      aksResourceGroup:
+        description: AKS resource group
+        required: true
+        default: korenetprod
+      aksClusterName:
+        description: AKS cluster name
+        required: true
+        default: akskoreneet
+      keyVaultName:
+        description: Key Vault with GoDaddy PFX
+        required: true
+        default: korenet-kv
+      certificateSecretName:
+        description: KV certificate/secret name
+        required: true
+        default: wildcardcloudcert4f0cf0a3-e0bb-478b-9662-f57498140f54
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: fix-crm-ncd-tls
+  cancel-in-progress: false
+
+jobs:
+  fix-tls:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ inputs.aksResourceGroup }}
+          cluster-name: ${{ inputs.aksClusterName }}
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq openssl
+          az version
+          kubectl version --client
+
+      - name: Fetch GoDaddy wildcard PFX from Key Vault
+        env:
+          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}
+        run: |
+          set -euo pipefail
+          rm -f cert.pfx
+          if az keyvault certificate show --vault-name "${{ inputs.keyVaultName }}" -n "${{ inputs.certificateSecretName }}" >/dev/null 2>&1; then
+            az keyvault certificate download \
+              --vault-name "${{ inputs.keyVaultName }}" \
+              --name "${{ inputs.certificateSecretName }}" \
+              --encoding PFX \
+              --file cert.pfx
+          else
+            val="$(az keyvault secret show --vault-name "${{ inputs.keyVaultName }}" -n "${{ inputs.certificateSecretName }}" --query value -o tsv)"
+            printf '%s' "$val" | base64 -d > cert.pfx 2>/dev/null || printf '%s' "$val" > cert.pfx
+          fi
+          test -s cert.pfx
+
+      - name: Build full-chain tls.crt + tls.key
+        env:
+          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}
+        run: |
+          set -euo pipefail
+          pass="${CERT_PFX_PASSWORD:-}"
+          openssl pkcs12 -in cert.pfx -clcerts -nokeys -out leaf.crt -passin pass:"$pass"
+          openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:"$pass"
+          # Prefer repo complete_chain.crt (leaf + GoDaddy intermediate) when present
+          if [[ -f complete_chain.crt ]]; then
+            cp complete_chain.crt tls.crt
+          else
+            cp leaf.crt tls.crt
+          fi
+          issuer="$(openssl x509 -in tls.crt -noout -issuer)"
+          echo "Leaf issuer: $issuer"
+          echo "$issuer" | grep -qi 'Go Daddy' || { echo "ERROR: not a GoDaddy cert"; exit 1; }
+          echo "$issuer" | grep -qi 'Kore Collective' && { echo "ERROR: private CA cert"; exit 1; }
+          cert_mod="$(openssl x509 -in tls.crt -noout -modulus | openssl md5 | awk '{print $2}')"
+          key_mod="$(openssl rsa -in tls.key -noout -modulus | openssl md5 | awk '{print $2}')"
+          [[ "$cert_mod" == "$key_mod" ]] || { echo "ERROR: key/cert modulus mismatch"; exit 1; }
+
+      - name: Apply TLS secrets (canonical + legacy names)
+        run: |
+          set -euo pipefail
+          SECRET=wildcardcloudcert-fullchain
+          LEGACY="wildcard-korenet-cloud-tls wildcardcloudcert korenetcloud crm-portal-tls ncd-portal-tls"
+          for ns in default korenet korenetprod ingress-nginx; do
+            kubectl get namespace "$ns" >/dev/null 2>&1 || continue
+            kubectl -n "$ns" create secret tls "$SECRET" --cert=tls.crt --key=tls.key \
+              --dry-run=client -o yaml | kubectl apply -f -
+            for leg in $LEGACY; do
+              kubectl -n "$ns" create secret tls "$leg" --cert=tls.crt --key=tls.key \
+                --dry-run=client -o yaml | kubectl apply -f -
+            done
+            echo "[ok] secrets in $ns"
+          done
+
+      - name: Patch CRM/NCD/API ingress to wildcardcloudcert-fullchain
+        run: |
+          set -euo pipefail
+          for ing in crm-portal ncd-portal; do
+            kubectl -n default annotate ingress "$ing" \
+              cert-manager.io/cluster-issuer- cert-manager.io/issuer- --overwrite 2>/dev/null || true
+            kubectl -n default patch ingress "$ing" --type=json -p='[
+              {"op":"replace","path":"/spec/tls/0/secretName","value":"wildcardcloudcert-fullchain"}
+            ]' || true
+          done
+          kubectl apply -f ops/ingress/crm.korenet.cloud.yaml
+          kubectl apply -f ops/ingress/ncd.korenet.cloud.yaml
+          kubectl apply -f ops/ingress/api.korenet.cloud.yaml
+          bash Infrastructure/scripts/patch-all-ingresses-tls.sh || true
+
+      - name: Verify live certificates
+        run: |
+          set -euo pipefail
+          sleep 15
+          for h in crm ncd api; do
+            echo "=== ${h}.korenet.cloud ==="
+            issuer="$(echo | openssl s_client -connect "${h}.korenet.cloud:443" -servername "${h}.korenet.cloud" 2>/dev/null \
+              | openssl x509 -noout -issuer 2>/dev/null || true)"
+            echo "$issuer"
+            echo "$issuer" | grep -qi 'Go Daddy' || { echo "FAIL: ${h} not GoDaddy"; exit 1; }
+          done
+          echo "All hosts present GoDaddy chain — browser ERR_CERT_AUTHORITY_INVALID should be resolved."

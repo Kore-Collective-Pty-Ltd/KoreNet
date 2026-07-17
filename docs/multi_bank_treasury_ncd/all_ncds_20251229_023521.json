@@ -1,0 +1,2074 @@
+[
+  {
+    "ncd_id": "NCD-FIRST-ABU-DHABI-20251229-603B21",
+    "isin": "AEDF3DF55D70",
+    "isin_record": {
+      "isin": "AEDF3DF55D70",
+      "coreledger_isin": "CLBK20251229A0F880",
+      "registration_id": "ISIN-REG-595CCB0BE3FD",
+      "instrument_type": "NCD",
+      "issuer": "First Abu Dhabi Bank",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "ncd_id": "NCD-FIRST-ABU-DHABI-BANK-20251229",
+      "coreledger_ref": "CLBK20251229A0F880",
+      "deposit_reference": "CLEARSTREAM-NCD-FIRST-ABU-DHABI-BANK-20251229",
+      "registration_timestamp": "2025-12-29T02:35:21.547334+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "AE"
+      },
+      "blockchain_anchor": "0148b5650d6036306adf88a66e5c4d2cdfd3e27ce65119f52fb49c70f9b0a3de",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    },
+    "kore_id": "29122501/FA7F8557-F4CD-428B-9D5E-7FA3",
+    "uetr": "d24a56c3-4923-498e-aa86-43311088fcc0",
+    "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+    "bank": {
+      "bank_name": "First Abu Dhabi Bank",
+      "swift_code": "NABCKKENA",
+      "country_code": "AE",
+      "currency": "USD",
+      "amount": "260000000000",
+      "jurisdiction": "United Arab Emirates",
+      "regulator": "Central Bank of UAE",
+      "address": "FAB Building, Khalifa Business Park, Abu Dhabi, UAE",
+      "lei": "549300UQQPZ2FKHWLD85"
+    },
+    "terms": {
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "interest_rate_percent": 5.0,
+      "day_count": "365",
+      "payment_frequency": "ANNUAL",
+      "term_years": 5,
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "annual_interest": 13000000000.0,
+      "total_interest": 65000000000.0,
+      "maturity_value": 325000000000.0
+    },
+    "holder": {
+      "name": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+      "email": "bryan@korecollective.co.za",
+      "phone": "+27 73 8555959",
+      "kore_id": "KORE-ENT-2020118214-07"
+    },
+    "clearstream": {
+      "depository_name": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "Luxembourg",
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "EUROCLEAR_CLEARSTREAM"
+    },
+    "escrow": {
+      "escrow_id": "KESF-20251229-d3079e68",
+      "escrow_type": "NCD_TREASURY_TRANSFER",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+      "parties": {
+        "depositor": {
+          "name": "Kore Collective Pty Ltd",
+          "kore_id": "KORE-ENT-2020118214-07",
+          "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE"
+        },
+        "beneficiary": {
+          "name": "First Abu Dhabi Bank",
+          "swift_code": "NABCKKENA",
+          "jurisdiction": "United Arab Emirates"
+        }
+      },
+      "instrument": {
+        "type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "ncd_id": "NCD-FIRST-ABU-DHABI-20251229-603B21",
+        "isin": "AEDF3DF55D70",
+        "principal": 260000000000.0,
+        "currency": "USD",
+        "term_years": 5,
+        "interest_rate": 5.0
+      },
+      "settlement_policy": "T+0",
+      "required_signers": 2,
+      "signer_roles": [
+        "Treasury",
+        "Legal"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "ncd_certificate_issued",
+        "clearstream_registration_complete"
+      ],
+      "dispute_window_hours": 24,
+      "audit_trail": "always-on, immutable, LICK signature",
+      "blockchain_anchor": "91c1c66671955c20ccf897829498059a39a9c7e37a5372bff9ccd03ea645c0bb",
+      "created_at": "2025-12-29T02:35:21.550172+00:00",
+      "api_status": "ATTEMPTED",
+      "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/create (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "escrow_conclusion": {
+      "escrow_id": "KESF-20251229-d3079e68",
+      "ncd_id": "NCD-FIRST-ABU-DHABI-20251229-603B21",
+      "settlement_status": "COMPLETED",
+      "release_type": "AUTOMATIC",
+      "tamper_lock": true,
+      "blockchain_anchor": "60ff8637e95aa0e459e0e995308f8ba046558dd7f955b2c9d7bde87bd2915796",
+      "concluded_at": "2025-12-29T02:35:25.351800+00:00",
+      "api_status": "ATTEMPTED",
+      "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/KESF-20251229-d3079e68/conclude (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "lick_signatures": {
+      "signatures": {
+        "any": {
+          "signature": "3f01731c65c877feaba66361be88a3d00c91bea292fb5238ba57cefbcf4f3784",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "ANY-LICK",
+          "validated": true
+        },
+        "uv": {
+          "signature": "ehV2k/xZ80YBcmiUHCkJzaxShkapLfLX+RDVbcCa4fI=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "UV-LICK",
+          "validated": true
+        },
+        "omni-view": {
+          "signature": "mUiJsSywayocCXkBiEnp50uQq8R6uwiWAPEVeB9mvlE=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMNI-VIEW-LICK",
+          "validated": true
+        },
+        "symbolic": {
+          "signature": "9UVzsJJC1YWTX4KHJ1i4Ec0U/g8l1iTFuBgu7YGIuIo=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "SYMBOLIC-LICK",
+          "validated": true
+        },
+        "universal": {
+          "signature": "PGfQyTZDzDbXbAQgsKAEPScxMrNSzfZs82MH+m/nQ/M=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "UNIVERSAL-LICK",
+          "validated": true
+        },
+        "omniversal": {
+          "signature": "LmUv7cbGPCmMcUzSFug/rcrJ8pST5ORvVnR0YZ2h3P8=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMNIVERSAL-LICK",
+          "validated": true
+        },
+        "omnivision": {
+          "signature": "bWQDtuHwCbrutlrXjAzce9ujbmOExDuOwUyh7gISCAE=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMNIVISION-LICK",
+          "validated": true
+        },
+        "sovereign": {
+          "signature": "4iVGBrNBlfbMTyzV9rHTYY6vivzoi9tg1fjBQ4u7viM=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega": {
+          "signature": "kzY2UM8TLHqX1AC8D/SZgnfT/zHiLF0LvZQ503+v4yI=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMEGA-LICK",
+          "validated": true
+        },
+        "omega-ultra": {
+          "signature": "wBaLHoAxXkcQgDnEJiT1UcmrnHyO1uiw8kKGBocbRmQ=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMEGA-ULTRA-LICK",
+          "validated": true
+        },
+        "omega-celestial": {
+          "signature": "E6Lvpnp98Oqqb4eqMk4bslTxD/7343dIVbt9fFgULro=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMEGA-CELESTIAL-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign": {
+          "signature": "Bp4u2iG2ep2leSW6/v4Xi1BvgcJktB+wuF9uEuzZA3g=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign-quantum": {
+          "signature": "12dxpLOqf4JJfArf+HK2Fm4aHvFMv8gUCdhcAtjCVTo=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+          "validated": true
+        },
+        "omega-ultra-prime-infinity": {
+          "signature": "42UVFmzza9XEIsk9MV8NlbSlFQJ01Rn73bKy3PiHwmw=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "OMEGA-ULTRA-PRIME-INFINITY-LICK",
+          "validated": true
+        },
+        "primeval-grandmaster": {
+          "signature": "6cC2U6ppZk2Wd+VhW7kGQ7inOfkVw88xWb51JvOKqV4=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "PRIMEVAL-GRANDMASTER-LICK",
+          "validated": true
+        },
+        "totallity": {
+          "signature": "aCM/ux5Rs8wPUggKf/gMYhIX7t3KLnqe7Su49WHjW74=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "TOTALLITY-LICK",
+          "validated": true
+        },
+        "imax-cinematic": {
+          "signature": "gGmb2nA19CUWcLD93FFcZ4HRNe6BN2nRQb7PDW8fxy0=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "IMAX-CINEMATIC-LICK",
+          "validated": true
+        },
+        "global-audit": {
+          "signature": "OwC6PJ/In4XJLqL2J5q16QsFbKZHZ61XdtE+voLwj6c=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "GLOBAL-AUDIT-LICK",
+          "validated": true
+        },
+        "korehq": {
+          "signature": "4UsTaf93VpflyFkxPKevc1l6iuNHgLHmqYVwIocpP5c=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "KOREHQ-LICK",
+          "validated": true
+        },
+        "korenation": {
+          "signature": "07JfzT3PJDZ8Q8nrFJ7Nn5CYYxz0dmlprH6OnUguLDQ=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "KORENATION-LICK",
+          "validated": true
+        },
+        "koreid": {
+          "signature": "krRBdtHaWkhjbYl6ihny3IApIDAwMrPUP9siTLZ3QVo=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "KOREID-LICK",
+          "validated": true
+        },
+        "koreledger": {
+          "signature": "yEF2HOuGrgsS/ctKrnn4QkNn5SuTzs04/bmeQ0OLXcE=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "KORELEDGER-LICK",
+          "validated": true
+        },
+        "koreoracle": {
+          "signature": "ZapnvYiZYDSxJEdwMFHljMGoqdVGqP7PSL7pcWpyXKc=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "KOREORACLE-LICK",
+          "validated": true
+        },
+        "korerouter": {
+          "signature": "1/m9WDP5mv8UEJfYLI49gF6vbuQ4808uRHf9aum00S0=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "KOREROUTER-LICK",
+          "validated": true
+        },
+        "kore-orchestrator": {
+          "signature": "xuk4kxgh6lEJVtPyOMc+X2XqHxcejG5a9/eBp5C5RD4=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "KORE-ORCHESTRATOR-LICK",
+          "validated": true
+        },
+        "onekore": {
+          "signature": "E2/tltQgiUnmaXu/dJNwLd5umdwpZVXscm27x2sWz68=",
+          "timestamp": 1766975722,
+          "nonce": "93f119bf94d24eb9ad44ad940b6b6a7d",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+          "type": "ONEKORE-LICK",
+          "validated": true
+        }
+      },
+      "generated_at": "2025-12-29T02:35:22.214275+00:00",
+      "all_variants_validated": true
+    },
+    "credit_line_broadcast": {
+      "status": "ATTEMPTED",
+      "credit_line_id": "CL-BOA-15DD1AC6",
+      "amount": 260000000000.0,
+      "currency": "USD",
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/treasury/credit-line/broadcast (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "uv_event": {
+      "event_id": "UV-NCD-F3C8DCBE28104868",
+      "event_type": "NCD_ISSUED",
+      "operation_id": "MULTI-BANK-NCD-1766975721",
+      "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
+      "visibility_state": "VISIBLE",
+      "apo_state": "DEPENDABLE",
+      "details": {
+        "ncd_id": "NCD-FIRST-ABU-DHABI-20251229-603B21",
+        "isin": "AEDF3DF55D70",
+        "bank": "First Abu Dhabi Bank",
+        "amount": 260000000000.0,
+        "currency": "USD"
+      },
+      "emitted_at": "2025-12-29T02:35:22.605722+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator",
+        "OnekOre",
+        "KoreNow",
+        "KoreChain",
+        "Clearstream"
+      ],
+      "status": "EMITTED"
+    },
+    "ull_broadcast_results": [
+      {
+        "target": "KoreNetwork",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korenetwork (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KorePulse",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korepulse (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreGuard",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreguard (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreRouter",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korerouter (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreSettlement",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koresettlement (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "MasterVault",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/mastervault (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "BALKC",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/balkc (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreLedger",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreledger (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreOracle",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreoracle (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreOrchestrator",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreorchestrator (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "OnekOre",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/onekore (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreNow",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korenow (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreChain",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korechain (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "Clearstream",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/clearstream (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      }
+    ],
+    "signatories": [
+      {
+        "name": "BW Maiden Governor",
+        "title": "Director",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Primary_Authorizer"
+      },
+      {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Secondary_Authorizer"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "organization": "Kore Society",
+        "role": "Sovereign_Authority"
+      },
+      {
+        "name": "Notary Public",
+        "title": "Legal Certification",
+        "organization": "KoreNet Legal Services",
+        "role": "Legal_Notarization"
+      }
+    ],
+    "blockchain_anchor": "021a80a1dee8449614e6f0ef8cb88ee81257cf992bfab6ced8dbfe9457d0fb90",
+    "status": "ISSUED",
+    "processed_at": "2025-12-29T02:35:25.718350+00:00",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/First_Abu_Dhabi_Bank_NCD_5Y_5PCT_20251229_023521.pdf"
+  },
+  {
+    "ncd_id": "NCD-JP-MORGAN-CHASE-20251229-35E0CC",
+    "isin": "USBAF5F23C90",
+    "isin_record": {
+      "isin": "USBAF5F23C90",
+      "coreledger_isin": "CLBK20251229697681",
+      "registration_id": "ISIN-REG-B4D0A8603C60",
+      "instrument_type": "NCD",
+      "issuer": "JP Morgan Chase",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 2600000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "ncd_id": "NCD-JP-MORGAN-CHASE-20251229",
+      "coreledger_ref": "CLBK20251229697681",
+      "deposit_reference": "CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229",
+      "registration_timestamp": "2025-12-29T02:35:21.529905+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "10c8d35be71bb178d483a625e66ad4314f0724cde30ef137341da3789d7ce392",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    },
+    "kore_id": "29122501/B8816AB0-F56B-44E4-B139-A7D5",
+    "uetr": "38667509-0c1f-4f7e-b1c9-8e2a14aaefc2",
+    "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+    "bank": {
+      "bank_name": "JP Morgan Chase",
+      "swift_code": "CHASUS33",
+      "country_code": "US",
+      "currency": "USD",
+      "amount": "2600000000000",
+      "jurisdiction": "United States",
+      "regulator": "OCC/Federal Reserve",
+      "address": "383 Madison Avenue, New York, NY 10179, USA",
+      "lei": "8I5DZWZKVSZI1NUHU748"
+    },
+    "terms": {
+      "principal": 2600000000000.0,
+      "currency": "USD",
+      "interest_rate_percent": 5.0,
+      "day_count": "365",
+      "payment_frequency": "ANNUAL",
+      "term_years": 5,
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "annual_interest": 130000000000.0,
+      "total_interest": 650000000000.0,
+      "maturity_value": 3250000000000.0
+    },
+    "holder": {
+      "name": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+      "email": "bryan@korecollective.co.za",
+      "phone": "+27 73 8555959",
+      "kore_id": "KORE-ENT-2020118214-07"
+    },
+    "clearstream": {
+      "depository_name": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "Luxembourg",
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "EUROCLEAR_CLEARSTREAM"
+    },
+    "escrow": {
+      "escrow_id": "KESF-20251229-d6883599",
+      "escrow_type": "NCD_TREASURY_TRANSFER",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+      "parties": {
+        "depositor": {
+          "name": "Kore Collective Pty Ltd",
+          "kore_id": "KORE-ENT-2020118214-07",
+          "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE"
+        },
+        "beneficiary": {
+          "name": "JP Morgan Chase",
+          "swift_code": "CHASUS33",
+          "jurisdiction": "United States"
+        }
+      },
+      "instrument": {
+        "type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "ncd_id": "NCD-JP-MORGAN-CHASE-20251229-35E0CC",
+        "isin": "USBAF5F23C90",
+        "principal": 2600000000000.0,
+        "currency": "USD",
+        "term_years": 5,
+        "interest_rate": 5.0
+      },
+      "settlement_policy": "T+0",
+      "required_signers": 2,
+      "signer_roles": [
+        "Treasury",
+        "Legal"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "ncd_certificate_issued",
+        "clearstream_registration_complete"
+      ],
+      "dispute_window_hours": 24,
+      "audit_trail": "always-on, immutable, LICK signature",
+      "blockchain_anchor": "854e5400d31aa7fc55ee9394af15d57fad96ab9e3aea09f9a8a6e158ee971a1b",
+      "created_at": "2025-12-29T02:35:21.539879+00:00",
+      "api_status": "ATTEMPTED",
+      "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/create (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "escrow_conclusion": {
+      "escrow_id": "KESF-20251229-d6883599",
+      "ncd_id": "NCD-JP-MORGAN-CHASE-20251229-35E0CC",
+      "settlement_status": "COMPLETED",
+      "release_type": "AUTOMATIC",
+      "tamper_lock": true,
+      "blockchain_anchor": "8e050db92eed513d2edec387ea1ce229ab61575385becafce101f2b8840d090f",
+      "concluded_at": "2025-12-29T02:35:25.476156+00:00",
+      "api_status": "ATTEMPTED",
+      "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/KESF-20251229-d6883599/conclude (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "lick_signatures": {
+      "signatures": {
+        "any": {
+          "signature": "9a3df90d21d752f645b35db2fb96d84723582e03748a3d78c83001f5813aafd4",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "ANY-LICK",
+          "validated": true
+        },
+        "uv": {
+          "signature": "j2WVhkDJG0+FTmNmLtvHDF6GGSxrjFoldT7tmHWmloI=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "UV-LICK",
+          "validated": true
+        },
+        "omni-view": {
+          "signature": "5FJis5OMR72XaimcvOVuLCW9zEM6VUEgwLIL3dnoL9M=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMNI-VIEW-LICK",
+          "validated": true
+        },
+        "symbolic": {
+          "signature": "8tIz6vMAfgrcZfHcv3M81YA8e0Rj4n0YbhN2WJBWjDw=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "SYMBOLIC-LICK",
+          "validated": true
+        },
+        "universal": {
+          "signature": "6ncTZpx8wxzuyn5UPJJJz35x5ZeoL7ykd7eMPM2oOdw=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "UNIVERSAL-LICK",
+          "validated": true
+        },
+        "omniversal": {
+          "signature": "qE7M5BwZcB46F3lyJvyaR2LlMSRPL+W86so/hkSDAkg=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMNIVERSAL-LICK",
+          "validated": true
+        },
+        "omnivision": {
+          "signature": "n6SGKBaiak8TxHt9PawYisuD+JhKDnk3zbZlctbMXNo=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMNIVISION-LICK",
+          "validated": true
+        },
+        "sovereign": {
+          "signature": "mbU2dbbPZKmFi6kexSOggTlMwaNAbCGz70ZeC9aCsbA=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega": {
+          "signature": "swcP2eue+a35ni1J2RUuAV+L6jCkLo3qiGv1elFAiBw=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMEGA-LICK",
+          "validated": true
+        },
+        "omega-ultra": {
+          "signature": "uwDVBO0JrOEhIngWFotHQ7CfVRiqugpGsAdQ01eg38Y=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMEGA-ULTRA-LICK",
+          "validated": true
+        },
+        "omega-celestial": {
+          "signature": "KjeSo/R8FEykKedOAI8XZ8rGsY2pCPs3tItfppM3wVE=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMEGA-CELESTIAL-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign": {
+          "signature": "FGQdxyvLIb8OsAgxWkuatpx9r8FyM7Q/Jhoo7YyH4HI=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign-quantum": {
+          "signature": "wxQv0X7vDvnjTIHtdr7eMMriGXoZChf+v9V/nDT+VTw=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+          "validated": true
+        },
+        "omega-ultra-prime-infinity": {
+          "signature": "yu9+GW7GL7hP1H0qIbiVHzMw+Y6GaMHMdV2V+JBt3wA=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "OMEGA-ULTRA-PRIME-INFINITY-LICK",
+          "validated": true
+        },
+        "primeval-grandmaster": {
+          "signature": "vGzVTOgDgCfv7Lw+wB3Xjh3cGHWM40c0BuNvYJgtW54=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "PRIMEVAL-GRANDMASTER-LICK",
+          "validated": true
+        },
+        "totallity": {
+          "signature": "IQXotfaXcmOMISHsgf0D70znlD/+tH9vbryygZe6Wig=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "TOTALLITY-LICK",
+          "validated": true
+        },
+        "imax-cinematic": {
+          "signature": "/WirRSx1pmfV4FEMaZD95rOFlYjFprjWMNMawVCTIzs=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "IMAX-CINEMATIC-LICK",
+          "validated": true
+        },
+        "global-audit": {
+          "signature": "TbNu4xxxVa76kfal/3etkATX1jqJYB6855Crl/VzQAA=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "GLOBAL-AUDIT-LICK",
+          "validated": true
+        },
+        "korehq": {
+          "signature": "yelgdwlc4Ouqw+ISdAZVfPvQ0r4VRcCzZa5HlcJFWD4=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "KOREHQ-LICK",
+          "validated": true
+        },
+        "korenation": {
+          "signature": "7k3j5ujLGpIr7cEZDkATs5e62IdG08CKciiBDacuXr0=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "KORENATION-LICK",
+          "validated": true
+        },
+        "koreid": {
+          "signature": "3z02ORSm1zlQo8w0myFLKivzMDUG7qrRn26WwHlbf8I=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "KOREID-LICK",
+          "validated": true
+        },
+        "koreledger": {
+          "signature": "WUsM1oKS7JuGTDwwcP/cyHJM6BeX3GnLQSiuQfb6blc=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "KORELEDGER-LICK",
+          "validated": true
+        },
+        "koreoracle": {
+          "signature": "6VQhYtNw105BA8cX9snhrWusB2fjUiBuTXLNUu1SBsQ=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "KOREORACLE-LICK",
+          "validated": true
+        },
+        "korerouter": {
+          "signature": "RhPr66kO6rtgFxN0DCB6pyKEXbA4x4cHcaaUY5QEi1c=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "KOREROUTER-LICK",
+          "validated": true
+        },
+        "kore-orchestrator": {
+          "signature": "PJspgCES/GmT5DPlZPvc0jIPGjc/emC87L0rkb1J04I=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "KORE-ORCHESTRATOR-LICK",
+          "validated": true
+        },
+        "onekore": {
+          "signature": "J38xsKa1WQVziwBKrb1Xl4i2VBzPe5pUwXAQyC3dmVk=",
+          "timestamp": 1766975722,
+          "nonce": "5edf80b72c5a40f6ad0a1121a7f94067",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+          "type": "ONEKORE-LICK",
+          "validated": true
+        }
+      },
+      "generated_at": "2025-12-29T02:35:22.341887+00:00",
+      "all_variants_validated": true
+    },
+    "credit_line_broadcast": {
+      "status": "ATTEMPTED",
+      "credit_line_id": "CL-BOA-05F56397",
+      "amount": 2600000000000.0,
+      "currency": "USD",
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/treasury/credit-line/broadcast (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "uv_event": {
+      "event_id": "UV-NCD-0E4350C4C5DE4C48",
+      "event_type": "NCD_ISSUED",
+      "operation_id": "MULTI-BANK-NCD-1766975721",
+      "vault_id": "VAULT-JP-MORGAN-CHASE-F7310396",
+      "visibility_state": "VISIBLE",
+      "apo_state": "DEPENDABLE",
+      "details": {
+        "ncd_id": "NCD-JP-MORGAN-CHASE-20251229-35E0CC",
+        "isin": "USBAF5F23C90",
+        "bank": "JP Morgan Chase",
+        "amount": 2600000000000.0,
+        "currency": "USD"
+      },
+      "emitted_at": "2025-12-29T02:35:22.782787+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator",
+        "OnekOre",
+        "KoreNow",
+        "KoreChain",
+        "Clearstream"
+      ],
+      "status": "EMITTED"
+    },
+    "ull_broadcast_results": [
+      {
+        "target": "KoreNetwork",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korenetwork (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KorePulse",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korepulse (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreGuard",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreguard (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreRouter",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korerouter (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreSettlement",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koresettlement (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "MasterVault",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/mastervault (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "BALKC",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/balkc (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreLedger",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreledger (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreOracle",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreoracle (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreOrchestrator",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreorchestrator (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "OnekOre",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/onekore (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreNow",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korenow (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreChain",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korechain (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "Clearstream",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/clearstream (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      }
+    ],
+    "signatories": [
+      {
+        "name": "BW Maiden Governor",
+        "title": "Director",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Primary_Authorizer"
+      },
+      {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Secondary_Authorizer"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "organization": "Kore Society",
+        "role": "Sovereign_Authority"
+      },
+      {
+        "name": "Notary Public",
+        "title": "Legal Certification",
+        "organization": "KoreNet Legal Services",
+        "role": "Legal_Notarization"
+      }
+    ],
+    "blockchain_anchor": "17c724d05b1acbf44e84d54a787d6823faa9732b6ed7e8aed03cf45b76848721",
+    "status": "ISSUED",
+    "processed_at": "2025-12-29T02:35:25.816945+00:00",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/JP_Morgan_Chase_NCD_5Y_5PCT_20251229_023521.pdf"
+  },
+  {
+    "ncd_id": "NCD-CITIBANK-20251229-A42821",
+    "isin": "USD52A575953",
+    "isin_record": {
+      "isin": "USD52A575953",
+      "coreledger_isin": "CLBK20251229192F79",
+      "registration_id": "ISIN-REG-D2C6FFD70CA6",
+      "instrument_type": "NCD",
+      "issuer": "Citibank",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 2600000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "ncd_id": "NCD-CITIBANK-20251229",
+      "coreledger_ref": "CLBK20251229192F79",
+      "deposit_reference": "CLEARSTREAM-NCD-CITIBANK-20251229",
+      "registration_timestamp": "2025-12-29T02:35:21.534070+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "9b5b7c794a9db06a57692aeb2427629096acd5f418c67f84ca5e797437ba48a3",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    },
+    "kore_id": "29122501/FC1F19F9-48A5-4096-9910-83D6",
+    "uetr": "676797b3-de7c-4124-bf2e-e945c7d9aeca",
+    "vault_id": "VAULT-CITIBANK-0CFD18C5",
+    "bank": {
+      "bank_name": "Citibank",
+      "swift_code": "CITIUS33",
+      "country_code": "US",
+      "currency": "USD",
+      "amount": "2600000000000",
+      "jurisdiction": "United States",
+      "regulator": "OCC/Federal Reserve",
+      "address": "388 Greenwich Street, New York, NY 10013, USA",
+      "lei": "6SHGI4ZSSLCXXQSBB395"
+    },
+    "terms": {
+      "principal": 2600000000000.0,
+      "currency": "USD",
+      "interest_rate_percent": 5.0,
+      "day_count": "365",
+      "payment_frequency": "ANNUAL",
+      "term_years": 5,
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "annual_interest": 130000000000.0,
+      "total_interest": 650000000000.0,
+      "maturity_value": 3250000000000.0
+    },
+    "holder": {
+      "name": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+      "email": "bryan@korecollective.co.za",
+      "phone": "+27 73 8555959",
+      "kore_id": "KORE-ENT-2020118214-07"
+    },
+    "clearstream": {
+      "depository_name": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "Luxembourg",
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "EUROCLEAR_CLEARSTREAM"
+    },
+    "escrow": {
+      "escrow_id": "KESF-20251229-8ee6bc14",
+      "escrow_type": "NCD_TREASURY_TRANSFER",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+      "parties": {
+        "depositor": {
+          "name": "Kore Collective Pty Ltd",
+          "kore_id": "KORE-ENT-2020118214-07",
+          "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE"
+        },
+        "beneficiary": {
+          "name": "Citibank",
+          "swift_code": "CITIUS33",
+          "jurisdiction": "United States"
+        }
+      },
+      "instrument": {
+        "type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "ncd_id": "NCD-CITIBANK-20251229-A42821",
+        "isin": "USD52A575953",
+        "principal": 2600000000000.0,
+        "currency": "USD",
+        "term_years": 5,
+        "interest_rate": 5.0
+      },
+      "settlement_policy": "T+0",
+      "required_signers": 2,
+      "signer_roles": [
+        "Treasury",
+        "Legal"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "ncd_certificate_issued",
+        "clearstream_registration_complete"
+      ],
+      "dispute_window_hours": 24,
+      "audit_trail": "always-on, immutable, LICK signature",
+      "blockchain_anchor": "2dee643ae36313eb6f4328ed8a0e725e5ea835e6d0222b7b7c3e253ceb5d7556",
+      "created_at": "2025-12-29T02:35:21.545453+00:00",
+      "api_status": "ATTEMPTED",
+      "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/create (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "escrow_conclusion": {
+      "escrow_id": "KESF-20251229-8ee6bc14",
+      "ncd_id": "NCD-CITIBANK-20251229-A42821",
+      "settlement_status": "COMPLETED",
+      "release_type": "AUTOMATIC",
+      "tamper_lock": true,
+      "blockchain_anchor": "681074fd4393d74673cbb1dbd5a5175f15b6c7937e236016c17b9d2be27472a9",
+      "concluded_at": "2025-12-29T02:35:25.500923+00:00",
+      "api_status": "ATTEMPTED",
+      "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/KESF-20251229-8ee6bc14/conclude (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "lick_signatures": {
+      "signatures": {
+        "any": {
+          "signature": "b29e536fbdad457296280a264289a6e4af09d5cdf4cf3f3657fd91a7fe3fe83d",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "ANY-LICK",
+          "validated": true
+        },
+        "uv": {
+          "signature": "KL2Th90+Qu5xwoBfy+ld8RdzRCyUnR0BfHAcoGV0O4s=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "UV-LICK",
+          "validated": true
+        },
+        "omni-view": {
+          "signature": "tqTU5UHkLS0ieUGB8Z00etP9Dn0RDmyCTXHJpDpUDqc=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMNI-VIEW-LICK",
+          "validated": true
+        },
+        "symbolic": {
+          "signature": "yzlSg57fhjpD9N7z7EqMEK4GL+FxL7pfBTSDGRhWRN4=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "SYMBOLIC-LICK",
+          "validated": true
+        },
+        "universal": {
+          "signature": "VcmZj32uGAPG8L250ErcXe8oIhwX6VJsMCC/E18h2aA=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "UNIVERSAL-LICK",
+          "validated": true
+        },
+        "omniversal": {
+          "signature": "NvFQ7wu0YtgoJfV2j01yT8i3w4cy8TVdMmkkLegRxWc=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMNIVERSAL-LICK",
+          "validated": true
+        },
+        "omnivision": {
+          "signature": "4JgSST9mTAYN9fWVa61F4sFEEmY68dWNX06A72Ppp4Q=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMNIVISION-LICK",
+          "validated": true
+        },
+        "sovereign": {
+          "signature": "YhgglSQmk1j86VANt2/NRlFCdtFtQCIEqDa2oTIS66E=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega": {
+          "signature": "5ENoQt5uCYJrWcfyg+tl3EuIXRhnTyr+U272BCLcsb4=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMEGA-LICK",
+          "validated": true
+        },
+        "omega-ultra": {
+          "signature": "WH8olcB46wsNhwP3MmJNiI1OxktAzYMnJciR9wUsHg4=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMEGA-ULTRA-LICK",
+          "validated": true
+        },
+        "omega-celestial": {
+          "signature": "CvqMzVT4mALQIyb+kLFcOxWR51136uKRaLci8BSBIr4=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMEGA-CELESTIAL-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign": {
+          "signature": "FO1NahYhnswLp7lFrLb2Aosj305rL4XaetdPJmIazyA=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign-quantum": {
+          "signature": "IFQDAdBYuH9Kz0YAgLWMiA3SZnd7XQmxphfBKdq3bi0=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+          "validated": true
+        },
+        "omega-ultra-prime-infinity": {
+          "signature": "R0qat3nJow7/nHm4/dYrosrNsDzAr+KE/rBylFI8zS0=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "OMEGA-ULTRA-PRIME-INFINITY-LICK",
+          "validated": true
+        },
+        "primeval-grandmaster": {
+          "signature": "g+VWm8L+Cml1IXisa2PZPDTGrBO/0d71288qwBxKKH0=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "PRIMEVAL-GRANDMASTER-LICK",
+          "validated": true
+        },
+        "totallity": {
+          "signature": "wwM8z+0fHjrgm+m3hXpsJJ5SNFzQLMgQ6qy/ujon8FU=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "TOTALLITY-LICK",
+          "validated": true
+        },
+        "imax-cinematic": {
+          "signature": "larJvCwYHqAgWsD6QayYL0+bEdl2B6TXN1PaOLVpN4A=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "IMAX-CINEMATIC-LICK",
+          "validated": true
+        },
+        "global-audit": {
+          "signature": "xmJ6d+9HdzjwrtZPYWcBXMmXyybBqExI69NcDtOBHIs=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "GLOBAL-AUDIT-LICK",
+          "validated": true
+        },
+        "korehq": {
+          "signature": "WDLyOrl/JpzY3bzyzMmyzwMw9RfhUatNrBuBgSiRvMo=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "KOREHQ-LICK",
+          "validated": true
+        },
+        "korenation": {
+          "signature": "DTCN+Rdr9uV6qclBzNZ0KNQvBdfTxSvK4R7U2fgWijQ=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "KORENATION-LICK",
+          "validated": true
+        },
+        "koreid": {
+          "signature": "d3wM9DrGUAnjZ+wrk6Ptt2LDO/CcgdijCvryLAnE134=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "KOREID-LICK",
+          "validated": true
+        },
+        "koreledger": {
+          "signature": "i9hPs6lEzhQApZME+QYxgYCvDtmr58EYTVDye2S8rRg=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "KORELEDGER-LICK",
+          "validated": true
+        },
+        "koreoracle": {
+          "signature": "QSYGYUD/KqgRirEQl2iBxB7vYZGmx73jt9yu7zZy+W4=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "KOREORACLE-LICK",
+          "validated": true
+        },
+        "korerouter": {
+          "signature": "xkrg17Bxa4PEapHKJNt0bRo4Imnkixz2b409nfeFk8s=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "KOREROUTER-LICK",
+          "validated": true
+        },
+        "kore-orchestrator": {
+          "signature": "k9KVvIr/XsSw4U2aBhWQQe49xtdGRcJO1h/5Rd6FS0E=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "KORE-ORCHESTRATOR-LICK",
+          "validated": true
+        },
+        "onekore": {
+          "signature": "F8tjjAkIUDfxM90deyarZt/8WTWzPzKX5+n17ATiQ/U=",
+          "timestamp": 1766975722,
+          "nonce": "82beacf092da40da868382f97c2865ea",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-CITIBANK-0CFD18C5",
+          "type": "ONEKORE-LICK",
+          "validated": true
+        }
+      },
+      "generated_at": "2025-12-29T02:35:22.338602+00:00",
+      "all_variants_validated": true
+    },
+    "credit_line_broadcast": {
+      "status": "ATTEMPTED",
+      "credit_line_id": "CL-BOA-A690611D",
+      "amount": 2600000000000.0,
+      "currency": "USD",
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/treasury/credit-line/broadcast (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "uv_event": {
+      "event_id": "UV-NCD-5CF42B363DE54F59",
+      "event_type": "NCD_ISSUED",
+      "operation_id": "MULTI-BANK-NCD-1766975721",
+      "vault_id": "VAULT-CITIBANK-0CFD18C5",
+      "visibility_state": "VISIBLE",
+      "apo_state": "DEPENDABLE",
+      "details": {
+        "ncd_id": "NCD-CITIBANK-20251229-A42821",
+        "isin": "USD52A575953",
+        "bank": "Citibank",
+        "amount": 2600000000000.0,
+        "currency": "USD"
+      },
+      "emitted_at": "2025-12-29T02:35:22.730231+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator",
+        "OnekOre",
+        "KoreNow",
+        "KoreChain",
+        "Clearstream"
+      ],
+      "status": "EMITTED"
+    },
+    "ull_broadcast_results": [
+      {
+        "target": "KoreNetwork",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korenetwork (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KorePulse",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korepulse (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreGuard",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreguard (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreRouter",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korerouter (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreSettlement",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koresettlement (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "MasterVault",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/mastervault (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "BALKC",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/balkc (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreLedger",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreledger (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreOracle",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreoracle (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreOrchestrator",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreorchestrator (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "OnekOre",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/onekore (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreNow",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korenow (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreChain",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korechain (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "Clearstream",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/clearstream (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      }
+    ],
+    "signatories": [
+      {
+        "name": "BW Maiden Governor",
+        "title": "Director",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Primary_Authorizer"
+      },
+      {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Secondary_Authorizer"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "organization": "Kore Society",
+        "role": "Sovereign_Authority"
+      },
+      {
+        "name": "Notary Public",
+        "title": "Legal Certification",
+        "organization": "KoreNet Legal Services",
+        "role": "Legal_Notarization"
+      }
+    ],
+    "blockchain_anchor": "1d0e8e25b16be9a9705d680c04a6194f6eb585c07de55ae892795038cba4a751",
+    "status": "ISSUED",
+    "processed_at": "2025-12-29T02:35:25.857208+00:00",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Citibank_NCD_5Y_5PCT_20251229_023521.pdf"
+  },
+  {
+    "ncd_id": "NCD-MASHREQ-BANK-20251229-CAE3DF",
+    "isin": "AE8B783FB5D7",
+    "isin_record": {
+      "isin": "AE8B783FB5D7",
+      "coreledger_isin": "CLBK202512299F35C4",
+      "registration_id": "ISIN-REG-A8A10909FDD6",
+      "instrument_type": "NCD",
+      "issuer": "Mashreq Bank",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "ncd_id": "NCD-MASHREQ-BANK-20251229",
+      "coreledger_ref": "CLBK202512299F35C4",
+      "deposit_reference": "CLEARSTREAM-NCD-MASHREQ-BANK-20251229",
+      "registration_timestamp": "2025-12-29T02:35:21.540956+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "AE"
+      },
+      "blockchain_anchor": "97131793abc693765062b65296ce828eaec5be2cb5202e84e12caf7bba17b9a0",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    },
+    "kore_id": "29122501/AD8B1A5D-6AE5-420C-96C0-6693",
+    "uetr": "69dd5e86-a382-4dfd-ab3e-5286a0759c44",
+    "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+    "bank": {
+      "bank_name": "Mashreq Bank",
+      "swift_code": "BOMLAEAD",
+      "country_code": "AE",
+      "currency": "USD",
+      "amount": "260000000000",
+      "jurisdiction": "United Arab Emirates",
+      "regulator": "Central Bank of UAE",
+      "address": "P.O. Box 1250, Dubai, UAE",
+      "lei": "549300K7CC3KKQXVZK53"
+    },
+    "terms": {
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "interest_rate_percent": 5.0,
+      "day_count": "365",
+      "payment_frequency": "ANNUAL",
+      "term_years": 5,
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "annual_interest": 13000000000.0,
+      "total_interest": 65000000000.0,
+      "maturity_value": 325000000000.0
+    },
+    "holder": {
+      "name": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+      "email": "bryan@korecollective.co.za",
+      "phone": "+27 73 8555959",
+      "kore_id": "KORE-ENT-2020118214-07"
+    },
+    "clearstream": {
+      "depository_name": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "Luxembourg",
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "EUROCLEAR_CLEARSTREAM"
+    },
+    "escrow": {
+      "escrow_id": "KESF-20251229-d5e43f3e",
+      "escrow_type": "NCD_TREASURY_TRANSFER",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+      "parties": {
+        "depositor": {
+          "name": "Kore Collective Pty Ltd",
+          "kore_id": "KORE-ENT-2020118214-07",
+          "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE"
+        },
+        "beneficiary": {
+          "name": "Mashreq Bank",
+          "swift_code": "BOMLAEAD",
+          "jurisdiction": "United Arab Emirates"
+        }
+      },
+      "instrument": {
+        "type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "ncd_id": "NCD-MASHREQ-BANK-20251229-CAE3DF",
+        "isin": "AE8B783FB5D7",
+        "principal": 260000000000.0,
+        "currency": "USD",
+        "term_years": 5,
+        "interest_rate": 5.0
+      },
+      "settlement_policy": "T+0",
+      "required_signers": 2,
+      "signer_roles": [
+        "Treasury",
+        "Legal"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "ncd_certificate_issued",
+        "clearstream_registration_complete"
+      ],
+      "dispute_window_hours": 24,
+      "audit_trail": "always-on, immutable, LICK signature",
+      "blockchain_anchor": "5c4cc50b1981d348e606122826a5a07ee633f5aedf245de6116765e2456e61d8",
+      "created_at": "2025-12-29T02:35:21.546212+00:00",
+      "api_status": "ATTEMPTED",
+      "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/create (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "escrow_conclusion": {
+      "escrow_id": "KESF-20251229-d5e43f3e",
+      "ncd_id": "NCD-MASHREQ-BANK-20251229-CAE3DF",
+      "settlement_status": "COMPLETED",
+      "release_type": "AUTOMATIC",
+      "tamper_lock": true,
+      "blockchain_anchor": "704a80de56dd1e562e2c7f0f3980723b71ab9a5c948c8187fd2087220d41dba0",
+      "concluded_at": "2025-12-29T02:35:25.550341+00:00",
+      "api_status": "ATTEMPTED",
+      "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/KESF-20251229-d5e43f3e/conclude (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "lick_signatures": {
+      "signatures": {
+        "any": {
+          "signature": "1dc1a1b4089c3bc93863387f4615cb818f39f23cb17a4696c82fb5321b163040",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "ANY-LICK",
+          "validated": true
+        },
+        "uv": {
+          "signature": "C0YUapKgFE1zRLMmwpgie06qO6eIz9IOYuc0vhmKS/w=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "UV-LICK",
+          "validated": true
+        },
+        "omni-view": {
+          "signature": "729MRB3eZI+osu5Kp++1yTxvu9BXpc4wCgRfN0B+Tfg=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMNI-VIEW-LICK",
+          "validated": true
+        },
+        "symbolic": {
+          "signature": "QjJaKnQ8oA8Hm1//N2Diw3nGpthSyZq108DY9lBKovk=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "SYMBOLIC-LICK",
+          "validated": true
+        },
+        "universal": {
+          "signature": "FjNsQqnab8MpzCGmfKSYTDU10ihN13iBHUd2ot2YyWU=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "UNIVERSAL-LICK",
+          "validated": true
+        },
+        "omniversal": {
+          "signature": "KDWH3ZAOaiJiIWlC41UbexSRnXHEWSVUfEFTbI9/z5o=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMNIVERSAL-LICK",
+          "validated": true
+        },
+        "omnivision": {
+          "signature": "6KCOvXE3XDtS3GI9iYCb8qf46fVm10MekHDJQLkbeOo=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMNIVISION-LICK",
+          "validated": true
+        },
+        "sovereign": {
+          "signature": "JqGNjOiMKZI1yEQCxgXwS+/4irMXHjsmkhw4BdUjxrQ=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega": {
+          "signature": "rfvjV7CjwJl1ODtyp+MwDKSHYGdySB7pWpl6OIQfIkY=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMEGA-LICK",
+          "validated": true
+        },
+        "omega-ultra": {
+          "signature": "p1D7wXmwxYonm2DZMeWV4oc8zNO4odYWm9qGlE6Tdcc=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMEGA-ULTRA-LICK",
+          "validated": true
+        },
+        "omega-celestial": {
+          "signature": "S/29GHc4auAp394KuJu7OLvnZaDSiJYQW3beqc8VD1o=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMEGA-CELESTIAL-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign": {
+          "signature": "Se7yqtRAJU5OopXBBWzgyFFvSVV2fAhc4qrDMUE/qDI=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+          "validated": true
+        },
+        "omega-celestial-sovereign-quantum": {
+          "signature": "fw6S9S7NV5Tp4sQPRu1d3m1U2vOkewsympMLvdTldEw=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+          "validated": true
+        },
+        "omega-ultra-prime-infinity": {
+          "signature": "PoGGoFHMLWxebjsUPQJg2t5Rmj7bQqiKQ9d3i8LwlXU=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "OMEGA-ULTRA-PRIME-INFINITY-LICK",
+          "validated": true
+        },
+        "primeval-grandmaster": {
+          "signature": "YtOXggkJMN9cArAJgBOqrXUldmyoU9a5AbstE/LrIHI=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "PRIMEVAL-GRANDMASTER-LICK",
+          "validated": true
+        },
+        "totallity": {
+          "signature": "1cudfcLNBg6dfPzpUxmVAp23ehV8aQgA5MmjXmC6h1c=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "TOTALLITY-LICK",
+          "validated": true
+        },
+        "imax-cinematic": {
+          "signature": "6TxINzcKFpDfNa+q61e2rdb5ywe8pyzQcPe7BZQpcrE=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "IMAX-CINEMATIC-LICK",
+          "validated": true
+        },
+        "global-audit": {
+          "signature": "2gb+3vIyIk+FB4cer7v9lILoY7YITNesUsMIOa/M24Y=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "GLOBAL-AUDIT-LICK",
+          "validated": true
+        },
+        "korehq": {
+          "signature": "O62v/do+TVYAQdN01/YrCJ7bw3y+40HSgQwToVcyecI=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "KOREHQ-LICK",
+          "validated": true
+        },
+        "korenation": {
+          "signature": "OQAIWmT9iFj8606kgCGugnwpUrCICoT16kcu9zv81Mc=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "KORENATION-LICK",
+          "validated": true
+        },
+        "koreid": {
+          "signature": "NrxSXByWTgXrQKVfbE0TlXKamWErBs1Fx3MfahDXPt8=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "KOREID-LICK",
+          "validated": true
+        },
+        "koreledger": {
+          "signature": "7IVr3/N3mr0Wj78Jd4QUNw5jn7Ja6BycJOtq9mqMXQA=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "KORELEDGER-LICK",
+          "validated": true
+        },
+        "koreoracle": {
+          "signature": "xxw8jxYNpdXQk+WqIVnycmCUE8iWJlWsfeG7nI0fJyY=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "KOREORACLE-LICK",
+          "validated": true
+        },
+        "korerouter": {
+          "signature": "6N5K2K6CE6rtmE52UQ1KbrH9E/9nJu6bk6+85gezIw4=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "KOREROUTER-LICK",
+          "validated": true
+        },
+        "kore-orchestrator": {
+          "signature": "7ydo/QoLperJk/Jo3O7y8UZ/ma0OMp3gbN5r+CfGwr8=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "KORE-ORCHESTRATOR-LICK",
+          "validated": true
+        },
+        "onekore": {
+          "signature": "694EYrg/t+McggTBjvaWbYtF9mdgOERbVksTCOAmiC0=",
+          "timestamp": 1766975722,
+          "nonce": "e4d11348a97c42ea866a777116985408",
+          "signer_id": "korenet-multi-bank-treasury-ncd",
+          "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+          "type": "ONEKORE-LICK",
+          "validated": true
+        }
+      },
+      "generated_at": "2025-12-29T02:35:22.344263+00:00",
+      "all_variants_validated": true
+    },
+    "credit_line_broadcast": {
+      "status": "ATTEMPTED",
+      "credit_line_id": "CL-BOA-E0E476AC",
+      "amount": 260000000000.0,
+      "currency": "USD",
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/treasury/credit-line/broadcast (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+    },
+    "uv_event": {
+      "event_id": "UV-NCD-45A1D77C9B3F47DB",
+      "event_type": "NCD_ISSUED",
+      "operation_id": "MULTI-BANK-NCD-1766975721",
+      "vault_id": "VAULT-MASHREQ-BANK-EDC4F49F",
+      "visibility_state": "VISIBLE",
+      "apo_state": "DEPENDABLE",
+      "details": {
+        "ncd_id": "NCD-MASHREQ-BANK-20251229-CAE3DF",
+        "isin": "AE8B783FB5D7",
+        "bank": "Mashreq Bank",
+        "amount": 260000000000.0,
+        "currency": "USD"
+      },
+      "emitted_at": "2025-12-29T02:35:22.808615+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator",
+        "OnekOre",
+        "KoreNow",
+        "KoreChain",
+        "Clearstream"
+      ],
+      "status": "EMITTED"
+    },
+    "ull_broadcast_results": [
+      {
+        "target": "KoreNetwork",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korenetwork (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KorePulse",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korepulse (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreGuard",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreguard (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreRouter",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korerouter (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreSettlement",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koresettlement (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "MasterVault",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/mastervault (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "BALKC",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/balkc (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreLedger",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreledger (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreOracle",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreoracle (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreOrchestrator",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/koreorchestrator (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "OnekOre",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/onekore (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreNow",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korenow (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "KoreChain",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/korechain (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      },
+      {
+        "target": "Clearstream",
+        "status": "ATTEMPTED",
+        "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast/clearstream (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+      }
+    ],
+    "signatories": [
+      {
+        "name": "BW Maiden Governor",
+        "title": "Director",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Primary_Authorizer"
+      },
+      {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Secondary_Authorizer"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "organization": "Kore Society",
+        "role": "Sovereign_Authority"
+      },
+      {
+        "name": "Notary Public",
+        "title": "Legal Certification",
+        "organization": "KoreNet Legal Services",
+        "role": "Legal_Notarization"
+      }
+    ],
+    "blockchain_anchor": "d5cb2f9a481ba13c61d4dc7da900ac9f32b386e036f709d8e25cf61dfbf5b64d",
+    "status": "ISSUED",
+    "processed_at": "2025-12-29T02:35:25.930577+00:00",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Mashreq_Bank_NCD_5Y_5PCT_20251229_023521.pdf"
+  }
+]

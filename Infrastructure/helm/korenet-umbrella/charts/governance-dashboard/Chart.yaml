@@ -1,0 +1,6 @@
+apiVersion: v2
+name: governance-dashboard
+description: KoreNet Governance Dashboard - Real-time Blazor dashboard with SignalR
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

@@ -1,0 +1,24 @@
+{
+  "agentSlug": "sniff-sniff",
+  "botId": "f974d3d5-87d9-451f-aba8-a8f32d641619",
+  "displayName": "Sniff Sniff",
+  "correlationId": "4bf61658-5a3c-457d-a93e-01bc62491285",
+  "provisionedAt": "2026-05-24T18:01:20.710766+00:00",
+  "lickSignerId": "sniff-sniff",
+  "lickHmacKeyRef": "agents/sniff-sniff/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-sniff-sniff",
+  "mtlsFingerprintSha256": "10985D1A687376058CA9E743E21C321FBBB94B202EC2334D812BA3D501A3140F",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

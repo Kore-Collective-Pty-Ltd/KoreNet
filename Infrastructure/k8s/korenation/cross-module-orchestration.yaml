@@ -1,0 +1,641 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cross-module-orchestration
+  labels:
+    name: cross-module-orchestration
+    orchestration: enterprise
+    integration: cross-level
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cross-module-orchestrator
+  namespace: cross-module-orchestration
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orchestration-config
+  namespace: cross-module-orchestration
+data:
+  orchestration_config.json: |
+    {
+      "cross_module_integration": {
+        "enabled": true,
+        "integration_type": "cross_level",
+        "orchestration_mode": "enterprise_military_grade",
+        "real_time_sync": true,
+        "event_driven_architecture": true
+      },
+      "module_registry": {
+        "KoreRouter": {
+          "endpoint": "korerouter.korerouter:50056",
+          "capabilities": ["intelligent_routing", "ml_optimization", "multi_hop_routing"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KoreOracle": {
+          "endpoint": "koreoracle.koreoracle:50057",
+          "capabilities": ["real_time_data_feeds", "ai_predictions", "market_analysis"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "UniversalSettlement": {
+          "endpoint": "universal-settlement.universal-bridges:50059",
+          "capabilities": ["multi_chain_atomic_swaps", "instant_settlement", "cross_domain_routing"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "SymbolicReasoning": {
+          "endpoint": "symbolic-reasoning.symbolic-reasoning:50058",
+          "capabilities": ["knowledge_graphs", "rule_engine", "decision_trees", "ontology_reasoning"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KorePassport": {
+          "endpoint": "korepassport.korepassport:50054",
+          "capabilities": ["identity_verification", "kyc_aml", "biometric_auth", "compliance"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "OneKoreNet": {
+          "endpoint": "one-korenet.one:50060",
+          "capabilities": ["unified_platform", "single_api", "cross_module_coordination"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KoreNow": {
+          "endpoint": "korenow.korenow:50055",
+          "capabilities": ["real_time_settlement", "instant_payment", "multi_rail_support"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "E2EMonitoring": {
+          "endpoint": "e2e-monitor.monitoring:50061",
+          "capabilities": ["end_to_end_tracking", "transaction_monitoring", "performance_analytics"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "EscrowSmartContract": {
+          "endpoint": "escrow.escrow:50053",
+          "capabilities": ["smart_contracts", "multi_chain_escrow", "conditional_release", "ai_verification"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KoreID": {
+          "endpoint": "koreid.koreid:50051",
+          "capabilities": ["identity_management", "koreid_generation", "cross_platform_identity"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KorePulse": {
+          "endpoint": "korepulse.korepulse:50062",
+          "capabilities": ["real_time_analytics", "timeseries_data", "performance_monitoring"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KoreNext": {
+          "endpoint": "korenext.korenet.svc:80",
+          "capabilities": ["next_gen_settlement", "uetr_search"],
+          "integration_level": "deep",
+          "auth": ["m365-entra-jwt", "lick-hmac"],
+          "data_flow": "bidirectional"
+        },
+        "KoreValues": {
+          "endpoint": "korevalues.korenet.svc:80",
+          "capabilities": ["tier_policies", "value_governance"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KoreISO": {
+          "endpoint": "koreiso20022-module.korenet.svc:80",
+          "capabilities": ["iso20022", "swift_bridge"],
+          "integration_level": "deep",
+          "auth": ["m365-entra-jwt"],
+          "data_flow": "bidirectional"
+        },
+        "KoreHQ": {
+          "endpoint": "korehq.korenet.svc:80",
+          "capabilities": ["executive_command", "teams_fleet", "sitrep"],
+          "integration_level": "deep",
+          "auth": ["m365-entra-jwt"],
+          "data_flow": "bidirectional"
+        },
+        "KoreExchange": {
+          "endpoint": "koreexchange.korenet.svc:80",
+          "capabilities": ["exchange", "uetr_search"],
+          "integration_level": "standard",
+          "data_flow": "bidirectional"
+        },
+        "KoreDex": {
+          "endpoint": "koredex.korenet.svc:80",
+          "capabilities": ["dex_pricing", "liquidity_index"],
+          "integration_level": "standard",
+          "data_flow": "bidirectional"
+        },
+        "CryptoHost": {
+          "endpoint": "cryptohostservice.korenet.svc:80",
+          "capabilities": ["crypto_hosting", "vault_bridge"],
+          "integration_level": "deep",
+          "auth": ["lick-hmac", "mtls"],
+          "data_flow": "bidirectional"
+        },
+        "FlashLoan": {
+          "endpoint": "flashloan.korenet.svc:80",
+          "capabilities": ["flash_loan", "defi_liquidity"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        },
+        "KoreChain": {
+          "endpoint": "korechain-besu.korenet.svc:8545",
+          "capabilities": ["besu", "anchoring", "passport_anchor"],
+          "integration_level": "deep",
+          "auth": ["lick-hmac", "mtls"],
+          "data_flow": "bidirectional"
+        },
+        "OmniView": {
+          "endpoint": "omniview.korenet.svc:80",
+          "capabilities": ["omnivision", "telemetry_ingestion"],
+          "integration_level": "deep",
+          "auth": ["m365-entra-jwt"],
+          "data_flow": "bidirectional"
+        },
+        "LIFE": {
+          "endpoint": "life-orchestrator.korenet.svc:80",
+          "capabilities": ["lane_orchestration", "settlement_lanes"],
+          "integration_level": "deep",
+          "data_flow": "bidirectional"
+        }
+      },
+      "ai_ml_integration": {
+        "nvidia_ai_foundry": {
+          "endpoint": "http://nvidia-ai-foundry.nvidia-ai-foundry:8000",
+          "models": {
+            "llama_3_3_70b": {
+              "use_cases": ["natural_language_processing", "decision_support", "policy_generation"],
+              "integration_modules": ["Benjii", "Livinci", "KoreRouter", "SymbolicReasoning"]
+            },
+            "mistral_large_2411": {
+              "use_cases": ["code_generation", "technical_analysis", "system_optimization"],
+              "integration_modules": ["KoreDoctor", "Morrison", "E2EMonitoring"]
+            },
+            "codestral_22b": {
+              "use_cases": ["smart_contract_generation", "code_review", "security_analysis"],
+              "integration_modules": ["EscrowSmartContract", "KoreGuard", "Sentinel"]
+            }
+          },
+          "ml_pipelines": {
+            "fraud_detection": {
+              "input_modules": ["KorePassport", "Sentinel", "E2EMonitoring"],
+              "output_modules": ["KoreGuard", "Compliance", "EscrowSmartContract"],
+              "model_type": "ensemble",
+              "real_time": true
+            },
+            "route_optimization": {
+              "input_modules": ["KoreRouter", "KoreNow", "UniversalSettlement"],
+              "output_modules": ["KoreRouter", "KorePulse"],
+              "model_type": "reinforcement_learning",
+              "real_time": true
+            },
+            "risk_assessment": {
+              "input_modules": ["SymbolicReasoning", "KoreOracle", "InvisibleHand"],
+              "output_modules": ["EscrowSmartContract", "KoreVault", "Livinci"],
+              "model_type": "deep_learning",
+              "real_time": true
+            },
+            "market_prediction": {
+              "input_modules": ["KoreOracle", "KorePulse", "InvisibleHand"],
+              "output_modules": ["Livinci", "KoreRouter", "UniversalSettlement"],
+              "model_type": "time_series_forecasting",
+              "real_time": true
+            }
+          }
+        }
+      },
+      "persona_integration": {
+        "GeneralBenjii": {
+          "endpoint": "benjii-controlplane.korenation:8080",
+          "role": "command_and_control",
+          "capabilities": ["strategic_decision", "resource_allocation", "system_coordination"],
+          "integration_modules": ["all"],
+          "ai_models": ["llama_3_3_70b"],
+          "decision_authority": "highest"
+        },
+        "Livinci": {
+          "endpoint": "livinci-orchestrator.korenation:8080",
+          "role": "economic_orchestration",
+          "capabilities": ["market_analysis", "economic_policy", "liquidity_management"],
+          "integration_modules": ["KoreRouter", "KoreOracle", "InvisibleHand", "UniversalSettlement"],
+          "ai_models": ["llama_3_3_70b", "mistral_large_2411"],
+          "decision_authority": "high"
+        },
+        "InvisibleHand": {
+          "endpoint": "invisible-hand.korenation:8080",
+          "role": "market_stability",
+          "capabilities": ["market_making", "liquidity_provision", "price_stabilization"],
+          "integration_modules": ["KoreRouter", "KoreNow", "UniversalSettlement", "KoreOracle"],
+          "ai_models": ["llama_3_3_70b"],
+          "decision_authority": "high"
+        },
+        "Sentinel": {
+          "endpoint": "sentinel.korenet:50051",
+          "role": "security_monitoring",
+          "capabilities": ["threat_detection", "compliance_verification", "fraud_prevention"],
+          "integration_modules": ["KorePassport", "KoreGuard", "E2EMonitoring", "EscrowSmartContract"],
+          "ai_models": ["mistral_large_2411", "codestral_22b"],
+          "decision_authority": "high"
+        },
+        "KoreDoctor": {
+          "endpoint": "koredoctor.korenet:50051",
+          "role": "system_health",
+          "capabilities": ["diagnostics", "healing", "performance_optimization"],
+          "integration_modules": ["all"],
+          "ai_models": ["mistral_large_2411"],
+          "decision_authority": "medium"
+        },
+        "Morrison": {
+          "endpoint": "morrison.korenation:8080",
+          "role": "data_intelligence",
+          "capabilities": ["data_analysis", "pattern_recognition", "insights_generation"],
+          "integration_modules": ["KorePulse", "E2EMonitoring", "KoreOracle", "SymbolicReasoning"],
+          "ai_models": ["mistral_large_2411"],
+          "decision_authority": "medium"
+        },
+        "SniffSniff": {
+          "endpoint": "sniffsniff.korenation:8080",
+          "role": "anomaly_detection",
+          "capabilities": ["anomaly_detection", "pattern_matching", "behavioral_analysis"],
+          "integration_modules": ["E2EMonitoring", "Sentinel", "KoreGuard"],
+          "ai_models": ["mistral_large_2411"],
+          "decision_authority": "medium"
+        },
+        "Watchdog": {
+          "endpoint": "watchdog.korenet:50051",
+          "role": "compliance_enforcement",
+          "capabilities": ["policy_enforcement", "audit_trails", "regulatory_compliance"],
+          "integration_modules": ["KorePassport", "Compliance", "EscrowSmartContract", "KoreGuard"],
+          "ai_models": ["codellama_34b"],
+          "decision_authority": "high"
+        }
+      },
+      "cross_level_integration": {
+        "layer_1_blockchain": {
+          "modules": ["UniversalSettlement", "EscrowSmartContract", "KoreChain"],
+          "integration_type": "on_chain",
+          "consensus_required": true
+        },
+        "layer_2_protocol": {
+          "modules": ["KoreRouter", "KoreNow", "KoreBridge"],
+          "integration_type": "off_chain",
+          "state_channels": true
+        },
+        "layer_3_application": {
+          "modules": ["KorePay", "KoreVault", "KorePassport", "OneKoreNet"],
+          "integration_type": "api_driven",
+          "user_facing": true
+        },
+        "layer_4_intelligence": {
+          "modules": ["Livinci", "InvisibleHand", "SymbolicReasoning", "KoreOracle"],
+          "integration_type": "ai_ml_driven",
+          "autonomous": true
+        },
+        "layer_5_governance": {
+          "modules": ["GeneralBenjii", "Sentinel", "Watchdog", "KoreGuard"],
+          "integration_type": "policy_driven",
+          "authority_level": "highest"
+        }
+      },
+      "event_bus": {
+        "rabbitmq": {
+          "endpoint": "korenet-servicebus.servicebus.windows.net",
+          "exchanges": {
+            "cross_module_events": {
+              "type": "topic",
+              "durable": true,
+              "routing_patterns": [
+                "module.*.event",
+                "persona.*.decision",
+                "ai.*.prediction",
+                "blockchain.*.transaction",
+                "settlement.*.status"
+              ]
+            }
+          }
+        },
+        "redis": {
+          "endpoint": "korenet-redis.redis.cache.windows.net:6380",
+          "pub_sub_channels": [
+            "real_time_updates",
+            "ai_model_outputs",
+            "persona_decisions",
+            "cross_module_sync"
+          ]
+        }
+      },
+      "data_flow_orchestration": {
+        "real_time_pipelines": {
+          "payment_flow": {
+            "source": "KorePay",
+            "pipeline": ["KoreRouter", "KoreNow", "UniversalSettlement"],
+            "ai_enhancement": ["Livinci", "InvisibleHand"],
+            "monitoring": ["E2EMonitoring", "KorePulse"],
+            "security": ["Sentinel", "KoreGuard"],
+            "destination": "Settlement"
+          },
+          "identity_flow": {
+            "source": "KorePassport",
+            "pipeline": ["KoreID", "SymbolicReasoning"],
+            "ai_enhancement": ["Sentinel", "Watchdog"],
+            "monitoring": ["E2EMonitoring"],
+            "security": ["KoreGuard"],
+            "destination": "Verified_Identity"
+          },
+          "escrow_flow": {
+            "source": "EscrowSmartContract",
+            "pipeline": ["UniversalSettlement", "KoreChain"],
+            "ai_enhancement": ["Livinci", "SymbolicReasoning"],
+            "monitoring": ["E2EMonitoring", "Sentinel"],
+            "security": ["KoreGuard", "Watchdog"],
+            "destination": "Released_Funds"
+          }
+        }
+      },
+      "monitoring_and_validation": {
+        "health_checks": {
+          "interval_seconds": 10,
+          "timeout_seconds": 5,
+          "failure_threshold": 3,
+          "modules": "all"
+        },
+        "performance_metrics": {
+          "latency_tracking": true,
+          "throughput_monitoring": true,
+          "error_rate_tracking": true,
+          "resource_utilization": true
+        },
+        "integration_validation": {
+          "cross_module_connectivity": true,
+          "data_flow_integrity": true,
+          "ai_model_accuracy": true,
+          "persona_responsiveness": true
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cross-module-orchestrator
+  namespace: cross-module-orchestration
+  labels:
+    app: cross-module-orchestrator
+    version: "7.7.7"
+spec:
+  replicas: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 2
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: cross-module-orchestrator
+  template:
+    metadata:
+      labels:
+        app: cross-module-orchestrator
+        version: "7.7.7"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: cross-module-orchestrator
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - cross-module-orchestrator
+            topologyKey: kubernetes.io/hostname
+      containers:
+      - name: orchestrator
+        image: korenetsacr.azurecr.io/cross-module-orchestrator:7.7.7
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 50070
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080;http://+:50070"
+        - name: ORCHESTRATION_MODE
+          value: "ENTERPRISE_MILITARY_GRADE"
+        - name: ENABLE_CROSS_MODULE_INTEGRATION
+          value: "true"
+        - name: ENABLE_CROSS_LEVEL_INTEGRATION
+          value: "true"
+        - name: ENABLE_AI_ML_INTEGRATION
+          value: "true"
+        - name: ENABLE_PERSONA_INTEGRATION
+          value: "true"
+        - name: ENABLE_REAL_TIME_SYNC
+          value: "true"
+        - name: ENABLE_EVENT_DRIVEN_ARCHITECTURE
+          value: "true"
+        - name: KOREROUTER_ENDPOINT
+          value: "korerouter.korerouter:50056"
+        - name: KOREORACLE_ENDPOINT
+          value: "koreoracle.koreoracle:50057"
+        - name: UNIVERSAL_SETTLEMENT_ENDPOINT
+          value: "universal-settlement.universal-bridges:50059"
+        - name: SYMBOLIC_REASONING_ENDPOINT
+          value: "symbolic-reasoning.symbolic-reasoning:50058"
+        - name: KOREPASSPORT_ENDPOINT
+          value: "korepassport.korepassport:50054"
+        - name: ONE_KORENET_ENDPOINT
+          value: "one-korenet.one:50060"
+        - name: KORENOW_ENDPOINT
+          value: "korenow.korenow:50055"
+        - name: E2E_MONITORING_ENDPOINT
+          value: "e2e-monitor.monitoring:50061"
+        - name: ESCROW_ENDPOINT
+          value: "escrow.escrow:50053"
+        - name: KOREID_ENDPOINT
+          value: "koreid.koreid:50051"
+        - name: KOREPULSE_ENDPOINT
+          value: "korepulse.korepulse:50062"
+        - name: BENJII_ENDPOINT
+          value: "benjii-controlplane.korenation:8080"
+        - name: LIVINCI_ENDPOINT
+          value: "livinci-orchestrator.korenation:8080"
+        - name: INVISIBLE_HAND_ENDPOINT
+          value: "invisible-hand.korenation:8080"
+        - name: SENTINEL_ENDPOINT
+          value: "sentinel.korenet:50051"
+        - name: KOREDOCTOR_ENDPOINT
+          value: "koredoctor.korenet:50051"
+        - name: MORRISON_ENDPOINT
+          value: "morrison.korenation:8080"
+        - name: SNIFFSNIFF_ENDPOINT
+          value: "sniffsniff.korenation:8080"
+        - name: WATCHDOG_ENDPOINT
+          value: "watchdog.korenet:50051"
+        - name: NVIDIA_AI_FOUNDRY_ENDPOINT
+          value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: orchestrator-db-credentials
+              key: connection-string
+        - name: REDIS_ENDPOINT
+          value: "korenet-redis.redis.cache.windows.net:6380"
+        - name: SERVICEBUS_ENDPOINT
+          value: "korenet-servicebus.servicebus.windows.net"
+        - name: AZURE_KEY_VAULT_URI
+          value: "https://wildcardcloudcert.vault.azure.net/"
+        - name: TLS_CERT_SECRET_NAME
+          value: "wildcardcloudcert"
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+          readOnly: true
+        - name: tls-certs
+          mountPath: /app/certs
+          readOnly: true
+        resources:
+          requests:
+            memory: "8Gi"
+            cpu: "4000m"
+          limits:
+            memory: "16Gi"
+            cpu: "8000m"
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      volumes:
+      - name: config
+        configMap:
+          name: orchestration-config
+      - name: tls-certs
+        secret:
+          secretName: wildcardcloudcert-fullchain
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cross-module-orchestrator
+  namespace: cross-module-orchestration
+  labels:
+    app: cross-module-orchestrator
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 50070
+    targetPort: 50070
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  selector:
+    app: cross-module-orchestrator
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: orchestrator-ingress
+  namespace: cross-module-orchestration
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - orchestrator.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: orchestrator.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: cross-module-orchestrator
+            port:
+              number: 50070
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orchestrator-db-credentials
+  namespace: cross-module-orchestration
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=orchestrator;Username=orchestrator;Password=PLACEHOLDER_PASSWORD"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orchestrator-hpa
+  namespace: cross-module-orchestration
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: cross-module-orchestrator
+  minReplicas: 5
+  maxReplicas: 20
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

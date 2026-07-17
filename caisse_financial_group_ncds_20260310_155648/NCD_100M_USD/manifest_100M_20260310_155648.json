@@ -1,0 +1,262 @@
+{
+  "pack_type": "CAISSE_FINANCIAL_GROUP_100M_USD_NCD_FINAL_PACK",
+  "template": "Final NCD v2",
+  "generation_timestamp": "2026-03-10T15:56:48.592447+00:00",
+  "output_directory": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260310_155648/NCD_100M_USD",
+  "ncd_details": {
+    "ncd_id": "CFG-NCD-100MUSD-5Y-20260310-42DB52FF",
+    "isin": "CA3221955451",
+    "cusip": "CAISFGED1",
+    "coreledger_isin": "CLBK20260310DD8865",
+    "instrument_kore_id": "KORE-NCD-CC5BEF0C-9501",
+    "principal": 100000000.0,
+    "currency": "USD",
+    "interest_rate": 5.0,
+    "term_years": 5,
+    "issue_date": "2026-03-10",
+    "maturity_date": "2031-03-10",
+    "immediately_callable": true,
+    "immediately_puttable": true,
+    "uetr": "88c637e5-a667-4aa7-a602-58e791460e16",
+    "kore_id_ref": "KORE-TXN-CFG1-20260310155648-95758631"
+  },
+  "registrations": {
+    "isin": "CA3221955451",
+    "cusip": "CAISFGED1",
+    "clearstream": "CLR-CFG-NCD-100MUSD-5Y-20260310-42DB52FF",
+    "euroclear": "EUR-CFG-NCD-100MUSD-5Y-20260310-42DB52FF",
+    "binance_ref": "BNB-CFG-NCD-100MUSD-5Y-20260310-42DB52FF",
+    "binance_asset_id": "BNB-NCD-DBFE115E8A95",
+    "binance_listing_id": "BNB-LIST-C78ADFC3",
+    "globally_searchable": true
+  },
+  "issuer": {
+    "bank_name": "Caisse Financial Group",
+    "swift_code": "CAISFGXX",
+    "jurisdiction": "Canada",
+    "regulator": "Office of the Superintendent of Financial Institutions (OSFI), Canada",
+    "address": "400 - 205 Provencher Boulevard, Winnipeg, Manitoba R2H 0G4, Canada",
+    "treasury_account": "CFG-TREASURY-USD-001"
+  },
+  "holder": {
+    "entity_name": "Albert Paul Vandal",
+    "registration_number": "SIN 639-752-260",
+    "jurisdiction": "Canada",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "address": "Canada",
+    "sin_number": "639-752-260"
+  },
+  "isin_registration": {
+    "isin": "CA3221955451",
+    "coreledger_isin": "CLBK20260310DD8865",
+    "registration_id": "ISIN-REG-65E6D0AB7328",
+    "instrument_type": "NCD",
+    "issuer": "Caisse Financial Group",
+    "holder": "Albert Paul Vandal",
+    "principal": 100000000.0,
+    "currency": "USD",
+    "issue_date": "2026-03-10",
+    "maturity_date": "2031-03-10",
+    "ncd_id": "CFG-NCD-100MUSD-5Y-20260310-42DB52FF",
+    "coreledger_ref": "CLBK20260310AA13FA",
+    "deposit_reference": "CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260310-42DB52FF",
+    "registration_timestamp": "2026-03-10T15:56:48.597800+00:00",
+    "status": "REGISTERED",
+    "registry": "KoreNet ISIN Registry",
+    "registry_bank": "CoreLedger Bank AG",
+    "registry_swift": "CLBKCHZZ",
+    "validation": {
+      "isin_valid": true,
+      "check_digit": "1",
+      "country_code": "CA"
+    },
+    "blockchain_anchor": "11456b92b5aa398b011b4f3549a61c3ad0d628f11ab7c94f2d6995eca2d7af48",
+    "additional_data": {
+      "listing": "Clearstream Banking S.A.",
+      "euroclear_listing": "Euroclear Bank SA/NV",
+      "binance_listing": "Binance Exchange",
+      "depository_code": "CEDELULLXXX",
+      "euroclear_code": "MGTCBEBEECL",
+      "term_years": 5,
+      "interest_rate": 5.0,
+      "day_count": "ACT/360",
+      "payment_frequency": "SEMI_ANNUAL",
+      "instrument_kore_id": "KORE-NCD-CC5BEF0C-9501",
+      "uetr": "88c637e5-a667-4aa7-a602-58e791460e16",
+      "escrow_id": "KESF-CFG-20260310-3dd7a590",
+      "immediately_callable": true,
+      "immediately_puttable": true,
+      "coupon_rate": "5.00%"
+    }
+  },
+  "documents": [
+    {
+      "type": "table_of_contents",
+      "filename": "Caisse_Financial_Group_100M_Table_of_Contents_20260310_155648.pdf"
+    },
+    {
+      "type": "ncd_long_form_certificate",
+      "filename": "Caisse_Financial_Group_100M_USD_NCD_Long_Form_Certificate_20260310_155648.pdf"
+    },
+    {
+      "type": "ownership_certificate",
+      "filename": "Caisse_Financial_Group_100M_USD_NCD_Ownership_Certificate_20260310_155648.pdf"
+    },
+    {
+      "type": "pacs008_customer_copy",
+      "filename": "Caisse_Financial_Group_100M_PACS008_Customer_Copy_20260310_155648.pdf"
+    },
+    {
+      "type": "mt103_customer_copy",
+      "filename": "Caisse_Financial_Group_100M_MT103_Customer_Copy_20260310_155648.pdf"
+    },
+    {
+      "type": "balance_sheet_location_guide",
+      "filename": "Caisse_Financial_Group_100M_Balance_Sheet_Location_Guide_20260310_155648.pdf"
+    },
+    {
+      "type": "black_screen",
+      "filename": "BlackScreen_100M_CFG-NCD-100MUSD-5Y-20260310-42DB52FF_20260310_155648.png"
+    },
+    {
+      "type": "black_screen_pdf",
+      "filename": "BlackScreen_100M_CFG-NCD-100MUSD-5Y-20260310-42DB52FF_20260310_155648.pdf"
+    },
+    {
+      "type": "isin_cusip_registration",
+      "filename": "Caisse_Financial_Group_100M_ISIN_CUSIP_Registration_20260310_155648.pdf"
+    },
+    {
+      "type": "clearstream_registration",
+      "filename": "Caisse_Financial_Group_100M_Clearstream_Registration_20260310_155648.pdf"
+    },
+    {
+      "type": "clearstream_screenshot",
+      "filename": "Clearstream_Screenshot_100M_20260310_155648.png"
+    },
+    {
+      "type": "clearstream_screenshot_pdf",
+      "filename": "Clearstream_Screenshot_100M_20260310_155648.pdf"
+    },
+    {
+      "type": "euroclear_registration",
+      "filename": "Caisse_Financial_Group_100M_Euroclear_Registration_20260310_155648.pdf"
+    },
+    {
+      "type": "euroclear_screenshot",
+      "filename": "Euroclear_Screenshot_100M_20260310_155648.png"
+    },
+    {
+      "type": "euroclear_screenshot_pdf",
+      "filename": "Euroclear_Screenshot_100M_20260310_155648.pdf"
+    },
+    {
+      "type": "binance_registration",
+      "filename": "Caisse_Financial_Group_100M_Binance_Registration_20260310_155648.pdf"
+    },
+    {
+      "type": "binance_screenshot",
+      "filename": "Binance_Screenshot_100M_20260310_155648.png"
+    },
+    {
+      "type": "binance_screenshot_pdf",
+      "filename": "Binance_Screenshot_100M_20260310_155648.pdf"
+    }
+  ],
+  "contacts": {
+    "caisse_treasury": {
+      "department": "Caisse Financial Group Treasury Operations",
+      "contact_name": "Treasury Operations Desk",
+      "phone": "+1 204-237-8988",
+      "email": "info@caisse.biz",
+      "swift": "CAISFGXX",
+      "address": "400 - 205 Provencher Boulevard, Winnipeg, Manitoba R2H 0G4, Canada"
+    },
+    "clearstream": {
+      "department": "Clearstream Banking S.A.",
+      "contact_name": "Client Services",
+      "phone": "+352 243-0",
+      "email": "client.services@clearstream.com",
+      "swift": "CEDELULLXXX",
+      "address": "42 Avenue JF Kennedy, L-1855 Luxembourg"
+    },
+    "euroclear": {
+      "department": "Euroclear Bank SA/NV",
+      "contact_name": "Client Services",
+      "phone": "+32 2 326 1211",
+      "email": "client.services@euroclear.com",
+      "swift": "MGTCBEBEECL",
+      "address": "1 Boulevard du Roi Albert II, 1210 Brussels, Belgium"
+    },
+    "korenet_treasury": {
+      "department": "KoreNet Treasury Operations",
+      "contact_name": "Treasury Desk",
+      "email": "treasury@korenet.cloud",
+      "phone": "+27 11 000 0000"
+    },
+    "korenet_settlement": {
+      "department": "KoreNet Settlement Desk",
+      "contact_name": "Settlement Operations",
+      "email": "settlement@korenet.cloud"
+    }
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization"
+    }
+  ],
+  "full_pack_pdf": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260310_155648/Caisse_Financial_Group_100M_USD_NCD_Full_Pack.pdf",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.275891+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.275899+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.275902+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.275904+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.275904+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.275904+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.275904+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.275904+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.275904+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.275904+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -1,0 +1,33 @@
+{
+  "document_id": "SA-ABU-20260118_181656-6C7DECE0",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "AFRICA_SOUTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABU",
+    "name": "ABSA BANK UGANDA LIMITED",
+    "swift": "BARCUGKX",
+    "country": "UG",
+    "currency": "USD",
+    "region": "AFRICA_SOUTH",
+    "risk_class": "HIGH",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "RTGS/SAMOS/SASWITCH"
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Core ledger vs suspense mismatch",
+    "Visibility != posting treated as breach"
+  ],
+  "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+  "lick_signature": "LICK-74C10B2A0A1CA2C6AAEFFD4105D04420",
+  "confirmation_hash": "7897b90e1b3bde6fa3411e1d233b61fd198bb544b6a0707e85f70656627b17cf"
+}

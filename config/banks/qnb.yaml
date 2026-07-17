@@ -1,0 +1,185 @@
+# Qatar National Bank (QNB)
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+
+bankCode: QNB
+bankName: "Qatar National Bank (Q.P.S.C.)"
+swiftCode: "QNBAQAQA"
+
+jurisdiction:
+  country: "QA"
+  regulator: "QCB"
+  region: "EMEA"
+  timezone: "Asia/Qatar"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "QCB_REGULATIONS"
+    - "MENAFATF"
+    - "GCC_AML"
+
+ledgerModel:
+  type: "CORRESPONDENT"
+  accountingStandard: "IFRS"
+  baseCurrency: "QAR"
+  supportedCurrencies:
+    - "QAR"
+    - "USD"
+    - "EUR"
+    - "GBP"
+    - "AED"
+    - "SAR"
+    - "KWD"
+    - "BHD"
+    - "OMR"
+    - "EGP"
+    - "TRY"
+    - "INR"
+    - "PKR"
+  reconciliationMode: "T+1"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "CORRESPONDENT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: true
+  minimumBalance: 500000
+  overdraftAllowed: false
+  overdraftLimit: 0
+
+creditGLGuidance:
+  defaultCreditGL: "GL-QNB-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-QNB-CR-SWIFT"
+    RTGS_INCOMING: "GL-QNB-CR-RTGS"
+    GCC_RTGS_INCOMING: "GL-QNB-CR-GCC"
+    INTERNAL_TRANSFER: "GL-QNB-CR-INT"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-QNB-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 10000000
+    - transactionType: "RTGS_INCOMING"
+      glCode: "GL-QNB-CR-RTGS"
+      requiresApproval: true
+      approvalThreshold: 5000000
+    - transactionType: "GCC_RTGS_INCOMING"
+      glCode: "GL-QNB-CR-GCC"
+      requiresApproval: true
+      approvalThreshold: 7500000
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "IL"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+    - "GAMBLING"
+    - "ALCOHOL_TRADE"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "QCB_SANCTIONS"
+    - "GCC_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "YE"
+    - "LY"
+    - "SO"
+    - "SS"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "PT4H"
+    expressSLA: "PT1H"
+    cutoffTime: "14:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT6H"
+    cutoffTime: "12:00"
+  settlementWindows:
+    - name: "QATAR_RTGS"
+      startTime: "07:30"
+      endTime: "14:30"
+      daysOfWeek: [0, 1, 2, 3, 4]
+    - name: "GCC_RTGS"
+      startTime: "08:00"
+      endTime: "14:00"
+      daysOfWeek: [0, 1, 2, 3, 4]
+    - name: "SWIFT_GPI"
+      startTime: "06:00"
+      endTime: "18:00"
+      daysOfWeek: [0, 1, 2, 3, 4]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 1000000000
+    dailyAggregate: 5000000000
+    weeklyAggregate: 25000000000
+    monthlyAggregate: 100000000000
+  alertThresholds:
+    tier1: 2000000
+    tier2: 20000000
+    tier3: 100000000
+    tier4: 250000000
+  velocityLimits:
+    maxTransactionsPerHour: 60
+    maxTransactionsPerDay: 300
+    maxUniqueRecipients: 30
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "SHARIA_COMPLIANCE_CHECK"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/qnb_letterhead.html"
+  legalDisclaimer: "Qatar National Bank (Q.P.S.C.) is licensed by the Qatar Central Bank. This document is confidential and intended solely for the addressee. All transactions are conducted in accordance with Sharia principles where applicable."
+  paymentConfirmationTemplate: "/templates/confirmations/qnb_payment_confirmation.html"
+  mt103Template: "/templates/swift/qnb_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/qnb_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#8B0000"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/qnb_logo.svg"
+    fontFamily: "QNB Sans, Arial, sans-serif"
+
+paymentRails:
+  - type: "RTGS"
+    enabled: true
+    priority: 1
+    maxAmount: 999999999999
+    fees:
+      fixed: 50
+      percentage: 0.0005
+  - type: "SWIFT"
+    enabled: true
+    priority: 2
+    maxAmount: 999999999999
+    fees:
+      fixed: 40
+      percentage: 0.001
+  - type: "WIRE"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 45
+      percentage: 0.0012
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "CORRESPONDENT"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "omegaCelestial"

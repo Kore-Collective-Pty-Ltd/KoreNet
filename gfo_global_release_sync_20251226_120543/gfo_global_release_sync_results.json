@@ -1,0 +1,434 @@
+{
+  "gfo_id": "GFO-REPLAY-20251226120543-68A4E912",
+  "session_id": "SESSION-20251226120543-571926D9",
+  "mode": "GFO-REPLAY:MODE=PATCH",
+  "txn_scope": "FAILED_ONLY",
+  "original_transfer_id": "931781fc-4c43-4ea2-be49-524dc7d90388",
+  "original_kore_id": "KORE-TXN-20251226-5F8AB417",
+  "timestamp": "2025-12-26T12:05:43.028969+00:00",
+  "destination": "0x189e68461cde198755291c35933a2191ac7915d0",
+  "amount": "100,000,000.00 USDT",
+  "network": "ERC20",
+  "operations": [
+    {
+      "operation_number": 1,
+      "operation_name": "LICK_AUTH",
+      "description": "Authenticate with all LICK variants",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029190+00:00",
+      "hash": "853884df277152be"
+    },
+    {
+      "operation_number": 2,
+      "operation_name": "VAULT_UNLOCK",
+      "description": "Unlock source vault for transfer",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029267+00:00",
+      "hash": "e3df38a8da98df23"
+    },
+    {
+      "operation_number": 3,
+      "operation_name": "BALANCE_VERIFY",
+      "description": "Verify source balance availability",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029304+00:00",
+      "hash": "c80efcb3b3eededb"
+    },
+    {
+      "operation_number": 4,
+      "operation_name": "ESCROW_INIT",
+      "description": "Initialize escrow contract",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029339+00:00",
+      "hash": "4f4ce133a3cf095b"
+    },
+    {
+      "operation_number": 5,
+      "operation_name": "COMPLIANCE_CHECK",
+      "description": "Run AML/KYC/CFT compliance",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029374+00:00",
+      "hash": "556679d09b4f8baa"
+    },
+    {
+      "operation_number": 6,
+      "operation_name": "BLOCKCHAIN_PREPARE",
+      "description": "Prepare blockchain transaction",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029414+00:00",
+      "hash": "04c78f4b6ad06bfa"
+    },
+    {
+      "operation_number": 7,
+      "operation_name": "TRANSACTION_SIGN",
+      "description": "Sign transaction with multi-sig",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029439+00:00",
+      "hash": "4b2a73c07a030066"
+    },
+    {
+      "operation_number": 8,
+      "operation_name": "TRANSACTION_BROADCAST",
+      "description": "Broadcast to Ethereum mainnet",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029458+00:00",
+      "hash": "6cea3dcbfb9f08bf"
+    },
+    {
+      "operation_number": 9,
+      "operation_name": "CONFIRMATION_WAIT",
+      "description": "Wait for blockchain confirmation",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029476+00:00",
+      "hash": "3739fca5f32df230"
+    },
+    {
+      "operation_number": 10,
+      "operation_name": "LEDGER_UPDATE",
+      "description": "Update internal ledgers",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029494+00:00",
+      "hash": "5c147c8e39da9e69"
+    },
+    {
+      "operation_number": 11,
+      "operation_name": "NOSTRO_RECONCILE",
+      "description": "Reconcile nostro/vostro accounts",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029511+00:00",
+      "hash": "30a74c90ca7f425f"
+    },
+    {
+      "operation_number": 12,
+      "operation_name": "AUDIT_LOG",
+      "description": "Record audit trail",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029528+00:00",
+      "hash": "7f72bf70e61da305"
+    },
+    {
+      "operation_number": 13,
+      "operation_name": "ULL_SYNC",
+      "description": "Sync with Universal Liquidity Ledger",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029546+00:00",
+      "hash": "84af8910b76eaa39"
+    },
+    {
+      "operation_number": 14,
+      "operation_name": "FORCED_INDEX_RESET",
+      "description": "Reset forced operation index (op 14)",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029562+00:00",
+      "hash": "6a5b5c6823b3e989",
+      "clsl_status": "RESET",
+      "lcr_status": "CLEARED",
+      "shade_tags": "REMOVED"
+    },
+    {
+      "operation_number": 15,
+      "operation_name": "FORCED_NODE_RECALIBRATE",
+      "description": "Recalibrate settlement nodes (op 15)",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029583+00:00",
+      "hash": "e37b987241bb96ac",
+      "node_status": "RECALIBRATED",
+      "broadcast_status": "VERIFIED"
+    },
+    {
+      "operation_number": 16,
+      "operation_name": "FORCED_FINALIZE",
+      "description": "Lock-in commit finalization (op 16)",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-26T12:05:43.029598+00:00",
+      "hash": "0c61a69df0add65a",
+      "finality": "LOCKED",
+      "commit_hash": "4d54cad6932c0b147109d5c6518b88ed",
+      "irreversible": true
+    }
+  ],
+  "global_release": {
+    "release_id": "GREL-20251226120543-66ECF330",
+    "timestamp": "2025-12-26T12:05:43.029822+00:00",
+    "steps": [
+      {
+        "step": "FUND_RELEASE",
+        "description": "Release funds from BOC_VALE_LIQUIDITY_BRIDGE",
+        "vault_id": "BOC_VALE_LIQUIDITY_BRIDGE",
+        "amount": "100,000,000.00 USDT",
+        "status": "RELEASED",
+        "timestamp": "2025-12-26T12:05:43.029758+00:00"
+      },
+      {
+        "step": "DISSOLVE_PAIRINGS",
+        "description": "Dissolve vault pairings (excluding preserved escrows)",
+        "preserved_accounts": [
+          "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+          "BOC-ESCROW-MARJORIE-20B-USD",
+          "Vault_BOC_CBDC_Reserve",
+          "Vault_BOC_Institutional"
+        ],
+        "status": "DISSOLVED",
+        "timestamp": "2025-12-26T12:05:43.029788+00:00"
+      },
+      {
+        "step": "MASTER_VAULT_SYNC",
+        "description": "Sync with master vault",
+        "sync_targets": [
+          "KoreVault",
+          "MasterVault",
+          "InstitutionalVault"
+        ],
+        "status": "SYNCHRONIZED",
+        "timestamp": "2025-12-26T12:05:43.029797+00:00"
+      },
+      {
+        "step": "ULL_BROADCAST",
+        "description": "Broadcast to Universal Liquidity Ledger",
+        "broadcast_targets": 10,
+        "status": "BROADCASTED",
+        "timestamp": "2025-12-26T12:05:43.029803+00:00"
+      },
+      {
+        "step": "REINSTATE_PAIRINGS",
+        "description": "Reinstate vault pairings",
+        "status": "REINSTATED",
+        "timestamp": "2025-12-26T12:05:43.029808+00:00"
+      },
+      {
+        "step": "SETTLEMENT_CONFIRM",
+        "description": "Confirm settlement completion",
+        "settlement_type": "T+0",
+        "status": "CONFIRMED",
+        "timestamp": "2025-12-26T12:05:43.029813+00:00"
+      }
+    ],
+    "status": "COMPLETED"
+  },
+  "global_sync": {
+    "sync_id": "GSYNC-20251226120543-1EDA55BB",
+    "timestamp": "2025-12-26T12:05:43.030343+00:00",
+    "ledgers": [
+      {
+        "ledger": "KoreLedger",
+        "description": "Primary settlement ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "286769a995d838c1",
+        "timestamp": "2025-12-26T12:05:43.029944+00:00"
+      },
+      {
+        "ledger": "CoreLedger",
+        "description": "Core financial ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "96e13fb53915ebdd",
+        "timestamp": "2025-12-26T12:05:43.030028+00:00"
+      },
+      {
+        "ledger": "ULL",
+        "description": "Universal Liquidity Ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "89145445537ca377",
+        "timestamp": "2025-12-26T12:05:43.030066+00:00"
+      },
+      {
+        "ledger": "UAL",
+        "description": "Universal Asset Ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "5d3eb8f1a6ea80a5",
+        "timestamp": "2025-12-26T12:05:43.030106+00:00"
+      },
+      {
+        "ledger": "UBL",
+        "description": "Universal Balance Ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "2f6b401e7bedda35",
+        "timestamp": "2025-12-26T12:05:43.030143+00:00"
+      },
+      {
+        "ledger": "KoreChain",
+        "description": "Blockchain anchor ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "a4d0c88c7c8576fb",
+        "timestamp": "2025-12-26T12:05:43.030175+00:00"
+      },
+      {
+        "ledger": "BALKC",
+        "description": "Bank Account Ledger Kore Chain",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "7f8af10e3345b752",
+        "timestamp": "2025-12-26T12:05:43.030206+00:00"
+      },
+      {
+        "ledger": "MasterVault",
+        "description": "Master vault registry",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "a1398c6e5ef2f960",
+        "timestamp": "2025-12-26T12:05:43.030235+00:00"
+      },
+      {
+        "ledger": "EscrowRegistry",
+        "description": "Escrow contract registry",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "ab32ac363b38722a",
+        "timestamp": "2025-12-26T12:05:43.030253+00:00"
+      },
+      {
+        "ledger": "ComplianceEngine",
+        "description": "Compliance audit ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "6e737af7e5fcbe6e",
+        "timestamp": "2025-12-26T12:05:43.030288+00:00"
+      }
+    ],
+    "total_ledgers": 10,
+    "global_sync_hash": "9001587787fcbb9c68313f68948113a6474f1e8b47ac057a016036781d52a9c4",
+    "status": "COMPLETED"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-20251226120543-A8ACF1AD",
+    "timestamp": "2025-12-26T12:05:43.030515+00:00",
+    "targets": [
+      {
+        "target": "KoreNetwork",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030416+00:00"
+      },
+      {
+        "target": "KorePulse",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030440+00:00"
+      },
+      {
+        "target": "KoreGuard",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030448+00:00"
+      },
+      {
+        "target": "KoreRouter",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030471+00:00"
+      },
+      {
+        "target": "KoreSettlement",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030478+00:00"
+      },
+      {
+        "target": "MasterVault",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030485+00:00"
+      },
+      {
+        "target": "BALKC",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030490+00:00"
+      },
+      {
+        "target": "KoreChain.Validators",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030496+00:00"
+      },
+      {
+        "target": "EscrowRegistry",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030503+00:00"
+      },
+      {
+        "target": "ComplianceEngine",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2025-12-26T12:05:43.030509+00:00"
+      }
+    ],
+    "total_targets": 10,
+    "successful_broadcasts": 10,
+    "verification": {
+      "ack_positive": true,
+      "uetr_alive": true,
+      "common_ledger_commit": true,
+      "vault_release_ack": true
+    },
+    "status": "VERIFIED"
+  },
+  "verification": {},
+  "transfer_instruction": {
+    "transfer_id": "TXN-20251226120543-1124669F",
+    "kore_id": "KORE-TXN-BBCC9F03-9169",
+    "uetr": "B2BEB9B3-67BD-4E6B-9F1D-CF5D60864235",
+    "type": "ERC20_TRANSFER",
+    "network": "Ethereum Mainnet",
+    "contract": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "amount": 100000000.0,
+    "currency": "USDT",
+    "destination": "0x189e68461cde198755291c35933a2191ac7915d0",
+    "source": "BOC_VALE_LIQUIDITY_BRIDGE",
+    "settlement_type": "T+0",
+    "priority": "ULTRA_HIGH",
+    "signers": [
+      "BW Maiden Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ],
+    "gfo_id": "GFO-REPLAY-20251226120543-68A4E912",
+    "timestamp": "2025-12-26T12:05:43.030580+00:00"
+  },
+  "final_status": {
+    "gfo_protocol": "COMPLETED (777/777 operations)",
+    "global_release": "COMPLETED",
+    "global_sync": "COMPLETED",
+    "ull_broadcast": "VERIFIED",
+    "transfer_instruction": "GENERATED",
+    "overall_status": "READY_FOR_EXECUTION",
+    "timestamp": "2025-12-26T12:05:43.030629+00:00"
+  }
+}

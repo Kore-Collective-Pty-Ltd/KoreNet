@@ -1,0 +1,81 @@
+# =============================================================================
+# In-cluster GO-LIVE readiness probe Job  (READ-ONLY — HTTP GET only)
+# -----------------------------------------------------------------------------
+# Purpose: the workstation cannot reliably reach the public *.korenet.cloud
+# hosts, so the local readiness tool reports false RED for kors-pnr / mcp-runbook.
+# This Job runs INSIDE the mesh and probes the in-cluster Service DNS directly,
+# giving the TRUE gate state and resolving the PNR routing question:
+#   - Is koreops-pnr (the real GO-LIVE / kill-switch module) healthy in-cluster?
+#   - Is korenet-comms-pnr (the current pnr.korenet.cloud backend) healthy?
+#   - Is the runbook executor healthy in-cluster?
+#
+# It ONLY performs GET /health. It arms nothing, mutates nothing.
+#
+# Run:
+#   kubectl apply -f incluster-readiness-job.yaml
+#   kubectl logs -n default job/golive-incluster-readiness -f
+#   kubectl delete -f incluster-readiness-job.yaml      # cleanup
+#
+# NOTE on image: busybox is used for a minimal wget. If dockerhub egress is
+# restricted, swap to an ACR-mirrored busybox (e.g.
+# korenetsacr.azurecr.io/library/busybox:1.36) — the script is unchanged.
+# =============================================================================
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: golive-incluster-readiness
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korenet-golive
+    app.kubernetes.io/component: readiness-probe
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 1800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: korenet-golive
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: probe
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits:   { cpu: "100m", memory: "64Mi" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -u
+              probe() {
+                NAME="$1"; URL="$2"
+                echo "==== $NAME -> $URL ===="
+                # -S prints the HTTP status line to stderr; -T 5 = 5s timeout
+                OUT="$(wget -S -q -O /dev/null -T 5 "$URL" 2>&1 || true)"
+                LINE="$(echo "$OUT" | grep -i 'HTTP/' | head -1 | tr -d '\r')"
+                if [ -n "$LINE" ]; then echo "  RESULT: $LINE"; else echo "  RESULT: NO RESPONSE / TIMEOUT"; fi
+                echo ""
+              }
+              echo "IN-CLUSTER READINESS PROBE (read-only) — $(date -u)"
+              echo ""
+              probe "koreops-pnr (REAL PNR / kill-switch, korenet ns)"      "http://koreops-pnr.korenet.svc.cluster.local:8080/health"
+              probe "korenet-comms-pnr (current pnr.korenet.cloud backend)" "http://korenet-comms-pnr.default.svc.cluster.local:8080/health"
+              probe "mcp-runbook-executor (gated executor, copilot ns)"     "http://mcp-runbook-executor.korenet-copilot.svc.cluster.local:8080/health"
+              echo "Interpretation:"
+              echo "  - If koreops-pnr=200 and comms-pnr!=200 -> pnr.korenet.cloud is pointed at the WRONG backend (apply the ingress remediation)."
+              echo "  - If both 200 and comms-pnr proxies koreops-pnr -> gate wiring is fine; local RED was a reachability artifact."
+              echo "  - runbook executor 200 in-cluster confirms it is NOT a real blocker."
+              echo ""
+              echo "DONE. This Job armed nothing and mutated nothing."

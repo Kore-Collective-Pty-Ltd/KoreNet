@@ -1,0 +1,304 @@
+{
+  "monitoring_id": "PSM-20260104202215-0A37DB2D",
+  "transaction": {
+    "execution_id": "XAPO-UMA-TIM180-20260104201804",
+    "kore_id": "KORE-TXN-01042604/32BD-E79D",
+    "uetr": "9964456C-3630-4F54-AE3F-A27648235900",
+    "trn": "TRN202601042018043595D5",
+    "payment_id": "FIAT-PAY-20260104201804-07858BFC",
+    "settlement_id": "SETTLE-20260104201804-788BB0FA",
+    "amount": 100000,
+    "currency": "USD",
+    "destination_uma": "$tim180@uma.me",
+    "settlement_time": "2026-01-04T20:18:04.170249+00:00"
+  },
+  "monitoring_timestamp": "2026-01-04T20:22:15.943584+00:00",
+  "authentication": {
+    "lick_variants": {
+      "classic": "4a92adc84ed7420711b6a20b77d5f8a678807eb5ba95dbc183a701d53e896ec1",
+      "universal": "VZBl8d9WBbZaPFZKors7Zakbide8alfKNRMORMnISvw=",
+      "sovereign": "HCn2CK7ldsBt5afDvXSIy7f3tEBEor8HG3IcSWWajOI=",
+      "omega": "66e253978783d204667fed06765d289b73d570b4bb26e12f1950f4b885bd2408cb67b28c7ae04fc5a57f61e41de48ab5daf4efac018f8977a129f838d1d3ad59",
+      "omega_celestial": "TmyUnwHphVGO9EA37zlOz0kWSnPDK0ctvzPf8ZsZS7w=",
+      "omega_ultra_sovereign": "LEa69ygyywWF+VFsDu+J8mQc0ka4+ALm+3k3Epq0sfJ6HBBnQXt3OWClzT86A+ss8PRXNdN/3hC2NJ3kK4i1vw==",
+      "omega_celestial_sovereign_quantum": "YPLbG5MEnc7bjHBbetNOwBVsjc/HrQBxPtJ63OWXVUcxr+b0xztbng35POY97LMiBsTm73adFSHoBYAoceWn3w==",
+      "omega_ultra_prime_infinity": "FDwHsip3LqsDrzXzcVjTXnUZYFQbL3c8nOwQWr6KYBIqvMk9j4ox0lx4rJmHT7oeKtzTs9JzTlY4W3Rv5qBj5g==",
+      "primeval_grandmaster": "3ab60fcb30542a0e7eb66fe771fa08eab10984972e71b0a9e44e47c656f77eee",
+      "genesis": "e3c7bb8db3f9a4a8a6c1fb9e31970320b8cce10257cba9ea3b1c1a46b8d1bdad",
+      "celestial_sovereign_quantum": "veog1Ux/ZRAjQsmGKW72TaRXIvcjWrQbG8zNcOwkj3x/yyPn47zDFm9M/2Vrbf36kLH9TZBDF/HQdp0jmxFZTw==",
+      "totality_imax_global_audit": "y0w2Iw4NfDrSw5xcor7Q6kAyaqeqLT2JEUpGq3JWrJVFK3krtZv++/RM4u8cJlFHmKdTWPf73SA1BiJpcQLlJg=="
+    },
+    "uv_variants": {
+      "standard": "w9Y+J64X7NhQpm33+9X8s/EI12UCRa0JiYYCDX5hbG4=",
+      "enhanced": "8hVfOeEYKGMuxgFTLibMgeoLltxcWCrIaTuA7oAuEEc=",
+      "sovereign": "1FVSg4T5lorAMT9vo/geXS2tBPusjIKFL5WDPh3hPO07MIdB/uvOBbvdfQEIIgENJrY3L8dYkuIWcdL/j+i6zA==",
+      "omniversal": "7OJJAmC3aHWKz9Ja9SWt707iTC9D6eRPCsEhm8DNy6EQdOc3yfbqa2p92SM/Z2O2xetuDrGUVa4Lx8wGpACn+Q=="
+    },
+    "omnivision_variants": {
+      "standard": "gI2TNB+SBsCYoan8BsfG6k6UZxKhYoZZcrNdKPFGz7Y=",
+      "enhanced": "inV1ib6rrTzAWnjj/ingDWT7oQb3aWv3q9XgGgFHNLU=",
+      "sovereign": "VtZOUAvomdWIXhKLIOvg2ateB+ex+eVisrb1kJCE4ZHC5u6T7T3J9vzxHAr55dMpakgqqj5utw6tJPKo33E/yQ==",
+      "celestial": "OSDFBag7H7H+oJJeAK9e3mDld6CSDrF91FtpqMwIoX3bajU4ELxRaU5hA8e2BqYcpkgkRxl4DoKQNHO0z/9JBQ=="
+    },
+    "no_vision": "WlhXSy9oIw9+1wicc1kdl2HFNmBdpD3VLQJeqjUaIGc=",
+    "timestamp": 1767558135,
+    "nonce": "c4d711e4099e454ea1bb79ec0a8c0557",
+    "signer_id": "korenet-post-settlement-monitor"
+  },
+  "settlement_status": {
+    "monitoring_id": "PSM-20260104202215-0A37DB2D",
+    "transaction": {
+      "execution_id": "XAPO-UMA-TIM180-20260104201804",
+      "kore_id": "KORE-TXN-01042604/32BD-E79D",
+      "uetr": "9964456C-3630-4F54-AE3F-A27648235900",
+      "trn": "TRN202601042018043595D5",
+      "payment_id": "FIAT-PAY-20260104201804-07858BFC",
+      "settlement_id": "SETTLE-20260104201804-788BB0FA",
+      "amount": 100000,
+      "currency": "USD",
+      "destination_uma": "$tim180@uma.me",
+      "settlement_time": "2026-01-04T20:18:04.170249+00:00"
+    },
+    "monitoring_timestamp": "2026-01-04T20:22:15.926789+00:00",
+    "settlement_status": {
+      "core_status": "POSTED",
+      "kore_status": "ANCHORED",
+      "visibility_state": "SPENDABLE",
+      "apo_state": "AVAILABLE",
+      "ledger_state": "VERIFIED"
+    },
+    "checks": [
+      {
+        "check": "SETTLEMENT_CONFIRMATION",
+        "description": "Settlement confirmed on beneficiary account",
+        "result": "PASSED",
+        "timestamp": "2026-01-04T20:22:15.926804+00:00"
+      },
+      {
+        "check": "LEDGER_RECONCILIATION",
+        "description": "Ledger entries reconciled",
+        "result": "PASSED",
+        "timestamp": "2026-01-04T20:22:15.926812+00:00"
+      },
+      {
+        "check": "COMPLIANCE_VERIFICATION",
+        "description": "All compliance checks verified",
+        "result": "PASSED",
+        "timestamp": "2026-01-04T20:22:15.926819+00:00"
+      },
+      {
+        "check": "ULL_SYNC_STATUS",
+        "description": "ULL synchronization complete",
+        "result": "SYNCED",
+        "timestamp": "2026-01-04T20:22:15.926825+00:00"
+      },
+      {
+        "check": "BLOCKCHAIN_ANCHOR",
+        "description": "Transaction anchored on blockchain",
+        "result": "ANCHORED",
+        "timestamp": "2026-01-04T20:22:15.926830+00:00"
+      },
+      {
+        "check": "ESCROW_RELEASE",
+        "description": "Escrow smart contract released",
+        "result": "RELEASED",
+        "timestamp": "2026-01-04T20:22:15.926836+00:00"
+      },
+      {
+        "check": "FUND_VISIBILITY",
+        "description": "Funds visible and spendable",
+        "result": "CONFIRMED",
+        "timestamp": "2026-01-04T20:22:15.926841+00:00"
+      },
+      {
+        "check": "AUDIT_TRAIL",
+        "description": "Complete audit trail recorded",
+        "result": "COMPLETE",
+        "timestamp": "2026-01-04T20:22:15.926847+00:00"
+      }
+    ]
+  },
+  "omnivision_visibility": {
+    "omnivision_id": "OV-PSM-20260104202215-0A37DB2D",
+    "transaction_uetr": "9964456C-3630-4F54-AE3F-A27648235900",
+    "visibility_layers": [
+      {
+        "layer": "LAYER_1_INITIATION",
+        "description": "Transaction initiation visible",
+        "status": "VISIBLE",
+        "confidence": 100,
+        "timestamp": "2026-01-04T20:22:15.926869+00:00"
+      },
+      {
+        "layer": "LAYER_2_PROCESSING",
+        "description": "Processing status visible",
+        "status": "VISIBLE",
+        "confidence": 100,
+        "timestamp": "2026-01-04T20:22:15.926876+00:00"
+      },
+      {
+        "layer": "LAYER_3_SETTLEMENT",
+        "description": "Settlement confirmation visible",
+        "status": "VISIBLE",
+        "confidence": 100,
+        "timestamp": "2026-01-04T20:22:15.926883+00:00"
+      },
+      {
+        "layer": "LAYER_4_POSTING",
+        "description": "Ledger posting visible",
+        "status": "VISIBLE",
+        "confidence": 100,
+        "timestamp": "2026-01-04T20:22:15.926890+00:00"
+      },
+      {
+        "layer": "LAYER_5_RECONCILIATION",
+        "description": "Reconciliation status visible",
+        "status": "VISIBLE",
+        "confidence": 100,
+        "timestamp": "2026-01-04T20:22:15.926896+00:00"
+      },
+      {
+        "layer": "LAYER_6_COMPLIANCE",
+        "description": "Compliance verification visible",
+        "status": "VISIBLE",
+        "confidence": 100,
+        "timestamp": "2026-01-04T20:22:15.926903+00:00"
+      },
+      {
+        "layer": "LAYER_7_AUDIT",
+        "description": "Audit trail visible",
+        "status": "VISIBLE",
+        "confidence": 100,
+        "timestamp": "2026-01-04T20:22:15.926909+00:00"
+      },
+      {
+        "layer": "LAYER_8_ARCHIVE",
+        "description": "Archive status visible",
+        "status": "VISIBLE",
+        "confidence": 100,
+        "timestamp": "2026-01-04T20:22:15.926915+00:00"
+      }
+    ],
+    "overall_visibility": "FULL",
+    "visibility_score": 100
+  },
+  "uv_tracking": {
+    "uv_tracking_id": "UV-PSM-20260104202215-0A37DB2D",
+    "transaction_uetr": "9964456C-3630-4F54-AE3F-A27648235900",
+    "tracking_points": [
+      {
+        "point": "ORIGIN",
+        "node": "Xapo Bank Treasury",
+        "account": "GI04XAPO000001012345678",
+        "status": "DEBITED",
+        "timestamp": "2026-01-04T20:22:15.926936+00:00"
+      },
+      {
+        "point": "GATEWAY",
+        "node": "KoreNet Settlement Engine",
+        "account": "KORE-SETTLE-001",
+        "status": "PROCESSED",
+        "timestamp": "2026-01-04T20:22:15.926943+00:00"
+      },
+      {
+        "point": "ROUTER",
+        "node": "Kore Router",
+        "account": "KORE-ROUTER-UMA",
+        "status": "ROUTED",
+        "timestamp": "2026-01-04T20:22:15.926949+00:00"
+      },
+      {
+        "point": "UMA_GATEWAY",
+        "node": "UMA Protocol Gateway",
+        "account": "UMA-GW-001",
+        "status": "CONVERTED",
+        "timestamp": "2026-01-04T20:22:15.926956+00:00"
+      },
+      {
+        "point": "DESTINATION",
+        "node": "UMA.me (tim180)",
+        "account": "UMA180-TIM-USD-001",
+        "status": "CREDITED",
+        "timestamp": "2026-01-04T20:22:15.926962+00:00"
+      }
+    ],
+    "tracking_complete": true,
+    "end_to_end_time": "< 1 second (T+0)"
+  },
+  "ledger_monitoring": {
+    "ledger_monitoring_id": "DLM-PSM-20260104202215-0A37DB2D",
+    "transaction_uetr": "9964456C-3630-4F54-AE3F-A27648235900",
+    "ledger_entries": [
+      {
+        "entry_type": "SENDER_DEBIT",
+        "account": "Xapo Treasury",
+        "amount": -100000,
+        "currency": "USD",
+        "status": "POSTED",
+        "verification": "VERIFIED",
+        "timestamp": "2026-01-04T20:22:15.927023+00:00"
+      },
+      {
+        "entry_type": "NOSTRO_TRANSIT",
+        "account": "Nostro Account",
+        "amount": 100000,
+        "currency": "USD",
+        "status": "TRANSIT",
+        "verification": "CLEARED",
+        "timestamp": "2026-01-04T20:22:15.927035+00:00"
+      },
+      {
+        "entry_type": "SETTLEMENT_CREDIT",
+        "account": "Settlement Account",
+        "amount": 100000,
+        "currency": "USD",
+        "status": "SETTLED",
+        "verification": "VERIFIED",
+        "timestamp": "2026-01-04T20:22:15.927060+00:00"
+      },
+      {
+        "entry_type": "BENEFICIARY_CREDIT",
+        "account": "UMA tim180",
+        "amount": 100000,
+        "currency": "USD",
+        "status": "CREDITED",
+        "verification": "CONFIRMED",
+        "timestamp": "2026-01-04T20:22:15.927071+00:00"
+      }
+    ],
+    "ledger_balanced": true,
+    "reconciliation_status": "COMPLETE"
+  },
+  "overall_status": "MONITORING_COMPLETE",
+  "verification_hash": "d81eab094625add107792b772b1c841bc56d692b273906b46226a5f4e0105a1d",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:33.869950+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:33.869959+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:33.869963+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:33.869965+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:33.869965+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:33.869965+00:00",
+  "resync_version": "77.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing"
+}

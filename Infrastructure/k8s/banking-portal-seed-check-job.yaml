@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: banking-portal-seed-check
+  namespace: default
+spec:
+  ttlSecondsAfterFinished: 120
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: psql
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - |
+              conn="$DATABASE_URL"
+              PGHOST=$(echo "$conn" | sed -n 's/.*Host=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGPORT=$(echo "$conn" | sed -n 's/.*Port=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGDATABASE=$(echo "$conn" | sed -n 's/.*Database=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGUSER=$(echo "$conn" | sed -n 's/.*Username=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGPASSWORD=$(echo "$conn" | sed -n 's/.*Password=\([^;]*\).*/\1/p' | sed 's/^ *//')
+              export PGHOST PGPORT="${PGPORT:-5432}" PGDATABASE PGUSER PGPASSWORD PGSSLMODE=require
+              echo "=== migration history ==="
+              psql -tAc "SELECT \"MigrationId\" FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = '20260524000001_SeedBankingPortalLinkedAccounts'"
+              echo "=== row counts ==="
+              psql -tAc "SELECT 'linked_bank_accounts|' || COUNT(*)::text FROM linked_bank_accounts"
+              psql -tAc "SELECT 'fx_rates|' || COUNT(*)::text FROM fx_rates"
+              psql -tAc "SELECT 'payment_rails|' || COUNT(*)::text FROM canonical_payment_rail_sync_state"
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string

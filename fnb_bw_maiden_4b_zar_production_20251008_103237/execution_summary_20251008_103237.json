@@ -1,0 +1,150 @@
+{
+  "timestamp": "2025-10-08T10:32:37.771731Z",
+  "transfer_id": "PROD-4B-C1EC2173",
+  "kore_id": "KORE-TXN-10082537/5681-9591",
+  "uetr": "cad4cc73-b40b-4b0b-b8be-46bf6456b38e",
+  "amount": 4000000000.0,
+  "currency": "ZAR",
+  "source_account": "1560706447",
+  "beneficiary": {
+    "name": "BW MAIDEN",
+    "account": "63143136273",
+    "branch_code": "250655",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "account_type": "CHEQUE_ACCOUNT"
+  },
+  "settlement_path": [
+    "SARB_RTGS_Settlement",
+    "FNB_Common_Ledger",
+    "Named_Pool_Account",
+    "Beneficiary_Account_Credit",
+    "Account_Posting"
+  ],
+  "steps_completed": [
+    "sarb_rtgs_clearing",
+    "fnb_common_ledger",
+    "named_pool_withdrawal",
+    "beneficiary_credit",
+    "account_posting",
+    {
+      "step": "ledger_merge_reconciliation",
+      "timestamp": "2025-10-08T10:32:37.775190Z",
+      "status": "completed",
+      "amount_reconciled": 4000000000.0
+    },
+    {
+      "step": "system_sync_initialize",
+      "timestamp": "2025-10-08T10:32:37.775609Z",
+      "status": "completed",
+      "systems_synced": [
+        "KoreNet",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "FNB Core Banking",
+        "SARB RTGS"
+      ]
+    },
+    {
+      "step": "bank_reregistration",
+      "timestamp": "2025-10-08T10:32:37.775964Z",
+      "status": "completed"
+    }
+  ],
+  "customer_layer_posting": {
+    "phase": "customer_layer_posting",
+    "status": "COMPLETED",
+    "posting_id": "CBS-POST-E736B8C2",
+    "account": "63143136273",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759919557",
+      "bryan_signature": "c6d21397415f557783deb4a172f6db3af856ef3a5612440a151122424d8691be",
+      "benjii_signature": "c6d21397415f557783deb4a172f6db3af856ef3a5612440a151122424d8691be",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "timestamp": "2025-10-08T10:32:37.776888Z"
+  },
+  "general_ledger_posting": {
+    "phase": "general_ledger_posting",
+    "status": "COMPLETED",
+    "reconciliation_id": "GL-RECON-2FE4B580",
+    "debit_account": "1560706447",
+    "credit_account": "63143136273",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759919557",
+      "bryan_signature": "964c888cbe33adf5a17d174329b36b78daee3ff795421f57842adad3a0d67ce8",
+      "benjii_signature": "964c888cbe33adf5a17d174329b36b78daee3ff795421f57842adad3a0d67ce8",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "timestamp": "2025-10-08T10:32:37.777585Z"
+  },
+  "lick_authentication": {
+    "timestamp": "1759919557",
+    "signature": "57f934d6d52ef4288cad37d760e63edf32cef7d305c5b0c6358f2443d490de54",
+    "body_hash": "6d8d2284d6b3584617423bd6163a76a19a0cbfe8491919353282a9bf33631d42",
+    "status": "VERIFIED",
+    "manual_verification": "AUTHORIZED"
+  },
+  "generated_documents": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ],
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.215257+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.584942+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.977863+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.584942+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.584942+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.584942+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.584942+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

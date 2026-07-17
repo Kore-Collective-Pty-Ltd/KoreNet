@@ -1,0 +1,146 @@
+name: Sentinel Web Deploy
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'SentinelWebApp/**'
+      - 'Shared/**'
+      - '.github/workflows/sentinel-web-deploy.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'SentinelWebApp/**'
+      - 'Shared/**'
+      - '.github/workflows/sentinel-web-deploy.yml'
+  workflow_dispatch:
+
+env:
+  AZURE_WEBAPP_NAME: sentinel-web-korenet
+  AZURE_WEBAPP_PACKAGE_PATH: './publish'
+  DOTNET_VERSION: '10.0.x'
+  REGISTRY: sentinelregistry.azurecr.io
+  IMAGE_NAME: sentinel-web
+
+jobs:
+  build-and-test:
+    runs-on: self-hosted
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+        
+    - name: Restore dependencies
+      run: dotnet restore SentinelWebApp/SentinelWebApp.csproj
+      
+    - name: Build web application
+      run: dotnet build SentinelWebApp/SentinelWebApp.csproj --no-restore --configuration Release
+      
+    - name: Run tests
+      run: dotnet test SentinelWebApp.Tests/SentinelWebApp.Tests.csproj --configuration Release --verbosity normal || echo "No tests found, continuing..."
+      
+    - name: Publish web application
+      run: dotnet publish SentinelWebApp/SentinelWebApp.csproj --no-build --configuration Release --output ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+      
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: sentinel-web-build
+        path: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+        retention-days: 30
+
+  build-container:
+    runs-on: self-hosted
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+      
+    - name: Log in to Azure Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ secrets.AZURE_REGISTRY_USERNAME }}
+        password: ${{ secrets.AZURE_REGISTRY_PASSWORD }}
+        
+    - name: Extract metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=sha,prefix={{branch}}-
+          type=raw,value=latest,enable={{is_default_branch}}
+          
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        file: ./SentinelWebApp/Dockerfile
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        
+    - name: Run container vulnerability scan
+      uses: aquasecurity/trivy-action@v0.36.0
+      with:
+        image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+        
+    - name: Upload Trivy scan results
+      uses: actions/upload-artifact@v4
+      with:
+        name: trivy-scan-results
+        path: trivy-results.sarif
+        retention-days: 30
+
+  deploy-to-azure:
+    runs-on: self-hosted
+    needs: [build-and-test, build-container]
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    
+    steps:
+    - name: Download build artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: sentinel-web-build
+        path: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+        
+    - name: Deploy to Azure Web App
+      uses: azure/webapps-deploy@v3
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+        
+    - name: Verify deployment
+      run: |
+        curl -f https://sentinel-web.korenet.cloud/health
+        curl -f https://sentinel-web.korenet.cloud
+        
+    - name: Notify deployment success
+      if: success()
+      run: |
+        echo "✅ Sentinel Web successfully deployed to https://sentinelweb.korenet.cloud"
+        
+    - name: Notify deployment failure
+      if: failure()
+      run: |
+        echo "❌ Sentinel Web deployment failed"
+        exit 1

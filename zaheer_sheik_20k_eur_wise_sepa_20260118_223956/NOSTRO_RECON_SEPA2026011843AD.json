@@ -1,0 +1,15 @@
+{
+  "reconciliation_id": "RECON-20260118223956-13FAE21E",
+  "nostro_account": "BARC-TREASURY-KORE-COLLECTIVE",
+  "opening_balance": "3000000000000.00",
+  "debit_amount": "20000.00",
+  "closing_balance": "2999999980000.00",
+  "status": "RECONCILED",
+  "timestamp": "2026-01-18T22:39:56.222288+00:00",
+  "matched": true,
+  "bank": "Barclays Bank PLC",
+  "swift": "BARCGB22",
+  "transfer_reference": "SEPA2026011843AD",
+  "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+  "kore_id": "KORE-TXN-984A8EAD-83D2"
+}

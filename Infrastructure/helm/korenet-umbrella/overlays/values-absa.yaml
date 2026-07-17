@@ -1,0 +1,79 @@
+# KoreNet Bank Overlay - ABSA Bank
+# Version: 7.7.7
+# Region: AFRICA (South Africa)
+
+global:
+  bankProfile: ABSA
+  region: AFRICA
+  timezone: Africa/Johannesburg
+
+bankConfig:
+  bankCode: ABSA
+  bankName: "Absa Bank Limited"
+  swiftCode: ABSAZAJJ
+  jurisdiction:
+    country: ZA
+    regulator: SARB
+    region: AFRICA
+    timezone: Africa/Johannesburg
+    complianceFrameworks:
+      - SARB
+      - FICA
+      - POPIA
+  ledgerModel:
+    type: NOSTRO_VOSTRO
+    accountingStandard: IFRS
+    baseCurrency: ZAR
+    supportedCurrencies:
+      - ZAR
+      - USD
+      - EUR
+      - GBP
+    reconciliationMode: REAL_TIME
+  postingSLA:
+    domesticPayments:
+      standardSLA: PT4H
+      expressSLA: PT1H
+      cutoffTime: "16:00"
+    internationalPayments:
+      standardSLA: P1D
+      expressSLA: PT4H
+  sentinelThresholds:
+    transactionLimits:
+      singleTransaction: 75000000
+      dailyAggregate: 750000000
+    alertThresholds:
+      tier1: 1500000
+      tier2: 15000000
+      tier3: 75000000
+      tier4: 150000000
+    velocityLimits:
+      maxTransactionsPerHour: 1500
+      maxTransactionsPerDay: 15000
+  paymentRails:
+    - type: RTGS
+      enabled: true
+      priority: 1
+      maxAmount: 999999999
+    - type: EFT
+      enabled: true
+      priority: 2
+      maxAmount: 5000000
+    - type: SWIFT
+      enabled: true
+      priority: 3
+      maxAmount: 999999999
+
+recognition:
+  packGenerator:
+    enabled: true
+    outputPath: /data/artifacts/absa
+    templates:
+      letterhead: absa-letterhead
+      disclaimer: absa-legal-disclaimer
+
+sentinel:
+  bankSpecificRules:
+    enabled: true
+    sarbReporting: true
+    ficaCompliance: true

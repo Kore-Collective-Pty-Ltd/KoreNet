@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Bank-Side Sign-In — Vector Zulu · {{ super() }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Vector Zulu — Bank-Side Console</h2>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <p>Sign in as a bank-side operator: <code>owner</code>, <code>processor</code>,
+    or <code>auditor</code>. Operator accounts are managed via the Users page
+    (owners only).</p>
+  <form method="post" action="/vector-zulu/admin/signin" autocomplete="off">
+    <label>Username
+      <input type="text" name="username" required autocomplete="username">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password" minlength="8">
+    </label>
+    <button type="submit">Sign in</button>
+  </form>
+  {% if bootstrap_enabled %}
+  <p style="font-size: 12px; opacity: 0.7; margin-top: 18px;">
+    Bootstrap mode: no operators have been provisioned yet. Sign in as
+    <code>{{ bootstrap_username }}</code> with the bootstrap password
+    (env <code>KORENET_VECTOR_ZULU_BOOTSTRAP_PASSWORD</code>) to create the
+    first real owner account.
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

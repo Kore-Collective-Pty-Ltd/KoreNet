@@ -1,0 +1,26 @@
+{
+  "agentSlug": "eternal-dragon-kingdom",
+  "botId": "15d501a1-c147-40b5-b071-a9b8fb22d198",
+  "displayName": "Eternal Dragon Kingdom",
+  "correlationId": "a5d56fcd-e0e2-42e5-8459-b38d6f11b720",
+  "provisionedAt": "2026-05-24T18:01:14.438623+00:00",
+  "lickSignerId": "eternal-dragon-kingdom",
+  "lickHmacKeyRef": "agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-eternal-dragon-kingdom",
+  "mtlsFingerprintSha256": "43998FC40218D9A7C0D4D8D7D3A0613AA74F8B54D0B31629CE4103E10E6AFD82",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-settlement-errors",
+    "korenet-vault-errors"
+  ],
+  "domainTopics": [
+    "settlement.state.changed",
+    "royal.treasury.settled"
+  ]
+}

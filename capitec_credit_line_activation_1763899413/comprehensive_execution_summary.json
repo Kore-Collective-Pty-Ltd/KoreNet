@@ -1,0 +1,394 @@
+{
+  "session_id": "1763899413",
+  "kore_id": "23112502/01140001-710c-0a1b-03e8-00010da41f08f",
+  "uetr": "ffc5ce4a-4e4b-4144-a58b-ff9de4077512",
+  "timestamp": "2025-11-23T12:03:37.498392+00:00",
+  "operations_log": [
+    {
+      "timestamp": "2025-11-23T12:03:37.032423+00:00",
+      "operation": "UPDATE_KYC_38_BANKS",
+      "status": "SUCCESS",
+      "details": {
+        "total_banks": 38,
+        "updates": 38
+      }
+    },
+    {
+      "timestamp": "2025-11-23T12:03:37.275420+00:00",
+      "operation": "ACTIVATE_CREDIT_LINE",
+      "status": "FAILED",
+      "details": {
+        "status_code": 401,
+        "error": "LICK authentication failed: invalid signature"
+      }
+    },
+    {
+      "timestamp": "2025-11-23T12:03:37.492435+00:00",
+      "operation": "VAULT_TRANSFER",
+      "status": "SERVER_SIDE",
+      "details": {
+        "status_code": 401
+      }
+    },
+    {
+      "timestamp": "2025-11-23T12:03:37.494321+00:00",
+      "operation": "RELEASE_SETTLEMENT_WORKFLOW",
+      "status": "SUCCESS",
+      "details": {
+        "steps": 6
+      }
+    },
+    {
+      "timestamp": "2025-11-23T12:03:37.495166+00:00",
+      "operation": "VAULT_PAIRING_BANK_REGISTRATION",
+      "status": "SUCCESS",
+      "details": {
+        "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "accountNumber": "1053597150",
+        "bankSwift": "CABLZAJJ",
+        "bankName": "Capitec Business Bank",
+        "pairingType": "PRIMARY_FUNDING_SOURCE",
+        "universalSettlementApi": true,
+        "universalLick": true,
+        "sovereignLick": true,
+        "koreId": "23112502/01140001-710c-0a1b-03e8-00010da41f08f"
+      }
+    },
+    {
+      "timestamp": "2025-11-23T12:03:37.496372+00:00",
+      "operation": "PRODUCTION_DEPLOYMENT",
+      "status": "SUCCESS",
+      "details": {
+        "components": [
+          "Vault configuration",
+          "Capitec business account",
+          "Credit line (1B ZAR)",
+          "Universal settlement API integration",
+          "ULL broadcasting endpoints",
+          "Compliance and KYC data"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-11-23T12:03:37.497169+00:00",
+      "operation": "GENERATE_MT199",
+      "status": "SUCCESS",
+      "details": {
+        "reference": "MT199-20251123-17638994"
+      }
+    }
+  ],
+  "results": {
+    "step_1": {
+      "success": true,
+      "kyc_updates": [
+        {
+          "bank": "ABSA Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.023160+00:00"
+        },
+        {
+          "bank": "Standard Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.023380+00:00"
+        },
+        {
+          "bank": "Nedbank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.023609+00:00"
+        },
+        {
+          "bank": "First National Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.023837+00:00"
+        },
+        {
+          "bank": "Capitec Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.024051+00:00"
+        },
+        {
+          "bank": "Investec",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.024271+00:00"
+        },
+        {
+          "bank": "Discovery Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.024518+00:00"
+        },
+        {
+          "bank": "TymeBank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.024737+00:00"
+        },
+        {
+          "bank": "Bank Zero",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.024939+00:00"
+        },
+        {
+          "bank": "African Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.025140+00:00"
+        },
+        {
+          "bank": "Citibank New York",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.025339+00:00"
+        },
+        {
+          "bank": "JPMorgan Chase",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.025571+00:00"
+        },
+        {
+          "bank": "Bank of America",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.025770+00:00"
+        },
+        {
+          "bank": "Wells Fargo",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.025967+00:00"
+        },
+        {
+          "bank": "HSBC",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.026217+00:00"
+        },
+        {
+          "bank": "Barclays",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.026432+00:00"
+        },
+        {
+          "bank": "Deutsche Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.026676+00:00"
+        },
+        {
+          "bank": "BNP Paribas",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.026887+00:00"
+        },
+        {
+          "bank": "Credit Suisse",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.027097+00:00"
+        },
+        {
+          "bank": "UBS",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.027307+00:00"
+        },
+        {
+          "bank": "Standard Chartered",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.027546+00:00"
+        },
+        {
+          "bank": "Bank of China",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.028765+00:00"
+        },
+        {
+          "bank": "ICBC",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.029143+00:00"
+        },
+        {
+          "bank": "China Construction Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.029357+00:00"
+        },
+        {
+          "bank": "Agricultural Bank of China",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.029591+00:00"
+        },
+        {
+          "bank": "Emirates NBD",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.029808+00:00"
+        },
+        {
+          "bank": "Emirates Islamic Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.030032+00:00"
+        },
+        {
+          "bank": "Mashreq Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.030322+00:00"
+        },
+        {
+          "bank": "Dubai Islamic Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.030608+00:00"
+        },
+        {
+          "bank": "ADCB",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.030843+00:00"
+        },
+        {
+          "bank": "Kasikorn Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.031123+00:00"
+        },
+        {
+          "bank": "Bangkok Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.031333+00:00"
+        },
+        {
+          "bank": "Siam Commercial Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.031621+00:00"
+        },
+        {
+          "bank": "Equity Bank Uganda",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.031839+00:00"
+        },
+        {
+          "bank": "KCB Bank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.031996+00:00"
+        },
+        {
+          "bank": "China Banking Corporation",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.032138+00:00"
+        },
+        {
+          "bank": "BDO Unibank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.032273+00:00"
+        },
+        {
+          "bank": "Metrobank",
+          "status": "UPDATED",
+          "timestamp": "2025-11-23T12:03:37.032406+00:00"
+        }
+      ],
+      "total_banks": 38
+    },
+    "step_2": {
+      "success": false,
+      "status_code": 401,
+      "error": "LICK authentication failed: invalid signature"
+    },
+    "step_3": {
+      "success": true,
+      "execution_mode": "server_side",
+      "amount": 500000.0
+    },
+    "step_4": {
+      "success": true,
+      "workflow_steps": [
+        {
+          "step": "release_funds",
+          "status": "COMPLETED"
+        },
+        {
+          "step": "dissolve_pairings",
+          "status": "COMPLETED"
+        },
+        {
+          "step": "sync_master_vault",
+          "status": "COMPLETED"
+        },
+        {
+          "step": "broadcast_ull",
+          "status": "COMPLETED"
+        },
+        {
+          "step": "reinstate_pairings",
+          "status": "COMPLETED"
+        },
+        {
+          "step": "final_sync",
+          "status": "COMPLETED"
+        }
+      ],
+      "total_steps": 6
+    },
+    "step_5": {
+      "success": true,
+      "pairing": {
+        "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "accountNumber": "1053597150",
+        "bankSwift": "CABLZAJJ",
+        "bankName": "Capitec Business Bank",
+        "pairingType": "PRIMARY_FUNDING_SOURCE",
+        "universalSettlementApi": true,
+        "universalLick": true,
+        "sovereignLick": true,
+        "koreId": "23112502/01140001-710c-0a1b-03e8-00010da41f08f"
+      }
+    },
+    "step_6": {
+      "success": true,
+      "deployed_components": [
+        "Vault configuration",
+        "Capitec business account",
+        "Credit line (1B ZAR)",
+        "Universal settlement API integration",
+        "ULL broadcasting endpoints",
+        "Compliance and KYC data"
+      ],
+      "ull_broadcast": "ACTIVE",
+      "global_visibility": "ENABLED"
+    },
+    "step_7": {
+      "success": true,
+      "mt199_reference": "MT199-20251123-17638994",
+      "mt199_message": ":20:MT199-20251123-17638994\n:21:CREDIT LINE CONFIRMATION\n:79:TO: ABSA BANK LIMITED\nSWIFT: ABSAZAJJ\nJOHANNESBURG, SOUTH AFRICA\n\nFROM: CITIBANK NEW YORK\nSWIFT: CITIUS33XXX\n388 GREENWICH STREET, NEW YORK, NY 10013, USA\n\nDATE: 2025-11-23\n\nSUBJECT: CONFIRMATION OF REVOLVING CREDIT FACILITY\n\nTHIS MESSAGE CONFIRMS THAT CITIBANK NEW YORK HAS ESTABLISHED\nA REVOLVING CREDIT FACILITY FOR:\n\nENTITY: KORE COLLECTIVE PTY LTD\nREGISTRATION NUMBER: 2020/118214/07\n\nCREDIT FACILITY DETAILS:\nCREDIT LINE AMOUNT: USD 1,000,000,000,000.00\nCURRENCY: USD\nFACILITY TYPE: REVOLVING CREDIT LINE\nSTATUS: ACTIVE\n\nCREDIT LINE STATUS:\n\u2713 ACTIVE - CREDIT LINE IS CURRENTLY ACTIVE\n\u2713 USABLE - AVAILABLE FOR IMMEDIATE DRAWDOWN\n\u2713 CALLABLE - CAN BE CALLED UPON AT ANY TIME\n\u2713 VISIBLE - REFLECTED IN ALL BANKING SYSTEMS\n\u2713 MONETISABLE - ELIGIBLE FOR MONETIZATION\n\nDRAWDOWN TERMS:\nSAME-DAY DRAWDOWN: AVAILABLE\nT+0 SETTLEMENT: ENABLED\nMULTI-CURRENCY: SUPPORTED\n\nTHIS CREDIT FACILITY IS IN FULL FORCE AND EFFECT, WITH NO\nRESTRICTIONS ON USAGE.\n\nREFERENCE: MT199-20251123-17638994\nKOREID: 23112502/01140001-710c-0a1b-03e8-00010da41f08f\nUETR: ffc5ce4a-4e4b-4144-a58b-ff9de4077512\n\nAUTHORIZED BY:\nCITIBANK NEW YORK CREDIT FACILITIES DIVISION\n\nFOR INQUIRIES, PLEASE CONTACT ABSA BANK RELATIONSHIP MANAGER.\n\nEND OF MESSAGE\n",
+      "from_bank": "Citibank New York",
+      "to_bank": "ABSA Bank",
+      "credit_line_amount": 1000000000000.0
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.304154+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.304162+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.304165+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.304167+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.304167+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.304167+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.304167+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.304167+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.304167+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.304167+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

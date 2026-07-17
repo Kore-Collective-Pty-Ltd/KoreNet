@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>BLACKSTONE-HMK-20260108113923-946025AB</MsgId>
+      <CreDtTm>2026-01-08T11:39:23.879243+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>TRWIBEB1XXX</BICFI>
+          <Nm>Wise Europe SA</Nm>
+        </FinInstnId>
+      </InstgAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>BLACKSTONE-HMK-20260108113923-946025AB</InstrId>
+        <EndToEndId>513f6bd9-b03b-4089-9370-26f0bcd27f80</EndToEndId>
+        <UETR>513f6bd9-b03b-4089-9370-26f0bcd27f80</UETR>
+        <TxId>TRN2026010811392325F4D1</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>SEPA</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>INST</Cd>
+        </LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="EUR">1000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>Blackstone UK Investments Limited</Nm>
+        <PstlAdr>
+          <StrtNm>40 Berkeley Square</StrtNm>
+          <PstCd>W1J 5AL</PstCd>
+          <TwnNm>London</TwnNm>
+          <Ctry>GB</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>GB29TRWI23146800000000</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>TRWIBEB1XXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>RABONL2U</BICFI>
+          <Nm>Rabobank</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Holdinga Matthijssen Kraak B.V.</Nm>
+        <PstlAdr>
+          <Ctry>NL</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>NL37RABO0172971535</IBAN>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Atreides Pte Ltd / Wieglia</Ustrd>
+        <Ustrd>KOREID: 01081139/aade206f-c3db-4e2d-bb39-c9369de124da</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
