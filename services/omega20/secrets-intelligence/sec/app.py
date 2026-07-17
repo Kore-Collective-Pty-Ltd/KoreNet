@@ -17,10 +17,12 @@ from .graphql_schema import schema
 from .models import (
     AnalyzeRequest,
     HealthResponse,
+    LifecycleState,
     ReadyResponse,
     SecretsReport,
 )
 from .persistence import get_store
+from .runbooks import RB_RENEW_CERT, RB_REVOKE_EXPOSED, RB_ROTATE_SECRET
 from .security import (
     JwtVerifier,
     LickSigner,
@@ -215,4 +217,67 @@ async def score(
         "exposedCount": report_obj.exposed_count,
         "worstSeverity": report_obj.worst_severity.value,
         "proposalCount": len(report_obj.proposals),
+    }
+
+
+@app.post(
+    "/api/v1/secrets/expiry",
+    tags=["secrets"],
+    summary="Expiry forecast — only expiring/expired assessments + renewal proposals",
+)
+async def expiry(
+    payload: AnalyzeRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> dict:
+    correlation_id = x_correlation_id or new_correlation_id()
+    _require_auth(authorization)
+    report_obj = app.state.engine.build_report(payload.snapshot, correlation_id)
+    expiry_states = {LifecycleState.EXPIRED, LifecycleState.EXPIRING}
+    at_risk = [a for a in report_obj.assessments if a.state in expiry_states]
+    at_risk.sort(
+        key=lambda a: (
+            a.days_to_expiry is None,
+            a.days_to_expiry if a.days_to_expiry is not None else 0,
+        )
+    )
+    renewal_ids = {RB_RENEW_CERT, RB_ROTATE_SECRET}
+    return {
+        "correlationId": correlation_id,
+        "generatedAt": report_obj.generated_at.isoformat(),
+        "expiredCount": report_obj.expired_count,
+        "expiringCount": report_obj.expiring_count,
+        "atRisk": [a.model_dump(mode="json") for a in at_risk],
+        "proposals": [
+            p.model_dump(mode="json")
+            for p in report_obj.proposals
+            if p.runbook_id in renewal_ids
+        ],
+    }
+
+
+@app.post(
+    "/api/v1/secrets/exposure",
+    tags=["secrets"],
+    summary="Exposure scan — only exposed assessments + revoke proposals",
+)
+async def exposure(
+    payload: AnalyzeRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> dict:
+    correlation_id = x_correlation_id or new_correlation_id()
+    _require_auth(authorization)
+    report_obj = app.state.engine.build_report(payload.snapshot, correlation_id)
+    exposed = [a for a in report_obj.assessments if a.state == LifecycleState.EXPOSED]
+    return {
+        "correlationId": correlation_id,
+        "generatedAt": report_obj.generated_at.isoformat(),
+        "exposedCount": report_obj.exposed_count,
+        "exposed": [a.model_dump(mode="json") for a in exposed],
+        "proposals": [
+            p.model_dump(mode="json")
+            for p in report_obj.proposals
+            if p.runbook_id == RB_REVOKE_EXPOSED
+        ],
     }
