@@ -1,0 +1,150 @@
+# KoreBank Core Ledger & ISO20022 Payments Hub — hardened, non-root, propose-only.
+# This service builds/validates ISO20022 messages and holds the double-entry
+# ledger. It NEVER transmits or settles a payment — execution is a gated
+# runbook-executor action (PNR preflight + confirmation phrase) elsewhere.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korebank-ledger
+  namespace: default
+  labels:
+    app: korebank-ledger
+    version: "1.0.0"
+    layer: "banking"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: korebank-ledger
+  template:
+    metadata:
+      labels:
+        app: korebank-ledger
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korebank-ledger
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: korebank-ledger
+      containers:
+        - name: korebank-ledger
+          image: korenetsacr.azurecr.io/korebank-ledger:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korebank-secrets
+                  key: pgConnectionString
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korebank-ledger
+  namespace: default
+  labels:
+    app: korebank-ledger
+spec:
+  type: ClusterIP
+  selector:
+    app: korebank-ledger
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korebank-ledger
+  namespace: default
+  labels:
+    app: korebank-ledger
+  annotations:
+    azure.workload.identity/client-id: "" # set to the KoreBank UAMI client id at deploy time
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korebank-ledger
+  namespace: default
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: korebank-ledger
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: korebank-ledger
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: korebank-ledger
+  minReplicas: 3
+  maxReplicas: 40
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
