@@ -2,8 +2,12 @@
 
 A governed, in-process event backbone modelling the Azure Service Bus contract:
 
-  * Every event carries the mandatory envelope: ``correlationId``, ``severity``,
-    ``source``, ``timestamp`` -- rejected fail-closed if missing (NO_EVENT_NO_ACTION).
+  * Every event carries the mandatory envelope: ``correlationId``, ``causationId``,
+    ``severity``, ``source``, ``timestamp`` -- rejected fail-closed if missing
+    (NO_EVENT_NO_ACTION). ``causationId`` is the KoreID of the event that DIRECTLY
+    caused this one; root events are caused by the genesis root. It is bound into
+    the event's content hash, giving a tamper-evident causal chain so any workflow
+    can be reconstructed and explained from evidence alone.
   * Errors are routed to the correct topic by category (the KoreNet error-routing
     table) -- ``publish_error`` maps payment/settlement/compliance/infra/vault.
   * Idempotency / exactly-once (E089): a per-event idempotency key is deduplicated,
@@ -66,6 +70,7 @@ class Event:
     topic: str
     subject: str
     correlation_id: str
+    causation_id: str
     severity: str
     source: str
     payload: Mapping[str, Any]
@@ -78,6 +83,7 @@ class Event:
             "topic": self.topic,
             "subject": self.subject,
             "correlationId": self.correlation_id,
+            "causationId": self.causation_id,
             "severity": self.severity,
             "source": self.source,
             "payload": dict(self.payload),
@@ -107,6 +113,9 @@ class EventBus:
         self._subscribers: Dict[str, List[Callable[[Event], None]]] = {}
         self._seen_idempotency: Dict[str, str] = {}  # key -> event id
         self._locked: Dict[str, _LockedMessage] = {}
+        # Causal ledger: every published event indexed by id, retained even after
+        # queue consumption so the causal chain is reconstructable from evidence.
+        self._by_id: Dict[str, Event] = {}
 
     # ---- publish ---------------------------------------------------------
 
@@ -122,6 +131,7 @@ class EventBus:
         correlation_id: str,
         severity: str = "LOW",
         source: str,
+        causation_id: Optional[str] = None,
         idempotency_key: Optional[str] = None,
     ) -> Event:
         if not topic:
@@ -135,6 +145,16 @@ class EventBus:
         if not source:
             raise EventBusError("source is required")
 
+        # Causal lineage (mandatory). A missing causation defaults to the genesis
+        # root (a root/origin event); a supplied causation MUST be a valid KoreID
+        # so a dangling/garbage causal link can never enter the ledger (fail-closed).
+        causation = causation_id if causation_id else koreid.GENESIS_ROOT
+        if causation != koreid.GENESIS_ROOT and not koreid.is_valid(causation):
+            raise EventBusError(
+                "causationId must be a valid KoreID or the genesis root, "
+                f"got {causation!r}"
+            )
+
         # Idempotency / exactly-once: a repeated key returns the original event.
         if idempotency_key is not None and idempotency_key in self._seen_idempotency:
             existing_id = self._seen_idempotency[idempotency_key]
@@ -147,6 +167,7 @@ class EventBus:
             "topic": topic,
             "subject": subject,
             "correlation_id": correlation_id,
+            "causation_id": causation,
             "severity": severity,
             "source": source,
             "payload": dict(payload),
@@ -160,6 +181,7 @@ class EventBus:
             topic=topic,
             subject=subject,
             correlation_id=correlation_id,
+            causation_id=causation,
             severity=severity,
             source=source,
             payload=dict(payload),
@@ -167,6 +189,7 @@ class EventBus:
             signature=signature,
         )
         self._topics.setdefault(topic, []).append(event)
+        self._by_id[kid] = event
         if idempotency_key is not None:
             self._seen_idempotency[idempotency_key] = kid
         for handler in self._subscribers.get(topic, []):
@@ -182,6 +205,7 @@ class EventBus:
         correlation_id: str,
         severity: str = "HIGH",
         source: str,
+        causation_id: Optional[str] = None,
         idempotency_key: Optional[str] = None,
     ) -> Event:
         """Route an error to the correct topic per the KoreNet error table."""
@@ -195,8 +219,91 @@ class EventBus:
             correlation_id=correlation_id,
             severity=severity,
             source=source,
+            causation_id=causation_id,
             idempotency_key=idempotency_key,
         )
+
+    def publish_caused(
+        self,
+        cause: Event,
+        topic: str,
+        subject: str,
+        payload: Mapping[str, Any],
+        *,
+        severity: str = "LOW",
+        source: str,
+        idempotency_key: Optional[str] = None,
+    ) -> Event:
+        """Publish an event caused by ``cause``.
+
+        Inherits ``cause``'s correlationId and sets causationId to ``cause.id``,
+        extending the causal chain by one link. This is the ergonomic path for
+        emitting a follow-on event so lineage is never lost.
+        """
+        if not isinstance(cause, Event):
+            raise EventBusError("cause must be an Event")
+        return self.publish(
+            topic,
+            subject,
+            payload,
+            correlation_id=cause.correlation_id,
+            severity=severity,
+            source=source,
+            causation_id=cause.id,
+            idempotency_key=idempotency_key,
+        )
+
+    # ---- causal lineage --------------------------------------------------
+
+    def get_event(self, event_id: str) -> Optional[Dict[str, Any]]:
+        """Return a known event by id from the causal ledger (or None)."""
+        ev = self._by_id.get(event_id)
+        return ev.as_dict() if ev is not None else None
+
+    def causal_chain(self, event_id: str) -> List[Dict[str, Any]]:
+        """Return the causal chain root -> event for ``event_id`` (ordered).
+
+        Walks ``causationId`` back through the ledger until the genesis root.
+        Fail-closed: raises if the event is unknown, a causal link is broken
+        (orphan), or a cycle is detected.
+        """
+        event = self._by_id.get(event_id)
+        if event is None:
+            raise EventBusError(f"unknown event: {event_id!r}")
+        chain: List[Event] = []
+        seen: set = set()
+        cur: Optional[Event] = event
+        while cur is not None:
+            if cur.id in seen:
+                raise EventBusError(f"causal cycle detected at {cur.id!r}")
+            seen.add(cur.id)
+            chain.append(cur)
+            if cur.causation_id == koreid.GENESIS_ROOT:
+                break
+            parent = self._by_id.get(cur.causation_id)
+            if parent is None:
+                raise EventBusError(
+                    f"broken causal link: {cur.id!r} -> {cur.causation_id!r} (orphan)"
+                )
+            cur = parent
+        chain.reverse()
+        return [e.as_dict() for e in chain]
+
+    def orphan_events(self) -> List[str]:
+        """Ids of events whose causationId is neither the genesis root nor a known
+        event in the ledger (untracked causal links)."""
+        return [
+            e.id
+            for e in self._by_id.values()
+            if e.causation_id != koreid.GENESIS_ROOT
+            and e.causation_id not in self._by_id
+        ]
+
+    def verify_causal_integrity(self) -> bool:
+        """True when every event's causationId resolves (genesis root or a known
+        event) -- i.e. no orphan/untracked causal links. This is the fail-closed
+        guarantee that every workflow can be explained from evidence alone."""
+        return not self.orphan_events()
 
     # ---- peek-lock consume ----------------------------------------------
 

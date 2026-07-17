@@ -201,3 +201,81 @@ def test_deadletter_moves_message():
     record = bus.deadletter(recv["lockToken"], "schema-violation")
     assert record["deadletterReason"] == "schema-violation"
     assert bus.receive("t") is None
+
+
+# ---- causal lineage (H1: causationId enforcement) -------------------------
+
+
+def test_root_event_is_caused_by_genesis_root():
+    bus = eg.EventBus(clock=lambda: FIXED)
+    ev = bus.publish("t", "s", {}, correlation_id="c1", source="svc")
+    assert ev.causation_id == koreid.GENESIS_ROOT
+    assert ev.as_dict()["causationId"] == koreid.GENESIS_ROOT
+
+
+def test_invalid_causation_rejected_fail_closed():
+    bus = eg.EventBus(clock=lambda: FIXED)
+    with pytest.raises(eg.EventBusError, match="causationId"):
+        bus.publish(
+            "t", "s", {}, correlation_id="c1", source="svc", causation_id="not-a-kid"
+        )
+
+
+def test_causation_bound_into_hash():
+    # Two events identical except for causationId must get different ids
+    # (causal lineage is bound into the content hash, tamper-evident).
+    bus = eg.EventBus(clock=lambda: FIXED)
+    root = bus.publish("t", "s", {"n": 1}, correlation_id="c1", source="svc")
+    a = bus.publish(
+        "t2", "s", {"n": 1}, correlation_id="c1", source="svc", causation_id=root.id
+    )
+    b = bus.publish("t2", "s", {"n": 1}, correlation_id="c1", source="svc")
+    assert a.id != b.id
+    assert a.causation_id == root.id
+    assert b.causation_id == koreid.GENESIS_ROOT
+
+
+def test_publish_caused_extends_chain():
+    bus = eg.EventBus(clock=lambda: FIXED)
+    root = bus.publish(
+        "korenet-ai-events", "ai.decision", {}, correlation_id="c1", source="svc"
+    )
+    step2 = bus.publish_caused(root, "korenet-ai-events", "ai.act", {}, source="svc")
+    step3 = bus.publish_caused(
+        step2, "korenet-ai-events", "ai.result", {}, source="svc"
+    )
+    # correlation is inherited; causation links each step to its predecessor
+    assert step3.correlation_id == "c1"
+    assert step3.causation_id == step2.id
+    assert step2.causation_id == root.id
+
+
+def test_causal_chain_reconstructs_root_to_leaf():
+    bus = eg.EventBus(clock=lambda: FIXED)
+    root = bus.publish("t", "a", {}, correlation_id="c1", source="svc")
+    mid = bus.publish_caused(root, "t", "b", {}, source="svc")
+    leaf = bus.publish_caused(mid, "t", "c", {}, source="svc")
+    chain = bus.causal_chain(leaf.id)
+    assert [c["subject"] for c in chain] == ["a", "b", "c"]
+    assert chain[0]["causationId"] == koreid.GENESIS_ROOT
+
+
+def test_causal_chain_unknown_event_fails():
+    bus = eg.EventBus(clock=lambda: FIXED)
+    with pytest.raises(eg.EventBusError, match="unknown event"):
+        bus.causal_chain("KID-EVT-EVENTBUS-20260704-deadbeef")
+
+
+def test_causal_integrity_and_chain_survives_consume():
+    bus = eg.EventBus(clock=lambda: FIXED)
+    root = bus.publish("t", "a", {}, correlation_id="c1", source="svc")
+    leaf = bus.publish_caused(root, "t", "b", {}, source="svc")
+    # every event resolves -> no orphans
+    assert bus.verify_causal_integrity() is True
+    assert bus.orphan_events() == []
+    # consuming (complete) the root from the queue must NOT erase causal history
+    recv = bus.receive("t")
+    bus.complete(recv["lockToken"])
+    chain = bus.causal_chain(leaf.id)
+    assert [c["subject"] for c in chain] == ["a", "b"]
+    assert bus.verify_causal_integrity() is True
