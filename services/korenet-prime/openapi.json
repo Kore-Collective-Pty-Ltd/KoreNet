@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "KoreNet Prime \u2014 Agent OS",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "KoreNet Prime Agent OS control plane \u2014 orchestration brain, memory fabric, identity/trust, command centre, knowledge graph. Shadow-mode, fail-closed, propose-only for Tier-2."
   },
   "paths": {
