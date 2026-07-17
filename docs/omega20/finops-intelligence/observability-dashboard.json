@@ -1,0 +1,52 @@
+{
+  "displayName": "KoreNet Omega 20 — Platform FinOps Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Platform FinOps Intelligence service.",
+  "tiles": [
+    {
+      "title": "FinOps reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'fin.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "Potential monthly savings (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'fin.report' | extend s = todouble(Properties['potentialMonthlySavings']) | top 1 by TimeGenerated desc | project s"
+    },
+    {
+      "title": "Total monthly cost trend",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'fin.report' | summarize avg(todouble(Properties['totalMonthlyCost'])) by bin(TimeGenerated, 1d)"
+    },
+    {
+      "title": "Cost anomalies by severity",
+      "type": "barchart",
+      "query": "AppEvents | where Name == 'KoreNet.FinOps.CostAnomalyDetected' | summarize count() by tostring(Properties['severity'])"
+    },
+    {
+      "title": "Budget breach forecasts",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.FinOps.BudgetBreachForecast' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-finops-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-finops-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "FIN error surge", "condition": "count of korenet-infrastructure-errors from omega20-finops-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "FIN upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "FIN LICK signing disabled", "condition": "readyz.lickSigning == false", "severity": 1 },
+    { "name": "CRITICAL cost anomaly", "condition": "CostAnomalyDetected severity == CRITICAL", "severity": 2 }
+  ]
+}
