@@ -1,6 +1,0 @@
-apiVersion: v2
-name: apikoremesh
-description: Global API mesh routing and load balancing service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

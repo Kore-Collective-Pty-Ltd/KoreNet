@@ -1,6 +1,0 @@
-apiVersion: v2
-name: sentinel-persona
-description: Sentinel Persona Training Module for Sovereign Global Kore
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

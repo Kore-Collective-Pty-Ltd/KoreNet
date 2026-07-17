@@ -1,6 +1,0 @@
-# values-prod-northeurope.yaml — North Europe cluster overrides for Umbrella Control Plane
-# Cluster: akskoreneet-northeu
-# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-northeurope.yaml
-
-workloadIdentity:
-  userAssignedIdentityID: "7afff374-e885-4beb-9d2b-4847ae356181"

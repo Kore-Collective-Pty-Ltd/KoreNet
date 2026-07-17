@@ -1,9 +1,0 @@
-# Durable override for the standalone default-ns `cardprocessor` Helm release.
-# Pins the dedicated CardProcessor microservice image (rebuilt from current source,
-# fixing the "Body was inferred but the method does not allow inferred body
-# parameters" startup crash present in the old 7.7.7 image) instead of the shared
-# chart default (korenet-api monolith, used by the ArgoCD umbrella for korenet ns).
-image:
-  repository: korenetsacr.azurecr.io/cardprocessor
-  tag: bodyfix-20260622
-  pullPolicy: Always
