@@ -164,11 +164,13 @@ class EventPublisher:
             )
 
     def close(self) -> None:
+        for sender in (self._event_sender, self._error_sender):
+            try:
+                if sender is not None:
+                    sender.close()
+            except Exception:
+                pass
         try:
-            if self._event_sender is not None:
-                self._event_sender.close()
-            if self._error_sender is not None:
-                self._error_sender.close()
             if self._client is not None:
                 self._client.close()
         except Exception:

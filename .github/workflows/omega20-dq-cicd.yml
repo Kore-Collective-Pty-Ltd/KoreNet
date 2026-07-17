@@ -6,10 +6,13 @@ on:
     branches: [main]
     paths:
       - 'services/omega20/data-quality-intelligence/**'
+      - 'Tools/mcp-data-quality-intelligence-server/**'
+      - 'deploy/omega20/data-quality-intelligence/**'
       - '.github/workflows/omega20-dq-cicd.yml'
   pull_request:
     paths:
       - 'services/omega20/data-quality-intelligence/**'
+      - 'Tools/mcp-data-quality-intelligence-server/**'
   workflow_dispatch:
     inputs:
       image_tag:
@@ -26,6 +29,7 @@ env:
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
   DQ_IMAGE: omega20-data-quality-intelligence
+  MCP_IMAGE: mcp-data-quality-intelligence-server
   AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
@@ -55,8 +59,22 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/services/omega20/data-quality-intelligence
         run: pytest tests/ -q
 
+  build-mcp:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    defaults:
+      run:
+        working-directory: Tools/mcp-data-quality-intelligence-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
   build-and-push:
-    needs: [test-python]
+    needs: [test-python, build-mcp]
     if: github.event_name != 'pull_request'
     runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
     environment: production
@@ -82,10 +100,16 @@ jobs:
             --image "$DQ_IMAGE:${{ steps.tag.outputs.tag }}" \
             --file services/omega20/data-quality-intelligence/Dockerfile \
             services/omega20/data-quality-intelligence
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-data-quality-intelligence-server/Dockerfile \
+            Tools/mcp-data-quality-intelligence-server
 
   deploy:
     needs: build-and-push
-    if: github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main'
     runs-on: self-hosted
     environment: production
     steps:
@@ -98,15 +122,19 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
-      - name: Roll out new image
+      - name: Roll out new images
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega20-data-quality-intelligence \
             dq="$ACR_NAME.azurecr.io/$DQ_IMAGE:$TAG" -n default
+          kubectl set image deployment/mcp-data-quality-intelligence \
+            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
       - name: Wait for rollout (health gate)
         run: |
           kubectl rollout status deployment/omega20-data-quality-intelligence -n default --timeout=180s
+          kubectl rollout status deployment/mcp-data-quality-intelligence -n default --timeout=180s
       - name: Rollback on failure
         if: failure()
         run: |
           kubectl rollout undo deployment/omega20-data-quality-intelligence -n default || true
+          kubectl rollout undo deployment/mcp-data-quality-intelligence -n default || true

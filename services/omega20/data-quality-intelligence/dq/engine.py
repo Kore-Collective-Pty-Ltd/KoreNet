@@ -1,46 +1,48 @@
-"""Data Quality Intelligence engine — the read-only DQ pipeline.
+"""Data Quality Intelligence engine — the read-only quality pipeline.
 
-Given a data-quality snapshot (dataset profiles + column profiles), the engine
-scores each dataset across freshness, completeness, uniqueness and validity
-(schema/consistency) dimensions, then PROPOSES (never executes) refresh /
-backfill / dedupe / schema-reconcile runbooks. Every authoritative report is
-LICK-signed. Ratios use exact Decimal arithmetic.
+Given a quality snapshot (datasets), the engine scores each dataset across the
+freshness/completeness/volume/dedupe/schema dimensions, then PROPOSES (never
+executes) quarantine/backfill/schema-reconcile/dedupe runbooks. Every
+authoritative report is LICK-signed.
 """
 
 from __future__ import annotations
 
 from datetime import datetime
 
+from .checks import score_datasets
 from .config import Settings
-from .dimensions import analyze_datasets
-from .models import DataQualityReport, DataQualitySnapshot
+from .models import DataQualityReport, DatasetStatus, QualitySnapshot
 from .runbooks import build_proposals
 from .security import LickSigner
 
 
-class DataQualityEngine:
+class QualityEngine:
     def __init__(self, settings: Settings, signer: LickSigner) -> None:
         self._settings = settings
         self._signer = signer
 
     def analyze(
-        self, snapshot: DataQualitySnapshot, correlation_id: str
+        self, snapshot: QualitySnapshot, correlation_id: str
     ) -> DataQualityReport:
-        datasets = analyze_datasets(snapshot.datasets, self._settings)
-        proposals = build_proposals(datasets, self._settings, correlation_id)
-        all_healthy = all(d.healthy for d in datasets)
+        datasets = score_datasets(snapshot.datasets, self._settings)
+        proposals = build_proposals(datasets, correlation_id)
+
+        failing = sum(1 for d in datasets if d.status == DatasetStatus.FAILING)
+        all_healthy = all(d.status == DatasetStatus.HEALTHY for d in datasets)
 
         report = DataQualityReport(
             correlationId=correlation_id,
             generatedAt=datetime.utcnow(),
             datasetCount=len(snapshot.datasets),
-            allHealthy=all_healthy,
+            allDatasetsHealthy=all_healthy,
+            failingCount=failing,
             datasets=datasets,
             proposals=proposals,
         )
 
-        payload = report.model_dump(
-            mode="json", by_alias=True, exclude={"lickSignature"}
+        signable = report.model_dump(
+            mode="json", by_alias=True, exclude={"lick_signature"}
         )
-        report.lick_signature = self._signer.sign(payload).to_dict()
+        report.lick_signature = self._signer.sign(signable).to_dict()
         return report
