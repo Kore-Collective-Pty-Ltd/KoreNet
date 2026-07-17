@@ -33,13 +33,13 @@
 | 18 | Data Residency & Sovereignty Intelligence | `residency-intelligence` (`res/`) | Region-of-record checks, cross-border flow detection, residency policy gaps | ✅ (service+tests+MCP+IaC+docs complete) |
 | 19 | Carbon / Sustainability Intelligence | `carbon-intelligence` (`carb/`) | kgCO2e per workload, carbon-aware scheduling proposals | Γ¼£ |
 | 20 | Release Train Intelligence | `release-intelligence` (`rel/`) | Cross-service release readiness, change-collision detection, train scheduling | Γ¼£ |
-| 21 | Chaos / Resilience Intelligence | `resilience-intelligence` (`res2/`) | Blast-radius modelling, dependency-failure simulation, drill proposals | Γ¼£ |
+| 21 | Chaos / Resilience Intelligence | `resilience-intelligence` (`res2/`) | Blast-radius modelling, dependency-failure simulation, drill proposals | ✅ (service+tests+MCP+IaC+docs complete) |
 | 22 | Secret & Certificate Lifecycle Intelligence | `secrets-intelligence` (`sec/`) | Expiry forecast, rotation staleness, exposure scan, rotation proposals | ✅ (service+tests+MCP+IaC+docs complete) |
 | 23 | Incident Pattern Intelligence | `incident-pattern-intelligence` (`ipi/`) | Recurring-incident clustering, MTTR drivers, prevention proposals | Γ¼£ |
 | 24 | API Contract Intelligence | `api-contract-intelligence` (`api/`) | Breaking-change detection, deprecation tracking, consumer-impact analysis | Γ¼£ |
 | 25 | Data Lineage Intelligence | `lineage-intelligence` (`lin/`) | End-to-end lineage graph, impact analysis, orphan-dataset detection | Γ¼£ |
 | 26 | Licensing & Vendor Spend Intelligence | `vendor-intelligence` (`ven/`) | SaaS/license utilisation, renewal forecast, consolidation proposals | Γ¼£ |
-| 27 | Observability Coverage Intelligence | `obs-coverage-intelligence` (`obs/`) | Trace/metric/log coverage gaps, alerting-blindspot detection | Γ¼£ |
+| 27 | Observability Coverage Intelligence | `obs-coverage-intelligence` (`obs/`) | Trace/metric/log coverage gaps, alerting-blindspot detection | ✅ (service+tests+MCP+IaC+docs complete) |
 | 28 | Backup & DR Readiness Intelligence | `dr-intelligence` (`dr/`) | Backup freshness, RPO/RTO gap analysis, restore-drill proposals | Γ¼£ |
 | 29 | Config Drift Intelligence | `config-drift-intelligence` (`cfg/`) | Desired-vs-actual drift across k8s/IaC, reconcile proposals | Γ¼£ |
 | 30 | Sovereign Treasury Efficiency Intelligence | `treasury-efficiency-intelligence` (`tei/`) | Idle-liquidity detection, corridor-cost efficiency, rebalance proposals | Γ¼£ |
