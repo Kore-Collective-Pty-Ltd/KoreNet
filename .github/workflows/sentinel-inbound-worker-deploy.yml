@@ -1,19 +1,15 @@
 name: Sentinel Inbound Worker Deploy
 
+# NOTE: This workflow installs a STANDALONE `sentinel-inbound-worker` Helm release
+# into ns `korenet`, which DUPLICATES the real service that the ArgoCD-managed
+# `korenet-akskoreneet` umbrella already deploys as
+# `korenet-akskoreneet-sentinel-inbound-worker` (healthy, 10/10). On every push it
+# re-created the redundant ":7.7.7"/":7777.7.7" stub STRAY. Gated to
+# `workflow_dispatch`-only (same remediation as #5345 for the catalog workflows) so
+# routine merges stop re-spraying the duplicate. The canonical deploy is a values
+# bump in Infrastructure/helm/korenet-umbrella/values.yaml -> ArgoCD sync.
+# This workflow should ultimately be RETIRED in favour of the umbrella/ArgoCD path.
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'Sentinel.Inbound.Worker/**'
-      - 'Sentinel.Inbound.Module/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/sentinel-inbound-worker/**'
-      - '.github/workflows/sentinel-inbound-worker-deploy.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'Sentinel.Inbound.Worker/**'
-      - 'Sentinel.Inbound.Module/**'
-      - '.github/workflows/sentinel-inbound-worker-deploy.yml'
   workflow_dispatch:
 
 env:
