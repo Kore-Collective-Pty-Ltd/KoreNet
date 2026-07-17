@@ -1,0 +1,117 @@
+# KoreNet LIFE OS — life.korenet.cloud
+# Genesis Block 07 sovereign operating-system surface (L.I.F.E.: Life, Intelligence,
+# Finance, Exchange). Fail-closed, event-emitting, correlationId-tracked composition
+# of the tested services/shared domain modules. Stateless / in-memory; no DB.
+#   az acr build --registry korenetsacr --image life-os:7.7.7 \
+#     --file services/life-os/Dockerfile services
+#   kubectl apply -f deploy/k8s/life-os.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: life-os
+  namespace: default
+  labels:
+    app: life-os
+    app.kubernetes.io/part-of: korenet-fleet-persona
+    genesis-block: "07"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: life-os
+  template:
+    metadata:
+      labels:
+        app: life-os
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: life-os
+          image: korenetsacr.azurecr.io/life-os:7.7.7
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: NO_STUBS
+              value: "true"
+            - name: PRODUCTION_MODE
+              value: "true"
+            # VC issuer signing key sourced from Key Vault-backed secret; never inline.
+            - name: LIFE_VC_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: life-os
+  namespace: default
+  labels:
+    app: life-os
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      name: http
+  selector:
+    app: life-os
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: life-os
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - life.korenet.cloud
+      secretName: wildcardcloudcert
+  rules:
+    - host: life.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: life-os
+                port:
+                  number: 80
