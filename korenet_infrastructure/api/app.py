@@ -5631,9 +5631,7 @@ def create_app(
     _redis_client: Any = None
     _redis_channel = "korenet:ws:broadcast"
 
-    from ..services.redis_url import normalize_redis_url
-
-    redis_url = normalize_redis_url(os.environ.get("KORENET_REDIS_URL"))
+    redis_url = os.environ.get("KORENET_REDIS_URL")
     if redis_url:
         try:
             import redis.asyncio as aioredis

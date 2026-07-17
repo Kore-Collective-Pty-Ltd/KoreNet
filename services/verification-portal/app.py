@@ -47,6 +47,11 @@ from live_settlements import fetch_settlements_payload, settlements_index  # noq
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Verification", service="verification-portal")
 
+# ─────────── Identity feature layer ──────────────────────────────────────
+from identity import register_identity  # noqa: E402
+
+register_identity(app)
+
 # ──────────── UX enhancement layer (fail-safe) ───────────────────────────
 try:
     from ux_enhancements import register_ux  # noqa: E402

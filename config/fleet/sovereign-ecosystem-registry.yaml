@@ -30,7 +30,7 @@ domains:
     internalPaths: [/api/payments/v1/health, /api/bankconnector/health]
   governance:
     fleetServices: [kesf, admin, koreid, tenant]
-    fleetAgents: [the-dominatrix, inspector-gadget, the-scribe, general-benjii]
+    fleetAgents: [the-dominatrix, inspector-gadget, the-scribe, benjii-prime]
   monitoring:
     fleetServices: [korepulse, korevalues, korenow, sentinel]
     serviceBusTopics: [sentinel-events, korenet-infrastructure-errors]

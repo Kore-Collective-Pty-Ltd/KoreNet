@@ -59,7 +59,8 @@ variables:
   MCP_NAMESPACE: ${{ parameters.namespace }}
 
 pool:
-  vmImage: ubuntu-latest
+  name: KoreNet-Private
+
 stages:
   # ---------------------------------------------------------------
   # Stage 1: Build all MCP server images

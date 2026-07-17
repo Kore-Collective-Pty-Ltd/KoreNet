@@ -44,6 +44,26 @@ $Servers = @()
 foreach ($entry in $McpConfig.servers) {
     $scriptFile = "$($entry.name).js"
     $scriptFullPath = Join-Path $ServersDir $scriptFile
+
+    # Fall back to the local .js referenced in fallbackRestartArgs when the
+    # server name does not match its script file (e.g. foundry-toolkit-mcp ->
+    # foundry-mcp.js). npx/container-only fallbacks have no local script and are
+    # correctly skipped below.
+    if (-not (Test-Path $scriptFullPath) -and
+        ($entry.PSObject.Properties.Name -contains 'fallbackRestartCommand') -and
+        ($entry.fallbackRestartCommand -eq 'node') -and
+        $entry.fallbackRestartArgs) {
+        $candidate = [string]$entry.fallbackRestartArgs[0]
+        if ($candidate -match '\.js$') {
+            $candidateFile = Split-Path $candidate -Leaf
+            $candidateFull = Join-Path $ServersDir $candidateFile
+            if (Test-Path $candidateFull) {
+                $scriptFile = $candidateFile
+                $scriptFullPath = $candidateFull
+            }
+        }
+    }
+
     if (Test-Path $scriptFullPath) {
         $Servers += @{
             name   = $entry.name
@@ -51,7 +71,7 @@ foreach ($entry in $McpConfig.servers) {
             script = $scriptFile
         }
     } else {
-        Write-Log 'INFO' "Skipping $($entry.name) - no local script at $scriptFullPath (container-only)"
+        Write-Log 'INFO' "Skipping $($entry.name) - no local script (container-only)"
     }
 }
 if ($Servers.Count -eq 0) {
@@ -464,9 +484,20 @@ function Get-PidOnPort {
 }
 
 Load-DotEnv -Path $DotEnvPath
-Bootstrap-FoundryFromKoreConfigSa
-Normalize-FoundryOpenAIEnvironment
-Sync-FoundrySecretsToAksSecret
+# Foundry/OpenAI bootstrap + optional AKS secret sync are best-effort: a missing
+# Key Vault, unreachable cluster, or kubectl error must NEVER block starting the
+# local MCP servers. Each step is isolated so the fleet always comes up.
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+foreach ($bootstrapStep in @('Bootstrap-FoundryFromKoreConfigSa', 'Normalize-FoundryOpenAIEnvironment', 'Sync-FoundrySecretsToAksSecret')) {
+    try {
+        & $bootstrapStep
+    }
+    catch {
+        Write-Log 'WARN' "Bootstrap step '$bootstrapStep' failed (non-fatal): $($_.Exception.Message)"
+    }
+}
+$ErrorActionPreference = $prevEap
 
 # Kill existing if requested or if port is busy
 foreach ($srv in $Servers) {
@@ -519,22 +550,37 @@ $pidFile = Join-Path $LogDir 'mcp-servers.pids'
 $PidMap | ConvertTo-Json | Set-Content -Path $pidFile -Encoding UTF8
 Write-Log 'INFO' "PID file written to $pidFile"
 
-# Health check after short delay
+# Health check after short delay. Each server is polled with retries so a
+# still-starting Node process is not falsely reported down; connection errors
+# are caught (never abort the run) and surfaced as structured WARN messages.
 Start-Sleep -Seconds 2
 Write-Log 'INFO' 'Running health checks...'
 $allHealthy = $true
 foreach ($srv in $Servers) {
     $healthOk = $false
     $uri = "http://127.0.0.1:$($srv.port)/health"
-    $wc = New-Object System.Net.WebClient
-    $wc.Headers.Add('Accept','application/json')
-    $body = $wc.DownloadString($uri)
-    if ($body -match '"healthy"') {
-        Write-Log 'INFO' "Health OK" $srv.name
-        $healthOk = $true
+    for ($attempt = 1; $attempt -le 5 -and -not $healthOk; $attempt++) {
+        try {
+            $wc = New-Object System.Net.WebClient
+            $wc.Headers.Add('Accept','application/json')
+            $body = $wc.DownloadString($uri)
+            if ($body -match '"healthy"') {
+                Write-Log 'INFO' "Health OK (attempt $attempt)" $srv.name
+                $healthOk = $true
+            } else {
+                Write-Log 'INFO' "Health endpoint responded but not yet healthy (attempt $attempt)" $srv.name
+            }
+        }
+        catch {
+            Write-Log 'INFO' "Not ready yet on port $($srv.port) (attempt $attempt): $($_.Exception.Message)" $srv.name
+        }
+        finally {
+            if ($wc) { $wc.Dispose() }
+        }
+        if (-not $healthOk) { Start-Sleep -Seconds 2 }
     }
     if (-not $healthOk) {
-        Write-Log 'WARN' "Health check failed (server may still be starting)" $srv.name
+        Write-Log 'WARN' "Health check failed after retries - see infra/mcp-watchdog/logs/$($srv.name).log" $srv.name
         $allHealthy = $false
     }
 }

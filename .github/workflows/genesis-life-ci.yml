@@ -1,0 +1,99 @@
+name: Genesis Block 07 LIFE OS CI
+
+# Tests the Genesis Block 07 / LIFE sovereign OS:
+#   * 26 pure-stdlib domain modules (services/shared) + the life-os FastAPI surface
+#   * 14 pytest suites (248 tests) via TestClient — no DB, no external calls
+#   * black + isort formatting gates
+# Read-only permissions; no secrets required (offline build/test only).
+
+on:
+  pull_request:
+    paths:
+      - "services/shared/**"
+      - "services/life-os/**"
+      - "tests/test_governance_constitution.py"
+      - "tests/test_trust_registry.py"
+      - "tests/test_verifiable_credentials.py"
+      - "tests/test_reputation_contribution_revenue.py"
+      - "tests/test_monetary_wallet_treasury.py"
+      - "tests/test_lineage_decision.py"
+      - "tests/test_exchange_network.py"
+      - "tests/test_policy_eventbus.py"
+      - "tests/test_economic_intelligence.py"
+      - "tests/test_audit_compliance_public_goods.py"
+      - "tests/test_recovery_saga_reserves.py"
+      - "tests/test_ratelimit_timestamp_conditional.py"
+      - "tests/test_credit_staking_netting.py"
+      - "tests/test_life_os_service.py"
+      - ".github/workflows/genesis-life-ci.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genesis-life-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  life-os:
+    name: LIFE OS — pytest + lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test + lint deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/life-os/requirements.txt pytest httpx black isort
+      - name: Run the 14 Genesis Block 07 LIFE suites (248 tests)
+        run: |
+          python -m pytest -q \
+            tests/test_governance_constitution.py \
+            tests/test_trust_registry.py \
+            tests/test_verifiable_credentials.py \
+            tests/test_reputation_contribution_revenue.py \
+            tests/test_monetary_wallet_treasury.py \
+            tests/test_lineage_decision.py \
+            tests/test_exchange_network.py \
+            tests/test_policy_eventbus.py \
+            tests/test_economic_intelligence.py \
+            tests/test_audit_compliance_public_goods.py \
+            tests/test_recovery_saga_reserves.py \
+            tests/test_ratelimit_timestamp_conditional.py \
+            tests/test_credit_staking_netting.py \
+            tests/test_life_os_service.py
+      - name: Formatting gates (black + isort) — Genesis Block 07 scope only
+        env:
+          GENESIS_FILES: >-
+            services/life-os/app.py
+            services/shared/governance_constitution.py
+            services/shared/trust_registry.py
+            services/shared/verifiable_credentials.py
+            services/shared/reputation_engine.py
+            services/shared/contribution_revenue.py
+            services/shared/monetary_ledger.py
+            services/shared/wallet_treasury.py
+            services/shared/event_lineage.py
+            services/shared/decision_log.py
+            services/shared/exchange_network.py
+            services/shared/policy_engine.py
+            services/shared/event_governance.py
+            services/shared/economic_intelligence.py
+            services/shared/audit_evidence.py
+            services/shared/compliance_screening.py
+            services/shared/public_goods.py
+            services/shared/social_recovery.py
+            services/shared/saga_orchestrator.py
+            services/shared/proof_of_reserves.py
+            services/shared/rate_limiter.py
+            services/shared/trusted_timestamp.py
+            services/shared/programmable_money.py
+            services/shared/collateral_credit.py
+            services/shared/staking.py
+            services/shared/netting.py
+        run: |
+          python -m black --check $GENESIS_FILES
+          python -m isort --check-only --profile black $GENESIS_FILES
