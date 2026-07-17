@@ -26,6 +26,17 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows governed executor self-rollout while ordinary settlement remains frozen', () => {
+    expect(evaluateChangeFreeze('RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-SETTLEMENT-RETRY-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('does not invent a freeze when the setting is absent', () => {
     expect(evaluateChangeFreeze('RB-SETTLEMENT-RETRY-001', undefined)).toEqual({
       allowed: true,
