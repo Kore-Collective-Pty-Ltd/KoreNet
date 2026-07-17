@@ -71,6 +71,9 @@ spec:
               value: "/data/vectormesh.snapshot.json"
             - name: FABRIC_PROXY_URL
               value: "http://127.0.0.1:9101/mcp"
+            # KoreNet Prime Agent OS binding (best-effort; internal ClusterIP).
+            - name: KORENET_PRIME_URL
+              value: "http://korenet-prime"
           volumeMounts:
             - name: korechain-data
               mountPath: /data
