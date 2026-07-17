@@ -19,6 +19,10 @@ permissions:
   id-token: write
 
 env:
+  # Isolate this workflow's Azure CLI / kubelogin token cache per run so a
+  # concurrent workflow's `az logout` can't wipe the shared ~/.azure MSAL cache
+  # mid-deploy (which otherwise causes a spurious health-gate failure + rollback).
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
   ACR_NAME: korenetsacr
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
@@ -27,7 +31,7 @@ env:
 
 jobs:
   test-python:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: services/omega20/resilience-intelligence
@@ -53,7 +57,7 @@ jobs:
         run: pytest tests/ -q
 
   test-mcp:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: Tools/mcp-resilience-intelligence-server
@@ -71,7 +75,7 @@ jobs:
   build-and-push:
     needs: [test-python, test-mcp]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - name: Azure login (OIDC)
@@ -97,7 +101,7 @@ jobs:
   deploy:
     needs: build-and-push
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - name: Azure login (OIDC)
