@@ -45,6 +45,17 @@ jobs:
             --file services/crm-portal/Dockerfile \
             .
 
+      # Re-login before the deploy: the OIDC session obtained above can go
+      # stale during the multi-minute `az acr build`, causing `az aks
+      # get-credentials` to fail with "Please run 'az login'". A fresh login
+      # here mirrors the multi-job pattern used by korenet-api-deploy.
+      - name: Azure login (OIDC) — refresh before deploy
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
       - name: Deploy to AKS
         run: |
           az aks get-credentials \
