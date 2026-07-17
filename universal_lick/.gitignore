@@ -1,4 +1,0 @@
-/signed_transactions/
-*.pfx
-.env
-node_modules/

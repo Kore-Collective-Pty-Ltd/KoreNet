@@ -1,7 +1,0 @@
-apiVersion: v2
-name: atomic-settlement
-description: Atomic Settlement Module - Infinity Fund Treasury Pulling with Pre-Payment Test
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: financial

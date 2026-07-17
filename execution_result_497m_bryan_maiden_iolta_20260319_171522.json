@@ -1,7 +1,0 @@
-{
-  "paymentId": "payment_497m_bryan_maiden_iolta",
-  "status": "SETTLED",
-  "message": "$497M Bryan Maiden IOLTA Transfer completed successfully",
-  "settlementTime": "2026-03-19T15:15:22.481018",
-  "confirmation": "ACH Direct Debit T+0 settlement confirmed"
-}

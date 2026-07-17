@@ -1,7 +1,0 @@
-[
-  {
-    "op": "replace",
-    "path": "/metadata/annotations/nginx.ingress.kubernetes.io~1auth-tls-secret",
-    "value": "korenet/korenet-client-mtls"
-  }
-]

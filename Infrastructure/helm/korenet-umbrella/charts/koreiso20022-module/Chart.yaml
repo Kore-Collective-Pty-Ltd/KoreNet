@@ -1,6 +1,0 @@
-apiVersion: v2
-name: koreiso20022-module
-description: ISO 20022 Bitcoin-SWIFT Bridge Module for KoreNet
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
