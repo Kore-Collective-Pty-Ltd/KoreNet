@@ -494,6 +494,44 @@ def counterparty_audit(cp_id: str):
     return {"counterpartyId": cp_id, "events": trail}
 
 
+# ================================================================= collections (read-only)
+
+def _snapshots_by_kind(repo: Repository, type_prefix: str) -> List[Dict[str, Any]]:
+    """Snapshots of every aggregate whose FIRST event type matches the prefix.
+
+    Read-only: enumerates the shared event store, classifies each stream by its
+    genesis event type (aggregate ids are plain UUIDs, so the first event is the
+    type discriminator), and returns the current snapshot. Never mutates state,
+    never proposes or executes value movement.
+    """
+    items: List[Dict[str, Any]] = []
+    for agg_id in _store.all_ids():
+        events = _store.load(agg_id)
+        if events and events[0].event_type.startswith(type_prefix):
+            agg = repo.load(agg_id)
+            if agg is not None:
+                items.append(agg.snapshot())
+    return items
+
+
+@app.get("/api/v1/letters-of-credit")
+def list_letters_of_credit(x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+    items = _snapshots_by_kind(_lcs, "korenet.trade.lc_")
+    return {"correlationId": _cid(x_correlation_id), "count": len(items), "items": items}
+
+
+@app.get("/api/v1/invoices")
+def list_invoices(x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+    items = _snapshots_by_kind(_invoices, "korenet.trade.invoice_")
+    return {"correlationId": _cid(x_correlation_id), "count": len(items), "items": items}
+
+
+@app.get("/api/v1/counterparties")
+def list_counterparties(x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+    items = _snapshots_by_kind(_counterparties, "korenet.trade.counterparty_")
+    return {"correlationId": _cid(x_correlation_id), "count": len(items), "items": items}
+
+
 # ================================================================= helpers
 
 def _lc_or_404(lc_id: str) -> LetterOfCredit:
