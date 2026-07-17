@@ -56,6 +56,8 @@ serviceDomains:
     services: [korenow, korevalues, korepulse]
   - name: messaging-trading
     services: [koremessages, koretradex]
+  - name: agent-os-foundation
+    services: [korenet-prime, gadget-portal]
 
 services:
   - key: koremessages
@@ -529,6 +531,38 @@ services:
       root: 200
       health: 200
     adapterHints: [azure-openai, ai-foundry, model-invocation, workload-identity]
+
+  # ─── Agent OS Foundation (KoreNet Prime foundation capabilities) ───────────
+
+  - key: korenet-prime
+    aliases: [agent-os, prime-agent-os, korenet-prime-agent-os]
+    host: null
+    namespace: default
+    domain: agent-os-foundation
+    expected:
+      root: 404
+      health: 200
+    adapterHints:
+      [
+        internal-clusterip,
+        shadow-mode-orchestration,
+        propose-only,
+        memory-fabric,
+        identity-trust,
+        command-centre,
+        knowledge-graph,
+        event-fabric,
+      ]
+
+  - key: gadget-portal
+    aliases: [gadget, mission-control, inspector-gadget-portal]
+    host: gadget.korenet.cloud
+    namespace: default
+    domain: agent-os-foundation
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [spa, mission-control, read-only, agent-os-proxy]
 
 verificationPriorities:
   - remediate korerouter root/health timeouts
