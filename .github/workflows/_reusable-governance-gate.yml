@@ -1,0 +1,76 @@
+# Reusable KoreNet governance gate — called by every enhancement pipeline.
+# Enforces the shared substrate §6 controls: OPA policy tests, Bicep what-if,
+# secret scanning, and event-schema compatibility. OIDC-only (no long-lived secrets).
+#
+# Usage from a caller workflow:
+#   jobs:
+#     gate:
+#       uses: ./.github/workflows/_reusable-governance-gate.yml
+#       with:
+#         run-bicep-whatif: false        # set true when infra/main.bicep exists
+#       secrets: inherit
+name: _reusable-governance-gate
+
+on:
+  workflow_call:
+    inputs:
+      policy-path:
+        description: OPA policy directory to test + format-check.
+        type: string
+        default: policy
+      run-bicep-whatif:
+        description: Run `az deployment group what-if` against infra/main.bicep.
+        type: boolean
+        default: false
+      run-schema-check:
+        description: Run the event-schema compatibility check (enhancement #84).
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write        # OIDC federated credential only
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup OPA
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+
+      - name: OPA policy tests (deny-by-default, obligations)
+        run: opa test "${{ inputs.policy-path }}" -v
+
+      - name: OPA format check
+        run: opa fmt --fail --diff "${{ inputs.policy-path }}"
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
+      - name: Azure login (OIDC)
+        if: ${{ inputs.run-bicep-whatif }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.OIDC_CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUBSCRIPTION_ID }}
+
+      - name: Bicep what-if
+        if: ${{ inputs.run-bicep-whatif }}
+        run: az deployment group what-if -g "${{ vars.RG }}" -f infra/main.bicep
+
+      - name: Event schema compatibility check
+        if: ${{ inputs.run-schema-check }}
+        run: |
+          if [ -x ./scripts/schema-compat-check.sh ]; then
+            ./scripts/schema-compat-check.sh
+          else
+            echo "::warning::scripts/schema-compat-check.sh not present yet (enhancement #84 Phase 1)"
+          fi
