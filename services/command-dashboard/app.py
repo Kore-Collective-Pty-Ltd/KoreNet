@@ -49,6 +49,16 @@ def _fail_closed_synthetic_ops():
 register_auth(app, service_name="KoreOps Dashboard · ops.korenet.cloud")
 register_ai_chat_popout(app, brand="Command", service="command-dashboard")
 
+# ─────────── Fleet Interaction layer ─────────────────────────────────────
+from fleet_interaction import register_fleet_interaction  # noqa: E402
+
+register_fleet_interaction(app)
+
+# ─────────── Operations layer ────────────────────────────────────────────
+from operations import register_operations  # noqa: E402
+
+register_operations(app)
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability

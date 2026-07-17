@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 TOS — Event Grid event schemas",
+  "description": "CloudEvents 1.0 schemas for TOS events published to Azure Event Grid for downstream consumers (Settlement Intelligence liquidity, analytics, The Scribe).",
+  "eventGridTopic": "korenet-omega10-events",
+  "cloudEventsVersion": "1.0",
+  "events": [
+    {
+      "type": "korenet.tos.treasury.report.generated",
+      "description": "Emitted whenever TOS produces a treasury report.",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-treasury-os" },
+          "type": { "type": "string", "const": "korenet.tos.treasury.report.generated" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "baseCurrency", "lcr", "lcrCompliant"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "baseCurrency": { "type": "string" },
+              "totalAvailableBase": { "type": "string" },
+              "lcr": { "type": "number" },
+              "lcrCompliant": { "type": "boolean" },
+              "shortfalls": { "type": "integer" },
+              "proposals": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "korenet.tos.liquidity.breach",
+      "description": "Emitted when the liquidity coverage ratio falls below the floor.",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-treasury-os" },
+          "type": { "type": "string", "const": "korenet.tos.liquidity.breach" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "lcr", "floor"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "lcr": { "type": "number" },
+              "floor": { "type": "number" },
+              "availableHqlaBase": { "type": "string" },
+              "stressedOutflowBase": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: agent-os-foundation
+description: KoreNet Agent OS Foundation — korenet-prime (orchestration brain) + gadget-portal (mission control)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

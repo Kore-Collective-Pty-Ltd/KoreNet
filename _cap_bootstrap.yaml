@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega20-capacity-intelligence
+  namespace: default
+  labels: { app: omega20-capacity-intelligence, tier: intelligence, version: "1.0.0" }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: omega20-capacity-intelligence } }
+  template:
+    metadata: { labels: { app: omega20-capacity-intelligence, version: "1.0.0" } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: cap
+          image: korenetsacr.azurecr.io/omega20-capacity-intelligence:1.0.0
+          ports: [ { containerPort: 8080, name: http } ]
+          env:
+            - { name: CAP_AUTH_ENFORCE, value: "false" }
+            - { name: CAP_EVENT_TOPIC, value: "sentinel-events" }
+            - { name: CAP_ERROR_TOPIC, value: "korenet-infrastructure-errors" }
+            - { name: HEALTH_PORT, value: "8080" }
+            - name: CAP_LICK_KEY
+              valueFrom: { secretKeyRef: { name: omega20-cap-secrets, key: CAP_LICK_KEY } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "100m", memory: "256Mi" }, limits: { cpu: "1000m", memory: "768Mi" } }
+          volumeMounts: [ { name: tmp, mountPath: /tmp } ]
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+      volumes: [ { name: tmp, emptyDir: {} } ]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: omega20-capacity-intelligence, namespace: default, labels: { app: omega20-capacity-intelligence } }
+spec:
+  type: ClusterIP
+  selector: { app: omega20-capacity-intelligence }
+  ports: [ { name: http, port: 80, targetPort: 8080 } ]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-capacity-intelligence
+  namespace: default
+  labels: { app: mcp-capacity-intelligence, tier: mcp, version: "1.0.0" }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mcp-capacity-intelligence } }
+  template:
+    metadata: { labels: { app: mcp-capacity-intelligence, version: "1.0.0" } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-capacity-intelligence-server:1.0.0
+          ports: [ { containerPort: 8080, name: http } ]
+          env:
+            - { name: MCP_HTTP_ENABLED, value: "true" }
+            - { name: CAP_API_BASE_URL, value: "http://omega20-capacity-intelligence.default.svc.cluster.local" }
+            - { name: HEALTH_PORT, value: "8080" }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-capacity-intelligence, namespace: default, labels: { app: mcp-capacity-intelligence } }
+spec:
+  type: ClusterIP
+  selector: { app: mcp-capacity-intelligence }
+  ports: [ { name: http, port: 80, targetPort: 8080 } ]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: omega20-cap-pdb, namespace: default }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: omega20-capacity-intelligence } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: omega20-cap-hpa, namespace: default }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: omega20-capacity-intelligence }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }

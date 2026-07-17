@@ -1,0 +1,71 @@
+# KoreNet Omega 10 — Self-Healing Infrastructure GraphQL schema (SDL)
+# Read-only. No mutations — SHI never mutates cluster or settlement state.
+
+schema {
+  query: Query
+}
+
+type Query {
+  """Full platform self-healing health report."""
+  healthReport: HealthReport!
+
+  """Historical health snapshots for one service."""
+  serviceHistory(service: String!, limit: Int! = 50): [JSON!]!
+}
+
+scalar JSON
+
+type HealthReason {
+  factor: String!
+  impact: Float!
+  detail: String!
+}
+
+type ServiceHealth {
+  name: String!
+  namespace: String!
+  score: Float!
+  state: String!
+  requiresAttention: Boolean!
+  crashLooping: Boolean!
+  rolloutStatus: String!
+  reasons: [HealthReason!]!
+}
+
+type Anomaly {
+  metric: String!
+  service: String!
+  value: Float!
+  baseline: Float!
+  zScore: Float!
+  direction: String!
+}
+
+type RootCause {
+  findingId: String!
+  category: String!
+  summary: String!
+  affectedServices: [String!]!
+  confidence: Float!
+  evidence: [String!]!
+}
+
+type Remediation {
+  runbookId: String!
+  target: String!
+  rationale: String!
+  expectedOutcome: String!
+  riskTier: String!
+  confirmationPhrase: String!
+  addressesFinding: String
+}
+
+type HealthReport {
+  correlationId: String!
+  overallScore: Float!
+  overallState: String!
+  services: [ServiceHealth!]!
+  anomalies: [Anomaly!]!
+  rootCauses: [RootCause!]!
+  remediations: [Remediation!]!
+}
