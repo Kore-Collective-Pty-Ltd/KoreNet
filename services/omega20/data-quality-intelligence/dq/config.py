@@ -1,4 +1,4 @@
-"""Runtime configuration for the Data Quality Intelligence service."""
+"""Runtime configuration for the Data Quality Intelligence service (Omega 20 #14)."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class Settings:
     service_name: str = "omega20-data-quality-intelligence"
     version: str = "1.0.0"
 
-    # ---- Upstream dataset-profile source (read-only) ---------------------
+    # ---- Upstream data-quality/metrics source (read-only) ----------------
     metrics_api_base_url: Optional[str] = field(
         default_factory=lambda: (os.getenv("DQ_METRICS_API_BASE_URL") or "").strip()
         or None
@@ -116,25 +116,33 @@ class Settings:
     pg_max_pool: int = field(default_factory=lambda: _get_int("DQ_PG_MAX_POOL", 8))
 
     # ---- Data-quality scoring tuning -------------------------------------
-    # Freshness: age (hours) at/above the dataset SLA multiplier => STALE.
-    freshness_sla_breach_ratio: float = field(
-        default_factory=lambda: _get_float("DQ_FRESHNESS_SLA_BREACH_RATIO", 1.0)
+    # Default freshness SLA (minutes) when a dataset does not declare one.
+    default_freshness_sla_minutes: int = field(
+        default_factory=lambda: _get_int("DQ_DEFAULT_FRESHNESS_SLA_MINUTES", 60)
     )
-    # Completeness: non-null fraction below this => INCOMPLETE (per column).
-    completeness_floor: float = field(
-        default_factory=lambda: _get_float("DQ_COMPLETENESS_FLOOR", 0.98)
+    # Overall null ratio at/above this => completeness FAIL.
+    null_ratio_ceiling: float = field(
+        default_factory=lambda: _get_float("DQ_NULL_RATIO_CEILING", 0.05)
     )
-    # Uniqueness: duplicate fraction at/above this => DUPLICATE anomaly.
+    # Overall null ratio at/above this (but below ceiling) => completeness WARN.
+    null_ratio_warn: float = field(
+        default_factory=lambda: _get_float("DQ_NULL_RATIO_WARN", 0.01)
+    )
+    # Row-count deviation from expected at/above this => volume FAIL.
+    volume_tolerance: float = field(
+        default_factory=lambda: _get_float("DQ_VOLUME_TOLERANCE", 0.2)
+    )
+    # Duplicate ratio at/above this => dedupe FAIL.
     duplicate_ceiling: float = field(
-        default_factory=lambda: _get_float("DQ_DUPLICATE_CEILING", 0.01)
+        default_factory=lambda: _get_float("DQ_DUPLICATE_CEILING", 0.02)
     )
-    # Null-rate change vs baseline at/above this (absolute) => NULL_SPIKE.
-    null_spike_delta: float = field(
-        default_factory=lambda: _get_float("DQ_NULL_SPIKE_DELTA", 0.1)
+    # Overall quality score at/below this => dataset FAIL.
+    quality_fail_score: float = field(
+        default_factory=lambda: _get_float("DQ_QUALITY_FAIL_SCORE", 0.7)
     )
-    # Overall dataset score at/below this => dataset flagged (0..1).
-    dataset_fail_score: float = field(
-        default_factory=lambda: _get_float("DQ_DATASET_FAIL_SCORE", 0.9)
+    # Overall quality score at/below this (but above fail) => dataset WARN.
+    quality_warn_score: float = field(
+        default_factory=lambda: _get_float("DQ_QUALITY_WARN_SCORE", 0.9)
     )
 
     # ---- Telemetry --------------------------------------------------------

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
 import httpx
 
 from .config import Settings
-from .models import DataQualitySnapshot
+from .models import Dataset, QualitySnapshot
 
 
 class UpstreamError(Exception):
@@ -58,12 +58,12 @@ class UpstreamClient:
                 return None
         return None
 
-    async def snapshot(self, correlation_id: str) -> DataQualitySnapshot:
+    async def snapshot(self, correlation_id: str) -> QualitySnapshot:
         if not self.configured:
             raise UpstreamError(
                 "UPSTREAM_NOT_CONFIGURED",
-                "No dataset-profile source configured (DQ_METRICS_API_BASE_URL "
-                "unset); refusing to fabricate a data-quality view (fail-closed).",
+                "No metrics source configured (DQ_METRICS_API_BASE_URL unset); "
+                "refusing to fabricate a data-quality view (fail-closed).",
                 http_status=503,
             )
         base = self._settings.metrics_api_base_url.rstrip("/")
@@ -78,13 +78,16 @@ class UpstreamClient:
         except httpx.HTTPStatusError as exc:
             raise UpstreamError(
                 "UPSTREAM_HTTP_ERROR",
-                f"Dataset-profile source returned {exc.response.status_code}.",
-                http_status=502,
+                f"Metrics source returned {exc.response.status_code}.",
             ) from exc
-        except httpx.HTTPError as exc:
+        except Exception as exc:
             raise UpstreamError(
-                "UPSTREAM_UNREACHABLE",
-                f"Dataset-profile source unreachable: {exc}",
-                http_status=502,
+                "UPSTREAM_UNREACHABLE", f"Metrics source unreachable: {exc}"
             ) from exc
-        return DataQualitySnapshot.model_validate(body)
+        return self.parse_snapshot(body)
+
+    @staticmethod
+    def parse_snapshot(body: Dict[str, Any]) -> QualitySnapshot:
+        return QualitySnapshot(
+            datasets=[Dataset.model_validate(d) for d in body.get("datasets", [])]
+        )
