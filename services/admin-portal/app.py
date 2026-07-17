@@ -28,6 +28,11 @@ CORS(app)
 register_auth(app, service_name="Admin Portal · admin.korenet.cloud")
 register_ai_chat_popout(app, brand="Admin", service="admin-portal")
 
+# ─────────── Documents feature layer ─────────────────────────────────────
+from documents import register_documents  # noqa: E402
+
+register_documents(app)
+
 # ─────────── UX enhancement layer (fail-safe) ────────────────────────────
 try:
     from ux_enhancements import register_ux  # noqa: E402

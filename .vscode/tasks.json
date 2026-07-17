@@ -20,9 +20,61 @@
 			},
 			"presentation": {
 				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "dedicated",
+				"showReuseMessage": false,
+				"clear": false
+			}
+		},
+		{
+			"label": "KoreNet MCP Watchdog",
+			"detail": "Continuous autoheal loop: polls every MCP server's /health and auto-restarts crashed ones.",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}\\infra\\mcp-watchdog\\mcp-watchdog.ps1"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"runOptions": {
+				"runOn": "folderOpen"
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "dedicated",
+				"showReuseMessage": false,
+				"clear": false
+			}
+		},
+		{
+			"label": "KoreNet MCP Self-Heal Watchdog",
+			"detail": "Manual fallback autoheal (whole-fleet restart via start script). Auto-start is handled by 'KoreNet MCP Watchdog'; run this only on demand.",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}\\infra\\mcp-watchdog\\health-check.ps1",
+				"-Continuous",
+				"-IntervalSeconds",
+				"30"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"echo": true,
 				"reveal": "silent",
 				"focus": false,
-				"panel": "shared",
+				"panel": "dedicated",
 				"showReuseMessage": false,
 				"clear": false
 			}

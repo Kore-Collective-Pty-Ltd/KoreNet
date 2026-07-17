@@ -1,0 +1,24 @@
+{
+  "title": "KoreNet Omega 10 — AI Compliance Mesh",
+  "description": "Operational dashboard for ACM: report throughput/latency, overall-risk distribution, screening hits by list, monitoring alerts by rule, KYC gaps, overdue obligations, remediation proposals, and error routing. Metrics via OpenTelemetry -> Azure Monitor; compliance analytics via PostgreSQL.",
+  "schemaVersion": 39,
+  "editable": true,
+  "tags": ["korenet", "omega10", "compliance", "governance"],
+  "panels": [
+    { "id": 1, "type": "stat", "title": "Reports generated (5m)", "targets": [{ "metric": "acm.reports.generated", "aggregation": "count", "datasource": "AzureMonitor" }], "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 } },
+    { "id": 2, "type": "timeseries", "title": "Report latency (ms) p50/p95/p99", "targets": [{ "metric": "acm.report.latency_ms", "aggregation": "percentile", "params": { "p": [50, 95, 99] }, "datasource": "AzureMonitor" }], "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 } },
+    { "id": 3, "type": "stat", "title": "Sanctions hits (latest)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT coalesce(sum(screening_hits),0) FROM acm.compliance_report WHERE generated_at > now() - interval '1 hour'" }], "thresholds": { "steps": [{ "color": "green", "value": 0 }, { "color": "red", "value": 1 }] }, "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 } },
+    { "id": 4, "type": "piechart", "title": "Overall-risk distribution", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT overall_risk, count(*) FROM acm.compliance_report WHERE generated_at > now() - interval '24 hours' GROUP BY overall_risk" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 } },
+    { "id": 5, "type": "barchart", "title": "Monitoring alerts by rule", "targets": [{ "datasource": "LogAnalytics", "query": "AppTraces | where Properties.eventType == 'acm.compliance.report.generated' | summarize sum(toint(Properties.monitoringAlerts)) by bin(TimeGenerated, 1h)" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 } },
+    { "id": 6, "type": "timeseries", "title": "KYC flagged / overdue obligations", "targets": [{ "datasource": "LogAnalytics", "query": "AppTraces | where Properties.eventType == 'acm.compliance.report.generated' | summarize sum(toint(Properties.kycFlagged)), sum(toint(Properties.overdueObligations)) by bin(TimeGenerated, 1h)" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 } },
+    { "id": 7, "type": "table", "title": "Risk trend (PostgreSQL)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT hour, overall_risk, reports, total_screening_hits, total_alerts FROM acm.v_risk_trend ORDER BY hour DESC LIMIT 48" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 } },
+    { "id": 8, "type": "table", "title": "Recent compliance error events", "targets": [{ "datasource": "LogAnalytics", "query": "AppExceptions | where Properties.source == 'omega10-compliance-mesh' | project TimeGenerated, Properties.correlationId, Properties.error, Properties.severity | order by TimeGenerated desc | take 50" }], "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 } }
+  ],
+  "alerting": {
+    "rules": [
+      { "name": "Sanctions hit (CRITICAL)", "condition": "acm.compliance.report.generated.overallRisk == 'CRITICAL'", "severity": "Sev1", "action": "Teams: KoreNet Compliance & Operations + Event Grid Activator" },
+      { "name": "High compliance risk", "condition": "acm.compliance.report.generated.overallRisk == 'HIGH'", "severity": "Sev2", "action": "Teams: KoreNet Compliance" },
+      { "name": "ACM error surge", "condition": "count(korenet-compliance-errors from omega10-compliance-mesh) > 10 over 15m", "severity": "Sev2", "action": "Teams: KoreNet Platform" }
+    ]
+  }
+}

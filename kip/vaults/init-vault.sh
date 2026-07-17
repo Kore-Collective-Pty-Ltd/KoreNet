@@ -25,15 +25,15 @@ log() {
 }
 
 success() {
-    echo -e "${GREEN}[$(date +'%Y-%m-%d %H:%M:%S')] Γ£ô $1${NC}"
+    echo -e "${GREEN}[$(date +'%Y-%m-%d %H:%M:%S')] ✓ $1${NC}"
 }
 
 warning() {
-    echo -e "${YELLOW}[$(date +'%Y-%m-%d %H:%M:%S')] ΓÜá $1${NC}"
+    echo -e "${YELLOW}[$(date +'%Y-%m-%d %H:%M:%S')] ⚠ $1${NC}"
 }
 
 error() {
-    echo -e "${RED}[$(date +'%Y-%m-%d %H:%M:%S')] Γ£ù $1${NC}"
+    echo -e "${RED}[$(date +'%Y-%m-%d %H:%M:%S')] ✗ $1${NC}"
 }
 
 # Check prerequisites
@@ -280,8 +280,8 @@ configure_policies() {
         ttl=24h
     
     vault write auth/kubernetes/role/lick \
-        bound_service_account_names=lick,cert-manager \
-        bound_service_account_namespaces=kip-system,cert-manager \
+        bound_service_account_names=lick \
+        bound_service_account_namespaces=kip-system \
         policies=kip-policy \
         ttl=24h
     

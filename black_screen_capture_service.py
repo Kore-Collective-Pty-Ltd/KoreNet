@@ -1,14 +1,26 @@
 #!/usr/bin/env python3
 """
-Black Screen Capture Service for Financial Transfers
-Captures pre-transfer state and visual documentation
+Black Screen Capture Service for Financial Transfers.
+
+FAIL-CLOSED (remediation 2026-07-17). This service previously FABRICATED
+financial state: it synthesised "vault balances" as a multiplier on the
+requested transfer amount (balance = amount x10/x9/x2/x3), hardcoded account
+"verification": "VERIFIED", and hardcoded "compliance_status": "CLEARED" /
+"risk_score": "LOW" — none of it sourced from any bank. Presenting such
+synthesised values as a bank/vault "black screen" proof is misrepresentation.
+
+Per KoreNet doctrine (no_fabricated_verification), the service now fails closed:
+every method raises rather than fabricate. A compliant implementation MUST
+source each figure from a verified live bank-API response (see
+korenet_infrastructure/banking_rails/*_connector.py get_account_balance) and
+carry that provenance; until such a source exists there is nothing to capture.
 """
 
-import datetime
-from datetime import timezone
-import json
-import uuid
 from typing import Dict, Any
+
+
+class FabricationProhibitedError(RuntimeError):
+    """Raised when code attempts to synthesise financial state with no verified source."""
 
 
 class BlackScreenCaptureService:
@@ -16,62 +28,30 @@ class BlackScreenCaptureService:
         self.transaction_data = transaction_data
 
     def capture_pre_transfer_state(self) -> Dict[str, Any]:
-        """Capture financial state before transfer execution"""
-        return {
-            "screenshot_before_path": f"blackscreen_before_{self.transaction_data.get('transaction_id', 'TXN')}.png",
-            "screenshot_after_path": f"blackscreen_after_{self.transaction_data.get('transaction_id', 'TXN')}.png",
-            "vault_balances_before": self._capture_vault_balances(),
-            "account_states_before": self._capture_account_states(),
-            "transaction_monitoring": self._capture_monitoring_data(),
-            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
-        }
+        """DISABLED — fabricated pre-transfer state. Fails closed."""
+        raise FabricationProhibitedError(
+            "capture_pre_transfer_state is disabled: it fabricated balances, "
+            "verification and compliance/risk status with no verified bank source. "
+            "Wire a verified live bank-API source (with provenance) before use."
+        )
 
     def _capture_vault_balances(self) -> Dict[str, Any]:
-        """Capture vault balance states"""
-        return {
-            "korenet_vault": {
-                "balance_before": self.transaction_data.get("amount", 0) * 10,
-                "balance_after": self.transaction_data.get("amount", 0) * 9,
-                "currency": self.transaction_data.get("currency", "USD"),
-                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
-            },
-            "destination_account": {
-                "balance_before": self.transaction_data.get("amount", 0) * 2,
-                "balance_after": self.transaction_data.get("amount", 0) * 3,
-                "currency": self.transaction_data.get("currency", "USD"),
-                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
-            },
-        }
+        """DISABLED — balances were synthesised from a multiplier on the amount."""
+        raise FabricationProhibitedError(
+            "vault balances must come from a verified bank-API response, "
+            "not a multiplier on the requested transfer amount."
+        )
 
     def _capture_account_states(self) -> Dict[str, Any]:
-        """Capture account states"""
-        return {
-            "sender_account": {
-                "account_id": self.transaction_data.get(
-                    "sender_account", "KORENET-VAULT"
-                ),
-                "status": "ACTIVE",
-                "verification": "VERIFIED",
-                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
-            },
-            "receiver_account": {
-                "account_id": self.transaction_data.get(
-                    "receiver_account", "BENEFICIARY-ACCOUNT"
-                ),
-                "status": "ACTIVE",
-                "verification": "VERIFIED",
-                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
-            },
-        }
+        """DISABLED — verification status was hardcoded to 'VERIFIED'."""
+        raise FabricationProhibitedError(
+            "account verification status must come from a verified bank-API "
+            "response, not a hardcoded 'VERIFIED'."
+        )
 
     def _capture_monitoring_data(self) -> Dict[str, Any]:
-        """Capture transaction monitoring data"""
-        return {
-            "monitoring_id": str(uuid.uuid4()),
-            "transaction_id": self.transaction_data.get("transaction_id", "N/A"),
-            "monitoring_level": "COMPREHENSIVE",
-            "alerts": [],
-            "compliance_status": "CLEARED",
-            "risk_score": "LOW",
-            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
-        }
+        """DISABLED — compliance/risk status was hardcoded to 'CLEARED'/'LOW'."""
+        raise FabricationProhibitedError(
+            "compliance/risk status must come from a real screening result, "
+            "not a hardcoded 'CLEARED'/'LOW'."
+        )

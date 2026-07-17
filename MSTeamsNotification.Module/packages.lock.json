@@ -127,8 +127,8 @@
       "Microsoft.Extensions.Caching.StackExchangeRedis": {
         "type": "Direct",
         "requested": "[9.0.*, )",
-        "resolved": "9.0.17",
-        "contentHash": "H+QkRP8h0mJV+Ox/nSPF08uo8hagIJCsp1QONlJJfwZ8viZPYFNpxzXUoCAJM9EbCE9KZa0gyzoPKWNuBoBAng==",
+        "resolved": "9.0.18",
+        "contentHash": "j8h9ySlmAwNBrwj3f0ZNUalyvBTPmXMhjvlCcB4AnlQIOKJHG63ib2tNW3aQpTxwn3+pcz9NLrVbRyZP/i3djA==",
         "dependencies": {
           "StackExchange.Redis": "2.7.27"
         }
@@ -156,7 +156,7 @@
       },
       "System.IdentityModel.Tokens.Jwt": {
         "type": "Direct",
-        "requested": "[8.*, )",
+        "requested": "[8.19.1, )",
         "resolved": "8.19.1",
         "contentHash": "2VHcRtT95GAcW1E3aVBLvL2rAAMxKHXKMXKXFyWzwgkdFXZPMMvP8tVOfnRydL4vTr1RirNuGC6T8VSEF2YsPQ==",
         "dependencies": {
@@ -949,7 +949,7 @@
           "Serilog.Sinks.File": "[5.*, )",
           "StackExchange.Redis": "[2.8.16, )",
           "Stripe.net": "[45.*, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
           "YamlDotNet": "[16.3.0, )"
         }
       },

@@ -175,6 +175,16 @@ env:
   - name: LOGIC_APPS_URL
     value: "http://korenet-korenet-api:8080"
   # ── CoreBanking connector gateway URLs (OBAPI gateway on KoreNet API) ──
+  # ── Standard Bank connector (OBAPI gateway on KoreNet API) ──
+  # NOTE: placeholder upstream URL. Set CoreBanking__STANDARD_BANK__UpstreamGatewayUrl
+  # to Standard Bank's real Open Banking / API gateway, and inject any required auth
+  # (API key / OAuth client secret) from Azure Key Vault via the CSI driver or a
+  # secretKeyRef — NEVER hardcode credentials here. Until the real upstream +
+  # credentials exist, corebanking-mcp returns empty / upstream_unavailable (no fabrication).
+  - name: CoreBanking__STANDARD_BANK__GatewayUrl
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/STANDARD_BANK"
+  - name: CoreBanking__STANDARD_BANK__UpstreamGatewayUrl
+    value: "https://standard-bank-obapi.internal:8443"  # placeholder — replace with real Standard Bank OBAPI gateway
   - name: CoreBanking__Flexcube__GatewayUrl
     value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FLEXCUBE"
   - name: CoreBanking__Flexcube__UpstreamGatewayUrl

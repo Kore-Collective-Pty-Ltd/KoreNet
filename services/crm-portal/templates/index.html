@@ -1697,6 +1697,7 @@ async function renderInstruments() {
               <button class="btn-icon btn-green" title="Reprint PDF" onclick="reprintDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-file-pdf"></i></button>
               <button class="btn-icon btn-info" title="Refresh Docs" onclick="refreshDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-rotate-right"></i></button>
               <button class="btn-icon btn-purple" title="Open in NCD Portal" onclick="openNcdPortal(${JSON.stringify(r.isin||r.instrument_id||'')})"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+              <button class="btn-icon" style="border-color:#7eb8f7;color:#7eb8f7" title="24-page Euroclear Registration & Custody Report (PDF)" onclick="window.open('/api/euroclear-report/'+encodeURIComponent('${r.instrument_id}')+'.pdf','_blank','noopener')"><i class="fa-solid fa-file-contract"></i></button>
               ${!isArch ? `<button class="btn-icon btn-primary" title="Edit" onclick="editInstrument('${r.instrument_id}')"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
               <button class="btn-icon btn-danger" title="Inspector Gadget Forensic Pack" onclick="forensicPack('instrument','${r.instrument_id}',${JSON.stringify(r.name||r.instrument_id||'')})"><i class="fa-solid fa-magnifying-glass-chart"></i></button>
               ${!isArch
@@ -4395,6 +4396,12 @@ function _gridIsActionColumn(th, idx, total) {
   if (idx === total - 1 && label.length <= 2) return true;
   return false;
 }
+function _gridIsDetailRow(r) {
+  // A detail/action row is a single-cell row spanning the full table (colspan>1).
+  // Its buttons belong to the preceding primary row, so it inherits that row's
+  // visibility and travels with it during sort — never evaluated independently.
+  return r.cells.length === 1 && (r.cells[0].colSpan || 1) > 1;
+}
 function applyGridFilters(tblId) {
   const tbl = document.getElementById(tblId);
   if (!tbl) return;
@@ -4404,7 +4411,9 @@ function applyGridFilters(tblId) {
     const v = (inp.value || '').trim().toLowerCase();
     if (v) colFilters[parseInt(inp.dataset.col, 10)] = v;
   });
+  let lastShow = true;
   tbl.querySelectorAll('tbody tr:not(.group-header-row)').forEach(r => {
+    if (_gridIsDetailRow(r)) { r.style.display = lastShow ? '' : 'none'; return; }
     let show = true;
     if (globalQ && !r.textContent.toLowerCase().includes(globalQ)) show = false;
     if (show) {
@@ -4417,6 +4426,7 @@ function applyGridFilters(tblId) {
       }
     }
     r.style.display = show ? '' : 'none';
+    lastShow = show;
   });
   _updateVisibleCount(tblId);
 }
@@ -4435,8 +4445,16 @@ function sortGridColumn(tblId, colIdx) {
       if (i === state.sortCol) th.classList.add(state.sortDir === 'asc' ? 'grid-sort-asc' : 'grid-sort-desc');
     });
   }
-  const rows = [...tbody.querySelectorAll('tr:not(.group-header-row)')];
-  rows.sort((a, b) => {
+  const allRows = [...tbody.querySelectorAll('tr:not(.group-header-row)')];
+  // Group each primary data row with the detail/action rows that follow it so the
+  // pair stays together and buttons never get detached during sort.
+  const groups = [];
+  allRows.forEach(r => {
+    if (_gridIsDetailRow(r) && groups.length) { groups[groups.length - 1].push(r); }
+    else { groups.push([r]); }
+  });
+  groups.sort((ga, gb) => {
+    const a = ga[0], b = gb[0];
     const ta = (a.cells[colIdx]?.textContent || '').trim();
     const tb = (b.cells[colIdx]?.textContent || '').trim();
     const na = parseFloat(ta.replace(/[^0-9.-]/g, ''));
@@ -4446,7 +4464,7 @@ function sortGridColumn(tblId, colIdx) {
     else cmp = ta.localeCompare(tb, undefined, { numeric: true, sensitivity: 'base' });
     return state.sortDir === 'asc' ? cmp : -cmp;
   });
-  rows.forEach(r => tbody.appendChild(r));
+  groups.forEach(grp => grp.forEach(r => tbody.appendChild(r)));
   applyGridFilters(tblId);
 }
 function initSortableFilterGrid(tbl) {
@@ -4499,7 +4517,7 @@ function enhanceAllGrids(root) {
 function _updateVisibleCount(tblId) {
   const t = document.getElementById(tblId);
   if(!t) return;
-  const vis = [...t.querySelectorAll('tbody tr:not(.group-header-row)')].filter(r=>r.style.display!=='none').length;
+  const vis = [...t.querySelectorAll('tbody tr:not(.group-header-row)')].filter(r=>r.style.display!=='none' && !_gridIsDetailRow(r)).length;
   const badge = document.getElementById(tblId+'-count');
   if(badge) badge.textContent = vis;
 }

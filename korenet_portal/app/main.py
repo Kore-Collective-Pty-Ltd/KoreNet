@@ -204,6 +204,17 @@ app.add_middleware(
 )
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
+
+# Browsers auto-request /favicon.ico at the site root regardless of the
+# <link rel="icon"> in base.html. Without a handler the portal returns
+# FastAPI's default {"detail":"Not Found"} 404 on every page load (visible in
+# the browser network tab). Redirect to the existing crest so the icon resolves
+# and is served/cached by the static handler.
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon() -> RedirectResponse:
+    return RedirectResponse("/static/crest.png", status_code=308)
+
+
 templates = Jinja2Templates(directory=str(BASE / "templates"))
 templates.env.filters["redact"] = redact
 templates.env.filters["humansize"] = lambda n: (f"{n/1024/1024:.1f} MB" if n else "—")
