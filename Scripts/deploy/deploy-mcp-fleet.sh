@@ -57,6 +57,16 @@ if command -v kubelogin >/dev/null 2>&1; then
   kubelogin convert-kubeconfig -l azurecli
 fi
 
+# Ensure Deployments/Services exist before rolling images (the read-only fleet
+# manifest is idempotent; set-image below then pins the freshly built tag).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+if [ -f "${REPO_ROOT}/deploy/k8s/mcp-readonly-fleet.yaml" ]; then
+  echo ""
+  echo ">> Applying read-only MCP fleet manifests (creates/updates Deployments+Services+Ingresses)..."
+  kubectl apply -f "${REPO_ROOT}/deploy/k8s/mcp-readonly-fleet.yaml"
+fi
+
 ROLLED=0
 FAILED=0
 SKIPPED=0
