@@ -10,11 +10,17 @@
 
 var API = "/api/v1";
 
-function $(id) { return document.getElementById(id); }
+function $(id) {
+  return document.getElementById(id);
+}
 
 function setError(msg) {
   var el = $("err");
-  if (!msg) { el.hidden = true; el.textContent = ""; return; }
+  if (!msg) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
   el.hidden = false;
   el.textContent = msg;
 }
@@ -27,9 +33,15 @@ async function getJson(path) {
   });
   var corr = res.headers.get("X-Correlation-Id") || "";
   var body;
-  try { body = await res.json(); } catch (e) { body = { error: "non-JSON response" }; }
+  try {
+    body = await res.json();
+  } catch (e) {
+    body = { error: "non-JSON response" };
+  }
   if (!res.ok) {
-    throw new Error((body && body.detail) || (body && body.error) || ("HTTP " + res.status));
+    throw new Error(
+      (body && body.detail) || (body && body.error) || "HTTP " + res.status
+    );
   }
   return { body: body, corr: corr };
 }
@@ -37,14 +49,26 @@ async function getJson(path) {
 /* Walk the returned entity for any propose-only runbook references so we can
  * surface them as read-only gate cards. The backend attaches gate objects of
  * shape { runbookId, confirmationPhrase, note } to propose-* transitions. */
-function collectGates(obj, acc) {
+function collectGates(obj, acc, seen) {
   acc = acc || [];
+  seen = seen || [];
   if (!obj || typeof obj !== "object") return acc;
-  if (typeof obj.runbookId === "string" && typeof obj.confirmationPhrase === "string") {
-    acc.push({ runbookId: obj.runbookId, confirmationPhrase: obj.confirmationPhrase, note: obj.note || "" });
+  if (seen.indexOf(obj) !== -1) return acc;
+  seen.push(obj);
+  if (
+    typeof obj.runbookId === "string" &&
+    typeof obj.confirmationPhrase === "string"
+  ) {
+    acc.push({
+      runbookId: obj.runbookId,
+      confirmationPhrase: obj.confirmationPhrase,
+      note: obj.note || "",
+    });
   }
   for (var k in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, k)) collectGates(obj[k], acc);
+    if (Object.prototype.hasOwnProperty.call(obj, k)) {
+      collectGates(obj[k], acc, seen);
+    }
   }
   return acc;
 }
@@ -53,7 +77,8 @@ function renderGates(gates) {
   var host = $("gates");
   host.innerHTML = "";
   if (!gates.length) {
-    host.innerHTML = '<p class="muted">No propose-only runbooks referenced by this entity\'s current state.</p>';
+    host.innerHTML =
+      '<p class="muted">No propose-only runbooks referenced by this entity\'s current state.</p>';
     return;
   }
   gates.forEach(function (g) {
@@ -67,7 +92,9 @@ function renderGates(gates) {
     phrase.textContent = g.confirmationPhrase;
     var note = document.createElement("div");
     note.className = "gate-note";
-    note.textContent = g.note || "Execution requires a human operator via the gated runbook executor (confirmation phrase + PNR preflight).";
+    note.textContent =
+      g.note ||
+      "Execution requires a human operator via the gated runbook executor (confirmation phrase + PNR preflight).";
     card.appendChild(rb);
     card.appendChild(phrase);
     card.appendChild(note);
@@ -79,8 +106,12 @@ async function loadEntity(withAudit) {
   setError("");
   var kind = $("kind").value;
   var id = $("entityId").value.trim();
-  if (!id) { setError("Enter an entity ID."); return; }
-  var path = API + "/" + kind + "/" + encodeURIComponent(id) + (withAudit ? "/audit" : "");
+  if (!id) {
+    setError("Enter an entity ID.");
+    return;
+  }
+  var path =
+    API + "/" + kind + "/" + encodeURIComponent(id) + (withAudit ? "/audit" : "");
   try {
     var r = await getJson(path);
     $("state").textContent = JSON.stringify(r.body, null, 2);
@@ -102,12 +133,22 @@ async function refreshMode() {
     $("mode").classList.toggle("ok", m === "propose-only");
   } catch (e) {
     $("mode").textContent = "mode: unreachable";
+    $("mode").classList.remove("ok");
   }
 }
 
+/* Wire the console. Every control issues a GET only — there is deliberately no
+ * button, path, or handler in this file that performs a mutating request. */
 document.addEventListener("DOMContentLoaded", function () {
-  $("loadBtn").addEventListener("click", function () { loadEntity(false); });
-  $("auditBtn").addEventListener("click", function () { loadEntity(true); });
-  $("entityId").addEventListener("keydown", function (e) { if (e.key === "Enter") loadEntity(false); });
+  $("loadBtn").addEventListener("click", function () {
+    loadEntity(false);
+  });
+  $("auditBtn").addEventListener("click", function () {
+    loadEntity(true);
+  });
+  $("entityId").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") loadEntity(false);
+  });
   refreshMode();
+  setInterval(refreshMode, 30000);
 });
