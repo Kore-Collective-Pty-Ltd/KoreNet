@@ -1,0 +1,82 @@
+{
+  "description": "KoreNet Omega 20 — Data Quality Intelligence (DQ) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (DQ_EVENT_TOPIC). Error topic default: korenet-infrastructure-errors (DQ_ERROR_TOPIC). Every published message carries a correlationId + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). Source is always omega20-data-quality-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-dq-consumer",
+      "messages": [
+        {
+          "subject": "dq.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega20-data-quality-intelligence"
+          },
+          "description": "A LICK-signed data-quality report was produced. Emitted by POST /api/v1/dataquality/analyze (severity HIGH when not all datasets are healthy, else LOW) and by GET /api/v1/dataquality/report (severity LOW, adds source='upstream').",
+          "body": {
+            "korenet_event": {
+              "eventType": "dq.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega20-data-quality-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "datasetCount": "integer",
+                "allDatasetsHealthy": "boolean",
+                "failingCount": "integer",
+                "proposalCount": "integer",
+                "source": "string (upstream — present only on the GET /report path)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. The Service Bus message subject is the error code.",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega20-data-quality-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega20-data-quality-intelligence",
+            "component": "omega20-data-quality-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "infrastructure"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic). Useful for dashboards that read AppTraces/stdout.",
+    "eventTypes": [
+      { "eventType": "dq.bus.connected", "fields": ["eventTopic", "errorTopic"] },
+      { "eventType": "dq.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "dq.bus.publish_failed", "fields": ["subject", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

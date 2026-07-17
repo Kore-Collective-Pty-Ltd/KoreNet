@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 20 — Network Path Intelligence Event Grid contracts",
+  "description": "CloudEvents 1.0 event contracts for omega20-network-intelligence. Insight events are derived from real NetworkReport / PathStatus fields (net/models.py, net/engine.py) and PROPOSE-ONLY runbooks (net/runbooks.py). Notification-only; no execution.",
+  "specversion": "1.0",
+  "topic": "korenet-omega20-network",
+  "source": "/korenet/omega20/network-intelligence",
+  "events": {
+    "KoreNet.Network.ReportProduced": {
+      "type": "KoreNet.Network.ReportProduced",
+      "description": "A LICK-signed NetworkReport was produced.",
+      "sample": {
+        "specversion": "1.0",
+        "type": "KoreNet.Network.ReportProduced",
+        "source": "/korenet/omega20/network-intelligence",
+        "id": "00000000-0000-0000-0000-000000000000",
+        "time": "2026-01-01T00:00:00Z",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "00000000-0000-0000-0000-000000000000",
+          "causationId": "00000000-0000-0000-0000-000000000000",
+          "timestampUtc": "2026-01-01T00:00:00Z",
+          "pathCount": 12,
+          "allPathsHealthy": false,
+          "failingCount": 2,
+          "proposalCount": 2,
+          "reportSource": "upstream"
+        }
+      }
+    },
+    "KoreNet.Network.RequiredPathBlocked": {
+      "type": "KoreNet.Network.RequiredPathBlocked",
+      "description": "A required path is not allowed (reachability gap). Proposes RB-NET-OPEN-REQUIRED-PATH-001.",
+      "sample": {
+        "specversion": "1.0",
+        "type": "KoreNet.Network.RequiredPathBlocked",
+        "source": "/korenet/omega20/network-intelligence",
+        "id": "00000000-0000-0000-0000-000000000000",
+        "time": "2026-01-01T00:00:00Z",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "00000000-0000-0000-0000-000000000000",
+          "causationId": "00000000-0000-0000-0000-000000000000",
+          "timestampUtc": "2026-01-01T00:00:00Z",
+          "source": "app-tier",
+          "dest": "db-tier",
+          "port": 5432,
+          "proposedRunbookId": "RB-NET-OPEN-REQUIRED-PATH-001"
+        }
+      }
+    },
+    "KoreNet.Network.EgressExposed": {
+      "type": "KoreNet.Network.EgressExposed",
+      "description": "A public path is allowed but not allowlisted. Proposes RB-NET-BLOCK-EGRESS-001.",
+      "sample": {
+        "specversion": "1.0",
+        "type": "KoreNet.Network.EgressExposed",
+        "source": "/korenet/omega20/network-intelligence",
+        "id": "00000000-0000-0000-0000-000000000000",
+        "time": "2026-01-01T00:00:00Z",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "00000000-0000-0000-0000-000000000000",
+          "causationId": "00000000-0000-0000-0000-000000000000",
+          "timestampUtc": "2026-01-01T00:00:00Z",
+          "target": "app-tier->0.0.0.0/0:443",
+          "proposedRunbookId": "RB-NET-BLOCK-EGRESS-001"
+        }
+      }
+    },
+    "KoreNet.Network.NsgDriftDetected": {
+      "type": "KoreNet.Network.NsgDriftDetected",
+      "description": "An NSG rule's access differs from baseline. Proposes RB-NET-TIGHTEN-NSG-001.",
+      "sample": {
+        "specversion": "1.0",
+        "type": "KoreNet.Network.NsgDriftDetected",
+        "source": "/korenet/omega20/network-intelligence",
+        "id": "00000000-0000-0000-0000-000000000000",
+        "time": "2026-01-01T00:00:00Z",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "00000000-0000-0000-0000-000000000000",
+          "causationId": "00000000-0000-0000-0000-000000000000",
+          "timestampUtc": "2026-01-01T00:00:00Z",
+          "ruleName": "allow-inbound-8080",
+          "access": "Allow",
+          "baselineAccess": "Deny",
+          "proposedRunbookId": "RB-NET-TIGHTEN-NSG-001"
+        }
+      }
+    },
+    "KoreNet.Network.RouteDriftDetected": {
+      "type": "KoreNet.Network.RouteDriftDetected",
+      "description": "A route's next hop differs from baseline. Proposes RB-NET-FIX-ROUTE-001.",
+      "sample": {
+        "specversion": "1.0",
+        "type": "KoreNet.Network.RouteDriftDetected",
+        "source": "/korenet/omega20/network-intelligence",
+        "id": "00000000-0000-0000-0000-000000000000",
+        "time": "2026-01-01T00:00:00Z",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "00000000-0000-0000-0000-000000000000",
+          "causationId": "00000000-0000-0000-0000-000000000000",
+          "timestampUtc": "2026-01-01T00:00:00Z",
+          "routeName": "udr-egress",
+          "nextHop": "Internet",
+          "baselineNextHop": "VirtualAppliance",
+          "proposedRunbookId": "RB-NET-FIX-ROUTE-001"
+        }
+      }
+    },
+    "KoreNet.Network.LatencyBreach": {
+      "type": "KoreNet.Network.LatencyBreach",
+      "description": "A path's P95 latency exceeds latencySlaMs x NET_LATENCY_FAIL_MULTIPLIER.",
+      "sample": {
+        "specversion": "1.0",
+        "type": "KoreNet.Network.LatencyBreach",
+        "source": "/korenet/omega20/network-intelligence",
+        "id": "00000000-0000-0000-0000-000000000000",
+        "time": "2026-01-01T00:00:00Z",
+        "datacontenttype": "application/json",
+        "data": {
+          "correlationId": "00000000-0000-0000-0000-000000000000",
+          "causationId": "00000000-0000-0000-0000-000000000000",
+          "timestampUtc": "2026-01-01T00:00:00Z",
+          "source": "app-tier",
+          "dest": "cache-tier",
+          "port": 6379,
+          "latencyP95Ms": 42.0,
+          "latencySlaMs": 15.0
+        }
+      }
+    }
+  }
+}

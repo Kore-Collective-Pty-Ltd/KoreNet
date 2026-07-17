@@ -1,0 +1,249 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Access & Entitlement Intelligence (AEI)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only access + entitlement intelligence. Ingests an
+    access snapshot (identities with roles, baseline roles, granted/used
+    permissions, last-active days, MFA state and privileged flag), supplied in
+    the body or pulled from the IAM source, and returns LICK-signed
+    intelligence: per-identity over-privilege, dormancy, RBAC-drift and MFA-gap
+    scoring, plus PROPOSE-ONLY revoke / disable / enforce-MFA / rightsize
+    runbooks. Ratios and the risk score are exact Decimal. Revokes no
+    permission, disables no identity, enforces no MFA, edits no role.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://access.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe (LICK signing, auth, persistence, upstream)
+      security: []
+      responses:
+        '200':
+          description: Service ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Readiness' }
+  /api/v1/access/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied access snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed access report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/access/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live IAM snapshot and produce an access report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200':
+          description: LICK-signed access report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/access/identities:
+    post:
+      operationId: assessIdentities
+      summary: Per-identity risk assessment (LICK-signed), no report envelope
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: Per-identity risks (LICK-signed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentitiesResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/access/drift:
+    post:
+      operationId: rbacDrift
+      summary: RBAC drift (extra/missing roles vs baseline), LICK-signed
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: RBAC drift map (LICK-signed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DriftResponse' }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error envelope with correlationId
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  schemas:
+    Health:
+      type: object
+      properties:
+        status: { type: string, example: healthy }
+        service: { type: string }
+        version: { type: string }
+    Readiness:
+      type: object
+      properties:
+        status: { type: string, example: ready }
+        lickSigning: { type: boolean }
+        authEnforced: { type: boolean }
+        persistence: { type: boolean }
+        upstreamConfigured: { type: boolean }
+    IdentityType:
+      type: string
+      enum: [user, service]
+    IdentityStatus:
+      type: string
+      enum: [OK, WARN, FAIL]
+    Identity:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        type: { $ref: '#/components/schemas/IdentityType' }
+        roles: { type: array, items: { type: string } }
+        baselineRoles: { type: array, items: { type: string } }
+        grantedPermissions: { type: array, items: { type: string } }
+        usedPermissions: { type: array, items: { type: string } }
+        lastActiveDaysAgo: { type: integer }
+        mfaEnabled: { type: boolean }
+        privileged: { type: boolean }
+    SnapshotBody:
+      type: object
+      properties:
+        identities:
+          type: array
+          items: { $ref: '#/components/schemas/Identity' }
+    IdentityRisk:
+      type: object
+      properties:
+        name: { type: string }
+        type: { $ref: '#/components/schemas/IdentityType' }
+        status: { $ref: '#/components/schemas/IdentityStatus' }
+        riskScore: { type: string, description: "Exact Decimal 0..100 (higher = worse)" }
+        unusedPermissions: { type: array, items: { type: string } }
+        unusedRatio: { type: string, description: "Exact Decimal (0..1)" }
+        overPrivileged: { type: boolean }
+        dormant: { type: boolean }
+        daysInactive: { type: integer }
+        mfaGap: { type: boolean }
+        extraRoles: { type: array, items: { type: string } }
+        missingRoles: { type: array, items: { type: string } }
+        privileged: { type: boolean }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    AccessReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        identityCount: { type: integer }
+        allIdentitiesHealthy: { type: boolean }
+        failingCount: { type: integer }
+        identities:
+          type: array
+          items: { $ref: '#/components/schemas/IdentityRisk' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    IdentitiesResponse:
+      type: object
+      properties:
+        correlationId: { type: string }
+        identities:
+          type: array
+          items: { $ref: '#/components/schemas/IdentityRisk' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    DriftResponse:
+      type: object
+      properties:
+        correlationId: { type: string }
+        rbacDrift:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              extraRoles: { type: array, items: { type: string } }
+              missingRoles: { type: array, items: { type: string } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, example: HMAC-SHA256 }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+        correlationId: { type: string }
