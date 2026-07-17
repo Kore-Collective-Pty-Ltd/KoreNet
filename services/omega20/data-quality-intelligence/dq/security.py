@@ -16,8 +16,6 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
-import jwt
-
 from .config import Settings
 
 
@@ -42,7 +40,7 @@ def _b64url_decode(data: str) -> bytes:
     return base64.urlsafe_b64decode(data + padding)
 
 
-_DEV_LICK_KEY = "dq-dev-lick-key-not-for-production-use-00000000000000000"
+_DEV_LICK_KEY = "dq-dev-lick-key-not-for-production-use-0000000000000000"
 
 
 @dataclass
@@ -120,9 +118,6 @@ class JwtVerifier:
     def enforced(self) -> bool:
         return self._settings.auth_enforce
 
-    def _unverified_claims(self, token: str) -> Dict[str, Any]:
-        return jwt.decode(token, options={"verify_signature": False})
-
     def verify(self, token: Optional[str]) -> Dict[str, Any]:
         if not self._settings.auth_enforce:
             if not token:
@@ -141,21 +136,32 @@ class JwtVerifier:
         if not self._settings.jwt_public_key:
             raise SecurityError(
                 "JWT_KEY_NOT_PROVISIONED",
-                "Inbound JWT verification is enforced but no public key is "
-                "provisioned; refusing to accept unverifiable tokens (fail-closed).",
+                "Inbound JWT verification key is not provisioned; failing closed.",
                 http_status=503,
             )
         try:
+            import jwt  # PyJWT
+
             claims = jwt.decode(
                 token,
                 self._settings.jwt_public_key,
                 algorithms=["RS256"],
                 audience=self._settings.auth_audience,
                 issuer=self._settings.auth_issuer,
+                options={"require": ["exp", "iat", "iss", "aud"]},
             )
+            claims["verified"] = True
+            return claims
+        except SecurityError:
+            raise
         except Exception as exc:
             raise SecurityError(
                 "JWT_INVALID", f"JWT verification failed: {exc}", http_status=401
             ) from exc
-        claims["verified"] = True
-        return claims
+
+    @staticmethod
+    def _unverified_claims(token: str) -> Dict[str, Any]:
+        parts = token.split(".")
+        if len(parts) != 3:
+            raise ValueError("malformed JWT")
+        return json.loads(_b64url_decode(parts[1]).decode("utf-8"))

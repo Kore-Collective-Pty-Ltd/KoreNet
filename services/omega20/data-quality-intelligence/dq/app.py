@@ -1,10 +1,9 @@
 """FastAPI application for Data Quality Intelligence (Omega 20 #14).
 
-Read-only / propose-only. Ingests a data-quality snapshot (dataset + column
-profiles), supplied in the body or pulled from the profile API, and returns
-LICK-signed intelligence: per-dataset freshness/completeness/uniqueness/validity
-scores, column findings, and PROPOSE-ONLY refresh/backfill/dedupe/schema
-runbooks.
+Read-only / propose-only. Ingests a quality snapshot (datasets), supplied in the
+body or pulled from the metrics API, and returns LICK-signed intelligence:
+per-dataset freshness/completeness/volume/dedupe/schema scoring, and
+PROPOSE-ONLY quarantine/backfill/schema-reconcile/dedupe runbooks.
 """
 
 from __future__ import annotations
@@ -17,12 +16,11 @@ from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from .checks import detect_schema_drift, score_datasets
 from .config import get_settings
-from .dimensions import analyze_datasets
-from .engine import DataQualityEngine
+from .engine import QualityEngine
 from .events import EventPublisher
-from .graphql_schema import schema as graphql_schema
-from .models import DataQualitySnapshot, DatasetProfile
+from .models import Dataset, QualitySnapshot
 from .persistence import get_store
 from .security import JwtVerifier, LickSigner, SecurityError, new_correlation_id
 from .telemetry import configure_telemetry, instrument_fastapi
@@ -34,7 +32,7 @@ settings = get_settings()
 _signer = LickSigner(settings)
 _verifier = JwtVerifier(settings)
 _publisher = EventPublisher(settings)
-_engine = DataQualityEngine(settings, _signer)
+_engine = QualityEngine(settings, _signer)
 _upstream = UpstreamClient(settings)
 _store = get_store(settings)
 
@@ -58,19 +56,12 @@ app = FastAPI(
     version=settings.version,
     description=(
         "Read-only, propose-only data-quality intelligence: freshness, "
-        "completeness, uniqueness, schema-drift + null-spike detection, "
-        "remediation proposals."
+        "completeness, volume, duplication and schema-drift scoring with "
+        "PROPOSE-ONLY quarantine/backfill/reconcile/dedupe runbooks."
     ),
     lifespan=lifespan,
 )
 instrument_fastapi(app)
-
-try:
-    from strawberry.fastapi import GraphQLRouter
-
-    app.include_router(GraphQLRouter(graphql_schema), prefix="/graphql")
-except Exception as exc:  # pragma: no cover
-    _LOG.warning("graphql router unavailable: %s", exc)
 
 
 def _correlation_id(header_value: Optional[str]) -> str:
@@ -85,13 +76,7 @@ async def require_auth(authorization: Optional[str] = Header(default=None)) -> d
 
 
 class SnapshotBody(BaseModel):
-    datasets: List[DatasetProfile] = Field(default_factory=list)
-
-    model_config = {"populate_by_name": True}
-
-
-class DatasetsBody(BaseModel):
-    datasets: List[DatasetProfile] = Field(default_factory=list)
+    datasets: List[Dataset] = Field(default_factory=list)
 
 
 @app.exception_handler(SecurityError)
@@ -147,7 +132,7 @@ async def analyze(
     _claims: dict = Depends(require_auth),
 ):
     cid = _correlation_id(x_correlation_id)
-    snapshot = DataQualitySnapshot(datasets=body.datasets)
+    snapshot = QualitySnapshot(datasets=body.datasets)
     report = _engine.analyze(snapshot, cid)
     await _store.save(report)
     _publisher.emit(
@@ -155,10 +140,11 @@ async def analyze(
         cid,
         {
             "datasetCount": report.dataset_count,
-            "allHealthy": report.all_healthy,
+            "allDatasetsHealthy": report.all_datasets_healthy,
+            "failingCount": report.failing_count,
             "proposalCount": len(report.proposals),
         },
-        severity="LOW" if report.all_healthy else "HIGH",
+        severity="LOW" if report.all_datasets_healthy else "HIGH",
     )
     return report.model_dump(mode="json", by_alias=True)
 
@@ -183,15 +169,43 @@ async def report_from_upstream(
 
 @app.post("/api/v1/dataquality/score")
 async def score(
-    body: DatasetsBody,
+    body: SnapshotBody,
     x_correlation_id: Optional[str] = Header(default=None),
     _claims: dict = Depends(require_auth),
 ):
     cid = _correlation_id(x_correlation_id)
-    reports = analyze_datasets(body.datasets, settings)
+    result = score_datasets(body.datasets, settings)
     payload = {
         "correlationId": cid,
-        "datasets": [r.model_dump(mode="json", by_alias=True) for r in reports],
+        "datasets": [d.model_dump(mode="json", by_alias=True) for d in result],
     }
     payload["lickSignature"] = _signer.sign(payload).to_dict()
     return payload
+
+
+@app.post("/api/v1/dataquality/schema")
+async def schema_drift(
+    body: SnapshotBody,
+    x_correlation_id: Optional[str] = Header(default=None),
+    _claims: dict = Depends(require_auth),
+):
+    cid = _correlation_id(x_correlation_id)
+    drifts = {
+        f"{d.namespace}/{d.name}": detect_schema_drift(
+            d.columns, d.expected_columns
+        ).model_dump(mode="json", by_alias=True)
+        for d in body.datasets
+    }
+    payload = {"correlationId": cid, "schemaDrift": drifts}
+    payload["lickSignature"] = _signer.sign(payload).to_dict()
+    return payload
+
+
+try:  # pragma: no cover
+    from strawberry.fastapi import GraphQLRouter
+
+    from .graphql_schema import schema as _graphql_schema
+
+    app.include_router(GraphQLRouter(_graphql_schema), prefix="/graphql")
+except Exception as _exc:  # pragma: no cover
+    _LOG.info("GraphQL router not mounted: %s", _exc)

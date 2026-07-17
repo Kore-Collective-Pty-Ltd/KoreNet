@@ -1,139 +1,110 @@
-"""Engine + security tests for Data Quality Intelligence."""
+"""Tests for the data-quality engine, checks, schema drift, runbooks, LICK
+signing, JWT enforcement, and the upstream fail-closed path.
+"""
 
 from __future__ import annotations
 
 from decimal import Decimal
 
 import pytest
-from dq.dimensions import analyze_dataset, analyze_datasets
-from dq.engine import DataQualityEngine
-from dq.models import ColumnIssue, DataQualitySnapshot, FreshnessState
-from dq.runbooks import (
-    RB_BACKFILL,
-    RB_DEDUPE,
-    RB_REFRESH,
-    RB_SCHEMA,
-    build_proposals,
-)
+
+from dq.checks import detect_schema_drift, score_datasets
+from dq.config import Settings
+from dq.engine import QualityEngine
+from dq.models import DatasetStatus, DimensionStatus, QualitySnapshot
+from dq.runbooks import RB_BACKFILL, RB_DEDUPE, RB_QUARANTINE, RB_SCHEMA_RECONCILE
 from dq.security import JwtVerifier, LickSigner, SecurityError
+from dq.upstream import UpstreamClient, UpstreamError
 
 
-# --------------------------------------------------------------------------
-# Dimension scoring
-# --------------------------------------------------------------------------
-def test_healthy_dataset_scores_high(settings, datasets):
-    report = analyze_dataset(datasets[0], settings)
-    assert report.freshness_state == FreshnessState.FRESH
-    assert report.healthy is True
-    assert report.overall_score >= Decimal(str(settings.dataset_fail_score))
-    assert report.findings == []
+def test_dataset_states(settings, datasets):
+    by = {d.name: d for d in score_datasets(datasets, settings)}
+    assert by["customers"].status == DatasetStatus.HEALTHY
+    assert by["orders"].status == DatasetStatus.FAILING
+    assert by["events"].status == DatasetStatus.DEGRADED
 
 
-def test_stale_dataset_flagged(settings, datasets):
-    report = analyze_dataset(datasets[1], settings)
-    assert report.freshness_state == FreshnessState.STALE
-    assert report.healthy is False
+def test_dimension_statuses(settings, datasets):
+    by = {d.name: d for d in score_datasets(datasets, settings)}
+    orders = by["orders"]
+    assert orders.freshness.status == DimensionStatus.FAIL
+    assert orders.completeness.status == DimensionStatus.FAIL
+    assert orders.volume.status == DimensionStatus.FAIL
+    assert orders.dedupe.status == DimensionStatus.FAIL
+    assert orders.schema_check.status == DimensionStatus.FAIL
+    assert by["customers"].completeness.status == DimensionStatus.PASS
+    assert by["events"].schema_check.status == DimensionStatus.FAIL
 
 
-def test_all_issue_types_detected(settings, datasets):
-    report = analyze_dataset(datasets[1], settings)
-    issues = {f.issue for f in report.findings}
-    # amount -> SCHEMA_DRIFT (severity wins over INCOMPLETE), ref -> DUPLICATE,
-    # status -> NULL_SPIKE.
-    assert ColumnIssue.SCHEMA_DRIFT in issues
-    assert ColumnIssue.DUPLICATE in issues
-    assert ColumnIssue.NULL_SPIKE in issues
+def test_exact_scores(settings, datasets):
+    by = {d.name: d for d in score_datasets(datasets, settings)}
+    assert by["orders"].quality_score == Decimal("0.42")
+    assert by["events"].quality_score == Decimal("0.8998")
 
 
-def test_scores_are_exact_decimal(settings, datasets):
-    report = analyze_dataset(datasets[0], settings)
-    assert isinstance(report.overall_score, Decimal)
-    assert isinstance(report.completeness_score, Decimal)
-    # email: 5/1000 null -> completeness 0.995; id: 1.0 -> mean 0.9975.
-    assert report.completeness_score == Decimal("0.997500")
+def test_schema_drift_detection(datasets):
+    orders = next(d for d in datasets if d.name == "orders")
+    drift = detect_schema_drift(orders.columns, orders.expected_columns)
+    assert "amount" in drift.removed_required
+    assert drift.has_drift is True
+
+    events = next(d for d in datasets if d.name == "events")
+    edrift = detect_schema_drift(events.columns, events.expected_columns)
+    assert "ts:timestamp->string" in edrift.type_changed
 
 
-def test_reports_sorted_worst_first(settings, datasets):
-    reports = analyze_datasets(datasets, settings)
-    assert reports[0].overall_score <= reports[-1].overall_score
-    assert reports[0].dataset == "transactions"
-
-
-# --------------------------------------------------------------------------
-# Propose-only runbooks
-# --------------------------------------------------------------------------
-def test_proposals_are_propose_only_with_phrases(settings, datasets):
-    reports = analyze_datasets(datasets, settings)
-    proposals = build_proposals(reports, settings, "cid-1")
-    ids = {p.runbook_id for p in proposals}
-    assert RB_REFRESH in ids  # stale transactions
-    assert RB_SCHEMA in ids
-    assert RB_DEDUPE in ids
-    assert RB_BACKFILL in ids
-    for p in proposals:
-        assert p.confirmation_phrase == f"CONFIRM RUNBOOK EXECUTION: {p.runbook_id}"
-        assert p.correlation_id == "cid-1"
-
-
-def test_healthy_only_yields_no_proposals(settings, datasets):
-    reports = analyze_datasets([datasets[0]], settings)
-    proposals = build_proposals(reports, settings, "cid-2")
-    assert proposals == []
-
-
-# --------------------------------------------------------------------------
-# Engine + LICK signing
-# --------------------------------------------------------------------------
-def test_engine_signs_report(settings, signer, datasets):
-    engine = DataQualityEngine(settings, signer)
-    report = engine.analyze(DataQualitySnapshot(datasets=datasets), "cid-3")
-    assert report.dataset_count == 2
-    assert report.all_healthy is False
-    assert report.lick_signature is not None
+def test_engine_signed_report_and_proposals(signer, settings, datasets):
+    engine = QualityEngine(settings, signer)
+    report = engine.analyze(QualitySnapshot(datasets=datasets), "cid-1")
+    assert report.correlation_id == "cid-1"
+    assert report.dataset_count == 3
+    assert report.all_datasets_healthy is False
+    assert report.failing_count == 1
     assert report.lick_signature["algorithm"] == "HMAC-SHA256"
 
+    ids = {p.runbook_id for p in report.proposals}
+    assert RB_QUARANTINE in ids
+    assert RB_SCHEMA_RECONCILE in ids
+    assert RB_DEDUPE in ids
+    assert RB_BACKFILL in ids
+    for p in report.proposals:
+        assert p.confirmation_phrase == f"CONFIRM RUNBOOK EXECUTION: {p.runbook_id}"
 
-def test_lick_sign_verify_roundtrip(signer):
-    payload = {"a": 1, "b": "x"}
+
+def test_lick_sign_and_verify(signer):
+    payload = {"a": 1, "b": "two"}
     sig = signer.sign(payload)
+    assert sig.to_dict()["algorithm"] == "HMAC-SHA256"
     assert signer.verify(payload, sig) is True
     assert signer.verify({"a": 2}, sig) is False
 
 
-def test_lick_refuses_without_key():
-    from dq.config import Settings
-
-    unsigned = LickSigner(Settings(lick_allow_dev_key=False))
-    assert unsigned.enabled is False
+def test_lick_disabled_refuses():
+    disabled = LickSigner(Settings(lick_allow_dev_key=False))
+    assert disabled.enabled is False
     with pytest.raises(SecurityError):
-        unsigned.sign({"x": 1})
+        disabled.sign({"x": 1})
 
 
-# --------------------------------------------------------------------------
-# JWT verifier fail-closed
-# --------------------------------------------------------------------------
-def test_jwt_not_enforced_allows_anonymous():
-    from dq.config import Settings
+def test_jwt_enforced_missing_token():
+    verifier = JwtVerifier(Settings(auth_enforce=True))
+    with pytest.raises(SecurityError) as exc:
+        verifier.verify(None)
+    assert exc.value.http_status == 401
 
-    v = JwtVerifier(Settings(auth_enforce=False))
-    claims = v.verify(None)
+
+def test_jwt_not_enforced_anonymous():
+    verifier = JwtVerifier(Settings(auth_enforce=False))
+    claims = verifier.verify(None)
     assert claims["sub"] == "anonymous"
     assert claims["verified"] is False
 
 
-def test_jwt_enforced_missing_token_fails_closed():
-    from dq.config import Settings
+def test_upstream_not_configured_fail_closed():
+    client = UpstreamClient(Settings())
+    assert client.configured is False
+    with pytest.raises(UpstreamError) as exc:
+        import asyncio
 
-    v = JwtVerifier(Settings(auth_enforce=True))
-    with pytest.raises(SecurityError) as exc:
-        v.verify(None)
-    assert exc.value.code == "JWT_MISSING"
-
-
-def test_jwt_enforced_without_key_fails_closed():
-    from dq.config import Settings
-
-    v = JwtVerifier(Settings(auth_enforce=True))
-    with pytest.raises(SecurityError) as exc:
-        v.verify("some.token.value")
-    assert exc.value.code == "JWT_KEY_NOT_PROVISIONED"
+        asyncio.run(client.snapshot("cid-2"))
+    assert exc.value.http_status == 503

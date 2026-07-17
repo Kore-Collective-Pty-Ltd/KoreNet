@@ -1,4 +1,4 @@
-"""Optional PostgreSQL persistence for DQ reports (append-only audit sink)."""
+"""Optional PostgreSQL persistence for quality reports (append-only audit sink)."""
 
 from __future__ import annotations
 
@@ -10,24 +10,25 @@ from .models import DataQualityReport
 
 _CREATE_SCHEMA = """
 CREATE SCHEMA IF NOT EXISTS dataquality;
-CREATE TABLE IF NOT EXISTS dataquality.dq_report (
-    correlation_id   UUID PRIMARY KEY,
-    generated_at     TIMESTAMPTZ NOT NULL,
-    dataset_count    INTEGER NOT NULL,
-    all_healthy      BOOLEAN NOT NULL,
-    proposal_count   INTEGER NOT NULL,
-    report           JSONB NOT NULL,
-    lick_signature   JSONB
+CREATE TABLE IF NOT EXISTS dataquality.quality_report (
+    correlation_id        UUID PRIMARY KEY,
+    generated_at          TIMESTAMPTZ NOT NULL,
+    dataset_count         INTEGER NOT NULL,
+    all_datasets_healthy  BOOLEAN NOT NULL,
+    failing_count         INTEGER NOT NULL,
+    proposal_count        INTEGER NOT NULL,
+    report                JSONB NOT NULL,
+    lick_signature        JSONB
 );
-CREATE INDEX IF NOT EXISTS ix_dq_report_generated_at
-    ON dataquality.dq_report (generated_at DESC);
+CREATE INDEX IF NOT EXISTS ix_dataquality_report_generated_at
+    ON dataquality.quality_report (generated_at DESC);
 """
 
 _INSERT = """
-INSERT INTO dataquality.dq_report (
-    correlation_id, generated_at, dataset_count, all_healthy,
-    proposal_count, report, lick_signature
-) VALUES ($1,$2,$3,$4,$5,$6,$7)
+INSERT INTO dataquality.quality_report (
+    correlation_id, generated_at, dataset_count, all_datasets_healthy,
+    failing_count, proposal_count, report, lick_signature
+) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
 ON CONFLICT (correlation_id) DO NOTHING;
 """
 
@@ -69,7 +70,8 @@ class ReportStore:
                 report.correlation_id,
                 report.generated_at,
                 report.dataset_count,
-                report.all_healthy,
+                report.all_datasets_healthy,
+                report.failing_count,
                 len(report.proposals),
                 json.dumps(payload, default=str),
                 (
