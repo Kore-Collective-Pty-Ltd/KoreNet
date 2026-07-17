@@ -200,7 +200,9 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
             authorizationStatus = "AUTHORIZED_PENDING_RUNBOOK",
             executionEnabled = false,
             runbookId,
-            runbookRegistered = false
+            runbookRegistered = true,
+            runbookMode = "VERIFICATION_ONLY",
+            directExecutionSupported = false
         }, cancellationToken);
 
         return Accepted(new
@@ -212,25 +214,39 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
             authorizedBy = new[] { "VectorZulu JWT", "tenant claim", "canonical LICK" },
             executionEnabled = false,
             runbookId,
-            runbookRegistered = false,
+            runbookRegistered = true,
+            runbookMode = "VERIFICATION_ONLY",
+            directExecutionSupported = false,
             confirmationPhrase = $"CONFIRM RUNBOOK EXECUTION: {runbookId}",
             runbookParameters = new
             {
                 transferId,
                 transfer.Uetr,
+                amount = transfer.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                transfer.Currency,
                 expectedStatus = "PENDING_APPROVAL",
-                expectedMovementStatus = "PENDING_APPROVAL"
+                expectedMovementStatus = "PENDING_APPROVAL",
+                executionIntentObject = new
+                {
+                    runbookId,
+                    transferId,
+                    requestedAction = "VERIFY_PROPOSAL_AND_INSTRUCTIONS",
+                    verificationOnly = true
+                }
             },
             requiredExecutionGates = new[]
             {
-                "registered rail-specific runbook",
+                "registered verification-only proposal preflight",
+                "context-bound verification-only execution intent",
                 "RS256 approval envelope",
                 "exact confirmation phrase",
                 "PNR state Armed",
                 "kill-switch clear",
-                "complete executable beneficiary and rail instruction"
+                "complete beneficiary and rail instruction",
+                "separately registered rail-specific execution adapter"
             },
-            nextAction = "KoreNet Operations must register the rail-specific runbook before execution. Authentication is approved; movement remains blocked.",
+            missingExecutionParameters = new[] { "beneficiaryInstruction", "railInstruction" },
+            nextAction = "Submit a fresh RS256 approval envelope bound to complete beneficiary and rail instructions. This registered runbook verifies only; movement remains blocked pending a separate rail-specific adapter.",
             timestampUtc = DateTimeOffset.UtcNow
         });
     }
@@ -337,16 +353,17 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
         authorizationMethod = "VectorZulu JWT + tenant claim + canonical LICK",
         humanApprovalRequired = false,
         directExecutionSupported = false,
-        runbookRegistered = false,
+        runbookRegistered = true,
+        runbookMode = "VERIFICATION_ONLY",
         requiredControls = new[]
         {
             "RS256 approval envelope",
             "exact runbook confirmation phrase",
             "PNR preflight with kill-switch clear",
-            "rail-specific execution adapter",
+            "separately registered rail-specific execution adapter",
             "complete executable beneficiary and rail instruction"
         },
-        nextAction = "Call the authorization endpoint with valid JWT and canonical LICK. Authentication can approve programmatically; execution remains blocked until the runbook is registered."
+        nextAction = "Call the authorization endpoint with valid JWT and canonical LICK. The registered runbook verifies the proposal and complete instructions; direct financial execution remains blocked."
     };
 
     private static string MapPacsStatus(string status) => status.ToUpperInvariant() switch

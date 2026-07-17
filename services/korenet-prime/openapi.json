@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "KoreNet Prime \u2014 Agent OS",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "description": "KoreNet Prime Agent OS control plane \u2014 orchestration brain, memory fabric, identity/trust, command centre, knowledge graph. Shadow-mode, fail-closed, propose-only for Tier-2."
   },
   "paths": {
@@ -718,6 +718,23 @@
                   "type": "object",
                   "title": "Response Gadget Overview Api V1 Gadget Overview Get"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gadget/stream": {
+      "get": {
+        "summary": "Gadget Stream",
+        "description": "Server-Sent Events live feed of the operational posture (overview),\npushed every KORENET_PRIME_STREAM_INTERVAL seconds (default 5).",
+        "operationId": "gadget_stream_api_v1_gadget_stream_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           }
