@@ -35,6 +35,11 @@ CORS(app)
 register_auth(app, service_name="Governance Dashboard · governance.korenet.cloud")
 register_ai_chat_popout(app, brand="Governance", service="governance-dashboard")
 
+# --- Governance feature layer ---
+from governance import register_governance  # noqa: E402
+
+register_governance(app)
+
 # ─────────── Sovereign Observability ─────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
@@ -45,7 +50,7 @@ try:
     _obs.init_app(app)
 except Exception:
     pass
-\n# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
     _apex_cp = register_apex_elite(app, "governance")
