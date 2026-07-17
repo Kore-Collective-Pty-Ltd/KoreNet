@@ -23,8 +23,8 @@
 
 | # | Upgrade | Package | Purpose | Status |
 |---|---|---|---|---|
-| 11 | Platform FinOps Intelligence | `services/omega20/finops-intelligence` (`fin/`) | Cloud cost + efficiency: rightsizing, idle/waste, cost anomalies, budget forecast, commitment gaps | 🟡 (service+MCP+IaC+docs built; deploy pending) |
-| 12 | SLO / Error-Budget Intelligence | `slo-intelligence` (`slo/`) | SLI ingestion, SLO burn-rate, error-budget forecast, release-freeze proposals | ⬜ |
+| 11 | Platform FinOps Intelligence | `services/omega20/finops-intelligence` (`fin/`) | Cloud cost + efficiency: rightsizing, idle/waste, cost anomalies, budget forecast, commitment gaps | Γ£à (service+MCP+IaC+docs merged; deployed live 2/2 + 1/1) |
+| 12 | SLO / Error-Budget Intelligence | `services/omega20/slo-intelligence` (`slo/`) | SLI ingestion, SLO burn-rate, error-budget forecast, release-freeze proposals | Γ£à (service+MCP+IaC+docs complete) |
 | 13 | Capacity & Scaling Intelligence | `capacity-intelligence` (`cap/`) | Headroom, saturation forecast, HPA/node-pool sizing proposals | ⬜ |
 | 14 | Data Quality Intelligence | `data-quality-intelligence` (`dq/`) | Freshness, completeness, schema-drift, null/dup anomaly detection | ⬜ |
 | 15 | Dependency & Supply-Chain Intelligence | `supplychain-intelligence` (`sci/`) | SBOM diff, CVE exposure, license risk, provenance attestation checks | ⬜ |
