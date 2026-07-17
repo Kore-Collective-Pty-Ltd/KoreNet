@@ -102,6 +102,8 @@ ingress:
         pathType: Exact
       - path: /api/v1/payment-mirror/
         pathType: Prefix
+      - path: /api/v1/vector-zulu/proposals
+        pathType: Prefix
       - path: /api/v1/oracle
         pathType: Prefix
       - path: /api/v1/oracle/sanctions-screen

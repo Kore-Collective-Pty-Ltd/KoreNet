@@ -1,8 +1,12 @@
 using Fabric.Data.Data;
+using Common.Fabric.Security;
 using KoreNet.API.Handlers;
+using KoreNet.API.Messaging;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
 
 namespace KoreNet.API.Controllers;
 
@@ -12,11 +16,19 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
 {
     private readonly FabricDbContext _db;
     private readonly IVaultHandler _vaultHandler;
+    private readonly ILickKeyService _lickKeys;
+    private readonly IEventPublisher _eventPublisher;
 
-    public VectorZuluFlowCompatibilityController(FabricDbContext db, IVaultHandler vaultHandler)
+    public VectorZuluFlowCompatibilityController(
+        FabricDbContext db,
+        IVaultHandler vaultHandler,
+        ILickKeyService lickKeys,
+        IEventPublisher eventPublisher)
     {
         _db = db;
         _vaultHandler = vaultHandler;
+        _lickKeys = lickKeys;
+        _eventPublisher = eventPublisher;
     }
 
     [HttpGet("/api/v1/vaults/{vaultId}/balance")]
@@ -62,6 +74,166 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
     [HttpGet("/api/v1/payment-mirror/{uetr}")]
     public Task<IActionResult> GetPaymentMirrorStatus(string uetr, CancellationToken cancellationToken) =>
         GetProposalStatus(uetr, "PAYMENT_MIRROR", cancellationToken);
+
+    [HttpGet("/api/v1/vector-zulu/proposals/{transferId}/approval", Order = -100)]
+    public async Task<IActionResult> GetProposalApprovalInstructions(
+        string transferId,
+        CancellationToken cancellationToken)
+    {
+        var transfer = await _db.TreasuryTransfers
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                candidate => candidate.TransferId == transferId
+                    && candidate.InitiatedBy == "vector-zulu",
+                cancellationToken);
+
+        if (transfer is null)
+        {
+            return NotFound(new
+            {
+                success = false,
+                transferId,
+                status = "NOT_FOUND",
+                timestampUtc = DateTimeOffset.UtcNow
+            });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            transferId,
+            transfer.Uetr,
+            status = transfer.Status,
+            movementStatus = transfer.MovementStatus,
+            proposalOnly = true,
+            executionEnabled = false,
+            approvalProcess = BuildApprovalProcess(transfer.TransferId),
+            timestampUtc = DateTimeOffset.UtcNow
+        });
+    }
+
+    [HttpPost("/api/v1/vector-zulu/proposals/{transferId}/authorize", Order = -100)]
+    public async Task<IActionResult> AuthorizeProposal(
+        string transferId,
+        CancellationToken cancellationToken)
+    {
+        var authentication = await HttpContext.AuthenticateAsync("VectorZulu");
+        var tenantClaim = authentication.Principal?.FindFirst("tenant")?.Value;
+        var tenantHeader = Request.Headers["X-Tenant-Id"].FirstOrDefault();
+        if (!authentication.Succeeded
+            || !string.Equals(tenantClaim, "vector-zulu", StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(tenantHeader, "vector-zulu", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new
+            {
+                success = false,
+                eventType = "vector-zulu.proposal.authorization.rejected",
+                transferId,
+                reason = "JWT_OR_TENANT_INVALID",
+                timestampUtc = DateTimeOffset.UtcNow
+            });
+        }
+
+        Request.EnableBuffering();
+        Request.Body.Position = 0;
+        using var reader = new StreamReader(Request.Body, Encoding.UTF8, leaveOpen: true);
+        var body = await reader.ReadToEndAsync(cancellationToken);
+        Request.Body.Position = 0;
+        var timestamp = Request.Headers["x-lick-ts"].FirstOrDefault();
+        var signature = Request.Headers["x-lick-sig"].FirstOrDefault()
+            ?? Request.Headers["x-lick-signature"].FirstOrDefault();
+        var signer = Request.Headers["x-lick-signer"].FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(timestamp)
+            || string.IsNullOrWhiteSpace(signature)
+            || !string.Equals(signer, "vector-zulu", StringComparison.OrdinalIgnoreCase)
+            || !long.TryParse(timestamp, out var seconds)
+            || Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - seconds) > 300
+            || !await _lickKeys.ValidateLickSignatureAsync(
+                body,
+                signature,
+                timestamp,
+                signer,
+                cancellationToken))
+        {
+            return Unauthorized(new
+            {
+                success = false,
+                eventType = "vector-zulu.proposal.authorization.rejected",
+                transferId,
+                reason = "LICK_INVALID",
+                timestampUtc = DateTimeOffset.UtcNow
+            });
+        }
+
+        var transfer = await _db.TreasuryTransfers
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                candidate => candidate.TransferId == transferId
+                    && candidate.InitiatedBy == "vector-zulu",
+                cancellationToken);
+        if (transfer is null)
+            return NotFound(new { success = false, transferId, status = "NOT_FOUND" });
+
+        if (!string.Equals(transfer.Status, "PENDING_APPROVAL", StringComparison.OrdinalIgnoreCase))
+        {
+            return Conflict(new
+            {
+                success = false,
+                transferId,
+                status = transfer.Status,
+                error = "Only PENDING_APPROVAL proposals can be authorized."
+            });
+        }
+
+        var correlationId = Request.Headers["X-Correlation-ID"].FirstOrDefault()
+            ?? Guid.NewGuid().ToString();
+        const string runbookId = "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1";
+        await _eventPublisher.PublishAsync("sentinel-events", new
+        {
+            eventType = "vector-zulu.proposal.programmatically-authorized",
+            correlationId,
+            causationId = $"http:{correlationId}",
+            timestampUtc = DateTimeOffset.UtcNow,
+            tenantId = "vector-zulu",
+            transferId,
+            transfer.Uetr,
+            authorizationStatus = "AUTHORIZED_PENDING_RUNBOOK",
+            executionEnabled = false,
+            runbookId,
+            runbookRegistered = false
+        }, cancellationToken);
+
+        return Accepted(new
+        {
+            success = true,
+            transferId,
+            transfer.Uetr,
+            authorizationStatus = "AUTHORIZED_PENDING_RUNBOOK",
+            authorizedBy = new[] { "VectorZulu JWT", "tenant claim", "canonical LICK" },
+            executionEnabled = false,
+            runbookId,
+            runbookRegistered = false,
+            confirmationPhrase = $"CONFIRM RUNBOOK EXECUTION: {runbookId}",
+            runbookParameters = new
+            {
+                transferId,
+                transfer.Uetr,
+                expectedStatus = "PENDING_APPROVAL",
+                expectedMovementStatus = "PENDING_APPROVAL"
+            },
+            requiredExecutionGates = new[]
+            {
+                "registered rail-specific runbook",
+                "RS256 approval envelope",
+                "exact confirmation phrase",
+                "PNR state Armed",
+                "kill-switch clear",
+                "complete executable beneficiary and rail instruction"
+            },
+            nextAction = "KoreNet Operations must register the rail-specific runbook before execution. Authentication is approved; movement remains blocked.",
+            timestampUtc = DateTimeOffset.UtcNow
+        });
+    }
 
     [HttpGet("/api/v1/insurance/health")]
     public IActionResult GetInsuranceHealth() => Ok(new
@@ -148,10 +320,34 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
             method = transfer.Method,
             groupStatus = MapPacsStatus(transfer.Status),
             requiresApproval = string.Equals(transfer.Status, "PENDING_APPROVAL", StringComparison.OrdinalIgnoreCase),
+            proposalOnly = string.Equals(transfer.InitiatedBy, "vector-zulu", StringComparison.OrdinalIgnoreCase),
+            executionEnabled = false,
+            approvalProcess = string.Equals(transfer.InitiatedBy, "vector-zulu", StringComparison.OrdinalIgnoreCase)
+                ? BuildApprovalProcess(transfer.TransferId)
+                : null,
             createdAt = transfer.CreatedAt,
             timestampUtc = DateTimeOffset.UtcNow
         });
     }
+
+    private static object BuildApprovalProcess(string transferId) => new
+    {
+        mode = "PROGRAMMATIC_AUTH_THEN_RUNBOOK",
+        authorizationEndpoint = $"/api/v1/vector-zulu/proposals/{transferId}/authorize",
+        authorizationMethod = "VectorZulu JWT + tenant claim + canonical LICK",
+        humanApprovalRequired = false,
+        directExecutionSupported = false,
+        runbookRegistered = false,
+        requiredControls = new[]
+        {
+            "RS256 approval envelope",
+            "exact runbook confirmation phrase",
+            "PNR preflight with kill-switch clear",
+            "rail-specific execution adapter",
+            "complete executable beneficiary and rail instruction"
+        },
+        nextAction = "Call the authorization endpoint with valid JWT and canonical LICK. Authentication can approve programmatically; execution remains blocked until the runbook is registered."
+    };
 
     private static string MapPacsStatus(string status) => status.ToUpperInvariant() switch
     {
