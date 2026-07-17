@@ -567,6 +567,16 @@ liveIntegrations:
       - workiq-copilot-mcp # Work IQ Copilot MCP Server - Microsoft Copilot integration (korenet.tools/workiq_copilot)
       - workiq-sharepoint-mcp # Work IQ SharePoint MCP Server - Microsoft SharePoint integration (korenet.tools/workiq_sharepoint)
       - workiq-onedrive-mcp   # Work IQ OneDrive MCP Server - Microsoft OneDrive integration (korenet.tools/workiq_onedrive)
+      - memory-mcp             # memory_* Knowledge Memory Fabric (read tools fleet-wide; write/audit gated)
+      - genesis-mcp            # genesis_* canonical truth anchoring (read tools; anchor/snapshot gated)
+      - economic-brain-mcp     # econ_* shadow-mode monetary reasoning (read tools; NO execution)
+      - dream-mcp              # dream_* recursive memory evolution (read tools; dryRun-default mutations)
+      - coordinator-mcp        # coord_* fleet cognition (read tools; task/vote writes gated)
+      - knowledge-graph-mcp    # kg_* entity/relation graph (read tools; upsert/relate/archive writes)
+      - presence-mcp           # presence_* fleet awareness (read tools; heartbeat/attention writes)
+      - intent-mcp             # intent_* goal modelling (read tools; declare/decompose/resolve writes)
+      - sovereign-signing-mcp  # sign_getIdentity/verify_* (read/verify); sign_lick/sign_hybrid signing ops
+      - simulation-mcp         # sim_* deterministic counterfactual engine (read/compute; run persistence writes)
     transport: mcp
     writeToolsRemainGated: true
   entra:
@@ -634,6 +644,31 @@ liveIntegrations:
       transports: [mcp, graph]
     appliesTo: all-fleet-agents
     credentialSource: workload-identity   # Graph/Teams/Copilot perms via Entra, never inline
+  brainLayer:
+    # Sovereign Intelligence Brain Layer: nine memory-first cognition MCP servers
+    # (Tools/mcp-*-server) backed by pgvector PostgreSQL via Workload Identity.
+    # Mesh-visible read surface; write/mutation tools are audited + event-emitting
+    # and NEVER perform financial execution (see AGENTS.md "Sovereign Intelligence
+    # MCP Servers (Brain Layer)"). Deployed via deploy/k8s/mcp-brain-layer.yaml
+    # (identity: infra/bicep/mcp-brain-identity.bicep, build:
+    # .github/workflows/build-brain-layer.yml, schema:
+    # Tools/sovereign-brain-layer.migration.sql).
+    appliesTo: all-fleet-agents
+    credentialSource: workload-identity     # Postgres AAD + Service Bus Sender, never inline
+    stateChangeGate: inherits               # no Brain server executes payments/settlements
+    transports: [mcp]
+    writeToolsRemainGated: true
+    servers:
+      - { mcp: memory-mcp, port: 9116, surface: korenet.tools/memory, role: Knowledge Memory Fabric }
+      - { mcp: genesis-mcp, port: 9117, surface: korenet.tools/genesis, role: Genesis Block 07 truth anchoring }
+      - { mcp: economic-brain-mcp, port: 9118, surface: korenet.tools/economic_brain, role: shadow-mode monetary reasoning }
+      - { mcp: dream-mcp, port: 9119, surface: korenet.tools/dream, role: recursive vector-memory evolution }
+      - { mcp: coordinator-mcp, port: 9120, surface: korenet.tools/coordinator, role: multi-agent fleet cognition }
+      - { mcp: knowledge-graph-mcp, port: 9121, surface: korenet.tools/knowledge_graph, role: entity/relation graph }
+      - { mcp: presence-mcp, port: 9122, surface: korenet.tools/presence, role: real-time fleet awareness }
+      - { mcp: intent-mcp, port: 9123, surface: korenet.tools/intent, role: goal/intent modelling }
+      - { mcp: sovereign-signing-mcp, port: 9124, surface: korenet.tools/sovereign_signing, role: quantum-resistant hybrid signing }
+      - { mcp: simulation-mcp, port: 9125, surface: korenet.tools/simulation, role: deterministic counterfactual reasoning engine }
   media:
     # Fleet-uniform multimodal model + realtime channel posture (mirrors the
     # benjii-prime inheritance contract media/models blocks). Opus 4.8 reasoning,
