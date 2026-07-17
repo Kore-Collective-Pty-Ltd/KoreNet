@@ -34,7 +34,7 @@ env:
 
 jobs:
   test-python:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
     defaults:
       run:
         working-directory: services/omega20/capacity-intelligence
@@ -60,7 +60,7 @@ jobs:
         run: pytest tests/ -q
 
   build-mcp:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
     defaults:
       run:
         working-directory: Tools/mcp-capacity-intelligence-server
@@ -76,7 +76,7 @@ jobs:
   build-and-push:
     needs: [test-python, build-mcp]
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
     environment: production
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
