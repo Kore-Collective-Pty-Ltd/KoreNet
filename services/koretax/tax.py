@@ -111,9 +111,7 @@ def withholding(gross: Money, wht_rate: "str | int | Decimal") -> Dict[str, Any]
     }
 
 
-def compound_tax(
-    base: Money, rates: List["str | int | Decimal"]
-) -> Dict[str, Any]:
+def compound_tax(base: Money, rates: List["str | int | Decimal"]) -> Dict[str, Any]:
     """Apply sequential compounding taxes, each on the running total.
 
     e.g. base 100 with rates [0.10, 0.05] -> +10 (=110) then +5.50 (=115.50).
