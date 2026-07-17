@@ -35,6 +35,13 @@ CORS(app)
 register_auth(app, service_name="ONE Dashboard · one.korenet.cloud")
 register_ai_chat_popout(app, brand="One", service="one-dashboard")
 
+# --- Observability + Communication feature layers ---
+from observability import register_observability  # noqa: E402
+from communication import register_communication  # noqa: E402
+
+register_observability(app)
+register_communication(app)
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
