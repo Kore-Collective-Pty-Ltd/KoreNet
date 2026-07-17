@@ -64,7 +64,14 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
     headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
   });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
-  return response.json() as Promise<unknown>;
+  // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
+  const text = await response.text();
+  if (text.length === 0) return {} as unknown;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return { status: text.trim(), raw: text } as unknown;
+  }
 }
 
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
