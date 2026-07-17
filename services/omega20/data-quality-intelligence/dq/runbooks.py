@@ -1,11 +1,11 @@
-"""PROPOSE-ONLY runbook builders.
+"""PROPOSE-ONLY runbook builders for Data Quality Intelligence.
 
-Data Quality Intelligence never refreshes, backfills, dedupes, or alters a
-dataset. It PROPOSES gated runbooks:
-  * RB-DQ-REFRESH-DATASET-001    — dataset stale past its freshness SLA.
-  * RB-DQ-SCHEMA-RECONCILE-001   — column dtype drifted from expected.
-  * RB-DQ-BACKFILL-NULLS-001     — column incomplete or null-rate spiked.
-  * RB-DQ-DEDUPE-DATASET-001     — column duplicate rate above ceiling.
+Data Quality Intelligence never quarantines a dataset, backfills, reconciles a
+schema, or dedupes. It PROPOSES gated runbooks:
+  * RB-DQ-QUARANTINE-DATASET-001 — dataset failing (removed-required / low score).
+  * RB-DQ-BACKFILL-001           — stale or volume-deficient dataset.
+  * RB-DQ-SCHEMA-RECONCILE-001   — schema drift detected.
+  * RB-DQ-DEDUPE-001             — duplicate ratio over the ceiling.
 Each proposal carries the exact confirmation phrase for the runbook executor
 (which additionally enforces the PNR preflight gate).
 """
@@ -14,20 +14,17 @@ from __future__ import annotations
 
 from typing import List
 
-from .config import Settings
-from .models import ColumnIssue, DatasetReport, FreshnessState, RunbookProposal
+from .models import (
+    DatasetQuality,
+    DatasetStatus,
+    DimensionStatus,
+    RunbookProposal,
+)
 
-RB_REFRESH = "RB-DQ-REFRESH-DATASET-001"
-RB_SCHEMA = "RB-DQ-SCHEMA-RECONCILE-001"
-RB_BACKFILL = "RB-DQ-BACKFILL-NULLS-001"
-RB_DEDUPE = "RB-DQ-DEDUPE-DATASET-001"
-
-_ISSUE_RUNBOOK = {
-    ColumnIssue.SCHEMA_DRIFT: RB_SCHEMA,
-    ColumnIssue.NULL_SPIKE: RB_BACKFILL,
-    ColumnIssue.INCOMPLETE: RB_BACKFILL,
-    ColumnIssue.DUPLICATE: RB_DEDUPE,
-}
+RB_QUARANTINE = "RB-DQ-QUARANTINE-DATASET-001"
+RB_BACKFILL = "RB-DQ-BACKFILL-001"
+RB_SCHEMA_RECONCILE = "RB-DQ-SCHEMA-RECONCILE-001"
+RB_DEDUPE = "RB-DQ-DEDUPE-001"
 
 
 def _phrase(runbook_id: str) -> str:
@@ -35,51 +32,85 @@ def _phrase(runbook_id: str) -> str:
 
 
 def build_proposals(
-    reports: List[DatasetReport],
-    settings: Settings,
+    datasets: List[DatasetQuality],
     correlation_id: str,
-    max_per_class: int = 25,
+    max_per_class: int = 50,
 ) -> List[RunbookProposal]:
     proposals: List[RunbookProposal] = []
 
-    for report in reports:
-        # 1. Stale dataset -> refresh proposal.
-        if report.freshness_state == FreshnessState.STALE:
+    for q in datasets[:max_per_class]:
+        target = f"{q.namespace}/{q.name}"
+
+        if q.status == DatasetStatus.FAILING:
             proposals.append(
                 RunbookProposal(
-                    runbookId=RB_REFRESH,
-                    target=report.dataset,
+                    runbookId=RB_QUARANTINE,
+                    target=target,
                     rationale=(
-                        f"Dataset '{report.dataset}' age {report.age_hours}h is "
-                        f"at/above its freshness SLA {report.sla_hours}h."
+                        f"Quality score {q.quality_score} with "
+                        f"{q.schema_check.status.value} schema; dataset is failing."
                     ),
                     expectedOutcome=(
-                        f"A refresh of dataset '{report.dataset}' is proposed "
-                        "pending human confirmation."
+                        f"Quarantining dataset '{target}' from downstream consumers "
+                        "is proposed pending human confirmation."
                     ),
-                    confirmationPhrase=_phrase(RB_REFRESH),
+                    confirmationPhrase=_phrase(RB_QUARANTINE),
                     correlationId=correlation_id,
                 )
             )
 
-        # 2. One proposal per distinct column-issue runbook (dedup by runbook).
-        seen: set[str] = set()
-        for finding in report.findings[:max_per_class]:
-            runbook = _ISSUE_RUNBOOK.get(finding.issue)
-            if runbook is None or runbook in seen:
-                continue
-            seen.add(runbook)
+        if q.schema_drift.has_drift:
+            detail = []
+            if q.schema_drift.removed_required:
+                detail.append(
+                    "removed required: " + ", ".join(q.schema_drift.removed_required)
+                )
+            if q.schema_drift.type_changed:
+                detail.append("type changed: " + ", ".join(q.schema_drift.type_changed))
+            if q.schema_drift.added:
+                detail.append("added: " + ", ".join(q.schema_drift.added))
             proposals.append(
                 RunbookProposal(
-                    runbookId=runbook,
-                    target=f"{report.dataset}.{finding.column}",
-                    rationale=finding.rationale,
+                    runbookId=RB_SCHEMA_RECONCILE,
+                    target=target,
+                    rationale="Schema drift — " + "; ".join(detail),
                     expectedOutcome=(
-                        f"A remediation of '{report.dataset}.{finding.column}' "
-                        f"({finding.issue.value}) is proposed pending human "
-                        "confirmation."
+                        f"Reconciling the schema of '{target}' with its contract "
+                        "is proposed."
                     ),
-                    confirmationPhrase=_phrase(runbook),
+                    confirmationPhrase=_phrase(RB_SCHEMA_RECONCILE),
+                    correlationId=correlation_id,
+                )
+            )
+
+        if q.dedupe.status == DimensionStatus.FAIL:
+            proposals.append(
+                RunbookProposal(
+                    runbookId=RB_DEDUPE,
+                    target=target,
+                    rationale=q.dedupe.rationale,
+                    expectedOutcome=(
+                        f"A deduplication pass on '{target}' is proposed."
+                    ),
+                    confirmationPhrase=_phrase(RB_DEDUPE),
+                    correlationId=correlation_id,
+                )
+            )
+
+        stale = q.freshness.status == DimensionStatus.FAIL
+        thin = q.volume.status == DimensionStatus.FAIL
+        if stale or thin:
+            why = q.freshness.rationale if stale else q.volume.rationale
+            proposals.append(
+                RunbookProposal(
+                    runbookId=RB_BACKFILL,
+                    target=target,
+                    rationale=why,
+                    expectedOutcome=(
+                        f"A backfill/refresh of '{target}' is proposed pending "
+                        "human confirmation."
+                    ),
+                    confirmationPhrase=_phrase(RB_BACKFILL),
                     correlationId=correlation_id,
                 )
             )
