@@ -1,0 +1,61 @@
+{
+  "version": "Notebook/1.0",
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json",
+  "title": "Omega 20 — Chaos / Resilience Intelligence",
+  "description": "Operational dashboard for omega20-resilience-intelligence: report volume, worst-severity trend, SPOF/blast-radius/drill counts, and error routing.",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Chaos / Resilience Intelligence\nRead-only, PROPOSE-ONLY. LICK-signed reports. Metrics derive from structured `korenet_event` traces and `korenet-infrastructure-errors`."
+      }
+    },
+    {
+      "type": 3,
+      "name": "reports-over-time",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega20-resilience-intelligence'\n| extend evt = tostring(parse_json(tostring(customDimensions.message)).korenet_event.eventType)\n| where evt == 'res2.report.generated'\n| summarize reports = count() by bin(timestamp, 1h)\n| render timechart",
+        "size": 0,
+        "title": "Reports generated (per hour)",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "worst-severity",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega20-resilience-intelligence'\n| extend d = parse_json(tostring(customDimensions.message)).korenet_event\n| where tostring(d.eventType) == 'res2.report.generated'\n| extend sev = tostring(d.severity)\n| summarize count() by sev, bin(timestamp, 1h)\n| render columnchart",
+        "size": 0,
+        "title": "Worst severity trend",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "resilience-counts",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega20-resilience-intelligence'\n| extend d = parse_json(tostring(customDimensions.message)).korenet_event.data\n| where isnotempty(d.reportId)\n| summarize spof = sum(toint(d.spofCount)), highBlast = sum(toint(d.highBlastRadiusCount)), drillStale = sum(toint(d.drillStaleCount)) by bin(timestamp, 6h)\n| render areachart",
+        "size": 0,
+        "title": "SPOF / High-blast-radius / Drill-stale",
+        "timeContext": { "durationMs": 604800000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "errors",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "exceptions\n| where cloud_RoleName == 'omega20-resilience-intelligence'\n| summarize count() by type, bin(timestamp, 1h)\n| render timechart",
+        "size": 0,
+        "title": "Routed errors",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    }
+  ],
+  "fallbackResourceIds": [],
+  "styleSettings": {},
+  "fromTemplateId": "korenet-omega20-resilience-intelligence"
+}
