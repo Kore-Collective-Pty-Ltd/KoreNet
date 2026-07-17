@@ -1,9 +1,0 @@
-**/__pycache__
-**/*.pyc
-**/*.pyo
-.git
-.venv
-venv
-*.egg-info
-assets
-fly.toml

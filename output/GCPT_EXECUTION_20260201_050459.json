@@ -1,5 +1,0 @@
-{
-  "success": false,
-  "error": "LICK authentication failed: invalid signature",
-  "status_code": 401
-}

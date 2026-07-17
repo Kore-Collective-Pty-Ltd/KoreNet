@@ -1,6 +1,0 @@
-apiVersion: v2
-name: one-dashboard
-description: KoreOne Dashboard
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

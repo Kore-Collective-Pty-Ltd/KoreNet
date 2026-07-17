@@ -1,4 +1,0 @@
-# One-shot cluster patch: GoDaddy TLS on banking ingress + BFF route fix on portal.
-# Apply: kubectl apply -f deploy/k8s/bank-api-ingress.yaml
-#        kubectl patch ingress korenet-banking -n default --patch-file deploy/k8s/banking-tls-patch.json
-# Or use the commands in deploy/k8s/apply-banking-fix.ps1

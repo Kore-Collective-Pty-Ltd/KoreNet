@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "a093babf088d7f3fc880dd5daa0e10f3225f9fb819a852c59e84a2005cc90937",
-  "evidence": {
-    "ledger_balance_zar": 100000000.0,
-    "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001",
-    "vault_id": "STANDBANK_ZAR_CORRIDOR"
-  },
-  "lick_signature_hex": "301ca28398a521fee4e15810ace7a2f6307e40e59b395b0b97f0e2cfbfc1c43e"
-}

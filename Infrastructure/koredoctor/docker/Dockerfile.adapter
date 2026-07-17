@@ -1,9 +1,0 @@
-FROM python:3.11-slim
-
-WORKDIR /app
-COPY health_adapter.py /app/health_adapter.py
-RUN chmod +x /app/health_adapter.py
-
-EXPOSE 8080
-
-ENTRYPOINT ["python3", "/app/health_adapter.py"]

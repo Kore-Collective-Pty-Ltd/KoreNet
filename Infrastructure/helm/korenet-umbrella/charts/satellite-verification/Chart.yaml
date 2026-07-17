@@ -1,7 +1,0 @@
-apiVersion: v2
-name: satellite-verification
-description: Satellite Verification - Satellite-Based Asset Verification
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: security

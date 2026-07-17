@@ -1,7 +1,0 @@
-apiVersion: v2
-name: common-fabric
-description: Common Fabric utilities for KoreNet blockchain infrastructure
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-dependencies: []

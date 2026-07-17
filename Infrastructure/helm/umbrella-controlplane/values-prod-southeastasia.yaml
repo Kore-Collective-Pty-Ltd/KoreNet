@@ -1,6 +1,0 @@
-# values-prod-southeastasia.yaml — Southeast Asia cluster overrides for Umbrella Control Plane
-# Cluster: akskorenetasia
-# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-southeastasia.yaml
-
-workloadIdentity:
-  userAssignedIdentityID: "ebed3398-e002-401c-abca-278499efdeea"
