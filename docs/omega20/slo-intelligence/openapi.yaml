@@ -1,0 +1,193 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — SLO / Error-Budget Intelligence (SLO)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only SLO reliability intelligence. Ingests an SLO
+    snapshot (SLO definitions + observed good/bad event counts over the
+    compliance window, plus optional short burn windows) and returns
+    LICK-signed intelligence: error-budget status, multi-window burn-rate
+    alerting, error-budget exhaustion forecasting, and PROPOSE-ONLY
+    release-freeze / burn-alert / error-budget-review runbooks. Ratios use
+    exact Decimal arithmetic. Freezes nothing, silences nothing, executes
+    nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://slo.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/slo/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied SLO snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: LICK-signed SLO report, content: { application/json: { schema: { $ref: '#/components/schemas/SloReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/slo/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live SLI snapshot and produce an SLO report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed SLO report, content: { application/json: { schema: { $ref: '#/components/schemas/SloReport' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/slo/errorbudget:
+    post:
+      operationId: errorBudgetStatus
+      summary: Error-budget status for supplied SLOs
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: Error-budget statuses (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/slo/burnrate:
+    post:
+      operationId: burnRates
+      summary: Multi-window burn-rate alerting for supplied SLOs
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: Burn rates (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/slo/forecast:
+    post:
+      operationId: forecastBudgets
+      summary: Error-budget exhaustion forecast for supplied SLOs
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: Forecasts (LICK-signed), content: { application/json: { schema: { type: object } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    BurnObservation:
+      type: object
+      properties:
+        window: { type: string, description: "Human label e.g. 5m, 1h, 6h" }
+        hours: { type: number }
+        totalEvents: { type: integer }
+        badEvents: { type: integer }
+    SloSpec:
+      type: object
+      required: [sloName]
+      properties:
+        sloName: { type: string }
+        sli: { type: string, description: "availability | latency | quality | ..." }
+        service: { type: string }
+        objective: { type: string, description: "Decimal success target 0..1 (e.g. 0.999)" }
+        windowDays: { type: integer }
+        totalEvents: { type: integer }
+        badEvents: { type: integer }
+        elapsedHours: { type: number }
+        burnWindows: { type: array, items: { $ref: '#/components/schemas/BurnObservation' } }
+    SnapshotBody:
+      type: object
+      properties:
+        slos: { type: array, items: { $ref: '#/components/schemas/SloSpec' } }
+    ErrorBudgetStatus:
+      type: object
+      properties:
+        sloName: { type: string }
+        sli: { type: string }
+        objective: { type: string }
+        windowDays: { type: integer }
+        totalEvents: { type: integer }
+        badEvents: { type: integer }
+        allowedBad: { type: string, description: "Decimal string" }
+        observedSuccessRatio: { type: string, description: "Decimal string" }
+        budgetConsumedFraction: { type: string, description: "Decimal string" }
+        budgetRemainingFraction: { type: string, description: "Decimal string" }
+        compliant: { type: boolean }
+        exhausted: { type: boolean }
+    BurnRate:
+      type: object
+      properties:
+        sloName: { type: string }
+        window: { type: string }
+        observedErrorRate: { type: string }
+        allowedErrorRate: { type: string }
+        burnRate: { type: string, description: "Decimal string (observed/allowed error rate)" }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        thresholdExceeded: { type: boolean }
+    BudgetForecast:
+      type: object
+      properties:
+        sloName: { type: string }
+        currentBurnRate: { type: string }
+        budgetConsumedFraction: { type: string }
+        hoursToExhaustion: { type: [string, 'null'] }
+        exhaustionWithinWindow: { type: boolean }
+        projectedEndConsumption: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    SloReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        sloCount: { type: integer }
+        overallCompliant: { type: boolean }
+        errorBudgets: { type: array, items: { $ref: '#/components/schemas/ErrorBudgetStatus' } }
+        burnRates: { type: array, items: { $ref: '#/components/schemas/BurnRate' } }
+        forecasts: { type: array, items: { $ref: '#/components/schemas/BudgetForecast' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string }
