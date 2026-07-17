@@ -1,7 +1,11 @@
 FROM python:3.11-slim AS builder
 
+# Build context MUST be the repo root (see .github/workflows/deploy-crm-portal.yml:
+#   az acr build --file services/crm-portal/Dockerfile .
+# so paths below are repo-root-relative. Install the PORTAL requirements (which
+# pin gunicorn) — NOT the repo-root requirements.txt, which omits gunicorn.
 WORKDIR /build
-COPY requirements.txt .
+COPY services/crm-portal/requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
@@ -18,9 +22,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
 
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 
+# App code lands directly in /app so `gunicorn app:app` (WORKDIR /app) resolves.
 WORKDIR /app
-COPY . .
-RUN mkdir -p /tmp/gunicorn && chown -R crm:korenet /tmp/gunicorn /app
+COPY services/crm-portal/ .
+COPY services/shared/ /shared/
+# Bundle the FULL korenet_infrastructure package so lazy imports like
+# `from korenet_infrastructure.sovereign.payroll_letter_fx import ...` resolve.
+COPY korenet_infrastructure/ /app/korenet_infrastructure/
+ENV PYTHONPATH=/app
+RUN mkdir -p /tmp/gunicorn && chown -R crm:korenet /tmp/gunicorn /app /shared
 
 USER 1001
 
