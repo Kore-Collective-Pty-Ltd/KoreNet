@@ -1,5 +1,0 @@
-# values-prod-westeurope.yaml — West Europe cluster overrides for Umbrella Control Plane
-# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-westeurope.yaml
-
-workloadIdentity:
-  userAssignedIdentityID: "ad77a39e-02d6-43ba-8ce0-77c030e7790d"

@@ -1,5 +1,0 @@
-      PID    PPID    PGID     WINPID   TTY         UID    STIME COMMAND
-     1527       1    1527      14012  cons0     197610 02:01:24 /usr/bin/bash
-     2322    1527    2322      27772  cons0     197610 04:37:20 /usr/bin/PS
-     1754    1753    1753      33988  ?         197610 04:15:55 /c/Users/bryan/AppData/Local/Programs/Microsoft VS Code/Code
-     1753       1    1753      11104  ?         197610 04:15:55 /usr/bin/sh

@@ -1,7 +1,0 @@
-apiVersion: v2
-name: iot-rfid-tracking
-description: IoT RFID Tracking - IoT & RFID Asset Tracking Service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: security

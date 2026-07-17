@@ -1,8 +1,0 @@
-# KoreChain Listener — real LockMint relayer host deps.
-# web3 v7 is required by korenet_infrastructure/bridges/lockmint_relayer.py
-# (web3.middleware.ExtraDataToPOAMiddleware is v7-only).
-fastapi==0.110.1
-uvicorn==0.29.0
-web3==7.6.0
-eth-account==0.13.4
-requests==2.31.0

@@ -1,6 +1,0 @@
-{
-  "address": "0x794968DF4c9a9C13088D24A39F3b7050E62000f7",
-  "keyVaultSecret": "https://koreconfigsa.vault.azure.net/secrets/monetary-layer-v2-admin-wallet",
-  "purpose": "MonetaryLayerV2 DEFAULT_ADMIN_ROLE",
-  "chainId": 7777
-}

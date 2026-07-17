@@ -1,7 +1,0 @@
-apiVersion: v2
-name: activation
-description: Activation Module - Phase 2 State Machine and Posting Enforcement
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: financial

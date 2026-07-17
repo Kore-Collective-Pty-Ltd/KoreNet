@@ -1,9 +1,0 @@
-{
-  "timestamp": "20251117_135620",
-  "result": {
-    "success": false,
-    "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"ProductId\":[\"The ProductId field is required.\"],\"HolderKoreId\":[\"The HolderKoreId field is required.\"],\"ShippingAddress.State\":[\"The State field is required.\"]},\"traceId\":\"00-5845de3e4ce3cd276ccfdf14c0cbde19-38097fff4b126495-00\"}",
-    "recipient": "Tshepho Johnny Madisa",
-    "email": "johnnytshepo8@gmail.com"
-  }
-}

@@ -1,7 +1,0 @@
-# Shell scripts must use LF so container shebangs execute correctly.
-# CRLF in a shebang line (e.g. "#!/bin/bash\r") makes the kernel look for
-# an interpreter named "/bin/bash\r" and fail with "required file not found".
-*.sh text eol=lf
-
-# PDFs are binary artifacts; never normalize line endings or apply text diffs.
-*.pdf binary

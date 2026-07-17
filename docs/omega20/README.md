@@ -26,11 +26,11 @@
 | 11 | Platform FinOps Intelligence | `services/omega20/finops-intelligence` (`fin/`) | Cloud cost + efficiency: rightsizing, idle/waste, cost anomalies, budget forecast, commitment gaps | Γ£à (service+MCP+IaC+docs merged; deployed live 2/2 + 1/1) |
 | 12 | SLO / Error-Budget Intelligence | `services/omega20/slo-intelligence` (`slo/`) | SLI ingestion, SLO burn-rate, error-budget forecast, release-freeze proposals | Γ£à (service+MCP+IaC+docs complete) |
 | 13 | Capacity & Scaling Intelligence | `services/omega20/capacity-intelligence` (`cap/`) | Headroom, saturation forecast, HPA/node-pool sizing proposals | Γ£à (service+MCP+IaC+docs complete) |
-| 14 | Data Quality Intelligence | `services/omega20/data-quality-intelligence` (`dq/`) | Freshness, completeness, schema-drift, null/dup anomaly detection | ✅ (Python service+tests+CI complete; MCP/IaC pending) |
-| 15 | Dependency & Supply-Chain Intelligence | `supplychain-intelligence` (`sci/`) | SBOM diff, CVE exposure, license risk, provenance attestation checks | ⬜ |
-| 16 | Access & Entitlement Intelligence | `access-intelligence` (`aei/`) | Over-privilege detection, dormant identity, RBAC drift, least-privilege proposals | ⬜ |
-| 17 | Network Path Intelligence | `network-intelligence` (`net/`) | Reachability, NSG/UDR drift, egress exposure, latency-path analysis | ⬜ |
-| 18 | Data Residency & Sovereignty Intelligence | `residency-intelligence` (`res/`) | Region-of-record checks, cross-border flow detection, residency policy gaps | ⬜ |
+| 14 | Data Quality Intelligence | `services/omega20/data-quality-intelligence` (`dq/`) | Freshness, completeness, schema-drift, null/dup anomaly detection | ✅ (service+tests+MCP+IaC+docs complete) |
+| 15 | Dependency & Supply-Chain Intelligence | `supplychain-intelligence` (`sci/`) | SBOM diff, CVE exposure, license risk, provenance attestation checks | ✅ (service+tests+MCP+IaC+docs complete) |
+| 16 | Access & Entitlement Intelligence | `access-intelligence` (`aei/`) | Over-privilege detection, dormant identity, RBAC drift, least-privilege proposals | ✅ (service+tests+MCP+IaC+docs complete) |
+| 17 | Network Path Intelligence | `network-intelligence` (`net/`) | Reachability, NSG/UDR drift, egress exposure, latency-path analysis | ✅ (service+tests+MCP+IaC+docs complete) |
+| 18 | Data Residency & Sovereignty Intelligence | `residency-intelligence` (`res/`) | Region-of-record checks, cross-border flow detection, residency policy gaps | ✅ (service+tests+MCP+IaC+docs complete) |
 | 19 | Carbon / Sustainability Intelligence | `carbon-intelligence` (`carb/`) | kgCO2e per workload, carbon-aware scheduling proposals | ⬜ |
 | 20 | Release Train Intelligence | `release-intelligence` (`rel/`) | Cross-service release readiness, change-collision detection, train scheduling | ⬜ |
 | 21 | Chaos / Resilience Intelligence | `resilience-intelligence` (`res2/`) | Blast-radius modelling, dependency-failure simulation, drill proposals | ⬜ |
