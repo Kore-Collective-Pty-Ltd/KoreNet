@@ -1,0 +1,61 @@
+{
+  "version": "Notebook/1.0",
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json",
+  "title": "Omega 20 — Secret & Certificate Lifecycle Intelligence",
+  "description": "Operational dashboard for omega20-secrets-intelligence: report volume, worst-severity trend, exposure/expiry/rotation counts, and error routing.",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Secret & Certificate Lifecycle Intelligence\nRead-only, PROPOSE-ONLY. LICK-signed reports. Metrics derive from structured `korenet_event` traces and `korenet-infrastructure-errors`."
+      }
+    },
+    {
+      "type": 3,
+      "name": "reports-over-time",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega20-secrets-intelligence'\n| extend evt = tostring(parse_json(tostring(customDimensions.message)).korenet_event.eventType)\n| where evt == 'sec.report.generated'\n| summarize reports = count() by bin(timestamp, 1h)\n| render timechart",
+        "size": 0,
+        "title": "Reports generated (per hour)",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "worst-severity",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega20-secrets-intelligence'\n| extend d = parse_json(tostring(customDimensions.message)).korenet_event\n| where tostring(d.eventType) == 'sec.report.generated'\n| extend sev = tostring(d.severity)\n| summarize count() by sev, bin(timestamp, 1h)\n| render columnchart",
+        "size": 0,
+        "title": "Worst severity trend",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "lifecycle-counts",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces\n| where customDimensions.source == 'omega20-secrets-intelligence'\n| extend d = parse_json(tostring(customDimensions.message)).korenet_event.data\n| where isnotempty(d.reportId)\n| summarize exposed = sum(toint(d.exposedCount)), expired = sum(toint(d.expiredCount)), expiring = sum(toint(d.expiringCount)), stale = sum(toint(d.rotationStaleCount)) by bin(timestamp, 6h)\n| render areachart",
+        "size": 0,
+        "title": "Exposed / Expired / Expiring / Rotation-stale",
+        "timeContext": { "durationMs": 604800000 }
+      }
+    },
+    {
+      "type": 3,
+      "name": "errors",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "exceptions\n| where cloud_RoleName == 'omega20-secrets-intelligence'\n| summarize count() by type, bin(timestamp, 1h)\n| render timechart",
+        "size": 0,
+        "title": "Routed errors",
+        "timeContext": { "durationMs": 86400000 }
+      }
+    }
+  ],
+  "fallbackResourceIds": [],
+  "styleSettings": {},
+  "fromTemplateId": "korenet-omega20-secrets-intelligence"
+}
