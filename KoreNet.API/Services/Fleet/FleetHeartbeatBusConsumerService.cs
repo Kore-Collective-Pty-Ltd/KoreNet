@@ -184,8 +184,12 @@ namespace KoreNet.API.Services.Fleet
                 _logger.LogInformation(
                     "Fleet heartbeat bus consumer: unknown agentId={AgentId} (MessageId={MessageId})",
                     envelope.AgentId, args.Message.MessageId);
-                await DeadLetterAsync(args, "agent-not-in-registry",
-                    $"agentId '{envelope.AgentId}' is not present in FleetRegistry");
+                // Expected noise (agents not yet in the registry, retired agents, or
+                // ShortName drift). Complete (drop) rather than dead-letter so the DLQ
+                // does not accumulate unbounded — dead-lettered messages have no TTL and
+                // previously grew past 227k, contributing to a sentinel-events 1GB topic
+                // overflow. Genuinely malformed envelopes are still dead-lettered below.
+                await args.CompleteMessageAsync(args.Message, args.CancellationToken);
                 return;
             }
 
@@ -197,8 +201,10 @@ namespace KoreNet.API.Services.Fleet
                     _logger.LogInformation(
                         "Fleet heartbeat bus consumer: stale heartbeat for {AgentId}, age={Age}s",
                         envelope.AgentId, age.TotalSeconds);
-                    await DeadLetterAsync(args, "heartbeat-too-old",
-                        $"heartbeat reportedAt is {age.TotalSeconds:F0}s old, threshold {_options.MaxHeartbeatAgeSeconds}s");
+                    // Stale heartbeats carry no value and can never become valid; complete
+                    // (drop) rather than dead-letter to keep the DLQ bounded (see the
+                    // agent-not-in-registry note above).
+                    await args.CompleteMessageAsync(args.Message, args.CancellationToken);
                     return;
                 }
             }
