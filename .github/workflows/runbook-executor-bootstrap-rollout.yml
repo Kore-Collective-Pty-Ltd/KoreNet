@@ -27,7 +27,6 @@ env:
 jobs:
   rollout:
     runs-on: self-hosted
-    environment: korenet-production
     steps:
       - uses: actions/checkout@v4
 
