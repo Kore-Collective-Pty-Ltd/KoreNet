@@ -25,6 +25,11 @@ permissions:
   contents: read
 
 env:
+  # Isolate this workflow's Azure CLI / kubelogin token cache per run. Without
+  # this, all self-hosted jobs share ~/.azure, so a concurrent workflow's
+  # `az logout` wipes the MSAL cache mid-deploy and kubelogin fails with
+  # "Please run az login" — causing a spurious health-gate failure + rollback.
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
   ACR_NAME: korenetsacr
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
