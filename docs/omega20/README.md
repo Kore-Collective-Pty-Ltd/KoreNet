@@ -31,7 +31,7 @@
 | 16 | Access & Entitlement Intelligence | `access-intelligence` (`aei/`) | Over-privilege detection, dormant identity, RBAC drift, least-privilege proposals | ✅ (service+tests+MCP+IaC+docs complete) |
 | 17 | Network Path Intelligence | `network-intelligence` (`net/`) | Reachability, NSG/UDR drift, egress exposure, latency-path analysis | ✅ (service+tests+MCP+IaC+docs complete) |
 | 18 | Data Residency & Sovereignty Intelligence | `residency-intelligence` (`res/`) | Region-of-record checks, cross-border flow detection, residency policy gaps | ✅ (service+tests+MCP+IaC+docs complete) |
-| 19 | Carbon / Sustainability Intelligence | `carbon-intelligence` (`carb/`) | kgCO2e per workload, carbon-aware scheduling proposals | Γ¼£ |
+| 19 | Carbon / Sustainability Intelligence | `services/omega20/carbon-intelligence` (`carb/`) | kgCO2e per workload, carbon-aware scheduling proposals | Γ£à (service+MCP+IaC+docs complete) |
 | 20 | Release Train Intelligence | `release-intelligence` (`rel/`) | Cross-service release readiness, change-collision detection, train scheduling | Γ¼£ |
 | 21 | Chaos / Resilience Intelligence | `resilience-intelligence` (`res2/`) | Blast-radius modelling, dependency-failure simulation, drill proposals | ✅ (service+tests+MCP+IaC+docs complete) |
 | 22 | Secret & Certificate Lifecycle Intelligence | `secrets-intelligence` (`sec/`) | Expiry forecast, rotation staleness, exposure scan, rotation proposals | ✅ (service+tests+MCP+IaC+docs complete) |
