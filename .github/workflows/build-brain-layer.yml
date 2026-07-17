@@ -36,7 +36,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 env:
   REGISTRY: korenetsacr.azurecr.io
@@ -86,13 +85,14 @@ jobs:
           test -f "${CTX}/package.json" || { echo "Missing ${CTX}/package.json"; exit 1; }
           echo "context=${CTX}" >> "$GITHUB_ENV"
 
-      # OIDC federated login — no static cloud credentials stored in the repo.
-      - name: Azure login (OIDC)
+      # Fleet-standard auth: service-principal creds secret (matches build-and-push.yml).
+      - name: Azure login
         uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: ACR login
+        run: az acr login --name "${ACR_NAME}"
 
       - name: Build & push image (server-side ACR build)
         run: |
